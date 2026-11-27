@@ -149,7 +149,6 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
     @endif
 
     <form wire:submit="save" novalidate class="flex flex-col gap-5">
-        <x-ui.unsaved-guard :watch="['form', 'tiers']" />
 
         <x-ui.panel :title="__('hr_contracts.form.identity')">
             <div class="p-4 {{ $grid }}">
@@ -216,9 +215,9 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
             @include('hr::pages.contracts._form-pay', ['grid' => $grid])
         </fieldset>
 
-        <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-panel-border bg-white/90 px-4 py-3 backdrop-blur dark:bg-surface-1/90">
+        <x-ui.save-bar :watch="['form', 'tiers']">
             <x-ui.button :href="BackUrl::for(route('hr.contracts.index'))" wire:navigate>{{ __('common.cancel') }}</x-ui.button>
             <x-ui.button type="submit" tone="primary" icon="check" wire:loading.attr="disabled" wire:target="save" data-test="save-contract">{{ __('hr_contracts.actions.save') }}</x-ui.button>
-        </div>
+        </x-ui.save-bar>
     </form>
 </section>

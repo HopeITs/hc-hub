@@ -132,9 +132,9 @@
                         </div>
 
                         @can('update', $selectedUser)
-                            <div class="sticky bottom-0 flex justify-end border-t border-secondary-soft bg-white/95 px-6 py-3 backdrop-blur-sm dark:border-line dark:bg-surface-1/95">
+                            <x-ui.save-bar :watch="['userRoleIds', 'userActiveRoleId', 'userPermissionIds']" :key="'user-'.$selectedUser->id">
                                 <x-ui.button type="submit" tone="primary" data-test="save-user-access-button">{{ __('access.save-access') }}</x-ui.button>
-                            </div>
+                            </x-ui.save-bar>
                         @endcan
                     </form>
                 @else

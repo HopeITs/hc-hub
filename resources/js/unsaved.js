@@ -14,7 +14,9 @@
  *
  * What registers:
  *   - x-ui.unsaved-guard, for the Livewire properties a page form is bound to.
- *     The baseline is what they held when the page was first shown;
+ *     The baseline is what they held when the page was first shown, or when
+ *     the guard's `key` last changed, or after a save that stays on the page
+ *     (the action dispatches `unsaved-saved`);
  *   - x-ui.modal dialogs that carry a discard guard (modal-shell.js). They
  *     count for `beforeunload` and for Back, which closes the dialog through
  *     its own question instead of leaving the page.
@@ -114,9 +116,20 @@ const unsaved = {
     /**
      * Livewire properties of one component, compared with what they held when
      * the guard first saw them. Registering again keeps the original baseline.
+     * A guard with a key (the record a page-in-page form edits) starts a new
+     * baseline when the key changes: another record's values are not edits.
      */
-    watch(wireId, paths) {
-        const id = `form:${wireId}:${paths.join(',')}`;
+    watch(wireId, paths, key = null) {
+        const form = `form:${wireId}:${paths.join(',')}`;
+        const id = key === null ? form : `${form}:${key}`;
+
+        if (key !== null) {
+            for (const other of entries.keys()) {
+                if (other !== id && other.startsWith(`${form}:`)) {
+                    entries.delete(other);
+                }
+            }
+        }
 
         if (! entries.has(id)) {
             entries.set(id, {
@@ -130,6 +143,15 @@ const unsaved = {
         }
 
         return entries.get(id);
+    },
+
+    /** A save that stays on the page: what the form holds now is the new baseline. */
+    rebase(wireId) {
+        for (const entry of entries.values()) {
+            if (entry.wireId === wireId && entry.paths) {
+                entry.baseline = snapshot(entry.wireId, entry.paths);
+            }
+        }
     },
 
     pageIsDirty() {
@@ -182,7 +204,14 @@ window.hcUnsaved = unsaved;
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('unsavedGuard', (paths) => ({
         init() {
-            unsaved.watch(this.$wire.$id, paths);
+            unsaved.watch(this.$wire.$id, paths, this.$el.dataset.unsavedKey ?? null);
+        },
+
+        // After the response has been merged, so the saved values are the ones read.
+        rebase() {
+            const wireId = this.$wire.$id;
+
+            setTimeout(() => unsaved.rebase(wireId));
         },
     }));
 });

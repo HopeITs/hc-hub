@@ -267,6 +267,7 @@ trait ManagesRoles
 
         Flux::toast(variant: 'success', text: __('roles.save_permissions'));
         $this->loadSelectedRole();
+        $this->dispatch('unsaved-saved');
     }
 
     /**

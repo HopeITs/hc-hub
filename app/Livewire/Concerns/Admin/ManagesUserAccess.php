@@ -199,6 +199,7 @@ trait ManagesUserAccess
         $user->recordPermissionChange($permissionsBefore, $user->permissions()->pluck('name')->all());
 
         Flux::toast(variant: 'success', text: __('users.user_updated'));
+        $this->dispatch('unsaved-saved');
 
         $this->selectUser($user->id);
     }
