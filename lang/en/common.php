@@ -171,4 +171,8 @@ return [
     'key_esc' => 'Esc',
     'cannot_be_undone' => 'This can’t be undone.',
     'type_to_confirm' => 'Type :code to confirm',
+    'clear_all_filters' => 'Clear all filters',
+    'more_filters' => 'More filters',
+    'remove_filter' => 'Remove filter :label: :value',
+    'active_filters' => 'Active filters',
 ];

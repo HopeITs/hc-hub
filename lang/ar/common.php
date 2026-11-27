@@ -171,4 +171,8 @@ return [
     'key_esc' => 'Esc',
     'cannot_be_undone' => 'لا يمكن التراجع عن هذا.',
     'type_to_confirm' => 'اكتب :code للتأكيد',
+    'clear_all_filters' => 'مسح كل عوامل التصفية',
+    'more_filters' => 'تصفية إضافية',
+    'remove_filter' => 'إزالة عامل التصفية :label: :value',
+    'active_filters' => 'عوامل التصفية النشطة',
 ];

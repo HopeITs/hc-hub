@@ -166,39 +166,51 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.index')] class extends
         @endforeach
     </x-slot:figures>
 
-    <x-slot:search>
-        <x-desk.register-search id="hr-employee-search" :label="__('hr_employees.search')" :placeholder="__('hr_employees.search_placeholder')" wire:model.live.debounce.300ms="search" />
-    </x-slot:search>
-
     <x-slot:filters>
-        <x-ui.header-filter-select id="hr-employee-view" :label="__('common.status')" wire:model.live="view" :value="$this->effectiveView()">
-            @foreach ($counts as $viewKey => $viewCount)
-                <option value="{{ $viewKey }}">{{ __('hr_employees.views.'.$viewKey) }}</option>
-            @endforeach
-        </x-ui.header-filter-select>
+        <x-ui.filter-bar
+            :moreActive="$department !== '' ? 1 : 0"
+            :chips="[
+                ['label' => __('hr_employees.search'), 'value' => $search, 'clear' => 'search'],
+                ['label' => __('common.city'), 'value' => $this->cityOptions[(int) $city] ?? '', 'clear' => 'city'],
+                ['label' => __('common.program'), 'value' => $this->programOptions[(int) $program] ?? '', 'clear' => 'program'],
+                ['label' => __('hr_employees.fields.department'), 'value' => $this->departmentOptions[(int) $department] ?? '', 'clear' => 'department'],
+            ]"
+        >
+            <x-slot:search>
+                <x-desk.register-search id="hr-employee-search" :label="__('hr_employees.search')" :placeholder="__('hr_employees.search_placeholder')" wire:model.live.debounce.300ms="search" />
+            </x-slot:search>
 
-        @if (count($this->cityOptions) > 1)
-            <x-ui.header-filter-select id="hr-employee-city" :label="__('common.city')" wire:model.live="city" :value="$city">
-                <option value="">{{ __('hr_employees.filters.all_cities') }}</option>
-                @foreach ($this->cityOptions as $cityId => $cityName)
-                    <option value="{{ $cityId }}">{{ $cityName }}</option>
+            <x-ui.header-filter-select id="hr-employee-view" :label="__('common.status')" wire:model.live="view" :value="$this->effectiveView()">
+                @foreach ($counts as $viewKey => $viewCount)
+                    <option value="{{ $viewKey }}">{{ __('hr_employees.views.'.$viewKey) }}</option>
                 @endforeach
             </x-ui.header-filter-select>
-        @endif
 
-        <x-ui.header-filter-select id="hr-employee-program" :label="__('common.program')" wire:model.live="program" :value="$program">
-            <option value="">{{ __('common.all_programs') }}</option>
-            @foreach ($this->programOptions as $programId => $programName)
-                <option value="{{ $programId }}">{{ $programName }}</option>
-            @endforeach
-        </x-ui.header-filter-select>
+            @if (count($this->cityOptions) > 1)
+                <x-ui.header-filter-select id="hr-employee-city" :label="__('common.city')" wire:model.live="city" :value="$city">
+                    <option value="">{{ __('hr_employees.filters.all_cities') }}</option>
+                    @foreach ($this->cityOptions as $cityId => $cityName)
+                        <option value="{{ $cityId }}">{{ $cityName }}</option>
+                    @endforeach
+                </x-ui.header-filter-select>
+            @endif
 
-        <x-ui.header-filter-select id="hr-employee-department" :label="__('hr_employees.fields.department')" wire:model.live="department" :value="$department">
-            <option value="">{{ __('hr_employees.filters.all_departments') }}</option>
-            @foreach ($this->departmentOptions as $departmentId => $departmentName)
-                <option value="{{ $departmentId }}">{{ $departmentName }}</option>
-            @endforeach
-        </x-ui.header-filter-select>
+            <x-ui.header-filter-select id="hr-employee-program" :label="__('common.program')" wire:model.live="program" :value="$program">
+                <option value="">{{ __('common.all_programs') }}</option>
+                @foreach ($this->programOptions as $programId => $programName)
+                    <option value="{{ $programId }}">{{ $programName }}</option>
+                @endforeach
+            </x-ui.header-filter-select>
+
+            <x-slot:more>
+                <x-ui.header-filter-select id="hr-employee-department" :label="__('hr_employees.fields.department')" wire:model.live="department" :value="$department">
+                    <option value="">{{ __('hr_employees.filters.all_departments') }}</option>
+                    @foreach ($this->departmentOptions as $departmentId => $departmentName)
+                        <option value="{{ $departmentId }}">{{ $departmentName }}</option>
+                    @endforeach
+                </x-ui.header-filter-select>
+            </x-slot:more>
+        </x-ui.filter-bar>
     </x-slot:filters>
 
     <x-slot:actions>

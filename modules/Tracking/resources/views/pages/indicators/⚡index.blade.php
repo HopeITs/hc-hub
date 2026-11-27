@@ -195,56 +195,62 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
 
 <x-desk.register class="@container/directory" heading-id="indicator-directory-heading" :title="__('common.indicators')" :count="$overview['indicators']">
     
-        <x-slot:search>
-            <x-desk.register-search :label="__('indicators.search_indicators')" :placeholder="__('indicators.indicator_or_result_statement')" wire:model.live.debounce.300ms="search" />
-        </x-slot:search>
         <x-slot:filters>
-            <x-desk.strategy-chip :strategy="$this->strategyFilter" />
+            <x-ui.filter-bar
+                :moreActive="collect([$donor, $result, $measure, $level])->filter(fn ($value) => $value !== '')->count()"
+                :chips="[
+                    ['label' => __('indicators.search_indicators'), 'value' => $search, 'clear' => 'search'],
+                    ['label' => __('common.program'), 'value' => $program === 'none' ? __('common.unassigned') : (string) ($this->programOptions->firstWhere('id', (int) $program)?->name ?? ''), 'clear' => 'program'],
+                    ['label' => __('common.donor'), 'value' => $donor, 'clear' => 'donor'],
+                    ['label' => __('indicators.result'), 'value' => (string) Str::limit($this->resultOptions->firstWhere('id', (int) $result)?->statement ?? '', 50), 'clear' => 'result'],
+                    ['label' => __('indicators.level'), 'value' => ResultType::tryFrom($level)?->label() ?? '', 'clear' => 'level'],
+                    ['label' => __('indicators.measure'), 'value' => IndicatorMeasure::tryFrom($measure)?->label() ?? '', 'clear' => 'measure'],
+                ]"
+            >
+                <x-slot:search>
+                    <x-desk.register-search :label="__('indicators.search_indicators')" :placeholder="__('indicators.indicator_or_result_statement')" wire:model.live.debounce.300ms="search" />
+                </x-slot:search>
 
-            <x-ui.header-filter-select :label="__('common.program')" wire:model.live="program" :value="$program">
-                <option value="">{{ __('common.all_programs') }}</option>
-                <option value="none">{{ __('common.unassigned') }}</option>
-                @foreach ($this->programOptions as $programOption)
-                    <option value="{{ $programOption->id }}">{{ $programOption->name }}</option>
-                @endforeach
-            </x-ui.header-filter-select>
+                <x-desk.strategy-chip :strategy="$this->strategyFilter" />
 
-            <div class="contents" x-data="{ open: @js($donor !== '' || $result !== '' || $measure !== '' || $level !== '') }">
-                <button type="button" class="dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
-                    <flux:icon.adjustments-horizontal variant="micro" class="size-4" />
-                    {{ __('indicators.more_filters') }}
-                </button>
-
-                <div class="contents" x-show="open" x-cloak>
-                <x-ui.header-filter-select :label="__('common.donor')" wire:model.live="donor" :value="$donor">
-                    <option value="">{{ __('common.all_donors') }}</option>
-                    @foreach ($this->donorOptions as $donorOption)
-                        <option value="{{ $donorOption }}">{{ $donorOption }}</option>
+                <x-ui.header-filter-select :label="__('common.program')" wire:model.live="program" :value="$program">
+                    <option value="">{{ __('common.all_programs') }}</option>
+                    <option value="none">{{ __('common.unassigned') }}</option>
+                    @foreach ($this->programOptions as $programOption)
+                        <option value="{{ $programOption->id }}">{{ $programOption->name }}</option>
                     @endforeach
                 </x-ui.header-filter-select>
 
-                <x-ui.header-filter-select :label="__('indicators.result')" wire:model.live="result" :value="$result">
-                    <option value="">{{ __('indicators.all_results') }}</option>
-                    @foreach ($this->resultOptions as $resultOption)
-                        <option value="{{ $resultOption->id }}">{{ Str::limit($resultOption->statement, 50) }}</option>
-                    @endforeach
-                </x-ui.header-filter-select>
+                <x-slot:more>
+                    <x-ui.header-filter-select :label="__('common.donor')" wire:model.live="donor" :value="$donor">
+                        <option value="">{{ __('common.all_donors') }}</option>
+                        @foreach ($this->donorOptions as $donorOption)
+                            <option value="{{ $donorOption }}">{{ $donorOption }}</option>
+                        @endforeach
+                    </x-ui.header-filter-select>
 
-                <x-ui.header-filter-select :label="__('indicators.level')" wire:model.live="level" :value="$level" data-test="indicator-level-filter">
-                    <option value="">{{ __('indicators.all_levels') }}</option>
-                    @foreach (ResultType::cases() as $levelCase)
-                        <option value="{{ $levelCase->value }}">{{ $levelCase->label() }}</option>
-                    @endforeach
-                </x-ui.header-filter-select>
+                    <x-ui.header-filter-select :label="__('indicators.result')" wire:model.live="result" :value="$result">
+                        <option value="">{{ __('indicators.all_results') }}</option>
+                        @foreach ($this->resultOptions as $resultOption)
+                            <option value="{{ $resultOption->id }}">{{ Str::limit($resultOption->statement, 50) }}</option>
+                        @endforeach
+                    </x-ui.header-filter-select>
 
-                <x-ui.header-filter-select :label="__('indicators.measure')" wire:model.live="measure" :value="$measure">
-                    <option value="">{{ __('indicators.all_measures') }}</option>
-                    @foreach (IndicatorMeasure::cases() as $measureCase)
-                        <option value="{{ $measureCase->value }}">{{ $measureCase->label() }}</option>
-                    @endforeach
-                </x-ui.header-filter-select>
-                </div>
-            </div>
+                    <x-ui.header-filter-select :label="__('indicators.level')" wire:model.live="level" :value="$level" data-test="indicator-level-filter">
+                        <option value="">{{ __('indicators.all_levels') }}</option>
+                        @foreach (ResultType::cases() as $levelCase)
+                            <option value="{{ $levelCase->value }}">{{ $levelCase->label() }}</option>
+                        @endforeach
+                    </x-ui.header-filter-select>
+
+                    <x-ui.header-filter-select :label="__('indicators.measure')" wire:model.live="measure" :value="$measure">
+                        <option value="">{{ __('indicators.all_measures') }}</option>
+                        @foreach (IndicatorMeasure::cases() as $measureCase)
+                            <option value="{{ $measureCase->value }}">{{ $measureCase->label() }}</option>
+                        @endforeach
+                    </x-ui.header-filter-select>
+                </x-slot:more>
+            </x-ui.filter-bar>
         </x-slot:filters>
 
         <x-slot:actions>
