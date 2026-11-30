@@ -195,7 +195,7 @@ new class extends Component {
         @enderror
 
         @if ($empty)
-            <p class="dk-todo-empty">{{ __('desk-cards.todo.empty') }}</p>
+            <x-ui.empty-state icon="check-circle" :heading="__('desk-cards.todo.empty')" />
         @else
             <div class="dk-todo-scroll">
                 <ul class="dk-todo-list" wire:sort="move" aria-label="{{ __('desk-cards.todo.open_list') }}">

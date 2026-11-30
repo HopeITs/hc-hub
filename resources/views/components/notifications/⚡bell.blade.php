@@ -213,11 +213,7 @@ new class extends Component {
                         @endforeach
                     </ol>
                 @empty
-                    <div class="dk-nb-empty" data-bell-empty>
-                        <span aria-hidden="true"><flux:icon.check variant="outline" /></span>
-                        <p>{{ __('notifications.empty') }}</p>
-                        <small>{{ __('notifications.empty_body') }}</small>
-                    </div>
+                    <x-ui.empty-state icon="check" :heading="__('notifications.empty')" :body="__('notifications.empty_body')" data-bell-empty />
                 @endforelse
             @endif
         </div>

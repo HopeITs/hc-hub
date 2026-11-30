@@ -400,7 +400,6 @@
     .dk-build-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
     .dk-build-title { font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
     .dk-build-intro { margin-top: 4px; font-size: 15px; color: var(--ink-3); }
-    .dk-build-empty { font-size: 14.5px; color: var(--ink-3); }
     .dk-build-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 8px 18px; border-radius: var(--radius-surface); background: var(--warn-soft); font-size: 15px; color: var(--ink); }
     .dk-build-note bdi { font-weight: 800; font-variant-numeric: tabular-nums; }
 
@@ -667,7 +666,6 @@
     .dk-ptk-pane-link { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-round); font-size: 13px; font-weight: 700; color: var(--ink-2); text-decoration: none; }
     .dk-ptk-pane-link:hover { border-color: var(--line-2); color: var(--ink); }
     .dk-ptk-pane-link svg.dk-i { width: 14px; height: 14px; }
-    .dk-ptk-empty { flex: 1 1 auto; padding: 32px 16px; text-align: center; }
     .dk-ptk-pages { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
     .dk-ptk-pages .dk-ptk-icon-btn:disabled { opacity: .35; cursor: default; }
     .dk-ptk-pages .dk-ptk-icon-btn:disabled:hover { background: none; }

@@ -442,10 +442,6 @@
     .dk-pp-add .dk-li-ic { width: 30px; height: 30px; flex: none; border-radius: var(--radius-control); background: var(--sunk); display: grid; place-items: center; color: var(--ink-2); }
     .dk-pp-ghost { min-height: 260px; background: linear-gradient(90deg, var(--paper), var(--sunk), var(--paper)); background-size: 200% 100%; animation: dk-shimmer 1.2s linear infinite; }
     @keyframes dk-shimmer { to { background-position: -200% 0; } }
-    .dk-pp-empty { display: grid; justify-items: center; gap: 8px; max-width: 420px; margin: 8vh auto 0; text-align: center; color: var(--ink-3); }
-    .dk-pp-empty svg.dk-i { width: 34px; height: 34px; }
-    .dk-pp-empty strong { color: var(--ink); font-size: 18px; }
-    .dk-pp-empty .dk-btn { margin-top: 8px; }
 
     @media (max-width: 760px) {
         .dk-pp-tl { display: none; }

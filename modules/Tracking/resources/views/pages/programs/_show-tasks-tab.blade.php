@@ -219,7 +219,7 @@
                 </header>
 
                 @if ($pageTasks->isEmpty())
-                    <p class="dk-prog-clear dk-ptk-empty">{{ $searching ? __('programs.tasks_none_match') : __('programs.tasks_none_in_filter') }}</p>
+                    <x-ui.empty-state icon="clipboard-document-list" :heading="$searching ? __('programs.tasks_none_match') : __('programs.tasks_none_in_filter')" />
                 @else
                     <ul class="dk-ptk-rows" wire:loading.class="dk-ptk-busy" wire:target="pickTaskBucket, goToTaskPage, pickTaskFilter, taskGroupBy, taskSearch">
                         @foreach ($pageTasks as $task)

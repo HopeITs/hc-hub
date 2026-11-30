@@ -569,7 +569,6 @@
     .dk-tc-agenda-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); }
     .dk-tc-agenda-item[data-state="late"] { border-color: transparent; background: var(--bad-soft); }
     .dk-tc-agenda-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .dk-tc-agenda-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 0; font-size: 13px; color: var(--ink-3); }
 
     /* Shared text */
     .dk-tc-task-title { color: var(--ink); font-size: 13.5px; font-weight: 700; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
@@ -595,7 +594,6 @@
     .dk-tc-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; }
     .dk-tc-sort select { max-width: 128px; height: 34px; padding-inline: 8px; border: 1px solid var(--line-2); border-radius: var(--radius-control); background: var(--paper); color: var(--ink); font: inherit; font-size: 12.5px; }
     .dk-tc-side-list { display: flex; flex-direction: column; gap: 6px; min-height: 64px; }
-    .dk-tc-side-empty { padding: 20px 4px; border: 1px dashed var(--line-2); border-radius: var(--radius-control); font-size: 12.5px; color: var(--ink-3); text-align: center; }
     .dk-tc-task { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--paper); }
     .dk-tc-task[data-task-id] { cursor: grab; }
     .dk-tc-task:hover { border-color: var(--line-2); }

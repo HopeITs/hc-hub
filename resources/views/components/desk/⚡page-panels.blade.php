@@ -126,12 +126,11 @@ new class extends Component {
                                 @endforeach
                             </div>
                         @elseif ($layout === [])
-                            <div class="dk-pp-empty" data-page-panels-empty>
-                                <x-desk.icon name="grid" />
-                                <strong>{{ __('desk.panels_empty_title') }}</strong>
-                                <p>{{ __('desk.panels_empty_body') }}</p>
-                                <button type="button" class="dk-btn" x-on:click.stop="adding = true"><x-desk.icon name="plus" />{{ __('desk.add_panel') }}</button>
-                            </div>
+                            <x-ui.empty-state icon="squares-2x2" :heading="__('desk.panels_empty_title')" :body="__('desk.panels_empty_body')" data-page-panels-empty>
+                                <x-slot:action>
+                                    <flux:button type="button" variant="primary" size="sm" icon="plus" x-on:click.stop="adding = true">{{ __('desk.add_panel') }}</flux:button>
+                                </x-slot:action>
+                            </x-ui.empty-state>
                         @else
                             <div class="dk-grid" data-desk-grid>
                                 @foreach ($layout as $i => $entry)

@@ -100,8 +100,6 @@
 .dk-it a:hover{ text-decoration-color:currentColor }
 .dk-is{ font-size:13.5px;color:var(--ink-3);margin-top:3px }
 .dk-acts{ display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding-top:1px }
-.dk-empty{ padding:28px 0;color:var(--ink-3) }
-.dk-empty strong{ display:block;color:var(--ink);font-size:17px;margin-bottom:2px }
 /* Buttons */
 .dk-btn{ display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--control-h);padding-inline:14px;border-radius:var(--radius-control);border:1px solid var(--line-2);background:var(--paper);color:var(--ink);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,transform .08s }
 .dk-btn:hover{ border-color:var(--ink-3) }
@@ -1059,7 +1057,6 @@ button.dk-step.dk-go:hover,button.dk-step.dk-go:focus-visible{ background:var(--
 .dk-lf-inds .dk-tg{ font-size:12.5px;color:var(--ink-3) }
 .dk-lf-inds .dk-tg.dk-miss{ color:var(--warn);font-weight:700 }
 .dk-lf-inds .dk-iconbtn{ min-width:24px;height:24px }
-.dk-lf-empty{ padding:12px;border:2px dashed var(--line-2);border-radius:var(--radius-surface);font-size:14px }
 /* activity calendar */
 .dk-acal-wrap,.dk-budget{ margin-top:22px }
 .dk-acal{ overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-surface);background:var(--paper) }
