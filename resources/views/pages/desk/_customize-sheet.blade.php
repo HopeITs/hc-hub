@@ -154,10 +154,7 @@
                                 </template>
                             </ol>
 
-                            <div class="dk-cz-empty" x-show="draft.length === 0" x-cloak data-customize-empty>
-                                <strong>{{ __('desk.customize_sheet.empty_title') }}</strong>
-                                <span>{{ __('desk.customize_sheet.empty_text') }}</span>
-                            </div>
+                            <x-ui.empty-state icon="squares-plus" :heading="__('desk.customize_sheet.empty_title')" :body="__('desk.customize_sheet.empty_text')" x-show="draft.length === 0" x-cloak data-customize-empty />
                         </div>
 
                         {{-- Three tabs of folding groups, each with what is left to add; a search looks through all three at once. --}}
