@@ -657,3 +657,16 @@ test('a new report replaces what was stored for the days it covers, and ties old
 
     expect(AttendancePunch::query()->where('employee_id', $newcomer->id)->count())->toBe(2);
 });
+
+test('the timesheet tabs use the shared relation tabs and switch the list', function () {
+    $hr = ($this->hr)($this->city);
+
+    Livewire::actingAs($hr)->test('hr::attendance.timesheets')
+        ->set('month', '2026-09')
+        ->assertSeeHtml('data-relation-tabs')
+        ->assertSeeHtml('data-test="attendance-tab-need"')
+        ->set('tab', 'done')
+        ->assertSet('tab', 'done')
+        ->assertSeeHtml('aria-selected="true"')
+        ->assertSeeHtml('data-test="attendance-tab-done"');
+});

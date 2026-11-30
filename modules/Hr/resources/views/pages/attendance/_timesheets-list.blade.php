@@ -19,15 +19,14 @@
     };
 @endphp
 
-<div class="flex flex-wrap gap-1 border-b border-panel-border" role="tablist" aria-label="{{ __('hr_attendance.timesheets.tab-all') }}" data-attendance-tabs>
-    @foreach (['all' => 'tab-all', 'need' => 'tab-need', 'done' => 'tab-done'] as $key => $label)
-        <button type="button" role="tab" wire:click="$set('tab', '{{ $key }}')" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" data-test="attendance-tab-{{ $key }}"
-            @class(['-mb-px flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm font-semibold', 'border-secondary-dark dark:border-ink' => $tab === $key, 'border-transparent '.$muted => $tab !== $key])>
-            {{ __('hr_attendance.timesheets.'.$label) }}
-            <x-ui.tone-badge :tone="$key === 'need' && $counts['need'] > 0 ? 'critical' : 'neutral'">{{ $counts[$key] }}</x-ui.tone-badge>
-        </button>
-    @endforeach
-</div>
+@php
+    $attendanceTabs = [
+        ['key' => 'all', 'label' => __('hr_attendance.timesheets.tab-all'), 'count' => $counts['all'], 'test' => 'attendance-tab-all'],
+        ['key' => 'need', 'label' => __('hr_attendance.timesheets.tab-need'), 'count' => $counts['need'], 'test' => 'attendance-tab-need', 'alert' => $counts['need'] > 0],
+        ['key' => 'done', 'label' => __('hr_attendance.timesheets.tab-done'), 'count' => $counts['done'], 'test' => 'attendance-tab-done'],
+    ];
+@endphp
+<x-ui.relation-tabs :tabs="$attendanceTabs" :active="$tab" wire-target="tab" aria-label="{{ __('hr_attendance.timesheets.tab-all') }}" data-attendance-tabs />
 
 {{-- Month-end in one line: confirm everyone who is ready --}}
 @if ($summary['ready_to_approve'] > 0 || $summary['ready_to_lock'] > 0)

@@ -9,6 +9,8 @@
             wire:key="relation-tab-{{ $tab['key'] }}"
             wire:click="$set('{{ $wireTarget }}', '{{ $tab['key'] }}')"
             aria-selected="{{ $isActive ? 'true' : 'false' }}"
+            @if (! empty($tab['id'])) id="{{ $tab['id'] }}" @endif
+            @if (! empty($tab['test'])) data-test="{{ $tab['test'] }}" @endif
             @class([
                 'inline-flex min-h-11 touch-manipulation items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors sm:min-h-10',
                 'border-primary text-secondary-dark dark:text-ink' => $isActive,
@@ -18,6 +20,12 @@
             {{ $tab['label'] }}
             @if (($tab['count'] ?? null) !== null)
                 <span class="inline-flex min-w-5 items-center justify-center rounded-md border border-secondary-light px-1 text-xs font-semibold tabular-nums">{{ $tab['count'] }}</span>
+            @endif
+            @if (! empty($tab['alert']))
+                <span class="size-2 rounded-full bg-primary" title="{{ $tab['alert_label'] ?? '' }}" aria-hidden="true"></span>
+                @if (! empty($tab['alert_label']))
+                    <span class="sr-only">{{ $tab['alert_label'] }}</span>
+                @endif
             @endif
         </button>
     @endforeach

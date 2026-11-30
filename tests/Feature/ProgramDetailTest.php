@@ -536,3 +536,14 @@ test('a late transfer is listed for attention but does not flag the project card
     expect(array_column($page->instance()->attention, 'key'))->toContain('transfers')
         ->and($page->instance()->projectLedger[0]['needsAttention'])->toBeFalse();
 });
+
+test('the program tabs use the shared relation tabs and mark the open tab', function () {
+    $program = Program::factory()->create();
+    $user = User::factory()->role('General Manager')->create();
+
+    Livewire::actingAs($user)
+        ->test('tracking::programs.show', ['program' => $program])
+        ->assertSeeHtml('data-relation-tabs')
+        ->assertSeeHtml('id="program-tab-overview"')
+        ->assertSeeHtml('data-test="program-tab-tasks"');
+});

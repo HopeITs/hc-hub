@@ -1073,3 +1073,17 @@ test('the tooltip component wraps its trigger in a flux tooltip', function () {
     expect($html)->toContain('data-flux-tooltip')
         ->and($html)->toContain('Help text');
 });
+
+test('the relation tabs carry an id, a test hook and an alert dot with its text', function () {
+    $html = Blade::render('<x-ui.relation-tabs :tabs="$tabs" active="risks" wire-target="tab" />', [
+        'tabs' => [
+            ['key' => 'risks', 'label' => 'Risks', 'count' => 2, 'id' => 'tab-risks', 'test' => 'risks-tab', 'alert' => true, 'alert_label' => 'Past due'],
+            ['key' => 'plans', 'label' => 'Plans', 'count' => null, 'alert' => false],
+        ],
+    ]);
+
+    expect($html)->toContain('id="tab-risks"')
+        ->and($html)->toContain('data-test="risks-tab"')
+        ->and($html)->toContain('<span class="sr-only">Past due</span>')
+        ->and(substr_count($html, 'rounded-full bg-primary'))->toBe(1);
+});
