@@ -389,19 +389,14 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component 
     </div>
 
     {{-- One bar of tabs; a red dot marks a tab holding something past due. --}}
-    <div class="dk-pjtabs" role="tablist" aria-label="{{ __('programs.connection_views') }}">
-        @foreach ($this->tabs as $tabOption)
-            <button type="button" role="tab" id="program-tab-{{ $tabOption['key'] }}" aria-controls="program-panel" wire:key="program-tab-{{ $tabOption['key'] }}" wire:click="$set('tab', '{{ $tabOption['key'] }}')" aria-selected="{{ $tab === $tabOption['key'] ? 'true' : 'false' }}" data-test="program-tab-{{ $tabOption['key'] }}">
-                <span>{{ $tabOption['label'] }}</span>
-                @if ($tabOption['count'] !== null)
-                    <span class="dk-num">{{ $tabOption['count'] }}</span>
-                @endif
-                @if ($tabOption['alert'])
-                    <span class="dk-prog-alert" title="{{ __('programs.tab_has_alerts') }}"><span class="sr-only">{{ __('programs.tab_has_alerts') }}</span></span>
-                @endif
-            </button>
-        @endforeach
-    </div>
+    @php
+        $relationTabs = array_map(fn (array $tabOption): array => $tabOption + [
+            'id' => 'program-tab-'.$tabOption['key'],
+            'test' => 'program-tab-'.$tabOption['key'],
+            'alert_label' => __('programs.tab_has_alerts'),
+        ], $this->tabs);
+    @endphp
+    <x-ui.relation-tabs :tabs="$relationTabs" :active="$tab" wire-target="tab" aria-label="{{ __('programs.connection_views') }}" />
 
     <div id="program-panel" role="tabpanel" aria-labelledby="program-tab-{{ $tab }}" class="transition-opacity" wire:loading.class="opacity-60" wire:target="tab">
         @if ($tab === 'overview')
