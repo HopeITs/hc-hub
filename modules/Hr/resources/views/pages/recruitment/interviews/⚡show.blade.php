@@ -450,8 +450,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                     <x-ui.button tone="secondary" wire:click="beginOutcome('{{ RecruitmentInterviewStatus::NoShow }}')">{{ __($t.'actions.no_show') }}</x-ui.button>
                 @endif
                 <x-ui.button tone="secondary" icon="pencil-square" :href="route('hr.recruitment.interviews.edit', ['interviewId' => $interview->id])" wire:navigate>{{ __($t.'actions.edit') }}</x-ui.button>
-                <x-ui.button tone="secondary" wire:click="beginCancel">{{ __($t.'actions.cancel') }}</x-ui.button>
             </x-slot:actions>
+            {{-- Header rule: at most 1 primary + 2 secondary; cancelling the interview is destructive, so it lives under More. --}}
+            <x-slot:menu>
+                <flux:menu.item variant="danger" icon="x-circle" wire:click="beginCancel" data-test="interview-cancel">{{ __($t.'actions.cancel') }}</flux:menu.item>
+            </x-slot:menu>
         @endif
     </x-ui.detail-header>
 

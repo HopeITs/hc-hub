@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tracking\Observers;
 
 use App\Exceptions\InvalidParentException;
+use Illuminate\Support\Facades\DB;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Support\ProposalOwnerNotifier;
 
@@ -28,7 +29,11 @@ final class ProposalObserver
     public function saved(Proposal $proposal): void
     {
         if ($proposal->wasChanged('status') || $proposal->wasRecentlyCreated) {
-            ProposalOwnerNotifier::notifyWaiting($proposal, auth()->user());
+            $actor = auth()->user();
+
+            // Only a move that commits is announced: a rolled-back move sends
+            // nothing and leaves no once-only key behind.
+            DB::afterCommit(fn () => ProposalOwnerNotifier::notifyWaiting($proposal->fresh() ?? $proposal, $actor));
         }
     }
 

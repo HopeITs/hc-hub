@@ -8,7 +8,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Hr\Support\Reports\RecruitmentFunnelReport;
 use Modules\Hr\Support\Reports\ReportCatalog;
-use Modules\Hr\Support\Reports\ReportCsv;
+use Modules\Hr\Support\Reports\ReportXlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -31,7 +31,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.recruitment-funnel.titl
         $t = fn (string $key): string => __('hr_reports.csv.'.$key);
         $f = fn (string $key): string => __('hr_reports.funnel.'.$key);
 
-        return ReportCsv::download('recruitment-funnel-'.now()->format('Y-m-d').'.csv', [
+        return ReportXlsx::download('recruitment-funnel-'.now()->format('Y-m-d').'.xlsx', [
             ['title' => $f('where'), 'headings' => [$t('stage'), $t('applications'), $t('share'), $t('from_previous')],
                 'rows' => $r['stages']->map(fn (array $s): array => [$s['label'], $s['count'], $s['percent'].'%', $s['fromPrevious'] ?? '-'])->all()],
             ['title' => $t('summary'), 'headings' => [$t('metric'), $t('value')], 'rows' => [

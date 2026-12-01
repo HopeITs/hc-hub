@@ -36,6 +36,10 @@
             </div>
         </div>
 
+        @if ($showsInbox && ! $inTab)
+            <x-desk.phone-bar />
+        @endif
+
         {{-- The Desk icon set as symbols, once per page: every x-desk.icon on the page points at it, so the page carries each drawing once. --}}
         <x-desk.icon-sprite />
 

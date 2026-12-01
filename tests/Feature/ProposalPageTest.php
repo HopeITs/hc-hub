@@ -423,13 +423,22 @@ test('sections start folded, open and close, and stay open for the person', func
 });
 
 test('Open all is dimmed when every section is open, Close all when none is', function () {
-    proposalPageFor()
-        ->assertSeeHtml('data-test="sections-close-all"')
-        ->assertSeeHtmlInOrder(['wire:click="closeAllSections" disabled', 'data-test="sections-close-all"'])
-        ->assertDontSeeHtml('wire:click="openAllSections" disabled')
-        ->call('openAllSections')
-        ->assertSeeHtml('wire:click="openAllSections" disabled')
-        ->assertDontSeeHtml('wire:click="closeAllSections" disabled');
+    // The shared button renders its own attribute order (and disabled: classes), so each check
+    // reads the whole <button> tag for a disabled attribute.
+    $isDisabled = function (string $html, string $hook): bool {
+        expect(preg_match('/<button\b[^>]*data-test="'.$hook.'"[^>]*>/', $html, $match))->toBe(1);
+
+        return preg_match('/\sdisabled(="[^"]*")?(?=[\s>\/])/', $match[0]) === 1;
+    };
+    $page = proposalPageFor();
+
+    expect($isDisabled($page->html(), 'sections-close-all'))->toBeTrue()
+        ->and($isDisabled($page->html(), 'sections-open-all'))->toBeFalse();
+
+    $page->call('openAllSections');
+
+    expect($isDisabled($page->html(), 'sections-open-all'))->toBeTrue()
+        ->and($isDisabled($page->html(), 'sections-close-all'))->toBeFalse();
 });
 
 test('a payroll proposal shows only money, coming up, documents and history', function () {

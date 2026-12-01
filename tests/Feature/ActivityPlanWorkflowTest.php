@@ -743,13 +743,11 @@ test('a send-back reason written over several lines keeps its shape wherever it 
     app(ReviewActivityPlan::class)->sendBack($this->meal, $plan, $reason);
 
     // The reason is one block of text on the plan page and in the register's next step,
-    // and the stylesheet is what keeps its line breaks.
+    // and the pre-line utility is what keeps its line breaks.
     Livewire::actingAs($this->pm)->test('tracking::annual-plans.plan', ['activityPlan' => $plan->fresh()])
-        ->assertSeeHtml('<span class="ap-lines" dir="auto">'.e($reason).'</span>');
+        ->assertSeeHtml('<span class="whitespace-pre-line" dir="auto">'.e($reason).'</span>');
 
     Livewire::actingAs($this->pm)->test('tracking::annual-plans.plans')
-        ->assertSeeHtml('ap-lines')
+        ->assertSeeHtml('<span class="whitespace-pre-line" dir="auto">')
         ->assertSee($reason);
-
-    expect(file_get_contents(resource_path('css/annual-plan.css')))->toContain('.ap-lines { white-space: pre-line; }');
 });

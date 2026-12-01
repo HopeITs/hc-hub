@@ -3,6 +3,9 @@
 return [
     'accounts' => 'الحسابات',
     'actions' => 'الإجراءات',
+    'export_excel' => 'تصدير إلى Excel',
+    'yes' => 'نعم',
+    'no' => 'لا',
     'filter_choice' => ':label، :choice',
     'add' => 'إضافة',
     'active' => 'نشط',
@@ -38,6 +41,7 @@ return [
     'currency' => 'العملة',
     'dashboard' => 'لوحة التحكم',
     'my_reviews' => 'مراجعاتي',
+    'more_actions_name' => 'المزيد من الإجراءات لـ :name',
     'delete_name' => 'حذف :name',
     'description' => 'الوصف',
     'donor' => 'المانح',

@@ -1,5 +1,5 @@
         {{-- What the donor is owed back: every report, by when, and whether it went out. --}}
-        <section class="mt-10 min-w-0 border-t pt-8 {{ $hairline }}" aria-labelledby="reports-heading" data-donor-reports data-tour="agreement-donor-reports">
+        <section class="min-w-0" aria-labelledby="reports-heading" data-donor-reports data-tour="agreement-donor-reports">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
                 <h2 id="reports-heading" class="text-xl font-bold tracking-tight {{ $inkText }}">
                     {{ __('funding_agreements.donor_reports') }}
@@ -7,10 +7,10 @@
                 </h2>
                 <div class="flex flex-wrap items-center gap-2">
                     @can('reports.aggregate')
-                        <x-ui.button size="sm" icon="document-chart-bar" class="min-h-10 touch-manipulation" :href="route('donor-reports.compose', ['proposal' => $agreement->proposal_id])" wire:navigate data-test="compose-donor-report">{{ __('donor_reports.compose_report') }}</x-ui.button>
+                        <x-ui.button size="sm" icon="document-chart-bar" :href="route('donor-reports.compose', ['proposal' => $agreement->proposal_id])" wire:navigate data-test="compose-donor-report">{{ __('donor_reports.compose_report') }}</x-ui.button>
                     @endcan
                     @can('funding-agreements.update')
-                        <x-ui.button size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-ui.button>
+                        <x-ui.button size="sm" icon="plus" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-ui.button>
                     @endcan
                 </div>
             </div>
@@ -86,14 +86,25 @@
                                     <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('donor-reports.show', $report)" wire:navigate :aria-label="__('common.view_name', ['name' => $report->title])" data-test="view-report-{{ $report->id }}" />
                                     @unless ($report->isSubmitted())
                                         @can('submit', $report)
-                                            <x-ui.button size="sm" icon="check" class="min-h-8 touch-manipulation" wire:click="openSubmit({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-ui.button>
+                                            <x-ui.button size="sm" icon="check" wire:click="openSubmit({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-ui.button>
                                         @endcan
-                                        @can('funding-agreements.update')
-                                            <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openReportEdit({{ $report->id }})" :aria-label="__('common.edit_name', ['name' => $report->title])" />
-                                        @endcan
-                                        @can('delete', $report)
-                                            <x-ui.button tone="ghost" size="icon" icon="trash" wire:click="confirmReportDelete({{ $report->id }})" :aria-label="__('funding_agreements.delete_report_name', ['name' => $report->title])" data-test="delete-report-{{ $report->id }}" />
-                                        @endcan
+                                        {{-- Two icons at most in a row (plan 2.15): edit and delete sit in the row's More menu, delete last. --}}
+                                        @php
+                                            $canEditReport = auth()->user()->can('funding-agreements.update');
+                                            $canDeleteReport = auth()->user()->can('delete', $report);
+                                        @endphp
+                                        @if ($canEditReport || $canDeleteReport)
+                                            <x-ui.action-menu icon-only :label="__('common.more_actions_name', ['name' => $report->title])" data-test="report-menu-{{ $report->id }}">
+                                                @if ($canEditReport)
+                                                    <flux:menu.item icon="pencil-square" wire:click="openReportEdit({{ $report->id }})" data-test="edit-report-{{ $report->id }}">{{ __('common.edit') }}</flux:menu.item>
+                                                @endif
+                                                @if ($canDeleteReport)
+                                                    <x-slot:danger>
+                                                        <flux:menu.item variant="danger" icon="trash" wire:click="confirmReportDelete({{ $report->id }})" data-test="delete-report-{{ $report->id }}">{{ __('funding_agreements.delete_report_name', ['name' => $report->title]) }}</flux:menu.item>
+                                                    </x-slot:danger>
+                                                @endif
+                                            </x-ui.action-menu>
+                                        @endif
                                     @endunless
                                 </span>
                             </td>

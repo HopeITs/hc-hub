@@ -1,7 +1,9 @@
 <?php
 
+use App\Support\XlsxExport;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
@@ -11,6 +13,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Hr\Actions\Positions\DeletePosition;
@@ -19,6 +22,7 @@ use Modules\Hr\Livewire\Concerns\Positions\ManagesPositionForm;
 use Modules\Hr\Models\Department;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Employees\HrAccess;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends Component {
     use ManagesPositionForm;
@@ -77,6 +81,44 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
     #[Computed]
     public function positions(): LengthAwarePaginator
     {
+        return $this->positionsQuery()->paginate(25);
+    }
+
+    /** The positions behind the filters, every page of them, as an .xlsx workbook. */
+    public function exportXlsx(): StreamedResponse
+    {
+        Gate::authorize('positions.export');
+
+        return XlsxExport::download(
+            'positions_'.now()->format('Y-m-d').'.xlsx',
+            [
+                __('hr_employees.fields.id'), __('hr_positions.fields.title_en'), __('hr_positions.fields.title_ar'), __('common.program'),
+                __('hr_positions.fields.center_id'), __('hr_positions.fields.department_id'), __('hr_positions.fields.city_id'),
+                __('hr_positions.fields.job_level_id'), __('hr_positions.fields.direct_manager_id'), __('hr_positions.fields.seats'),
+                __('hr_positions.fields.filled_seats'), __('hr_positions.fields.is_active'), __('hr_positions.fields.is_critical'),
+            ],
+            $this->positionsQuery()->lazy(200)->map(fn (Position $position): array => [
+                $position->id,
+                $position->title_en,
+                $position->title_ar,
+                Program::nameOf($position->program_id),
+                $position->center_id === null ? '' : Center::nameOf($position->center_id),
+                Department::nameOf((int) $position->department_id),
+                City::nameOf($position->city_id),
+                $position->jobLevel?->name,
+                $position->directManager?->title,
+                (int) $position->max_emp,
+                (int) $position->exist_emp,
+                __($position->is_active ? 'common.yes' : 'common.no'),
+                __($position->is_critical ? 'common.yes' : 'common.no'),
+            ]),
+            sheetName: __('hr_positions.titles.index'),
+        );
+    }
+
+    /** @return Builder<Position> */
+    private function positionsQuery(): Builder
+    {
         $cities = HrAccess::cityIds(Auth::user());
 
         return Position::query()
@@ -89,8 +131,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
             ->when($this->program !== '', fn ($query) => $query->where('positions.program_id', (int) $this->program))
             ->when($this->department !== '', fn ($query) => $query->where('positions.department_id', (int) $this->department))
             ->when($this->seats === 'open', fn ($query) => $query->whereColumn('positions.exist_emp', '<', 'positions.max_emp'))
-            ->orderBy(app()->getLocale() === 'ar' ? 'title_ar' : 'title_en')
-            ->paginate(25);
+            ->orderBy(app()->getLocale() === 'ar' ? 'title_ar' : 'title_en');
     }
 
     /**
@@ -142,8 +183,6 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
 };
 ?>
 
-@use('Modules\Core\Models\Center')
-
 @php
     $positions = $this->positions;
     $hasFilters = $search !== '' || $city !== '' || $program !== '' || $department !== '' || $seats !== '';
@@ -192,6 +231,11 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
         @endcan
         @can('positions.view-replacements')
             <x-ui.button icon="exclamation-triangle" :href="route('hr.positions.critical')" wire:navigate data-test="critical-positions">{{ __('hr_positions.critical.title') }}</x-ui.button>
+        @endcan
+        @can('positions.export')
+            <x-ui.action-menu data-test="positions-more">
+                <flux:menu.item icon="arrow-down-tray" wire:click="exportXlsx" data-test="export-positions">{{ __('common.export_excel') }}</flux:menu.item>
+            </x-ui.action-menu>
         @endcan
         @can('create', \Modules\Hr\Models\Position::class)
             <x-ui.button tone="primary" icon="plus" wire:click="openPosition" data-test="create-position" data-quick-create>{{ __('hr_positions.actions.add') }}</x-ui.button>

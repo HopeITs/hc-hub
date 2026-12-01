@@ -252,72 +252,56 @@ new #[Layout('layouts::desk'), Title('titles.strategy')] class extends Component
 @endphp
 
 <div class="dk-story dk-strat" data-test="strategy-page">
-    <div>
-        <a class="dk-back" href="{{ \App\Support\BackUrl::for(route('strategies.index')) }}" wire:navigate data-story-back><x-desk.icon name="back" class="dk-flip" />{{ __('common.strategies') }}</a>
+    <x-ui.detail-header
+        :back="\App\Support\BackUrl::for(route('strategies.index'))"
+        :breadcrumbs="[['label' => __('common.strategies'), 'url' => route('strategies.index')], ['label' => $strategy->name]]"
+        :title="$strategy->name"
+    >
+        <x-slot:meta>
+            <span @class(['dk-pill', 'dk-good' => $status === 'active', 'dk-act' => $status === 'upcoming', 'dk-mute' => $status === 'completed']) data-test="strategy-status">{{ match ($status) {
+                'active' => __('strategies.status_active'),
+                'upcoming' => __('strategies.upcoming'),
+                default => __('strategies.status_completed'),
+            } }}</span>
+            <span>
+                @if ($status === 'active')
+                    {!! __('strategies.year_of_total_span', [
+                        'current' => '<bdi>'.($currentYear - $strategy->start_year + 1).'</bdi>',
+                        'total' => '<bdi>'.$spanYears.'</bdi>',
+                        'start' => $monthYear($strategy->start_year, 1),
+                        'end' => $monthYear($strategy->end_year, 12),
+                    ]) !!}
+                @else
+                    {!! __('strategies.span_dates', ['start' => $monthYear($strategy->start_year, 1), 'end' => $monthYear($strategy->end_year, 12)]) !!}
+                @endif
+            </span>
+        </x-slot:meta>
 
-        <nav class="dk-crumb" aria-label="{{ __('ui.breadcrumb') }}">
-            <a href="{{ route('strategies.index') }}" wire:navigate>{{ __('common.strategies') }}</a>
-            ›
-            <span aria-current="page">{{ $strategy->name }}</span>
-        </nav>
+        @if ($this->canEditStrategies)
+            <x-slot:actions>
+                <x-ui.button icon="pencil-square" wire:click="openEditModal({{ $strategy->id }})" data-test="edit-strategy-button">{{ __('strategies.edit_details') }}</x-ui.button>
+            </x-slot:actions>
+        @endif
 
-        <div class="dk-story-h dk-strat-h">
-            <div class="min-w-0">
-                <p class="dk-eyebrow">{{ __('common.strategy') }}</p>
-                <h1 class="page-title">{{ $strategy->name }}</h1>
-                <p class="dk-strat-meta">
-                    <span @class(['dk-pill', 'dk-good' => $status === 'active', 'dk-act' => $status === 'upcoming', 'dk-mute' => $status === 'completed']) data-test="strategy-status">{{ match ($status) {
-                        'active' => __('strategies.status_active'),
-                        'upcoming' => __('strategies.upcoming'),
-                        default => __('strategies.status_completed'),
-                    } }}</span>
-                    <span>
-                        @if ($status === 'active')
-                            {!! __('strategies.year_of_total_span', [
-                                'current' => '<bdi>'.($currentYear - $strategy->start_year + 1).'</bdi>',
-                                'total' => '<bdi>'.$spanYears.'</bdi>',
-                                'start' => $monthYear($strategy->start_year, 1),
-                                'end' => $monthYear($strategy->end_year, 12),
-                            ]) !!}
-                        @else
-                            {!! __('strategies.span_dates', ['start' => $monthYear($strategy->start_year, 1), 'end' => $monthYear($strategy->end_year, 12)]) !!}
-                        @endif
-                    </span>
-                </p>
-            </div>
+        @if ($this->canLinkPrograms || $this->canDeleteStrategies)
+            <x-slot:menu>
+                @if ($this->canLinkPrograms)
+                    <flux:menu.item wire:click="openProgramsModal({{ $strategy->id }})" data-test="strategy-link-programs">{{ __('strategies.link_programs') }}</flux:menu.item>
+                @endif
+            </x-slot:menu>
+        @endif
 
-            @if ($this->canEditStrategies || $this->canLinkPrograms || $this->canDeleteStrategies)
-                <div class="dk-strat-acts">
-                    @if ($this->canEditStrategies)
-                        <button type="button" class="dk-btn" wire:click="openEditModal({{ $strategy->id }})" data-test="edit-strategy-button"><x-desk.icon name="edit" />{{ __('strategies.edit_details') }}</button>
-                    @endif
-
-                    @if ($this->canLinkPrograms || $this->canDeleteStrategies)
-                        <flux:dropdown position="bottom" align="end">
-                            <button type="button" class="dk-btn group" aria-label="{{ __('strategies.more_actions') }}" data-test="strategy-more-actions">
-                                <span aria-hidden="true">⋯</span><span class="sr-only group-focus-visible:not-sr-only">{{ __('strategies.more_actions') }}</span>
-                            </button>
-
-                            <flux:menu>
-                                @if ($this->canLinkPrograms)
-                                    <flux:menu.item wire:click="openProgramsModal({{ $strategy->id }})" data-test="strategy-link-programs">{{ __('strategies.link_programs') }}</flux:menu.item>
-                                @endif
-
-                                @if ($this->canDeleteStrategies)
-                                    @if ($deleteBlocker === null)
-                                        <flux:menu.item variant="danger" wire:click="confirmDelete({{ $strategy->id }})" data-test="delete-strategy-button">{{ __('strategies.delete_strategy') }}</flux:menu.item>
-                                    @else
-                                        <flux:menu.item variant="danger" disabled aria-describedby="delete-strategy-reason" data-test="delete-strategy-button">{{ __('strategies.delete_strategy') }}</flux:menu.item>
-                                        <p id="delete-strategy-reason" class="max-w-64 px-2 pb-1.5 text-xs text-secondary-medium dark:text-ink-muted" data-test="delete-strategy-reason">{{ $deleteBlocker }}</p>
-                                    @endif
-                                @endif
-                            </flux:menu>
-                        </flux:dropdown>
-                    @endif
-                </div>
-            @endif
-        </div>
-    </div>
+        @if ($this->canDeleteStrategies)
+            <x-slot:menuDanger>
+                @if ($deleteBlocker === null)
+                    <flux:menu.item variant="danger" wire:click="confirmDelete({{ $strategy->id }})" data-test="delete-strategy-button">{{ __('strategies.delete_strategy') }}</flux:menu.item>
+                @else
+                    <flux:menu.item variant="danger" disabled aria-describedby="delete-strategy-reason" data-test="delete-strategy-button">{{ __('strategies.delete_strategy') }}</flux:menu.item>
+                    <p id="delete-strategy-reason" class="max-w-64 px-2 pb-1.5 text-xs text-secondary-medium dark:text-ink-muted" data-test="delete-strategy-reason">{{ $deleteBlocker }}</p>
+                @endif
+            </x-slot:menuDanger>
+        @endif
+    </x-ui.detail-header>
 
     @php
         $notSetUp = $this->allPrograms->isEmpty();

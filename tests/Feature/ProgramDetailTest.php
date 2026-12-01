@@ -63,7 +63,7 @@ test('the program breadcrumb leads back through the strategies list and the prog
         ->get(route('programs.show', $program))
         ->assertSee('<a href="'.route('strategies.index').'" wire:navigate.hover>'.__('common.strategies').'</a>', false)
         ->assertSee('<a href="'.route('strategies.show', $strategy).'" wire:navigate.hover>Country Strategy</a>', false)
-        ->assertSee('<span aria-current="page">Water Security</span>', false);
+        ->assertSeeInOrder(['aria-current="page"', 'Water Security'], false);
 });
 
 test('the program back link returns to the strategy page it was opened from', function () {

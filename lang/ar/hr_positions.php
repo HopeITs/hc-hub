@@ -36,6 +36,8 @@ return [
         'responsibilities' => 'المسؤوليات',
         'max_emp' => 'المقاعد',
         'seats' => 'المقاعد',
+        'filled_seats' => 'المقاعد المشغولة',
+        'is_critical' => 'حرج',
         'is_active' => 'فعال',
     ],
 

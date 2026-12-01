@@ -74,9 +74,9 @@ function uiDebtCounts(): array
 test('UI debt never goes up', function () {
     $ceilings = [
         'smallFonts' => 0,
-        'arbitraryTextSizes' => 18,
-        'rawButtons' => 616,
-        'importantOverrides' => 397,
+        'arbitraryTextSizes' => 12,
+        'rawButtons' => 551,
+        'importantOverrides' => 366,
         'rawHexColours' => 25,
     ];
 

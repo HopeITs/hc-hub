@@ -40,6 +40,21 @@ final class Destinations
     private const array OutsideSidebar = ['notifications.index', 'notification-settings.edit'];
 
     /**
+     * The pages the phone's bottom bar offers (under 640px), most wanted first: the bar shows the
+     * first four of these the viewer may open, then "More". Change the bar by editing this one list.
+     *
+     * @var list<string>
+     */
+    public const array PhoneShortcuts = ['dashboard', 'tasks.index', 'calendar.index', 'security.edit', 'projects.index', 'reports.index'];
+
+    /**
+     * Shortcuts the bottom bar names differently from the sidebar: route => translation key.
+     *
+     * @var array<string, string>
+     */
+    private const array PhoneLabels = ['security.edit' => 'navigation.phone_settings'];
+
+    /**
      * Sidebar group => its heading's translation key.
      *
      * @var array<string, string>
@@ -83,6 +98,26 @@ final class Destinations
     public function for(User $user, ?string $group = null): array
     {
         return $this->offered[$this->memoKey($user).'|'.app()->getLocale().'|'.($group ?? '*')] ??= $this->offeredTo($user, $group);
+    }
+
+    /**
+     * The bottom bar's shortcuts for this viewer: the first four of PhoneShortcuts they may open.
+     *
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, module: string|null}>
+     */
+    public function phoneShortcutsFor(User $user): array
+    {
+        $offered = collect($this->for($user))->keyBy('route');
+
+        return collect(self::PhoneShortcuts)
+            ->map(fn (string $route): ?array => $offered->get($route))
+            ->filter()
+            ->take(4)
+            ->map(fn (array $shortcut): array => isset(self::PhoneLabels[$shortcut['route']])
+                ? [...$shortcut, 'label' => __(self::PhoneLabels[$shortcut['route']])]
+                : $shortcut)
+            ->values()
+            ->all();
     }
 
     /**

@@ -79,9 +79,10 @@ test('the agreement page opens on its totals and a table of every tranche', func
         ->assertSee('Operations USD')
         ->assertSeeHtml('data-transfer-state="late"')
         ->assertSeeHtml('data-attention')
+        ->assertSeeHtml(e(route('transfers.index', ['agreement' => $agreement->id])))
+        ->set('tab', 'connections')
         ->assertSeeHtml('data-connections')
-        ->assertSeeHtml('href="'.route('donors.show', $agreement->donor).'"')
-        ->assertSeeHtml(e(route('transfers.index', ['agreement' => $agreement->id])));
+        ->assertSeeHtml('href="'.route('donors.show', $agreement->donor).'"');
 });
 
 test('the agreement page overview shows the dial and the journeys instead of the tables', function () {
@@ -109,6 +110,7 @@ test('the agreement page lists donor reports as a table with their state and act
 
     Livewire::actingAs($this->user)
         ->test('tracking::funding-agreements.show', ['donorProposal' => $agreement])
+        ->set('tab', 'reports')
         ->assertSeeHtml('data-donor-report="'.$overdue->id.'"')
         ->assertSeeHtml('data-donor-report="'.$sent->id.'"')
         ->assertSee('Interim financial report')

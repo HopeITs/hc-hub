@@ -16,7 +16,7 @@
                 <span class="type-label {{ $mutedText }}">{{ $reading['label'] }}</span>
 
                 <span @class([
-                    'mt-2 flex min-w-0 items-baseline gap-0.5 text-4xl leading-none font-extrabold tracking-tight tabular-nums @xl/detail:text-5xl @5xl/detail:text-[3.5rem]',
+                    'mt-2 flex min-w-0 items-baseline gap-0.5 text-4xl leading-none font-extrabold tracking-tight tabular-nums @xl/detail:text-5xl @5xl/detail:text-6xl',
                     'text-status-critical' => $reading['alarm'],
                     $inkText => ! $reading['alarm'],
                 ])>

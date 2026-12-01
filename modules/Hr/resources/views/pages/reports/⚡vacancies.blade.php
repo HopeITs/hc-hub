@@ -12,7 +12,7 @@ use Modules\Hr\Models\Department;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Reports\PositionVacanciesReport;
 use Modules\Hr\Support\Reports\ReportCatalog;
-use Modules\Hr\Support\Reports\ReportCsv;
+use Modules\Hr\Support\Reports\ReportXlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -43,7 +43,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.vacancies.title')] clas
         $groups = fn ($rows): array => $rows->map(fn (array $g): array => [$g['label'], $g['positions'], $g['capacity'], $g['filled'], $g['vacant'], $g['percent'] === null ? '-' : $g['percent'].'%'])->all();
         $heads = fn (string $first): array => [$first, $t('positions'), $t('capacity'), $t('in_post'), $t('vacant'), $t('filled')];
 
-        return ReportCsv::download('position-vacancies-'.now()->format('Y-m-d').'.csv', [
+        return ReportXlsx::download('position-vacancies-'.now()->format('Y-m-d').'.xlsx', [
             ['title' => $t('summary'), 'headings' => [$t('metric'), $t('value')], 'rows' => [
                 [$t('positions'), $r['positions']],
                 [$t('capacity'), $r['capacity']],

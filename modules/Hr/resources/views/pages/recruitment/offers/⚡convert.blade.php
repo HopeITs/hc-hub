@@ -357,7 +357,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                             <p class="text-sm {{ $muted }}">{{ $matches->isEmpty() ? __('hr_recruitment.applicant_ui.conversions.no_matches') : __('hr_recruitment.applicant_ui.conversions.no_linkable') }}</p>
                         @endforelse
                         @error('employeeId')
-                            <p role="alert" class="text-sm text-primary">{{ $message }}</p>
+                            <p role="alert" class="text-sm text-status-critical">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -379,7 +379,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                         <label class="flex items-center gap-2"><input type="radio" wire:model.live="mode" value="{{ Conversions::MODE_LINK }}" @disabled($linkable->isEmpty())> {{ __('hr_recruitment.applicant_ui.conversions.mode_link') }}</label>
                     </fieldset>
                     @error('mode')
-                        <p role="alert" class="text-sm text-primary">{{ $message }}</p>
+                        <p role="alert" class="text-sm text-status-critical">{{ $message }}</p>
                     @enderror
 
                     @if ($mode === Conversions::MODE_CREATE)
@@ -420,7 +420,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                             <div>
                                 <flux:checkbox wire:model="confirmNotDuplicate" :label="__('hr_recruitment.applicant_ui.conversions.confirm_not_duplicate')" />
                                 @error('confirmNotDuplicate')
-                                    <p role="alert" class="mt-1 text-sm text-primary">{{ $message }}</p>
+                                    <p role="alert" class="mt-1 text-sm text-status-critical">{{ $message }}</p>
                                 @enderror
                             </div>
                         @endif

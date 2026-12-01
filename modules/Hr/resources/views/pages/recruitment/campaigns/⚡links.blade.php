@@ -199,10 +199,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.public_link.title')] class 
                 @if ($shareUrl !== '')
                     <div class="flex flex-col gap-2 sm:flex-row" x-data="{ copied: false }">
                         <flux:input x-ref="url" readonly :value="$shareUrl" dir="ltr" class="flex-1" :aria-label="__('hr_recruitment.public_link.copy_now')" x-on:focus="$el.select()" />
-                        <flux:button variant="primary" icon="clipboard" x-on:click="navigator.clipboard.writeText(@js($shareUrl)); copied = true; setTimeout(() => copied = false, 1800)">
+                        <x-ui.button tone="primary" icon="clipboard" x-on:click="navigator.clipboard.writeText(@js($shareUrl)); copied = true; setTimeout(() => copied = false, 1800)">
                             <span x-show="!copied">{{ __('hr_recruitment.public_link.copy') }}</span>
                             <span x-cloak x-show="copied">{{ __('hr_recruitment.public_link.copied') }}</span>
-                        </flux:button>
+                        </x-ui.button>
                         <x-ui.button tone="secondary" icon="arrow-top-right-on-square" :href="$shareUrl" target="_blank" rel="noopener">{{ __('hr_recruitment.public_link.open_page') }}</x-ui.button>
                     </div>
                 @else
@@ -236,7 +236,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.public_link.title')] class 
                     <div class="flex flex-wrap items-center gap-2">
                         @if ($activeLink)
                             <x-ui.button tone="secondary" wire:click="$set('confirmRegenerate', true)">{{ __('hr_recruitment.public_link.regenerate') }}</x-ui.button>
-                            <flux:button variant="danger" wire:click="$set('confirmDisable', true)">{{ __('hr_recruitment.public_link.disable') }}</flux:button>
+                            <x-ui.button tone="danger" wire:click="$set('confirmDisable', true)">{{ __('hr_recruitment.public_link.disable') }}</x-ui.button>
                         @else
                             <x-ui.button tone="primary" icon="link" wire:click="generate" wire:loading.attr="disabled" wire:target="generate">{{ __('hr_recruitment.public_link.generate') }}</x-ui.button>
                         @endif

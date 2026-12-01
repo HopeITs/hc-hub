@@ -20,7 +20,7 @@
     ];
 @endphp
 
-<div class="ap-sections" x-data="{
+<div class="flex min-w-0 flex-col gap-4.5" x-data="{
         current: 'proposal',
         init() {
             const observer = new IntersectionObserver((entries) => {
@@ -34,39 +34,39 @@
             this.current = id;
         },
     }">
-    <nav class="ap-index" aria-label="{{ __('common.sections_in_this_form') }}" data-plan-index>
+    <nav class="sticky top-0 z-5 flex flex-wrap gap-1.5 rounded-panel border border-panel-border bg-paper p-1.5 shadow-card" aria-label="{{ __('common.sections_in_this_form') }}" data-plan-index>
         @foreach ($sections as $index => $section)
-            <a href="#plan-{{ $section['id'] }}" @click.prevent="go('{{ $section['id'] }}')"
-                class="ap-index-item is-{{ $section['state'] }}" :class="{ 'is-current': current === '{{ $section['id'] }}' }"
-                :aria-current="current === '{{ $section['id'] }}' ? 'true' : null" data-plan-index-item="{{ $section['id'] }}">
-                <i aria-hidden="true">{{ $section['state'] === 'done' ? '✓' : $index + 1 }}</i>
+            <a href="#plan-{{ $section['id'] }}" x-on:click.prevent="go('{{ $section['id'] }}')"
+                class="flex min-h-9.5 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-desk-ink-2 hover:bg-tint" :class="{ 'bg-brand-soft text-brand-ink': current === '{{ $section['id'] }}' }"
+                :aria-current="current === '{{ $section['id'] }}' ? 'true' : null" data-plan-index-item="{{ $section['id'] }}" data-section-state="{{ $section['state'] }}">
+                <span @class(['grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold', 'bg-status-good-soft text-status-good' => $section['state'] === 'done', 'bg-status-warn-soft text-status-warn' => $section['state'] === 'attention', 'bg-sunk text-desk-ink-2' => $section['state'] === 'todo']) aria-hidden="true">{{ $section['state'] === 'done' ? '✓' : ($section['state'] === 'attention' ? '!' : $index + 1) }}</span>
                 <span>{{ $section['label'] }}</span>
             </a>
         @endforeach
     </nav>
 
-    <div id="plan-proposal" data-plan-section="proposal">@include('tracking::pages.annual-plans._plan-step-proposal')</div>
-    <div id="plan-activities" data-plan-section="activities">@include('tracking::pages.annual-plans._plan-step-activities', ['picksUnsaved' => $picksUnsaved])</div>
-    <div id="plan-dates" data-plan-section="dates">
+    <div id="plan-proposal" class="scroll-mt-18" data-plan-section="proposal">@include('tracking::pages.annual-plans._plan-step-proposal')</div>
+    <div id="plan-activities" class="scroll-mt-18" data-plan-section="activities">@include('tracking::pages.annual-plans._plan-step-activities', ['picksUnsaved' => $picksUnsaved])</div>
+    <div id="plan-dates" class="scroll-mt-18" data-plan-section="dates">
         @if ($items->isEmpty())
-            <section class="ap-card" data-plan-step="dates">
-                <div>
-                    <h2>{{ __('annual_plans.wf.dates_title') }}</h2>
-                    <p class="ap-q">{{ __('annual_plans.wf.dates_need_activities') }}</p>
+            <x-ui.panel data-plan-step="dates">
+                <div class="p-5">
+                    <h2 class="text-lg font-bold">{{ __('annual_plans.wf.dates_title') }}</h2>
+                    <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.dates_need_activities') }}</p>
                 </div>
-            </section>
+            </x-ui.panel>
         @else
             @include('tracking::pages.annual-plans._plan-step-dates')
         @endif
     </div>
-    <div id="plan-send" data-plan-section="send">
+    <div id="plan-send" class="scroll-mt-18" data-plan-section="send">
         @if ($items->isNotEmpty())
             @include('tracking::pages.annual-plans._plan-step-send')
         @endif
     </div>
 
-    <div class="ap-foot" data-plan-footer>
-        <span class="ap-sp ap-sm" data-plan-footer-state>
+    <div class="sticky bottom-0 z-5 flex flex-wrap items-center gap-2.5 rounded-panel border border-panel-border bg-paper p-3 shadow-card" data-plan-footer>
+        <span class="min-w-0 flex-1 text-sm" data-plan-footer-state>
             @if ($picksUnsaved && $picked !== [])
                 {{ __('annual_plans.wf.footer_save_activities') }}
             @elseif ($items->isEmpty())
@@ -78,8 +78,8 @@
             @endif
         </span>
         @if (! $allReady || $picksUnsaved)
-            <button type="button" class="dk-btn" @click="go('{{ $items->isEmpty() || $picksUnsaved ? 'activities' : 'dates' }}')" data-test="plan-show-missing">{{ __('annual_plans.wf.footer_show_me') }}</button>
+            <x-ui.button tone="neutral" size="sm" type="button" x-on:click="go('{{ $items->isEmpty() || $picksUnsaved ? 'activities' : 'dates' }}')" data-test="plan-show-missing">{{ __('annual_plans.wf.footer_show_me') }}</x-ui.button>
         @endif
-        <button type="button" class="dk-btn dk-primary" wire:click="submitPlan" wire:loading.attr="disabled" wire:target="submitPlan" @disabled(! $allReady || $picksUnsaved) data-test="send-to-meal">{{ __('annual_plans.wf.send_button') }} ✓</button>
+        <x-ui.button tone="primary" size="sm" type="button" wire:click="submitPlan" wire:loading.attr="disabled" wire:target="submitPlan" :disabled="! $allReady || $picksUnsaved" data-test="send-to-meal">{{ __('annual_plans.wf.send_button') }} ✓</x-ui.button>
     </div>
 </div>

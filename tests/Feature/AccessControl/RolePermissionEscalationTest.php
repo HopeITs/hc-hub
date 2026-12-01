@@ -74,8 +74,10 @@ test('a non-admin cannot change a role that carries user-management rights', fun
     expect($auditors->fresh()->hasPermissionTo('access-management.manage-users'))->toBeTrue();
 });
 
-test('a non-admin can still change ordinary permissions of an ordinary role', function () {
-    ($this->rolesTab)($this->clerk, $this->meal)
+test('a non-admin can still add an ordinary permission they hold to an ordinary role', function () {
+    $this->clerk->givePermissionTo('projects.create');
+
+    ($this->rolesTab)($this->clerk->fresh(), $this->meal)
         ->set('rolePermissionIds', [...permissionIdsOf($this->meal), Permission::findByName('projects.create', 'web')->id])
         ->call('saveRolePermissions')
         ->assertHasNoErrors();
@@ -83,8 +85,19 @@ test('a non-admin can still change ordinary permissions of an ordinary role', fu
     expect($this->meal->fresh()->hasPermissionTo('projects.create'))->toBeTrue();
 });
 
+test('a non-admin cannot add a permission they do not hold to an ordinary role', function () {
+    ($this->rolesTab)($this->clerk, $this->meal)
+        ->set('rolePermissionIds', [...permissionIdsOf($this->meal), Permission::findByName('projects.create', 'web')->id])
+        ->call('saveRolePermissions')
+        ->assertForbidden();
+
+    expect($this->meal->fresh()->hasPermissionTo('projects.create'))->toBeFalse();
+});
+
 test('select all leaves user-management permissions alone for a non-admin', function () {
-    $selected = ($this->rolesTab)($this->clerk, $this->meal)
+    $this->clerk->givePermissionTo('projects.create');
+
+    $selected = ($this->rolesTab)($this->clerk->fresh(), $this->meal)
         ->call('selectAllRolePermissions')
         ->get('rolePermissionIds');
 

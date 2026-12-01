@@ -256,7 +256,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.invites')] class
                     </tr>
                 @endforeach
             </x-ui.data-table>
-            <div class="mt-4"><flux:pagination :paginator="$rows" scroll-to="#recruitment-invites-heading" /></div>
+            <div class="mt-4"><x-ui.pager :paginator="$rows" scroll-to="#recruitment-invites-heading" /></div>
         @endif
     </x-desk.register>
 

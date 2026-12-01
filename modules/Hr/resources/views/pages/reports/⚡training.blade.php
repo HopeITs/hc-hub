@@ -9,7 +9,7 @@ use Livewire\Component;
 use Modules\Hr\Models\Course;
 use Modules\Hr\Models\CourseCategory;
 use Modules\Hr\Support\Reports\ReportCatalog;
-use Modules\Hr\Support\Reports\ReportCsv;
+use Modules\Hr\Support\Reports\ReportXlsx;
 use Modules\Hr\Support\Reports\TrainingReport;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -38,7 +38,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.training.title')] class
         $t = fn (string $key): string => __('hr_reports.csv.'.$key);
         $share = fn ($rows): array => $rows->map(fn (array $x): array => [$x['label'], $x['count'], $x['percent'].'%'])->all();
 
-        return ReportCsv::download('training-report-'.now()->format('Y-m-d').'.csv', [
+        return ReportXlsx::download('training-report-'.now()->format('Y-m-d').'.xlsx', [
             ['title' => $t('summary'), 'headings' => [$t('metric'), $t('value')], 'rows' => [
                 [$t('year'), $r['year'] ?? __('hr_reports.training.all_years')],
                 [__('hr_reports.training.courses'), $r['courses']],

@@ -10,8 +10,8 @@
     $fixedSchedule = (int) ($form['schedule_mode'] ?? 0) === ScheduleMode::Fixed->value;
 @endphp
 
-<x-ui.panel :title="__('hr_contracts.form.schedule')">
-    <div class="p-4 {{ $grid }}">
+<x-ui.form-section :title="__('hr_contracts.form.schedule')" :fields="['form.schedule_mode', 'form.weekly_hours', 'form.work_day_from', 'form.work_day_to', 'form.work_weekdays', 'form.work_hours_from', 'form.work_hours_to', 'form.work_hours_2_from', 'form.work_hours_2_to', 'form.flex_days_per_week', 'form.flex_hours_per_week', 'form.flex_hours_per_month', 'form.flex_custom_en', 'form.flex_custom_ar']">
+    <div class="{{ $grid }}">
         <x-ui.form-select wire:model.live="form.schedule_mode" :label="__('hr_contracts.fields.schedule_mode')" required>
             <option value="{{ ScheduleMode::Fixed->value }}">{{ __('hr_contracts.schedule.fixed') }}</option>
             <option value="{{ ScheduleMode::Flexible->value }}">{{ __('hr_contracts.schedule.flexible') }}</option>
@@ -77,4 +77,4 @@
             </div>
         @endif
     </div>
-</x-ui.panel>
+</x-ui.form-section>

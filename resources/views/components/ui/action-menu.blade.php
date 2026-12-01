@@ -1,4 +1,4 @@
-@props(['label' => null])
+@props(['label' => null, 'iconOnly' => false])
 
 @php
     $label ??= __('ui.more_actions');
@@ -9,7 +9,12 @@
      menu gives arrow-key navigation, Esc to close and focus back on the trigger. Items are
      <flux:menu.item> (add variant="danger" to a destructive one). --}}
 <flux:dropdown position="bottom" align="end" data-action-menu>
-    <x-ui.button icon="ellipsis-horizontal" icon:trailing="chevron-down" {{ $attributes }}>{{ $label }}</x-ui.button>
+    @if ($iconOnly)
+        {{-- Table rows: a quiet icon-only trigger (label read by screen readers and shown as a tooltip). --}}
+        <x-ui.button tone="ghost" size="sm" icon="ellipsis-horizontal" :aria-label="$label" {{ $attributes }} />
+    @else
+        <x-ui.button icon="ellipsis-horizontal" icon:trailing="chevron-down" {{ $attributes }}>{{ $label }}</x-ui.button>
+    @endif
     <flux:menu>
         {{ $slot }}
         @isset($danger)

@@ -107,3 +107,24 @@ test('the employee list refuses to archive for a login that may not delete', fun
 
     expect($employee->fresh()->archived_at)->toBeNull();
 });
+
+test('the employee list row keeps view and edit visible and puts toggle, archive and delete in the More menu', function () {
+    $user = User::factory()->create()
+        ->givePermissionTo(Permission::findOrCreate('employees.view'), Permission::findOrCreate('employees.update'), Permission::findOrCreate('employees.delete'))
+        ->refresh();
+    $employee = Employee::factory()->create();
+    Contract::factory()->for($employee)->create();
+
+    $html = Livewire::actingAs($user)->test('hr::employees.index')->html();
+    $row = substr($html, strpos($html, 'data-employee="'.$employee->id.'"'));
+    $row = substr($row, 0, strpos($row, '</tr>'));
+
+    $menuAt = strpos($row, 'data-action-menu');
+    $archiveAt = strpos($row, 'data-test="archive-employee-'.$employee->id.'"');
+    $deleteAt = strpos($row, "confirm('delete'") ?: strpos($row, 'confirm(&#039;delete&#039;');
+
+    expect($menuAt)->not->toBeFalse()
+        ->and(strpos($row, '/edit'))->toBeLessThan($menuAt)
+        ->and($archiveAt)->toBeGreaterThan($menuAt)
+        ->and($deleteAt)->toBeGreaterThan($archiveAt);
+});

@@ -106,8 +106,8 @@
                                     aria-label="{{ __('proposals.grant_term_from_to', ['from' => $term['start']->translatedFormat(__('formats.date')), 'to' => $term['end']->translatedFormat(__('formats.date'))]) }}"
                                 ></span>
                                 <span
-                                    class="chrono-handle absolute top-1/2 size-3.5 rounded-full border-2 border-white bg-secondary-dark opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 dark:border-surface-1 dark:bg-ink"
-                                    :class="scrubbing && 'opacity-100!'"
+                                    class="chrono-handle absolute top-1/2 size-3.5 rounded-full border-2 border-white bg-secondary-dark transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 dark:border-surface-1 dark:bg-ink"
+                                    :class="scrubbing ? 'opacity-100' : 'opacity-0'"
                                     :style="`inset-inline-start: ${percent}%`"
                                     aria-hidden="true"
                                 ></span>

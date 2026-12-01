@@ -10,11 +10,11 @@ return [
 
     'upload' => [
         'title' => 'Upload the attendance report',
-        'lead' => 'Choose the report saved by the attendance program (its .xls, or a .csv). It is read and shown first; nothing is stored until you confirm.',
+        'lead' => 'Choose the report saved by the attendance program (its .xls, an .xlsx, or a .csv). It is read and shown first; nothing is stored until you confirm.',
         'choose' => 'The attendance report',
         'read' => 'Read the report',
         'file-help' => 'Uploading the same file again, or an overlapping one, never counts a punch twice.',
-        'workbook' => 'This file could not be read. Upload the .xls exactly as the attendance program saves it (not opened and saved again in Excel), or save it as CSV.',
+        'workbook' => 'This file could not be read. Upload the .xls exactly as the attendance program saves it (not opened and saved again in Excel as .xls), an .xlsx workbook, or a CSV.',
         'no-columns' => 'No "AC-No" and "Time" columns were found. Is this the attendance report?',
         'counts' => ':punches punches · :numbers device numbers',
         'punches' => 'Punches',

@@ -3,6 +3,9 @@
 return [
     'accounts' => 'Accounts',
     'actions' => 'Actions',
+    'export_excel' => 'Export to Excel',
+    'yes' => 'Yes',
+    'no' => 'No',
     'filter_choice' => ':label, :choice',
     'add' => 'Add',
     'active' => 'Active',
@@ -38,6 +41,7 @@ return [
     'currency' => 'Currency',
     'dashboard' => 'Dashboard',
     'my_reviews' => 'My reviews',
+    'more_actions_name' => 'More actions for :name',
     'delete_name' => 'Delete :name',
     'description' => 'Description',
     'donor' => 'Donor',

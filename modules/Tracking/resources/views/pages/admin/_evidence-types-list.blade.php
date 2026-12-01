@@ -11,7 +11,6 @@
 @php
     $readsArabic = app()->getLocale() === 'ar';
     $total = $evidenceTypes->count();
-    $badgeClasses = 'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold leading-4';
 @endphp
 
 {{--
@@ -52,19 +51,16 @@
             <span class="w-8 shrink-0 text-center font-mono text-xs font-semibold tabular-nums text-secondary-medium dark:text-ink-muted" dir="ltr" aria-label="{{ __('evidence_types.position', ['position' => $loop->iteration]) }}">{{ $loop->iteration }}</span>
 
             <div class="min-w-40 flex-1 basis-48">
-                <p class="text-[15px] font-semibold leading-snug" dir="auto">{{ $displayName }}</p>
+                <p class="type-heading" dir="auto">{{ $displayName }}</p>
                 @if ($secondaryName !== null)
                     <p class="mt-0.5 text-sm text-secondary-medium dark:text-ink-muted" dir="auto">{{ $secondaryName }}</p>
                 @endif
                 @if (! $evidenceType->is_active)
-                    <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 type-meta text-secondary-medium dark:text-ink-muted">
-                        <span class="{{ $badgeClasses }} border-secondary-light text-secondary-dark dark:border-line-strong dark:text-ink" data-test="evidence-type-inactive-badge">
-                            <flux:icon.pause-circle variant="micro" class="size-3" aria-hidden="true" />{{ __('evidence_types.inactive') }}
-                        </span>
-                    </div>
+                    <x-ui.chip tone="neutral" icon="pause-circle" class="mt-1" data-test="evidence-type-inactive-badge">{{ __('evidence_types.inactive') }}</x-ui.chip>
                 @endif
             </div>
 
+            {{-- Two icons at most in a row (plan 2.15): the arrows stay visible; edit, (de)activate and delete sit in the row's More menu, delete last. --}}
             <div class="ms-auto flex shrink-0 flex-wrap items-center gap-1">
                 <x-ui.button
                     tone="ghost" size="icon" icon="arrow-up"
@@ -82,13 +78,17 @@
                     :aria-label="__('evidence_types.move_down_name', ['name' => $displayName])"
                     data-test="move-evidence-type-down"
                 />
-                <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $evidenceType->id }})" :aria-label="__('common.edit_name', ['name' => $displayName])" />
-                @if ($evidenceType->is_active)
-                    <x-ui.button tone="ghost" size="icon" icon="pause-circle" wire:click="confirmDeactivate({{ $evidenceType->id }})" :aria-label="__('evidence_types.deactivate_name', ['name' => $displayName])" />
-                @else
-                    <x-ui.button tone="ghost" size="icon" icon="play-circle" wire:click="reactivateEvidenceType({{ $evidenceType->id }})" wire:target="reactivateEvidenceType({{ $evidenceType->id }})" :aria-label="__('evidence_types.reactivate_name', ['name' => $displayName])" />
-                @endif
-                <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDelete({{ $evidenceType->id }})" :aria-label="__('common.delete_name', ['name' => $displayName])" />
+                <x-ui.action-menu icon-only :label="__('common.more_actions_name', ['name' => $displayName])" data-test="evidence-type-menu-{{ $evidenceType->id }}">
+                    <flux:menu.item icon="pencil-square" wire:click="openEditModal({{ $evidenceType->id }})" data-test="edit-evidence-type-{{ $evidenceType->id }}">{{ __('common.edit_name', ['name' => $displayName]) }}</flux:menu.item>
+                    @if ($evidenceType->is_active)
+                        <flux:menu.item icon="pause-circle" wire:click="confirmDeactivate({{ $evidenceType->id }})" data-test="deactivate-evidence-type-{{ $evidenceType->id }}">{{ __('evidence_types.deactivate_name', ['name' => $displayName]) }}</flux:menu.item>
+                    @else
+                        <flux:menu.item icon="play-circle" wire:click="reactivateEvidenceType({{ $evidenceType->id }})" data-test="reactivate-evidence-type-{{ $evidenceType->id }}">{{ __('evidence_types.reactivate_name', ['name' => $displayName]) }}</flux:menu.item>
+                    @endif
+                    <x-slot:danger>
+                        <flux:menu.item variant="danger" icon="trash" wire:click="confirmDelete({{ $evidenceType->id }})" data-test="delete-evidence-type-{{ $evidenceType->id }}">{{ __('common.delete_name', ['name' => $displayName]) }}</flux:menu.item>
+                    </x-slot:danger>
+                </x-ui.action-menu>
             </div>
         </li>
     @endforeach

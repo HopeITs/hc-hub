@@ -3,6 +3,8 @@
     'loadingTarget' => null,
 ])
 
+{{-- Row actions: at most 2 visible icon buttons (view, edit) plus <x-ui.action-menu icon-only> for the rest; delete is always last inside the menu (`danger` slot). Reference: modules/Hr employees/_index-table. --}}
+
 <div data-data-table {{ $attributes->class('@container overflow-x-auto rounded-xl border border-board-line bg-board shadow-card dark:shadow-raised dark:border-transparent') }}>
     <table class="w-full border-collapse text-start text-sm">
         @if ($caption)

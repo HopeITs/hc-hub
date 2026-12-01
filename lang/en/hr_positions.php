@@ -36,6 +36,8 @@ return [
         'responsibilities' => 'Responsibilities',
         'max_emp' => 'Seats',
         'seats' => 'Seats',
+        'filled_seats' => 'Filled seats',
+        'is_critical' => 'Critical',
         'is_active' => 'Active',
     ],
 

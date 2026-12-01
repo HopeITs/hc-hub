@@ -14,7 +14,7 @@ use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Reports\LeavingReasonsReport;
 use Modules\Hr\Support\Reports\ReportCatalog;
-use Modules\Hr\Support\Reports\ReportCsv;
+use Modules\Hr\Support\Reports\ReportXlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -48,7 +48,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leaving-reasons.title')
         $share = fn ($rows): array => $rows->map(fn (array $x): array => [$x['label'], $x['count'], $x['percent'].'%'])->all();
         $t = fn (string $key): string => __('hr_reports.csv.'.$key);
 
-        return ReportCsv::download('leaving-reasons-'.now()->format('Y-m-d').'.csv', [
+        return ReportXlsx::download('leaving-reasons-'.now()->format('Y-m-d').'.xlsx', [
             ['title' => $t('summary'), 'headings' => [$t('metric'), $t('value')], 'rows' => [
                 [__('hr_reports.leaving.total'), $r['total']],
                 [__('hr_reports.leaving.recorded'), $r['recorded']],

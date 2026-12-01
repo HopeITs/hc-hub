@@ -150,8 +150,8 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
 
     <form wire:submit="save" novalidate class="flex flex-col gap-5">
 
-        <x-ui.panel :title="__('hr_contracts.form.identity')">
-            <div class="p-4 {{ $grid }}">
+        <x-ui.form-section :title="__('hr_contracts.form.identity')" :fields="['form.employee_id', 'form.position_id', 'form.contract_type_id', 'form.type', 'form.place', 'form.start_date', 'form.end_date', 'form.is_active', 'form.auto_renew']">
+            <div class="{{ $grid }}">
                 <x-ui.form-select wire:model.live="form.employee_id" :label="__('hr_contracts.fields.employee_id')" :placeholder="__('common.select')" employees required :disabled="$contractId !== null || $renewalSourceId !== null" />
                 <x-ui.form-select wire:model.live="programFilter" :label="__('common.program')" :placeholder="__('common.all_programs')">
                     <option value="">{{ __('common.all_programs') }}</option>
@@ -190,7 +190,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
                     @endif
                 </div>
             </div>
-        </x-ui.panel>
+        </x-ui.form-section>
 
         @if ($termsLocked)
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-panel-border bg-surface-2 px-4 py-3 text-sm" data-test="terms-locked">

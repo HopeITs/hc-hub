@@ -31,6 +31,24 @@ test('every page renders the sidebar and the top bar with its tools', function (
         ->assertSee('data-user-menu', false);
 });
 
+test('the phone bottom bar offers up to four shortcuts the viewer may open, then More', function () {
+    $user = User::factory()->role('Team Member')->create();
+    $expected = array_column(app(Destinations::class)->phoneShortcutsFor($user), 'route');
+
+    expect($expected)->toBe(['dashboard', 'tasks.index', 'calendar.index', 'security.edit']);
+
+    $response = $this->actingAs($user)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-phone-bar', false)
+        ->assertSee('data-phone-more', false)
+        ->assertSee(__('navigation.phone_settings'))
+        ->assertSee('data-phone-link="dashboard"', false);
+
+    foreach ($expected as $route) {
+        $response->assertSee('data-phone-link="'.$route.'"', false);
+    }
+});
+
 test('the panels button sits on My desk only', function () {
     $this->actingAs(User::factory()->role('General Manager')->create())
         ->get(route('projects.index'))

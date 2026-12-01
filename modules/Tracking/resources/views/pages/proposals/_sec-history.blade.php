@@ -65,7 +65,10 @@
         @endforeach
         @if ($this->statusNotes->count() > 4)
             <div>
-                <button type="button" class="pp-link" x-on:click="all = ! all" x-text="all ? @js(__('proposals.sections.show_fewer')) : @js(__('proposals.sections.show_all', ['count' => $this->statusNotes->count()]))" data-test="history-show-all">{{ __('proposals.sections.show_all', ['count' => $this->statusNotes->count()]) }}</button>
+                <x-ui.button tone="ghost" size="sm" x-on:click="all = ! all" x-bind:aria-expanded="all.toString()" data-test="history-show-all">
+                    <span x-show="! all">{{ __('proposals.sections.show_all', ['count' => $this->statusNotes->count()]) }}</span>
+                    <span x-show="all" x-cloak>{{ __('proposals.sections.show_fewer') }}</span>
+                </x-ui.button>
             </div>
         @endif
     </div>

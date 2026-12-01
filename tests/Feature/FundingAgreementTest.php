@@ -466,7 +466,7 @@ test('agreement detail links the donor, proposal, the donor\'s other agreements 
     $proposal->projects()->attach($project);
 
     $this->actingAs($user)
-        ->get(route('funding-agreements.show', $agreement))
+        ->get(route('funding-agreements.show', ['donorProposal' => $agreement, 'tab' => 'connections']))
         ->assertOk()
         ->assertSee(route('donors.show', $donor), false)
         ->assertSee(route('proposals.show', $proposal), false)
@@ -739,6 +739,7 @@ test('the agreement lists saved reports with their audience, period, version and
 
     Livewire::actingAs($user)
         ->test('tracking::funding-agreements.show', ['donorProposal' => $agreement])
+        ->set('tab', 'reports')
         ->assertSeeHtml('data-report-version>v2<')
         ->assertSeeText('2026-01 – 2026-03')
         ->assertSeeText('Rana Writer')
@@ -816,12 +817,14 @@ test('agreement detail shows when the donor was last contacted and flags a donor
 
     $recentPage = Livewire::actingAs($user)
         ->test('tracking::funding-agreements.show', ['donorProposal' => $recent])
+        ->set('tab', 'connections')
         ->assertSeeText('Last contacted');
 
     expect(array_column($recentPage->instance()->attention, 'key'))->not->toContain('contact');
 
     $quietPage = Livewire::actingAs($user)
         ->test('tracking::funding-agreements.show', ['donorProposal' => $quiet])
+        ->set('tab', 'connections')
         ->assertSeeText('for 120 days');
 
     expect(array_column($quietPage->instance()->attention, 'key'))->toContain('contact');

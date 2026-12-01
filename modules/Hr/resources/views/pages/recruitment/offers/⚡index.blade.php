@@ -113,7 +113,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offers')] class 
     @if ($rows->isEmpty())
         <x-ui.empty-state icon="document-text" :heading="$search === '' && $status === '' ? __('hr_recruitment.hub.none') : __('hr_recruitment.hub.no_matching')" />
     @else
-        <x-ui.data-table :caption="__('hr_recruitment.hub.titles.offers')">
+        <x-ui.data-table loading-target="search,status,gotoPage,nextPage,previousPage" :caption="__('hr_recruitment.hub.titles.offers')">
             <x-slot:head>
                 <th>{{ __('hr_recruitment.applicant_ui.name') }}</th>
                 <th>{{ __('hr_recruitment.campaign_ui.position') }}</th>
@@ -122,7 +122,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offers')] class 
                 <th>{{ __('hr_recruitment.applicant_ui.offers.start_date') }}</th>
                 <th>{{ __('hr_recruitment.applicant_ui.offers.sent_at') }}</th>
                 <th>{{ __('hr_recruitment.applicant_ui.offers.expires_at') }}</th>
-                <th class="w-16!"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
+                <th class="w-16"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($rows as $offer)
@@ -146,7 +146,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offers')] class 
         </x-ui.data-table>
 
         <div class="mt-4">
-            <flux:pagination :paginator="$rows" scroll-to="#recruitment-offers-heading" />
+            <x-ui.pager :paginator="$rows" scroll-to="#recruitment-offers-heading" />
         </div>
     @endif
 </x-desk.register>
