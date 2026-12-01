@@ -78,21 +78,33 @@
                     @endif
                 </td>
                 <td>
+                    {{-- Row actions: at most 2 visible icons (view, edit) + the More menu; delete always last inside it. --}}
+                    @php
+                        $canToggle = $canUpdate && ! ($employee->isDraft() || $employee->isAwaitingContract());
+                        $canArchive = $canDelete && ! ($employee->isDraft() || $employee->isArchived());
+                        $hasMenu = $canToggle || $canArchive || $canDelete;
+                    @endphp
                     <span class="flex items-center justify-end gap-1">
                         @if ($employee->username)
                             <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.employees.show', $employee->username)" wire:navigate :aria-label="__('common.view_name', ['name' => $employee->name])" />
                         @endif
                         @if ($canUpdate)
                             <x-ui.button tone="ghost" size="sm" icon="pencil-square" :href="route('hr.employees.edit', $employee->id)" wire:navigate :aria-label="__('common.edit_name', ['name' => $employee->name])" />
-                            @unless ($employee->isDraft() || $employee->isAwaitingContract())
-                                <x-ui.button tone="ghost" size="sm" :icon="$employee->is_active ? 'pause' : 'play'" wire:click="confirm('toggle', {{ $employee->id }})" :aria-label="$employee->is_active ? __('hr_employees.actions.deactivate_name', ['name' => $employee->name]) : __('hr_employees.actions.activate_name', ['name' => $employee->name])" />
-                            @endunless
                         @endif
-                        @if ($canDelete)
-                            @unless ($employee->isDraft() || $employee->isArchived())
-                                <x-ui.button tone="ghost" size="sm" icon="archive-box" wire:click="confirm('archive', {{ $employee->id }})" :aria-label="__('hr_employees.actions.archive_name', ['name' => $employee->name])" data-test="archive-employee-{{ $employee->id }}" />
-                            @endunless
-                            <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirm('delete', {{ $employee->id }})" :aria-label="__('common.delete_name', ['name' => $employee->name])" />
+                        @if ($hasMenu)
+                            <x-ui.action-menu icon-only :label="__('common.more_actions_name', ['name' => $employee->name])">
+                                @if ($canToggle)
+                                    <flux:menu.item :icon="$employee->is_active ? 'pause' : 'play'" wire:click="confirm('toggle', {{ $employee->id }})">{{ $employee->is_active ? __('hr_employees.actions.deactivate_name', ['name' => $employee->name]) : __('hr_employees.actions.activate_name', ['name' => $employee->name]) }}</flux:menu.item>
+                                @endif
+                                @if ($canArchive)
+                                    <flux:menu.item icon="archive-box" wire:click="confirm('archive', {{ $employee->id }})" data-test="archive-employee-{{ $employee->id }}">{{ __('hr_employees.actions.archive_name', ['name' => $employee->name]) }}</flux:menu.item>
+                                @endif
+                                @if ($canDelete)
+                                    <x-slot:danger>
+                                        <flux:menu.item icon="trash" variant="danger" wire:click="confirm('delete', {{ $employee->id }})">{{ __('common.delete_name', ['name' => $employee->name]) }}</flux:menu.item>
+                                    </x-slot:danger>
+                                @endif
+                            </x-ui.action-menu>
                         @endif
                     </span>
                 </td>

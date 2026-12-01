@@ -38,6 +38,7 @@ return [
     'currency' => 'العملة',
     'dashboard' => 'لوحة التحكم',
     'my_reviews' => 'مراجعاتي',
+    'more_actions_name' => 'المزيد من الإجراءات لـ :name',
     'delete_name' => 'حذف :name',
     'description' => 'الوصف',
     'donor' => 'المانح',

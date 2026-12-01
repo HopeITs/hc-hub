@@ -38,6 +38,7 @@ return [
     'currency' => 'Currency',
     'dashboard' => 'Dashboard',
     'my_reviews' => 'My reviews',
+    'more_actions_name' => 'More actions for :name',
     'delete_name' => 'Delete :name',
     'description' => 'Description',
     'donor' => 'Donor',
