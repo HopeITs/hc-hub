@@ -9,17 +9,17 @@
 @use('Modules\Hr\Enums\SessionDuration')
 @use('Modules\Hr\Support\Employees\EnumLabel')
 
-<x-ui.panel :title="__('hr_contracts.form.pay')">
+<x-ui.form-section :title="__('hr_contracts.form.pay')" :fields="['form.pay_mode', 'form.currency', 'form.salary', 'form.salary_per', 'form.session_duration', 'tiers']">
     @if ($payHidden)
-        <p class="p-4 text-sm text-secondary-medium dark:text-ink-muted" data-test="pay-hidden">{{ __('hr_contracts.form.pay_hidden') }}</p>
+        <p class="text-sm text-secondary-medium dark:text-ink-muted" data-test="pay-hidden">{{ __('hr_contracts.form.pay_hidden') }}</p>
         @error('form.salary')
-            <p class="px-4 pb-4 text-sm text-status-critical">{{ $message }}</p>
+            <p class="mt-2 text-sm text-status-critical" role="alert">{{ $message }}</p>
         @enderror
     @else
         @php
             $fixedPay = (int) ($form['pay_mode'] ?? 0) === PayMode::Fixed->value;
         @endphp
-        <div class="p-4 {{ $grid }}">
+        <div class="{{ $grid }}">
             <x-ui.form-select wire:model.live="form.pay_mode" :label="__('hr_contracts.fields.pay_mode')" required>
                 @foreach ([PayMode::Fixed, PayMode::Flexible] as $mode)
                     <option value="{{ $mode->value }}">{{ EnumLabel::of(PayMode::class, $mode->value) }}</option>
@@ -50,9 +50,9 @@
         </div>
 
         @unless ($fixedPay)
-            <div class="flex flex-col gap-3 border-t border-panel-border p-4" data-pay-tiers>
+            <div class="mt-4 flex flex-col gap-3 border-t border-panel-border pt-4" data-pay-tiers>
                 @error('tiers')
-                    <p class="text-sm text-status-critical">{{ $message }}</p>
+                    <p class="text-sm text-status-critical" role="alert">{{ $message }}</p>
                 @enderror
                 @foreach ($tiers as $tierIndex => $tier)
                     <div class="grid items-end gap-3 @2xl/form:grid-cols-[1fr_1fr_10rem_auto]" wire:key="tier-{{ $tierIndex }}">
@@ -68,4 +68,4 @@
             </div>
         @endunless
     @endif
-</x-ui.panel>
+</x-ui.form-section>
