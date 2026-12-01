@@ -31,7 +31,7 @@ new class extends Component
         $expected = min(100.0, max(0.0, ($start->diffInSeconds(now()) / $start->diffInSeconds($end)) * 100));
 
         return Indicator::query()
-            ->select(['id', 'name', 'code', 'project_id', 'measure', 'unit', 'baseline', 'target'])
+            ->select(['id', 'name', 'code', 'project_id', 'proposal_location_id', 'measure', 'unit', 'baseline', 'target'])
             ->whereNotNull('target')
             ->with(['project:id,slug,name', 'progress:id,indicator_id,date,value'])
             ->get()
