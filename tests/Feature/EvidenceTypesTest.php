@@ -41,6 +41,27 @@ describe('the page', function () {
             ->assertSeeHtml('data-test="empty-create-evidence-type"');
     });
 
+    it('follows the settings template: two row icons, the rest in a row menu with delete last', function () {
+        $evidenceType = EvidenceType::factory()->create(['is_active' => false]);
+
+        Livewire::actingAs(userWithRole('MEAL'))->test('tracking::admin.evidence-types')
+            ->assertSeeHtml('data-test="evidence-type-menu-'.$evidenceType->id.'"')
+            ->assertSeeHtmlInOrder([
+                'data-test="edit-evidence-type-'.$evidenceType->id.'"',
+                'data-test="reactivate-evidence-type-'.$evidenceType->id.'"',
+                'data-test="delete-evidence-type-'.$evidenceType->id.'"',
+            ])
+            ->assertSeeHtml('data-test="evidence-type-inactive-badge"');
+
+        foreach (['⚡evidence-types.blade.php', '_evidence-types-list.blade.php', '_evidence-types-modal.blade.php', '_evidence-types-confirm-modals.blade.php'] as $file) {
+            $source = file_get_contents(base_path('modules/Tracking/resources/views/pages/admin/'.$file));
+
+            expect($source)->not->toMatch('/<(button|input)\b/i')
+                ->and($source)->not->toMatch('/text-\[[^\]]+\]/')
+                ->and($source)->not->toMatch('/(?<=[\s"\'`])[a-z][\w:\[\]\.\/%#-]*-[\w:\[\]\.\/%#-]*!(?=[\s"\'`>])/');
+        }
+    });
+
     it('creates and edits an evidence type from the dialog', function () {
         $component = Livewire::actingAs(userWithRole('MEAL'))->test('tracking::admin.evidence-types')
             ->call('openCreateModal')
