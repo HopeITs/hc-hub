@@ -73,6 +73,7 @@ use Modules\Hr\Support\CriticalPositions\CandidateAiRanker;
 use Modules\Hr\Support\CriticalPositions\NullCandidateAiRanker;
 use Modules\Hr\Support\Desk\HrDestinations;
 use Modules\Hr\Support\Desk\HrPanels;
+use Modules\Hr\Support\Employees\FolderAccess;
 use Modules\Hr\Support\Employees\HrEmployeeLookup;
 use Modules\Hr\Support\Entitlements\EntitlementHooks;
 use Modules\Hr\Support\Inbox\DeskAgenda;
@@ -100,6 +101,7 @@ use Modules\Hr\Support\Search\ContractSearchSource;
 use Modules\Hr\Support\Search\EmployeeSearchSource;
 use Modules\Hr\Support\Search\LeaveRequestSearchSource;
 use Modules\Hr\Support\Search\MailListSearchSource;
+use Modules\Hr\Support\Search\PolicySearchSource;
 use Modules\Hr\Support\Search\PositionSearchSource;
 use Modules\Hr\Support\Search\RecruitmentRequestSearchSource;
 use Modules\Hr\Support\Timeline\ContractsTimelineSource;
@@ -124,6 +126,7 @@ class HrServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SalaryCipher::class);
+        $this->app->scoped(FolderAccess::class);
 
         // Critical positions: the AI re-ranking layer is a no-op unless a real one is bound.
         $this->app->bind(CandidateAiRanker::class, NullCandidateAiRanker::class);
@@ -308,6 +311,7 @@ class HrServiceProvider extends ServiceProvider
         $modules->addSearch(LeaveRequestSearchSource::class);
         $modules->addSearch(RecruitmentRequestSearchSource::class);
         $modules->addSearch(MailListSearchSource::class);
+        $modules->addSearch(PolicySearchSource::class);
         $modules->addMetrics(HrMetrics::class);
         $modules->addWorkItems(InboxWorkItems::class);
         $modules->addPickerScopes(HrPickerScopes::class);

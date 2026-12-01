@@ -103,7 +103,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function saveDetails(): void
     {
-        $this->mustManage();
+        $this->authorizeManage();
 
         $this->validate([
             'startsAt' => ['required', 'date'],
@@ -128,7 +128,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function cancelMeeting(): void
     {
-        $this->mustManage();
+        $this->authorizeManage();
 
         $this->validate(['cancelReason' => ['required', 'string', 'max:2000']], [], ['cancelReason' => __('hr_board.cancel.reason')]);
 
@@ -139,7 +139,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function restoreMeeting(): void
     {
-        $this->mustManage();
+        $this->authorizeManage();
 
         $this->service()->restore($this->meeting());
         Flux::toast(variant: 'success', text: __('hr_board.saved'));
@@ -165,7 +165,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function decideAbsence(int $attendeeId, bool $approve): void
     {
-        $this->mustManage();
+        $this->authorizeManage();
 
         $this->service()->decideAbsence($this->attendee($attendeeId), $approve);
         Flux::toast(variant: 'success', text: __('hr_board.saved'));
@@ -173,7 +173,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function setAttendance(int $attendeeId, string $status): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
         $this->claimPreparer();
 
         $this->service()->setAttendance($this->attendee($attendeeId), $status);
@@ -181,7 +181,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function saveSection(): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
         $this->claimPreparer();
 
         $this->validate([
@@ -208,7 +208,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function editSection(int $id): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $section = $this->meeting()->sections()->findOrFail($id);
         $this->sectionId = $section->id;
@@ -218,7 +218,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function removeSection(int $id): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $this->meeting()->sections()->whereKey($id)->delete();
         $this->reset(['sectionId', 'sectionTitle', 'sectionBody']);
@@ -231,7 +231,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
             return;
         }
 
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $this->meeting()->sections()->whereKey($this->sectionId)->update(['body' => $this->sectionBody]);
     }
@@ -239,7 +239,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
     /** Moves a section up (-1) or down (1); the sheet numbers them in this order. */
     public function moveSection(int $id, int $step): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $sections = $this->meeting()->sections()->get()->values();
         $at = $sections->search(fn ($section): bool => $section->id === $id);
@@ -265,14 +265,14 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
     /** Fills the section title with one of the usual ones (config board.section_templates). */
     public function useTemplate(int $index): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $this->sectionTitle = (string) (config('board.section_templates')[$index] ?? $this->sectionTitle);
     }
 
     public function saveFollowUp(): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
         $this->claimPreparer();
 
         $this->validate([
@@ -307,7 +307,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function editFollowUp(int $id): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $row = $this->meeting()->followUps()->findOrFail($id);
         $this->followUpId = $row->id;
@@ -318,7 +318,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function removeFollowUp(int $id): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $this->meeting()->followUps()->whereKey($id)->delete();
         $this->reset(['followUpId', 'followUpTopic', 'followUpRequired', 'followUpParty']);
@@ -327,7 +327,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
     /** Who prepared the minutes, as it prints at the foot of the sheet. */
     public function saveMinutesHeader(): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $this->validate(['preparedBy' => ['nullable', 'string', 'max:255']]);
 
@@ -379,7 +379,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
     /** Brings an open row from an earlier meeting into this meeting's table. */
     public function carryFollowUp(int $id): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $this->service()->carryFollowUp(BoardMeetingFollowUp::query()->findOrFail($id), $this->meeting());
         Flux::toast(variant: 'success', text: __('hr_board.follow.carried'));
@@ -397,7 +397,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     public function publish(): void
     {
-        $this->mustWrite();
+        $this->authorizeWrite();
 
         $meeting = $this->meeting();
         abort_if($meeting->isCancelled(), 403);
@@ -510,14 +510,14 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
     }
 
     /** The chair's actions: their permission, and never once the minutes are published. */
-    private function mustManage(): void
+    private function authorizeManage(): void
     {
         abort_unless($this->access()->canManage($this->user()), 403);
         $this->mustBeOpen();
     }
 
     /** The secretary's actions: their permission, and never once the minutes are published. */
-    private function mustWrite(): void
+    private function authorizeWrite(): void
     {
         abort_unless($this->access()->canWrite($this->user()), 403);
         $this->mustBeOpen();

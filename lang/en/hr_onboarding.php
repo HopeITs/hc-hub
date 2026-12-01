@@ -28,7 +28,8 @@ return [
             'review' => 'I have reviewed it',
         ],
         'acknowledged' => 'Thank you, this is recorded.',
-        'open_source' => 'Open the original document',
+        'open_source' => 'Read the policy',
+        'outdated' => 'New version: read it and agree again.',
         'none' => 'Nothing is required yet.',
     ],
     'required_policies' => [
@@ -40,7 +41,8 @@ return [
             'review' => 'Review only',
         ],
         'saved' => 'Saved.',
-        'none' => 'No policy documents yet. They come from the policies folder sync.',
+        'none' => 'No policies yet. Each PDF, Word or text file in the Policies folder becomes one.',
+        'no_text' => 'A policy with no text yet cannot be required.',
     ],
     'inbox' => [
         'open_manager' => 'Open the session',

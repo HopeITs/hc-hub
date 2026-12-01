@@ -94,7 +94,7 @@ beforeEach(function () {
     $this->step = fn (Employee $volunteer, string $key): array => collect(app(OnboardingJourneys::class)->steps($volunteer->fresh(), $volunteer->fresh()->onboardingJourney))->firstWhere('key', $key);
 
     $this->policy = fn (string $title, bool $required, string $kind = PolicyDocument::KIND_POLICY): PolicyDocument => PolicyDocument::query()->create([
-        'source' => PolicyDocument::SOURCE_PANEL, 'title' => $title, 'required_for_onboarding' => $required, 'onboarding_kind' => $kind,
+        'title' => $title, 'content' => 'The text of '.$title.'.', 'read_status' => PolicyDocument::READY, 'required_for_onboarding' => $required, 'onboarding_kind' => $kind,
     ]);
 });
 

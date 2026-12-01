@@ -51,6 +51,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.policies.title')] class exte
 
 @php
     $sections = $this->sections;
+    $outdated = app(\Modules\Hr\Support\Journeys\PolicyAcknowledgements::class)->outdatedFor(auth()->user()->employee);
     $muted = 'text-secondary-medium dark:text-ink-muted';
 @endphp
 
@@ -68,8 +69,9 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.policies.title')] class exte
                         <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="policy-{{ $document->id }}">
                             <div class="min-w-0">
                                 <p class="font-semibold" dir="auto">{{ $document->title }}</p>
-                                @if ($document->source_url)
-                                    <a class="text-xs underline" href="{{ $document->source_url }}" target="_blank" rel="noopener noreferrer">{{ __('hr_onboarding.policies.open_source') }}</a>
+                                <a class="text-xs underline" href="{{ route('hr.policies.show', $document) }}" wire:navigate data-test="read-policy">{{ __('hr_onboarding.policies.open_source') }}</a>
+                                @if (! $agreed && $outdated->contains($document->id))
+                                    <p class="text-xs font-semibold text-status-warn">{{ __('hr_onboarding.policies.outdated') }}</p>
                                 @endif
                             </div>
                             @if ($agreed)

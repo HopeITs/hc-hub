@@ -166,6 +166,10 @@ return [
     ],
 
     'notify' => [
+        'policy_updated' => [
+            'title' => 'A policy was updated',
+            'body' => 'A new version of ":title" came out. Read it and confirm you agree again.',
+        ],
         'onboarding-account-overdue' => [
             'title' => 'Onboarding step overdue',
             'body' => 'The login account for :name is not ready yet. It was due by :date.',

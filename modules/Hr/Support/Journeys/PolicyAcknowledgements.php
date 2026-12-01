@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Journeys;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Notification;
+use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\PolicyAcknowledgement;
 use Modules\Hr\Models\PolicyDocument;
+use Modules\Hr\Support\Journeys\Notifications\JourneyNotice;
 
 /**
  * The documents a new volunteer must go through. HR marks which ones are
@@ -21,6 +25,13 @@ use Modules\Hr\Models\PolicyDocument;
  * document of its kind has an acknowledgement; with none required it is a
  * problem (HR has to say which), never "done".
  *
+ * An agreement is to one version (document_modified_at). When a policy is
+ * replaced and its new text is in, an older agreement no longer counts: the
+ * document is pending again for that employee, who is told (policy_updated).
+ *
+ * Only a document with text counts (PolicyDocument::hasText): a file never
+ * read can be neither required nor agreed to.
+ *
  * The caller authorizes: acknowledge() only ever writes for the employee it is
  * given, and the page passes the signed-in user's own employee.
  */
@@ -32,6 +43,7 @@ class PolicyAcknowledgements
         return PolicyDocument::query()
             ->where('required_for_onboarding', true)
             ->where('onboarding_kind', $kind)
+            ->readable()
             ->orderBy('title')
             ->get();
     }
@@ -42,10 +54,7 @@ class PolicyAcknowledgements
     public function status(Employee $employee, string $kind = PolicyDocument::KIND_POLICY): array
     {
         $required = $this->required($kind);
-        $acknowledged = PolicyAcknowledgement::query()
-            ->where('employee_id', $employee->id)
-            ->whereIn('policy_document_id', $required->pluck('id'))
-            ->pluck('policy_document_id');
+        $acknowledged = $this->current($employee, $required)->keys();
 
         return [
             'required' => $required,
@@ -55,36 +64,103 @@ class PolicyAcknowledgements
         ];
     }
 
-    /** False when the document is not required or was already acknowledged. */
+    /** False when the document is not required, has no text, or this version was already acknowledged. */
     public function acknowledge(Employee $employee, PolicyDocument $document): bool
     {
-        if (! $document->required_for_onboarding) {
+        if (! $document->required_for_onboarding || ! $document->hasText()) {
             return false;
         }
 
-        $created = PolicyAcknowledgement::query()->getQuery()->insertOrIgnore([
+        if ($this->current($employee, collect([$document]))->isNotEmpty()) {
+            return false;
+        }
+
+        $acknowledgement = PolicyAcknowledgement::query()
+            ->where('employee_id', $employee->id)
+            ->where('policy_document_id', $document->id)
+            ->first() ?? new PolicyAcknowledgement;
+
+        $acknowledgement->forceFill([
             'employee_id' => $employee->id,
             'policy_document_id' => $document->id,
             'acknowledged_at' => now(),
             'document_modified_at' => $document->source_modified_at,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        ])->save();
 
-        if ($created > 0) {
-            app(OnboardingJourneys::class)->settle($employee);
-        }
+        app(OnboardingJourneys::class)->settle($employee);
 
-        return $created > 0;
+        return true;
     }
 
-    public function setRequired(PolicyDocument $document, bool $required): void
+    /**
+     * Where the employee stands with one policy: 'agreed' (this version),
+     * 'outdated' (an earlier version: a new one waits), or null (never agreed).
+     */
+    public function standing(Employee $employee, PolicyDocument $document): ?string
     {
-        if ($document->required_for_onboarding === $required) {
+        $acknowledgement = PolicyAcknowledgement::query()
+            ->where('employee_id', $employee->id)
+            ->where('policy_document_id', $document->id)
+            ->first();
+
+        if ($acknowledgement === null) {
+            return null;
+        }
+
+        return $this->isCurrent($acknowledgement, $document) ? 'agreed' : 'outdated';
+    }
+
+    /**
+     * The ids of required policies with a new version this employee agreed to
+     * an earlier one of.
+     *
+     * @return Collection<int, int>
+     */
+    public function outdatedFor(Employee $employee): Collection
+    {
+        return PolicyAcknowledgement::query()
+            ->join('policy_documents', 'policy_documents.id', '=', 'policy_acknowledgements.policy_document_id')
+            ->where('policy_acknowledgements.employee_id', $employee->id)
+            ->where('policy_documents.required_for_onboarding', true)
+            ->whereNotNull('policy_documents.source_modified_at')
+            ->where(fn (Builder $query) => $query->whereNull('policy_acknowledgements.document_modified_at')
+                ->orWhereColumn('policy_acknowledgements.document_modified_at', '<', 'policy_documents.source_modified_at'))
+            ->pluck('policy_documents.id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->values();
+    }
+
+    /** Tells everyone who agreed to an earlier version of a required policy. */
+    public function notifyNewVersion(PolicyDocument $document): void
+    {
+        if (! $document->required_for_onboarding) {
             return;
         }
 
-        $document->forceFill(['required_for_onboarding' => $required])->save();
+        $employeeIds = PolicyAcknowledgement::query()
+            ->where('policy_document_id', $document->id)
+            ->where(fn (Builder $query) => $query->whereNull('document_modified_at')->orWhere('document_modified_at', '<', $document->source_modified_at))
+            ->pluck('employee_id');
+
+        $users = User::query()->whereIn('employee_id', $employeeIds)->get();
+
+        if ($users->isNotEmpty()) {
+            Notification::send($users, new JourneyNotice('policy_updated', ['title' => $document->title], route('hr.policies.show', $document)));
+        }
+    }
+
+    /** False when a document with no text is to be made required: it is left as it is. */
+    public function setRequired(PolicyDocument $document, bool $required): bool
+    {
+        if ($required && ! $document->hasText()) {
+            return false;
+        }
+
+        if ($document->required_for_onboarding !== $required) {
+            $document->forceFill(['required_for_onboarding' => $required])->save();
+        }
+
+        return true;
     }
 
     public function setKind(PolicyDocument $document, string $kind): void
@@ -94,5 +170,34 @@ class PolicyAcknowledgements
         }
 
         $document->forceFill(['onboarding_kind' => $kind])->save();
+    }
+
+    /**
+     * The employee's agreements to the given documents that are to their
+     * current version, keyed by document id.
+     *
+     * @param  Collection<int, PolicyDocument>  $documents
+     * @return Collection<int, PolicyAcknowledgement>
+     */
+    private function current(Employee $employee, Collection $documents): Collection
+    {
+        $byId = $documents->keyBy('id');
+
+        return PolicyAcknowledgement::query()
+            ->where('employee_id', $employee->id)
+            ->whereIn('policy_document_id', $byId->keys())
+            ->get()
+            ->filter(fn (PolicyAcknowledgement $acknowledgement): bool => $this->isCurrent($acknowledgement, $byId[$acknowledgement->policy_document_id]))
+            ->keyBy('policy_document_id');
+    }
+
+    private function isCurrent(PolicyAcknowledgement $acknowledgement, PolicyDocument $document): bool
+    {
+        if ($document->source_modified_at === null) {
+            return true;
+        }
+
+        return $acknowledgement->document_modified_at !== null
+            && $acknowledgement->document_modified_at->greaterThanOrEqualTo($document->source_modified_at);
     }
 }

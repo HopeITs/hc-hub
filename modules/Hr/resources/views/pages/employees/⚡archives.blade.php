@@ -1,6 +1,7 @@
 <?php
 
 use Flux\Flux;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -10,14 +11,26 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Modules\Core\Models\Center;
+use Modules\Core\Models\City;
+use Modules\Core\Models\Program;
+use Modules\Core\Models\User;
 use Modules\Hr\Actions\Employees\ManageArchive;
+use Modules\Hr\Models\Department;
 use Modules\Hr\Models\Folder;
+use Modules\Hr\Models\FolderGroupShare;
+use Modules\Hr\Models\JobLevel;
+use Modules\Hr\Models\MailList;
+use Modules\Hr\Support\Employees\FolderAccess;
 use Modules\Hr\Support\Employees\HrMedia;
+use Modules\Hr\Support\Policies\PolicyFolder;
 
 /*
- * Archive folders: "My folders" (private, mine) and "Shared folders" (shared
- * ones, plus others' private folders I was given). A folder is seen by the
- * people it is shared with; only its creator (or an administrator) changes it.
+ * Archive folders, the Google Drive way (FolderAccess): "My folders" (the
+ * private ones I made) and "Shared with me" (shared with me by name or through
+ * a group I am in, my own shared folders, and the Policies folder every
+ * employee reads). A viewer opens, an editor uploads, renames and shares, only
+ * the owner deletes.
  */
 new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class extends Component {
     use WithFileUploads;
@@ -53,6 +66,18 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
     /** @var list<string> */
     public array $shareWith = [];
 
+    /** @var array<int|string, string> user id => role */
+    public array $shareRoles = [];
+
+    /** @var list<array{type: string, id: int, role: string, label: string}> */
+    public array $groupShares = [];
+
+    public string $groupType = '';
+
+    public string $groupValue = '';
+
+    public string $groupRole = FolderAccess::VIEWER;
+
     public bool $showDeleteModal = false;
 
     #[Locked]
@@ -79,27 +104,42 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
     #[Computed]
     public function current(): ?Folder
     {
-        return $this->folderId === null ? null : Folder::query()->select(['id', 'name', 'parent_id', 'user_id', 'is_shared'])->findOrFail($this->folderId);
+        return $this->folderId === null ? null : Folder::query()->findOrFail($this->folderId);
     }
 
     /**
+     * Inside a folder: the subfolders I may open. At the top: my own private
+     * folders, or what is shared with me plus the Policies folder.
+     *
      * @return Collection<int, Folder>
      */
     #[Computed]
     public function folders(): Collection
     {
         $user = Auth::user();
+        $access = app(FolderAccess::class);
+        $query = Folder::query()->withCount('users')->with('groupShares');
 
-        return Folder::query()
-            ->select(['id', 'name', 'parent_id', 'user_id', 'is_shared', 'updated_at'])
-            ->where('parent_id', $this->folderId)
-            ->when($this->isShared,
-                fn ($query) => $query->where(fn ($q) => $q->where('is_shared', true)->orWhere('user_id', '!=', $user->id)),
-                fn ($query) => $query->where('is_shared', false)->where('user_id', $user->id))
-            ->when(! $user->isAdministrator(), fn ($query) => $query->whereHas('users', fn ($q) => $q->whereKey($user->id)))
-            ->withCount('users')
-            ->orderBy('name')
-            ->get();
+        if ($this->folderId !== null) {
+            return $query->where('parent_id', $this->folderId)->orderBy('name')->get()
+                ->filter(fn (Folder $folder): bool => $access->canView($user, $folder))
+                ->values();
+        }
+
+        if (! $this->isShared) {
+            return $query->whereNull('parent_id')->where('user_id', $user->id)->where('is_shared', false)->orderBy('name')->get();
+        }
+
+        $library = app(PolicyFolder::class)->library()->id;
+
+        return $query
+            ->when($user->isAdministrator(),
+                fn (Builder $q) => $q->whereNull('parent_id')->where(fn (Builder $q) => $q->where('is_shared', true)->orWhereNull('user_id')->orWhere('user_id', '!=', $user->id)),
+                fn (Builder $q) => $q->where(fn (Builder $q) => $q
+                    ->whereIn('id', $access->sharedWith($user)->select('folders.id'))
+                    ->orWhere(fn (Builder $own) => $own->whereNull('parent_id')->where('user_id', $user->id)->where('is_shared', true))
+                    ->orWhere('id', $library)))
+            ->orderByDesc('is_policy_library')->orderBy('name')->get();
     }
 
     /**
@@ -128,15 +168,42 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
         return $trail;
     }
 
+    /**
+     * The people picked in the share dialog, by name.
+     *
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function sharePeople(): array
+    {
+        return User::query()->whereKey(array_map('intval', $this->shareWith))->get(['id', 'email', 'employee_id'])
+            ->mapWithKeys(fn (User $user): array => [(int) $user->id => trim($user->name.' · '.$user->email, ' ·')])
+            ->all();
+    }
+
+    /**
+     * @return array<int, string> id => name of the groups of the type picked
+     */
+    #[Computed]
+    public function groupOptions(): array
+    {
+        return in_array($this->groupType, FolderAccess::GROUP_TYPES, true) ? $this->groupOptionsFor($this->groupType) : [];
+    }
+
     public function canManage(?Folder $folder): bool
     {
         $user = Auth::user();
 
-        if ($this->isShared && ! $user->isAdministrator()) {
-            return false;
+        if ($folder === null) {
+            return $user->can('create', Folder::class) && (! $this->isShared || $user->isAdministrator());
         }
 
-        return $folder === null ? $user->can('create', Folder::class) : $user->can('manage', $folder);
+        return $user->can('manage', $folder);
+    }
+
+    public function canDelete(Folder $folder): bool
+    {
+        return Auth::user()->can('delete', $folder);
     }
 
     public function openFolderModal(): void
@@ -162,7 +229,10 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
         $this->showFolderModal = false;
         unset($this->folders);
         Flux::toast(variant: 'success', text: __('hr_employees.archives.saved'));
-        $this->openShare($folder->id);
+
+        if (Auth::user()->can('share', $folder)) {
+            $this->openShare($folder->id);
+        }
     }
 
     public function updatedUploads(): void
@@ -172,14 +242,14 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
 
         $this->validate([
             'uploads' => ['array', 'max:20'],
-            'uploads.*' => ['file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,docx,xlsx,pptx'],
+            'uploads.*' => ['file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,docx,xlsx,pptx,txt'],
         ], [], ['uploads.*' => __('hr_employees.archives.files')]);
 
         app(ManageArchive::class)->upload(Auth::user(), $folder, $this->uploads);
 
         $this->uploads = [];
         unset($this->files);
-        Flux::toast(variant: 'success', text: __('hr_employees.archives.uploaded'));
+        Flux::toast(variant: 'success', text: __(app(PolicyFolder::class)->contains($folder) ? 'hr_policies.added' : 'hr_employees.archives.uploaded'));
     }
 
     public function openRename(string $kind, int $id): void
@@ -226,8 +296,19 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
         $folder = Folder::query()->findOrFail($folderId);
         Gate::authorize('share', $folder);
 
+        $people = $folder->users()->get(['users.id'])->reject(fn (User $user): bool => (int) $user->id === (int) $folder->user_id);
+        $options = [];
+
+        $this->resetValidation();
         $this->sharingId = $folder->id;
-        $this->shareWith = $folder->users()->pluck('users.id')->map(fn (mixed $id): string => (string) $id)->all();
+        $this->shareWith = $people->map(fn (User $user): string => (string) $user->id)->values()->all();
+        $this->shareRoles = $people->mapWithKeys(fn (User $user): array => [(int) $user->id => (string) $user->pivot->role])->all();
+        $this->groupShares = $folder->groupShares->map(function (FolderGroupShare $share) use (&$options): array {
+            $options[$share->group_type] ??= $this->groupOptionsFor($share->group_type);
+
+            return ['type' => $share->group_type, 'id' => (int) $share->group_id, 'role' => $share->role, 'label' => $options[$share->group_type][$share->group_id] ?? '#'.$share->group_id];
+        })->values()->all();
+        $this->reset('groupType', 'groupValue', 'groupRole');
         $this->showShareModal = true;
     }
 
@@ -237,11 +318,39 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
         $this->sharingId = null;
     }
 
+    /** Adds the chosen group to the dialog's list; nothing is saved until Save. */
+    public function addGroupShare(): void
+    {
+        $id = (int) $this->groupValue;
+        $options = $this->groupOptions;
+
+        if (! isset($options[$id])) {
+            $this->addError('groupValue', __('hr_employees.archives.pick_group'));
+
+            return;
+        }
+
+        $this->groupShares = collect($this->groupShares)
+            ->reject(fn (array $share): bool => $share['type'] === $this->groupType && $share['id'] === $id)
+            ->push(['type' => $this->groupType, 'id' => $id, 'role' => in_array($this->groupRole, FolderAccess::SHARE_ROLES, true) ? $this->groupRole : FolderAccess::VIEWER, 'label' => $options[$id]])
+            ->values()->all();
+
+        $this->reset('groupType', 'groupValue', 'groupRole');
+        $this->resetErrorBag('groupValue');
+    }
+
+    public function removeGroupShare(int $index): void
+    {
+        unset($this->groupShares[$index]);
+        $this->groupShares = array_values($this->groupShares);
+    }
+
     public function saveShare(): void
     {
         $folder = Folder::query()->findOrFail((int) $this->sharingId);
+        $people = collect($this->shareWith)->mapWithKeys(fn (mixed $id): array => [(int) $id => $this->shareRoles[(int) $id] ?? FolderAccess::VIEWER])->all();
 
-        app(ManageArchive::class)->share(Auth::user(), $folder, array_map('intval', $this->shareWith));
+        app(ManageArchive::class)->share(Auth::user(), $folder, $people, $this->groupShares);
 
         $this->closeShare();
         unset($this->folders);
@@ -253,7 +362,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
         abort_unless(in_array($kind, ['folder', 'file'], true), 404);
 
         $folder = $kind === 'folder' ? Folder::query()->findOrFail($id) : $this->current;
-        abort_unless($folder !== null && $this->canManage($folder), 403);
+        abort_unless($folder !== null && $this->canDelete($folder), 403);
 
         $this->deleting = $kind;
         $this->deletingId = $id;
@@ -273,18 +382,35 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
 
         if ($this->deleting === 'folder') {
             $folder = Folder::query()->findOrFail((int) $this->deletingId);
-            abort_unless($this->canManage($folder), 403);
+            abort_unless($this->canDelete($folder), 403);
             $actions->deleteFolder(Auth::user(), $folder);
             unset($this->folders);
             Flux::toast(variant: 'success', text: __('hr_employees.archives.deleted'));
         } else {
-            abort_unless($this->current !== null && $this->canManage($this->current), 403);
+            abort_unless($this->current !== null && $this->canDelete($this->current), 403);
             $actions->deleteFile(Auth::user(), $this->current, (int) $this->deletingId);
             unset($this->files);
             Flux::toast(variant: 'success', text: __('hr_employees.archives.file_deleted'));
         }
 
         $this->cancelDelete();
+    }
+    /**
+     * @return array<int, string> id => name of every group of one type
+     */
+    private function groupOptionsFor(string $type): array
+    {
+        $groups = match ($type) {
+            'department' => Department::query()->orderBy('name')->get(),
+            'job_level' => JobLevel::query()->get(),
+            'program' => Program::query()->get(),
+            'center' => Center::query()->get(),
+            'city' => City::query()->get(),
+            'mail_list' => MailList::query()->orderBy('position')->orderBy('name')->get(),
+            default => collect(),
+        };
+
+        return $groups->mapWithKeys(fn (object $group): array => [(int) $group->id => (string) ($group->name ?? $group->id)])->all();
     }
 };
 ?>
@@ -293,6 +419,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
     $routeName = $isShared ? 'hr.archives.shared' : 'hr.archives.mine';
     $current = $this->current;
     $canManageHere = $this->canManage($current);
+    $canDeleteHere = $current !== null && $this->canDelete($current);
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $title = $isShared ? __('hr_employees.archives.shared') : __('hr_employees.archives.mine');
 @endphp
@@ -316,7 +443,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
                     <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-panel-border px-3 py-2 text-sm font-semibold" data-test="archive-upload">
                         <flux:icon.arrow-up-tray class="size-4" />
                         {{ __('hr_employees.archives.upload') }}
-                        <input type="file" multiple class="sr-only" wire:model="uploads" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.pptx">
+                        <input type="file" multiple class="sr-only" wire:model="uploads" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.pptx,.txt">
                     </label>
                 @endif
                 @if ($canManageHere)
@@ -329,6 +456,10 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
     @error('uploads') <p class="text-sm text-status-critical">{{ $message }}</p> @enderror
     @error('uploads.*') <p class="text-sm text-status-critical">{{ $message }}</p> @enderror
     <p wire:loading wire:target="uploads" class="text-sm {{ $muted }}">{{ __('hr_employees.archives.uploading') }}</p>
+
+    @if ($current?->is_policy_library)
+        <p class="rounded-lg border border-panel-border px-4 py-3 text-sm" data-test="policy-folder-banner">{{ __('hr_policies.folder_banner') }}</p>
+    @endif
 
     @if ($this->folders->isEmpty() && $this->files->isEmpty())
         <x-ui.empty-state icon="folder" :heading="$current === null ? __('hr_employees.archives.empty_heading') : __('hr_employees.archives.empty_files')" :body="$current === null ? __('hr_employees.archives.empty_body') : __('hr_employees.archives.allowed')" />
