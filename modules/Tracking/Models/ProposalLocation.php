@@ -25,7 +25,6 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
-use Modules\Hr\Models\Employee;
 use Modules\Tracking\Concerns\HasAssignments;
 use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\ProjectStatus;
@@ -181,17 +180,6 @@ class ProposalLocation extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
-    }
-
-    /**
-     * The HR employee responsible for this row (Y-16): the twin of
-     * `Project::user()`, which the Projects screen read as its owner.
-     *
-     * @return BelongsTo<Employee, $this>
-     */
-    public function responsible(): BelongsTo
-    {
-        return $this->belongsTo(Employee::class, 'responsible_employee_id');
     }
 
     /**
