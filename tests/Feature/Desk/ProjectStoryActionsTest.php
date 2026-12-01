@@ -81,3 +81,12 @@ test('the side column still shows the funding history entry', function () {
         ->assertSeeHtml('data-test="funding-history"')
         ->assertSee('Clean Water Phase One');
 });
+
+test('the project head is the shared detail header with the rare actions under More', function () {
+    Livewire::actingAs(userWithRole('General Manager'))
+        ->test('tracking::projects.show', ['project' => $this->project])
+        ->assertSeeHtml('data-detail-header')
+        ->assertSeeHtml('data-action-menu')
+        ->assertSeeHtml('data-test="close-project"')
+        ->assertDontSeeHtml('dk-pjh-side');
+});

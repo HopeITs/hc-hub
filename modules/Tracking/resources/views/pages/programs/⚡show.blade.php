@@ -245,35 +245,31 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component 
     @endphp
 
     <div>
-        <a class="dk-back" href="{{ \App\Support\BackUrl::for(route('programs.index')) }}" wire:navigate data-story-back><x-desk.icon name="back" class="dk-flip" />{{ __('common.back') }}</a>
+        <x-ui.detail-header
+            :back="\App\Support\BackUrl::for(route('programs.index'))"
+            :breadcrumbs="array_values(array_filter([
+                $program->strategy ? ['label' => __('common.strategies'), 'url' => route('strategies.index')] : null,
+                $program->strategy ? ['label' => $program->strategy->name, 'url' => route('strategies.show', $program->strategy)] : ['label' => __('common.strategy_not_assigned')],
+                ['label' => $program->name],
+            ]))"
+            :title="$program->name"
+            :unread="app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'program', $program->id)"
+        >
+            @can('update', $program)
+                <x-slot:actions>
+                    <x-ui.button icon="link" wire:click="openLinkModal" data-test="link-program-button">{{ __('programs.link_strategy_and_manager') }}</x-ui.button>
+                </x-slot:actions>
+            @endcan
 
-        <nav class="dk-crumb" aria-label="{{ __('ui.breadcrumb') }}">
-            @if ($program->strategy)
-                <a href="{{ route('strategies.index') }}" wire:navigate>{{ __('common.strategies') }}</a>
-                ›
-                <a href="{{ route('strategies.show', $program->strategy) }}" wire:navigate>{{ $program->strategy->name }}</a>
-            @else
-                <span>{{ __('common.strategy_not_assigned') }}</span>
-            @endif
-            ›
-            <span aria-current="page">{{ $program->name }}</span>
-        </nav>
-
+            <x-slot:summary>
         @if (Route::has('hr.settings.programs.show'))
             {{-- The program's positions and headcount are HR's page; this is the one way to it since the lists became one. --}}
             <a href="{{ route('hr.settings.programs.show', $program) }}" wire:navigate class="w-fit text-xs font-semibold text-secondary-medium underline hover:text-primary dark:text-ink-muted dark:hover:text-brand-text" data-test="program-staffing-link">{{ __('programs.staffing_link') }}</a>
         @endif
 
-        {{-- Who and what: the name, then the three facts a reader asks first. --}}
-        <header class="dk-prog-h">
+        {{-- Who and what: the three facts a reader asks first. --}}
+        <div class="dk-prog-h">
             <div class="min-w-0">
-                <p class="dk-eyebrow">{{ __('common.program') }}</p>
-                <h1 class="page-title">
-                    {{ $program->name }}
-                    @if (app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'program', $program->id))
-                        <span class="inline-block size-2.5 rounded-full bg-primary align-middle dark:bg-ink" data-unread-dot title="{{ __('notifications.has_unread') }}"><span class="sr-only">{{ __('notifications.has_unread') }}</span></span>
-                    @endif
-                </h1>
                 <dl class="dk-prog-meta">
                     <div>
                         <dt>{{ __('programs.linked_strategy') }}</dt>
@@ -329,12 +325,9 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component 
                 </dl>
             </div>
 
-            @can('update', $program)
-                <div class="dk-prog-h-action">
-                    <x-ui.button tone="ghost" size="sm" icon="link" wire:click="openLinkModal" data-test="link-program-button">{{ __('programs.link_strategy_and_manager') }}</x-ui.button>
-                </div>
-            @endcan
-        </header>
+        </div>
+            </x-slot:summary>
+        </x-ui.detail-header>
     </div>
 
     {{-- The stat cards: one card per figure, the number first; a card that leads somewhere is a button. --}}

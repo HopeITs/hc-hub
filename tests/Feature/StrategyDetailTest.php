@@ -60,9 +60,10 @@ test('the strategy page is its own full page with a back link and a breadcrumb t
         ->assertDontSee('data-desk-register-view', false)
         ->assertSee('class="dk-story dk-strat"', false)
         ->assertSee('class="dk-back" href="'.route('strategies.index').'" wire:navigate', false)
-        ->assertSee('<nav class="dk-crumb" aria-label="'.__('ui.breadcrumb').'">', false)
+        ->assertSee('<nav aria-label="'.__('ui.breadcrumb').'" class="dk-crumb mt-0!">', false)
         ->assertSee('<a href="'.route('strategies.index').'" wire:navigate.hover>'.__('common.strategies').'</a>', false)
-        ->assertSee('<span aria-current="page">Country Strategy</span>', false);
+        ->assertSeeHtml('aria-current="page"')
+        ->assertSeeInOrder(['aria-current="page"', 'Country Strategy'], false);
 });
 
 test('strategy detail shows the strategy, its year and span, and its programs with their manager', function () {
@@ -343,7 +344,8 @@ test('a manager edits the strategy details from its page', function () {
         ->call('saveStrategy')
         ->assertHasNoErrors()
         ->assertSet('showStrategyModal', false)
-        ->assertSeeHtml('<h1 class="page-title">Country Strategy 2026</h1>');
+        ->assertSeeHtml('data-detail-header')
+        ->assertSeeText('Country Strategy 2026');
 
     expect($strategy->fresh()->name)->toBe('Country Strategy 2026');
 });
