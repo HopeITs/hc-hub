@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Core\Models\User;
+use Modules\Hr\Casts\EncryptedSalary;
 use Modules\Hr\Support\Employees\HrAccess;
 
 /**
@@ -46,6 +47,8 @@ class Badge extends Model
         return [
             'amount' => 'decimal:2',
             'date' => 'datetime:d-m-Y',
+            'current_salary' => EncryptedSalary::class,
+            'new_salary' => EncryptedSalary::class,
         ];
     }
 

@@ -83,16 +83,54 @@ test('a user manager cannot grant an access-management permission directly', fun
     expect($this->regionalHr->fresh()->hasDirectPermission('access-management.manage-permissions'))->toBeFalse();
 });
 
-test('a user manager can still give an ordinary role', function () {
-    $meal = Role::findOrCreate('MEAL', 'web');
+test('a user manager can give a role whose permissions they hold', function () {
+    $readers = Role::findOrCreate('Contract Readers', 'web');
+    $readers->givePermissionTo(Permission::findOrCreate('contracts.view', 'web'));
+    $this->clerk->givePermissionTo('contracts.view');
 
-    ($this->page)($this->clerk)
+    ($this->page)($this->clerk->fresh())
         ->call('selectUser', $this->regionalHr->id)
-        ->set('userRoleIds', [$this->regionalRole->id, $meal->id])
+        ->set('userRoleIds', [$this->regionalRole->id, $readers->id])
         ->call('saveUserAccess')
         ->assertHasNoErrors();
 
-    expect($this->regionalHr->fresh()->hasRole('MEAL'))->toBeTrue();
+    expect($this->regionalHr->fresh()->hasRole('Contract Readers'))->toBeTrue();
+});
+
+test('a user manager cannot give a role carrying a permission they lack', function () {
+    $exporters = Role::findOrCreate('Contract Exporters', 'web');
+    $exporters->givePermissionTo(Permission::findOrCreate('contracts.view', 'web'), Permission::findOrCreate('contracts.export', 'web'));
+    $this->clerk->givePermissionTo('contracts.view');
+
+    ($this->page)($this->clerk->fresh())
+        ->call('selectUser', $this->regionalHr->id)
+        ->set('userRoleIds', [$this->regionalRole->id, $exporters->id])
+        ->call('saveUserAccess')
+        ->assertForbidden();
+
+    expect($this->regionalHr->fresh()->hasRole('Contract Exporters'))->toBeFalse();
+});
+
+test('a user manager grants directly only a permission they hold', function () {
+    $view = Permission::findOrCreate('contracts.view', 'web');
+    $export = Permission::findOrCreate('contracts.export', 'web');
+    $this->clerk->givePermissionTo($view);
+
+    ($this->page)($this->clerk->fresh())
+        ->call('selectUser', $this->regionalHr->id)
+        ->set('userPermissionIds', [$export->id])
+        ->call('saveUserAccess')
+        ->assertForbidden();
+
+    expect($this->regionalHr->fresh()->hasDirectPermission('contracts.export'))->toBeFalse();
+
+    ($this->page)($this->clerk->fresh())
+        ->call('selectUser', $this->regionalHr->id)
+        ->set('userPermissionIds', [$view->id])
+        ->call('saveUserAccess')
+        ->assertHasNoErrors();
+
+    expect($this->regionalHr->fresh()->hasDirectPermission('contracts.view'))->toBeTrue();
 });
 
 test('a user manager cannot widen another user into national HR', function () {
@@ -104,7 +142,7 @@ test('a user manager cannot widen another user into national HR', function () {
         ->assertForbidden();
 
     expect($this->regionalHr->fresh()->hasRole($this->nationalRole))->toBeFalse();
-})->todo('UserPolicy::assignRole (app/Policies/UserPolicy.php:70) guards only administrator/access-management roles: a non-admin user manager can give HR-SYR (all cities, salary view).');
+});
 
 test('a regional HR login cannot switch to a role it does not hold', function () {
     $this->regionalHr->setActiveRole($this->nationalRole->id);

@@ -86,6 +86,15 @@ class SaveContract
             throw ValidationException::withMessages(['form.employee_id' => __('hr_employees.validation.city_scope')]);
         }
 
+        // The position must sit in the actor's cities too (its own city or its
+        // center's, as PositionPolicy reads it), or a regional HR role could
+        // seat its own employee on another city's position.
+        $cityIds = HrAccess::cityIds($actor);
+
+        if ($cityIds !== null && ! Position::query()->inCity($cityIds)->whereKey((int) $data['position_id'])->exists()) {
+            throw ValidationException::withMessages(['form.position_id' => __('hr_employees.validation.city_scope')]);
+        }
+
         $saved = DB::transaction(function () use ($contract, $data, $tiers, $actor, $renewalSource, $payHidden, $termsLocked): Contract {
             $payload = $this->payload($data, $payHidden, $contract, $renewalSource);
 

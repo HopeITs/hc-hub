@@ -4,12 +4,14 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
+use Modules\Hr\Enums\BadgeType;
 use Modules\Hr\Enums\ContractPlace;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Enums\Currency;
 use Modules\Hr\Enums\PayMode;
 use Modules\Hr\Enums\SalaryPer;
 use Modules\Hr\Enums\ScheduleMode;
+use Modules\Hr\Models\Badge;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\ContractPayTier;
 use Modules\Hr\Models\ContractType;
@@ -139,6 +141,37 @@ test('the employee CSV export never carries a salary', function () {
         ->and($cells->contains(fn (?string $cell): bool => str_contains((string) $cell, '987654') || str_contains((string) $cell, $this->figure)))->toBeFalse();
 });
 
-test('a salary-increase badge keeps its figures in plain numbers', function () {
-    // Badge::current_salary / new_salary are decimal columns with no EncryptedSalary cast.
-})->todo('Badge salary-increase amounts (badges.current_salary/new_salary) are stored unencrypted; see modules/Hr/Models/Badge.php casts().');
+test('a salary-increase badge stores both figures as ciphertext', function () {
+    $badge = Badge::factory()->for($this->employee)->create([
+        'type' => (string) BadgeType::Salary_Increase->value,
+        'current_salary' => '400',
+        'new_salary' => '450.5',
+    ]);
+
+    $raw = DB::table('badges')->where('id', $badge->id)->first(['current_salary', 'new_salary']);
+
+    expect($raw->current_salary)->not->toBeNumeric()
+        ->and($raw->new_salary)->not->toBeNumeric()
+        ->and(app(SalaryCipher::class)->decrypt($raw->current_salary))->toBe('400.00')
+        ->and($badge->fresh()->new_salary)->toBe('450.50');
+});
+
+test('the badge migration encrypts plain figures on file and leaves ciphertext alone', function () {
+    $plain = Badge::factory()->for($this->employee)->create(['type' => (string) BadgeType::Salary_Increase->value]);
+    DB::table('badges')->where('id', $plain->id)->update(['current_salary' => '400.00', 'new_salary' => '450.00']);
+
+    $encrypted = Badge::factory()->for($this->employee)->create(['type' => (string) BadgeType::Salary_Increase->value, 'current_salary' => '700', 'new_salary' => null]);
+    $cipherBefore = DB::table('badges')->where('id', $encrypted->id)->value('current_salary');
+
+    $migration = require base_path('modules/Hr/database/migrations/2026_12_01_000001_encrypt_badge_salaries.php');
+    $migration->encryptRows();
+    $migration->encryptRows();
+
+    $raw = DB::table('badges')->where('id', $plain->id)->first(['current_salary', 'new_salary']);
+
+    expect($raw->current_salary)->not->toBeNumeric()
+        ->and(app(SalaryCipher::class)->decrypt($raw->current_salary))->toBe('400.00')
+        ->and($plain->fresh()->new_salary)->toBe('450.00')
+        ->and(DB::table('badges')->where('id', $encrypted->id)->value('current_salary'))->toBe($cipherBefore)
+        ->and($encrypted->fresh()->new_salary)->toBeNull();
+});

@@ -162,10 +162,20 @@ test('a contract for an own employee cannot be placed on another citys position'
     $newcomer = Employee::factory()->create(['city_id' => $this->own['city']->id, 'is_active' => false]);
 
     expect(fn () => app(SaveContract::class)->handle(null, ($this->form)($newcomer, $this->other['position']), [], $this->hr))
-        ->toThrow(ValidationException::class);
+        ->toThrow(fn (ValidationException $e) => expect($e->errors())->toHaveKey('form.position_id'));
 
     expect(Contract::query()->where('employee_id', $newcomer->id)->exists())->toBeFalse();
-})->todo('SaveContract checks only the employee city (modules/Hr/Actions/Contracts/SaveContract.php:85), not the position city: a contract on another city position is saved.');
+});
+
+test('renewing an own contract onto another citys position is refused', function () {
+    $source = $this->own['contract'];
+    $form = [...($this->form)($this->own['employee'], $this->other['position']), 'start_date' => '2027-11-01', 'end_date' => '2028-10-31'];
+
+    expect(fn () => app(SaveContract::class)->handle(null, $form, [], $this->hr, $source))
+        ->toThrow(fn (ValidationException $e) => expect($e->errors())->toHaveKey('form.position_id'));
+
+    expect(Contract::query()->where('position_id', $this->other['position']->id)->where('employee_id', $this->own['employee']->id)->exists())->toBeFalse();
+});
 
 test('the position register refuses to toggle or delete another citys position', function (string $action) {
     Livewire::actingAs($this->hr)->test('hr::positions.index')

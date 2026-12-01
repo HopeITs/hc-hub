@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Models\Permission;
 use App\Models\Role;
+use Modules\Core\Models\City;
 use Modules\Core\Models\User;
 use Spatie\Permission\Models\Permission as SpatiePermission;
 
@@ -64,20 +65,68 @@ class UserPolicy
      * Whether the user may give or take away one role. Roles carrying
      * user-management rights (an administrator role, or any role holding an
      * access-management permission) are handed out only by administrators.
+     * Any other role only by someone who holds every permission it carries,
+     * and the national HR role (all cities) only by someone who holds it:
+     * nobody hands out more than they have.
      */
     public function assignRole(User $user, Role $role): bool
     {
-        return $this->viewAny($user) && ($this->isAdministrator($user) || ! self::isPrivileged($role));
+        if (! $this->viewAny($user)) {
+            return false;
+        }
+
+        if ($this->isAdministrator($user)) {
+            return true;
+        }
+
+        if (self::isPrivileged($role)) {
+            return false;
+        }
+
+        if ($role->name === self::nationalHrRole() && ! $user->hasRole($role->name)) {
+            return false;
+        }
+
+        $held = $this->heldPermissionIds($user);
+
+        return $role->permissions->every(fn (SpatiePermission $permission): bool => in_array((int) $permission->getKey(), $held, true));
     }
 
     /**
-     * Whether the user may give or take away one direct permission;
-     * access-management permissions need an administrator.
+     * Whether the user may give or take away one permission, directly or on
+     * a role: access-management permissions need an administrator, any other
+     * one a user who holds it themselves.
      */
     public function grantPermission(User $user, Permission $permission): bool
     {
-        return $this->viewAny($user)
-            && ($this->isAdministrator($user) || ! str_starts_with($permission->name, 'access-management.'));
+        if (! $this->viewAny($user)) {
+            return false;
+        }
+
+        if ($this->isAdministrator($user)) {
+            return true;
+        }
+
+        return ! str_starts_with($permission->name, 'access-management.')
+            && in_array((int) $permission->getKey(), $this->heldPermissionIds($user), true);
+    }
+
+    /**
+     * The HR role that sees every city (HrAccess::cityIds() is null for it).
+     */
+    private static function nationalHrRole(): string
+    {
+        return 'HR-'.City::NATIONAL_SLUG;
+    }
+
+    /**
+     * Ids of every permission the user holds, through a role or directly.
+     *
+     * @return list<int>
+     */
+    private function heldPermissionIds(User $user): array
+    {
+        return $user->getAllPermissions()->map(fn (SpatiePermission $permission): int => (int) $permission->getKey())->values()->all();
     }
 
     /**

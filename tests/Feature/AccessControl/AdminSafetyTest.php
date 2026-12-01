@@ -13,8 +13,13 @@ beforeEach(function () {
     $this->page = fn (User $actor) => Livewire::actingAs($actor)->test('pages::admin.users');
 });
 
-test('a general manager can give an ordinary role', function () {
-    ($this->page)($this->generalManager)
+test('a general manager can give an ordinary role whose permissions they hold', function () {
+    $this->generalManager->givePermissionTo([
+        ...Role::findByName('MEAL', 'web')->permissions,
+        ...Role::findByName('Team Member', 'web')->permissions,
+    ]);
+
+    ($this->page)($this->generalManager->fresh())
         ->call('selectUser', $this->target->id)
         ->set('userRoleIds', [Role::findByName('MEAL', 'web')->id])
         ->call('saveUserAccess')
