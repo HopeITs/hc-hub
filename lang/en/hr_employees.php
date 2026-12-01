@@ -134,6 +134,7 @@ return [
         'status_changed' => 'Employee status changed.',
         'section_saved' => 'Changes saved.',
         'record_saved' => 'Entry saved.',
+        'record_added_own' => 'Added to your profile. HR has been told.',
         'record_deleted' => 'Entry deleted.',
         'badge_saved' => 'Badge saved.',
         'badge_deleted' => 'Badge deleted.',
@@ -170,6 +171,23 @@ return [
             'personal_contact' => 'Personal contact',
             'work_contact' => 'Work contact',
             'skills' => 'Skills & interests',
+            'family_status' => 'Marital status and children',
+        ],
+    ],
+
+    // What HR reads when an employee changes their own profile (nothing is sent when HR edits).
+    'notify' => [
+        'profile_updated' => ':employee updated their profile: :changes',
+        'value_line' => ':field: :before → :after',
+        'changed_line' => ':field: changed',
+        'added_line' => 'Added :section: :entry',
+        'added_line_bare' => 'Updated :section',
+        'empty' => '(empty)',
+        'sections' => [
+            'education' => 'education',
+            'course' => 'course',
+            'experience' => 'experience',
+            'relative' => 'family member',
         ],
     ],
 

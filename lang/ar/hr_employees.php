@@ -134,6 +134,7 @@ return [
         'status_changed' => 'تم تغيير حالة الموظف.',
         'section_saved' => 'تم حفظ التغييرات.',
         'record_saved' => 'تم حفظ البند.',
+        'record_added_own' => 'تمت الإضافة إلى ملفك الشخصي، وأُبلغ الموارد البشرية.',
         'record_deleted' => 'تم حذف البند.',
         'badge_saved' => 'تم حفظ الشارة.',
         'badge_deleted' => 'تم حذف الشارة.',
@@ -170,6 +171,23 @@ return [
             'personal_contact' => 'التواصل الشخصي',
             'work_contact' => 'تواصل العمل',
             'skills' => 'المهارات والاهتمامات',
+            'family_status' => 'الحالة الاجتماعية والأبناء',
+        ],
+    ],
+
+    // ما يقرأه الموارد البشرية عندما يغيّر الموظف ملفه بنفسه (لا يُرسل شيء عندما يعدّل الموارد البشرية).
+    'notify' => [
+        'profile_updated' => 'عدّل :employee ملفه الشخصي: :changes',
+        'value_line' => ':field: :before ← :after',
+        'changed_line' => ':field: تغيّر',
+        'added_line' => 'أضاف :section: :entry',
+        'added_line_bare' => 'حدّث :section',
+        'empty' => '(فارغ)',
+        'sections' => [
+            'education' => 'تعليماً',
+            'course' => 'دورة',
+            'experience' => 'خبرة',
+            'relative' => 'فرداً من العائلة',
         ],
     ],
 

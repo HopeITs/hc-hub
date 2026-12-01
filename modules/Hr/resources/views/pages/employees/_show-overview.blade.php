@@ -75,6 +75,11 @@
 
         @if ($canViewPrivate)
             <x-ui.panel :title="__('hr_employees.profile.personal')">
+                <x-slot:toolbar>
+                    @if ($this->canEditSection('family-status'))
+                        <x-ui.button size="sm" icon="pencil-square" wire:click="openSection('family-status')" data-test="edit-family-status">{{ __('common.edit_name', ['name' => __('hr_employees.profile.sections.family_status')]) }}</x-ui.button>
+                    @endif
+                </x-slot:toolbar>
                 <dl class="grid gap-4 p-4 @2xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
                     <x-hr::employees.fact :label="__('hr_employees.fields.full_name_ar')" :value="trim($employee->first_name_ar.' '.$employee->father_name_ar.' '.$employee->last_name_ar)" />
                     <x-hr::employees.fact :label="__('hr_employees.fields.full_name_en')" :value="trim($employee->first_name_en.' '.$employee->father_name_en.' '.$employee->last_name_en)" />
