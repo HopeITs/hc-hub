@@ -23,7 +23,7 @@
                             <div class="logframe-reveal min-w-0" style="--logframe-order: {{ $loop->index }}" data-figure="{{ $figure['key'] }}">
                                 <p class="text-xs font-semibold {{ $mutedText }}">{{ $figure['label'] }}</p>
                                 <p
-                                    class="mt-1.5 truncate text-3xl leading-none font-extrabold tracking-tight tabular-nums @6xl/directory:text-[2.625rem] {{ $figure['tone'] }}"
+                                    class="mt-1.5 truncate text-3xl leading-none font-extrabold tracking-tight tabular-nums @6xl/directory:text-4xl {{ $figure['tone'] }}"
                                     x-data="countUp({{ (int) round($figure['value']) }})"
                                     x-text="new Intl.NumberFormat('en-US').format(display)"
                                 >{{ $amount($figure['value']) }}</p>

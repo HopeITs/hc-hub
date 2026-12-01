@@ -330,11 +330,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                 @endforeach
             </x-ui.header-filter-select>
         @endif
-        <label class="inline-flex items-center gap-2 text-sm">
-            <input type="date" wire:model.live="dateFrom" aria-label="{{ __($t.'board.date_from') }}" class="h-9 rounded-md border border-secondary-light bg-white px-2 text-sm dark:border-line dark:bg-surface-2" />
-            <span aria-hidden="true">→</span>
-            <input type="date" wire:model.live="dateTo" aria-label="{{ __($t.'board.date_to') }}" class="h-9 rounded-md border border-secondary-light bg-white px-2 text-sm dark:border-line dark:bg-surface-2" />
-        </label>
+        <div class="inline-flex items-center gap-2 text-sm">
+            <x-ui.form-input compact hide-label type="date" :label="__($t.'board.date_from')" wire:model.live="dateFrom" />
+            <span aria-hidden="true" class="rtl:-scale-x-100">→</span>
+            <x-ui.form-input compact hide-label type="date" :label="__($t.'board.date_to')" wire:model.live="dateTo" />
+        </div>
         <flux:checkbox wire:model.live="mine" :label="__($t.'mine')" />
         @if ($filtering)
             <x-ui.button tone="ghost" size="sm" wire:click="clearFilters">{{ __($t.'board.clear') }}</x-ui.button>
@@ -432,7 +432,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                     <th>{{ __($t.'location') }}</th>
                     <th>{{ __('hr_recruitment.applicant_ui.status') }}</th>
                     <th>{{ __($t.'participants') }}</th>
-                    <th class="w-16!"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
+                    <th class="w-16"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
                 </x-slot:head>
 
                 @foreach ($rows as $interview)
@@ -457,7 +457,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
             </x-ui.data-table>
 
             <div class="mt-4">
-                <flux:pagination :paginator="$rows" scroll-to="#recruitment-interviews-heading" />
+                <x-ui.pager :paginator="$rows" scroll-to="#recruitment-interviews-heading" />
             </div>
         @endif
     @endif

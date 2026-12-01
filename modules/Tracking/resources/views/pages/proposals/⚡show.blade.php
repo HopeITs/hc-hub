@@ -431,33 +431,7 @@ new #[Layout('layouts::desk'), Title('titles.proposal')] class extends Component
 
 <section @class(['dossier @container/detail flex w-full flex-col text-secondary-dark dark:text-ink', 'pp-page' => ! $embedded]) @if ($embedded) data-embedded-proposal @endif x-on:pp-flash.window="const el = document.getElementById($event.detail.target); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('pp-flash'); void el.offsetWidth; el.classList.add('pp-flash') }">
     @if ($embedded)
-        <header @class(['flex flex-col gap-3 @3xl/detail:flex-row @3xl/detail:items-start @3xl/detail:justify-between', '@3xl/detail:justify-end' => $compact]) data-embedded-proposal-head>
-            <div @class(['min-w-0', 'sr-only' => $compact])>
-                <h4 class="text-xl font-bold leading-tight text-secondary-dark dark:text-ink" dir="auto">
-                    {{ $this->proposal->name }}
-                    @if (app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'proposal', $this->proposal->id))
-                        <span class="inline-block size-2.5 rounded-full bg-primary align-middle dark:bg-ink" data-unread-dot title="{{ __('notifications.has_unread') }}"><span class="sr-only">{{ __('notifications.has_unread') }}</span></span>
-                    @endif
-                </h4>
-                <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs {{ $mutedText }}">
-                    @if ($this->proposal->isPayroll())
-                        <x-ui.enum-badge :case="$this->proposal->kind" :aria-label="__('proposals.payroll_kind_badge')" data-test="payroll-kind-chip" />
-                    @endif
-                    <x-ui.project-number :number="$this->proposal->internal_project_number" kind="internal" label />
-                    <span class="tabular-nums">{{ __('proposals.planned_range', ['begin' => $this->proposal->planned_date_begin?->translatedFormat(__('formats.date')), 'end' => $this->proposal->planned_date_end?->translatedFormat(__('formats.date'))]) }}</span>
-                </p>
-            </div>
-            @if ($compact)
-                {{-- The way to the whole proposal (Logical Framework and every tab) sits up here, not
-                     under the readings where it was missed (AP-1 UAT). --}}
-                <div class="flex flex-wrap items-center gap-2">
-                    <a class="dk-btn dk-sm" href="{{ route('proposals.show', $this->proposal) }}" wire:navigate data-open-proposal-page>{{ __('proposals.open_proposal_page') }}<x-desk.icon name="arrow" class="dk-flip" /></a>
-                    @include('tracking::pages.proposals._show-actions')
-                </div>
-            @else
-                @include('tracking::pages.proposals._show-actions')
-            @endif
-        </header>
+        @include('tracking::pages.proposals._show-embedded-head')
     @else
         @include('tracking::pages.proposals._show-head')
     @endif
@@ -509,42 +483,7 @@ new #[Layout('layouts::desk'), Title('titles.proposal')] class extends Component
         @endif
 
         @if ($embedded)
-        <x-ui.relation-tabs :tabs="$this->tabs" :active="$tab" wire-target="tab" @class(['flex-nowrap! overflow-x-auto [scrollbar-width:none] *:shrink-0 @3xl/detail:flex-wrap!', 'mt-8' => ! $embedded, 'mt-2' => $embedded]) />
-
-        <div id="tab-panel" class="mt-6 min-w-0" wire:key="tab-{{ $tab }}" data-tab-panel="{{ $tab }}">
-            @if ($tab === 'funding')
-                @include('tracking::pages.proposals._show-funding-tab')
-
-            @elseif ($tab === 'projects')
-                @include('tracking::pages.proposals._show-projects-tab')
-            @elseif ($tab === 'logframe')
-                @include('tracking::pages.proposals._tab-logframe')
-            @elseif ($tab === 'targets')
-                @include('tracking::pages.proposals._tab-targets')
-            @elseif ($tab === 'plan')
-                @include('tracking::pages.proposals._tab-plan')
-            @elseif ($tab === 'deadlines')
-                @include('tracking::pages.proposals._show-deadlines-tab')
-            @elseif ($tab === 'reports')
-                @include('tracking::pages.proposals._show-reports-tab')
-            @elseif ($tab === 'documents')
-                @include('tracking::pages.proposals._show-documents-tab')
-            @else
-                @include('tracking::pages.proposals._show-status-tab')
-            @endif
-        </div>
-
-        <x-notes.record :subject="$this->proposal" class="mt-10" />
-
-        <section aria-labelledby="record-activity-heading" class="grid gap-3 mt-10" data-record-activity>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="record-activity-heading" class="text-base font-bold">{{ __('activity.title') }}</h2>
-                <x-ui.button tone="ghost" size="sm" type="button" class="dk-btn dk-sm" wire:click="$toggle('showActivity')" aria-expanded="{{ $showActivity ? 'true' : 'false' }}" data-test="toggle-activity-log">{{ $showActivity ? __('activity.hide_log') : __('activity.show_log') }}</x-ui.button>
-            </div>
-            @if ($showActivity)
-                <livewire:activity.timeline :subjects="['proposal' => [$this->proposal->id]]" :key="'proposal-activity-'.$this->proposal->id" />
-            @endif
-        </section>
+            @include('tracking::pages.proposals._show-embedded-tabs')
         @else
             @include('tracking::pages.proposals._show-more')
 

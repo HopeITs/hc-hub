@@ -338,15 +338,18 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                 @if ($state['canRevise'])
                     <x-ui.button tone="secondary" icon="arrow-path" :href="route('hr.recruitment.offers.revise', ['offerId' => $offer->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.actions.revise') }}</x-ui.button>
                 @endif
-                @if (Status::canMove($offer->status, Status::Cancelled))
-                    <x-ui.button tone="ghost" wire:click="beginCancel">{{ __('hr_recruitment.applicant_ui.offers.actions.cancel') }}</x-ui.button>
-                @endif
             </x-slot:actions>
+            {{-- Header rule: at most 1 primary + 2 secondary; cancelling the offer is destructive, so it lives under More. --}}
+            @if (Status::canMove($offer->status, Status::Cancelled))
+                <x-slot:menu>
+                    <flux:menu.item variant="danger" icon="x-circle" wire:click="beginCancel" data-test="offer-cancel">{{ __('hr_recruitment.applicant_ui.offers.actions.cancel') }}</flux:menu.item>
+                </x-slot:menu>
+            @endif
         @endif
     </x-ui.detail-header>
 
     @error('offer')
-        <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-primary">{{ $message }}</p>
+        <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-status-critical">{{ $message }}</p>
     @enderror
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -517,14 +520,14 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
             @if ($panel !== '')
                 <div class="space-y-4">
                     @error('offer')
-                        <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-primary">{{ $message }}</p>
+                        <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-status-critical">{{ $message }}</p>
                     @enderror
 
                     @if ($panel === 'send')
                         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.send_hint') }}</p>
                         <x-ui.form-input wire:model="expiresOn" :label="__('hr_recruitment.applicant_ui.offers.expires_at')" type="date" required />
                         @error('startDate')
-                            <p role="alert" class="text-sm text-primary">{{ $message }}</p>
+                            <p role="alert" class="text-sm text-status-critical">{{ $message }}</p>
                         @enderror
                     @elseif ($panel === 'response')
                         @if ($response === Status::Accepted)
@@ -533,7 +536,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                         <x-ui.form-textarea wire:model="responseNote" :label="__('hr_recruitment.applicant_ui.offers.response_note')" rows="2" dir="auto" />
                         <x-ui.form-file wire:model="responseEvidence" :label="__('hr_recruitment.applicant_ui.offers.response_evidence.label')" :help="__('hr_recruitment.applicant_ui.offers.response_evidence.hint')" accept=".eml,.msg,.pdf,.jpg,.jpeg,.png,.txt" />
                         @error('response')
-                            <p role="alert" class="text-sm text-primary">{{ $message }}</p>
+                            <p role="alert" class="text-sm text-status-critical">{{ $message }}</p>
                         @enderror
                     @else
                         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.cancel_hint') }}</p>

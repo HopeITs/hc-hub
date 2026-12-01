@@ -154,10 +154,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
     $mayManageTags = Gate::allows('create', \Modules\Hr\Models\RecruitmentTag::class);
     $pipeline = [Stage::Submitted, Stage::Shortlisted, Stage::InterviewScheduled, Stage::Interviewed, Stage::Finalist, Stage::Selected];
     $filtered = collect([$status, $city, $source, $tag, $flagType, $flagCategory, $cv, $previous, $endorsement, $evaluation, $from, $to, trim($search)])->contains(fn ($value) => $value !== '');
-    $sortIcon = fn (string $column) => $sort === $column ? ($direction === 'asc' ? 'chevron-up' : 'chevron-down') : null;
-    $chip = fn (bool $on) => 'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition '.($on
-        ? 'border-secondary-dark bg-secondary-soft font-semibold text-secondary-dark dark:border-ink dark:bg-surface-3 dark:text-ink'
-        : 'border-panel-border bg-white text-secondary-dark hover:border-secondary-light dark:bg-surface-1 dark:text-ink');
+    $sortIcon = fn (string $column) => $sort === $column ? ($direction === 'asc' ? 'chevron-up' : 'chevron-down') : 'chevron-up-down';
+    $ariaSort = fn (string $column) => $sort === $column ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none';
 @endphp
 
 <x-desk.register class="@container" heading-id="recruitment-applicants-heading" :title="__('hr_recruitment.hub.titles.applicants')" :count="$rows->total()">
@@ -258,14 +256,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                 @endforeach
             </x-ui.header-filter-select>
         @endif
-        <label class="flex items-center gap-1.5 text-sm">
-            <span class="{{ $muted }}">{{ __('hr_recruitment.hub.applicants.date_from') }}</span>
-            <input type="date" wire:model.live="from" class="h-9 rounded-lg border border-panel-border bg-white px-2 text-sm dark:bg-surface-1" />
-        </label>
-        <label class="flex items-center gap-1.5 text-sm">
-            <span class="{{ $muted }}">{{ __('hr_recruitment.hub.applicants.date_to') }}</span>
-            <input type="date" wire:model.live="to" class="h-9 rounded-lg border border-panel-border bg-white px-2 text-sm dark:bg-surface-1" />
-        </label>
+        <x-ui.form-input compact type="date" :label="__('hr_recruitment.hub.applicants.date_from')" wire:model.live="from" />
+        <x-ui.form-input compact type="date" :label="__('hr_recruitment.hub.applicants.date_to')" wire:model.live="to" />
         @if ($filtered)
             <x-ui.button tone="ghost" size="sm" icon="x-mark" wire:click="clearFilters">{{ __('hr_recruitment.hub.change_filters') }}</x-ui.button>
         @endif
@@ -278,16 +270,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                 <h2 id="review-stage-title" class="type-label {{ $muted }}">{{ __('hr_recruitment.applicant_ui.filters.review_stage') }}</h2>
                 <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.filters.review_stage_hint') }}</p>
             </div>
-            <div role="group" aria-label="{{ __('hr_recruitment.applicant_ui.filters.review_stage') }}" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+            <div role="group" aria-label="{{ __('hr_recruitment.applicant_ui.filters.review_stage') }}" class="mt-3 flex flex-wrap gap-2">
                 @foreach (['' => $stages['all'], ...array_combine($pipeline, array_map(fn ($stage) => $stages['statuses'][$stage] ?? 0, $pipeline))] as $stage => $count)
                     @php $on = $status === (string) $stage; @endphp
-                    <button type="button" wire:click="$set('status', '{{ $stage }}')" aria-pressed="{{ $on ? 'true' : 'false' }}" wire:key="stage-{{ $stage ?: 'all' }}"
-                        @class(['flex min-h-16 cursor-pointer flex-col items-start justify-between gap-1 rounded-lg border px-3 py-2.5 text-start transition',
-                            'border-secondary-dark bg-secondary-soft dark:border-ink dark:bg-surface-3' => $on,
-                            'border-panel-border hover:border-secondary-light' => ! $on])>
-                        <span @class(['text-xl font-semibold tabular-nums', $muted => $count === 0])>{{ $count }}</span>
-                        <span class="text-xs {{ $on ? 'font-semibold' : $muted }}">{{ $stage === '' ? __('hr_recruitment.applicant_ui.filters.all') : __('hr_recruitment.applicant_ui.statuses.'.$stage) }}</span>
-                    </button>
+                    <x-ui.button :tone="$on ? 'inverse' : 'secondary'" wire:click="$set('status', '{{ $stage }}')" aria-pressed="{{ $on ? 'true' : 'false' }}" wire:key="stage-{{ $stage ?: 'all' }}" data-test="stage-{{ $stage ?: 'all' }}">
+                        {{ $stage === '' ? __('hr_recruitment.applicant_ui.filters.all') : __('hr_recruitment.applicant_ui.statuses.'.$stage) }}
+                        <span class="tabular-nums font-semibold">{{ $count }}</span>
+                    </x-ui.button>
                 @endforeach
             </div>
         </section>
@@ -300,9 +289,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                     <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.endorsement.groups_hint') }}</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         @foreach ($lens['endorsements'] as $group => $count)
-                            <button type="button" wire:click="$set('endorsement', '{{ $endorsement === $group ? '' : $group }}')" aria-pressed="{{ $endorsement === $group ? 'true' : 'false' }}" class="{{ $chip($endorsement === $group) }}">
-                                {{ __('hr_recruitment.applicant_ui.endorsement.group_'.$group) }} <span class="tabular-nums {{ $muted }}">{{ $count }}</span>
-                            </button>
+                            <x-ui.button size="sm" :tone="$endorsement === $group ? 'inverse' : 'secondary'" wire:click="$set('endorsement', '{{ $endorsement === $group ? '' : $group }}')" aria-pressed="{{ $endorsement === $group ? 'true' : 'false' }}" wire:key="endorsement-{{ $group }}">
+                                {{ __('hr_recruitment.applicant_ui.endorsement.group_'.$group) }} <span class="tabular-nums font-semibold">{{ $count }}</span>
+                            </x-ui.button>
                         @endforeach
                     </div>
                 </section>
@@ -312,10 +301,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.dashboard.hint') }}</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($lens['evaluations'] as $recommendation => $count)
-                                <button type="button" wire:click="$set('evaluation', '{{ $evaluation === $recommendation ? '' : $recommendation }}')" aria-pressed="{{ $evaluation === $recommendation ? 'true' : 'false' }}" class="{{ $chip($evaluation === $recommendation) }}">
+                                <x-ui.button size="sm" :tone="$evaluation === $recommendation ? 'inverse' : 'secondary'" wire:click="$set('evaluation', '{{ $evaluation === $recommendation ? '' : $recommendation }}')" aria-pressed="{{ $evaluation === $recommendation ? 'true' : 'false' }}" wire:key="evaluation-{{ $recommendation }}">
                                     {{ $recommendation === 'none' ? __('hr_recruitment.applicant_ui.dashboard.not_evaluated') : __('hr_recruitment.applicant_ui.evaluations.recommendations.'.$recommendation) }}
-                                    <span class="tabular-nums {{ $muted }}">{{ $count }}</span>
-                                </button>
+                                    <span class="tabular-nums font-semibold">{{ $count }}</span>
+                                </x-ui.button>
                             @endforeach
                         </div>
                     </section>
@@ -372,21 +361,21 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                     </span>
                 @endif
             </div>
-            @error('selected')<p class="text-sm text-primary">{{ $message }}</p>@enderror
+            @error('selected')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
         @endif
 
         @if ($rows->isEmpty())
             <x-ui.empty-state icon="users" :heading="$filtered || $campaign !== '' ? __('hr_recruitment.hub.no_matching') : __('hr_recruitment.hub.none')" />
         @else
-            <x-ui.data-table :caption="__('hr_recruitment.hub.titles.applicants')">
+            <x-ui.data-table :caption="__('hr_recruitment.hub.titles.applicants')" loading-target="search,campaign,status,city,source,cv,previous,tag,flagType,flagCategory,endorsement,evaluation,from,to,sortBy,gotoPage,nextPage,previousPage,clearFilters">
                 <x-slot:head>
                     @if ($maySelect)
-                        <th class="w-10!"><span class="sr-only">{{ __('hr_recruitment.hub.select') }}</span></th>
+                        <th class="w-10"><span class="sr-only">{{ __('hr_recruitment.hub.select') }}</span></th>
                     @endif
-                    <th><button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1">{{ __('hr_recruitment.applicant_ui.name') }}@if ($sortIcon('name'))<flux:icon :name="$sortIcon('name')" variant="micro" class="size-3.5" />@endif</button></th>
+                    <th aria-sort="{{ $ariaSort('name') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('name')" :icon:trailing="$sortIcon('name')">{{ __('hr_recruitment.applicant_ui.name') }}</x-ui.button></th>
                     <th>{{ __('hr_recruitment.applicant_ui.campaign') }}</th>
-                    <th><button type="button" wire:click="sortBy('submitted')" class="inline-flex items-center gap-1">{{ __('hr_recruitment.applicant_ui.applied_at') }}@if ($sortIcon('submitted'))<flux:icon :name="$sortIcon('submitted')" variant="micro" class="size-3.5" />@endif</button></th>
-                    <th><button type="button" wire:click="sortBy('status')" class="inline-flex items-center gap-1">{{ __('hr_recruitment.applicant_ui.status') }}@if ($sortIcon('status'))<flux:icon :name="$sortIcon('status')" variant="micro" class="size-3.5" />@endif</button></th>
+                    <th aria-sort="{{ $ariaSort('submitted') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('submitted')" :icon:trailing="$sortIcon('submitted')">{{ __('hr_recruitment.applicant_ui.applied_at') }}</x-ui.button></th>
+                    <th aria-sort="{{ $ariaSort('status') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('status')" :icon:trailing="$sortIcon('status')">{{ __('hr_recruitment.applicant_ui.status') }}</x-ui.button></th>
                     <th>{{ __('hr_recruitment.applicant_ui.endorsement.column') }}</th>
                     @if ($mayEvaluations)
                         <th>{{ __('hr_recruitment.applicant_ui.dashboard.evaluation_column') }}</th>
@@ -394,7 +383,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                     <th>{{ __('hr_recruitment.applicant_ui.cv') }}</th>
                     <th>{{ __('hr_recruitment.applicant_ui.tags.title') }}</th>
                     <th>{{ __('hr_recruitment.applicant_ui.indicators.column') }}</th>
-                    <th class="w-36!"><span class="sr-only">{{ __('hr_recruitment.applicant_ui.next_action') }}</span></th>
+                    <th class="w-36"><span class="sr-only">{{ __('hr_recruitment.applicant_ui.next_action') }}</span></th>
                 </x-slot:head>
 
                 @foreach ($rows as $application)
@@ -409,6 +398,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                     @endphp
                     <tr wire:key="applicant-{{ $application->id }}">
                         @if ($maySelect)
+                            {{-- A native checkbox on purpose: it binds one array across every row, which a lone flux:checkbox does not. --}}
                             <td><input type="checkbox" wire:model.live="selected" value="{{ $application->id }}" aria-label="{{ __('hr_recruitment.hub.select') }}: {{ $applicant?->full_name }}" class="size-4 rounded border-secondary-light" /></td>
                         @endif
                         <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.name')">
@@ -496,9 +486,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                 @endforeach
             </x-ui.data-table>
 
-            <div class="mt-4">
-                <flux:pagination :paginator="$rows" scroll-to="#recruitment-applicants-heading" />
-            </div>
+            <x-ui.pager class="mt-3" :paginator="$rows" scroll-to="#recruitment-applicants-heading" />
         @endif
     </div>
 

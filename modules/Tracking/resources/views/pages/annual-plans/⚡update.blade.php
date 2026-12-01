@@ -64,12 +64,12 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
     >
         <x-slot:meta>
             @include('tracking::pages.annual-plans._update-status-pill', ['update' => $record])
-            @if ($this->isQuarter())<span class="dk-pill dk-act" data-quarterly>{{ __('annual_plans.up.quarterly') }}</span>@endif
+            @if ($this->isQuarter())<x-ui.chip tone="active" data-quarterly>{{ __('annual_plans.up.quarterly') }}</x-ui.chip>@endif
             <span class="tabular-nums">{{ __('annual_plans.up.due_on', ['date' => $formatMoment($this->dueDate())]) }}</span>
         </x-slot:meta>
     </x-ui.detail-header>
 
-    <div class="ap-page">
+    <div class="flex min-w-0 flex-col gap-4">
         @include('tracking::pages.annual-plans._guide', ['guideKey' => match ($mode) {
             'fill', 'answer' => 'centre',
             'officer' => 'officer',

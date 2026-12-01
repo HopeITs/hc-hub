@@ -235,7 +235,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.requests')] clas
                 @if ($mayCampaigns)
                     <th>{{ __('hr_recruitment.campaign_ui.campaign') }}</th>
                 @endif
-                <th class="w-16!"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
+                <th class="w-16"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($rows as $request)
@@ -282,7 +282,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.requests')] clas
         </x-ui.data-table>
 
         <div class="mt-4">
-            <flux:pagination :paginator="$rows" scroll-to="#recruitment-requests-heading" />
+            <x-ui.pager :paginator="$rows" scroll-to="#recruitment-requests-heading" />
         </div>
     @endif
 </x-desk.register>

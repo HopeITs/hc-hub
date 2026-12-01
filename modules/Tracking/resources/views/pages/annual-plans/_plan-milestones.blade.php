@@ -1,21 +1,22 @@
 @php
     $canManageMilestones = app(\Modules\Tracking\Actions\AnnualPlans\ManagePlanMilestones::class)->mayManage(auth()->user(), $plan);
 @endphp
-<section class="ap-card" data-plan-milestones>
-    <div class="ap-row">
-        <h2>{{ __('annual_plans.milestones.title') }}</h2>
+<x-ui.panel data-plan-milestones>
+<div class="flex flex-col gap-4 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 class="text-lg font-bold">{{ __('annual_plans.milestones.title') }}</h2>
         @if ($canManageMilestones)
             <x-ui.button wire:click="openMilestoneModal" icon="plus">{{ __('annual_plans.milestones.add') }}</x-ui.button>
         @endif
     </div>
     @forelse ($this->milestones as $milestone)
-        <div class="ap-bt" wire:key="plan-milestone-{{ $milestone->id }}">
-            <div class="ap-sp">
+        <div class="flex flex-wrap items-center gap-2 rounded-lg border border-desk-line bg-tint p-2.5" wire:key="plan-milestone-{{ $milestone->id }}">
+            <div class="min-w-0 flex-1">
                 <b dir="auto">{{ $milestone->title }}</b>
-                @if ($milestone->description)<p class="ap-sm">{{ $milestone->description }}</p>@endif
+                @if ($milestone->description)<p class="text-sm">{{ $milestone->description }}</p>@endif
             </div>
-            <span class="ap-sm">{{ $milestone->due_date->translatedFormat(__('formats.date')) }}</span>
-            <span class="dk-pill">{{ __('annual_plans.milestones.'.$milestone->status()) }}</span>
+            <span class="text-sm tabular-nums">{{ $milestone->due_date->translatedFormat(__('formats.date')) }}</span>
+            <x-ui.chip tone="neutral">{{ __('annual_plans.milestones.'.$milestone->status()) }}</x-ui.chip>
             @if ($canManageMilestones)
                 @if ($milestone->measure === 'checkpoint')
                     <x-ui.button size="sm" wire:click="completeMilestone({{ $milestone->id }}, {{ $milestone->completed_at ? 'false' : 'true' }})">{{ $milestone->completed_at ? __('annual_plans.milestones.reopen') : __('annual_plans.milestones.complete') }}</x-ui.button>
@@ -26,7 +27,7 @@
             @endif
         </div>
         @if ($milestone->tasks->isNotEmpty())
-            <ul class="ap-sm ps-4" data-milestone-tasks="{{ $milestone->id }}">
+            <ul class="ps-4 text-sm" data-milestone-tasks="{{ $milestone->id }}">
                 @foreach ($milestone->tasks as $task)
                     <li wire:key="milestone-task-{{ $task->id }}">
                         <a href="{{ route('tasks.show', $task) }}" wire:navigate dir="auto">{{ $task->title }}</a>
@@ -36,9 +37,10 @@
             </ul>
         @endif
     @empty
-        <p class="ap-sm">{{ __('annual_plans.milestones.empty') }}</p>
+        <p class="text-sm text-desk-ink-2">{{ __('annual_plans.milestones.empty') }}</p>
     @endforelse
-</section>
+</div>
+</x-ui.panel>
 
 <x-ui.modal wire:model="showMilestoneModal" :title="__('annual_plans.milestones.form_title')" submit="saveMilestone">
     @if ($showMilestoneModal)

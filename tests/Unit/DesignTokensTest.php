@@ -381,7 +381,6 @@ test('readable text never uses the faint grey: it is for icons, borders and disa
         'desk.css' => ['.dk-eyebrow', '.dk-muted', '.dk-tl-legend'],
         'desk-shell.css' => ['.dk-side-empty', '.dk-where-g span', '.dk-pal-in input::placeholder'],
         'desk-story.css' => ['.dk-prog-stat-n.dk-muted', '.dk-ptk-card-n small'],
-        'annual-plan.css' => ['.ap-faint', '.ap-plab', '.ap-fact span', '.ap-t th'],
     ];
 
     foreach ($textRoles as $file => $selectors) {

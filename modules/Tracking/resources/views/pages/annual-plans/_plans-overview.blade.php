@@ -10,23 +10,32 @@
     $today = \Carbon\CarbonImmutable::today();
     $isCeo = auth()->user()->hasRole('General Manager') && ! auth()->user()->hasRole('Super Admin');
     $cellTone = fn (?\Modules\Tracking\Models\PlanUpdate $update, \Carbon\CarbonImmutable $month): array => match (true) {
-        $update === null || $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Draft => $today->gt(\Modules\Tracking\Support\PlanCalendar::dueDateOf($month)) ? ['dk-bad', __('annual_plans.up.late')] : ($today->gte($month->addMonth()) ? ['dk-warn', __('annual_plans.grid.due')] : ['', '·']),
-        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Sent => ['dk-warn', __('annual_plans.grid.officer')],
-        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::OfficerApproved => ['dk-warn', __('annual_plans.grid.meal')],
-        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Reviewed => ['dk-act', __('annual_plans.grid.pm')],
-        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Seen => ['dk-good', '✓'],
-        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Returned => ['dk-bad', __('annual_plans.grid.returned')],
+        $update === null || $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Draft => $today->gt(\Modules\Tracking\Support\PlanCalendar::dueDateOf($month)) ? ['critical', __('annual_plans.up.late')] : ($today->gte($month->addMonth()) ? ['warn', __('annual_plans.grid.due')] : ['neutral', '·']),
+        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Sent => ['warn', __('annual_plans.grid.officer')],
+        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::OfficerApproved => ['warn', __('annual_plans.grid.meal')],
+        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Reviewed => ['active', __('annual_plans.grid.pm')],
+        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Seen => ['good', '✓'],
+        $update->status === \Modules\Tracking\Enums\PlanUpdateStatus::Returned => ['critical', __('annual_plans.grid.returned')],
     };
 @endphp
 
 @if ($executions !== [])
     @if ($isCeo)
-        <section class="ap-card" data-ceo-summary>
-            <h2>{{ __('annual_plans.grid.ceo_title') }}</h2>
-            <p class="ap-sm ap-muted">{{ __('annual_plans.grid.ceo_intro') }}</p>
-            <div class="ap-tw"><table class="ap-t">
-                <thead><tr><th>{{ __('annual_plans.wf.col_plan') }}</th><th>{{ __('annual_plans.grid.col_done') }}</th><th>{{ __('annual_plans.grid.col_late') }}</th><th>{{ __('annual_plans.grid.col_units') }}</th><th>{{ __('annual_plans.grid.col_people') }}</th><th>{{ __('annual_plans.grid.col_governorates') }}</th></tr></thead>
-                <tbody>
+        <x-ui.panel data-ceo-summary>
+            <div class="flex flex-col gap-4 p-5">
+                <div>
+                    <h2 class="text-lg font-bold">{{ __('annual_plans.grid.ceo_title') }}</h2>
+                    <p class="text-sm text-desk-ink-2">{{ __('annual_plans.grid.ceo_intro') }}</p>
+                </div>
+                <x-ui.data-table :caption="__('annual_plans.grid.ceo_title')">
+                    <x-slot:head>
+                        <th>{{ __('annual_plans.wf.col_plan') }}</th>
+                        <th>{{ __('annual_plans.grid.col_done') }}</th>
+                        <th>{{ __('annual_plans.grid.col_late') }}</th>
+                        <th>{{ __('annual_plans.grid.col_units') }}</th>
+                        <th>{{ __('annual_plans.grid.col_people') }}</th>
+                        <th>{{ __('annual_plans.grid.col_governorates') }}</th>
+                    </x-slot:head>
                     @foreach ($executions as $execution)
                         @php
                             $plan = $execution->plan; $held = 0; $planned = 0; $people = 0; $late = 0; $byCity = [];
@@ -49,54 +58,65 @@
                             $cityNames = \Modules\Tracking\Support\ActivityPlanScope::cityNames(array_keys($byCity));
                         @endphp
                         <tr wire:key="ceo-{{ $plan->id }}">
-                            <td><b dir="auto">{{ $plan->proposal->name }}</b><span class="ap-xs ap-faint" style="display: block">{{ $plan->program?->name }}</span></td>
-                            <td class="ap-num">{{ $plan->items->filter(fn ($item) => $execution->isDoneEverywhere($item))->count() }} / {{ $plan->items->count() }}</td>
-                            <td class="ap-num">{{ $late }}</td>
-                            <td class="ap-num">{{ $planned > 0 ? round($held / $planned * 100).'%' : '—' }}</td>
-                            <td class="ap-num">{{ $people }}</td>
-                            <td>@foreach ($byCity as $city => $level)<span class="dk-pill {{ [0 => 'dk-good', 1 => 'dk-warn', 2 => 'dk-bad'][$level] }}" style="margin: 2px">{{ $cityNames[$city] ?? $city }}: {{ [__('annual_plans.live.status_on_track'), __('annual_plans.live.status_suspended'), __('annual_plans.grid.late_word')][$level] }}</span>@endforeach</td>
+                            <x-ui.data-table.cell :label="__('annual_plans.wf.col_plan')"><b dir="auto">{{ $plan->proposal->name }}</b><span class="block text-xs text-desk-ink-3">{{ $plan->program?->name }}</span></x-ui.data-table.cell>
+                            <x-ui.data-table.cell :label="__('annual_plans.grid.col_done')" numeric>{{ $plan->items->filter(fn ($item) => $execution->isDoneEverywhere($item))->count() }} / {{ $plan->items->count() }}</x-ui.data-table.cell>
+                            <x-ui.data-table.cell :label="__('annual_plans.grid.col_late')" numeric>{{ $late }}</x-ui.data-table.cell>
+                            <x-ui.data-table.cell :label="__('annual_plans.grid.col_units')" numeric>{{ $planned > 0 ? round($held / $planned * 100).'%' : '—' }}</x-ui.data-table.cell>
+                            <x-ui.data-table.cell :label="__('annual_plans.grid.col_people')" numeric>{{ $people }}</x-ui.data-table.cell>
+                            <x-ui.data-table.cell :label="__('annual_plans.grid.col_governorates')">
+                                <span class="flex flex-wrap gap-1">
+                                    @foreach ($byCity as $city => $level)
+                                        <x-ui.chip :tone="['good', 'warn', 'critical'][$level]">{{ $cityNames[$city] ?? $city }}: {{ [__('annual_plans.live.status_on_track'), __('annual_plans.live.status_suspended'), __('annual_plans.grid.late_word')][$level] }}</x-ui.chip>
+                                    @endforeach
+                                </span>
+                            </x-ui.data-table.cell>
                         </tr>
                     @endforeach
-                </tbody>
-            </table></div>
-        </section>
+                </x-ui.data-table>
+            </div>
+        </x-ui.panel>
     @else
-        <section class="ap-card" data-updates-grid>
-            <h2>{{ __('annual_plans.grid.title') }}</h2>
-            <p class="ap-sm ap-muted">{{ __('annual_plans.grid.intro') }}</p>
-            @foreach ($executions as $execution)
-                @php $months = $execution->calendar->months(); @endphp
-                <div class="ap-grp" wire:key="grid-{{ $execution->plan->id }}">
-                    <h3 dir="auto">{{ $execution->plan->proposal->name }} · {{ $execution->plan->program?->name }}</h3>
-                    <div class="ap-tw" style="padding: 10px">
-                        <div class="ap-grid" style="grid-template-columns: 190px repeat({{ count($months) }}, minmax(0, 1fr))">
-                            <span class="is-h is-l">{{ __('annual_plans.up.col_centre') }}</span>
-                            @foreach ($months as $month)<span class="is-h">{{ $month->translatedFormat('M') }}</span>@endforeach
-                            @foreach ($execution->projects() as $centre)
-                                <span class="is-l" dir="auto">{{ $centre->name }}</span>
-                                @foreach ($months as $month)
-                                    @php $update = $execution->update($centre, $month); [$tone, $text] = $cellTone($update, $month); @endphp
-                                    <span>@if ($month->lte($today))<a class="dk-pill {{ $tone }}" href="{{ route('plan-updates.show', [$execution->plan, $centre, $month->format('Y-m')]) }}" wire:navigate>{{ $text }}@if ($execution->calendar->isQuarterEnd($month)) · {{ __('annual_plans.grid.quarter_short') }}@endif</a>@endif</span>
+        <x-ui.panel data-updates-grid>
+            <div class="flex flex-col gap-4 p-5">
+                <div>
+                    <h2 class="text-lg font-bold">{{ __('annual_plans.grid.title') }}</h2>
+                    <p class="text-sm text-desk-ink-2">{{ __('annual_plans.grid.intro') }}</p>
+                </div>
+                @foreach ($executions as $execution)
+                    @php $months = $execution->calendar->months(); @endphp
+                    <div class="flex flex-col gap-2" wire:key="grid-{{ $execution->plan->id }}">
+                        <h3 class="type-label text-desk-ink-3" dir="auto">{{ $execution->plan->proposal->name }} · {{ $execution->plan->program?->name }}</h3>
+                        <div class="overflow-x-auto rounded-lg border border-desk-line p-2.5">
+                            {{-- The column count is the plan's number of months, so the template is data. --}}
+                            <div class="grid min-w-160 items-center gap-1 text-xs" style="grid-template-columns: 190px repeat({{ count($months) }}, minmax(0, 1fr))">
+                                <span class="p-1.5 text-start font-bold text-desk-ink-3">{{ __('annual_plans.up.col_centre') }}</span>
+                                @foreach ($months as $month)<span class="p-1.5 text-center font-bold text-desk-ink-3">{{ $month->translatedFormat('M') }}</span>@endforeach
+                                @foreach ($execution->projects() as $centre)
+                                    <span class="p-1.5 text-start font-semibold text-desk-ink" dir="auto">{{ $centre->name }}</span>
+                                    @foreach ($months as $month)
+                                        @php $update = $execution->update($centre, $month); [$tone, $text] = $cellTone($update, $month); @endphp
+                                        <span class="p-1.5 text-center">@if ($month->lte($today))<a href="{{ route('plan-updates.show', [$execution->plan, $centre, $month->format('Y-m')]) }}" wire:navigate><x-ui.chip :tone="$tone">{{ $text }}@if ($execution->calendar->isQuarterEnd($month)) · {{ __('annual_plans.grid.quarter_short') }}@endif</x-ui.chip></a>@endif</span>
+                                    @endforeach
                                 @endforeach
-                            @endforeach
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
-            <p class="ap-xs ap-faint">{{ __('annual_plans.grid.legend') }}</p>
+                @endforeach
+                <p class="text-xs text-desk-ink-3">{{ __('annual_plans.grid.legend') }}</p>
 
-            @php $tasks = $this->followUpTasks; @endphp
-            @if ($tasks->isNotEmpty())
-                <div class="ap-grp" data-follow-up-tasks>
-                    <h3>{{ __('annual_plans.grid.tasks_title') }}</h3>
-                    @foreach ($tasks as $task)
-                        <a class="ap-msg" href="{{ route('tasks.show', $task) }}" wire:navigate wire:key="task-{{ $task->id }}">
-                            <span class="dk-pill {{ $task->status === \Modules\Tracking\Enums\TaskStatus::Done ? 'dk-good' : ($task->due_date?->isPast() ? 'dk-bad' : 'dk-warn') }}">{{ $task->status === \Modules\Tracking\Enums\TaskStatus::Done ? $task->status->label() : __('annual_plans.up.due_on', ['date' => $task->due_date?->translatedFormat('j M')]) }}</span>
-                            <b class="ap-sp" dir="auto">{{ $task->title }}</b>
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-        </section>
+                @php $tasks = $this->followUpTasks; @endphp
+                @if ($tasks->isNotEmpty())
+                    <div class="flex flex-col gap-2" data-follow-up-tasks>
+                        <h3 class="type-label text-desk-ink-3">{{ __('annual_plans.grid.tasks_title') }}</h3>
+                        @foreach ($tasks as $task)
+                            <a class="flex flex-wrap items-center gap-3 rounded-lg border border-desk-line bg-paper p-3 hover:bg-tint" href="{{ route('tasks.show', $task) }}" wire:navigate wire:key="task-{{ $task->id }}">
+                                <x-ui.chip :tone="$task->status === \Modules\Tracking\Enums\TaskStatus::Done ? 'good' : ($task->due_date?->isPast() ? 'critical' : 'warn')">{{ $task->status === \Modules\Tracking\Enums\TaskStatus::Done ? $task->status->label() : __('annual_plans.up.due_on', ['date' => $task->due_date?->translatedFormat('j M')]) }}</x-ui.chip>
+                                <b class="min-w-0 flex-1" dir="auto">{{ $task->title }}</b>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </x-ui.panel>
     @endif
 @endif

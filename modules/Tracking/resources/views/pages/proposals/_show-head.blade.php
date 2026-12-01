@@ -33,26 +33,26 @@
 
     <h1 class="sr-only">{{ $this->proposal->name }}</h1>
 
-    <div class="pp-head-actions" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
+    {{-- One primary button for the next step; every other action in the shared More menu
+         (Flux dropdown: arrows, Esc and focus back on the trigger come built in). --}}
+    <div class="pp-head-actions">
         @if ($primaryAction !== null)
-            <button type="button" class="pp-btn pp-btn-primary" wire:click="{{ $primaryAction['call'] }}" @disabled($primaryAction['disabled']) @if ($primaryAction['why']) title="{{ $primaryAction['why'] }}" @endif data-test="{{ $hookFor($primaryAction) }}">{{ $primaryAction['label'] }}</button>
+            <x-ui.button tone="primary" wire:click="{{ $primaryAction['call'] }}" :disabled="$primaryAction['disabled']" :title="$primaryAction['why']" data-test="{{ $hookFor($primaryAction) }}">{{ $primaryAction['label'] }}</x-ui.button>
         @endif
 
         @if ($menuActions !== [])
-            <x-ui.button tone="ghost" size="sm" type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="menu" data-test="head-more">
-                {{ __('proposals.page.more_actions') }}
-                <svg class="pp-chev" x-bind:class="open && 'pp-chev-up'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </x-ui.button>
-            <div class="pp-menu" role="menu" x-show="open" x-cloak x-transition.opacity.duration.100ms>
+            <x-ui.action-menu :label="__('proposals.page.more_actions')" data-test="head-more">
                 @foreach ($menuActions as $action)
-                    <button type="button" role="menuitem" wire:click="{{ $action['call'] }}" x-on:click="open = false" @disabled($action['disabled']) data-test="{{ $hookFor($action) }}">
-                        {{ $action['label'] }}
-                        @if ($action['why'])
-                            <span class="pp-why">{{ $action['why'] }}</span>
-                        @endif
-                    </button>
+                    <flux:menu.item wire:click="{{ $action['call'] }}" :disabled="$action['disabled']" :title="$action['why']" data-test="{{ $hookFor($action) }}">
+                        <span class="flex min-w-0 flex-col items-start">
+                            <span>{{ $action['label'] }}</span>
+                            @if ($action['why'])
+                                <span class="text-xs font-normal text-secondary-medium dark:text-ink-muted">{{ $action['why'] }}</span>
+                            @endif
+                        </span>
+                    </flux:menu.item>
                 @endforeach
-            </div>
+            </x-ui.action-menu>
         @endif
     </div>
 </header>

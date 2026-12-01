@@ -28,7 +28,7 @@
                 <div role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-status-critical/40 p-3 text-sm text-status-critical">
                     <span>{{ $message }}</span>
                     <x-ui.confirm-action :title="__($e.'reload_confirm')" confirm="reloadEvaluation" :confirm-label="__($e.'reload')" tone="neutral">
-                        <button type="button" class="font-semibold underline underline-offset-4">{{ __($e.'reload') }}</button>
+                        <x-ui.button tone="ghost" size="sm">{{ __($e.'reload') }}</x-ui.button>
                     </x-ui.confirm-action>
                 </div>
             @enderror
