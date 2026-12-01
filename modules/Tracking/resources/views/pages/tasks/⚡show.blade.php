@@ -33,7 +33,9 @@ use Livewire\WithFileUploads;
 
 new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
 {
-    use ManagesSubtasks;
+    use ManagesSubtasks {
+        addSubtask as protected storeSubtask;
+    }
     use ManagesTaskAttachments;
     use ManagesTaskDelivery;
     use MovesTask;
@@ -77,10 +79,10 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
     }
 
     /**
-     * Whether the folded Activity history has been opened, so its timeline
-     * is only built for someone who looks at it.
+     * The open related list: files, subtasks or activity. Activity is only
+     * built once its tab is open, so the timeline costs nothing otherwise.
      */
-    public bool $showActivity = false;
+    public string $tab = 'files';
 
     public ?int $removingAssigneeId = null;
 
@@ -90,6 +92,36 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
      * What to fix, when the approver sends an Under review task back.
      */
     public string $reviewNote = '';
+
+    /**
+     * The related lists this person can open on the task.
+     *
+     * @return list<string>
+     */
+    public function availableTabs(): array
+    {
+        return array_values(array_filter([
+            $this->task->parent_task_id === null && $this->subtasks->isNotEmpty() ? 'subtasks' : null,
+            'files',
+            TaskWorkflow::approves(auth()->user(), $this->task) ? 'activity' : null,
+        ]));
+    }
+
+    /**
+     * Add the subtask, then show the subtasks list it joined.
+     */
+    public function addSubtask(): void
+    {
+        $this->storeSubtask();
+        $this->tab = 'subtasks';
+    }
+
+    public function updatedTab(): void
+    {
+        if (! in_array($this->tab, $this->availableTabs(), true)) {
+            $this->tab = $this->availableTabs()[0];
+        }
+    }
 
     public function mount(Task $task): void
     {
@@ -107,6 +139,7 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
         $this->completedDate = $freshTask->completed_date?->toDateString() ?? '';
         $this->progressPercentage = (string) $freshTask->progress_percentage;
         $this->evidenceRequired = $freshTask->evidence_required;
+        $this->tab = $this->availableTabs()[0];
         $this->assignedTo = $freshTask->taskAssignees->pluck('employee_id')->map(fn (int $id): string => (string) $id)->all();
     }
 
@@ -491,74 +524,7 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
         };
     @endphp
 
-    <x-ui.detail-header
-        :back="\App\Support\BackUrl::for(route('tasks.index'))"
-        id="task-detail-heading"
-        :breadcrumbs="[
-            ['label' => __('common.tasks'), 'url' => route('tasks.index')],
-            ['label' => $this->task->title],
-        ]"
-        :title="$this->task->title"
-        :unread="app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'task', $this->task->id)"
-    >
-        <x-slot:meta>
-            <span class="font-medium text-secondary-dark dark:text-ink">{{ $this->task->sourceLabel() }}</span>
-            @if ($this->task->planMilestone?->plan !== null)
-                <span aria-hidden="true">·</span>
-                <a href="{{ route('activity-plans.show', $this->task->planMilestone->plan) }}" wire:navigate class="font-medium hover:underline" data-test="task-plan-milestone" dir="auto">
-                    {{ __('annual_plans.milestones.supports', ['name' => $this->task->planMilestone->title]) }}
-                </a>
-            @endif
-            <span aria-hidden="true">·</span>
-            <span>{{ __('tasks.created_by_name', ['name' => $this->task->creator->name]) }}</span>
-            @if ($this->task->parentTask !== null)
-                <span aria-hidden="true">·</span>
-                <a href="{{ route('tasks.show', $this->task->parentTask) }}" wire:navigate class="font-medium hover:underline">
-                    {{ __('tasks.subtask_of_title', ['title' => $this->task->parentTask->title]) }}
-                </a>
-            @endif
-            <x-tracking::tasks.paused-chip :task="$this->task" :paused-ids="$this->pausedProjectIds" :full="true" />
-            @if ($this->task->isReportTask())
-                <x-ui.enum-badge :case="$this->task->kind" data-test="report-task-chip" />
-                @if ($this->task->reportUrl() !== null)
-                    <a href="{{ $this->task->reportUrl() }}" wire:navigate class="font-medium hover:underline">{{ __('tasks.open_report') }}</a>
-                @endif
-                <span class="basis-full text-xs text-secondary-medium dark:text-ink-muted" data-test="report-task-helper">{{ __('tasks.report_task_helper') }}</span>
-            @endif
-        </x-slot:meta>
-
-        <x-slot:actions>
-            <div class="flex items-center gap-2">
-                @if ($nextStep !== null && $canUpdateTaskStatus)
-                    @if ($nextStep['to'] !== null)
-                        @if ($this->task->status === TaskStatus::UnderReview && $approvesTask)
-                            <x-ui.button tone="secondary" wire:click="startReturn" wire:loading.attr="disabled" wire:target="startReturn" data-test="task-return-button">{{ __('tasks.show.return') }}</x-ui.button>
-                        @endif
-                        <x-ui.button tone="primary" wire:click="changeStatus('{{ $nextStep['to']->value }}')" wire:loading.attr="disabled" wire:target="changeStatus" data-test="task-next-step">{{ $nextStep['label'] }}</x-ui.button>
-                    @else
-                        <x-ui.button tone="secondary" disabled data-test="task-next-step">{{ $nextStep['label'] }}</x-ui.button>
-                    @endif
-                @endif
-
-                @if ($canEditTask || $canAddSubtask || $canMoveTask)
-                    <flux:dropdown align="end">
-                        <flux:button variant="ghost" icon="ellipsis-horizontal" :aria-label="__('tasks.show.more_actions')" data-test="task-more-actions" />
-                        <flux:menu>
-                            @if ($canEditTask)
-                                <flux:menu.item icon="pencil-square" x-on:click="$dispatch('task-edit-details')" data-test="task-edit-details-button">{{ $hasDescription ? __('tasks.show.edit_title_description') : __('tasks.show.add_description') }}</flux:menu.item>
-                            @endif
-                            @if ($canAddSubtask)
-                                <flux:menu.item icon="plus" wire:click="openAddSubtaskModal" data-test="add-subtask-button">{{ __('tasks.add_subtask') }}</flux:menu.item>
-                            @endif
-                            @if ($canMoveTask)
-                                <flux:menu.item icon="folder-arrow-down" wire:click="openMoveModal" data-test="task-move-button">{{ __('tasks.move_to') }}</flux:menu.item>
-                            @endif
-                        </flux:menu>
-                    </flux:dropdown>
-                @endif
-            </div>
-        </x-slot:actions>
-    </x-ui.detail-header>
+    @include('tracking::pages.tasks._show-header')
 
     @include('tracking::pages.tasks._show-status-panel')
 
@@ -586,34 +552,7 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
                 @include('tracking::pages.tasks._show-details')
             @endif
 
-            @if ($this->task->parent_task_id === null && $this->subtasks->isNotEmpty())
-                @include('tracking::pages.tasks._show-subtasks')
-            @endif
-
-            @include('tracking::pages.tasks._show-attachments')
-
-            {{-- The history is for whoever approves the task (its creator, or an editor not doing the work); assignees see only the work. --}}
-            @if ($approvesTask)
-                <x-ui.panel :clip="false" data-record-activity>
-                    <button
-                        type="button"
-                        wire:click="$toggle('showActivity')"
-                        aria-expanded="{{ $showActivity ? 'true' : 'false' }}"
-                        aria-controls="task-activity-body"
-                        class="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-start"
-                        data-test="task-activity-toggle"
-                    >
-                        <h2 id="record-activity-heading" class="text-base font-bold">{{ __('tasks.show.activity') }}</h2>
-                        <flux:icon name="chevron-down" variant="micro" wire:loading.remove wire:target="showActivity" @class(['size-4 text-secondary-medium transition-transform dark:text-ink-muted', 'rotate-180' => $showActivity]) />
-                        <flux:icon.loading variant="micro" wire:loading wire:target="showActivity" class="size-4 text-secondary-medium dark:text-ink-muted" />
-                    </button>
-                    @if ($showActivity)
-                        <div id="task-activity-body" class="border-t border-panel-border p-4">
-                            <livewire:activity.timeline :subjects="['task' => [$this->task->id]]" :key="'task-activity-'.$this->task->id" />
-                        </div>
-                    @endif
-                </x-ui.panel>
-            @endif
+            @include('tracking::pages.tasks._show-tabs')
         </div>
     </div>
 

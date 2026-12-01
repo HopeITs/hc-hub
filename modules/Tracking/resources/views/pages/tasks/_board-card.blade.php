@@ -32,18 +32,16 @@
                             <div class="absolute -top-3 end-2 z-10 flex items-center gap-0.5 rounded-lg border border-secondary-soft bg-white p-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100 dark:border-line dark:bg-surface-2">
                                 @if ($canMove && ! $isDone)
                                     {{-- Keyboard alternative to dragging: the shared status menu (_task-option-menu). --}}
-                                    <button
-                                        type="button"
+                                    <x-ui.button
+                                        tone="ghost"
+                                        size="icon"
+                                        icon="arrows-right-left"
                                         x-data
                                         aria-haspopup="menu"
                                         x-on:click="$store.taskMenu.openFor('status', 'board-status-{{ $task->id }}', '{{ $task->status->value }}', $el.getBoundingClientRect(), 'quickSetStatus', [{{ $task->id }}])"
                                         aria-label="{{ __('tasks.change_status') }}: {{ $task->title }}"
-                                        title="{{ __('tasks.change_status') }}"
-                                        class="{{ FluxMarkup::GhostIconButton }} size-7!"
                                         data-test="task-quick-status-{{ $task->id }}"
-                                    >
-                                        <flux:icon name="arrows-right-left" variant="mini" class="size-4" aria-hidden="true" />
-                                    </button>
+                                    />
                                 @endif
                                 @if ($canCreate)
                                     {{ FluxMarkup::ghostIconButton('plus', __('tasks.add_subtask'), 'title="'.e(__('tasks.add_subtask')).'" x-on:click="subtasksOpen['.$task->id.'] = true; $nextTick(() => $refs[\'subtaskAddInputBoard'.$task->id.'\']?.focus())" data-test="task-board-add-subtask-'.$task->id.'"', 'size-7!') }}

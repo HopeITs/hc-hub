@@ -76,14 +76,10 @@
         <section class="dk-tc-main" aria-labelledby="task-calendar-period">
             <div class="dk-tc-bar">
                 <div class="dk-tc-nav" role="group" aria-label="{{ __('tasks.calendar_period_navigation') }}">
-                    <button type="button" class="dk-tc-btn" wire:click="goToToday" data-test="task-calendar-today-button">{{ __('common.today') }}</button>
+                    <x-ui.button size="sm" wire:click="goToToday" data-test="task-calendar-today-button">{{ __('common.today') }}</x-ui.button>
                     <div class="dk-tc-arrows">
-                        <button type="button" class="dk-tc-icon-btn" wire:click="{{ $viewMode === 'month' ? 'previousMonth' : 'previousPeriod' }}" aria-label="{{ __('common.previous') }}" data-test="task-calendar-previous">
-                            <flux:icon.chevron-left variant="micro" class="size-4 rtl:-scale-x-100" />
-                        </button>
-                        <button type="button" class="dk-tc-icon-btn" wire:click="{{ $viewMode === 'month' ? 'nextMonth' : 'nextPeriod' }}" aria-label="{{ __('common.next') }}" data-test="task-calendar-next">
-                            <flux:icon.chevron-right variant="micro" class="size-4 rtl:-scale-x-100" />
-                        </button>
+                        <x-ui.button tone="ghost" size="icon" icon="chevron-left" icon:class="rtl:-scale-x-100" wire:click="{{ $viewMode === 'month' ? 'previousMonth' : 'previousPeriod' }}" :aria-label="__('common.previous')" data-test="task-calendar-previous" />
+                        <x-ui.button tone="ghost" size="icon" icon="chevron-right" icon:class="rtl:-scale-x-100" wire:click="{{ $viewMode === 'month' ? 'nextMonth' : 'nextPeriod' }}" :aria-label="__('common.next')" data-test="task-calendar-next" />
                     </div>
                     <h3 id="task-calendar-period" class="dk-tc-period" aria-live="polite">{{ $periodHeading }}</h3>
                     <span wire:loading.delay class="dk-tc-loading" aria-hidden="true"></span>

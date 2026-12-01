@@ -104,7 +104,7 @@
 @include('tracking::pages.tasks._board-card')
                     @if ($columnHidden > 0)
                         {{-- The next cards load as this comes into view; the button is there for keyboards and a slow scroll. --}}
-                        <button type="button" x-intersect.margin.300px="$wire.showMoreBoard('{{ $case->value }}')" wire:click="showMoreBoard('{{ $case->value }}')" wire:loading.attr="disabled" wire:target="showMoreBoard('{{ $case->value }}')" class="min-h-9 cursor-pointer rounded-xl border border-dashed border-secondary-soft text-xs font-bold text-secondary-medium hover:border-secondary-light hover:text-secondary-dark disabled:opacity-60 dark:border-line dark:text-ink-muted dark:hover:text-ink" data-test="task-board-more-{{ $case->value }}">{{ trans_choice('tasks.show_more_cards', $columnHidden, ['count' => $columnHidden]) }}</button>
+                        <x-ui.button size="sm" x-intersect.margin.300px="$wire.showMoreBoard('{{ $case->value }}')" wire:click="showMoreBoard('{{ $case->value }}')" wire:loading.attr="disabled" wire:target="showMoreBoard('{{ $case->value }}')" data-test="task-board-more-{{ $case->value }}">{{ trans_choice('tasks.show_more_cards', $columnHidden, ['count' => $columnHidden]) }}</x-ui.button>
                     @endif
                 </div>
             @endunless

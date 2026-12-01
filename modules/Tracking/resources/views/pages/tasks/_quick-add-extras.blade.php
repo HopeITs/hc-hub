@@ -24,12 +24,11 @@
         <span dir="auto" class="truncate">{{ $relatedToLabel }}</span>
     </span>
 @endif
-<button
-    type="button"
+<x-ui.button
+    tone="ghost"
+    size="sm"
+    icon="arrows-pointing-out"
+    class="shrink-0"
     x-on:click="$wire.openQuickTaskInDrawer({{ $typedTitle }}, {{ Js::from($defaultStatus) }}, {{ Js::from($rowKey) }})"
-    class="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold text-secondary-medium hover:bg-secondary-soft hover:text-secondary-dark dark:text-ink-muted dark:hover:bg-surface-2 dark:hover:text-ink"
     data-test="task-quick-add-more-{{ $testKey }}"
->
-    <flux:icon name="arrows-pointing-out" variant="micro" class="size-3 shrink-0" aria-hidden="true" />
-    {{ __('tasks.more_fields') }}
-</button>
+>{{ __('tasks.more_fields') }}</x-ui.button>

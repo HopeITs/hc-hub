@@ -172,7 +172,7 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
     </x-slot:figures>
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\Task::class)
-            <button type="button" class="dk-btn dk-primary" wire:click="openCreateDrawer" data-test="create-task-button" data-quick-create><x-desk.icon name="plus" />{{ __('tasks.add_task') }}</button>
+            <x-ui.button tone="primary" icon="plus" wire:click="openCreateDrawer" data-test="create-task-button" data-quick-create>{{ __('tasks.add_task') }}</x-ui.button>
         @endcan
     </x-slot:actions>
 
