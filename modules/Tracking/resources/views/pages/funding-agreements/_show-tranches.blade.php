@@ -1,17 +1,10 @@
         {{-- Every tranche, with every figure of its journey in its own column. --}}
-        <section class="mt-10 min-w-0" aria-labelledby="tranches-heading" data-tranches>
-            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <h2 id="tranches-heading" class="text-xl font-bold tracking-tight {{ $inkText }}">
-                    {{ __('funding_agreements.tranches') }}
-                    <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ count($journeys) }}</span>
-                </h2>
-                @if ($journeys !== [])
-                    <div class="flex flex-wrap items-center gap-3">
-                        <a href="{{ route('transfers.index', ['agreement' => $agreement->id]) }}" wire:navigate class="text-xs font-semibold underline-offset-4 hover:underline {{ $inkText }}" data-transfers-ledger-link>{{ __('funding_agreements.open_in_transfers_ledger') }}</a>
-                        <x-ui.button size="sm" icon="arrow-down-tray" class="min-h-10 touch-manipulation" wire:click="exportTranchesCsv" wire:loading.attr="disabled" wire:target="exportTranchesCsv" data-test="export-csv">{{ __('finance_tables.export_csv') }}</x-ui.button>
-                    </div>
-                @endif
-            </div>
+        {{-- Export and the ledger link live in the header's More menu. --}}
+        <section class="min-w-0" aria-labelledby="tranches-heading" data-tranches>
+            <h2 id="tranches-heading" class="text-xl font-bold tracking-tight {{ $inkText }}">
+                {{ __('funding_agreements.tranches') }}
+                <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ count($journeys) }}</span>
+            </h2>
 
             @if ($journeys === [])
                 <div class="mt-6">
@@ -29,7 +22,7 @@
                         <span class="font-bold tabular-nums {{ $inkText }}">{{ $amount($money['unscheduled']) }} {{ $currency }}</span>
                     </p>
                     @can('transfers.create')
-                    <button type="button" wire:click="openTransferCreate({{ $agreement->id }})" class="min-h-9 touch-manipulation text-xs font-semibold underline underline-offset-4 {{ $inkText }}">{{ __('funding_agreements.schedule_the_rest') }}</button>
+                    <x-ui.button tone="ghost" size="sm" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-the-rest">{{ __('funding_agreements.schedule_the_rest') }}</x-ui.button>
                     @endcan
                 </div>
             @endif

@@ -47,7 +47,7 @@
             {{-- The answer in the centre; hovering an arc swaps it for that tranche. --}}
             <figcaption class="pointer-events-none absolute inset-[22%] flex flex-col items-center justify-center text-center">
                 <div x-show="lit === null" class="flex flex-col items-center">
-                    <span class="text-[3.5rem] leading-none font-extrabold tracking-tight tabular-nums text-funding @6xl/detail:text-[4.25rem]" data-test="dial-percent">{{ $money['percentLabel'] }}<span class="text-3xl font-bold">%</span></span>
+                    <span class="text-5xl leading-none font-extrabold tracking-tight tabular-nums text-funding @6xl/detail:text-6xl" data-test="dial-percent">{{ $money['percentLabel'] }}<span class="text-3xl font-bold">%</span></span>
                     <span class="type-label mt-2 {{ $mutedText }}">{{ __('funding_agreements.landed') }}</span>
                     <span class="mt-3 text-sm font-semibold tabular-nums {{ $inkText }}">{{ $amount($money['stillToCome']) }} <span class="text-xs font-medium {{ $mutedText }}">{{ $currency }}</span></span>
                     <span class="text-xs {{ $mutedText }}">{{ __('funding_agreements.still_to_come') }}</span>
@@ -91,7 +91,7 @@
                             <span class="size-2.5 shrink-0 rounded-full {{ $reading['swatch'] }}" aria-hidden="true"></span>
                             <span class="type-label truncate {{ $mutedText }}">{{ $reading['label'] }}</span>
                         </dt>
-                        <dd class="mt-1.5 truncate text-2xl leading-none font-extrabold tracking-tight tabular-nums @5xl/detail:text-[1.75rem] {{ $reading['figure'] }}">{{ $amount($reading['value']) }}</dd>
+                        <dd class="mt-1.5 truncate text-2xl leading-none font-extrabold tracking-tight tabular-nums @5xl/detail:text-3xl {{ $reading['figure'] }}">{{ $amount($reading['value']) }}</dd>
                         <dd class="mt-1.5 truncate text-xs {{ $mutedText }}">{{ $reading['note'] }}</dd>
                     </div>
                 @endforeach
@@ -114,14 +114,14 @@
 
     {{-- The whole agreement in time: proposal, funded delivery, tranches and reports. --}}
     <section class="mt-14 border-t pt-8 {{ $hairline }}" aria-labelledby="agreement-timeline-heading" data-agreement-timeline x-data="{ open: true }">
-        <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" class="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-start">
-            <span>
-                <span id="agreement-timeline-heading" class="block text-xl font-bold tracking-tight {{ $inkText }}">{{ __('gantt.timeline') }}</span>
-                <span class="block text-sm {{ $mutedText }}">{{ __('gantt.timeline_subtitle') }}</span>
-            </span>
-            <flux:icon.chevron-down variant="micro" class="size-4 shrink-0 transition-transform {{ $mutedText }}" x-bind:class="open && 'rotate-180'" />
-        </button>
-        <div x-show="open" x-collapse class="mt-5 overflow-hidden rounded-xl border {{ $hairline }}">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <h2 id="agreement-timeline-heading" class="text-xl font-bold tracking-tight {{ $inkText }}">{{ __('gantt.timeline') }}</h2>
+                <p class="text-sm {{ $mutedText }}">{{ __('gantt.timeline_subtitle') }}</p>
+            </div>
+            <x-ui.button tone="ghost" size="icon" icon="chevron-down" class="shrink-0 transition-transform" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" x-bind:class="open && 'rotate-180'" aria-controls="agreement-timeline-body" :aria-label="__('gantt.timeline')" data-test="toggle-timeline" />
+        </div>
+        <div id="agreement-timeline-body" x-show="open" x-collapse class="mt-5 overflow-hidden rounded-xl border {{ $hairline }}">
             @if ($this->ganttPayload['rows'] === [])
                 <x-ui.empty-state icon="chart-bar" :heading="__('gantt.nothing_to_plan')" :body="__('gantt.nothing_to_plan_body')" />
             @else
@@ -279,7 +279,7 @@
                                 <span class="font-bold tabular-nums {{ $inkText }}">{{ $amount($money['unscheduled']) }} {{ $currency }}</span>
                             </p>
                             @can('transfers.create')
-                            <button type="button" wire:click="openTransferCreate({{ $agreement->id }})" class="min-h-9 touch-manipulation text-xs font-semibold underline underline-offset-4 {{ $inkText }}">{{ __('funding_agreements.schedule_the_rest') }}</button>
+                            <x-ui.button tone="ghost" size="sm" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})">{{ __('funding_agreements.schedule_the_rest') }}</x-ui.button>
                             @endcan
                         </li>
                     @endif
@@ -294,7 +294,7 @@
                         <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ $this->reports->count() }}</span>
                     </h2>
                     @can('funding-agreements.update')
-                    <x-ui.button size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-ui.button>
+                    <x-ui.button size="sm" icon="plus" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-ui.button>
                     @endcan
                 </div>
 
@@ -339,7 +339,7 @@
                                 @can('funding-agreements.update')
                                 <div class="flex shrink-0 items-center gap-1">
                                     @unless ($report->isSubmitted())
-                                        <x-ui.button size="sm" icon="check" class="min-h-9 touch-manipulation" wire:click="markReportSubmitted({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-ui.button>
+                                        <x-ui.button size="sm" icon="check" wire:click="markReportSubmitted({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-ui.button>
                                     @endunless
                                     <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openReportEdit({{ $report->id }})" :aria-label="__('common.edit_name', ['name' => $report->title])" />
                                     <x-ui.button tone="ghost" size="icon" icon="trash" wire:click="confirmReportDelete({{ $report->id }})" :aria-label="__('funding_agreements.delete_report_name', ['name' => $report->title])" data-test="delete-report-{{ $report->id }}" />

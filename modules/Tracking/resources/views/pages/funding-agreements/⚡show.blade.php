@@ -20,6 +20,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,9 +41,27 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
     #[Locked]
     public int $agreementId;
 
+    /** The tabs of the table view, in order; the first is the default. */
+    public const TABS = ['tranches', 'reports', 'connections'];
+
+    #[Url(except: 'tranches')]
+    public string $tab = 'tranches';
+
     public function mount(DonorProposal $donorProposal): void
     {
         $this->agreementId = $donorProposal->id;
+        $this->tab = $this->resolveTab($this->tab);
+    }
+
+    public function updatedTab(): void
+    {
+        $this->tab = $this->resolveTab($this->tab);
+    }
+
+    /** A known tab, or the tranches for anything else (old saved links included). */
+    protected function resolveTab(string $tab): string
+    {
+        return in_array($tab, self::TABS, true) ? $tab : 'tranches';
     }
 
     /**
@@ -231,6 +250,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
         title-class="text-balance"
     >
         <x-slot:meta>
+            <x-ui.enum-badge :case="$proposal->status" />
             <x-ui.project-number :number="$proposal->internal_project_number" kind="internal" label class="{{ $inkText }}" />
             <span aria-hidden="true">·</span>
             <x-ui.project-number :number="$agreement->external_project_number" kind="external" label class="{{ $inkText }}" />
@@ -242,26 +262,31 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
             @endif
         </x-slot:meta>
 
+        {{-- One primary (schedule) and one secondary (edit) beside the view switch; the rest under More. --}}
         <x-slot:actions>
-            <div class="flex flex-wrap items-center gap-2 @3xl/detail:shrink-0 @3xl/detail:flex-nowrap">
-                <x-ui.enum-badge :case="$proposal->status" />
-                <x-ui.view-toggle
-                    :label="__('finance_tables.view_label')"
-                    wire-model="view"
-                    :active="$this->view"
-                    :options="[
-                        ['key' => 'table', 'label' => __('finance_tables.view_table'), 'icon' => 'table-cells'],
-                        ['key' => 'overview', 'label' => __('finance_tables.view_overview'), 'icon' => 'chart-bar'],
-                    ]"
-                />
-                @can('funding-agreements.update')
-                <x-ui.button size="sm" icon="pencil-square" class="min-h-10 touch-manipulation" wire:click="openAgreementEdit({{ $agreement->id }})" data-test="edit-agreement">{{ __('funding_agreements.edit_agreement') }}</x-ui.button>
-                @endcan
-                @can('transfers.create')
-                <x-ui.button tone="primary" size="sm" icon="calendar-days" class="min-h-10 touch-manipulation" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-tranche">{{ __('funding_agreements.schedule_tranche') }}</x-ui.button>
-                @endcan
-            </div>
+            <x-ui.view-toggle
+                :label="__('finance_tables.view_label')"
+                wire-model="view"
+                :active="$this->view"
+                :options="[
+                    ['key' => 'table', 'label' => __('finance_tables.view_table'), 'icon' => 'table-cells'],
+                    ['key' => 'overview', 'label' => __('finance_tables.view_overview'), 'icon' => 'chart-bar'],
+                ]"
+            />
+            @can('funding-agreements.update')
+                <x-ui.button icon="pencil-square" wire:click="openAgreementEdit({{ $agreement->id }})" data-test="edit-agreement">{{ __('funding_agreements.edit_agreement') }}</x-ui.button>
+            @endcan
+            @can('transfers.create')
+                <x-ui.button tone="primary" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-tranche">{{ __('funding_agreements.schedule_tranche') }}</x-ui.button>
+            @endcan
         </x-slot:actions>
+
+        @if ($journeys !== [])
+            <x-slot:menu>
+                <flux:menu.item icon="arrow-down-tray" wire:click="exportTranchesCsv" data-test="export-csv">{{ __('finance_tables.export_csv') }}</flux:menu.item>
+                <flux:menu.item icon="arrow-top-right-on-square" :href="route('transfers.index', ['agreement' => $agreement->id])" wire:navigate data-transfers-ledger-link>{{ __('funding_agreements.open_in_transfers_ledger') }}</flux:menu.item>
+            </x-slot:menu>
+        @endif
     </x-ui.detail-header>
 
     @if ($this->view === 'overview')
@@ -296,12 +321,26 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
 
         @include('tracking::pages.funding-agreements._show-attention')
 
-        @include('tracking::pages.funding-agreements._show-tranches')
+        {{-- The agreement's related records, one tab at a time (?tab= keeps the choice in the link). --}}
+        <x-ui.relation-tabs
+            class="mt-10"
+            :aria-label="__('titles.funding_agreement')"
+            :active="$tab"
+            :tabs="[
+                ['key' => 'tranches', 'label' => __('funding_agreements.tranches'), 'count' => count($journeys), 'id' => 'agreement-tab-tranches', 'test' => 'agreement-tab-tranches', 'alert' => $money['late'] > 0 || $money['failed'] > 0, 'alert_label' => __('finance_tables.overdue')],
+                ['key' => 'reports', 'label' => __('funding_agreements.donor_reports'), 'count' => $this->reports->count(), 'id' => 'agreement-tab-reports', 'test' => 'agreement-tab-reports', 'alert' => $this->reports->contains(fn ($report): bool => $report->isOverdue()), 'alert_label' => __('donor_reports.overdue')],
+                ['key' => 'connections', 'label' => __('funding_agreements.connected_records'), 'id' => 'agreement-tab-connections', 'test' => 'agreement-tab-connections'],
+            ]"
+        />
 
-        @include('tracking::pages.funding-agreements._show-reports')
-
-        <div class="mt-10 border-t pt-8 {{ $hairline }}">
-            @include('tracking::pages.funding-agreements._show-connections', ['connectionsAsColumns' => true])
+        <div id="agreement-tab-panel" role="tabpanel" aria-labelledby="agreement-tab-{{ $tab }}" class="mt-6 min-w-0 transition-opacity" wire:loading.class="opacity-60" wire:target="tab" data-tab-panel="{{ $tab }}">
+            @if ($tab === 'reports')
+                @include('tracking::pages.funding-agreements._show-reports')
+            @elseif ($tab === 'connections')
+                @include('tracking::pages.funding-agreements._show-connections', ['connectionsAsColumns' => true])
+            @else
+                @include('tracking::pages.funding-agreements._show-tranches')
+            @endif
         </div>
     @endif
 
