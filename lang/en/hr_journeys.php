@@ -76,7 +76,10 @@ return [
         'mug_done' => 'Delivered.',
         'open_contract' => 'Open contract',
         'create_contract' => 'Create contract',
-        'account-missing' => 'No login account yet. A contract whose work email was already in use creates none. Create it from Access Management.',
+        'account-missing' => 'No login account yet. A contract whose work email was already in use creates none. Create it here.',
+        'create_account' => 'Create login account',
+        'account_created' => 'Login account created with the work email.',
+        'account_email_taken' => 'No account created: the work email is already used by another account.',
         'card-not-valid' => 'The digital card is not valid yet (inactive or disabled). Check it on the ID card tab.',
         'card_help' => 'The digital card works. Print it and hand it to the volunteer, then mark it here.',
         'card_action' => 'Card printed and handed over',
@@ -186,6 +189,14 @@ return [
         'last-contract-ended' => [
             'title' => 'Last contract ended',
             'body' => ":name's last contract ended on :ended. They will be deactivated on :date unless a new contract starts.",
+        ],
+        'roles-suspended' => [
+            'title' => 'Roles suspended',
+            'body' => ':name has no running contract, so these roles were suspended: :roles. They come back by themselves when a contract runs again.',
+        ],
+        'roles-restored' => [
+            'title' => 'Roles restored',
+            'body' => ':name has a running contract again, so these roles were restored: :roles.',
         ],
         'contract-expiring' => [
             'title' => 'Contract renewal reminder',

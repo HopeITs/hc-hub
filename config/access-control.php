@@ -193,6 +193,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | HR roles stood down without a running contract
+    |--------------------------------------------------------------------------
+    |
+    | Modules\Hr\Support\Access\OrgRoleSync suspends these HR role names while
+    | their holder has no running contract and gives them back when one runs
+    | again (HR decision 2026-11-24). 'HR-*' stands for every city HR role.
+    | HR names only: the Tracking roles ('Super Admin', 'General Manager',
+    | 'Managers', 'Team Member', MEAL...) are never touched by the sync.
+    */
+    'suspend_without_contract' => ['super-admin', 'general-manager', 'HR-*'],
+
+    /*
+    |--------------------------------------------------------------------------
     | MEAL manager only
     |--------------------------------------------------------------------------
     |

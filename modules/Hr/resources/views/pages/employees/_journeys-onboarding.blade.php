@@ -105,6 +105,8 @@
                         @elseif ($step['state'] === 'todo' && $canCreateContracts)
                             <x-ui.button size="sm" icon="plus" :href="route('hr.contracts.create', ['employee' => $employeeId])" wire:navigate>{{ __('hr_journeys.onboarding.create_contract') }}</x-ui.button>
                         @endif
+                    @elseif ($key === 'account' && $step['note'] === 'account-missing')
+                        <x-ui.button size="sm" icon="user-plus" wire:click="createLoginAccount" wire:loading.attr="disabled" data-test="create-login-account">{{ __('hr_journeys.onboarding.create_account') }}</x-ui.button>
                     @elseif ($key === 'card' && $journey !== null)
                         @if ($isDone)
                             <x-ui.button tone="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'card')">{{ __('hr_journeys.undo') }}</x-ui.button>

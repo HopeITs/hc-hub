@@ -8,12 +8,14 @@ use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use App\Support\EmployeeLookup;
 use App\Support\Modules\ModuleRegistry;
 use Closure;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +28,7 @@ use Modules\Hr\Console\ApplyContractAmendmentsCommand;
 use Modules\Hr\Console\BackfillEntitlementsCommand;
 use Modules\Hr\Console\CheckContractAmendmentsCommand;
 use Modules\Hr\Console\CopyHrFilesCommand;
+use Modules\Hr\Console\CreateMissingAccountsCommand;
 use Modules\Hr\Console\DeactivateExpiredContractsCommand;
 use Modules\Hr\Console\HrSchedule;
 use Modules\Hr\Console\ImportHrCommand;
@@ -48,6 +51,7 @@ use Modules\Hr\Console\ReportRecruitmentAccessCommand;
 use Modules\Hr\Console\SendAttendanceRemindersCommand;
 use Modules\Hr\Console\SendLeaveDecisionRemindersCommand;
 use Modules\Hr\Console\StartProbationReviewsCommand;
+use Modules\Hr\Console\SyncOrgRolesCommand;
 use Modules\Hr\Http\Middleware\DevicePushEnabled;
 use Modules\Hr\Livewire\Chat\Dock as ChatDock;
 use Modules\Hr\Livewire\Chat\HeaderButton as ChatHeaderButton;
@@ -57,6 +61,7 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\MailList;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Support\Access\OrgRoleSync;
 use Modules\Hr\Support\Calendar\HolidayCalendarLayer;
 use Modules\Hr\Support\Calendar\LeaveCalendarLayer;
 use Modules\Hr\Support\CriticalPositions\CandidateAiRanker;
@@ -167,6 +172,9 @@ class HrServiceProvider extends ServiceProvider
         // Hub unification reports (read only).
         $this->commands([ReportAccountGapsCommand::class, ReportRecruitmentAccessCommand::class]);
 
+        // Accounts and HR roles: the nightly org-chart role sync and the missing-account repair.
+        $this->commands([SyncOrgRolesCommand::class, CreateMissingAccountsCommand::class]);
+
         // The move of hr_media into the encrypted media store: dry run, --copy, --verify (never deletes).
         $this->commands([MoveHrMediaCommand::class]);
 
@@ -195,6 +203,20 @@ class HrServiceProvider extends ServiceProvider
         User::created(function (User $user): void {
             try {
                 MailList::queueNewAccount($user);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        });
+
+        // A sign-in brings the user's HR roles in line with the org chart (OrgRoleSync; HR role
+        // names only, Tracking roles are never touched). Nothing here may stop a sign-in.
+        Event::listen(Login::class, function (Login $event): void {
+            if (! $event->user instanceof User) {
+                return;
+            }
+
+            try {
+                app(OrgRoleSync::class)->syncUser($event->user);
             } catch (Throwable $exception) {
                 report($exception);
             }

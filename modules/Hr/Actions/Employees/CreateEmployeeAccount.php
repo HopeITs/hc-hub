@@ -87,8 +87,12 @@ class CreateEmployeeAccount
             'employee_id' => $employee->id,
         ])->save();
 
-        if (Role::query()->where('name', 'employee')->exists()) {
-            $user->assignRole('employee');
+        $role = Role::query()->where('name', 'employee')->first();
+
+        if ($role !== null) {
+            $user->assignRole($role);
+            // A new account's only role is also the one it shows (display only; roles stay additive).
+            $user->setActiveRole($role->id);
         }
 
         return $user;

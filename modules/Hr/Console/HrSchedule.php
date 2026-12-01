@@ -46,6 +46,8 @@ final class HrSchedule implements ScheduleSource
         $schedule->command(SendOnboardingStepReminders::class)->dailyAt('08:12')->withoutOverlapping()->onOneServer();
         $schedule->command(TrackRenewalJourneys::class)->dailyAt('21:45')->withoutOverlapping()->onOneServer();
         $schedule->command(DeactivateDepartedEmployees::class)->dailyAt('21:50')->withoutOverlapping()->onOneServer();
+        // After the contract runs and departures: HR roles follow the org chart and running contracts.
+        $schedule->command(SyncOrgRolesCommand::class)->dailyAt('21:55')->withoutOverlapping()->onOneServer();
 
         // One reminder per leave request still waiting for its decision.
         $schedule->command(SendLeaveDecisionRemindersCommand::class)->dailyAt('08:05')->withoutOverlapping()->onOneServer();

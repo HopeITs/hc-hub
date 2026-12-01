@@ -8,6 +8,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Modules\Hr\Actions\Contracts\ActivateEmployeeForContract;
 use Modules\Hr\Actions\Recruitment\RecruitmentHiringConversionService as Conversions;
 use Modules\Hr\Enums\Gender;
 use Modules\Hr\Enums\MaritalStatus;
@@ -107,7 +108,29 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
             'blockers' => $converted ? [] : $conversions->blockers($conversion),
             'matches' => $converted ? collect() : $conversions->matches($conversion, $this->employee['nationalNumber'] ?? null),
             'needsSessionDuration' => (int) $conversion->jobOfferVersion?->salary_per === SalaryPer::Session->value,
+            'canCreateLoginAccount' => $converted && $conversion->employee !== null && $conversion->employee->account === null && Gate::allows('update', $conversion->employee),
         ];
+    }
+
+    /**
+     * The guided account step: HR creates the hire's login (work email from the username), the
+     * same one a contract would make.
+     */
+    public function createLoginAccount(ActivateEmployeeForContract $activation): void
+    {
+        $conversion = $this->resolveConversion()->load('employee');
+        abort_unless($conversion->isConverted() && $conversion->employee !== null, 404);
+        Gate::authorize('update', $conversion->employee);
+
+        $result = $activation->ensureAccount($conversion->employee);
+
+        unset($this->conversion, $this->state);
+
+        $this->toast(match ($result) {
+            ActivateEmployeeForContract::ACCOUNT_CREATED => __('hr_journeys.onboarding.account_created'),
+            ActivateEmployeeForContract::EMAIL_TAKEN => __('hr_journeys.onboarding.account_email_taken'),
+            default => __('hr_journeys.nothing_changed'),
+        }, $result !== ActivateEmployeeForContract::EMAIL_TAKEN);
     }
 
     /**
