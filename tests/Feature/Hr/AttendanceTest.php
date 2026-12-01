@@ -497,11 +497,12 @@ test("the calendar names the person's own days off and where they come from", fu
         ->and($rows['2026-09-13']['kind'])->toBe(Timesheet::WEEKEND)
         ->and($rows['2026-09-12']['kind'])->not->toBe(Timesheet::WEEKEND);
 
-    // Days picked on the contract win over the center: Sunday, Tuesday and Thursday are worked.
+    // Days picked on the contract set the person's own days off; the day the center closes
+    // (Sunday) stays off whatever the contract picked.
     $contract->update(['work_weekdays' => '0,2,4']);
     $placement = app(Timesheet::class)->forEmployee($employee->fresh(), $this->september)['placement'];
 
-    expect($placement['days_off'])->toBe([1, 3, 5, 6])
+    expect($placement['days_off'])->toBe([0, 1, 3, 5, 6])
         ->and($placement['days_off_from'])->toBe('contract');
 
     Livewire::actingAs($hr)->test('hr::attendance.timesheets')

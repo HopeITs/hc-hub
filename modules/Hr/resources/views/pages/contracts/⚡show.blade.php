@@ -327,6 +327,10 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
         @include('hr::pages.contracts._show-terms')
     </div>
 
+    @can('viewWorkDays', $contract)
+        <livewire:hr::contracts.work-days :contract-id="$contract->id" :key="'contract-work-days-'.$contract->id" />
+    @endcan
+
     @if ($contract->isTrial() && $contract->probationReview !== null)
         {{-- The last-third review of the trial: where it stands, never pay. --}}
         @php($probation = $contract->probationReview)

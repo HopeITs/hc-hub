@@ -16,6 +16,8 @@ use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\ContractAmendment;
 use Modules\Hr\Models\ContractAmendmentPayTier;
+use Modules\Hr\Models\ContractWorkPattern;
+use Modules\Hr\Support\Contracts\ContractWorkPatterns;
 use Modules\Hr\Support\Leave\LeaveBalanceService;
 
 /**
@@ -55,6 +57,8 @@ class ContractAmendmentService
             throw ValidationException::withMessages(['amendment' => __('hr_contract_amendments.errors.already_applied')]);
         }
 
+        // An approved one may already have set the days from its date.
+        $this->forgetWorkDays($amendment);
         $amendment->delete();
     }
 
@@ -101,6 +105,11 @@ class ContractAmendmentService
 
         if ($amendment->effective_from->lte(today())) {
             $this->apply($amendment);
+        } elseif (array_intersect(ContractWorkPatterns::DAY_TERMS, $amendment->changedFields()) !== []) {
+            // Approved for a later date: leave asked for now, for a day after
+            // that date, is priced with the days it will have then. apply()
+            // writes the same row again on the day.
+            app(ContractWorkPatterns::class)->fromAmendment($amendment);
         }
 
         return $amendment->refresh();
@@ -155,6 +164,11 @@ class ContractAmendmentService
             }
 
             $this->leaveBalances->rescaleForDailyHours($contract, $amendment->dailyHoursBefore(), $amendment->dailyHoursAfter());
+
+            // New days apply from the amendment's date; the months before keep theirs.
+            if (array_intersect(ContractWorkPatterns::DAY_TERMS, $changed) !== []) {
+                app(ContractWorkPatterns::class)->fromAmendment($amendment->setRelation('contract', $contract));
+            }
 
             $amendment->update([
                 'status' => ContractAmendmentStatus::Applied->value,
@@ -235,9 +249,17 @@ class ContractAmendmentService
             'effective_from' => $amendment->effective_from->toDateString(),
         ]);
 
+        // The days it would have set from its date go with it.
+        $this->forgetWorkDays($amendment);
         $amendment->delete();
 
         return true;
+    }
+
+    /** The work-pattern row an approved, not yet applied amendment set ahead of its date. */
+    private function forgetWorkDays(ContractAmendment $amendment): void
+    {
+        ContractWorkPattern::query()->where('contract_amendment_id', $amendment->id)->delete();
     }
 
     /**

@@ -63,6 +63,18 @@ class EmployeePolicy
         return HrAccess::isManager($user) && $this->isDirectReport($user, $employee);
     }
 
+    /**
+     * The work days & hours of the person's current contract: whoever may
+     * see them on the contract (ContractPolicy::viewWorkDays): its readers,
+     * the person, their direct or technical manager.
+     */
+    public function viewWorkDays(User $user, Employee $employee): bool
+    {
+        $contract = $employee->latestActiveContract();
+
+        return $contract !== null && Gate::forUser($user)->allows('viewWorkDays', $contract);
+    }
+
     public function create(User $user, ?int $cityId = null): bool
     {
         return $user->can('employees.create')

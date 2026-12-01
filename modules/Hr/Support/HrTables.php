@@ -54,6 +54,7 @@ final class HrTables
         'contract_pay_tiers' => 'contract_pay_tiers',
         'contract_amendments' => 'contract_amendments',
         'contract_amendment_pay_tiers' => 'contract_amendment_pay_tiers',
+        'contract_work_patterns' => 'contract_work_patterns',
         'checklist_items' => 'checklist_items',
         'default_deliverables' => 'default_deliverables',
         'annual_leave_rules' => 'annual_leave_rules',

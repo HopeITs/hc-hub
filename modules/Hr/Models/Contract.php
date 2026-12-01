@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Closure;
 use Database\Factories\ContractFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,6 +26,7 @@ use Modules\Core\Models\User;
 use Modules\Hr\Casts\EncryptedSalary;
 use Modules\Hr\Enums\ContractAmendmentStatus;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
+use Modules\Hr\Enums\ScheduleMode;
 use Modules\Hr\Observers\HrStatisticsObserver;
 use Modules\Hr\Support\Employees\HrAccess;
 
@@ -445,6 +447,73 @@ class Contract extends Model implements TracksActivity
     public function payTiers(): HasMany
     {
         return $this->hasMany(ContractPayTier::class)->orderBy('sort_order');
+    }
+
+    /**
+     * The days worked from each date on, oldest first (ContractWorkPatterns).
+     *
+     * @return HasMany<ContractWorkPattern, $this>
+     */
+    public function workPatterns(): HasMany
+    {
+        return $this->hasMany(ContractWorkPattern::class)->orderBy('effective_from');
+    }
+
+    /**
+     * The days this contract works on $date: the work pattern in force then
+     * (a day off moved, an amendment, the picked days), else the days its own
+     * terms state — the picked days, or every day of its day range. Null when
+     * it states none (flexible, or nothing set): the center's weekend alone.
+     *
+     * @return list<int>|null
+     */
+    public function workWeekdaysOn(DateTimeInterface|string $date): ?array
+    {
+        if (! $this->exists) {
+            return self::termsDays($this->getAttributes());
+        }
+
+        $day = Carbon::parse($date)->toDateString();
+        $rows = $this->loadMissing('workPatterns')->workPatterns;
+
+        // Never changed: the contract's own terms say it.
+        if ($rows->isEmpty()) {
+            return self::termsDays($this->getAttributes());
+        }
+
+        // Changed since: the row in force. Before the first one the contract
+        // stated no days (its start row is written whenever it did).
+        return $rows->last(fn (ContractWorkPattern $pattern): bool => $pattern->effective_from->toDateString() <= $day)?->days();
+    }
+
+    /**
+     * The days a set of terms (a contract's, or an amendment's before/after)
+     * says are worked: its picked days, else each day of its from–to range.
+     * Null for a flexible schedule or one that names no days.
+     *
+     * @param  array<string, mixed>  $terms
+     * @return list<int>|null
+     */
+    public static function termsDays(array $terms): ?array
+    {
+        if ((int) ($terms['schedule_mode'] ?? ScheduleMode::Fixed->value) === ScheduleMode::Flexible->value) {
+            return null;
+        }
+
+        $picked = self::parseWeekdays($terms['work_weekdays'] ?? null);
+
+        if ($picked !== []) {
+            return $picked;
+        }
+
+        $from = $terms['work_day_from'] ?? null;
+        $to = $terms['work_day_to'] ?? null;
+
+        if (! is_numeric($from) || ! is_numeric($to) || (int) $to < (int) $from) {
+            return null;
+        }
+
+        return range((int) $from, (int) $to);
     }
 
     /**

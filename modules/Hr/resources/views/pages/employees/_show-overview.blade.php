@@ -73,6 +73,11 @@
             </dl>
         </x-ui.panel>
 
+        {{-- The current contract's work days & hours: its readers, the person, their direct or technical manager. --}}
+        @can('viewWorkDays', $employee)
+            <livewire:hr::contracts.work-days :contract-id="$employee->latestActiveContract()->id" variant="profile" :key="'employee-work-days-'.$employee->id" />
+        @endcan
+
         @if ($canViewPrivate)
             <x-ui.panel :title="__('hr_employees.profile.personal')">
                 <x-slot:toolbar>

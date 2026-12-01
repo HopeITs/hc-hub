@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Hr\Models\Contract;
+use Modules\Hr\Support\Contracts\ContractWorkPatterns;
 use Modules\Hr\Support\Contracts\PositionSeats;
 use Modules\Hr\Support\Leave\LeaveBalanceService;
 use Throwable;
@@ -142,7 +143,20 @@ class ContractAutoRenewalService
                 'reason_of_termination' => null,
                 'is_active' => true,
                 'auto_renew' => true,
-            ])->save();
+            ]);
+
+            // The days worked at the end of the old term, a day off moved since included.
+            if ($source->end_date !== null && ($lastDays = $source->workWeekdaysOn($source->end_date)) !== null) {
+                $renewal->forceFill([
+                    'work_weekdays' => implode(',', $lastDays),
+                    'work_day_from' => null,
+                    'work_day_to' => null,
+                ]);
+            }
+
+            $renewal->unsetRelation('workPatterns');
+            $renewal->save();
+            app(ContractWorkPatterns::class)->syncInitial($renewal);
 
             if (PositionSeats::holdsSeat($renewal->type, true)) {
                 PositionSeats::move(null, (int) $renewal->position_id);
