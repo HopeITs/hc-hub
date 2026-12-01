@@ -10,11 +10,11 @@
 @else
     <x-ui.data-table :caption="$confirmLabel">
         <x-slot:head>
-            <th>{{ $personLabel }}</th>
-            <th>{{ __('hr_checklists.columns.item') }}</th>
-            <th class="w-36!">{{ __('hr_checklists.columns.requested_on') }}</th>
-            <th>{{ __('hr_checklists.columns.note') }}</th>
-            <th class="w-44!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+            <th scope="col">{{ $personLabel }}</th>
+            <th scope="col">{{ __('hr_checklists.columns.item') }}</th>
+            <th scope="col" class="w-36!">{{ __('hr_checklists.columns.requested_on') }}</th>
+            <th scope="col">{{ __('hr_checklists.columns.note') }}</th>
+            <th scope="col" class="w-44!"><span class="sr-only">{{ __('common.actions') }}</span></th>
         </x-slot:head>
 
         @foreach ($rows as $row)

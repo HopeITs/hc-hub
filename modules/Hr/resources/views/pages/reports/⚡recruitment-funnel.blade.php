@@ -139,11 +139,11 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.recruitment-funnel.titl
                     <table class="w-full text-sm">
                         <thead class="type-label text-secondary-medium dark:text-ink-muted">
                             <tr>
-                                <th class="px-4 py-2 text-start">{{ __('hr_reports.vacancies.position') }}</th>
-                                <th class="px-4 py-2 text-end">{{ __('hr_reports.funnel.applications') }}</th>
-                                <th class="px-4 py-2 text-end">{{ __('hr_reports.funnel.stages.interviewed') }}</th>
-                                <th class="px-4 py-2 text-end">{{ __('hr_reports.funnel.stages.offer_sent') }}</th>
-                                <th class="px-4 py-2 text-end">{{ __('hr_reports.funnel.stages.hired') }}</th>
+                                <th scope="col" class="px-4 py-2 text-start">{{ __('hr_reports.vacancies.position') }}</th>
+                                <th scope="col" class="px-4 py-2 text-end">{{ __('hr_reports.funnel.applications') }}</th>
+                                <th scope="col" class="px-4 py-2 text-end">{{ __('hr_reports.funnel.stages.interviewed') }}</th>
+                                <th scope="col" class="px-4 py-2 text-end">{{ __('hr_reports.funnel.stages.offer_sent') }}</th>
+                                <th scope="col" class="px-4 py-2 text-end">{{ __('hr_reports.funnel.stages.hired') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-panel-border">

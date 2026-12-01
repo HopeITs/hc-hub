@@ -181,12 +181,12 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.vacancies.title')] clas
                     <table class="w-full text-sm" data-testid="vacancy-list">
                         <thead class="type-label text-secondary-medium dark:text-ink-muted">
                             <tr>
-                                <th class="px-4 py-2 text-start">{{ __('hr_reports.vacancies.position') }}</th>
-                                <th class="px-4 py-2 text-start">{{ __('hr_reports.city') }}</th>
-                                <th class="px-4 py-2 text-start">{{ __('hr_reports.department') }}</th>
-                                <th class="px-4 py-2 text-end">{{ __('hr_reports.vacancies.in_post') }}</th>
-                                <th class="px-4 py-2 text-end">{{ __('hr_reports.vacancies.capacity') }}</th>
-                                <th class="px-4 py-2 text-end">{{ __('hr_reports.vacancies.vacant') }}</th>
+                                <th scope="col" class="px-4 py-2 text-start">{{ __('hr_reports.vacancies.position') }}</th>
+                                <th scope="col" class="px-4 py-2 text-start">{{ __('hr_reports.city') }}</th>
+                                <th scope="col" class="px-4 py-2 text-start">{{ __('hr_reports.department') }}</th>
+                                <th scope="col" class="px-4 py-2 text-end">{{ __('hr_reports.vacancies.in_post') }}</th>
+                                <th scope="col" class="px-4 py-2 text-end">{{ __('hr_reports.vacancies.capacity') }}</th>
+                                <th scope="col" class="px-4 py-2 text-end">{{ __('hr_reports.vacancies.vacant') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-panel-border">

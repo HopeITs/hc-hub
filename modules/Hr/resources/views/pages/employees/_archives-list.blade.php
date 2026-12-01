@@ -5,10 +5,10 @@
 
 <x-ui.data-table :caption="$current?->name ?? $title">
     <x-slot:head>
-        <th>{{ __('hr_employees.archives.folder_name') }}</th>
-        <th class="w-40!">{{ __('hr_employees.archives.shared_with') }}</th>
-        <th class="w-40!">{{ __('hr_employees.archives.updated') }}</th>
-        <th class="w-40!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+        <th scope="col">{{ __('hr_employees.archives.folder_name') }}</th>
+        <th scope="col" class="w-40!">{{ __('hr_employees.archives.shared_with') }}</th>
+        <th scope="col" class="w-40!">{{ __('hr_employees.archives.updated') }}</th>
+        <th scope="col" class="w-40!"><span class="sr-only">{{ __('common.actions') }}</span></th>
     </x-slot:head>
 
     @foreach ($this->folders as $folder)
