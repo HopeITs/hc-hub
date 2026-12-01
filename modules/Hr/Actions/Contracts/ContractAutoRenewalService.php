@@ -8,6 +8,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Support\Contracts\ContractWorkPatterns;
 use Modules\Hr\Support\Contracts\PositionSeats;
@@ -70,7 +71,7 @@ class ContractAutoRenewalService
     {
         $asOf ??= today();
 
-        return $this->renewable($asOf)
+        return $this->endedBefore($asOf)
             ->with('employee')
             ->get()
             ->filter(fn (Contract $contract): bool => $contract->canAutoRenew()
@@ -109,35 +110,45 @@ class ContractAutoRenewalService
      */
     public function renewIfNeeded(int $contractId, CarbonInterface $asOf): ?Contract
     {
-        return DB::transaction(function () use ($contractId, $asOf): ?Contract {
-            $source = Contract::query()->with('payTiers')->whereKey($contractId)->lockForUpdate()->first();
+        $renewal = DB::transaction(function () use ($contractId, $asOf): ?Contract {
+            $source = Contract::query()->with(['payTiers', 'employee'])->whereKey($contractId)->lockForUpdate()->first();
 
             if (
                 $source === null
                 || ! $source->auto_renew
                 || ! $source->canAutoRenew()
-                || $source->is_active
                 || $source->end_date === null
-                || $source->end_date->gte($asOf)
+                // Still running after tonight: nothing to renew yet.
+                || $source->end_date->toDateString() > $asOf->toDateString()
+                // Still flagged active after its end: only on its last night
+                // (R2-2). One left active past its end is not picked up here.
+                || ($source->is_active && $source->end_date->toDateString() !== $asOf->toDateString())
+                // A deactivated employee has left: no new contract for them.
+                || ! $source->employee?->is_active
             ) {
                 return null;
             }
 
-            $start = self::renewalStart($source)->toDateString();
+            $start = self::renewalStart($source);
 
-            // Ended in October to December: renewed on 1 January, not before.
-            if ($start > $asOf->toDateString()) {
+            // Made on the source's last night, dated the next day (R2-2), so
+            // it is in place when its first day begins. Ended in October to
+            // December: renewed for 1 January, so made on 31 December.
+            if ($start->toDateString() > $asOf->copy()->addDay()->toDateString()) {
                 return null;
             }
 
-            if ($this->successorExists($source, $start)) {
+            // Anything real the employee already has after this contract (a
+            // renewal made by hand, or on another position) wins.
+            if ($this->successorExists($source)) {
                 return null;
             }
 
             $renewal = $source->replicate(['id', 'created_at', 'updated_at']);
             $renewal->forceFill([
-                'start_date' => $start,
-                'end_date' => $asOf->copy()->endOfYear()->toDateString(),
+                'start_date' => $start->toDateString(),
+                // The year of its first day, or of tonight when a missed run catches up.
+                'end_date' => ($start->gt($asOf) ? $start : $asOf)->copy()->endOfYear()->toDateString(),
                 'terminated_at' => null,
                 'termination_reason_id' => null,
                 'reason_of_termination' => null,
@@ -170,21 +181,57 @@ class ContractAutoRenewalService
 
             return $renewal->refresh();
         });
+
+        // The next contract is where staff without a login get one. After the
+        // commit; a failure is reported and the renewal stands.
+        if ($renewal !== null) {
+            rescue(fn () => app(ActivateEmployeeForContract::class)->handle($renewal));
+        }
+
+        return $renewal;
     }
 
     /**
-     * Ended before $asOf, inactive, auto-renew on and never terminated.
+     * The run's candidates: ended before $asOf and switched off, or ending on
+     * $asOf itself (its last night) whatever its flag: the renewal is made
+     * then, dated the next day (R2-2). renewIfNeeded() re-checks the locked row.
      *
      * @return Builder<Contract>
      */
     private function renewable(CarbonInterface $asOf): Builder
     {
+        return $this->candidates()
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $ended) => $ended
+                    ->where('is_active', false)
+                    ->whereDate('end_date', '<', $asOf->toDateString()))
+                ->orWhereDate('end_date', $asOf->toDateString()));
+    }
+
+    /**
+     * Ended before $asOf and switched off: what the new-year notice is about.
+     *
+     * @return Builder<Contract>
+     */
+    private function endedBefore(CarbonInterface $asOf): Builder
+    {
+        return $this->candidates()
+            ->where('is_active', false)
+            ->whereDate('end_date', '<', $asOf->toDateString());
+    }
+
+    /**
+     * Auto-renew on, never terminated, and the employee still active.
+     *
+     * @return Builder<Contract>
+     */
+    private function candidates(): Builder
+    {
         return Contract::query()
             ->where('auto_renew', true)
-            ->where('is_active', false)
             ->whereNull('terminated_at')
             ->whereNull('termination_reason_id')
-            ->whereDate('end_date', '<', $asOf->toDateString());
+            ->whereHas('employee', fn (Builder $employee) => $employee->where('employees.is_active', true));
     }
 
     /**
@@ -202,13 +249,18 @@ class ContractAutoRenewalService
         }
     }
 
-    private function successorExists(Contract $source, string $startDate): bool
+    /**
+     * A real (non-draft) contract of the same employee starting after this one
+     * ends, on any position: keeps the run idempotent and never adds a second
+     * contract next to one HR already made.
+     */
+    private function successorExists(Contract $source): bool
     {
         return Contract::query()
             ->whereKeyNot($source->id)
             ->where('employee_id', $source->employee_id)
-            ->where('position_id', $source->position_id)
-            ->whereDate('start_date', $startDate)
+            ->where('type', '!=', ContractTypeEnum::Draft->value)
+            ->whereDate('start_date', '>', $source->end_date->toDateString())
             ->exists();
     }
 }

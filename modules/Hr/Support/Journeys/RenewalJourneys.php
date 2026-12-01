@@ -64,8 +64,9 @@ class RenewalJourneys
     ) {}
 
     /**
-     * Start a journey for every contract that ends within START_DAYS days and
-     * could renew. A missed day is caught up on the next run.
+     * Start a journey for every contract that ends within START_DAYS days,
+     * could renew and needs HR to decide (auto-renewal off). A missed day is
+     * caught up on the next run.
      */
     public function startDue(?CarbonInterface $today = null): int
     {
@@ -73,7 +74,7 @@ class RenewalJourneys
         $started = 0;
 
         $this->dueContracts($today)
-            ->select(['contracts.id', 'contracts.employee_id', 'contracts.type', 'contracts.contract_type_id', 'contracts.end_date', 'contracts.terminated_at', 'contracts.termination_reason_id'])
+            ->select(['contracts.id', 'contracts.employee_id', 'contracts.type', 'contracts.auto_renew', 'contracts.contract_type_id', 'contracts.end_date', 'contracts.terminated_at', 'contracts.termination_reason_id'])
             ->chunkById(100, function (Collection $contracts) use (&$started): void {
                 foreach ($contracts as $contract) {
                     if ($this->startForContract($contract) !== null) {
@@ -100,6 +101,8 @@ class RenewalJourneys
 
         return Contract::query()
             ->where('contracts.is_active', true)
+            // An automatic renewal needs no HR decision (R2-8).
+            ->where('contracts.auto_renew', false)
             ->where(fn (Builder $q) => $q->whereNull('contracts.type')->orWhere('contracts.type', '!=', ContractTypeEnum::Draft->value))
             ->whereNull('contracts.terminated_at')
             ->whereNull('contracts.termination_reason_id')
@@ -124,7 +127,7 @@ class RenewalJourneys
     /** One journey per contract: the unique contract_id makes a retry a no-op. */
     public function startForContract(Contract $contract): ?RenewalJourney
     {
-        if (! $contract->canAutoRenew() || (int) $contract->type === ContractTypeEnum::Draft->value) {
+        if ($contract->auto_renew || ! $contract->canAutoRenew() || (int) $contract->type === ContractTypeEnum::Draft->value) {
             return null;
         }
 

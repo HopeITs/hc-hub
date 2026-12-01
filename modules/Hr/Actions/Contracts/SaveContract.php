@@ -123,7 +123,9 @@ class SaveContract
                 $target->auto_renew = false;
             }
 
-            if ($target->isTerminated()) {
+            // Dated today or earlier (or a reason only): the contract ends now. A
+            // future date keeps it running until contracts:deactivate-expired that night (R2-3).
+            if (Contract::terminationEndsNow($target->terminated_at, $target->termination_reason_id)) {
                 $target->is_active = false;
             }
 

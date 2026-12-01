@@ -36,6 +36,8 @@ final class HrSchedule implements ScheduleSource
         $schedule->command(DeactivateExpiredContractsCommand::class)->dailyAt('21:30')->withoutOverlapping()->onOneServer();
         $schedule->command(ProcessContractAutoRenewalsCommand::class)->dailyAt('21:35')->withoutOverlapping()->onOneServer();
         $schedule->command(CheckContractAmendmentsCommand::class)->weeklyOn(0, '06:00')->onOneServer();
+        // Weekly: a bulk import or raw query can leave a seat counter off or a position over max_emp; this logs it (exits 1).
+        $schedule->command(RecountPositionSeatsCommand::class, ['--check' => true])->weeklyOn(0, '06:05')->withoutOverlapping()->onOneServer();
         // People who left over a month ago with no termination reason: HR of the city, once a month.
         $schedule->command(RemindMissingLeavingReasonsCommand::class)->monthlyOn(1, '08:30')->withoutOverlapping()->onOneServer();
 
@@ -51,6 +53,8 @@ final class HrSchedule implements ScheduleSource
         $schedule->command(DeactivateDepartedEmployees::class)->dailyAt('21:50')->withoutOverlapping()->onOneServer();
         // After the contract runs and departures: HR roles follow the org chart and running contracts.
         $schedule->command(SyncOrgRolesCommand::class)->dailyAt('21:55')->withoutOverlapping()->onOneServer();
+        // Then the guard: records that still disagree are logged and HR Syria is told when the list changed (exits 1).
+        $schedule->command(CheckEmployeeIntegrityCommand::class, ['--check' => true])->dailyAt('22:00')->withoutOverlapping()->onOneServer();
 
         // One reminder per leave request still waiting for its decision.
         $schedule->command(SendLeaveDecisionRemindersCommand::class)->dailyAt('08:05')->withoutOverlapping()->onOneServer();

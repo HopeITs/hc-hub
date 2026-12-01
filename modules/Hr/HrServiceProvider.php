@@ -28,6 +28,7 @@ use Modules\Hr\Console\ApplyContractAmendmentsCommand;
 use Modules\Hr\Console\BackfillEntitlementsCommand;
 use Modules\Hr\Console\CheckBoardAccessCommand;
 use Modules\Hr\Console\CheckContractAmendmentsCommand;
+use Modules\Hr\Console\CheckEmployeeIntegrityCommand;
 use Modules\Hr\Console\CopyHrFilesCommand;
 use Modules\Hr\Console\CreateMissingAccountsCommand;
 use Modules\Hr\Console\DeactivateExpiredContractsCommand;
@@ -158,6 +159,7 @@ class HrServiceProvider extends ServiceProvider
             StartProbationReviewsCommand::class,
             SendLeaveDecisionRemindersCommand::class,
             RecountPositionSeatsCommand::class,
+            CheckEmployeeIntegrityCommand::class,
             SendAttendanceRemindersCommand::class,
             LoadMailListsCommand::class,
             QueueMailListStartersCommand::class,

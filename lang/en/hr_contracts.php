@@ -24,6 +24,8 @@ return [
     'status' => [
         'draft' => 'Draft',
         'terminated' => 'Terminated',
+        'ending' => 'Active — ending',
+        'ending_on' => 'Active — ends on :date',
         'active' => 'Active',
         'expired' => 'Expired',
         'inactive' => 'Inactive',
@@ -214,6 +216,7 @@ return [
             'center_day_off' => 'The center\'s day off cannot be a working day.',
             'count' => 'Keep :count working days. To change how many, make a contract amendment.',
             'outside_term' => 'The date must fall within the contract\'s term.',
+            'after_termination' => 'The date must be on or before the contract\'s termination date (:date).',
             'amendment_date' => 'An amendment set the days on this date. Pick another date, or make a new amendment.',
             'month_locked' => 'Attendance for :month is locked. Reopen it first, or pick a later date.',
         ],

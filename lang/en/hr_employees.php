@@ -133,6 +133,7 @@ return [
         'archived' => 'Employee archived.',
         'already_archived' => 'This employee is already archived.',
         'status_changed' => 'Employee status changed.',
+        'deactivate_running_contract' => 'This person still has a running contract. End the contract first (with its reason and date), then deactivate.',
         'section_saved' => 'Changes saved.',
         'record_saved' => 'Entry saved.',
         'record_added_own' => 'Added to your profile. HR has been told.',

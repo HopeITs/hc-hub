@@ -287,6 +287,19 @@ class Employee extends Model implements TracksActivity
     }
 
     /**
+     * A real contract in force today, its termination (if any) still ahead.
+     * Deactivation is refused while one is (HR decision 2026-11-26): the
+     * contract is ended first, with its reason and date, so its seat is freed.
+     */
+    public function hasRunningContract(): bool
+    {
+        return $this->realContracts()
+            ->activeNow()
+            ->where(fn (Builder $query) => $query->whereNull('terminated_at')->orWhereDate('terminated_at', '>', today()))
+            ->exists();
+    }
+
+    /**
      * Contracts other than Draft-type position reservations.
      *
      * @return HasMany<Contract, $this>

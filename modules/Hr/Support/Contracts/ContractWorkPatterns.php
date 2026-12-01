@@ -214,7 +214,7 @@ class ContractWorkPatterns
             ]);
         };
 
-        if (! $contract->is_active || $contract->isTerminated() || (int) $contract->type === ContractTypeEnum::Draft->value) {
+        if (! $contract->is_active || $contract->hasEndedByTermination() || (int) $contract->type === ContractTypeEnum::Draft->value) {
             $fail('days', 'contract_not_in_force');
         }
 
@@ -237,6 +237,11 @@ class ContractWorkPatterns
         if ($contract->start_date === null || $date->lt($contract->start_date->startOfDay())
             || ($contract->end_date !== null && $date->gt($contract->end_date->startOfDay()))) {
             $fail('effective_from', 'outside_term');
+        }
+
+        // In force until a termination dated later (R2-3b), not past it.
+        if ($contract->hasPendingTermination() && $date->gt($contract->terminated_at->copy()->startOfDay())) {
+            $fail('effective_from', 'after_termination', ['date' => $contract->terminated_at->format('d-m-Y')]);
         }
 
         // The days an amendment set on its date are the signed terms.

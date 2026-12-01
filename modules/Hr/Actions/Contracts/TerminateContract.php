@@ -13,9 +13,10 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Support\Contracts\PositionSeats;
 
 /**
- * End a contract early: the date and reason are recorded, the contract goes
- * inactive (so it can no longer auto-renew), its seat is released and an
- * approved amendment that would start after the end is cancelled.
+ * End a contract early: the date and reason are recorded, auto-renew goes off
+ * and an approved amendment that would start after the end is cancelled. Dated
+ * today or earlier, the contract goes inactive and its seat is released; dated
+ * later, it runs until that night (R2-3, Contract::terminationEndsNow()).
  */
 class TerminateContract
 {
@@ -38,16 +39,19 @@ class TerminateContract
 
         return DB::transaction(function () use ($contract, $data): Contract {
             $held = PositionSeats::holdsSeat($contract->type, $contract->is_active);
+            // A future date keeps the contract running (seat, card, roles) until
+            // contracts:deactivate-expired ends it that night (R2-3).
+            $endsNow = Contract::terminationEndsNow($data['terminated_at'], $data['termination_reason_id']);
 
             $contract->forceFill([
                 'terminated_at' => $data['terminated_at'],
                 'termination_reason_id' => (int) $data['termination_reason_id'],
                 'reason_of_termination' => filled($data['reason_of_termination'] ?? null) ? $data['reason_of_termination'] : null,
-                'is_active' => false,
+                'is_active' => $endsNow ? false : $contract->is_active,
                 'auto_renew' => false,
             ])->save();
 
-            if ($held) {
+            if ($held && $endsNow) {
                 PositionSeats::move($contract->position_id, null);
             }
 

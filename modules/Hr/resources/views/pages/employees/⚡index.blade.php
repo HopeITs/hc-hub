@@ -2,6 +2,7 @@
 
 use Flux\Flux;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -117,9 +118,12 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.index')] class extends
                 text: $deleted ? __('hr_employees.toasts.deleted') : __('hr_employees.toasts.delete_blocked'),
             );
         } else {
-            app(ToggleEmployeeStatus::class)->handle($employee);
-
-            Flux::toast(variant: 'success', text: __('hr_employees.toasts.status_changed'));
+            try {
+                app(ToggleEmployeeStatus::class)->handle($employee);
+                Flux::toast(variant: 'success', text: __('hr_employees.toasts.status_changed'));
+            } catch (ValidationException $refused) {
+                Flux::toast(variant: 'danger', text: collect($refused->errors())->flatten()->first());
+            }
         }
 
         $this->cancelConfirm();

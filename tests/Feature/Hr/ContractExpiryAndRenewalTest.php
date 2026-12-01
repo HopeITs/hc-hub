@@ -122,6 +122,69 @@ test('auto-renewal skips a contract that is still active, switched off, terminat
         ->and($onTrial->refresh()->is_active)->toBeFalse();
 });
 
+test('a contract is renewed on its last night, dated the next day, and the source then ends', function () {
+    $source = ($this->contract)(['auto_renew' => true, 'end_date' => '2026-09-20']);
+
+    $this->artisan(DeactivateExpiredContractsCommand::class)->assertSuccessful();
+    $this->artisan(ProcessContractAutoRenewalsCommand::class)->assertSuccessful();
+
+    $renewal = Contract::query()->whereKeyNot($source->id)->sole();
+
+    expect($source->refresh()->is_active)->toBeTrue()
+        ->and($renewal->start_date->toDateString())->toBe('2026-09-21')
+        ->and($renewal->end_date->toDateString())->toBe('2026-12-31');
+
+    $this->travelTo('2026-09-21 21:30:00');
+    $this->artisan(DeactivateExpiredContractsCommand::class)->assertSuccessful();
+    $this->artisan(ProcessContractAutoRenewalsCommand::class)->assertSuccessful();
+
+    expect($source->refresh()->is_active)->toBeFalse()
+        ->and($renewal->refresh()->is_active)->toBeTrue()
+        ->and(Contract::query()->count())->toBe(2)
+        ->and($this->position->refresh()->exist_emp)->toBe(1);
+});
+
+test('a contract renewing on 1 January is made on 31 December for the new year', function () {
+    $source = ($this->contract)(['auto_renew' => true, 'end_date' => '2026-10-15', 'is_active' => false]);
+
+    $this->travelTo('2026-12-31 21:35:00');
+    $this->artisan(ProcessContractAutoRenewalsCommand::class)->assertSuccessful();
+
+    $renewal = Contract::query()->whereKeyNot($source->id)->sole();
+
+    expect($renewal->start_date->toDateString())->toBe('2027-01-01')
+        ->and($renewal->end_date->toDateString())->toBe('2027-12-31');
+});
+
+test('auto-renewal skips a deactivated employee, or one HR already gave a later contract', function () {
+    $this->position->update(['exist_emp' => 0, 'max_emp' => 5]);
+    $left = Employee::factory()->inactive()->create();
+    ($this->contract)(['employee_id' => $left->id, 'auto_renew' => true, 'is_active' => false]);
+
+    $moved = Employee::factory()->create();
+    ($this->contract)(['employee_id' => $moved->id, 'auto_renew' => true, 'is_active' => false]);
+    ($this->contract)([
+        'employee_id' => $moved->id,
+        'position_id' => Position::factory()->create()->id,
+        'start_date' => '2026-10-01',
+        'end_date' => '2026-12-31',
+    ]);
+
+    $this->artisan(ProcessContractAutoRenewalsCommand::class)->assertSuccessful();
+
+    expect(Contract::query()->where('employee_id', $left->id)->count())->toBe(1)
+        ->and(Contract::query()->where('employee_id', $moved->id)->count())->toBe(2);
+});
+
+test('an auto-renewal gives an active employee without a login their account', function () {
+    $employee = Employee::factory()->create(['username' => 'renewed.person']);
+    ($this->contract)(['employee_id' => $employee->id, 'auto_renew' => true, 'is_active' => false]);
+
+    $this->artisan(ProcessContractAutoRenewalsCommand::class)->assertSuccessful();
+
+    expect(User::query()->where('employee_id', $employee->id)->exists())->toBeTrue();
+});
+
 test('a contract ending in October to December renews on 1 January, and HR is told once', function () {
     $city = City::factory()->create();
     $hr = User::factory()->role('HR-'.strtoupper($city->slug))->create();

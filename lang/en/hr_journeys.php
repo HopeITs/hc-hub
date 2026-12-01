@@ -246,6 +246,10 @@ return [
             'title' => 'Contracts ended, renewing in the new year',
             'body' => ':count contract(s) have ended and will be renewed automatically on :date: :names.',
         ],
+        'records-disagree' => [
+            'title' => 'Employee records that disagree',
+            'body' => ':total case(s) need HR: :ended contract(s) still active after their end, :inactive running contract(s) of inactive people, :never_contracted active employee(s) never contracted, :last_contract_ended whose last contract ended, :no_manager position(s) without a direct manager.',
+        ],
     ],
 
     // "Don't renew": a new email from a manager to HR (mailto; nothing is sent by the system).
