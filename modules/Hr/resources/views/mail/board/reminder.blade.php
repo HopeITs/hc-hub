@@ -1,15 +1,19 @@
+{{-- Board meeting tomorrow: one email in both languages, Arabic first. --}}
+@php
+    $whenKey = $place ? 'hr_board.email.reminder_when_place' : 'hr_board.email.reminder_when';
+@endphp
 <x-mail::message>
 <div dir="rtl" style="text-align:right">
 
-تذكير باجتماع مجلس الإدارة رقم {{ $number }} غداً، {{ $dateAr }} الساعة {{ $time }}@if($place) في {{ $place }}@endif.
+{{ __($whenKey, ['number' => $number, 'date' => $dateAr, 'time' => $time, 'place' => $place], 'ar') }}
 
-إن لم تستطع الحضور، أرسل طلب التغيّب من صفحة الاجتماع. الدعوة مرفقة لإضافتها إلى رزنامتك.
+{{ __('hr_board.email.reminder_absence', [], 'ar') }} {{ __('hr_board.email.reminder_invite', [], 'ar') }}
 
 </div>
 
-Reminder: board meeting no. {{ $number }} is tomorrow, {{ $dateEn }} at {{ $time }}. The invitation is attached for your calendar.
+{{ __($whenKey, ['number' => $number, 'date' => $dateEn, 'time' => $time, 'place' => $place], 'en') }} {{ __('hr_board.email.reminder_absence', [], 'en') }} {{ __('hr_board.email.reminder_invite', [], 'en') }}
 
 <x-mail::button :url="$url">
-صفحة الاجتماع | Open the meeting
+{{ __('hr_board.email.reminder_open', [], 'ar') }} | {{ __('hr_board.email.reminder_open', [], 'en') }}
 </x-mail::button>
 </x-mail::message>

@@ -50,8 +50,11 @@
                           const body = ($wire.sectionBody || '').trim(), title = ($wire.sectionTitle || '').trim();
                           try { body || title ? localStorage.setItem(this.key, JSON.stringify({ title, body })) : localStorage.removeItem(this.key); } catch (e) {}
                       },
+                      forget() {
+                          try { localStorage.removeItem(this.key); } catch (e) {}
+                      },
                   }"
-                  x-on:board-section-saved.window="try { localStorage.removeItem(key) } catch (e) {}">
+                  x-on:board-section-saved.window="forget()">
                 @if ($templates !== [])
                     <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('hr_board.minutes.templates') }}">
                         @foreach ($templates as $index => $template)

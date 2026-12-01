@@ -131,4 +131,14 @@ return [
         'reopened' => 'The minutes of board meeting :number were taken back for a correction: :detail',
         'follow_up' => 'A follow-up from the minutes of board meeting :number waits on you: :detail',
     ],
+    'email' => [
+        'minutes_body' => 'The minutes of board meeting no. :number (:date) are published and can be read and printed in the system.',
+        'minutes_read' => 'Read the minutes',
+        'minutes_print' => 'Printable copy',
+        'reminder_when' => 'Reminder: board meeting no. :number is tomorrow, :date at :time.',
+        'reminder_when_place' => 'Reminder: board meeting no. :number is tomorrow, :date at :time, at :place.',
+        'reminder_absence' => 'If you can\'t attend, send an absence request from the meeting page.',
+        'reminder_invite' => 'The invitation is attached for your calendar.',
+        'reminder_open' => 'Open the meeting',
+    ],
 ];

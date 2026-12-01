@@ -359,7 +359,7 @@ new class extends Component {
                                 'border-line text-ink-2' => ! $day['working'] && ! $day['closed'],
                             ]) title="{{ $day['name'] }}" data-day="{{ $day['day'] }}" data-state="{{ $day['working'] ? 'work' : ($day['closed'] ? 'closed' : 'off') }}">
                                 <span class="text-xs font-semibold">{{ $day['short'] }}</span>
-                                <span class="text-[0.65rem]">{{ __('hr_contracts.work_days.tile.'.($day['working'] ? 'work' : ($day['closed'] ? 'closed' : 'off'))) }}</span>
+                                <span class="text-xs">{{ __('hr_contracts.work_days.tile.'.($day['working'] ? 'work' : ($day['closed'] ? 'closed' : 'off'))) }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -427,7 +427,7 @@ new class extends Component {
                                             'border-line text-ink-2 hover:border-ink' => ! $day['working'] && ! $day['closed'],
                                         ])>
                                         <span class="text-xs font-semibold">{{ $day['short'] }}</span>
-                                        <span class="text-[0.65rem]">{{ __('hr_contracts.work_days.tile.'.($day['working'] ? 'work' : ($day['closed'] ? 'closed' : 'off'))) }}</span>
+                                        <span class="text-xs">{{ __('hr_contracts.work_days.tile.'.($day['working'] ? 'work' : ($day['closed'] ? 'closed' : 'off'))) }}</span>
                                     </button>
                                 @endforeach
                             </div>

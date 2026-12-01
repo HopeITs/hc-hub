@@ -20,7 +20,7 @@
             <iframe src="{{ route('hr.board.meetings.archive', $meeting->id) }}" title="{{ $title }}"
                     class="h-[80vh] min-h-[32rem] w-full rounded-panel border border-panel-border bg-white"></iframe>
         @else
-            <div class="rounded-panel border border-panel-border bg-white p-6 text-[#414042] [color-scheme:light] sm:p-10" dir="rtl">
+            <div class="rounded-panel border border-panel-border bg-white p-6 text-grey-ink [color-scheme:light] sm:p-10" dir="rtl">
                 <p class="mb-4 text-sm">{{ __('hr_board.archive.word-note') }}</p>
                 <div class="whitespace-pre-line leading-relaxed">{{ $meeting->archive_text ?: '—' }}</div>
             </div>
@@ -34,7 +34,7 @@
     </section>
 @else
     {{-- Paper, in light and dark alike: white page, dark ink (never the theme's colours). --}}
-    <div class="mx-auto w-full max-w-3xl rounded-panel border border-panel-border bg-white p-6 text-[#414042] shadow-sm [color-scheme:light] sm:p-10" data-testid="board-sheet" dir="rtl">
+    <div class="mx-auto w-full max-w-3xl rounded-panel border border-panel-border bg-white p-6 text-grey-ink shadow-sm [color-scheme:light] sm:p-10" data-testid="board-sheet" dir="rtl">
         @include('hr::print.board.minutes-sheet', $sheet)
     </div>
 

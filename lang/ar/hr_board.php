@@ -131,4 +131,14 @@ return [
         'reopened' => 'أُعيد محضر اجتماع البورد رقم :number للتصحيح: :detail',
         'follow_up' => 'بند متابعة من محضر اجتماع البورد رقم :number مُسند إليك: :detail',
     ],
+    'email' => [
+        'minutes_body' => 'صدر محضر اجتماع مجلس الإدارة رقم :number المنعقد يوم :date، ويمكن قراءته وطباعته من النظام.',
+        'minutes_read' => 'قراءة المحضر',
+        'minutes_print' => 'نسخة للطباعة',
+        'reminder_when' => 'تذكير باجتماع مجلس الإدارة رقم :number غداً، :date الساعة :time.',
+        'reminder_when_place' => 'تذكير باجتماع مجلس الإدارة رقم :number غداً، :date الساعة :time في :place.',
+        'reminder_absence' => 'إن لم تستطع الحضور، أرسل طلب التغيّب من صفحة الاجتماع.',
+        'reminder_invite' => 'الدعوة مرفقة لإضافتها إلى رزنامتك.',
+        'reminder_open' => 'صفحة الاجتماع',
+    ],
 ];

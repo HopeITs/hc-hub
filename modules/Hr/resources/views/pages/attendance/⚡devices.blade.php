@@ -316,7 +316,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                         <x-ui.form-input wire:model="newName.{{ $sighting->serial }}" :label="__('hr_attendance.devices.name')" class="w-48" />
                         <div class="flex items-center gap-3 self-end">
                             <x-ui.button type="submit" size="sm" data-test="device-register">{{ __('hr_attendance.devices.add') }}</x-ui.button>
-                            <button type="button" wire:click="forgetSighting({{ \Illuminate\Support\Js::from($sighting->serial) }})" class="text-sm underline {{ $muted }} hover:text-primary">{{ __('hr_attendance.devices.ignore') }}</button>
+                            <x-ui.button tone="ghost" size="sm" wire:click="forgetSighting({{ \Illuminate\Support\Js::from($sighting->serial) }})">{{ __('hr_attendance.devices.ignore') }}</x-ui.button>
                         </div>
                     </form>
                 @endforeach
@@ -411,7 +411,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                                         </x-ui.confirm-action>
                                     @else
                                         <span class="block {{ $muted }}">{{ __('hr_attendance.devices.key-none') }}</span>
-                                        <button type="button" wire:click="createKey({{ $device->id }})" class="text-sm underline hover:text-primary" data-test="device-key-create">{{ __('hr_attendance.devices.key-create') }}</button>
+                                        <x-ui.button tone="ghost" size="sm" wire:click="createKey({{ $device->id }})" data-test="device-key-create">{{ __('hr_attendance.devices.key-create') }}</x-ui.button>
                                     @endif
                                 </x-ui.data-table.cell>
                                 @endif

@@ -609,7 +609,7 @@ test('the sheet is paper in dark mode too', function () {
     $meeting->update(['published_at' => now()]);
 
     Livewire::actingAs($this->member)->test('hr::board.show', ['meeting' => $meeting])
-        ->assertSee('bg-white p-6 text-[#414042] shadow-sm [color-scheme:light]', false);
+        ->assertSee('bg-white p-6 text-grey-ink shadow-sm [color-scheme:light]', false);
 });
 
 test('only the chair reopens published minutes with a reason and members lose them until republished', function () {
