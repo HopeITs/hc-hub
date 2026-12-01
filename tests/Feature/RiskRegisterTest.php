@@ -553,3 +553,15 @@ test('the legacy register stays reachable for one release and says where risks l
         ->assertSee(__('risks.moved_notice'))
         ->assertSee(route('proposals.index'), false);
 });
+
+test('the register uses the shared buttons and shows loading feedback while filtering', function () {
+    $user = User::factory()->role('General Manager')->create();
+    Risk::factory()->onRow(registerRow())->create(['name' => 'Fuel shortage', 'happened' => true, 'solution' => null]);
+
+    $html = Livewire::actingAs($user)->test('tracking::risks.index')->html();
+
+    expect($html)
+        ->toContain('data-ui-panel-loading')
+        ->toContain('data-test="create-risk-button"')
+        ->not->toContain('class="dk-btn');
+});
