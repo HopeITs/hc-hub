@@ -1,31 +1,36 @@
 {{-- Step 6: the approved plan, live. The calendar, MEAL's follow-up tasks, and what happens next. --}}
-<section class="ap-card" data-plan-step="approved">
-    <div>
-        <h2>✓ {{ __('annual_plans.wf.approved_title') }}</h2>
-        <p class="ap-q">{{ __('annual_plans.wf.approved_question', ['name' => $plan->approver?->name ?? '—', 'date' => $plan->approved_at ? $formatMoment($plan->approved_at) : '—']) }}</p>
-    </div>
-    @include('tracking::pages.annual-plans._plan-gantt')
-
-    @if ($plan->followUps->isNotEmpty())
-        <div class="ap-grp">
-            <h3>{{ __('annual_plans.wf.follow_ups_title') }}</h3>
-            @foreach ($plan->followUps as $followUp)
-                @php $followItem = $plan->items->firstWhere('id', $followUp->activity_plan_item_id); @endphp
-                <div class="ap-bt" wire:key="afu-{{ $followUp->id }}">
-                    <b style="min-width: 0" dir="auto">{{ $followItem?->activity?->statement }}</b>
-                    <span class="ap-sm ap-muted">{{ $followUp->trigger->label() }}</span>
-                    <span class="ap-sm" dir="auto">→ {{ $followUp->description }}</span>
-                </div>
-            @endforeach
+<x-ui.panel data-plan-step="approved">
+    <div class="flex flex-col gap-4 p-5">
+        <div>
+            <h2 class="text-lg font-bold">✓ {{ __('annual_plans.wf.approved_title') }}</h2>
+            <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.approved_question', ['name' => $plan->approver?->name ?? '—', 'date' => $plan->approved_at ? $formatMoment($plan->approved_at) : '—']) }}</p>
         </div>
-    @endif
+        @include('tracking::pages.annual-plans._plan-gantt')
 
-    <div class="ap-nlist">
-        <div><span class="ap-n">1</span><span>{!! __('annual_plans.wf.next_1') !!}</span></div>
-        <div><span class="ap-n">2</span><span>{!! __('annual_plans.wf.next_2') !!}</span></div>
-        <div><span class="ap-n">3</span><span>{!! __('annual_plans.wf.next_3') !!}</span></div>
+        @if ($plan->followUps->isNotEmpty())
+            <div class="flex flex-col gap-2">
+                <h3 class="type-label text-desk-ink-3">{{ __('annual_plans.wf.follow_ups_title') }}</h3>
+                @foreach ($plan->followUps as $followUp)
+                    @php $followItem = $plan->items->firstWhere('id', $followUp->activity_plan_item_id); @endphp
+                    <div class="flex flex-wrap items-center gap-2 rounded-lg border border-desk-line bg-tint p-2.5" wire:key="afu-{{ $followUp->id }}">
+                        <b class="min-w-0" dir="auto">{{ $followItem?->activity?->statement }}</b>
+                        <span class="text-sm text-desk-ink-2">{{ $followUp->trigger->label() }}</span>
+                        <span class="text-sm" dir="auto">→ {{ $followUp->description }}</span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        <ol class="flex flex-col gap-2 text-sm">
+            @foreach ([__('annual_plans.wf.next_1'), __('annual_plans.wf.next_2'), __('annual_plans.wf.next_3')] as $nextIndex => $nextLine)
+                <li class="flex items-start gap-2.5">
+                    <span class="grid size-6 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand-ink" aria-hidden="true">{{ $nextIndex + 1 }}</span>
+                    <span>{!! $nextLine !!}</span>
+                </li>
+            @endforeach
+        </ol>
     </div>
-</section>
+</x-ui.panel>
 
 @include('tracking::pages.annual-plans._plan-live')
 

@@ -16,16 +16,16 @@
             {{-- How to read a cell, stated before the grid rather than after it. --}}
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-board-line bg-board-head px-5 py-2.5 type-meta text-secondary-medium dark:text-ink-muted">
                 <span class="inline-flex items-center gap-1.5">
-                    <span aria-hidden="true" class="size-3 shrink-0 rounded-[3px] border border-secondary-light bg-board"></span>
+                    <span aria-hidden="true" class="size-3 shrink-0 rounded-sm border border-secondary-light bg-board"></span>
                     {{ __('annual_plans.legend_plan_on_file') }}
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                    <span aria-hidden="true" class="size-3 shrink-0 rounded-[3px] border border-dashed border-secondary-light"></span>
+                    <span aria-hidden="true" class="size-3 shrink-0 rounded-sm border border-dashed border-secondary-light"></span>
                     {{ __('annual_plans.legend_no_plan') }}
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                    <span aria-hidden="true" class="relative flex size-3 shrink-0 items-center justify-center rounded-[3px] border border-secondary-light bg-board">
-                        <span class="absolute end-0 top-0 size-1.5 -translate-y-1/3 translate-x-1/3 rounded-full bg-primary dark:bg-status-critical rtl:translate-x-[-33%]"></span>
+                    <span aria-hidden="true" class="relative flex size-3 shrink-0 items-center justify-center rounded-sm border border-secondary-light bg-board">
+                        <span class="absolute end-0 top-0 size-1.5 -translate-y-1/3 translate-x-1/3 rounded-full bg-primary dark:bg-status-critical rtl:-translate-x-1/3"></span>
                     </span>
                     {{ __('annual_plans.legend_no_targets') }}
                 </span>
@@ -34,7 +34,7 @@
                     {{ __('annual_plans.legend_reporting') }}
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                    <span aria-hidden="true" class="size-3 shrink-0 rounded-[3px] border-2 border-primary bg-board"></span>
+                    <span aria-hidden="true" class="size-3 shrink-0 rounded-sm border-2 border-primary bg-board"></span>
                     {{ __('annual_plans.legend_focused_year') }}
                 </span>
             </div>
@@ -127,7 +127,7 @@
                                                     tone="ghost"
                                                     size="sm"
                                                     icon="pencil-square"
-                                                    class="size-11! shrink-0 touch-manipulation"
+                                                    class="size-11 shrink-0 touch-manipulation"
                                                     wire:click="openEditModal({{ $plan->id }})"
                                                     :aria-label="__('annual_plans.edit_the_plan_for_program_in_year', ['program' => $program->name, 'year' => $year])"
                                                 />@endcan
@@ -135,7 +135,7 @@
                                                     tone="ghost"
                                                     size="sm"
                                                     icon="trash"
-                                                    class="size-11! shrink-0 touch-manipulation"
+                                                    class="size-11 shrink-0 touch-manipulation"
                                                     wire:click="confirmDelete({{ $plan->id }})"
                                                     :aria-label="__('annual_plans.delete_the_plan_for_program_in_year', ['program' => $program->name, 'year' => $year])"
                                                 />@endcan
@@ -153,7 +153,7 @@
                     <div
                         role="table"
                         aria-labelledby="coverage-matrix-heading"
-                        class="w-full min-w-[46rem]"
+                        class="w-full min-w-184"
                         style="--matrix-columns: {{ count($yearColumns) }}"
                     >
                         {{-- Neither this row nor the Program column below is position:sticky. An `overflow-x-auto` ancestor computes `overflow-y: auto` too (CSS Overflow §3), quietly making it a sticky containing block on both axes — a `start-0` column stuck to that box has floated to the top of the page and over the app's own header before, so the Program column simply scrolls with the rest of the row now. --}}

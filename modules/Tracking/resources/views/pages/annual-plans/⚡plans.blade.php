@@ -299,27 +299,28 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
 <x-desk.register heading-id="activity-plans-heading" :title="__('common.annual_plans')" :count="$counts['']" data-activity-plans>
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\ActivityPlan::class)
-            <x-ui.button tone="ghost" size="sm" type="button" class="dk-btn dk-primary" wire:click="openCreateModal" data-test="new-activity-plan" data-quick-create><x-desk.icon name="plus" />{{ __('annual_plans.wf.new_plan') }}</x-ui.button>
+            <x-ui.button tone="primary" size="sm" type="button" wire:click="openCreateModal" data-test="new-activity-plan" data-quick-create><x-desk.icon name="plus" />{{ __('annual_plans.wf.new_plan') }}</x-ui.button>
         @endcan
     </x-slot:actions>
     <x-slot:search>
         <x-desk.register-search :label="__('annual_plans.wf.search_label')" :placeholder="__('annual_plans.wf.search_placeholder')" wire:model.live.debounce.300ms="search" />
     </x-slot:search>
 
-    <div class="ap-page">
+    <div class="flex min-w-0 flex-col gap-4">
         @if ($next !== null)
-            <section class="ap-next" data-next-step>
-                <span class="ap-ic is-{{ $next['tone'] }}" aria-hidden="true">!</span>
-                <div style="flex: 1; min-width: 220px"><h2>{{ $next['title'] }}</h2><p class="ap-sm ap-muted ap-lines" dir="auto">{{ $next['body'] }}</p></div>
-                <a class="dk-btn dk-primary" href="{{ $next['url'] }}" wire:navigate data-test="next-step-button">{{ $next['label'] }}</a>
-            </section>
+            <x-ui.alert :tone="['warn' => 'warning', 'bad' => 'danger', 'good' => 'success'][$next['tone']] ?? 'info'" :title="$next['title']" data-next-step>
+                <span class="whitespace-pre-line" dir="auto">{{ $next['body'] }}</span>
+                <x-slot:action>
+                    <x-ui.button tone="primary" size="sm" :href="$next['url']" wire:navigate data-test="next-step-button">{{ $next['label'] }}</x-ui.button>
+                </x-slot:action>
+            </x-ui.alert>
         @endif
 
         @include('tracking::pages.annual-plans._guide', ['guideKey' => $guideKey])
 
-        <div class="dk-chips" role="group" aria-label="{{ __('common.state') }}">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('common.state') }}">
             @foreach ($statusTabs as $value => $label)
-                <x-ui.button tone="ghost" size="sm" type="button" class="dk-chip" wire:click="$set('status', '{{ $value }}')" aria-pressed="{{ $status === $value ? 'true' : 'false' }}" data-status-tab="{{ $value === '' ? 'all' : $value }}">{{ $label }} <span class="dk-num">{{ $counts[$value] ?? 0 }}</span></x-ui.button>
+                <x-ui.button :tone="$status === (string) $value ? 'inverse' : 'neutral'" size="sm" type="button" wire:click="$set('status', '{{ $value }}')" aria-pressed="{{ $status === (string) $value ? 'true' : 'false' }}" data-status-tab="{{ $value === '' ? 'all' : $value }}">{{ $label }} <span class="tabular-nums">{{ $counts[$value] ?? 0 }}</span></x-ui.button>
             @endforeach
         </div>
 
@@ -333,10 +334,10 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
             <x-ui.data-table :caption="__('common.annual_plans')">
                 <x-slot:head>
                     <th>{{ __('annual_plans.wf.col_plan') }}</th>
-                    <th class="w-40!">{{ __('annual_plans.wf.col_activities') }}</th>
-                    <th class="w-48!">{{ __('common.state') }}</th>
-                    <th class="w-40!">{{ __('annual_plans.wf.col_updated') }}</th>
-                    <th class="w-16!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                    <th class="w-40">{{ __('annual_plans.wf.col_activities') }}</th>
+                    <th class="w-48">{{ __('common.state') }}</th>
+                    <th class="w-40">{{ __('annual_plans.wf.col_updated') }}</th>
+                    <th class="w-16"><span class="sr-only">{{ __('common.actions') }}</span></th>
                 </x-slot:head>
                 @foreach ($plans as $row)
                     @php $ready = $row->items->where('is_ready', true)->count(); @endphp
@@ -349,7 +350,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
                             <bdi dir="ltr">{{ $row->status === ActivityPlanStatus::Draft ? $ready.' / '.$row->items->count() : $row->items->count() }}</bdi>
                         </x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('common.state')">
-                            <span class="dk-pill {{ match ($row->status) { ActivityPlanStatus::Approved => 'dk-good', ActivityPlanStatus::InReview => 'dk-act', ActivityPlanStatus::Draft => $row->sent_back_reason ? 'dk-bad' : '' } }}">{{ $row->status === ActivityPlanStatus::Draft && $row->sent_back_reason ? __('annual_plans.wf.status_sent_back') : $row->status->label() }}</span>
+                            <x-ui.chip :tone="match ($row->status) { ActivityPlanStatus::Approved => 'good', ActivityPlanStatus::InReview => 'active', ActivityPlanStatus::Draft => $row->sent_back_reason ? 'critical' : 'neutral' }">{{ $row->status === ActivityPlanStatus::Draft && $row->sent_back_reason ? __('annual_plans.wf.status_sent_back') : $row->status->label() }}</x-ui.chip>
                         </x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('annual_plans.wf.col_updated')">
                             <span class="tabular-nums text-sm">{{ $row->updated_at?->translatedFormat(__('formats.date')) }}</span>
@@ -373,7 +374,6 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
                     <option value="{{ $proposal->id }}">{{ $proposal->name }}{{ $proposal->internal_project_number ? ' · '.$proposal->internal_project_number : '' }}</option>
                 @endforeach
             </x-ui.form-select>
-            @error('newProposal') <p class="ap-err">{{ $message }}</p> @enderror
             <x-ui.form-select wire:model="newProgram" :label="__('annual_plans.wf.program')" :disabled="$newProposal === ''" data-test="new-plan-program">
                 <option value="">{{ __('annual_plans.wf.pick_program') }}</option>
                 @foreach ($this->programOptions as $programId => $programName)
@@ -381,9 +381,8 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
                 @endforeach
             </x-ui.form-select>
             @if ($newProposal !== '' && $this->programOptions === [])
-                <p class="ap-sm ap-muted">{{ __('annual_plans.wf.no_program_to_plan') }}</p>
+                <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.no_program_to_plan') }}</p>
             @endif
-            @error('newProgram') <p class="ap-err">{{ $message }}</p> @enderror
         </div>
         <x-slot:actions>
             <x-ui.button type="submit" tone="primary" data-test="create-plan">{{ __('annual_plans.wf.start_plan') }}</x-ui.button>

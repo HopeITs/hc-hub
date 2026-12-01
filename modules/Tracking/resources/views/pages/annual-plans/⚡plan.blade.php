@@ -57,7 +57,15 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
         :subtitle="$plan->program?->name"
     >
         <x-slot:meta>
-            <span class="dk-pill {{ match ($plan->status) { ActivityPlanStatus::Approved => 'dk-good', ActivityPlanStatus::InReview => 'dk-act', ActivityPlanStatus::Draft => $plan->sent_back_reason ? 'dk-bad' : '' } }}" data-plan-status="{{ $plan->status->value }}">{{ $plan->sent_back_reason && $plan->status === ActivityPlanStatus::Draft ? __('annual_plans.wf.status_sent_back') : $plan->status->label() }}</span>
+            @php
+                $isSentBack = $plan->sent_back_reason && $plan->status === ActivityPlanStatus::Draft;
+                $statusTone = match ($plan->status) {
+                    ActivityPlanStatus::Approved => 'good',
+                    ActivityPlanStatus::InReview => 'active',
+                    ActivityPlanStatus::Draft => $isSentBack ? 'critical' : 'neutral',
+                };
+            @endphp
+            <x-ui.chip :tone="$statusTone" data-plan-status="{{ $plan->status->value }}">{{ $isSentBack ? __('annual_plans.wf.status_sent_back') : $plan->status->label() }}</x-ui.chip>
             <span class="tabular-nums">{{ $formatMoment($this->calendar->begin) }} → {{ $formatMoment($this->calendar->end) }} · {{ trans_choice('annual_plans.wf.weeks_count', $this->calendar->weekCount(), ['count' => $this->calendar->weekCount()]) }}</span>
             @if ($plan->submitted_at !== null && $plan->submitter !== null)
                 <span class="tabular-nums">{{ __('annual_plans.wf.sent_by_on', ['name' => $plan->submitter->name, 'date' => $formatMoment($plan->submitted_at)]) }}</span>
@@ -68,7 +76,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
         </x-slot:meta>
     </x-ui.detail-header>
 
-    <div class="ap-page">
+    <div class="flex min-w-0 flex-col gap-4.5">
         @php
             $viewer = auth()->user();
             $guideKey = match (true) {
@@ -80,16 +88,16 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
                 default => 'viewer',
             };
         @endphp
-        <div class="ap-row">
-            <div class="ap-sp">@include('tracking::pages.annual-plans._guide', ['guideKey' => $guideKey])</div>
-            <a class="dk-btn" href="{{ route('activity-plans.export', [$plan, 'format' => 'pdf']) }}" target="_blank" rel="noopener" data-test="plan-export-pdf">{{ __('annual_plans.up.export_pdf') }}</a>
-            <a class="dk-btn" href="{{ route('activity-plans.export', [$plan, 'format' => 'xlsx']) }}" data-test="plan-export-excel">{{ __('annual_plans.up.export_excel') }}</a>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <div class="min-w-0 flex-1">@include('tracking::pages.annual-plans._guide', ['guideKey' => $guideKey])</div>
+            <x-ui.button tone="neutral" size="sm" :href="route('activity-plans.export', [$plan, 'format' => 'pdf'])" target="_blank" rel="noopener" data-test="plan-export-pdf">{{ __('annual_plans.up.export_pdf') }}</x-ui.button>
+            <x-ui.button tone="neutral" size="sm" :href="route('activity-plans.export', [$plan, 'format' => 'xlsx'])" data-test="plan-export-excel">{{ __('annual_plans.up.export_excel') }}</x-ui.button>
         </div>
-        <div class="ap-rail" style="--ap-steps: 6" aria-label="{{ __('annual_plans.wf.progress') }}">
+        <ol class="grid grid-cols-3 gap-2 md:grid-cols-6" aria-label="{{ __('annual_plans.wf.progress') }}" data-plan-rail>
             @foreach ($steps as $index => $label)
-                <div @class(['ap-st', 'is-done' => $index < $railIndex, 'is-now' => $index === $railIndex]) @if ($index === $railIndex) aria-current="step" @endif><i></i>{{ $index + 1 }}. {{ $label }}</div>
+                @include('tracking::pages.annual-plans._step', ['number' => $index + 1, 'label' => $label, 'done' => $index < $railIndex, 'now' => $index === $railIndex])
             @endforeach
-        </div>
+        </ol>
 
         @if ($mode === 'plan')
             @include('tracking::pages.annual-plans._plan-sections')
@@ -98,26 +106,30 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
         @elseif ($plan->status === ActivityPlanStatus::Approved)
             @include('tracking::pages.annual-plans._plan-approved')
         @elseif ($plan->status === ActivityPlanStatus::InReview)
-            <section class="ap-card" data-plan-waiting>
-                <div>
-                    <h2>{{ $mode === 'wait' ? __('annual_plans.wf.with_meal_title') : __('annual_plans.wf.in_review_title') }}</h2>
-                    <p class="ap-q">{{ __('annual_plans.wf.with_meal_body', ['date' => $formatMoment($plan->submitted_at)]) }}</p>
-                </div>
-                @include('tracking::pages.annual-plans._plan-gantt')
-            </section>
-        @else
-            <section class="ap-card" data-plan-preparing>
-                <div>
-                    <h2>{{ __('annual_plans.wf.preparing_title') }}</h2>
-                    <p class="ap-q">{{ __('annual_plans.wf.preparing_body', ['step' => $plan->step + 1]) }}</p>
-                </div>
-                @if ($plan->sent_back_reason)
-                    <div class="ap-info is-bad">↩︎ <b>{{ __('annual_plans.wf.sent_back_banner') }}</b> “<span class="ap-lines" dir="auto">{{ $plan->sent_back_reason }}</span>”</div>
-                @endif
-                @if ($plan->items->isNotEmpty())
+            <x-ui.panel data-plan-waiting>
+                <div class="flex flex-col gap-4 p-5">
+                    <div>
+                        <h2 class="text-lg font-bold">{{ $mode === 'wait' ? __('annual_plans.wf.with_meal_title') : __('annual_plans.wf.in_review_title') }}</h2>
+                        <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.with_meal_body', ['date' => $formatMoment($plan->submitted_at)]) }}</p>
+                    </div>
                     @include('tracking::pages.annual-plans._plan-gantt')
-                @endif
-            </section>
+                </div>
+            </x-ui.panel>
+        @else
+            <x-ui.panel data-plan-preparing>
+                <div class="flex flex-col gap-4 p-5">
+                    <div>
+                        <h2 class="text-lg font-bold">{{ __('annual_plans.wf.preparing_title') }}</h2>
+                        <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.preparing_body', ['step' => $plan->step + 1]) }}</p>
+                    </div>
+                    @if ($plan->sent_back_reason)
+                        <x-ui.alert tone="danger"><b>{{ __('annual_plans.wf.sent_back_banner') }}</b> “<span class="whitespace-pre-line" dir="auto">{{ $plan->sent_back_reason }}</span>”</x-ui.alert>
+                    @endif
+                    @if ($plan->items->isNotEmpty())
+                        @include('tracking::pages.annual-plans._plan-gantt')
+                    @endif
+                </div>
+            </x-ui.panel>
         @endif
     </div>
 </section>
