@@ -36,6 +36,10 @@ use Modules\Hr\Support\Leave\LeaveWindow;
  * named); it is written in the same update as the acceptance, so the activity
  * log keeps the old and the new value, and the requester is told afterwards
  * when it changed. A rejection never touches it.
+ *
+ * T1: the direct manager's acceptance of an exceptional (December) leave is
+ * only recorded (manager_approved_at/by); the request stays pending, nothing
+ * is deducted, and HR in scope then accepts or rejects it (HR_APPROVAL).
  */
 final class DecideLeaveRequest
 {
@@ -90,7 +94,29 @@ final class DecideLeaveRequest
                 'approved_by' => $actor->employee_id,
                 'decision_basis' => $basis,
                 'decided_on_behalf_of' => $onBehalfOf,
+                // T1: HR approved it themselves; nothing is left for HR to mark as seen.
+                'hr_approved' => $basis === LeaveDecisionAuthority::HR_APPROVAL,
             ];
+
+            // T1: the manager's acceptance of an exceptional (December) leave is the
+            // first of two approvals: recorded, still pending, nothing deducted.
+            if ($status === LeaveRequestStatus::Accepted->value && $basis === LeaveDecisionAuthority::MANAGER && $leaveRequest->is_exceptional) {
+                $previous = $leaveRequest->alternative_employee_id === null ? null : (int) $leaveRequest->alternative_employee_id;
+                $alternative = $this->chosenAlternative($previous, $alternativeEmployeeId);
+                $this->assertAlternativeOffered($leaveRequest, $alternative);
+
+                $leaveRequest->update([
+                    'manager_approved_at' => now(),
+                    'manager_approved_by' => $actor->employee_id,
+                    'alternative_employee_id' => $alternative,
+                ]);
+
+                if ($alternative !== $previous) {
+                    $alternativeChange = ['from' => $previous, 'to' => $alternative];
+                }
+
+                return $leaveRequest;
+            }
 
             if ($status === LeaveRequestStatus::Accepted->value) {
                 // Lock order: request, then balance.
@@ -102,11 +128,7 @@ final class DecideLeaveRequest
                 $this->assertFitsBalance($balance, $hours);
 
                 $previous = $leaveRequest->alternative_employee_id === null ? null : (int) $leaveRequest->alternative_employee_id;
-                $alternative = match (true) {
-                    $alternativeEmployeeId === null => $previous,
-                    blank($alternativeEmployeeId) => null,
-                    default => (int) $alternativeEmployeeId,
-                };
+                $alternative = $this->chosenAlternative($previous, $alternativeEmployeeId);
                 $this->assertAlternativeOffered($leaveRequest, $alternative);
 
                 // One update, so the activity log keeps the old and the new alternative beside the acceptance.
@@ -167,6 +189,16 @@ final class DecideLeaveRequest
         return $current !== null && $requester instanceof Employee
             && ! $this->alternatives->for($requester, LeaveWindow::fromRequest($leaveRequest))
                 ->contains(fn (Employee $candidate): bool => (int) $candidate->id === (int) $current);
+    }
+
+    /** null keeps the request's colleague, blank clears it, an id names another. */
+    private function chosenAlternative(?int $previous, mixed $alternativeEmployeeId): ?int
+    {
+        return match (true) {
+            $alternativeEmployeeId === null => $previous,
+            blank($alternativeEmployeeId) => null,
+            default => (int) $alternativeEmployeeId,
+        };
     }
 
     /** @throws ValidationException when the id is not one the dialog lists. */

@@ -55,6 +55,7 @@ use Modules\Hr\Console\ReportRecruitmentAccessCommand;
 use Modules\Hr\Console\SendAttendanceRemindersCommand;
 use Modules\Hr\Console\SendBoardMeetingRemindersCommand;
 use Modules\Hr\Console\SendLeaveDecisionRemindersCommand;
+use Modules\Hr\Console\SendLeaveReviewDigestCommand;
 use Modules\Hr\Console\StartProbationReviewsCommand;
 use Modules\Hr\Console\SyncOrgRolesCommand;
 use Modules\Hr\Http\Middleware\DevicePushEnabled;
@@ -158,6 +159,7 @@ class HrServiceProvider extends ServiceProvider
             RemindMissingLeavingReasonsCommand::class,
             StartProbationReviewsCommand::class,
             SendLeaveDecisionRemindersCommand::class,
+            SendLeaveReviewDigestCommand::class,
             RecountPositionSeatsCommand::class,
             CheckEmployeeIntegrityCommand::class,
             SendAttendanceRemindersCommand::class,

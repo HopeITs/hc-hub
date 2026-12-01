@@ -30,7 +30,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
     use ManagesLeaveRequestForm;
     use WithPagination;
 
-    public const TABS = ['all', 'pending', 'accepted', 'rejected'];
+    public const TABS = ['all', 'pending', 'accepted', 'rejected', 'cancelled'];
 
     #[Url(except: 'all')]
     public string $tab = 'all';
@@ -80,6 +80,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
             ->when($this->tab !== 'all', fn ($query) => $query->withStatus(match ($this->tab) {
                 'accepted' => LeaveRequestStatus::Accepted->value,
                 'rejected' => LeaveRequestStatus::Rejected->value,
+                'cancelled' => LeaveRequestStatus::Cancelled->value,
                 default => LeaveRequestStatus::Pending->value,
             }))
             ->orderByDesc('start_at')

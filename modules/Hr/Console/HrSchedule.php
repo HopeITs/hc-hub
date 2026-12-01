@@ -58,6 +58,8 @@ final class HrSchedule implements ScheduleSource
 
         // One reminder per leave request still waiting for its decision.
         $schedule->command(SendLeaveDecisionRemindersCommand::class)->dailyAt('08:05')->withoutOverlapping()->onOneServer();
+        // Sunday: HR hears how many decided leaves still wait for "Seen by HR" (T3).
+        $schedule->command(SendLeaveReviewDigestCommand::class)->weeklyOn(0, '08:10')->withoutOverlapping()->onOneServer();
 
         // The first days of a month: managers to approve last month's timesheets, HR to lock them.
         $schedule->command(SendAttendanceRemindersCommand::class)->dailyAt('08:15')->withoutOverlapping()->onOneServer();

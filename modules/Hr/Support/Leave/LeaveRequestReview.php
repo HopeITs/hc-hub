@@ -84,6 +84,8 @@ final class LeaveRequestReview
                 'approved_by' => null,
                 'decision_basis' => null,
                 'decided_on_behalf_of' => null,
+                'manager_approved_at' => null,
+                'manager_approved_by' => null,
                 'hr_approved' => false,
             ]);
             $this->addNote($leaveRequest, $actor, LeaveRequestNote::KIND_OBJECTION, $note);
@@ -92,6 +94,35 @@ final class LeaveRequestReview
         });
 
         $this->notifications->sendObjection($leaveRequest, $actor, $note);
+
+        return $leaveRequest;
+    }
+
+    /**
+     * Withdraw an accepted leave before it starts (HR-027): the request stays
+     * as cancelled and its deducted hours go back to the balance, in one
+     * transaction under the request-then-balance lock order.
+     */
+    public function cancel(int $leaveRequestId, User $actor): LeaveRequest
+    {
+        $leaveRequest = DB::transaction(function () use ($leaveRequestId, $actor): LeaveRequest {
+            $leaveRequest = LeaveRequest::query()->lockForUpdate()->findOrFail($leaveRequestId);
+
+            Gate::forUser($actor)->authorize('cancel', $leaveRequest);
+
+            $balance = LeaveBalance::query()->lockForUpdate()->findOrFail($leaveRequest->leave_balance_id);
+            $hours = app(LeaveRequestPricing::class)->deductionHours($leaveRequest->loadMissing('leaveBalance.contract.position.center'));
+
+            if ($hours > 0) {
+                $balance->update(['used' => max(0, round((float) $balance->used - $hours, 2))]);
+            }
+
+            $leaveRequest->update(['status' => LeaveRequestStatus::Cancelled->value]);
+
+            return $leaveRequest;
+        });
+
+        $this->notifications->sendCancellation($leaveRequest, $actor);
 
         return $leaveRequest;
     }

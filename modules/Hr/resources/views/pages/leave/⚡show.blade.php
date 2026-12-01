@@ -54,6 +54,8 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
 
     public bool $showDeleteModal = false;
 
+    public bool $showCancelModal = false;
+
     public function mount(int $leaveRequest): void
     {
         $this->leaveRequestId = $leaveRequest;
@@ -148,7 +150,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
         $status = $this->decision === 'reject' ? LeaveRequestStatus::Rejected->value : LeaveRequestStatus::Accepted->value;
 
         try {
-            app(DecideLeaveRequest::class)->handle(Auth::user(), $this->leaveRequestId, $status, $this->rejectReason, $this->decisionAlternative);
+            $decided = app(DecideLeaveRequest::class)->handle(Auth::user(), $this->leaveRequestId, $status, $this->rejectReason, $this->decisionAlternative);
         } catch (LeaveDecisionAlreadyMade $exception) {
             $this->closeDecide();
             unset($this->leaveRequest);
@@ -160,7 +162,11 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
         $this->closeDecide();
         unset($this->leaveRequest);
 
-        Flux::toast(variant: 'success', text: $status === LeaveRequestStatus::Accepted->value ? __('hr_leave.ui.accepted_toast') : __('hr_leave.ui.rejected_toast'));
+        Flux::toast(variant: 'success', text: match (true) {
+            $decided->awaitsHrApproval() => __('hr_leave.ui.forwarded_hr_toast'),
+            $status === LeaveRequestStatus::Accepted->value => __('hr_leave.ui.accepted_toast'),
+            default => __('hr_leave.ui.rejected_toast'),
+        });
     }
 
     public function closeDecide(): void
@@ -224,6 +230,23 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
         $this->redirectRoute($owner ? 'hr.leave.index' : 'hr.leave.team', navigate: true);
     }
 
+    /** HR cancels an accepted leave that has not started; its hours go back to the balance (T4). */
+    public function confirmCancel(): void
+    {
+        Gate::authorize('cancel', $this->leaveRequest);
+        $this->showCancelModal = true;
+    }
+
+    public function cancel(): void
+    {
+        app(LeaveRequestReview::class)->cancel($this->leaveRequestId, Auth::user());
+
+        $this->showCancelModal = false;
+        unset($this->leaveRequest);
+
+        Flux::toast(variant: 'success', text: __('hr_leave.cancel.done'));
+    }
+
     protected function afterRequestSaved(): void
     {
         unset($this->leaveRequest);
@@ -245,6 +268,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
     $canObject = $user->can('object', $leaveRequest);
     $canEdit = $user->can('update', $leaveRequest);
     $canDelete = $user->can('delete', $leaveRequest);
+    $canCancel = $user->can('cancel', $leaveRequest);
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $back = $isMine ? route('hr.leave.index') : route('hr.leave.team');
 @endphp
@@ -265,6 +289,9 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
             @if ($canEdit)
                 <x-ui.button tone="secondary" icon="pencil-square" wire:click="openEditForm({{ $leaveRequest->id }})" data-test="edit-leave">{{ __('hr_leave.ui.edit') }}</x-ui.button>
             @endif
+            @if ($canCancel)
+                <x-ui.button tone="secondary" icon="no-symbol" wire:click="confirmCancel" data-test="cancel-leave">{{ __('hr_leave.cancel.action') }}</x-ui.button>
+            @endif
             @if ($canDelete)
                 <x-ui.button tone="danger" icon="trash" wire:click="confirmDelete" data-test="delete-leave">{{ $isMine && $isPending ? __('hr_leave.ui.withdraw') : __('common.delete') }}</x-ui.button>
             @endif
@@ -272,7 +299,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
     </x-ui.detail-header>
 
     <div class="rounded-lg border border-secondary-soft bg-secondary-soft/40 px-4 py-3 text-sm dark:border-line dark:bg-surface-2" data-next-step>
-        <x-hr::leave.status :status="$leaveRequest->status" class="me-2" />
+        <x-hr::leave.status :request="$leaveRequest" class="me-2" />
         {{ $nextStep->describe($leaveRequest, $user) }}
     </div>
 
@@ -305,7 +332,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
             @if ($leaveRequest->is_exceptional)
                 <div>
                     <dt class="type-label {{ $muted }}">{{ __('hr_leave.ui.exceptional') }}</dt>
-                    <dd>{{ __('hr_leave.ui.yes') }}</dd>
+                    <dd>{{ __('hr_leave.ui.exceptional_december') }}</dd>
                 </div>
             @endif
             <div class="sm:col-span-2 lg:col-span-3">
@@ -432,5 +459,14 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
         confirm="delete"
         :confirm-label="__('common.delete')"
         confirm-test="confirm-delete-leave"
+    />
+
+    <x-ui.confirm-modal
+        wire:model="showCancelModal"
+        :title="__('hr_leave.cancel.title')"
+        :message="__('hr_leave.cancel.message')"
+        confirm="cancel"
+        :confirm-label="__('hr_leave.cancel.confirm')"
+        confirm-test="confirm-cancel-leave"
     />
 </div>

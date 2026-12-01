@@ -18,6 +18,7 @@ return [
         0 => 'Waiting',
         1 => 'Accepted',
         2 => 'Rejected',
+        3 => 'Cancelled',
     ],
 
     'stats' => [
