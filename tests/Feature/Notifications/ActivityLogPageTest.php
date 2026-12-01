@@ -2,6 +2,7 @@
 
 use App\Models\Activity;
 use Livewire\Livewire;
+use Modules\Hr\Models\Employee;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Task;
 
@@ -30,6 +31,27 @@ test('the log filters by module, person, text and date range', function () {
     $page()->set('actor', (string) $sami->id)->assertSeeText('Water trucking')->assertDontSeeText('Road closure');
     $page()->set('search', 'trucking')->assertSeeText('Water trucking')->assertDontSeeText('Road closure');
     $page()->set('from', now()->toDateString())->assertSeeText('Road closure')->assertDontSeeText('Water trucking');
+});
+
+test('search finds what the row says: the person, the wording and the label in any case', function () {
+    $sami = Activity::withoutRecording(fn () => userWithRole('Managers', Employee::factory()->create(['first_name_en' => 'Sami', 'last_name_en' => 'Haddad'])->id));
+    $rana = Activity::withoutRecording(fn () => userWithRole('Managers', Employee::factory()->create(['first_name_en' => 'Rana', 'last_name_en' => 'Khoury'])->id));
+
+    $this->actingAs($sami);
+    Task::factory()->create(['title' => 'Water trucking']);
+    $this->actingAs($rana);
+    Risk::factory()->create(['name' => 'Road closure']);
+
+    $page = fn () => Livewire::actingAs(userWithRole('Super Admin'))->test('pages::activity.index');
+
+    $page()->set('search', 'Khoury')->assertSeeText('Road closure')->assertDontSeeText('Water trucking');
+    $page()->set('search', 'logged')->assertSeeText('Road closure')->assertDontSeeText('Water trucking');
+    $page()->set('search', 'WATER')->assertSeeText('Water trucking')->assertDontSeeText('Road closure');
+    $page()->set('search', 'sami trucking')->assertSeeText('Water trucking')->assertDontSeeText('Road closure');
+    $page()->set('search', 'sami closure')->assertDontSeeText('Water trucking')->assertDontSeeText('Road closure');
+
+    app()->setLocale('ar');
+    $page()->set('search', 'سجل')->assertSeeText('Road closure')->assertDontSeeText('Water trucking');
 });
 
 test('entries sort by time or module, toggling direction on repeat clicks', function () {
