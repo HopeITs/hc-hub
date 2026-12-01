@@ -15,6 +15,8 @@ return [
     'group_administration' => 'الإدارة',
     'group_you' => 'حسابي',
     'panels' => 'اللوحات',
+    'phone_bar' => 'روابط سريعة',
+    'phone_more' => 'المزيد',
     'open_menu' => 'فتح القائمة',
     'expand_sidebar' => 'توسيع الشريط الجانبي',
     'collapse_sidebar' => 'طي الشريط الجانبي',

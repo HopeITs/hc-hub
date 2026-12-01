@@ -15,6 +15,8 @@ return [
     'group_administration' => 'Administration',
     'group_you' => 'My Account',
     'panels' => 'Panels',
+    'phone_bar' => 'Quick links',
+    'phone_more' => 'More',
     'open_menu' => 'Open the menu',
     'expand_sidebar' => 'Expand the sidebar',
     'collapse_sidebar' => 'Collapse the sidebar',
