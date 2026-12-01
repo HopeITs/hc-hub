@@ -41,6 +41,7 @@ test('the phone bottom bar offers up to four shortcuts the viewer may open, then
         ->assertOk()
         ->assertSee('data-phone-bar', false)
         ->assertSee('data-phone-more', false)
+        ->assertSee(__('navigation.phone_settings'))
         ->assertSee('data-phone-link="dashboard"', false);
 
     foreach ($expected as $route) {

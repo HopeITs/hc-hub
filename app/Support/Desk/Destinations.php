@@ -48,6 +48,13 @@ final class Destinations
     public const array PhoneShortcuts = ['dashboard', 'tasks.index', 'calendar.index', 'security.edit', 'projects.index', 'reports.index'];
 
     /**
+     * Shortcuts the bottom bar names differently from the sidebar: route => translation key.
+     *
+     * @var array<string, string>
+     */
+    private const array PhoneLabels = ['security.edit' => 'navigation.phone_settings'];
+
+    /**
      * Sidebar group => its heading's translation key.
      *
      * @var array<string, string>
@@ -106,6 +113,9 @@ final class Destinations
             ->map(fn (string $route): ?array => $offered->get($route))
             ->filter()
             ->take(4)
+            ->map(fn (array $shortcut): array => isset(self::PhoneLabels[$shortcut['route']])
+                ? [...$shortcut, 'label' => __(self::PhoneLabels[$shortcut['route']])]
+                : $shortcut)
             ->values()
             ->all();
     }

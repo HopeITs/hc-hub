@@ -17,6 +17,7 @@ return [
     'panels' => 'اللوحات',
     'phone_bar' => 'روابط سريعة',
     'phone_more' => 'المزيد',
+    'phone_settings' => 'إعداداتي',
     'open_menu' => 'فتح القائمة',
     'expand_sidebar' => 'توسيع الشريط الجانبي',
     'collapse_sidebar' => 'طي الشريط الجانبي',
