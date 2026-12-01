@@ -42,12 +42,12 @@
 
     {{-- Less frequent filters sit behind one button; what is set shows as chips under the bar. --}}
     <div class="dk-pmenu dk-tkf" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.window="open = false">
-        <button type="button" @class(['dk-btn', 'dk-tkf-btn', 'dk-tkf-on' => $advancedFilterCount > 0]) x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="dialog" aria-label="{{ __('tasks.filters') }}" data-test="task-filters-button">
+        <x-ui.button size="sm" class="dk-tkf-btn {{ $advancedFilterCount > 0 ? 'dk-tkf-on' : '' }}" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="dialog" aria-label="{{ __('tasks.filters') }}" data-test="task-filters-button">
             <flux:icon.adjustments-horizontal variant="micro" class="size-4" aria-hidden="true" /><span class="dk-tk-btn-text">{{ __('tasks.filters') }}</span>
             @if ($advancedFilterCount > 0)
                 <span class="dk-pc dk-num" data-test="task-filters-count">{{ $advancedFilterCount }}</span>
             @endif
-        </button>
+        </x-ui.button>
 
         <div class="dk-tkf-scrim" x-show="open" x-cloak x-transition.opacity.duration.150ms x-on:click="open = false" aria-hidden="true"></div>
         <div class="dk-pop dk-pjf-pop dk-tkf-pop" role="dialog" aria-label="{{ __('tasks.filters') }}" x-show="open" x-cloak x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0 -translate-y-1 scale-[.97]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
@@ -101,15 +101,15 @@
             {{-- Wrapped: desk.css styles every direct `.dk-pop > button` as a menu row. --}}
             <div class="dk-tkf-foot">
                 @if ($advancedFilterCount > 0)
-                    <button type="button" class="dk-btn dk-ghost" wire:click="clearAdvancedFilters" data-test="task-filters-clear">{{ __('desk.register.clear') }}</button>
+                    <x-ui.button tone="ghost" size="sm" wire:click="clearAdvancedFilters" data-test="task-filters-clear">{{ __('desk.register.clear') }}</x-ui.button>
                 @endif
-                <button type="button" class="dk-btn" x-on:click="open = false">{{ __('desk.filter_done') }}</button>
+                <x-ui.button size="sm" x-on:click="open = false">{{ __('desk.filter_done') }}</x-ui.button>
             </div>
         </div>
     </div>
 
     @if ($filtersAreActive)
-        <button type="button" class="dk-btn dk-ghost dk-tk-clear" wire:click="clearFilters" data-test="task-clear-filters">{{ __('tasks.clear_filters') }}</button>
+        <x-ui.button tone="ghost" size="sm" class="dk-tk-clear" wire:click="clearFilters" data-test="task-clear-filters">{{ __('tasks.clear_filters') }}</x-ui.button>
     @endif
 
     @if ($view === 'list' || $view === 'board')
@@ -117,9 +117,9 @@
             @if ($view === 'list')
                 {{-- How the list is laid out (group, sort): one Display button, not filters. --}}
                 <div class="dk-pmenu dk-tkf dk-tkd" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.window="open = false">
-                    <button type="button" class="dk-btn dk-tkf-btn" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="dialog" aria-label="{{ __('tasks.display_options') }}" data-test="task-display-button">
+                    <x-ui.button size="sm" class="dk-tkf-btn" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="dialog" aria-label="{{ __('tasks.display_options') }}" data-test="task-display-button">
                         <flux:icon.bars-3-bottom-left variant="micro" class="size-4" aria-hidden="true" /><span class="dk-tk-btn-text">{{ __('tasks.display_options') }}</span>
-                    </button>
+                    </x-ui.button>
 
                     <div class="dk-tkf-scrim" x-show="open" x-cloak x-transition.opacity.duration.150ms x-on:click="open = false" aria-hidden="true"></div>
                     <div class="dk-pop dk-pjf-pop dk-tkf-pop" role="dialog" aria-label="{{ __('tasks.display_options') }}" x-show="open" x-cloak x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0 -translate-y-1 scale-[.97]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
@@ -139,37 +139,34 @@
                                     <option value="assignee">{{ __('tasks.assignee') }}</option>
                                     <option value="created">{{ __('tasks.created_date') }}</option>
                                 </x-ui.header-filter-select>
-                                <button
-                                    type="button"
-                                    class="dk-btn dk-tk-icon-btn"
+                                <x-ui.button
+                                    size="icon"
+                                    :icon="$sortDirection === 'asc' ? 'bars-arrow-up' : 'bars-arrow-down'"
                                     wire:click="$set('sortDirection', '{{ $sortDirection === 'asc' ? 'desc' : 'asc' }}')"
-                                    aria-label="{{ $sortDirection === 'asc' ? __('tasks.sort_ascending') : __('tasks.sort_descending') }}"
-                                    title="{{ $sortDirection === 'asc' ? __('tasks.sort_ascending') : __('tasks.sort_descending') }}"
+                                    :aria-label="$sortDirection === 'asc' ? __('tasks.sort_ascending') : __('tasks.sort_descending')"
                                     data-test="task-sort-direction-toggle"
-                                >
-                                    <flux:icon :name="$sortDirection === 'asc' ? 'bars-arrow-up' : 'bars-arrow-down'" variant="micro" class="size-4" aria-hidden="true" />
-                                </button>
+                                />
                             </div>
                         </div>
                         <div class="dk-tkf-foot">
-                            <button type="button" class="dk-btn" x-on:click="open = false">{{ __('desk.filter_done') }}</button>
+                            <x-ui.button size="sm" x-on:click="open = false">{{ __('desk.filter_done') }}</x-ui.button>
                         </div>
                     </div>
                 </div>
             @endif
 
             {{-- Opens or closes every task's subtasks at once; remembered per browser (task-subtasks.js). --}}
-            <button
-                type="button"
+            <x-ui.button
+                size="sm"
                 x-data
                 x-on:click="$store.taskSubtasks.toggleAll()"
                 x-bind:aria-pressed="$store.taskSubtasks.allOpen ? 'true' : 'false'"
-                class="dk-btn dk-tk-subtasks"
+                class="dk-tk-subtasks"
                 data-test="task-subtasks-toggle-all"
             >
                 <flux:icon.rectangle-stack variant="micro" class="size-4" aria-hidden="true" />
                 <span class="dk-tk-btn-text" x-text="$store.taskSubtasks.allOpen ? {{ Illuminate\Support\Js::from(__('tasks.hide_subtasks')) }} : {{ Illuminate\Support\Js::from(__('tasks.show_subtasks')) }}">{{ __('tasks.show_subtasks') }}</span>
-            </button>
+            </x-ui.button>
         </div>
     @endif
 </div>

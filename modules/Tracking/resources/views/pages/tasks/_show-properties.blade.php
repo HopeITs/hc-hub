@@ -34,18 +34,16 @@
                                 <x-ui.avatar :src="\Modules\Hr\Models\Employee::avatarUrl($assigneeEmployee->id)" class="size-6 shrink-0 rounded-full" aria-hidden="true" />
                                 <span class="truncate">{{ $assigneeEmployee->name }}</span>
                                 @if ($canEditTask)
-                                    <button
-                                        type="button"
+                                    <x-ui.button
+                                        tone="ghost"
+                                        size="icon"
+                                        icon="x-mark"
                                         wire:click="confirmRemoveAssignee({{ $assigneeEmployee->id }})"
                                         wire:loading.attr="disabled"
                                         wire:target="removeConfirmedAssignee({{ $assigneeEmployee->id }})"
-                                        class="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full text-secondary-medium hover:bg-primary hover:text-white disabled:opacity-50 dark:text-ink-muted"
-                                        aria-label="{{ __('tasks.remove_assignee_name', ['name' => $assigneeEmployee->name]) }}"
-                                        title="{{ __('tasks.remove_assignee_name', ['name' => $assigneeEmployee->name]) }}"
+                                        :aria-label="__('tasks.remove_assignee_name', ['name' => $assigneeEmployee->name])"
                                         data-test="task-remove-assignee-{{ $assigneeEmployee->id }}"
-                                    >
-                                        <flux:icon name="x-mark" variant="micro" class="size-3.5" />
-                                    </button>
+                                    />
                                 @endif
                             </li>
                         @endforeach
@@ -69,11 +67,10 @@
             <dd>
                 @if ($canEditTask)
                     <flux:dropdown align="end">
-                        <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-semibold hover:bg-secondary-soft dark:hover:bg-surface-2" data-test="task-edit-priority-trigger">
+                        <x-ui.button tone="ghost" size="sm" icon:trailing="chevron-down" data-test="task-edit-priority-trigger">
                             <span class="size-2 rounded-full {{ $priorityDot($currentPriority) }}" aria-hidden="true"></span>
                             {{ $currentPriority->label() }}
-                            <flux:icon name="chevron-down" variant="micro" class="size-3.5 text-secondary-medium dark:text-ink-muted" />
-                        </button>
+                        </x-ui.button>
                         <flux:menu>
                             @foreach (TaskPriority::cases() as $priorityCase)
                                 <flux:menu.item wire:click="$set('taskPriority', '{{ $priorityCase->value }}')" data-test="task-edit-priority-{{ $priorityCase->value }}">

@@ -183,7 +183,6 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
         return ['cities' => $cities, 'programs' => $programs];
     }
 
-    /** @return LengthAwarePaginator<int, Risk> */
     /**
      * The Board view: potential risks, then the ones that happened, at most
      * 40 cards each (desk.js).
@@ -518,32 +517,32 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
 >
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\Risk::class)
-            <button type="button" class="dk-btn dk-primary" wire:click="openCreateModal" data-test="create-risk-button" data-quick-create><x-desk.icon name="plus" />{{ __('risks.log_risk') }}</button>
+            <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="create-risk-button" data-quick-create>{{ __('risks.log_risk') }}</x-ui.button>
         @endcan
     </x-slot:actions>
     <x-slot:search>
         <x-desk.register-search :label="__('risks.search_risks')" :placeholder="__('risks.risk_impact_or_project')" wire:model.live.debounce.300ms="search" />
     </x-slot:search>
     <x-slot:filters>
-            <x-desk.strategy-chip :strategy="$this->strategyFilter" />
+        <x-desk.strategy-chip :strategy="$this->strategyFilter" />
 
-            <x-ui.header-filter-select :label="__('common.project')" wire:model.live="location" :value="$location">
-                <option value="">{{ __('common.all_projects') }}</option>
-                @foreach ($this->locationOptions as $locationId => $locationLabel)
-                    <option value="{{ $locationId }}">{{ $locationLabel }}</option>
-                @endforeach
-            </x-ui.header-filter-select>
+        <x-ui.header-filter-select :label="__('common.project')" wire:model.live="location" :value="$location">
+            <option value="">{{ __('common.all_projects') }}</option>
+            @foreach ($this->locationOptions as $locationId => $locationLabel)
+                <option value="{{ $locationId }}">{{ $locationLabel }}</option>
+            @endforeach
+        </x-ui.header-filter-select>
 
-            <button type="button" class="dk-btn dk-sm" wire:click="toggleMaterialisedOnly" aria-pressed="{{ $materialisedOnly ? 'true' : 'false' }}" data-test="materialised-toggle">
-                {{ trans_choice('risks.challenges_count', $this->materialisedCount, ['count' => $this->materialisedCount]) }}
-            </button>
-            <button type="button" class="dk-btn dk-sm" wire:click="toggleHigh" aria-pressed="{{ $high ? 'true' : 'false' }}" data-test="high-risk-toggle">
-                {{ __('risks.high_risks') }}
-            </button>
-            <button type="button" class="dk-btn dk-sm" wire:click="toggleUnmitigated" aria-pressed="{{ $unmitigated ? 'true' : 'false' }}" data-test="unmitigated-toggle">
-                {{ trans_choice('risks.challenges_without_solution', $this->unmitigatedCount, ['count' => $this->unmitigatedCount]) }}
-            </button>
-        </x-slot:filters>
+        <x-ui.button size="sm" :tone="$materialisedOnly ? 'inverse' : 'neutral'" wire:click="toggleMaterialisedOnly" aria-pressed="{{ $materialisedOnly ? 'true' : 'false' }}" data-test="materialised-toggle">
+            {{ trans_choice('risks.challenges_count', $this->materialisedCount, ['count' => $this->materialisedCount]) }}
+        </x-ui.button>
+        <x-ui.button size="sm" :tone="$high ? 'inverse' : 'neutral'" wire:click="toggleHigh" aria-pressed="{{ $high ? 'true' : 'false' }}" data-test="high-risk-toggle">
+            {{ __('risks.high_risks') }}
+        </x-ui.button>
+        <x-ui.button size="sm" :tone="$unmitigated ? 'inverse' : 'neutral'" wire:click="toggleUnmitigated" aria-pressed="{{ $unmitigated ? 'true' : 'false' }}" data-test="unmitigated-toggle">
+            {{ trans_choice('risks.challenges_without_solution', $this->unmitigatedCount, ['count' => $this->unmitigatedCount]) }}
+        </x-ui.button>
+    </x-slot:filters>
 
     <p class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-secondary-soft bg-ground px-3 py-2.5 type-meta text-secondary-dark dark:border-line dark:bg-surface-2 dark:text-ink" data-test="risk-register-moved-notice">
         <flux:icon.information-circle variant="micro" class="size-4 shrink-0" aria-hidden="true" />
@@ -551,266 +550,46 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
         <a href="{{ route('proposals.index') }}" wire:navigate class="font-semibold underline decoration-secondary-light underline-offset-2 hover:text-primary dark:hover:text-brand-text">{{ __('risks.moved_notice_link') }}</a>
     </p>
 
-    @php $chart = $this->locationRiskChart; $landscape = $this->riskLandscape; @endphp
-    @if (count($chart['categories']) > 0)
-        <x-ui.panel as="div" x-data="{ open: true }">
-            <button
-                type="button"
-                x-on:click="open = !open"
-                :aria-expanded="open.toString()"
-                class="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-start"
-            >
-                <div class="min-w-0">
-                    <p class="truncate text-base font-bold text-secondary-dark dark:text-ink">{{ __('risks.risks_by_project') }}</p>
-                    <p class="truncate text-xs text-secondary-medium dark:text-ink-muted">{{ __('risks.risks_by_project_hint') }}</p>
-                </div>
-                <flux:icon.chevron-down variant="micro" class="size-4 shrink-0 text-secondary-medium transition-transform dark:text-ink-muted" x-bind:class="open && 'rotate-180'" />
-            </button>
+    @include('tracking::pages.risks._index-chart')
 
-            <div x-show="open" x-collapse class="border-t border-secondary-soft px-2 pt-3 pb-2 dark:border-line">
-                <div class="flex flex-wrap items-center gap-4 px-2 pb-2" role="group" aria-label="{{ __('risks.risks_by_project') }}">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-dark dark:text-ink">
-                        <span class="size-2.5 shrink-0 rounded-full bg-primary dark:bg-status-critical" aria-hidden="true"></span>
-                        {{ __('risks.challenges') }} · <span class="tabular-nums">{{ $landscape['challenges'] }}</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-medium dark:text-ink-muted">
-                        <span class="size-2.5 shrink-0 rounded-full bg-secondary-light dark:bg-ink-faint" aria-hidden="true"></span>
-                        {{ __('risks.potential_risks') }} · <span class="tabular-nums">{{ $landscape['potential'] }}</span>
-                    </span>
-                </div>
+    @if ($view === 'board')
+        @include('tracking::pages.risks._index-board')
+    @else
+        <x-ui.panel loading-target="search,location,materialisedOnly,unmitigated,high,view,clearFilters,gotoPage,nextPage,previousPage" :subtitle="trans_choice('risks.count_matching_risk', $this->risks->total(), ['count' => $this->risks->total()])">
+            <x-slot:toolbar>
+                @if ($filtersAreActive)
+                    <x-ui.button size="sm" tone="ghost" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                @endif
+            </x-slot:toolbar>
 
-                <x-ui.chart
-                    type="bar"
-                    horizontal
-                    :label="__('risks.risks_by_project')"
-                    :series="$chart['series']"
-                    :categories="$chart['categories']"
-                    :tones="['critical', 'neutral']"
-                    :height="max(count($chart['categories']) * 44, 160)"
-                />
-            </div>
+            @if ($this->risks->isEmpty())
+                <x-ui.empty-state
+                    icon="exclamation-triangle"
+                    :heading="$filtersAreActive ? __('risks.no_matching_risks') : __('common.no_risks_logged')"
+                    :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('risks.log_the_first_risk_against_a_project')"
+                >
+                    <x-slot:action>
+                        @if ($filtersAreActive)
+                            <x-ui.button size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                        @else
+                            @can('create', Modules\Tracking\Models\Risk::class)<x-ui.button size="sm" tone="primary" icon="plus" wire:click="openCreateModal">{{ __('risks.log_risk') }}</x-ui.button>@endcan
+                        @endif
+                    </x-slot:action>
+                </x-ui.empty-state>
+            @else
+                @php $places = $this->placeLabelsFor($this->risks); @endphp
+                <div class="grid grid-cols-1 gap-3 p-3.5 @4xl:grid-cols-2">
+                    @foreach ($this->risks as $risk)
+                        @include('tracking::pages.risks._index-card', ['risk' => $risk, 'places' => $places])
+                    @endforeach
+                </div>
+            @endif
+
+            <x-slot:footer>
+                <x-ui.pager :paginator="$this->risks" scroll-to="#risk-register-heading" />
+            </x-slot:footer>
         </x-ui.panel>
     @endif
 
-    @if ($view === 'board')
-        <x-desk.board data-test="risk-board">
-            @php $boardPlaces = $this->placeLabelsFor(collect($this->boardColumns)->pluck('items')->flatten()); @endphp
-            @foreach ($this->boardColumns as $column)
-                <x-desk.board-column :label="$column['label']" :count="$column['count']" :key="$column['key']" wire:key="risk-column-{{ $column['key'] }}">
-                    @foreach ($column['items'] as $boardRisk)
-                        @can('update', $boardRisk)
-                            <x-desk.board-card :click="'openEditModal('.$boardRisk->id.')'" wire:key="risk-card-{{ $boardRisk->id }}" data-test="risk-board-card-{{ $boardRisk->id }}">
-                                <strong>{{ $boardRisk->name }}</strong>
-                                <span class="dk-is">{{ $boardPlaces[$boardRisk->proposal_location_id] ?? $boardRisk->project?->name }}</span>
-                            </x-desk.board-card>
-                        @else
-                            <x-desk.board-card wire:key="risk-card-{{ $boardRisk->id }}" data-test="risk-board-card-{{ $boardRisk->id }}">
-                                <strong>{{ $boardRisk->name }}</strong>
-                                <span class="dk-is">{{ $boardPlaces[$boardRisk->proposal_location_id] ?? $boardRisk->project?->name }}</span>
-                            </x-desk.board-card>
-                        @endcan
-                    @endforeach
-                </x-desk.board-column>
-            @endforeach
-        </x-desk.board>
-    @else
-    <x-ui.panel loading-target="search,location,materialisedOnly,unmitigated,high,view,clearFilters,gotoPage,nextPage,previousPage" <x-ui.panel :subtitle="trans_choice('risks.count_matching_risk', $this->risks->total(), ['count' => $this->risks->total()])">
-        <x-slot:toolbar>
-            @if ($filtersAreActive)
-                <flux:button size="sm" variant="ghost" class="text-secondary-medium! hover:bg-secondary-soft! dark:text-ink-muted!" wire:click="clearFilters">{{ __('common.reset_filters') }}</flux:button>
-            @endif
-        </x-slot:toolbar>
-
-        @if ($this->risks->isEmpty())
-            <x-ui.empty-state
-                icon="exclamation-triangle"
-                :heading="$filtersAreActive ? __('risks.no_matching_risks') : __('common.no_risks_logged')"
-                :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('risks.log_the_first_risk_against_a_project')"
-            >
-                <x-slot:action>
-                    @if ($filtersAreActive)
-                        <x-ui.button size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
-                    @else
-                        @can('create', Modules\Tracking\Models\Risk::class)<x-ui.button size="sm" tone="primary" icon="plus" wire:click="openCreateModal">{{ __('risks.log_risk') }}</x-ui.button>@endcan
-                    @endif
-                </x-slot:action>
-            </x-ui.empty-state>
-        @else
-            <div class="grid grid-cols-1 gap-3 p-3.5 @4xl:grid-cols-2">
-                @php $places = $this->placeLabelsFor($this->risks); @endphp
-                @foreach ($this->risks as $risk)
-                    <article class="flex flex-col gap-2 rounded-lg border border-secondary-soft p-3.5 dark:border-line" wire:key="risk-{{ $risk->id }}">
-                        <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                            <div
-                                class="inline-flex shrink-0 overflow-hidden rounded-full border border-secondary-light dark:border-field-line"
-                                role="radiogroup"
-                                aria-label="{{ __('common.state') }}"
-                                data-test="happened-toggle-{{ $risk->id }}"
-                            >
-                                <button
-                                    type="button"
-                                    role="radio"
-                                    aria-checked="{{ $risk->happened ? 'false' : 'true' }}"
-                                    wire:click="setHappened({{ $risk->id }}, false)"
-                                    @disabled(! auth()->user()->can('update', $risk))
-                                    @class([
-                                        'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold transition-colors',
-                                        'bg-secondary-soft text-secondary-dark dark:bg-surface-2 dark:text-ink' => ! $risk->happened,
-                                        'text-secondary-medium hover:bg-secondary-soft dark:text-ink-muted dark:hover:bg-surface-2' => $risk->happened,
-                                    ])
-                                >
-                                    <span @class([
-                                        'size-2.5 shrink-0 rounded-full border',
-                                        'border-secondary-dark bg-secondary-dark dark:border-ink-muted dark:bg-ink-muted' => ! $risk->happened,
-                                        'border-secondary-light dark:border-ink-faint' => $risk->happened,
-                                    ]) aria-hidden="true"></span>
-                                    {{ __('risks.potential_risk') }}
-                                </button>
-                                <button
-                                    type="button"
-                                    role="radio"
-                                    aria-checked="{{ $risk->happened ? 'true' : 'false' }}"
-                                    wire:click="setHappened({{ $risk->id }}, true)"
-                                    @disabled(! auth()->user()->can('update', $risk))
-                                    @class([
-                                        'inline-flex items-center gap-1.5 border-s border-secondary-light px-2.5 py-1 text-xs font-semibold transition-colors dark:border-line',
-                                        'bg-primary dark:border-transparent dark:bg-status-critical-soft dark:text-status-critical text-white' => $risk->happened,
-                                        'text-secondary-medium hover:bg-secondary-soft dark:text-ink-muted dark:hover:bg-surface-2' => ! $risk->happened,
-                                    ])
-                                >
-                                    <span @class([
-                                        'size-2.5 shrink-0 rounded-full border',
-                                        'border-white bg-white' => $risk->happened,
-                                        'border-secondary-light dark:border-ink-faint' => ! $risk->happened,
-                                    ]) aria-hidden="true"></span>
-                                    {{ __('common.materialised') }}
-                                </button>
-                            </div>
-                            <div class="ms-auto flex shrink-0 items-center gap-1.5">
-                                @can('update', $risk)<x-ui.button tone="ghost" size="icon" icon="pencil-square" class="size-11! @sm/directory:" wire:click="openEditModal({{ $risk->id }})" :aria-label="__('common.edit_name', ['name' => $risk->name])" />@endcan
-                                @can('delete', $risk)<x-ui.button tone="ghost" size="icon" icon="trash" class="size-11! @sm/directory:" wire:click="confirmDelete({{ $risk->id }})" :aria-label="__('common.delete_name', ['name' => $risk->name])" />@endcan
-                            </div>
-                        </div>
-
-                        <div class="min-w-0">
-                            <p class="type-heading truncate text-secondary-dark dark:text-ink">{{ $risk->name }}</p>
-                            {{-- Y-13 (D-93): the risk belongs to a place — one row of a
-                                 proposal. The link still opens the project page, which lists
-                                 the place today and becomes the row's own page in Y-16. --}}
-                            @if (isset($places[$risk->proposal_location_id]))
-                                <a href="{{ route('projects.show', $risk->project_id) }}" wire:navigate class="text-xs text-secondary-medium hover:underline dark:text-ink-muted" dir="auto" data-test="risk-place-{{ $risk->id }}">
-                                    {{ $places[$risk->proposal_location_id] }}
-                                </a>
-                            @else
-                                <span class="text-xs text-secondary-medium dark:text-ink-muted" dir="auto" data-test="risk-place-{{ $risk->id }}">
-                                    {{ $risk->project?->name ?? __('common.unknown_city') }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="flex flex-col gap-1.5">
-                            <p class="text-xs text-secondary-medium dark:text-ink-muted">
-                                <span class="font-semibold text-secondary-dark dark:text-ink">{{ __('common.impact') }}:</span>
-                                {{ $risk->impact ?? '—' }}
-                            </p>
-
-                            {{-- A risk only needs a mitigation once it has actually happened; a
-                                 potential risk that hasn't occurred yet has nothing to mitigate. --}}
-                            @if ($risk->happened)
-                                @if ($risk->solution !== null && $risk->solution !== '')
-                                    <p class="text-xs text-secondary-medium dark:text-ink-muted">
-                                        <span class="font-semibold text-secondary-dark dark:text-ink">{{ __('common.mitigation') }}:</span>
-                                        {{ $risk->solution }}
-                                    </p>
-                                @else
-                                    <button
-                                        type="button"
-                                        wire:click="openEditModal({{ $risk->id }})"
-                                        @disabled(! auth()->user()->can('update', $risk))
-                                        class="inline-flex w-fit items-center gap-1 rounded-md border border-status-warn/30 bg-status-warn-soft px-2 py-0.5 text-xs font-semibold text-status-warn hover:opacity-80"
-                                    >
-                                        <flux:icon.exclamation-circle variant="micro" class="size-3.5" />
-                                        {{ __('risks.no_mitigation_recorded') }}
-                                    </button>
-                                @endif
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        @endif
-
-        <x-slot:footer>
-            <flux:pagination :paginator="$this->risks" class="text-secondary-medium! dark:text-ink-muted!" scroll-to="#risk-register-heading" />
-        </x-slot:footer>
-    </x-ui.panel>
-    @endif
-
-    <x-ui.modal
-        wire:model="showRiskModal"
-        size="xl"
-        :title="$editingRiskId === null ? __('risks.log_risk') : __('risks.edit_risk')"
-        submit="saveRisk"
-        close="closeRiskModal"
-        required-note
-    >
-        @if ($showRiskModal)
-            <x-ui.form-section :title="__('common.section_details')" :fields="['name', 'riskLocationId', 'happened']">
-                <div class="grid gap-x-4 gap-y-3 @2xl/modal:grid-cols-2">
-                    <x-ui.form-input wire:model="name" :label="__('risks.risk_name')" maxlength="255" required autofocus class="@2xl/modal:col-span-2" />
-
-                    <x-ui.form-select wire:model="riskLocationId" :label="__('common.project')" :placeholder="__('common.select_a_project')" required>
-                        @foreach ($this->locationOptions as $locationId => $locationLabel)
-                            <option value="{{ $locationId }}">{{ $locationLabel }}</option>
-                        @endforeach
-                    </x-ui.form-select>
-
-                    <x-ui.form-segmented
-                        wire:model="happened"
-                        :label="__('common.state')"
-                        :options="[
-                            ['value' => '0', 'label' => __('risks.potential_risk'), 'dot' => 'border border-secondary-light bg-transparent'],
-                            ['value' => '1', 'label' => __('common.materialised'), 'dot' => 'bg-primary dark:bg-status-critical', 'test' => 'form-materialised-option'],
-                        ]"
-                    />
-                </div>
-            </x-ui.form-section>
-
-            <x-ui.form-section :title="__('risks.section_assessment')" :fields="['likelihood', 'severity', 'impact', 'solution']">
-                <div class="grid gap-x-4 gap-y-3 @2xl/modal:grid-cols-2">
-                    @foreach (['likelihood' => 'risks.likelihood', 'severity' => 'risks.severity'] as $ratingField => $ratingLabel)
-                        <x-ui.form-segmented
-                            wire:model="{{ $ratingField }}"
-                            :label="__($ratingLabel)"
-                            :options="[
-                                ['value' => '', 'label' => __('risks.not_rated')],
-                                ['value' => '1', 'label' => __('risks.rating_low'), 'test' => 'form-'.$ratingField.'-1'],
-                                ['value' => '2', 'label' => __('risks.rating_medium'), 'test' => 'form-'.$ratingField.'-2'],
-                                ['value' => '3', 'label' => __('risks.rating_high'), 'test' => 'form-'.$ratingField.'-3'],
-                            ]"
-                        />
-                    @endforeach
-                    <x-ui.form-textarea wire:model="impact" :label="__('common.impact')" required />
-                    <x-ui.form-textarea wire:model="solution" :label="__('common.mitigation')" />
-                </div>
-            </x-ui.form-section>
-        @endif
-
-        <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-risk-button">
-                {{ $editingRiskId === null ? __('risks.log_risk') : __('common.save_changes') }}
-            </x-ui.button>
-        </x-slot:actions>
-    </x-ui.modal>
-
-    <x-ui.confirm-modal
-        permanent
-        wire:model="showDeleteModal"
-        close="cancelDelete"
-        :title="__('risks.delete_this_risk')"
-        :message="__('risks.the_risk_and_its_mitigation_notes_are_removed_nothing_else_i')"
-        confirm="deleteRisk"
-        :confirm-label="__('risks.delete_risk')"
-        confirm-test="confirm-delete-risk"
-    />
+    @include('tracking::pages.risks._index-modals')
 </x-desk.register>

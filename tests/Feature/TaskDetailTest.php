@@ -561,9 +561,33 @@ test('the activity history is only built once the creator opens it', function ()
         ->test('tracking::tasks.show', ['task' => $task])
         ->assertSeeHtml('data-test="task-activity-toggle"')
         ->assertDontSeeHtml('id="task-activity-body"')
-        ->toggle('showActivity')
+        ->set('tab', 'activity')
         ->assertSeeHtml('id="task-activity-body"');
 });
+
+test('the task shows one related list at a time and ignores a tab it does not have', function () {
+    $creator = User::factory()->role('General Manager')->create();
+    $parent = Task::factory()->create(['created_by' => $creator->id]);
+    Task::factory()->subtaskOf($parent)->create(['title' => 'Confirm the delivery window']);
+
+    Livewire::actingAs($creator)
+        ->test('tracking::tasks.show', ['task' => $parent])
+        ->assertSet('tab', 'subtasks')
+        ->assertSeeHtml('data-relation-tabs')
+        ->assertSeeHtml('data-test="task-subtasks-panel"')
+        ->assertDontSeeHtml('data-test="create-file-button"')
+        ->set('tab', 'files')
+        ->assertSeeHtml('data-test="create-file-button"')
+        ->assertDontSeeHtml('data-test="task-subtasks-panel"')
+        ->set('tab', 'not-a-tab')
+        ->assertSet('tab', 'subtasks');
+});
+
+test('the task detail source header and tabs have no raw buttons or inputs', function (string $file) {
+    $source = file_get_contents(base_path('modules/Tracking/resources/views/pages/tasks/'.$file));
+
+    expect($source)->not->toMatch('/<(button|input)/i');
+})->with(['_show-header.blade.php', '_show-tabs.blade.php']);
 
 test('an editor removes one assignee with the x on their chip', function () {
     $creator = User::factory()->role('General Manager')->create();

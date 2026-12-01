@@ -19,100 +19,76 @@
     $canArchiveProject = auth()->user()?->can('delete', $project) ?? false;
 @endphp
 
-<a class="dk-back" href="{{ \App\Support\BackUrl::for(route('projects.index')) }}" wire:navigate data-story-back><x-desk.icon name="back" class="dk-flip" />{{ __('common.projects') }}</a>
-
-<header class="dk-pjh">
-    <div class="dk-pjh-main">
-        <div class="dk-crumb" data-test="project-crumb">
-            <span>{{ $project->program->strategy?->name ?? __('common.strategy_not_assigned') }}</span>
-            ›
-            <a href="{{ route('programs.show', $project->program) }}" wire:navigate>{{ $project->program->name }}</a>
-            @if ($this->centerSummary !== null)
-                ›
-                <span data-test="project-center">
-                    @if ($this->centerSummary['unavailable'])
-                        #{{ $this->centerSummary['id'] }} · {{ __('common.hr_unavailable') }}
-                    @else
-                        {{ $this->centerSummary['name'] }}
-                    @endif
-                    <x-tracking::projects.center-inactive-badge :inactive="$this->centerSummary['inactive']" class="ms-1.5 align-middle" />
-                </span>
+<x-ui.detail-header
+    :back="\App\Support\BackUrl::for(route('projects.index'))"
+    :breadcrumbs="array_values(array_filter([
+        ['label' => $project->program->strategy?->name ?? __('common.strategy_not_assigned')],
+        ['label' => $project->program->name, 'url' => route('programs.show', $project->program)],
+        $this->centerSummary === null ? null : ['label' => $this->centerSummary['unavailable'] ? '#'.$this->centerSummary['id'].' · '.__('common.hr_unavailable') : $this->centerSummary['name']],
+        ['label' => $project->city?->name ?? __('common.unknown_city')],
+    ]))"
+    :title="$project->name"
+    :unread="app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'project', $project->id)"
+    data-test="project-crumb"
+>
+    <x-slot:meta>
+        <x-ui.enum-badge :case="$project->status" />
+        <x-ui.project-funding-badge :project="$project" />
+        @if ($this->centerSummary !== null)
+            <span data-test="project-center"><x-tracking::projects.center-inactive-badge :inactive="$this->centerSummary['inactive']" /></span>
+        @endif
+        <x-tracking::projects.host-center-badge :project="$project" />
+        <x-tracking::projects.sector-chips :sectors="$project->sectors" class="inline-flex!" data-test="project-sectors" />
+        <span><span class="dk-pjh-k">{{ __('story.facts.owner') }}</span> {{ $project->user?->name ?? '—' }}</span>
+        <span>
+            <span class="dk-pjh-k">{{ __('story.facts.dates') }}</span>
+            @if ($project->start_date !== null)
+                <span class="dk-num">{{ $project->start_date->translatedFormat(__('formats.date')) }} – {{ $project->end_date?->translatedFormat(__('formats.date')) ?? '…' }}</span>
+            @else
+                <span class="dk-muted">{{ __('story.facts.dates_pending') }}</span>
             @endif
-            · {{ $project->city?->name ?? __('common.unknown_city') }}
-            <x-tracking::projects.host-center-badge :project="$project" class="ms-1.5 align-middle" />
-            <x-tracking::projects.sector-chips :sectors="$project->sectors" class="ms-1.5 inline-flex! align-middle" data-test="project-sectors" />
-        </div>
-
-        <h1 class="page-title">
-            {{ $project->name }}
-            @if (app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'project', $project->id))
-                <span class="inline-block size-2.5 rounded-full bg-primary align-middle dark:bg-ink" data-unread-dot title="{{ __('notifications.has_unread') }}"><span class="sr-only">{{ __('notifications.has_unread') }}</span></span>
-            @endif
-        </h1>
-
-        <p class="dk-pjh-meta">
-            <x-ui.enum-badge :case="$project->status" />
-            <x-ui.project-funding-badge :project="$project" />
-            <span><span class="dk-pjh-k">{{ __('story.facts.owner') }}</span> {{ $project->user?->name ?? '—' }}</span>
+        </span>
+        @if ($story['donor'] !== '')
+            <span><span class="dk-pjh-k">{{ __('story.facts.donor') }}</span> {{ $story['donor'] }}</span>
+        @endif
+        @if ($lead !== null)
             <span>
-                <span class="dk-pjh-k">{{ __('story.facts.dates') }}</span>
-                @if ($project->start_date !== null)
-                    <span class="dk-num">{{ $project->start_date->translatedFormat(__('formats.date')) }} – {{ $project->end_date?->translatedFormat(__('formats.date')) ?? '…' }}</span>
-                @else
-                    <span class="dk-muted">{{ __('story.facts.dates_pending') }}</span>
+                <span class="dk-pjh-k">{{ __('story.facts.proposal') }}</span>
+                <x-ui.enum-badge :case="$lead->status" />
+                @if ($project->proposals_count > 1)
+                    <span class="dk-muted dk-small">+{{ $project->proposals_count - 1 }}</span>
                 @endif
             </span>
-            @if ($story['donor'] !== '')
-                <span><span class="dk-pjh-k">{{ __('story.facts.donor') }}</span> {{ $story['donor'] }}</span>
-            @endif
-            @if ($lead !== null)
-                <span>
-                    <span class="dk-pjh-k">{{ __('story.facts.proposal') }}</span>
-                    <x-ui.enum-badge :case="$lead->status" />
-                    @if ($project->proposals_count > 1)
-                        <span class="dk-muted dk-small">+{{ $project->proposals_count - 1 }}</span>
-                    @endif
-                </span>
-            @endif
-        </p>
-    </div>
+        @endif
+    </x-slot:meta>
 
-    <div class="dk-pjh-side">
-        <div class="dk-story-acts" role="group" aria-label="{{ __('story.actions_label') }}">
-            @if ($project->status === \Modules\Tracking\Enums\ProjectStatus::Draft && ! $project->hasActiveProposal())
-                <span class="dk-pill dk-warn" data-test="no-active-proposal">{{ __('projects.no_active_proposal') }}</span>
-            @endif
-            @if ($this->canStartConceptNote && $next['href'] !== route('proposals.index', ['for_project' => $project->id]))
-                <a class="dk-btn dk-sm" href="{{ route('proposals.index', ['for_project' => $project->id]) }}" wire:navigate data-test="new-concept-note"><x-desk.icon name="plus" />{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</a>
-            @endif
-            @if ($isArchived && $canArchiveProject)
-                <button type="button" class="dk-btn dk-primary dk-sm" wire:click="restoreProject({{ $project->id }})" data-test="restore-project"><x-desk.icon name="undo" />{{ __('story.acts.restore') }}</button>
-            @endif
-            @if ($canEditProject)
-                <button type="button" class="dk-btn dk-sm" wire:click="openEditModal({{ $project->id }})" data-test="edit-project"><x-desk.icon name="edit" />{{ __('story.acts.edit') }}</button>
-            @endif
+    <x-slot:actions>
+        @if ($project->status === \Modules\Tracking\Enums\ProjectStatus::Draft && ! $project->hasActiveProposal())
+            <span class="dk-pill dk-warn" data-test="no-active-proposal">{{ __('projects.no_active_proposal') }}</span>
+        @endif
+        @if ($this->canStartConceptNote && $next['href'] !== route('proposals.index', ['for_project' => $project->id]))
+            <x-ui.button icon="plus" :href="route('proposals.index', ['for_project' => $project->id])" wire:navigate data-test="new-concept-note">{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</x-ui.button>
+        @endif
+        @if ($isArchived && $canArchiveProject)
+            <x-ui.button tone="primary" icon="arrow-uturn-left" wire:click="restoreProject({{ $project->id }})" data-test="restore-project">{{ __('story.acts.restore') }}</x-ui.button>
+        @endif
+        @if ($canEditProject)
+            <x-ui.button icon="pencil-square" wire:click="openEditModal({{ $project->id }})" data-test="edit-project">{{ __('story.acts.edit') }}</x-ui.button>
+        @endif
+    </x-slot:actions>
 
-            {{-- The rarer actions wait behind one button. --}}
-            @if ($canCloseProject || ($canArchiveProject && ! $isArchived))
-                <span class="dk-pmenu" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
-                    <button type="button" class="dk-iconbtn dk-sm" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="menu" aria-label="{{ __('projects.more_actions_for', ['name' => $project->name]) }}"><x-desk.icon name="more" /></button>
-                    <span class="dk-pop dk-pjl-menu" role="menu" x-show="open" x-cloak x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0 -translate-y-1 scale-[.97]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" x-on:click="open = false">
-                        @if ($canCloseProject)
-                            <button type="button" role="menuitem" wire:click="confirmClose" data-test="close-project">
-                                <flux:icon.check-circle variant="micro" class="size-4" aria-hidden="true" />{{ __('projects.close_project') }}
-                            </button>
-                        @endif
-                        @if ($canArchiveProject && ! $isArchived)
-                            <button type="button" role="menuitem" wire:click="confirmArchive({{ $project->id }})" data-test="archive-project">
-                                <flux:icon.archive-box variant="micro" class="size-4" aria-hidden="true" />{{ __('story.acts.archive') }}
-                            </button>
-                        @endif
-                    </span>
-                </span>
-            @endif
-        </div>
-    </div>
-</header>
+    @if ($canCloseProject)
+        <x-slot:menu>
+            <flux:menu.item icon="check-circle" wire:click="confirmClose" data-test="close-project">{{ __('projects.close_project') }}</flux:menu.item>
+        </x-slot:menu>
+    @endif
+
+    @if ($canArchiveProject && ! $isArchived)
+        <x-slot:menuDanger>
+            <flux:menu.item variant="danger" icon="archive-box" wire:click="confirmArchive({{ $project->id }})" data-test="archive-project">{{ __('story.acts.archive') }}</flux:menu.item>
+        </x-slot:menuDanger>
+    @endif
+</x-ui.detail-header>
 
 {{-- Four figures that answer "how is it going": health, people, money, reports. --}}
 <dl class="dk-pjh-figs" data-test="story-facts">

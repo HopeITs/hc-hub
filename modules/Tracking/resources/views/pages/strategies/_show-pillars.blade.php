@@ -19,7 +19,7 @@
             <p class="dk-build-intro">{{ __('strategies.how_built_intro') }}</p>
         </div>
         @if ($canManagePillars)
-            <button type="button" class="dk-btn" wire:click="openCreatePillarModal" wire:loading.attr="disabled" wire:target="openCreatePillarModal" data-test="create-pillar"><x-desk.icon name="plus" />{{ __('strategies.add_pillar') }}</button>
+            <x-ui.button icon="plus" wire:click="openCreatePillarModal" wire:loading.attr="disabled" wire:target="openCreatePillarModal" data-test="create-pillar">{{ __('strategies.add_pillar') }}</x-ui.button>
         @endif
     </header>
 
@@ -27,7 +27,7 @@
         <div class="dk-build-none" data-test="strategy-no-programs">
             <p>{{ __('strategies.no_programs_linked_here') }}</p>
             @if ($this->canLinkPrograms)
-                <button type="button" class="dk-btn" wire:click="openProgramsModal({{ $this->strategyId }})" data-test="strategy-empty-link-programs">{{ __('strategies.link_programs') }}</button>
+                <x-ui.button wire:click="openProgramsModal({{ $this->strategyId }})" data-test="strategy-empty-link-programs">{{ __('strategies.link_programs') }}</x-ui.button>
             @endif
         </div>
     @endif
