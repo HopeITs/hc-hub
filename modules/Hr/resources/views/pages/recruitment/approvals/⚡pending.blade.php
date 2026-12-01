@@ -184,19 +184,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.approvals')] cla
             <x-ui.empty-state icon="check-circle" :heading="__('hr_recruitment.workflow_ui.empty_title')" :body="__('hr_recruitment.workflow_ui.empty_message')" />
         @endif
     @else
-        <x-ui.data-table :caption="__('hr_recruitment.hub.titles.approvals')">
+        <x-ui.data-table loading-target="search,type,step,city,toggleDirection,gotoPage,nextPage,previousPage" :caption="__('hr_recruitment.hub.titles.approvals')">
             <x-slot:head>
                 <th>{{ __('hr_recruitment.workflow_ui.request') }}</th>
                 <th>{{ __('hr_recruitment.workflow_ui.request_type') }}</th>
                 <th>{{ __('hr_recruitment.workflow_ui.requester') }}</th>
                 <th>{{ __('hr_recruitment.workflow_ui.your_step') }}</th>
-                <th>
-                    <button type="button" wire:click="toggleDirection" class="inline-flex items-center gap-1">
-                        {{ __('hr_recruitment.workflow_ui.waiting') }}
-                        <flux:icon :name="$direction === 'asc' ? 'chevron-up' : 'chevron-down'" variant="micro" class="size-4" />
-                    </button>
+                <th aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}">
+                    <x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="toggleDirection" :icon:trailing="$direction === 'asc' ? 'chevron-up' : 'chevron-down'">{{ __('hr_recruitment.workflow_ui.waiting') }}</x-ui.button>
                 </th>
-                <th class="w-16!"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
+                <th class="w-16"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($rows as $pendingStep)
@@ -234,7 +231,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.approvals')] cla
         </x-ui.data-table>
 
         <div class="mt-4">
-            <flux:pagination :paginator="$rows" scroll-to="#recruitment-approvals-heading" />
+            <x-ui.pager :paginator="$rows" scroll-to="#recruitment-approvals-heading" />
         </div>
     @endif
 </x-desk.register>

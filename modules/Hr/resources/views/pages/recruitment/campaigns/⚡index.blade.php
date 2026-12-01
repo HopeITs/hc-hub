@@ -145,7 +145,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaigns')] cla
                 <th>{{ __('hr_recruitment.applicant_ui.applicants') }}</th>
                 <th>{{ __('hr_recruitment.campaign_ui.ends_at') }}</th>
                 <th>{{ __('hr_recruitment.campaign_ui.created_by') }}</th>
-                <th class="w-16!"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
+                <th class="w-16"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($rows as $campaign)
@@ -187,7 +187,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaigns')] cla
         </x-ui.data-table>
 
         <div class="mt-4">
-            <flux:pagination :paginator="$rows" scroll-to="#recruitment-campaigns-heading" />
+            <x-ui.pager :paginator="$rows" scroll-to="#recruitment-campaigns-heading" />
         </div>
     @endif
 </x-desk.register>

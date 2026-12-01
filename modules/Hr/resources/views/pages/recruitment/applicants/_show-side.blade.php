@@ -18,7 +18,7 @@
                     <option value="{{ $id }}">{{ $name }}</option>
                 @endforeach
             </x-ui.form-select>
-            @error('newParticipantId')<p class="text-sm text-primary">{{ $message }}</p>@enderror
+            @error('newParticipantId')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
             <x-ui.form-select wire:model="newParticipantRole" :label="__('hr_recruitment.applicant_ui.profile_reviews.access')">
                 @foreach (RecruitmentApplicationParticipant::roles() as $role)
                     <option value="{{ $role }}">{{ __('hr_recruitment.applicant_ui.profile_reviews.roles.'.$role) }}</option>
@@ -51,7 +51,7 @@
                         <option value="{{ $noteApplication->id }}">{{ $noteApplication->campaign?->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy') }} · {{ $noteApplication->submitted_at?->format('Y-m-d') }}</option>
                     @endforeach
                 </x-ui.form-select>
-                @error('noteApplicationId')<p class="text-sm text-primary">{{ $message }}</p>@enderror
+                @error('noteApplicationId')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
                 <x-ui.form-textarea wire:model="noteBody" :label="__('hr_recruitment.applicant_ui.notes.body')" rows="3" maxlength="{{ RecruitmentApplicantNoteService::MAX_BODY }}" required dir="auto" />
                 <flux:checkbox wire:model="noteSensitive" :label="__('hr_recruitment.applicant_ui.notes.sensitive')" />
                 <x-ui.button type="submit" tone="secondary" size="sm" wire:loading.attr="disabled" wire:target="addNote">{{ __('hr_recruitment.applicant_ui.notes.add') }}</x-ui.button>

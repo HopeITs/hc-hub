@@ -20,8 +20,8 @@
                     <option value="{{ $code }}">{{ __('hr_recruitment.applicant_ui.decisions.rejection_reasons.'.$code) }}</option>
                 @endforeach
             </x-ui.form-select>
-            @error('statusReasonCode')<p class="text-sm text-primary">{{ $message }}</p>@enderror
-            @error('reasonCode')<p class="text-sm text-primary">{{ $message }}</p>@enderror
+            @error('statusReasonCode')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
+            @error('reasonCode')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
         @endif
         <x-ui.form-textarea wire:model="statusReason" :label="__('hr_recruitment.applicant_ui.decisions.internal_note')" :help="__('hr_recruitment.applicant_ui.decisions.internal_note_hint')" rows="3" required dir="auto" />
         @if ($statusTarget === Stage::Rejected)

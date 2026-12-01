@@ -319,10 +319,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
             @if ($request->scopeCity)<span>{{ $request->scopeCity->name }}</span>@endif
             <span>{{ Labels::enum('RecruitmentRequestType', $request->request_type) }}</span>
         </x-slot:meta>
+        {{-- Header rule: at most 1 primary + 2 secondary; cancelling the request is destructive, so it lives under More. --}}
+        @can('cancel', $request)
+            <x-slot:menu>
+                <flux:menu.item variant="danger" icon="x-circle" wire:click="$set('showCancelModal', true)" data-test="request-cancel">{{ __('hr_recruitment.cancel_request') }}</flux:menu.item>
+            </x-slot:menu>
+        @endcan
         <x-slot:actions>
-            @can('cancel', $request)
-                <flux:button variant="danger" icon="x-mark" wire:click="$set('showCancelModal', true)">{{ __('hr_recruitment.cancel_request') }}</flux:button>
-            @endcan
             @can('update', $request)
                 <x-ui.button tone="secondary" icon="pencil-square" :href="route('hr.recruitment.requests.edit', ['requestId' => $request->id])" wire:navigate>{{ __('hr_recruitment.edit') }}</x-ui.button>
             @endcan
@@ -345,7 +348,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                 </div>
                 @if (! $askingForChanges && ! $rejecting)
                     <div class="flex flex-wrap gap-2">
-                        <flux:button variant="danger" wire:click="askToReject">{{ __('hr_recruitment.reject_action') }}</flux:button>
+                        <x-ui.button tone="danger" wire:click="askToReject">{{ __('hr_recruitment.reject_action') }}</x-ui.button>
                         <x-ui.button tone="secondary" wire:click="askForChanges">{{ __('hr_recruitment.request_changes') }}</x-ui.button>
                         <x-ui.button tone="primary" icon="check" wire:click="decide('approve')" wire:loading.attr="disabled" wire:target="decide">{{ __('hr_recruitment.approve') }}</x-ui.button>
                     </div>
@@ -361,7 +364,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                     @error('comment')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
                     <div class="flex flex-wrap gap-2">
                         <x-ui.confirm-action :title="__('hr_recruitment.confirm_reject')" confirm="decide('reject')" :confirm-label="__('hr_recruitment.reject_action')" tone="danger">
-                            <flux:button variant="danger" wire:loading.attr="disabled" wire:target="decide">{{ __('hr_recruitment.reject_action') }}</flux:button>
+                            <x-ui.button tone="danger" wire:loading.attr="disabled" wire:target="decide">{{ __('hr_recruitment.reject_action') }}</x-ui.button>
                         </x-ui.confirm-action>
                         <x-ui.button tone="ghost" wire:click="cancelChangeRequest">{{ __('hr_recruitment.back_to_decisions') }}</x-ui.button>
                     </div>

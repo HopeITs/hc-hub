@@ -44,7 +44,7 @@
             </x-ui.form-select>
         @endif
 
-        @error('selected')<p class="text-sm text-primary">{{ $message }}</p>@enderror
+        @error('selected')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
 
     @endif
     <x-slot:actions>
@@ -76,7 +76,7 @@
                 <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="createTag">{{ __('hr_recruitment.applicant_ui.tags.create') }}</x-ui.button>
             </form>
             @foreach (['tagName', 'tagKind', 'tagColor'] as $field)
-                @error($field)<p class="text-sm text-primary">{{ $message }}</p>@enderror
+                @error($field)<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
             @endforeach
 
             <ul class="divide-y divide-panel-border rounded-lg border border-panel-border">
@@ -100,7 +100,7 @@
                                     <x-ui.button tone="ghost" size="sm" wire:click="cancelRename">{{ __('hr_recruitment.applicant_ui.cancel') }}</x-ui.button>
                                 </span>
                                 @foreach (['renameName', 'renameKind', 'renameColor'] as $field)
-                                    @error($field)<p class="text-sm text-primary sm:col-span-4">{{ $message }}</p>@enderror
+                                    @error($field)<p class="text-sm text-status-critical sm:col-span-4">{{ $message }}</p>@enderror
                                 @endforeach
                             </form>
                         @else

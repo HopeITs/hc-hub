@@ -299,10 +299,24 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
             @if ($state['canInvite'])
                 <x-ui.button tone="secondary" icon="envelope" :href="route('hr.recruitment.campaigns.invites', ['campaignId' => $campaign->id])" wire:navigate>{{ __('hr_recruitment.hub.titles.invites') }}</x-ui.button>
             @endif
-            @foreach ($state['available'] as $action)
-                <x-ui.button :tone="in_array($action, ['open', 'reopen', 'reactivate'], true) ? 'primary' : 'secondary'" wire:click="ask('{{ $action }}')">{{ __('hr_recruitment.campaign_ui.act.'.$action) }}</x-ui.button>
+            @foreach (array_intersect($state['available'], ['open', 'reopen', 'reactivate']) as $action)
+                <x-ui.button tone="primary" wire:click="ask('{{ $action }}')">{{ __('hr_recruitment.campaign_ui.act.'.$action) }}</x-ui.button>
             @endforeach
         </x-slot:actions>
+        {{-- Header rule: at most 1 primary + 2 secondary; closing and disabling live under More, the destructive one last. --}}
+        @if (array_intersect($state['available'], ['close', 'disable']) !== [])
+            <x-slot:menu>
+                @if (in_array('close', $state['available'], true))
+                    <flux:menu.item icon="lock-closed" wire:click="ask('close')">{{ __('hr_recruitment.campaign_ui.act.close') }}</flux:menu.item>
+                @endif
+                @if (in_array('disable', $state['available'], true))
+                    @if (in_array('close', $state['available'], true))
+                        <flux:menu.separator />
+                    @endif
+                    <flux:menu.item variant="danger" icon="no-symbol" wire:click="ask('disable')">{{ __('hr_recruitment.campaign_ui.act.disable') }}</flux:menu.item>
+                @endif
+            </x-slot:menu>
+        @endif
     </x-ui.detail-header>
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
