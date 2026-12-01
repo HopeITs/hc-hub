@@ -17,8 +17,8 @@
             $noSectionOpen = array_intersect($sectionKeys, $openSections) === [];
         @endphp
         <span class="pp-more-acts">
-            <button type="button" class="pp-btn pp-btn-sm" wire:click="openAllSections" @disabled($allSectionsOpen) data-test="sections-open-all">{{ __('proposals.framework.open_all') }}</button>
-            <button type="button" class="pp-btn pp-btn-sm" wire:click="closeAllSections" @disabled($noSectionOpen) data-test="sections-close-all">{{ __('proposals.framework.close_all') }}</button>
+            <x-ui.button size="sm" wire:click="openAllSections" :disabled="$allSectionsOpen" data-test="sections-open-all">{{ __('proposals.framework.open_all') }}</x-ui.button>
+            <x-ui.button size="sm" wire:click="closeAllSections" :disabled="$noSectionOpen" data-test="sections-close-all">{{ __('proposals.framework.close_all') }}</x-ui.button>
         </span>
     </div>
 

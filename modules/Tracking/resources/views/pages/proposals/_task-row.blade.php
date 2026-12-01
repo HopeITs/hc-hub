@@ -30,9 +30,10 @@
     {{-- The marker is a pie of the task's own progress; a finished task is filled solid. --}}
     <span
         @class([
-            'size-3.5 rounded-full border-2 text-secondary-dark dark:text-ink',
+            'size-3.5 rounded-full border-2',
+            'text-secondary-dark dark:text-ink' => ! $isOverdue,
             'border-secondary-dark bg-secondary-dark dark:border-ink-muted dark:bg-ink-muted' => $isDone,
-            'border-primary text-status-critical!' => $isOverdue,
+            'border-primary text-status-critical' => $isOverdue,
             'border-secondary-dark dark:border-ink-muted' => ! $isDone && ! $isOverdue && $progress > 0,
             'border-secondary-light' => ! $isDone && ! $isOverdue && $progress === 0,
         ])
@@ -62,7 +63,7 @@
                     </span>
                 @endif
                 @if ($task->delivery_state !== null)
-                    <x-ui.enum-badge :case="$task->delivery_state" class="py-0! text-xs!" />
+                    <x-ui.enum-badge :case="$task->delivery_state" />
                 @endif
             @endif
             @if ($daysLeft !== null && $daysLeft <= 7)
