@@ -4,6 +4,7 @@ use App\Enums\MediaCollection;
 use App\Models\Media;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\User;
@@ -438,4 +439,20 @@ test('payroll renewals count on their own YY-NNN sequence and leave the HC- numb
     $fresh = app(SaveProposal::class)->handle(null, payrollFormData(['plannedDateBegin' => "{$year}-02-01", 'plannedDateEnd' => "{$year}-12-31"]), $actor);
 
     expect($fresh->internal_project_number)->toBe("HC-{$year}-001");
+});
+
+test('a payroll approval tells the watchers once, not once for approved and again for active', function () {
+    $this->actingAs(userWithRole('Public Relations Manager'));
+    $proposal = payrollProposal(ProposalStatus::Submitted);
+
+    app(ApproveProposal::class)->handle($proposal, ProposalStatus::Submitted, [
+        'decision_date' => '2026-10-13',
+        'approval_note' => 'The donor confirmed the payroll grant by email.',
+    ]);
+
+    $events = DB::table('activities')->where('subject_type', 'proposal')->where('subject_id', $proposal->id)->pluck('event')->all();
+
+    expect($proposal->fresh()->status)->toBe(ProposalStatus::Active)
+        ->and(array_count_values($events)['proposal.approved'] ?? 0)->toBe(1)
+        ->and($events)->not->toContain('proposal.status_changed');
 });

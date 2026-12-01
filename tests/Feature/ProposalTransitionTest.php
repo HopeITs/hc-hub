@@ -324,3 +324,17 @@ test('a concept note returned with a reason shows that reason to the proposal ed
 
     expect($proposal->fresh()->status)->toBe(ProposalStatus::ConceptNoteReview);
 });
+
+test('the lifecycle rail shows the latest entry into a step after a send-back', function () {
+    $proposal = transitionableProposal(ProposalStatus::ProposalReview);
+    $proposal->statusNotes()->create(['status' => ProposalStatus::ProposalReview, 'context' => 'First review.', 'date' => '2026-01-05', 'is_correction' => false]);
+    $proposal->statusNotes()->create(['status' => ProposalStatus::ProposalReview, 'context' => 'Second review.', 'date' => '2026-02-10', 'is_correction' => false]);
+
+    $rail = Livewire::actingAs(userWithRole('Financial'))
+        ->test('tracking::proposals.show', ['proposal' => $proposal])
+        ->instance()->lifecycle;
+
+    $review = collect($rail)->firstWhere('status', ProposalStatus::ProposalReview);
+
+    expect($review['date']->toDateString())->toBe('2026-02-10');
+});
