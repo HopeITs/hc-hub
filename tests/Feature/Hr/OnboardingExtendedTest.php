@@ -1,5 +1,6 @@
 <?php
 
+use App\Notifications\AppNotification;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Modules\Core\Models\City;
@@ -66,11 +67,11 @@ beforeEach(function () {
         return $employee;
     };
 
-    $this->volunteer = function (array $contract = []): Employee {
+    $this->volunteer = function (array $contract = [], ?array $electronics = null): Employee {
         $employee = Employee::factory()->create(['city_id' => $this->city->id]);
         $created = Contract::factory()->create(['employee_id' => $employee->id, 'position_id' => $this->position->id] + $contract + $this->contractFields);
         User::factory()->create(['employee_id' => $employee->id]);
-        app(OnboardingJourneys::class)->startForContract($employee, $created);
+        app(OnboardingJourneys::class)->startForContract($employee, $created, $electronics);
 
         return $employee->fresh();
     };
@@ -81,6 +82,13 @@ beforeEach(function () {
     $this->deliver = function (Employee $volunteer, ChecklistItem $item, Employee $deliverer): void {
         $row = Checklist::query()->create(['item_id' => $item->id, 'employee_id' => $volunteer->id, 'delivered_id' => $deliverer->id, 'delivered_status' => 'pending']);
         app(ChecklistWorkflow::class)->markDelivered($row->id, $deliverer->id, null);
+    };
+
+    // Exactly these electronics items (the migrations seed some).
+    $this->electronics = function (string ...$names): array {
+        ChecklistItem::query()->where('onboarding_group', ChecklistItem::GROUP_ELECTRONICS)->update(['onboarding_group' => ChecklistItem::GROUP_OTHER]);
+
+        return array_map(fn (string $name): ChecklistItem => ($this->item)($name, ChecklistItem::GROUP_ELECTRONICS), $names);
     };
 
     $this->step = fn (Employee $volunteer, string $key): array => collect(app(OnboardingJourneys::class)->steps($volunteer->fresh(), $volunteer->fresh()->onboardingJourney))->firstWhere('key', $key);
@@ -370,4 +378,85 @@ test('the migration puts only the order-3 rows of its named items in the exit gr
     $migration->down();
 
     expect(ChecklistItem::query()->where('name', 'Mouse')->exists())->toBeFalse();
+});
+
+test('HR picks the electronics on the hire page: only the ticked items go to IT, and nothing ticked leaves nothing to wait on', function () {
+    $it = ($this->newIt)();
+    [$email, $laptop, $sim] = ($this->electronics)('Email', 'Laptop', 'SIM');
+
+    $partTime = ($this->volunteer)([], [(string) $email->id]);
+    $asked = Checklist::query()->where('employee_id', $partTime->id);
+
+    expect($partTime->onboardingJourney->electronics_item_ids)->toBe([$email->id])
+        ->and(($this->step)($partTime, 'electronics')['data']['items']->pluck('name')->all())->toBe(['Email'])
+        ->and((clone $asked)->pluck('item_id')->map(fn ($id): int => (int) $id)->all())->toBe([$email->id])
+        ->and((int) (clone $asked)->value('delivered_id'))->toBe($it->id)
+        ->and(($this->step)($partTime, 'electronics')['state'])->toBe('todo');
+
+    (clone $asked)->update(['delivered_status' => 'delivered']);
+
+    expect(($this->step)($partTime, 'electronics')['state'])->toBe('done')
+        ->and(Checklist::query()->whereIn('item_id', [$laptop->id, $sim->id])->count())->toBe(0);
+
+    // No choice, or everything ticked, is stored as "all": an item added later is asked for too.
+    expect(($this->volunteer)()->onboardingJourney->electronics_item_ids)->toBeNull()
+        ->and(($this->volunteer)([], [$email->id, $laptop->id, $sim->id])->onboardingJourney->electronics_item_ids)->toBeNull();
+
+    $none = ($this->volunteer)([], []);
+
+    expect($none->onboardingJourney->electronics_item_ids)->toBe([])
+        ->and(($this->step)($none, 'electronics')['state'])->toBe('done')
+        ->and(Checklist::query()->where('employee_id', $none->id)->count())->toBe(0);
+});
+
+test('the city default deliverer of an item gets it on their list and is told, even with several IT people', function () {
+    ($this->newIt)();
+    $other = ($this->newIt)();
+    [$laptop] = ($this->electronics)('Laptop');
+    DefaultDeliverable::query()->create(['employee_id' => $other->id, 'city_id' => $this->city->id, 'item_id' => $laptop->id]);
+
+    $volunteer = ($this->volunteer)();
+    $row = Checklist::query()->where('employee_id', $volunteer->id)->where('item_id', $laptop->id)->sole();
+
+    expect((int) $row->delivered_id)->toBe($other->id)
+        ->and($row->delivered_status)->toBe('pending')
+        ->and(($this->step)($volunteer, 'electronics')['note'])->toBeNull();
+
+    Notification::assertSentTo(User::query()->where('employee_id', $other->id)->sole(), AppNotification::class);
+});
+
+test('an item nobody is named for waits for HR, whose pick moves only the rows still pending', function () {
+    $first = ($this->newIt)();
+    $second = ($this->newIt)();
+    [$laptop] = ($this->electronics)('Laptop');
+
+    $volunteer = ($this->volunteer)();
+    $journeys = app(OnboardingJourneys::class);
+
+    expect(Checklist::query()->where('employee_id', $volunteer->id)->exists())->toBeFalse()
+        ->and(($this->step)($volunteer, 'electronics'))->owner->toBe('hr')->note->toBe('electronics-choose-it')
+        ->and($journeys->chooseElectronicsDeliverer($volunteer, $first->id, $this->hr))->toBeTrue();
+
+    $row = Checklist::query()->where('employee_id', $volunteer->id)->where('item_id', $laptop->id)->sole();
+    expect((int) $row->delivered_id)->toBe($first->id)
+        ->and($journeys->chooseElectronicsDeliverer($volunteer->fresh(), $second->id, $this->hr))->toBeTrue()
+        ->and((int) $row->fresh()->delivered_id)->toBe($second->id);
+
+    $row->update(['delivered_status' => 'delivered']);
+    $journeys->chooseElectronicsDeliverer($volunteer->fresh(), $first->id, $this->hr);
+
+    expect((int) $row->fresh()->delivered_id)->toBe($second->id);
+});
+
+test('IT staff open the hand-over page by their position, someone named in the delivery list too, others do not', function () {
+    $it = ($this->newIt)();
+    $this->actingAs(User::query()->where('employee_id', $it->id)->sole())->get(route('hr.checklists.pending-delivers'))->assertOk();
+
+    $plain = User::factory()->create(['employee_id' => Employee::factory()->create(['city_id' => $this->city->id])->id]);
+    $this->actingAs($plain)->get(route('hr.checklists.pending-delivers'))->assertForbidden();
+
+    $badge = ($this->item)('Badge', ChecklistItem::GROUP_CARD);
+    DefaultDeliverable::query()->create(['employee_id' => $plain->employee_id, 'city_id' => $this->city->id, 'item_id' => $badge->id]);
+
+    $this->actingAs($plain->fresh())->get(route('hr.checklists.pending-delivers'))->assertOk();
 });

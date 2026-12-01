@@ -66,6 +66,7 @@ return [
         'civil_registry_number' => 'رقم القيد',
         'joined_at' => 'تاريخ الانضمام',
         'years_of_service' => 'سنوات الخدمة',
+        'contract_starts' => 'العقد',
         'work_phone' => 'هاتف العمل',
         'work_email' => 'بريد العمل',
         'personal_phone' => 'الهاتف الشخصي',
@@ -165,6 +166,7 @@ return [
         'personal_contact' => 'التواصل الشخصي',
         'skills' => 'المهارات والاهتمامات',
         'on_leave_today' => 'في إجازة اليوم',
+        'contract_starts_on' => 'يبدأ في :date',
         'section_stale' => 'غيّر شخص آخر هذا القسم. أعد تحميل الصفحة وحاول مجدداً.',
         'tags_help' => 'افصل بين العناصر بفواصل.',
         'sections' => [

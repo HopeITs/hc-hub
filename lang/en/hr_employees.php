@@ -66,6 +66,7 @@ return [
         'civil_registry_number' => 'Civil registry number',
         'joined_at' => 'Joined on',
         'years_of_service' => 'Years of service',
+        'contract_starts' => 'Contract',
         'work_phone' => 'Work phone',
         'work_email' => 'Work email',
         'personal_phone' => 'Personal phone',
@@ -165,6 +166,7 @@ return [
         'personal_contact' => 'Personal contact',
         'skills' => 'Skills & interests',
         'on_leave_today' => 'On leave today',
+        'contract_starts_on' => 'Starts on :date',
         'section_stale' => 'Someone else changed this section. Reload and try again.',
         'tags_help' => 'Separate items with commas.',
         'sections' => [

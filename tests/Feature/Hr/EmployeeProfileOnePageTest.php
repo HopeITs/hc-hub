@@ -1,8 +1,12 @@
 <?php
 
 use Livewire\Livewire;
+use Modules\Core\Models\City;
 use Modules\Core\Models\User;
+use Modules\Hr\Enums\ContractType as EmploymentType;
+use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Settings\HrAccess;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -69,4 +73,28 @@ test('the Equipment tab is offered to whoever may edit the employee, and to nobo
 
     $asEditor->assertSet('tab', 'equipment')->assertSee(__('hr_checklists.employee.checklist_title'));
     $asSelf->assertSet('tab', 'overview');
+});
+
+test('HR sees a hire\'s next signed contract and its position before the first day, a colleague does not', function () {
+    app()->setLocale('en');
+    $this->travelTo('2026-10-21 10:00:00');
+    $city = City::factory()->create();
+    $hire = Employee::factory()->create(['username' => 'upcoming.hire', 'is_active' => true, 'city_id' => $city->id]);
+    $position = Position::factory()->create(['city_id' => $city->id, 'title_en' => 'Field Coordinator']);
+    Contract::factory()->create(['employee_id' => $hire->id, 'type' => EmploymentType::Draft->value, 'start_date' => '2026-10-28', 'end_date' => '2027-10-27', 'is_active' => true]);
+    Contract::factory()->create(['employee_id' => $hire->id, 'position_id' => $position->id, 'type' => EmploymentType::FullTime->value, 'start_date' => '2026-11-02', 'end_date' => '2027-11-01', 'is_active' => true]);
+
+    $hr = User::factory()->create(['employee_id' => Employee::factory()->create(['city_id' => $city->id])->id]);
+    $hr->assignRole(Role::findOrCreate('HR-'.strtoupper($city->slug), 'web'));
+    HrAccess::flush();
+
+    Livewire::actingAs($hr->fresh())->test('hr::employees.show', ['employee' => $hire])
+        ->assertSeeHtml('data-test="upcoming-contract"')
+        ->assertSee(__('hr_employees.profile.contract_starts_on', ['date' => now()->setDate(2026, 11, 2)->translatedFormat(__('formats.date'))]))
+        ->assertSee('Field Coordinator');
+
+    $colleague = User::factory()->create(['employee_id' => Employee::factory()->create(['city_id' => $city->id])->id])->fresh();
+
+    Livewire::actingAs($colleague)->test('hr::employees.show', ['employee' => $hire])
+        ->assertDontSeeHtml('data-test="upcoming-contract"');
 });

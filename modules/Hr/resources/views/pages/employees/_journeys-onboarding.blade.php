@@ -80,7 +80,7 @@
                     @if ($key === 'electronics' && $journey !== null && $step['note'] === 'electronics-choose-it')
                         <x-ui.form-select wire:change="chooseElectronicsDeliverer($event.target.value)" :label="__('hr_journeys.onboarding.choose_deliverer')" :placeholder="__('common.select')">
                             @foreach ($step['data']['candidates'] as $candidate)
-                                <option value="{{ $candidate->id }}">{{ $candidate->name }}</option>
+                                <option value="{{ $candidate->id }}" @selected((int) $journey->electronics_deliverer_id === $candidate->id)>{{ $candidate->name }}</option>
                             @endforeach
                         </x-ui.form-select>
                     @elseif ($key === 'manager_orientation' && $journey !== null)

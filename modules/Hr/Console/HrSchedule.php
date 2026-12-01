@@ -8,6 +8,7 @@ use App\Support\Modules\Contracts\ScheduleSource;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Hr\Console\Journeys\DeactivateDepartedEmployees;
 use Modules\Hr\Console\Journeys\SendContractExpirationWarnings;
+use Modules\Hr\Console\Journeys\SendNewColleagueWelcomes;
 use Modules\Hr\Console\Journeys\SendOnboardingStepReminders;
 use Modules\Hr\Console\Journeys\SendOrientationReminders;
 use Modules\Hr\Console\Journeys\TrackRenewalJourneys;
@@ -44,6 +45,8 @@ final class HrSchedule implements ScheduleSource
         $schedule->command(SendOrientationReminders::class)->dailyAt('08:10')->withoutOverlapping()->onOneServer();
         // Weekly reminders to the owner of an overdue account, electronics, card or manager-session step.
         $schedule->command(SendOnboardingStepReminders::class)->dailyAt('08:12')->withoutOverlapping()->onOneServer();
+        // "Welcome X to the team" goes to the department on the first day, not when the contract is saved.
+        $schedule->command(SendNewColleagueWelcomes::class)->dailyAt('08:14')->withoutOverlapping()->onOneServer();
         $schedule->command(TrackRenewalJourneys::class)->dailyAt('21:45')->withoutOverlapping()->onOneServer();
         $schedule->command(DeactivateDepartedEmployees::class)->dailyAt('21:50')->withoutOverlapping()->onOneServer();
         // After the contract runs and departures: HR roles follow the org chart and running contracts.

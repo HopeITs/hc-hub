@@ -1,14 +1,22 @@
-@props(['options', 'mode' => 'create'])
+@props(['options', 'mode' => 'create', 'differs' => []])
 
 {{-- The offer terms form shared by the create / edit page and the revise page (ManagesJobOfferForm). --}}
 @php
     $muted = 'text-secondary-medium dark:text-ink-muted';
+    $differLabels = ['salary' => 'salary', 'currency' => 'currency', 'salaryPer' => 'salary_per', 'contractTypeId' => 'contract_type', 'employmentType' => 'employment_type', 'place' => 'place', 'weeklyHours' => 'weekly_hours', 'startDate' => 'start_date', 'endDate' => 'end_date'];
 @endphp
 
 <form wire:submit="save" class="space-y-6">
     @error('offer')
         <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-primary">{{ $message }}</p>
     @enderror
+
+    @if ($differs !== [])
+        <p class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+            {{ __('hr_recruitment.applicant_ui.offers.differs_from_request') }}
+            {{ collect($differs)->map(fn (string $field): string => __('hr_recruitment.applicant_ui.offers.'.($differLabels[$field] ?? $field)))->implode(', ') }}
+        </p>
+    @endif
 
     <x-ui.panel :title="__('hr_recruitment.applicant_ui.offers.pay')" :subtitle="__('hr_recruitment.applicant_ui.offers.salary_confidential')" :clip="false">
         <div class="grid gap-5 p-4 sm:grid-cols-3">
@@ -28,7 +36,7 @@
 
     <x-ui.panel :title="__('hr_recruitment.applicant_ui.offers.contract_details')" :clip="false">
         <div class="grid gap-5 p-4 sm:grid-cols-2 lg:grid-cols-3">
-            <x-ui.form-select wire:model="contractTypeId" :label="__('hr_recruitment.applicant_ui.offers.contract_type')" :placeholder="__('hr_recruitment.choose')" required>
+            <x-ui.form-select wire:model.live="contractTypeId" :label="__('hr_recruitment.applicant_ui.offers.contract_type')" :placeholder="__('hr_recruitment.choose')" required>
                 @foreach ($options['contractTypes'] as $value => $label)
                     <option value="{{ $value }}">{{ $label }}</option>
                 @endforeach

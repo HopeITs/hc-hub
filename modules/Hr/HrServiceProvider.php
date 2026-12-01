@@ -36,6 +36,7 @@ use Modules\Hr\Console\HrSchedule;
 use Modules\Hr\Console\ImportHrCommand;
 use Modules\Hr\Console\Journeys\DeactivateDepartedEmployees;
 use Modules\Hr\Console\Journeys\SendContractExpirationWarnings;
+use Modules\Hr\Console\Journeys\SendNewColleagueWelcomes;
 use Modules\Hr\Console\Journeys\SendOnboardingStepReminders;
 use Modules\Hr\Console\Journeys\SendOrientationReminders;
 use Modules\Hr\Console\Journeys\TrackRenewalJourneys;
@@ -144,6 +145,7 @@ class HrServiceProvider extends ServiceProvider
             CheckContractAmendmentsCommand::class,
             SendOrientationReminders::class,
             SendOnboardingStepReminders::class,
+            SendNewColleagueWelcomes::class,
             SendContractExpirationWarnings::class,
             TrackRenewalJourneys::class,
             DeactivateDepartedEmployees::class,

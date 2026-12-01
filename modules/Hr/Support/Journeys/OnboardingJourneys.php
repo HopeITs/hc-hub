@@ -14,6 +14,7 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\OnboardingJourney;
 use Modules\Hr\Models\PolicyDocument;
+use Modules\Hr\Support\Checklists\ChecklistWorkflow;
 use Modules\Hr\Support\Contracts\ProbationReviews;
 use Modules\Hr\Support\Employees\DigitalId;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
@@ -86,10 +87,31 @@ class OnboardingJourneys
     /**
      * Start the journey for a volunteer whose first real contract just
      * activated them (the same rule as OnboardingStarter, which hiring uses).
+     * The electronics asked for are what HR left ticked at the hire
+     * ($electronics, item ids); null asks for every item.
+     *
+     * @param  array<int, int|string>|null  $electronics
      */
-    public function startForContract(Employee $employee, Contract $contract): ?OnboardingJourney
+    public function startForContract(Employee $employee, Contract $contract, ?array $electronics = null): ?OnboardingJourney
     {
-        return app(OnboardingStarter::class)($employee, $contract);
+        return app(OnboardingStarter::class)($employee, $contract, $electronics);
+    }
+
+    /**
+     * Put every electronics item on its deliverer's list (HR's pick, the
+     * city's default for the item, or the only IT person). Items nobody is
+     * named for wait until HR picks someone; delivered ones are left alone.
+     */
+    public function assignElectronics(Employee $employee): void
+    {
+        $workflow = app(ChecklistWorkflow::class);
+
+        $this->deliveries->group($employee, ChecklistItem::GROUP_ELECTRONICS)['items']
+            ->each(function (array $item) use ($employee, $workflow): void {
+                if ($item['deliverer'] !== null && ! $item['delivered']) {
+                    $workflow->assignForDelivery($employee, $item['id'], $item['deliverer']);
+                }
+            });
     }
 
     public function scheduleOrientation(Employee $employee, CarbonInterface $date, User $actor): bool
@@ -221,17 +243,18 @@ class OnboardingJourneys
     }
 
     /**
-     * HR picks which IT person of the volunteer's city hands the electronics
-     * over (needed when the city has several). Only someone who is IT of that
-     * city now can be picked.
+     * HR picks who hands the electronics over (needed when an item has nobody
+     * named). Only IT of the volunteer's city, or someone the city's delivery
+     * list names for electronics, can be picked. Items still pending move to
+     * the pick.
      */
     public function chooseElectronicsDeliverer(Employee $employee, int $deliverer, User $actor): bool
     {
-        if (! $this->deliveries->itStaff($employee)->contains('id', $deliverer)) {
+        if (! $this->deliveries->electronicsCandidates($employee)->contains('id', $deliverer)) {
             return false;
         }
 
-        return $this->change($employee, $actor, 'electronics_deliverer_chosen', function (OnboardingJourney $journey) use ($deliverer): ?array {
+        $changed = $this->change($employee, $actor, 'electronics_deliverer_chosen', function (OnboardingJourney $journey) use ($deliverer): ?array {
             if ((int) $journey->electronics_deliverer_id === $deliverer) {
                 return null;
             }
@@ -241,6 +264,12 @@ class OnboardingJourneys
 
             return ['from' => $from, 'to' => $deliverer];
         });
+
+        if ($changed) {
+            $this->assignElectronics($employee->fresh());
+        }
+
+        return $changed;
     }
 
     /** Only once the digital card works: the printed card carries its link. */
@@ -348,24 +377,25 @@ class OnboardingJourneys
         }, $hasContract && ! $hasAccount ? 'hr' : 'system', due: $accountDue, late: $lateAfter($accountDue, $hasAccount), blockedBy: $hasContract ? null : 'contract', note: ! $hasAccount && $hasContract ? 'account-missing' : null);
 
         $electronics = $this->deliveries->group($employee, ChecklistItem::GROUP_ELECTRONICS);
-        $itStaff = $this->deliveries->itStaff($employee);
         $itDeliverer = $this->deliveries->electronicsDeliverer($employee);
+        $candidates = $this->deliveries->electronicsCandidates($employee);
+        $unassigned = $electronics['items']->contains(fn (array $item): bool => $item['deliverer'] === null);
         $electronicsDue = $journey?->dueAfterStart(self::ELECTRONICS_DAYS);
         // IT of the city hands them over: one person is automatic, several wait for HR's pick, none is a problem.
         $steps[] = $this->step('electronics', match (true) {
             $journey === null => self::STATE_WAITING,
             $electronics['complete'] => self::STATE_DONE,
-            ! $electronics['configured'], $itStaff->isEmpty() => self::STATE_PROBLEM,
+            ! $electronics['configured'], $unassigned && $candidates->isEmpty() => self::STATE_PROBLEM,
             default => self::STATE_TODO,
-        }, $journey !== null && $itStaff->count() > 1 && $itDeliverer === null ? 'hr' : 'deliverer', due: $electronicsDue, late: $lateAfter($electronicsDue, $electronics['complete']), blockedBy: $afterContract,
+        }, $journey !== null && $unassigned && $candidates->count() > 1 ? 'hr' : 'deliverer', due: $electronicsDue, late: $lateAfter($electronicsDue, $electronics['complete']), blockedBy: $afterContract,
             note: match (true) {
                 $journey === null || $electronics['complete'] => null,
                 ! $electronics['configured'] => 'electronics-no-items',
-                $itStaff->isEmpty() => 'electronics-no-it',
-                $itDeliverer === null => 'electronics-choose-it',
+                $unassigned && $candidates->isEmpty() => 'electronics-no-it',
+                $unassigned => 'electronics-choose-it',
                 default => null,
             },
-            data: ['items' => $electronics['items'], 'missing' => $electronics['missing'], 'candidates' => $itStaff, 'deliverer' => $itDeliverer]);
+            data: ['items' => $electronics['items'], 'missing' => $electronics['missing'], 'candidates' => $candidates, 'deliverer' => $itDeliverer]);
 
         $card = $this->deliveries->group($employee, ChecklistItem::GROUP_CARD);
         $cardItemsDone = ! $card['configured'] || $card['complete'];

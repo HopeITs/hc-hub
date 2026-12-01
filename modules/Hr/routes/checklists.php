@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Hr\Models\Checklist;
 
 /*
 | HR checklists: the items handed to an employee and taken back. The four
@@ -13,8 +14,9 @@ Route::prefix('hr/checklists')->name('hr.checklists.')->group(function (): void 
         ->can('checklists.view-own')
         ->name('index');
 
+    // IT by position and people named in the delivery list open it too (ChecklistPolicy::deliver).
     Route::livewire('pending-delivers', 'hr::checklists.index')
-        ->can('checklists.deliver')
+        ->can('deliver', Checklist::class)
         ->name('pending-delivers');
 
     Route::livewire('pending-returns', 'hr::checklists.index')

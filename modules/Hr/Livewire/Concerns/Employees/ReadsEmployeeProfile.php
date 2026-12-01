@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Modules\Hr\Enums\BadgeType;
+use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Models\Badge;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Course;
@@ -138,6 +139,30 @@ trait ReadsEmployeeProfile
             && $contract->terminated_at === null
             && $contract->start_date !== null && $contract->start_date->lte($today)
             && $contract->end_date !== null && $contract->end_date->gte($today));
+    }
+
+    /**
+     * The next signed contract of someone with none running today (a hire
+     * before their first day): HR sees when it starts and where they will
+     * work. Null for viewers without the records, or with a running contract.
+     */
+    #[Computed]
+    public function upcomingContract(): ?Contract
+    {
+        if (! $this->canViewRecords || $this->currentContract !== null) {
+            return null;
+        }
+
+        $today = today();
+
+        return $this->contracts
+            ->filter(fn (Contract $contract): bool => $contract->is_active
+                && (int) $contract->type !== ContractTypeEnum::Draft->value
+                && ! $contract->isTerminated()
+                && $contract->start_date !== null && $contract->start_date->gt($today)
+                && $contract->end_date !== null && $contract->end_date->gte($contract->start_date))
+            ->sortBy('start_date')
+            ->first();
     }
 
     /**

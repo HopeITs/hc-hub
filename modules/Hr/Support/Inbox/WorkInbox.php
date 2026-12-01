@@ -95,7 +95,8 @@ final class WorkInbox
 
         $viewer = HrViewer::for($user);
 
-        return $user->canAny(['leaves.decide', 'leaves.review', 'checklists.deliver', 'checklists.receive'])
+        return $user->canAny(['leaves.decide', 'leaves.review', 'checklists.receive'])
+            || $user->can('deliver', Checklist::class)
             || ($this->isHr($viewer) && $user->can('employees.update'))
             || $viewer->reportIds() !== [];
     }
@@ -195,7 +196,7 @@ final class WorkInbox
             ->orderBy('created_at')
             ->limit(self::PerSource);
 
-        if ($self !== null && $user->can('checklists.deliver')) {
+        if ($self !== null && $user->can('deliver', Checklist::class)) {
             $rows = $rows->merge($query()->where('delivered_id', $self)->where('delivered_status', 'pending')->get()
                 ->map(fn (Checklist $item): array => $this->checklistRow($item, 'deliver', $item->created_at)));
         }

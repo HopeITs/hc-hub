@@ -59,7 +59,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.public_link.title')] class 
     {
         return $this->campaign->publicLinks()
             ->where('status', PublicRecruitmentLink::STATUS_ACTIVE)
-            ->where('expires_at', '>', now())
+            ->unexpired()
             ->latest('id')
             ->first();
     }
@@ -187,7 +187,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.public_link.title')] class 
         <div class="space-y-4 p-4">
             @if ($activeLink)
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="font-semibold">{{ __($accepts ? 'hr_recruitment.public_link.active_until' : 'hr_recruitment.public_link.view_only_until', ['date' => $fmt($activeLink->expires_at)]) }}</p>
+                    <p class="font-semibold">{{ $activeLink->expires_at === null
+                        ? __($accepts ? 'hr_recruitment.public_link.active_open_ended' : 'hr_recruitment.public_link.view_only')
+                        : __($accepts ? 'hr_recruitment.public_link.active_until' : 'hr_recruitment.public_link.view_only_until', ['date' => $fmt($activeLink->expires_at)]) }}</p>
                     <x-ui.tone-badge :tone="$accepts ? 'good' : 'neutral'">{{ __($accepts ? 'hr_recruitment.public_link.active' : 'hr_recruitment.public_link.view_only') }}</x-ui.tone-badge>
                 </div>
                 @unless ($accepts)

@@ -1,7 +1,7 @@
 {{--
     The Overview tab of an employee profile: who they are, where they work and
     how to reach them. Included by ⚡show.blade.php; reads $employee,
-    $currentContract, $position and the page's access flags.
+    $currentContract, $upcomingContract, $position and the page's access flags.
 --}}
 @use('Modules\Core\Models\Center')
 @use('Modules\Core\Models\City')
@@ -67,6 +67,10 @@
                 <x-hr::employees.fact :label="__('common.city')" :value="City::nameOf($employee->city_id)" />
                 <x-hr::employees.fact :label="__('hr_employees.fields.direct_manager')" :value="$manager?->name" />
                 <x-hr::employees.fact :label="__('hr_employees.fields.joined_at')" :value="$date($employee->joined_at)" />
+                @if ($upcomingContract !== null)
+                    {{-- A hire before their first day: the position above is the one they start on. --}}
+                    <x-hr::employees.fact :label="__('hr_employees.fields.contract_starts')" :value="__('hr_employees.profile.contract_starts_on', ['date' => $date($upcomingContract->start_date)])" data-test="upcoming-contract" />
+                @endif
                 @if ($canViewRecords)
                     <x-hr::employees.fact :label="__('hr_employees.fields.years_of_service')" :value="trans_choice('hr_employees.count_years', $serviceYears, ['count' => $serviceYears])" />
                 @endif

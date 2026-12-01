@@ -73,6 +73,7 @@ use Modules\Hr\Observers\HrStatisticsObserver;
  * @property CarbonImmutable|null $archived_at when the employee left and was archived instead of deleted
  * @property int|null $archived_by the login that archived them
  * @property CarbonImmutable|null $joined_at
+ * @property CarbonImmutable|null $welcomed_at
  * @property bool $is_board_member
  * @property mixed|null $board_member_started_at
  * @property mixed|null $board_member_end_at
@@ -109,6 +110,7 @@ class Employee extends Model implements TracksActivity
             'board_member_started_at' => 'datetime',
             'board_member_end_at' => 'datetime',
             'joined_at' => 'date',
+            'welcomed_at' => 'datetime',
             'is_active' => 'boolean',
             'archived_at' => 'datetime',
             'is_board_member' => 'boolean',

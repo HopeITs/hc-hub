@@ -106,7 +106,8 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.show')] class extends 
 @php
     $employee = $this->employee;
     $currentContract = $this->currentContract;
-    $position = $currentContract?->position;
+    $upcomingContract = $this->upcomingContract;
+    $position = ($currentContract ?? $upcomingContract)?->position;
     $status = EmployeeStatus::for($employee);
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $ink = 'text-secondary-dark dark:text-ink';

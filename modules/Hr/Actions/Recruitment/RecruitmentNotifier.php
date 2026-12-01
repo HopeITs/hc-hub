@@ -157,10 +157,15 @@ class RecruitmentNotifier
     private function notifyHr(RecruitmentRequest $request, bool $applied): void
     {
         try {
+            // P1: only HR who may open this request (its city in their scope).
+            $scopes = app(RecruitmentScopeResolver::class);
+
             Access::broadcastRecipientsQuery()
                 ->get()
                 ->filter(fn (User $user): bool => Access::activeRoleIs($user, 'HR')
-                    && Access::hasActivePermission($user, 'recruitment-requests.manage'))
+                    && Access::hasActivePermission($user, 'recruitment-requests.manage')
+                    && Access::hasActivePermission($user, 'recruitment-requests.view')
+                    && $scopes->canAccessRequest($user, $request))
                 ->each(fn (User $user) => $this->send(
                     $user, new RecruitmentRequestApprovedForHr($request, $applied),
                 ));
