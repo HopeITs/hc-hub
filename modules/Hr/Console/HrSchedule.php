@@ -64,6 +64,12 @@ final class HrSchedule implements ScheduleSource
         // Critical positions with no holder: HR of the city and the direct manager (once per episode).
         $schedule->command(NotifyCriticalPositionsCommand::class)->dailyAt('07:40')->withoutOverlapping()->onOneServer();
 
+        // The board: next week's meeting opened on Thursday afternoon (and checked each morning in
+        // case the week has none), and the reminder the day before.
+        $schedule->command(EnsureNextBoardMeetingCommand::class)->weeklyOn(4, '14:00')->withoutOverlapping()->onOneServer();
+        $schedule->command(EnsureNextBoardMeetingCommand::class)->dailyAt('07:30')->withoutOverlapping()->onOneServer();
+        $schedule->command(SendBoardMeetingRemindersCommand::class)->dailyAt('08:18')->withoutOverlapping()->onOneServer();
+
         // Recruitment (as the HR app ran it). Due position changes early, before the evening
         // contract runs read the seats; campaign windows every minute; the antivirus safety
         // net, offers past their answer date, interview reminders and rejection emails a down

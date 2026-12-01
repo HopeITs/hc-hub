@@ -16,6 +16,7 @@ use Modules\Hr\Models\RecruitmentApplicant;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\Hr\Support\Assistant\HrAssistant;
+use Modules\Hr\Support\Board\BoardAccess;
 use Modules\Hr\Support\Entitlements\Entitlements;
 use Modules\Hr\Support\Inbox\WorkInbox;
 use Modules\Hr\Support\Recruitment\Access;
@@ -92,6 +93,8 @@ final class HrDestinations implements DestinationSource
             ['hr.leave.index', 'leave_requests', 'cal', 'nav-tree-palm', 'workspace', fn (User $user): bool => $staff($user) && $user->can('leaves.view-own'), 'own' => true],
             ['hr.attendance.timesheets', 'attendance', 'cal', 'nav-calendar-check', 'workspace', fn (User $user): bool => $user->can('attendance.view') || ($staff($user) && $user->can('attendance.view-own'))],
             ['hr.attendance.upload', 'attendance_upload', 'file', 'nav-file-plus', 'workspace', $can('attendance.manage'), 'under' => 'hr.attendance.timesheets'],
+            // The board's meetings: members, the chair and the secretary only (BoardAccess::inMenu).
+            ['hr.board.meetings.index', 'board', 'cal', 'nav-calendar-range', 'workspace', fn (User $user): bool => app(BoardAccess::class)->inMenu($user), 'own' => true],
             ['hr.mail-lists.index', 'mail_lists', 'users', 'nav-inbox', 'workspace', fn (User $user): bool => $staff($user) || $user->can('mail-lists.manage')],
             ['hr.checklists.index', 'checklists', 'check', 'nav-list-checks', 'workspace', $can('checklists.view-own', 'checklists.view-all', 'checklists.manage')],
             ['hr.archives.mine', 'my_folders', 'file', 'nav-folder-open', 'workspace', fn (User $user): bool => $staff($user) && $user->can('archives.view'), 'own' => true],

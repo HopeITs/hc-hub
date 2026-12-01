@@ -79,6 +79,10 @@ $hrGroups = [
     // defaults (HR, administrators); `assign` adds, marks done and revokes a person's items (HR in
     // their city, a manager for direct reports only: Modules\Hr\Support\Entitlements\Entitlements).
     'entitlements' => ['manage-library', 'assign'],
+    // The board's meetings (hc-hr batch I): the chair schedules and decides absences (manage), the
+    // secretary keeps attendance and writes the minutes (write-minutes). Members need neither:
+    // Modules\Hr\Support\Board\BoardAccess knows them by the employee's board flag.
+    'board-meetings' => ['manage', 'write-minutes'],
     'recruitment-requests' => ['view', 'manage', 'submit', 'cancel', 'approve', 'reject', 'request-changes', 'direct-open', 'export', 'approve-finance', 'submit-without-manager'],
     'recruitment-vacancies' => ['view', 'manage'],
     'recruitment-campaigns' => ['view', 'manage'],

@@ -26,10 +26,12 @@ use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Console\ApplyContractAmendmentsCommand;
 use Modules\Hr\Console\BackfillEntitlementsCommand;
+use Modules\Hr\Console\CheckBoardAccessCommand;
 use Modules\Hr\Console\CheckContractAmendmentsCommand;
 use Modules\Hr\Console\CopyHrFilesCommand;
 use Modules\Hr\Console\CreateMissingAccountsCommand;
 use Modules\Hr\Console\DeactivateExpiredContractsCommand;
+use Modules\Hr\Console\EnsureNextBoardMeetingCommand;
 use Modules\Hr\Console\HrSchedule;
 use Modules\Hr\Console\ImportHrCommand;
 use Modules\Hr\Console\Journeys\DeactivateDepartedEmployees;
@@ -49,6 +51,7 @@ use Modules\Hr\Console\RemindMissingLeavingReasonsCommand;
 use Modules\Hr\Console\ReportAccountGapsCommand;
 use Modules\Hr\Console\ReportRecruitmentAccessCommand;
 use Modules\Hr\Console\SendAttendanceRemindersCommand;
+use Modules\Hr\Console\SendBoardMeetingRemindersCommand;
 use Modules\Hr\Console\SendLeaveDecisionRemindersCommand;
 use Modules\Hr\Console\StartProbationReviewsCommand;
 use Modules\Hr\Console\SyncOrgRolesCommand;
@@ -62,6 +65,7 @@ use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\MailList;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Access\OrgRoleSync;
+use Modules\Hr\Support\Calendar\BoardCalendarLayer;
 use Modules\Hr\Support\Calendar\HolidayCalendarLayer;
 use Modules\Hr\Support\Calendar\LeaveCalendarLayer;
 use Modules\Hr\Support\CriticalPositions\CandidateAiRanker;
@@ -155,6 +159,9 @@ class HrServiceProvider extends ServiceProvider
             NotifyBirthdayConflictsCommand::class,
             NotifyCriticalPositionsCommand::class,
             PurgeUploadedPunchesCommand::class,
+            CheckBoardAccessCommand::class,
+            EnsureNextBoardMeetingCommand::class,
+            SendBoardMeetingRemindersCommand::class,
             AnalyzeRecruitmentCvs::class,
             ApplyDueRecruitmentRequests::class,
             CheckRecruitmentScanner::class,
@@ -289,6 +296,7 @@ class HrServiceProvider extends ServiceProvider
         $modules->addSubjectLinks(HrSubjectLinks::class);
         $modules->addCalendarLayer(HolidayCalendarLayer::class);
         $modules->addCalendarLayer(LeaveCalendarLayer::class);
+        $modules->addCalendarLayer(BoardCalendarLayer::class);
         $modules->addTimeline(ContractsTimelineSource::class);
         $modules->addTimeline(EquipmentTimelineSource::class);
         $modules->addTimeline(JourneysTimelineSource::class);

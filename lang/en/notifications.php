@@ -228,6 +228,7 @@ return [
         'hr-leave' => 'HR: leave',
         'hr-contracts' => 'HR: contracts',
         'hr-positions' => 'HR: positions',
+        'board' => 'Board meetings',
         'system' => 'System',
     ],
 

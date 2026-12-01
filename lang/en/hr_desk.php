@@ -114,6 +114,12 @@ return [
             'pending' => 'Waiting',
             'upcoming' => 'Accepted, ahead',
         ],
+        'board-meeting' => [
+            'title' => 'Next board meeting',
+            'description' => 'When the board meets next, and the follow-ups waiting on you.',
+            'tagline' => 'For the board',
+            'empty' => 'No board meeting is scheduled.',
+        ],
         'next-holiday' => [
             'title' => 'Next holiday',
             'description' => 'The holidays that reach you in the next 60 days.',

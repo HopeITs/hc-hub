@@ -27,10 +27,14 @@ test('the schedule is exactly these jobs at these times', function () {
         ->all();
 
     expect($scheduled)->toBe([
+        'access:sync-org-roles | 55 21 * * * | no overlap | one server',
         'annual-plans:remind | 0 7 * * * | no overlap | one server',
         'annual-plans:scan-milestones | * * * * * | no overlap | every server',
         'attendance:send-reminders | 15 8 * * * | no overlap | one server',
         'birthday:notify-conflicts | 25 8 * * * | no overlap | one server',
+        'board:ensure-next-meeting | 0 14 * * 4 | no overlap | one server',
+        'board:ensure-next-meeting | 30 7 * * * | no overlap | one server',
+        'board:send-reminders | 18 8 * * * | no overlap | one server',
         'cache:prune-expired | 0 * * * * | no overlap | every server',
         'contracts:amendments-check | 0 6 * * 0 | may overlap | one server',
         'contracts:apply-amendments | 25 21 * * * | no overlap | one server',
