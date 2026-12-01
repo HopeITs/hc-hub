@@ -151,7 +151,11 @@ test('HR makes a key shown once and a city HR reaches only its own centers', fun
 
     // Shown once: after "Done" the page no longer has it, and the database never did.
     $page->call('hideKey')->assertDontSee($key);
-    Livewire::actingAs($hr)->test('hr::attendance.devices')->assertDontSee($key)->assertSee('zk_••••'.substr($key, -4));
+    // The key's hint is technical detail: IT (super-admin) sees it, HR does not.
+    Livewire::actingAs($hr)->test('hr::attendance.devices')->assertDontSee($key)->assertDontSee('zk_••••');
+    $it = User::factory()->role('super-admin')->create();
+    $it->givePermissionTo(['attendance.view-own', 'attendance.view', 'attendance.manage']);
+    Livewire::actingAs($it->refresh())->test('hr::attendance.devices')->assertDontSee($key)->assertSee('zk_••••'.substr($key, -4));
 
     // A city HR of another city cannot make or revoke a key for this device.
     Livewire::actingAs($homsHr)->test('hr::attendance.devices')->call('createKey', $device->id)->assertForbidden();

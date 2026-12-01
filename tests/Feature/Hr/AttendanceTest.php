@@ -154,8 +154,10 @@ test('the timesheet counts worked days, overtime, weekends and leave, and waits 
     ($this->punch)($employee, '2026-09-08 09:00:00'); // Tue: an ordinary day
     ($this->punch)($employee, '2026-09-08 17:00:00');
     ($this->punch)($employee, '2026-09-09 09:05:00'); // Wed: one punch; Thu 10: nothing
-    ($this->punch)($employee, '2026-09-12 10:00:00'); // Sat: 2 hours on a weekend
+    ($this->punch)($employee, '2026-09-12 10:00:00'); // Sat: 2 hours on a weekend; Sun 13: the same
     ($this->punch)($employee, '2026-09-12 12:00:00');
+    ($this->punch)($employee, '2026-09-13 10:00:00');
+    ($this->punch)($employee, '2026-09-13 12:00:00');
 
     // Fri 11: accepted leave for the whole day.
     LeaveRequest::factory()->for(LeaveBalance::factory()->for($employee->allContracts()->first()))->create([
@@ -177,7 +179,10 @@ test('the timesheet counts worked days, overtime, weekends and leave, and waits 
         ->and($rows['2026-09-11']['kind'])->toBe(Timesheet::LEAVE)
         ->and($rows['2026-09-11']['leave_hours'])->toBe(8.0)
         ->and($rows['2026-09-12']['kind'])->toBe(Timesheet::WEEKEND)
-        ->and($rows['2026-09-12']['overtime_minutes'])->toBe(120)
+        // Saturday of a Saturday + Sunday center is a plain working day when called in: no overtime.
+        ->and($rows['2026-09-12']['overtime_minutes'])->toBe(0)
+        ->and($rows['2026-09-13']['overtime_minutes'])->toBe(120)
+        ->and($rows['2026-09-12']['leave_hours'])->toBe(0.0)
         ->and($sheet['totals']['overtime_hours'])->toBe(3.0)
         ->and($sheet['totals']['leave_hours'])->toBe(8.0);
 
@@ -441,7 +446,23 @@ test('a public holiday or a feast is a day off with its name, never a day to ans
 
     foreach (['2026-09-15', '2026-09-16', '2026-09-17'] as $date) {
         expect($rows[$date]['kind'])->toBe(Timesheet::HOLIDAY)
-            ->and($rows[$date]['decidable'])->toBeFalse();
+            ->and($rows[$date]['decidable'])->toBeFalse()
+            ->and($rows[$date]['leave_hours'])->toBe(0.0);
+    }
+
+    // A leave that happens to cover the feast is not counted as leave on those days.
+    LeaveRequest::factory()->for(LeaveBalance::factory()->for($employee->allContracts()->first()))->create([
+        'status' => LeaveRequestStatus::Accepted->value,
+        'start_at' => '2026-09-15 00:00:00',
+        'end_at' => '2026-09-17 23:59:59',
+    ]);
+
+    $withLeave = collect(app(Timesheet::class)->forEmployee($employee, $this->september)['rows'])->keyBy(fn (array $row): string => $row['date']->toDateString());
+
+    foreach (['2026-09-15', '2026-09-16', '2026-09-17'] as $date) {
+        expect($withLeave[$date]['kind'])->toBe(Timesheet::HOLIDAY)
+            ->and($withLeave[$date]['leave_hours'])->toBe(0.0)
+            ->and($withLeave[$date]['leave_type'])->toBeNull();
     }
 
     // The person's calendar shows the feast by name, and the day cannot be opened as a question.

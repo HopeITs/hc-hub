@@ -231,12 +231,20 @@ class Timesheet
 
             if ($isWeekend || isset($holidayCache[$key][$date])) {
                 $row['kind'] = $isWeekend ? self::WEEKEND : self::HOLIDAY;
-                $row['leave_hours'] = $daily;
+                // Neither a weekly day off nor an official holiday is leave the employee took (HR-034):
+                // no leave hours, and a leave that falls on one is not counted as leave. Both stay a paid day.
+                $row['leave_hours'] = 0.0;
                 $row['working_days'] = 1.0;
                 $row['note'] = $isWeekend ? null : $holidayCache[$key][$date];
                 $row['paid_off_day'] = true;
 
-                if ($overtime['weekend_counts_fully'] && $workedMinutes !== null) {
+                // Saturday of a Saturday + Sunday center is the sixth day a center may call in when
+                // needed: worked, it is a plain working day, not overtime.
+                $saturdayOfTwoDayWeekend = $isWeekend && $day->dayOfWeek === 6 && in_array(0, $weekends, true);
+
+                if ($saturdayOfTwoDayWeekend && $workedMinutes !== null) {
+                    $row['overtime_minutes'] = $this->overtimeMinutes($workedMinutes, $daily, $overtime);
+                } elseif ($overtime['weekend_counts_fully'] && $workedMinutes !== null) {
                     $row['overtime_minutes'] = intdiv($workedMinutes, $block) * $block;
                 }
 
