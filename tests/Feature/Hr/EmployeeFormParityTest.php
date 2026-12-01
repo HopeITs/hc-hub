@@ -134,7 +134,7 @@ test('an employee with a login sees it ticked, and the login follows a new usern
 });
 
 test('the first save of a new record offers a draft contract and opens the record', function () {
-    ContractType::factory()->create();
+    ContractType::query()->find(1) ?? ContractType::factory()->create(['id' => 1]);
     $program = Program::factory()->unassigned()->create(['is_active' => true]);
     $position = Position::factory()->create(['city_id' => $this->city->id, 'program_id' => $program->id, 'is_active' => true]);
 
