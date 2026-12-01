@@ -13,20 +13,12 @@
     <div class="mt-6 grid gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {{-- Level ladder with its words --}}
         <div class="space-y-6">
-            <div>
-                <label for="defaultLevel" class="block text-sm font-semibold">{{ $t('default_qualification') }}</label>
-                <select id="defaultLevel" wire:model="defaultLevel"
-                        aria-describedby="defaultLevel-hint @error('defaultLevel') defaultLevel-error @enderror"
-                        @error('defaultLevel') aria-invalid="true" @enderror
-                        class="mt-1 w-full max-w-xs rounded-control border-neutral-300 text-body shadow-e1 focus:border-primary focus:ring-2 focus:ring-neutral-200">
-                    <option value="">{{ $t('no_default') }}</option>
-                    @foreach ($levels as $level)
-                        <option value="{{ $level }}">{{ $levelLabel($level) }}</option>
-                    @endforeach
-                </select>
-                <p id="defaultLevel-hint" class="mt-1 text-small text-secondary-medium dark:text-ink-muted">{{ $t('default_qualification_hint') }}</p>
-                @error('defaultLevel') <p id="defaultLevel-error" class="mt-1 text-body text-primary">{{ $message }}</p> @enderror
-            </div>
+            <x-ui.form-select class="max-w-xs" id="defaultLevel" wire:model="defaultLevel" :label="$t('default_qualification')" :help="$t('default_qualification_hint')">
+                <option value="">{{ $t('no_default') }}</option>
+                @foreach ($levels as $level)
+                    <option value="{{ $level }}">{{ $levelLabel($level) }}</option>
+                @endforeach
+            </x-ui.form-select>
 
             <div>
                 <h3 class="text-body font-medium text-secondary-medium dark:text-ink-muted">{{ $t('keywords_title') }}</h3>

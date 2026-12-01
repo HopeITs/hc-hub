@@ -16,23 +16,17 @@
                 <span x-text="ui.changes[Math.min(changes.length, 40)]">{{ $t('no_changes') }}</span>
             </p>
             <span x-cloak x-show="changes.length" class="flex items-center gap-3 text-small">
-                <button type="button" @click="showChanges = ! showChanges" :aria-expanded="showChanges"
-                        class="cursor-pointer rounded-inset font-semibold text-neutral-800 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-800 focus-visible:outline-2 focus-visible:outline-primary"
-                        x-text="showChanges ? @js($t('hide_changes')) : @js($t('show_changes'))"></button>
-                <button type="button" @click="discard()"
-                        class="cursor-pointer rounded-inset text-secondary-medium dark:text-ink-muted underline decoration-neutral-300 underline-offset-4 hover:text-secondary-dark dark:text-ink focus-visible:outline-2 focus-visible:outline-primary">{{ $t('discard') }}</button>
+                <x-ui.button tone="ghost" size="sm" x-on:click="showChanges = ! showChanges" x-bind:aria-expanded="showChanges"><span x-text="showChanges ? @js($t('hide_changes')) : @js($t('show_changes'))">{{ $t('show_changes') }}</span></x-ui.button>
+                <x-ui.button tone="ghost" size="sm" x-on:click="discard()">{{ $t('discard') }}</x-ui.button>
             </span>
             @if ($customised)
                 <span x-show="! changes.length && ! confirmingReset" class="text-small">
-                    <button type="button" @click="confirmingReset = true"
-                            class="cursor-pointer rounded-inset text-secondary-medium dark:text-ink-muted underline decoration-neutral-300 underline-offset-4 hover:text-secondary-dark dark:text-ink focus-visible:outline-2 focus-visible:outline-primary">{{ $t('reset') }}</button>
+                    <x-ui.button tone="ghost" size="sm" x-on:click="confirmingReset = true">{{ $t('reset') }}</x-ui.button>
                 </span>
                 <span x-cloak x-show="confirmingReset" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-small" role="group" aria-label="{{ $t('reset') }}">
                     <span class="text-neutral-800">{{ $t('reset_confirm') }}</span>
-                    <button type="button" wire:click="resetToDefaults" wire:loading.attr="disabled" wire:target="resetToDefaults" @click="confirmingReset = false"
-                            class="cursor-pointer rounded-inset font-semibold text-secondary-dark dark:text-ink underline decoration-neutral-400 underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary">{{ $t('confirm_reset') }}</button>
-                    <button type="button" @click="confirmingReset = false"
-                            class="cursor-pointer rounded-inset text-secondary-medium dark:text-ink-muted underline decoration-neutral-300 underline-offset-4 hover:text-secondary-dark dark:text-ink focus-visible:outline-2 focus-visible:outline-primary">{{ $t('cancel') }}</button>
+                    <x-ui.button tone="danger" size="sm" wire:click="resetToDefaults" wire:loading.attr="disabled" wire:target="resetToDefaults" x-on:click="confirmingReset = false">{{ $t('confirm_reset') }}</x-ui.button>
+                    <x-ui.button tone="ghost" size="sm" x-on:click="confirmingReset = false">{{ $t('cancel') }}</x-ui.button>
                 </span>
             @endif
             <p x-cloak x-show="changes.length" class="hidden basis-full text-small text-secondary-medium dark:text-ink-muted sm:block">{{ $t('form_hint') }}</p>

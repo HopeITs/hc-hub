@@ -56,3 +56,13 @@ test('recruitment pages keep to the shared pager, button and width rules', funct
 
     expect(substr_count($rules->getContents(), "\n"))->toBeLessThan(750);
 });
+
+test('the indicator rules page uses the shared fields for its two defaults', function () {
+    Livewire::actingAs(recruitmentSuperAdmin())->test('hr::recruitment.indicators.rules')
+        ->assertSeeHtml('id="defaultYears"')
+        ->assertSeeHtml('id="defaultLevel"')
+        ->assertDontSeeHtml('<select id="defaultLevel"')
+        ->set('defaultYears', '99')
+        ->call('save')
+        ->assertHasErrors('defaultYears');
+});

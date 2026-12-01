@@ -10,19 +10,8 @@
         <p x-cloak x-show="! $wire.enabled.experience" class="inline-flex items-center gap-1.5 rounded-control border border-neutral-300 bg-white dark:bg-surface-1 px-2.5 py-1 text-small font-medium text-secondary-dark"><span aria-hidden="true" class="size-1.5 rounded-full bg-neutral-400"></span>{{ $t('switched_off') }}</p>
     </div>
 
-    <div class="mt-5 flex flex-wrap items-start gap-x-4 gap-y-1">
-        <div>
-            <label for="defaultYears" class="block text-sm font-semibold">{{ $t('default_experience') }}</label>
-            <input id="defaultYears" type="number" dir="ltr" inputmode="numeric" min="0" max="50" wire:model="defaultYears"
-                   aria-describedby="defaultYears-hint @error('defaultYears') defaultYears-error @enderror"
-                   @error('defaultYears') aria-invalid="true" @enderror
-                   class="mt-1 w-28 rounded-control border-neutral-300 text-body tabular-nums shadow-e1 focus:border-primary focus:ring-2 focus:ring-neutral-200">
-        </div>
-        <div class="max-w-xl pt-1 sm:pt-7">
-            <p id="defaultYears-hint" class="text-small text-secondary-medium dark:text-ink-muted">{{ $t('default_experience_hint') }}</p>
-            @error('defaultYears') <p id="defaultYears-error" class="mt-1 text-body text-primary">{{ $message }}</p> @enderror
-        </div>
-    </div>
+    <x-ui.form-input class="mt-5 max-w-xl" id="defaultYears" type="number" dir="ltr" inputmode="numeric" min="0" max="50" wire:model="defaultYears"
+                     :label="$t('default_experience')" :help="$t('default_experience_hint')" />
 
     <div class="mt-6">
         {{-- Matrix: each answer's range is edited in its own row header --}}
@@ -107,18 +96,10 @@
                                 :class="selected?.kind === 'cv' ? 'bg-selection' : 'bg-white dark:bg-surface-1'">
                                 <label for="cvYears" class="sr-only">{{ $t('cv_years_label') }}</label>
                                 <span class="flex items-center gap-1">
-                                    <button type="button" @click="cvYears = Math.max(0, cvYears - 1)"
-                                            class="grid size-6 cursor-pointer place-items-center rounded-control text-secondary-dark sm:size-7 hover:bg-neutral-100 dark:bg-surface-3 focus-visible:outline-2 focus-visible:outline-primary"
-                                            aria-label="{{ $t('fewer_years') }}">
-                                        <flux:icon.minus variant="micro" class="size-4" />
-                                    </button>
+                                    <x-ui.button tone="ghost" size="sm" icon="minus" x-on:click="cvYears = Math.max(0, cvYears - 1)" :aria-label="$t('fewer_years')" />
                                     <input id="cvYears" type="number" dir="ltr" min="0" max="50" x-model.number="cvYears"
                                            class="w-10 rounded-control border-neutral-300 px-1 py-1 text-center text-body tabular-nums sm:w-12 focus:border-primary focus:ring-2 focus:ring-neutral-200">
-                                    <button type="button" @click="cvYears = Math.min(50, cvYears + 1)"
-                                            class="grid size-6 cursor-pointer place-items-center rounded-control text-secondary-dark sm:size-7 hover:bg-neutral-100 dark:bg-surface-3 focus-visible:outline-2 focus-visible:outline-primary"
-                                            aria-label="{{ $t('more_years') }}">
-                                        <flux:icon.plus variant="micro" class="size-4" />
-                                    </button>
+                                    <x-ui.button tone="ghost" size="sm" icon="plus" x-on:click="cvYears = Math.min(50, cvYears + 1)" :aria-label="$t('more_years')" />
                                 </span>
                                 <span class="mt-0.5 block text-small font-normal text-secondary-medium dark:text-ink-muted">{{ $t('cv_years_label') }}</span>
                             </th>
