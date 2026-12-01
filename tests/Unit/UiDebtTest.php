@@ -76,7 +76,7 @@ test('UI debt never goes up', function () {
         'smallFonts' => 0,
         'arbitraryTextSizes' => 18,
         'rawButtons' => 616,
-        'importantOverrides' => 397,
+        'importantOverrides' => 394,
         'rawHexColours' => 25,
     ];
 

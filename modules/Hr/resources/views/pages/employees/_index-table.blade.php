@@ -22,14 +22,14 @@
         @endif
     </x-ui.empty-state>
 @else
-    <x-ui.data-table :caption="__('hr_employees.titles.index')">
+    <x-ui.data-table loading-target="search,view,city,program,department,gotoPage,nextPage,previousPage,clearFilters" :caption="__('hr_employees.titles.index')">
         <x-slot:head>
             <th>{{ __('common.name') }}</th>
             <th>{{ __('hr_employees.fields.position') }}</th>
             <th>{{ __('hr_employees.fields.work_email') }}</th>
-            <th class="w-36!">{{ __('common.city') }}</th>
-            <th class="w-40!">{{ __('common.status') }}</th>
-            <th class="w-36!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+            <th class="w-36">{{ __('common.city') }}</th>
+            <th class="w-40">{{ __('common.status') }}</th>
+            <th class="w-36"><span class="sr-only">{{ __('common.actions') }}</span></th>
         </x-slot:head>
 
         @foreach ($employees as $employee)
@@ -74,7 +74,7 @@
                 <td>
                     <x-hr::employees.status-badge :status="$status" />
                     @if ($needsReview)
-                        <span class="ms-1 rounded-md bg-status-warn-soft px-1.5 py-0.5 text-xs font-semibold text-status-warn" data-test="needs-review">{{ __('hr_employees.needs_review') }}</span>
+                        <x-ui.chip tone="warn" icon="clock" class="ms-1" data-test="needs-review">{{ __('hr_employees.needs_review') }}</x-ui.chip>
                     @endif
                 </td>
                 <td>
@@ -112,7 +112,5 @@
         @endforeach
     </x-ui.data-table>
 
-    <div class="mt-3">
-        <flux:pagination :paginator="$employees" scroll-to="#hr-employees-heading" />
-    </div>
+    <x-ui.pager class="mt-3" :paginator="$employees" scroll-to="#hr-employees-heading" />
 @endif
