@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace Modules\Hr\Support\Attendance;
 
 use Carbon\CarbonImmutable;
+use DateTimeInterface;
+use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use Throwable;
 
 /**
  * Reads the attendance report exported from ZKTeco's Attendance Management program (columns
  * AC-No, Name, Time, State, ...) and returns one entry per punch: the device number and the time.
  *
- * Two forms are read: the program's own .xls export, which is an old Excel 5 stream made only of
- * text cells (read directly, see readRawLabels()), and a .csv / .txt saved from it. A modern
- * workbook (.xlsx, or an .xls Excel re-saved) needs a spreadsheet library the hub does not have:
- * it is refused with a message asking for the program's own file or a CSV.
+ * Three forms are read: the program's own .xls export, which is an old Excel 5 stream made only of
+ * text cells (read directly, see readRawLabels()), a .csv / .txt saved from it, and a modern .xlsx
+ * workbook (first sheet that holds the columns, read with openspout). An .xls that Excel re-saved
+ * (an OLE container) is refused with a message asking for the program's own file, an .xlsx or a CSV.
  */
 class DeviceReportReader
 {
@@ -69,12 +71,64 @@ class DeviceReportReader
             return $this->readRawLabels($path);
         }
 
-        // An OLE container (D0 CF 11 E0) or a zip (PK): a workbook saved by Excel.
-        if (str_starts_with($head, "\xD0\xCF\x11\xE0") || str_starts_with($head, "PK\x03\x04")) {
+        // A zip (PK): a modern .xlsx workbook.
+        if (str_starts_with($head, "PK\x03\x04")) {
+            return $this->readWorkbook($path);
+        }
+
+        // An OLE container (D0 CF 11 E0): an .xls that Excel opened and saved again.
+        if (str_starts_with($head, "\xD0\xCF\x11\xE0")) {
             throw new UnreadableReport('hr_attendance.upload.workbook');
         }
 
         return $this->readCsv($path);
+    }
+
+    /**
+     * Every row of the first sheet of an .xlsx that holds the device and time columns.
+     *
+     * @return list<array<int, string>>
+     */
+    private function readWorkbook(string $path): array
+    {
+        $reader = new XlsxReader;
+
+        try {
+            $reader->open($path);
+            $first = null;
+
+            foreach ($reader->getSheetIterator() as $sheet) {
+                $rows = [];
+
+                foreach ($sheet->getRowIterator() as $row) {
+                    $rows[] = array_map($this->workbookCell(...), $row->toArray());
+                }
+
+                $first ??= $rows;
+
+                try {
+                    $this->findHeader($rows);
+
+                    return $rows;
+                } catch (UnreadableReport) {
+                    continue;
+                }
+            }
+
+            return $first ?? [];
+        } catch (Throwable) {
+            throw new UnreadableReport('hr_attendance.upload.workbook');
+        } finally {
+            try {
+                $reader->close();
+            } catch (Throwable) {
+            }
+        }
+    }
+
+    private function workbookCell(mixed $value): string
+    {
+        return $value instanceof DateTimeInterface ? $value->format('d/m/Y H:i') : trim((string) $value);
     }
 
     /**

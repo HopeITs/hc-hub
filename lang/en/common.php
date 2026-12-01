@@ -3,6 +3,9 @@
 return [
     'accounts' => 'Accounts',
     'actions' => 'Actions',
+    'export_excel' => 'Export to Excel',
+    'yes' => 'Yes',
+    'no' => 'No',
     'filter_choice' => ':label, :choice',
     'add' => 'Add',
     'active' => 'Active',

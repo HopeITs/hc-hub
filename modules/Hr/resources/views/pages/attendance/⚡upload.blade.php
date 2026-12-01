@@ -210,7 +210,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
             <form method="POST" action="{{ route('hr.attendance.upload.store') }}" enctype="multipart/form-data" class="grid gap-y-2" data-attendance-upload-form>
                 @csrf
                 <label for="attendance-report" class="form-label">{{ __('hr_attendance.upload.choose') }} <span class="form-required" aria-hidden="true">*</span></label>
-                <input id="attendance-report" type="file" name="report" accept=".xls,.csv,.txt" required aria-describedby="attendance-report-help"
+                <input id="attendance-report" type="file" name="report" accept=".xls,.xlsx,.csv,.txt" required aria-describedby="attendance-report-help"
                     class="block w-full max-w-xl rounded-md border border-panel-border bg-white px-3 py-2 text-sm dark:bg-surface-1" data-test="attendance-file">
                 <p id="attendance-report-help" class="text-xs {{ $muted }}">{{ __('hr_attendance.upload.file-help') }}</p>
                 @error('report')

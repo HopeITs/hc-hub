@@ -64,6 +64,12 @@ return [
         'name' => 'Name',
         'count' => 'Actions',
         'extra' => 'Detail',
+        'metric' => 'Metric',
+        'value' => 'Value',
+        'period_days' => 'Period (days)',
+        'date' => 'Date',
+        'hour' => 'Hour',
+        'users' => 'Users',
     ],
     'fields' => [
         'title' => 'Title',

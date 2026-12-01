@@ -21,7 +21,7 @@ class AttendanceUploadController extends Controller
 {
     public const DISK = 'local';
 
-    public const EXTENSIONS = ['xls', 'csv', 'txt'];
+    public const EXTENSIONS = ['xls', 'xlsx', 'csv', 'txt'];
 
     public static function folder(int $userId): string
     {

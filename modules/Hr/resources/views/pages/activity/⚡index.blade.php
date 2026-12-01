@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\XlsxExport;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
@@ -12,6 +13,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The old HR app's activity log (hr_activity_log), read only: who changed
@@ -83,6 +85,40 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
     #[Computed]
     public function rows(): LengthAwarePaginator
     {
+        return $this->filtered()->orderByDesc('id')->paginate(25);
+    }
+
+    /**
+     * Every entry behind the filters as an .xlsx workbook, newest first, with the full old and new values.
+     */
+    public function exportXlsx(): StreamedResponse
+    {
+        abort_unless(auth()->user()->isAdministrator() || auth()->user()->can('activity-log.view'), 403);
+
+        $names = $this->causers;
+
+        return XlsxExport::download(
+            'hr_activity_'.now()->format('Y-m-d').'.xlsx',
+            [
+                __('hr_communications.activity.columns.when'), __('hr_communications.activity.columns.who'), __('hr_communications.activity.event'),
+                __('hr_communications.activity.area'), __('hr_communications.activity.columns.what'), __('hr_communications.activity.columns.changes'),
+            ],
+            $this->filtered()->lazyByIdDesc(500)->map(fn (object $row): array => [
+                (string) $row->created_at,
+                $row->causer_id ? ($names[(int) $row->causer_id] ?? '#'.$row->causer_id) : __('hr_communications.activity.system'),
+                $row->event ? __('hr_communications.activity.events.'.$row->event) : '',
+                (string) $row->log_name,
+                trim(class_basename((string) $row->subject_type).($row->subject_id ? ' #'.$row->subject_id : '').' · '.$row->description, ' ·'),
+                collect($this->changesOf($row->properties, full: true))
+                    ->map(fn (array $pair, string $field): string => $field.': '.$pair[0].' → '.$pair[1])
+                    ->implode("
+"),
+            ]),
+        );
+    }
+
+    private function filtered(): Builder
+    {
         $term = trim($this->search);
 
         return DB::table('hr_activity_log')
@@ -95,9 +131,7 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
             ->when($term !== '', fn (Builder $query) => $query->where(fn (Builder $match) => $match
                 ->where('description', 'like', '%'.App\Support\Like::escape($term).'%')
                 ->orWhere('subject_type', 'like', '%'.App\Support\Like::escape($term).'%')
-                ->orWhere('properties', 'like', '%'.App\Support\Like::escape($term).'%')))
-            ->orderByDesc('id')
-            ->paginate(25);
+                ->orWhere('properties', 'like', '%'.App\Support\Like::escape($term).'%')));
     }
 
     public function hasFilters(): bool
@@ -126,11 +160,11 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
     }
 
     /**
-     * The changed fields of one entry: field => [old, new].
+     * The changed fields of one entry: field => [old, new]. Values are cut to 120 characters unless $full.
      *
      * @return array<string, array{0: string, 1: string}>
      */
-    public function changesOf(?string $properties): array
+    public function changesOf(?string $properties, bool $full = false): array
     {
         $data = json_decode((string) $properties, true);
 
@@ -143,20 +177,22 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
         $changes = [];
 
         foreach (array_unique([...array_keys($old), ...array_keys($new)]) as $field) {
-            $changes[(string) $field] = [$this->shown($old[$field] ?? null), $this->shown($new[$field] ?? null)];
+            $changes[(string) $field] = [$this->shown($old[$field] ?? null, $full), $this->shown($new[$field] ?? null, $full)];
         }
 
         return $changes;
     }
 
-    private function shown(mixed $value): string
+    private function shown(mixed $value, bool $full = false): string
     {
-        return match (true) {
+        $text = match (true) {
             $value === null => '—',
             is_bool($value) => $value ? '✓' : '✗',
-            is_scalar($value) => mb_strimwidth((string) $value, 0, 120, '…'),
-            default => mb_strimwidth((string) json_encode($value, JSON_UNESCAPED_UNICODE), 0, 120, '…'),
+            is_scalar($value) => (string) $value,
+            default => (string) json_encode($value, JSON_UNESCAPED_UNICODE),
         };
+
+        return $full ? $text : mb_strimwidth($text, 0, 120, '…');
     }
 
     private function validDate(string $value): bool
@@ -177,6 +213,7 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
     {{-- Back to the hub's own log: the two share one sidebar link. --}}
     <x-slot:actions>
         <x-ui.button icon="clock" :href="route('activity.index')" wire:navigate data-activity-current-log>{{ __('hr_communications.activity.current_log') }}</x-ui.button>
+        <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-hr-activity">{{ __('common.export_excel') }}</x-ui.button>
     </x-slot:actions>
 
     <x-slot:search>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\XlsxExport;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -12,8 +13,11 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
+use Modules\Hr\Enums\ContractStatus;
 use Modules\Hr\Models\Contract;
+use Modules\Hr\Support\Contracts\ContractOptions;
 use Modules\Hr\Support\Employees\HrAccess;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 new #[Layout('layouts::desk'), Title('hr_contracts.titles.index')] class extends Component {
     use WithPagination;
@@ -61,6 +65,44 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.index')] class extends
     #[Computed]
     public function contracts(): LengthAwarePaginator
     {
+        return $this->listQuery()->paginate(25);
+    }
+
+    /** The contracts behind the filters and the chosen view, every page of them, as an .xlsx workbook. */
+    public function exportXlsx(): StreamedResponse
+    {
+        Gate::authorize('contracts.export');
+
+        return XlsxExport::download(
+            'contracts_'.now()->format('Y-m-d').'.xlsx',
+            [
+                __('hr_employees.fields.id'), __('hr_contracts.fields.employee_id'), __('common.city'), __('hr_contracts.fields.position_id'),
+                __('common.program'), __('hr_contracts.fields.contract_type_id'), __('hr_contracts.fields.start_date'),
+                __('hr_contracts.fields.end_date'), __('hr_contracts.fields.terminated_at'), __('hr_contracts.fields.auto_renew'),
+                __('common.status'),
+            ],
+            $this->listQuery()->lazy(200)->map(fn (Contract $contract): array => [
+                $contract->id,
+                $contract->employee?->name,
+                City::nameOf($contract->employee?->city_id),
+                $contract->position?->title,
+                $contract->position ? Program::nameOf($contract->position->program_id) : '',
+                ContractOptions::typeName($contract->contract_type_id),
+                $contract->start_date,
+                $contract->end_date,
+                $contract->terminated_at,
+                __($contract->auto_renew ? 'common.yes' : 'common.no'),
+                ContractStatus::for($contract)->label(),
+            ]),
+            sheetName: __('hr_contracts.titles.index'),
+        );
+    }
+
+    /**
+     * @return Builder<Contract>
+     */
+    protected function listQuery(): Builder
+    {
         return $this->filteredQuery()
             ->inView($this->view)
             ->select(['contracts.id', 'contracts.employee_id', 'contracts.position_id', 'contracts.contract_type_id', 'contracts.type', 'contracts.start_date', 'contracts.end_date', 'contracts.terminated_at', 'contracts.termination_reason_id', 'contracts.is_active', 'contracts.auto_renew'])
@@ -69,8 +111,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.index')] class extends
                 'position:id,title_en,title_ar,program_id',
             ])
             ->orderBy($this->view === 'ending-soon' ? 'contracts.end_date' : 'contracts.start_date', $this->view === 'ending-soon' ? 'asc' : 'desc')
-            ->orderByDesc('contracts.id')
-            ->paginate(25);
+            ->orderByDesc('contracts.id');
     }
 
     /**
@@ -129,8 +170,6 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.index')] class extends
 };
 ?>
 
-@use('Modules\Hr\Support\Contracts\ContractOptions')
-
 @php
     $contracts = $this->contracts;
     $hasFilters = $search !== '' || $city !== '' || $program !== '' || $type !== '';
@@ -179,6 +218,9 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.index')] class extends
     </x-slot:filters>
 
     <x-slot:actions>
+        @can('contracts.export')
+            <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-contracts">{{ __('common.export_excel') }}</x-ui.button>
+        @endcan
         @can('create', \Modules\Hr\Models\Contract::class)
             <x-ui.button tone="primary" icon="plus" :href="route('hr.contracts.create')" wire:navigate data-test="create-contract" data-quick-create>{{ __('hr_contracts.actions.add') }}</x-ui.button>
         @endcan

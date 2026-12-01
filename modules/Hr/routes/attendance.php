@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Hr\Http\Controllers\Attendance\AttendancePrintController;
 use Modules\Hr\Http\Controllers\Attendance\AttendanceSignedController;
 use Modules\Hr\Http\Controllers\Attendance\AttendanceUploadController;
+use Modules\Hr\Http\Controllers\Attendance\AttendanceXlsxController;
 
 /*
 | Attendance from the device report: the month's timesheets (scoped by the
@@ -34,6 +35,11 @@ Route::prefix('hr/attendance')->name('hr.attendance.')->group(function (): void 
         ->can('attendance.view-own')
         ->middleware('throttle:30,1')
         ->name('print');
+
+    Route::get('xlsx', AttendanceXlsxController::class)
+        ->can('attendance.view-own')
+        ->middleware('throttle:30,1')
+        ->name('xlsx');
 
     Route::get('signed/{month}', AttendanceSignedController::class)
         ->whereNumber('month')

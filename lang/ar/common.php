@@ -3,6 +3,9 @@
 return [
     'accounts' => 'الحسابات',
     'actions' => 'الإجراءات',
+    'export_excel' => 'تصدير إلى Excel',
+    'yes' => 'نعم',
+    'no' => 'لا',
     'filter_choice' => ':label، :choice',
     'add' => 'إضافة',
     'active' => 'نشط',

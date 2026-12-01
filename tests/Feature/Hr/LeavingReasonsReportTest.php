@@ -189,7 +189,7 @@ test('the page filters, shows the comparison and exports the same figures', func
         ->call('clearFilters')
         ->assertDontSee(__('hr_reports.leaving.nobody'))
         ->call('export')
-        ->assertFileDownloaded('leaving-reasons-2026-11-23.csv');
+        ->assertFileDownloaded('leaving-reasons-2026-11-23.xlsx');
 });
 
 test('HR is reminded once a month about leavers with no reason', function () {
