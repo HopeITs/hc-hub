@@ -136,7 +136,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="mt-3 flex min-h-12 items-start gap-2 rounded-control bg-neutral-50 px-3 py-2.5 text-body text-neutral-800" aria-live="polite">
+            <p class="mt-3 flex min-h-12 items-start gap-2 rounded-control bg-neutral-50 px-3 py-2.5 text-body text-neutral-800 dark:bg-surface-2 dark:text-ink" aria-live="polite">
                 <flux:icon.cursor-arrow-rays variant="micro" class="mt-0.5 size-4 shrink-0 text-secondary-light" />
                 <span x-text="qualReading">{{ $t('select_cell') }}</span>
             </p>
@@ -165,7 +165,7 @@
                           class="mt-3 w-full rounded-control border-neutral-300 text-body shadow-e1 placeholder:text-secondary-medium dark:placeholder:text-ink-faint focus:border-primary focus:ring-2 focus:ring-neutral-200"></textarea>
 
                 <div x-cloak x-show="testText.trim() !== ''" x-collapse class="mt-3 space-y-2">
-                    <p dir="auto" class="rounded-control border border-neutral-100 bg-neutral-50 px-3 py-2 text-body leading-relaxed text-neutral-800 whitespace-pre-wrap"><template x-for="(part, i) in testSegments" :key="i"><span :class="part.chosen ? 'rounded-inset bg-neutral-800 px-0.5 text-white' : (part.hit ? 'rounded-inset bg-selection px-0.5 underline decoration-neutral-400 underline-offset-2' : '')" x-text="part.text"></span></template></p>
+                    <p dir="auto" class="rounded-control border border-neutral-100 bg-neutral-50 px-3 py-2 text-body leading-relaxed text-neutral-800 dark:border-line dark:bg-surface-2 dark:text-ink whitespace-pre-wrap"><template x-for="(part, i) in testSegments" :key="i"><span :class="part.chosen ? 'rounded-inset bg-neutral-800 px-0.5 text-white' : (part.hit ? 'rounded-inset bg-selection px-0.5 underline decoration-neutral-400 underline-offset-2' : '')" x-text="part.text"></span></template></p>
                     <ul class="space-y-1.5 text-body" aria-live="polite">
                         <template x-for="line in testLines" :key="line.who">
                             <li class="flex flex-wrap items-center gap-2">

@@ -124,7 +124,7 @@
                 </table>
             </div>
 
-            <p class="mt-3 flex min-h-12 items-start gap-2 rounded-control bg-neutral-50 px-3 py-2.5 text-body text-neutral-800" aria-live="polite">
+            <p class="mt-3 flex min-h-12 items-start gap-2 rounded-control bg-neutral-50 px-3 py-2.5 text-body text-neutral-800 dark:bg-surface-2 dark:text-ink" aria-live="polite">
                 <flux:icon.cursor-arrow-rays variant="micro" class="mt-0.5 size-4 shrink-0 text-secondary-light" />
                 <span x-text="expReading">{{ $t('select_cell') }}</span>
             </p>

@@ -260,8 +260,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.indicator_rules'
         <p id="grid-keys-hint" class="sr-only">{{ $t('grid_keys') }}</p>
 
         {{-- Outcome legend, shared by both matrices --}}
-        <div class="sticky top-16 z-[5] flex flex-wrap items-center gap-2 rounded-control border border-panel-border bg-white/95 px-3 py-2 text-small shadow-e1 backdrop-blur" aria-hidden="true">
-            <span class="me-1 font-semibold text-secondary-dark">{{ $t('legend_title') }}</span>
+        <div class="sticky top-16 z-[5] flex flex-wrap items-center gap-2 rounded-control border border-panel-border bg-white/95 dark:border-line dark:bg-surface-2/95 px-3 py-2 text-small shadow-e1 backdrop-blur" aria-hidden="true">
+            <span class="me-1 font-semibold text-secondary-dark dark:text-ink">{{ $t('legend_title') }}</span>
             @foreach ($outcomes as $outcome)
                 <span @class(['inline-flex items-center gap-1.5 rounded-control px-2 py-0.5 font-semibold', $tones[$outcome]])>
                     @include('hr::pages.recruitment.indicators._outcome-icon', ['outcome' => $outcome])

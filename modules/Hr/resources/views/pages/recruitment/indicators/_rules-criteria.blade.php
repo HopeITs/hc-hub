@@ -12,7 +12,7 @@
         @foreach ($indicatorKeys as $key)
             <li wire:key="criterion-{{ $key }}"
                 class="grid gap-x-6 gap-y-3 px-5 py-4 transition-colors duration-150 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
-                :class="$wire.enabled['{{ $key }}'] ? '' : 'bg-neutral-50'">
+                :class="$wire.enabled['{{ $key }}'] ? '' : 'bg-neutral-50 dark:bg-surface-2'">
                 <div class="flex min-w-0 items-start gap-4">
                     <label class="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center">
                         <input type="checkbox" role="switch" id="criterion-{{ $key }}"
@@ -64,7 +64,7 @@
         @endforeach
     </ul>
 
-    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-100 bg-neutral-50 px-5 py-3 text-small text-secondary-medium dark:text-ink-muted sm:px-6 rounded-b-surface" aria-hidden="true">
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-100 bg-neutral-50 dark:border-line dark:bg-surface-2 px-5 py-3 text-small text-secondary-medium dark:text-ink-muted sm:px-6 rounded-b-surface" aria-hidden="true">
         <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded-inset bg-neutral-900"></span>{{ $t('source_kinds.indicator') }}</span>
         <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded-inset border border-neutral-900"></span>{{ $t('source_kinds.reading') }}</span>
         <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded-inset bg-neutral-200"></span>{{ $t('source_kinds.info') }}</span>

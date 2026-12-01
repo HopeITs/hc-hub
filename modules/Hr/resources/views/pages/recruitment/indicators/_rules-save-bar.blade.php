@@ -32,6 +32,6 @@
             <p x-cloak x-show="changes.length" class="hidden basis-full text-small text-secondary-medium dark:text-ink-muted sm:block">{{ $t('form_hint') }}</p>
         </div>
 
-        <x-ui.button type="submit" tone="primary" wire:target="save" class="shrink-0 disabled:cursor-not-allowed disabled:opacity-50" x-bind:disabled="! changes.length">{{ $t('save') }}</x-ui.button>
+        <x-ui.button type="submit" tone="primary" :loading="false" wire:target="save" class="shrink-0 disabled:cursor-not-allowed disabled:opacity-50" x-bind:disabled="! changes.length">{{ $t('save') }}</x-ui.button>
     </div>
 </div>
