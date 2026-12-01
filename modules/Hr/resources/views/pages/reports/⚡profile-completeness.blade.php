@@ -10,7 +10,7 @@ use Modules\Core\Models\City;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Reports\ProfileCompletenessReport;
 use Modules\Hr\Support\Reports\ReportCatalog;
-use Modules\Hr\Support\Reports\ReportCsv;
+use Modules\Hr\Support\Reports\ReportXlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -36,7 +36,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.profile-completeness.ti
         $r = $this->report()->build();
         $t = fn (string $key): string => __('hr_reports.csv.'.$key);
 
-        return ReportCsv::download('profile-completeness-'.now()->format('Y-m-d').'.csv', [
+        return ReportXlsx::download('profile-completeness-'.now()->format('Y-m-d').'.xlsx', [
             ['title' => $t('summary'), 'headings' => [$t('metric'), $t('value')], 'rows' => [
                 [$t('people'), $r['people']],
                 [__('hr_reports.completeness.complete'), $r['complete']],

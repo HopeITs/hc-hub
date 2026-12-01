@@ -8,6 +8,7 @@ use App\Notifications\NotificationPresenter;
 use App\Notifications\SubjectLinks;
 use App\Support\ActivityReport;
 use App\Support\CsvExport;
+use App\Support\XlsxExport;
 use App\Support\Like;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -111,6 +112,36 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
         }
 
         return CsvExport::download('activity_report_'.now()->format('Y-m-d').'.csv', [__('activity.report.block'), __('activity.report.name'), __('activity.report.count'), __('activity.report.extra')], $rows);
+    }
+
+    /**
+     * The report as an .xlsx workbook, one sheet per block (the HR app's Activity report file).
+     */
+    public function exportReportXlsx(): StreamedResponse
+    {
+        abort_unless(auth()->user()?->can('activity-log.view'), 403);
+
+        $report = (new ActivityReport($this->reportDays))->build(PHP_INT_MAX);
+        $name = __('activity.report.name');
+        $count = __('activity.report.count');
+
+        return XlsxExport::sheets('activity_report_'.now()->format('Y-m-d').'.xlsx', [
+            ['title' => __('activity.report.title'), 'headings' => [__('activity.report.metric'), __('activity.report.value')], 'rows' => [
+                [__('activity.report.period_days'), $report['days']],
+                [__('activity.report.total'), $report['total']],
+                [__('activity.report.active_users'), $report['activeUsers']],
+            ]],
+            ['title' => __('activity.report.top_users'), 'headings' => [$name, $count, __('activity.report.last_action')],
+                'rows' => $report['topUsers']->map(fn (array $user): array => [$user['name'], $user['actions'], (string) $user['last']])->all()],
+            ['title' => __('activity.report.daily'), 'headings' => [__('activity.report.date'), $count],
+                'rows' => $report['daily']->map(fn (array $day): array => [$day['date'], $day['actions']])->all()],
+            ['title' => __('activity.report.hours'), 'headings' => [__('activity.report.hour'), $count],
+                'rows' => $report['hours']->map(fn (array $hour): array => [sprintf('%02d:00', $hour['hour']), $hour['actions']])->all()],
+            ['title' => __('activity.report.cities'), 'headings' => [__('common.city'), $count, __('activity.report.users')],
+                'rows' => $report['cities']->map(fn (array $city): array => [$city['name'], $city['actions'], $city['users']])->all()],
+            ['title' => __('activity.report.inactive'), 'headings' => [$name, __('activity.report.last_seen')],
+                'rows' => $report['inactive']->map(fn (array $user): array => [$user['name'], $user['last_seen']?->toDateTimeString() ?? ''])->all()],
+        ]);
     }
 
     public function updated(string $property): void

@@ -1,8 +1,10 @@
 <?php
 
+use App\Support\XlsxExport;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +15,7 @@ use Livewire\WithPagination;
 use Modules\Hr\Actions\Settings\DeleteReferenceRow;
 use Modules\Hr\Actions\Settings\SaveReferenceRow;
 use Modules\Hr\Support\Settings\ReferenceTables;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /*
  * One tab of HR settings: the list, the add/edit dialog and the delete
@@ -76,6 +79,38 @@ new class extends Component {
     public function rows(): LengthAwarePaginator
     {
         $definition = $this->definition();
+
+        return $this->listQuery()->paginate($definition['paginate'] ?? 50, pageName: $this->pageName());
+    }
+
+    /** The table's rows behind the search, every page of them, as an .xlsx workbook. */
+    public function exportXlsx(): StreamedResponse
+    {
+        Gate::authorize('project-basics.export');
+
+        $definition = $this->definition();
+        $columns = $definition['columns'];
+        $fields = $definition['fields'];
+
+        return XlsxExport::download(
+            $this->table.'_'.now()->format('Y-m-d').'.xlsx',
+            [__('hr_employees.fields.id'), ...array_map(fn (string $column): string => __('hr_settings.fields.'.$column), $columns)],
+            $this->listQuery()->lazy(200)->map(fn (Model $row): array => [
+                $row->getKey(),
+                ...array_map(function (string $column) use ($row, $fields): mixed {
+                    $value = $row->getAttributes()[$column] ?? null;
+
+                    return $fields[$column]['type'] === 'select' ? ReferenceTables::optionLabel($column, $value) : $value;
+                }, $columns),
+            ]),
+            sheetName: __('hr_settings.tabs.'.$this->table),
+        );
+    }
+
+    /** @return Builder<Model> */
+    private function listQuery(): Builder
+    {
+        $definition = $this->definition();
         $modelClass = $definition['model'];
         $tableName = (new $modelClass)->getTable();
         $term = trim($this->search);
@@ -100,7 +135,7 @@ new class extends Component {
             );
         }
 
-        return $query->paginate($definition['paginate'] ?? 50, pageName: $this->pageName());
+        return $query;
     }
 
     public function openCreateModal(): void
@@ -227,11 +262,17 @@ new class extends Component {
 
         <span class="text-xs font-semibold tabular-nums {{ $muted }}" data-count-badge>{{ trans_choice('hr_settings.count_rows', $rows->total(), ['count' => $rows->total()]) }}</span>
 
-        @if ($canCreate)
-            <x-ui.button tone="primary" icon="plus" class="ms-auto" wire:click="openCreateModal" data-test="hr-settings-add" data-quick-create>
-                {{ __('hr_settings.add') }}
-            </x-ui.button>
-        @endif
+        <span class="ms-auto flex flex-wrap items-center gap-2">
+            @can('project-basics.export')
+                <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-reference-table">{{ __('common.export_excel') }}</x-ui.button>
+            @endcan
+
+            @if ($canCreate)
+                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="hr-settings-add" data-quick-create>
+                    {{ __('hr_settings.add') }}
+                </x-ui.button>
+            @endif
+        </span>
     </div>
 
     @if ($rows->isEmpty())

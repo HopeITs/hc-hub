@@ -32,6 +32,7 @@
                 </x-ui.button>
             @endforeach
             <x-ui.button size="sm" icon="arrow-down-tray" wire:click="exportReport" data-activity-report-export>{{ __('activity.report.export') }}</x-ui.button>
+            <x-ui.button size="sm" icon="table-cells" wire:click="exportReportXlsx" wire:loading.attr="disabled" wire:target="exportReportXlsx" data-activity-report-export-xlsx>{{ __('common.export_excel') }}</x-ui.button>
         </div>
     </div>
 

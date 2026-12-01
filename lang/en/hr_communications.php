@@ -102,6 +102,7 @@ return [
             'when' => 'When',
             'who' => 'By',
             'what' => 'What changed',
+            'changes' => 'Old → new values',
         ],
     ],
 

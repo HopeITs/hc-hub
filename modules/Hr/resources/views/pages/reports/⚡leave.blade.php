@@ -9,7 +9,7 @@ use Livewire\Component;
 use Modules\Hr\Models\Department;
 use Modules\Hr\Support\Reports\LeaveReport;
 use Modules\Hr\Support\Reports\ReportCatalog;
-use Modules\Hr\Support\Reports\ReportCsv;
+use Modules\Hr\Support\Reports\ReportXlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -36,7 +36,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leave.title')] class ex
         $t = fn (string $key): string => __('hr_reports.csv.'.$key);
         $l = fn (string $key): string => __('hr_reports.leave.'.$key);
 
-        return ReportCsv::download('leave-report-'.now()->format('Y-m-d').'.csv', [
+        return ReportXlsx::download('leave-report-'.now()->format('Y-m-d').'.xlsx', [
             ['title' => $t('summary'), 'headings' => [$t('metric'), $t('value')], 'rows' => [
                 [$l('people'), $r['people']],
                 [$l('owed'), $r['owedDays']],

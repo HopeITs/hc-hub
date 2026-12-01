@@ -570,8 +570,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.timesheets')] class e
         {{-- The paper is signed: it prints only when every day is answered and no leave request waits. --}}
         @if ($printBlocked)
             <x-ui.button tone="action" icon="printer" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-print-blocked">{{ $own ? __('hr_attendance.timesheets.print-own') : __('hr_attendance.timesheets.print-all') }}</x-ui.button>
+            <x-ui.button tone="action" icon="arrow-down-tray" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-xlsx-blocked">{{ __('common.export_excel') }}</x-ui.button>
         @else
             <x-ui.button tone="action" icon="printer" :href="route('hr.attendance.print', $printBase)" target="_blank" data-test="attendance-print-link">{{ $own ? __('hr_attendance.timesheets.print-own') : __('hr_attendance.timesheets.print-all') }}</x-ui.button>
+            <x-ui.button tone="action" icon="arrow-down-tray" :href="route('hr.attendance.xlsx', $printBase)" data-test="attendance-xlsx-link">{{ __('common.export_excel') }}</x-ui.button>
         @endif
     </x-slot:actions>
 

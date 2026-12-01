@@ -1,6 +1,8 @@
 <?php
 
+use App\Support\XlsxExport;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -15,6 +17,7 @@ use Modules\Core\Models\City;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Settings\HrAccess;
 use Modules\Hr\Support\Settings\OrgCounts;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /*
  * HR's view of the centers: a read-only list with each center's
@@ -84,6 +87,41 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
     #[Computed]
     public function centers(): LengthAwarePaginator
     {
+        return $this->centersQuery()->paginate(25);
+    }
+
+    /** The centers behind the filters, every page of them, as an .xlsx workbook. */
+    public function exportXlsx(): StreamedResponse
+    {
+        Gate::authorize('centers.export');
+
+        $employeeCounts = $this->employeeCounts;
+
+        return XlsxExport::download(
+            'centers_'.now()->format('Y-m-d').'.xlsx',
+            [
+                __('hr_employees.fields.id'), __('hr_settings.fields.name_ar'), __('hr_settings.fields.name_en'), __('common.city'),
+                __('hr_settings.centers.hours'), __('hr_settings.centers.address'), __('hr_settings.cities.positions'),
+                __('hr_settings.cities.employees'), __('common.status'),
+            ],
+            $this->centersQuery()->lazy(200)->map(fn (Center $center): array => [
+                $center->id,
+                $center->name_ar,
+                $center->name_en,
+                City::nameOf($center->city_id),
+                OrgCounts::hours($center->open_at, $center->close_at),
+                trim((string) ($center->address_en ?: $center->address_ar)),
+                (int) $center->positions_count,
+                (int) $employeeCounts->get($center->id, 0),
+                __($center->is_active ? 'common.active' : 'hr_settings.inactive'),
+            ]),
+            sheetName: __('hr_settings.titles.centers'),
+        );
+    }
+
+    /** @return Builder<Center> */
+    private function centersQuery(): Builder
+    {
         return HrAccess::for(Auth::user())
             ->scopeToCities(Center::query())
             ->select(['id', 'name_en', 'name_ar', 'city_id', 'open_at', 'close_at', 'address_en', 'address_ar', 'is_active'])
@@ -106,8 +144,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
             ])
             ->orderByDesc('is_active')
             ->orderBy(Center::nameColumn())
-            ->orderBy('id')
-            ->paginate(25);
+            ->orderBy('id');
     }
 
     /** @return Collection<int, int> */
@@ -128,6 +165,12 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
 @endphp
 
 <x-desk.register class="admin-directory @container/directory" heading-id="hr-centers-heading" :title="__('hr_settings.titles.centers')" :count="$centers->total()" data-hr-centers>
+    <x-slot:actions>
+        @can('centers.export')
+            <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-centers">{{ __('common.export_excel') }}</x-ui.button>
+        @endcan
+    </x-slot:actions>
+
     <x-slot:search>
         <x-desk.register-search :label="__('hr_settings.centers.search')" wire:model.live.debounce.300ms="search" />
     </x-slot:search>

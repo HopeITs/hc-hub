@@ -1,6 +1,8 @@
 <?php
 
+use App\Support\XlsxExport;
 use Flux\Flux;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -12,6 +14,7 @@ use Modules\Core\Models\City;
 use Modules\Hr\Actions\Settings\SaveCity;
 use Modules\Hr\Actions\Settings\ToggleCityStatus;
 use Modules\Hr\Support\Settings\HrAccess;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /*
  * The cities tab of HR settings. Governorates are Core rows that no other
@@ -61,14 +64,47 @@ new class extends Component {
     #[Computed]
     public function cities(): Collection
     {
+        return $this->citiesQuery()->get();
+    }
+
+    /** The cities behind the search as an .xlsx workbook. */
+    public function exportXlsx(): StreamedResponse
+    {
+        Gate::authorize('project-basics.export');
+
+        return XlsxExport::download(
+            'cities_'.now()->format('Y-m-d').'.xlsx',
+            [
+                __('hr_employees.fields.id'), __('hr_settings.fields.name_ar'), __('hr_settings.fields.name_en'), __('hr_settings.fields.slug'),
+                __('hr_settings.fields.code'), __('hr_settings.fields.hr_hotline'), __('hr_settings.cities.centers'),
+                __('hr_settings.cities.positions'), __('hr_settings.cities.employees'), __('common.status'),
+            ],
+            $this->citiesQuery()->lazy(200)->map(fn (City $city): array => [
+                $city->id,
+                trim($city->name_ar),
+                trim($city->name_en),
+                trim($city->slug),
+                trim($city->code),
+                (string) $city->hr_hotline,
+                (int) $city->centers_count,
+                (int) $city->positions_count,
+                (int) $city->employees_count,
+                __($city->is_active ? 'common.active' : 'hr_settings.inactive'),
+            ]),
+            sheetName: __('hr_settings.tabs.cities'),
+        );
+    }
+
+    /** @return Builder<City> */
+    private function citiesQuery(): Builder
+    {
         return HrAccess::for(Auth::user())
             ->scopeToCities(City::query(), 'id')
             ->select(['id', 'name_en', 'name_ar', 'slug', 'code', 'hr_hotline', 'is_active'])
             ->search($this->search)
             ->withCount(['centers', 'positions', 'employees'])
             ->orderBy('code')
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
     }
 
     public function openCreateModal(): void
@@ -205,11 +241,17 @@ new class extends Component {
             <x-ui.button tone="action" icon="map" :href="route('admin.cities.index')" wire:navigate data-test="hr-settings-cities-coverage">{{ __('hr_settings.cities.coverage') }}</x-ui.button>
         @endif
 
-        @if ($canCreate)
-            <x-ui.button tone="primary" icon="plus" class="ms-auto" wire:click="openCreateModal" data-test="hr-settings-add-city" data-quick-create>
-                {{ __('hr_settings.add') }}
-            </x-ui.button>
-        @endif
+        <span class="ms-auto flex flex-wrap items-center gap-2">
+            @can('project-basics.export')
+                <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-cities">{{ __('common.export_excel') }}</x-ui.button>
+            @endcan
+
+            @if ($canCreate)
+                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="hr-settings-add-city" data-quick-create>
+                    {{ __('hr_settings.add') }}
+                </x-ui.button>
+            @endif
+        </span>
     </div>
 
     @if ($cities->isEmpty())
