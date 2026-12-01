@@ -108,4 +108,4 @@
             @endforeach
         </x-tracking::funding.register>
 
-        <x-tracking::funding.pager :paginator="$this->rows" :per-page="(string) $this->registerPerPage()" :sizes="$this->registerPageSizes()" scroll-to="#agreement-directory-heading" />
+        <x-ui.pager show-sizes :paginator="$this->rows" :per-page="(string) $this->registerPerPage()" :sizes="$this->registerPageSizes()" scroll-to="#agreement-directory-heading" />
