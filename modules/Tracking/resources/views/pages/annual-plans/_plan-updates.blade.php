@@ -18,10 +18,10 @@
         @if ($months === [])
             <x-ui.alert tone="info" data-plan-not-started>{{ __('annual_plans.up.plan_not_started', ['date' => $execution->calendar->begin->translatedFormat(__('formats.date'))]) }}</x-ui.alert>
         @endif
-        @foreach ($execution->projects() as $centre)
+        @foreach ($execution->locations() as $centre)
             @if ($months !== [])
                 <div class="flex flex-col gap-2" wire:key="centre-{{ $centre->id }}" data-centre-updates="{{ $centre->id }}">
-                    <h3 class="type-label text-desk-ink-3">{{ $centre->name }}</h3>
+                    <h3 class="type-label text-desk-ink-3">{{ $centre->label() }}</h3>
                     @foreach ($months as $month)
                         @php
                             $update = $execution->update($centre, $month);

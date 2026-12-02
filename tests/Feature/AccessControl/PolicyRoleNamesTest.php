@@ -8,7 +8,7 @@ use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Models\ActivityPlan;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Policies\PlanUpdatePolicy;
 use Modules\Tracking\Policies\StrategicPlanPolicy;
 
@@ -73,23 +73,23 @@ test('the grant migration gives each permission to the same roles on an existing
 });
 
 test('a project with no responsible officer is covered by whoever holds the stand-in permission', function () {
-    $project = Project::factory()->create();
+    $project = ProposalLocation::factory()->create();
     $meal = userWithRole('MEAL', Employee::factory()->create()->id);
     $manager = userWithRole('Managers', Employee::factory()->create()->id);
     $custom = User::factory()->role('Monitoring Lead')->create(['employee_id' => Employee::factory()->create()->id]);
     Role::findByName('Monitoring Lead', 'web')->givePermissionTo('meal-coverage.stand-in');
 
-    expect(PlanUpdatePolicy::isOfficer($meal, $project, null))->toBeTrue()
-        ->and(PlanUpdatePolicy::isOfficer($custom->fresh(), $project, null))->toBeTrue()
-        ->and(PlanUpdatePolicy::isOfficer($manager, $project, null))->toBeFalse();
+    expect(PlanUpdatePolicy::isOfficer($meal, $project))->toBeTrue()
+        ->and(PlanUpdatePolicy::isOfficer($custom->fresh(), $project))->toBeTrue()
+        ->and(PlanUpdatePolicy::isOfficer($manager, $project))->toBeFalse();
 });
 
 test('a MEAL role that lost the stand-in permission no longer covers an unassigned project', function () {
-    $project = Project::factory()->create();
+    $project = ProposalLocation::factory()->create();
     $meal = userWithRole('MEAL', Employee::factory()->create()->id);
     Role::findByName('MEAL', 'web')->revokePermissionTo('meal-coverage.stand-in');
 
-    expect(PlanUpdatePolicy::isOfficer($meal->fresh(), $project, null))->toBeFalse();
+    expect(PlanUpdatePolicy::isOfficer($meal->fresh(), $project))->toBeFalse();
 });
 
 test('the plan of a program with no manager is approved by the General Manager only', function (string $role, bool $approves) {
@@ -106,7 +106,7 @@ test('the plan of a program with no manager is approved by the General Manager o
 
 test('the General Manager reads plan updates as a summary only, an administrator in full', function (string $role, bool $readsInFull) {
     $user = userWithRole($role, Employee::factory()->create()->id);
-    $project = Project::factory()->create(['owner_employee_id' => $user->employee_id]);
+    $project = ProposalLocation::factory()->create(['responsible_employee_id' => $user->employee_id]);
 
     expect(PlanUpdatePolicy::canRead($user, ActivityPlan::factory()->create(), $project))->toBe($readsInFull);
 })->with([

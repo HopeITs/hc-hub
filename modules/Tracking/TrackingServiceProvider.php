@@ -16,11 +16,13 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
+use Modules\Tracking\Console\Commands\BackfillActivityStatusRows;
 use Modules\Tracking\Console\Commands\BackfillIndicatorRows;
 use Modules\Tracking\Console\Commands\BackfillLocationsFromProjects;
 use Modules\Tracking\Console\Commands\BackfillMealCoveragePlaces;
 use Modules\Tracking\Console\Commands\BackfillMonthlyReports;
 use Modules\Tracking\Console\Commands\BackfillPlanIndicatorRows;
+use Modules\Tracking\Console\Commands\BackfillPlanUpdateRows;
 use Modules\Tracking\Console\Commands\BackfillProjectMembers;
 use Modules\Tracking\Console\Commands\BackfillProposalLocations;
 use Modules\Tracking\Console\Commands\BackfillRiskRows;
@@ -113,12 +115,14 @@ class TrackingServiceProvider extends ServiceProvider
         $this->app->make(ModuleRegistry::class)->addWorkItems(ReviewWorkItems::class);
 
         $this->commands([
+            BackfillActivityStatusRows::class,
             BackfillIndicatorRows::class,
             BackfillLocationsFromProjects::class,
             BackfillMealCoveragePlaces::class,
             BackfillMonthlyReports::class,
             BackfillProjectMembers::class,
             BackfillPlanIndicatorRows::class,
+            BackfillPlanUpdateRows::class,
             BackfillProposalLocations::class,
             BackfillRiskRows::class,
             BackfillScheduleOverrideRows::class,

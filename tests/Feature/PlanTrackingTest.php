@@ -23,7 +23,6 @@ use Modules\Tracking\Models\ActivityPlanItem;
 use Modules\Tracking\Models\ActivityPlanItemCity;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\PlanUpdate;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
@@ -44,10 +43,8 @@ beforeEach(function () {
     $this->program = Program::factory()->create(['manager_id' => $this->pmEmployee]);
     $this->proposal = Proposal::factory()->create(['planned_date_begin' => '2027-01-01', 'planned_date_end' => '2027-12-31']);
     $aleppo = insertHrCity('Aleppo', 'حلب');
-    $this->centre = Project::factory()->create(['program_id' => $this->program->id, 'city_id' => $aleppo, 'user_id' => $this->ownerEmployee]);
-    DB::table('project_proposal')->insert(['project_id' => $this->centre->id, 'proposal_id' => $this->proposal->id]);
-    // MEAL coverage resolves through the proposal's location row at the centre's place.
-    ProposalLocation::factory()->forProject($this->centre)->cityWide()->create(['proposal_id' => $this->proposal->id]);
+    // The centre is a location row of the plan's proposal; its responsible is the project manager (Y-15).
+    $this->centre = ProposalLocation::factory()->cityWide()->create(['proposal_id' => $this->proposal->id, 'city_id' => $aleppo, 'program_id' => $this->program->id, 'responsible_employee_id' => $this->ownerEmployee]);
     MealCoverageAssignment::query()->create(['scope_type' => MealCoverageScope::City->value, 'city_id' => $aleppo, 'employee_id' => $this->officerEmployee]);
 
     $this->plan = ActivityPlan::factory()->approved()->create(['proposal_id' => $this->proposal->id, 'program_id' => $this->program->id, 'approved_by' => $this->mealManager->id]);
@@ -172,7 +169,7 @@ test('every page shows the guide for the person reading it', function () {
     sendJanuaryWith(plainWeeks());
 
     Livewire::actingAs($this->programManager)->test('tracking::annual-plans.plan', ['activityPlan' => $this->plan])->assertSeeHtml('data-guide=');
-    Livewire::actingAs($this->officer)->test('tracking::annual-plans.update', ['activityPlan' => $this->plan, 'project' => $this->centre, 'month' => '2027-01'])->assertSeeHtml('data-guide="officer"');
+    Livewire::actingAs($this->officer)->test('tracking::annual-plans.update', ['activityPlan' => $this->plan, 'location' => $this->centre, 'month' => '2027-01'])->assertSeeHtml('data-guide="officer"');
     Livewire::actingAs($this->projectManager)->test('tracking::annual-plans.plans')->assertSeeHtml('data-guide="centre"');
 });
 
@@ -183,12 +180,25 @@ test('updates export as an Excel-readable sheet and a printable page', function 
     $this->actingAs($this->mealManager)->get(route('plan-updates.export', [$this->plan, $this->centre, '2027-01', 'format' => 'pdf']))->assertOk()->assertSee('Sessions ran in the morning.');
 });
 
-function secondCentre(): Project
+/**
+ * A second centre of the plan: the proposal's row in another city (one row
+ * per city and program), where the plan's activity also runs.
+ */
+function secondCentre(): ProposalLocation
 {
-    $centre = Project::factory()->create(['program_id' => test()->program->id, 'city_id' => test()->centre->city_id, 'user_id' => insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Haddad'), 'name' => 'Second centre']);
-    DB::table('project_proposal')->insert(['project_id' => $centre->id, 'proposal_id' => test()->proposal->id]);
+    $homs = insertHrCity('Homs', 'حمص');
+    $centre = ProposalLocation::factory()->cityWide()->create(['proposal_id' => test()->proposal->id, 'city_id' => $homs, 'program_id' => test()->program->id, 'responsible_employee_id' => insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Haddad')]);
+    ActivityPlanItemCity::query()->create(['activity_plan_item_id' => test()->item->id, 'city_id' => $homs]);
 
     return $centre;
+}
+
+/**
+ * The centre's name as the pages print it.
+ */
+function centreLabel(ProposalLocation $centre): string
+{
+    return e($centre->fresh(['city', 'program', 'centers'])->label());
 }
 
 test('the reminder skips a centre that sent and names the due date', function () {
@@ -221,7 +231,7 @@ test('a draft update colours nothing on the live plan', function () {
 
     Livewire::actingAs($this->programManager)->test('tracking::annual-plans.plan', ['activityPlan' => $this->plan])
         ->assertSeeHtml('data-centre-status="not_started"')
-        ->assertDontSeeHtml('title="'.$this->centre->name.' · 4 Jan · '.PlanWeekStatus::Started->label().'"');
+        ->assertDontSeeHtml('title="'.centreLabel($this->centre).' · 4 Jan · '.PlanWeekStatus::Started->label().'"');
 });
 
 test('the done counter counts each centre the activity finished in', function () {
@@ -242,7 +252,7 @@ test('people reached names the month only when every centre last reported the sa
     Livewire::actingAs($this->programManager)->test('tracking::annual-plans.plan', ['activityPlan' => $this->plan])
         ->assertSee(__('annual_plans.live.stat_people', ['month' => 'January', 'm' => 30, 'f' => 35, 'd' => 3]));
 
-    PlanUpdate::factory()->create(['activity_plan_id' => $this->plan->id, 'project_id' => secondCentre()->id, 'month' => '2027-02-01', 'status' => 'sent', 'males' => 5, 'females' => 5, 'with_disability' => 0]);
+    PlanUpdate::factory()->create(['activity_plan_id' => $this->plan->id, 'proposal_location_id' => secondCentre()->id, 'month' => '2027-02-01', 'status' => 'sent', 'males' => 5, 'females' => 5, 'with_disability' => 0]);
 
     Livewire::actingAs($this->programManager)->test('tracking::annual-plans.plan', ['activityPlan' => $this->plan])
         ->assertSee(__('annual_plans.live.stat_people_mixed', ['m' => 35, 'f' => 40, 'd' => 3]));
@@ -267,7 +277,7 @@ test('a centre manager sees only their centre, labelled, and the key shows every
 
     $component = Livewire::actingAs($this->projectManager)->test('tracking::annual-plans.plan', ['activityPlan' => $this->plan])
         ->assertSee(__('annual_plans.live.own_centre_only'))
-        ->assertDontSeeHtml('title="'.$other->name.'"')
+        ->assertDontSeeHtml('title="'.centreLabel($other).'"')
         ->assertSee(__('annual_plans.live.planned_week'))
         ->assertSeeHtml('is-today');
 
@@ -277,7 +287,7 @@ test('a centre manager sees only their centre, labelled, and the key shows every
 
     Livewire::actingAs($this->programManager)->test('tracking::annual-plans.plan', ['activityPlan' => $this->plan])
         ->assertDontSee(__('annual_plans.live.own_centre_only'))
-        ->assertSeeHtml('title="'.$other->name.'"');
+        ->assertSeeHtml('title="'.centreLabel($other).'"');
 });
 
 test('the update sheet carries the numbers the centre reported', function () {

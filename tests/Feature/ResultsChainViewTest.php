@@ -192,14 +192,16 @@ test('the chain reads a flat number of queries for 3 or 30 nodes', function (str
     $proposalImpact->forceFill(['contributes_to_result_id' => $programImpact->id])->saveQuietly();
 
     $report = MonthlyReport::factory()->validated()->create(['project_id' => $this->centerA->id]);
-    $seed = function (int $branches) use ($plan, $programImpact, $proposalImpact, $report): void {
+    // Every status sits on one location row (Y-15), so seeding adds activities, not proposals.
+    $row = ProposalLocation::factory()->forProject($this->centerA)->create(['proposal_id' => $this->proposal->id]);
+    $seed = function (int $branches) use ($plan, $programImpact, $proposalImpact, $report, $row): void {
         foreach (range(1, $branches) as $index) {
             foreach ([[$this->proposal, $proposalImpact, $this->proposal], [null, $programImpact, $plan]] as [$proposal, $root, $source]) {
                 $outcome = chainNode($proposal, ResultType::Outcome, $root);
                 $activity = chainNode($proposal, ResultType::Activity, chainNode($proposal, ResultType::Output, $outcome));
                 $target = chainTarget(chainIndicator($outcome), $source, $this->centerA, 10);
                 Report::factory()->approved()->create(['plan_indicator_id' => $target->id, 'value' => 4]);
-                ProjectActivityStatus::factory()->create(['project_id' => $this->centerA->id, 'result_id' => $activity->id, 'monthly_report_id' => $report->id]);
+                ProjectActivityStatus::factory()->forLocation($row)->create(['result_id' => $activity->id, 'monthly_report_id' => $report->id]);
                 ActivitySchedule::factory()->create(['result_id' => $activity->id, 'month' => '2026-03-01']);
             }
         }
