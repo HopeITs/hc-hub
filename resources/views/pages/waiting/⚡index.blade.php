@@ -12,11 +12,11 @@ use Livewire\Component;
 
 /**
  * Waiting on me (roadmap 4.9, D7): everything that waits on the viewer, from
- * every place that keeps such a list (the HR inbox, the Desk's Needs you, My
+ * every place that keeps such a list (HR, the Desk's Needs you, My
  * reviews), on one page. Each place is a WorkItemSource a module registers;
  * the page reads their rows and their own counts and never restates a rule.
  *
- * Under "Everything" an item two places list (a leave to decide is in the HR
+ * Under "Everything" an item two places list (a leave to decide is in HR
  * inbox and in Needs you) is shown once, under the place registered first.
  */
 new #[Layout('layouts::desk'), Title('titles.waiting')] class extends Component {

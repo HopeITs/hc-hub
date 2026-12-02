@@ -97,7 +97,7 @@ return [
         'reports_show' => ['intro' => ['title' => 'Report detail', 'body' => 'One report with its content, files and review status.']],
         'activity_index' => ['intro' => ['title' => 'Activity log', 'body' => 'A complete record of who did what across the platform. Filter by module, person or date to find a change.']],
         'notifications_index' => [
-            'intro' => ['title' => 'Your inbox', 'body' => 'Every notification in one place, newest first.'],
+            'intro' => ['title' => 'Your notifications', 'body' => 'Every notification in one place, newest first.'],
             'brief' => ['title' => 'Daily brief', 'body' => 'A quick read on what changed and what is critical.'],
             'search' => ['title' => 'Search and filter', 'body' => 'Find a notification by word, or narrow to a module or unread items.'],
             'feed' => ['title' => 'The feed', 'body' => 'Open an item to jump to the record. Select several to mark them read together.'],

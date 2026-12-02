@@ -9,6 +9,14 @@
             "module": null
         },
         {
+            "route": "waiting.index",
+            "label": "Waiting on me",
+            "icon": "flag",
+            "hero": "nav-inbox",
+            "group": "overview",
+            "module": null
+        },
+        {
             "route": "reviews.index",
             "label": "My reviews",
             "icon": "file",
@@ -262,14 +270,6 @@
             "icon": "bell",
             "hero": "nav-bell-ring",
             "group": "you",
-            "module": null
-        },
-        {
-            "route": "hr.inbox",
-            "label": "HR inbox",
-            "icon": "flag",
-            "hero": "nav-inbox",
-            "group": "overview",
             "module": null
         },
         {
@@ -586,7 +586,7 @@
         },
         {
             "route": "hr.activity.index",
-            "label": "Activity archive",
+            "label": "Activity archive (before the hub)",
             "icon": "undo",
             "hero": "nav-file-clock",
             "group": "administration",
@@ -1101,6 +1101,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-waiting": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-reviews": {
             "kind": "buttons",
             "rows": 1,
@@ -1282,12 +1288,6 @@
             "icon": "grid"
         },
         "g-notification-settings-edit": {
-            "kind": "buttons",
-            "rows": 1,
-            "min_rows": 1,
-            "icon": "grid"
-        },
-        "g-hr-inbox": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -1543,6 +1543,14 @@
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -1767,6 +1775,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -1953,6 +1969,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -2275,6 +2292,15 @@
                         "size": "L",
                         "register": "admin.sectors.index",
                         "kind": "card"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-strategies": {
                         "id": "g-strategies",
@@ -2754,6 +2780,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -3124,6 +3151,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -3345,6 +3381,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -3571,6 +3615,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -3757,6 +3809,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -4097,6 +4150,15 @@
                         "size": "S",
                         "register": "reports.index",
                         "kind": "action"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-strategies": {
                         "id": "g-strategies",
@@ -4580,6 +4642,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -4968,6 +5031,15 @@
                     "route": "reports.index",
                     "href": "http://hc-hub.test/reports?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -5189,6 +5261,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -5438,6 +5518,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -5640,6 +5728,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -6009,6 +6098,15 @@
                         "size": "S",
                         "register": "reports.index",
                         "kind": "action"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-strategies": {
                         "id": "g-strategies",
@@ -6496,6 +6594,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -6947,6 +7046,15 @@
                     "route": "reports.index",
                     "href": "http://hc-hub.test/reports?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -7186,6 +7294,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -7459,6 +7575,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -7685,6 +7809,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -8111,6 +8236,15 @@
                         "size": "S",
                         "register": "funding-agreements.index",
                         "kind": "action"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-strategies": {
                         "id": "g-strategies",
@@ -8652,6 +8786,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -9151,6 +9286,15 @@
                     "route": "funding-agreements.index",
                     "href": "http://hc-hub.test/funding-agreements?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -9419,6 +9563,14 @@
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -9683,6 +9835,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -9909,6 +10069,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -10335,6 +10496,15 @@
                         "size": "S",
                         "register": "admin.narrative-questions.index",
                         "kind": "action"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-strategies": {
                         "id": "g-strategies",
@@ -10876,6 +11046,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -11308,6 +11479,15 @@
                     "route": "admin.narrative-questions.index",
                     "href": "http://hc-hub.test/admin/narrative-questions?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -11574,6 +11754,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -11855,6 +12043,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -12089,6 +12285,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -12543,6 +12740,15 @@
                         "size": "S",
                         "register": "admin.accounts.index",
                         "kind": "action"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-strategies": {
                         "id": "g-strategies",
@@ -13071,6 +13277,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -13621,6 +13828,15 @@
                     "route": "admin.accounts.index",
                     "href": "http://hc-hub.test/admin/accounts?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -13898,6 +14114,14 @@
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -14122,6 +14346,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -14308,6 +14540,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -14675,6 +14908,15 @@
                         "size": "S",
                         "register": "strategies.index",
                         "kind": "action"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-strategies": {
                         "id": "g-strategies",
@@ -15186,6 +15428,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -15601,6 +15844,15 @@
                     "route": "strategies.index",
                     "href": "http://hc-hub.test/strategies?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -15822,6 +16074,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -16127,6 +16387,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "strategies.index",
                     "label": "Strategies",
                     "icon": "chart",
@@ -16376,7 +16644,7 @@
                 },
                 {
                     "route": "hr.activity.index",
-                    "label": "Activity archive",
+                    "label": "Activity archive (before the hub)",
                     "icon": "undo",
                     "hero": "nav-file-clock",
                     "group": "administration",
@@ -16393,6 +16661,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -16960,6 +17229,15 @@
                         "register": "admin.users.index",
                         "kind": "action"
                     },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -17241,8 +17519,8 @@
                     },
                     "g-hr-activity": {
                         "id": "g-hr-activity",
-                        "title": "Activity archive",
-                        "description": "A button that opens Activity archive.",
+                        "title": "Activity archive (before the hub)",
+                        "description": "A button that opens Activity archive (before the hub).",
                         "icon": "nav-file-clock",
                         "size": "S",
                         "register": "hr.activity.index",
@@ -17503,6 +17781,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -18147,6 +18426,15 @@
                     "route": "admin.users.index",
                     "href": "http://hc-hub.test/admin/users?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -18430,7 +18718,7 @@
                     "id": "g-hr-activity",
                     "key": "hr-activity",
                     "kind": "page",
-                    "label": "Activity archive",
+                    "label": "Activity archive (before the hub)",
                     "icon": "nav-file-clock",
                     "route": "hr.activity.index",
                     "href": "http://hc-hub.test/hr/activity"
@@ -18462,18 +18750,18 @@
                             "module": null
                         },
                         {
-                            "route": "reviews.index",
-                            "label": "My reviews",
-                            "icon": "file",
-                            "hero": "nav-file-check",
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         },
                         {
-                            "route": "hr.inbox",
-                            "label": "HR inbox",
-                            "icon": "flag",
-                            "hero": "nav-inbox",
+                            "route": "reviews.index",
+                            "label": "My reviews",
+                            "icon": "file",
+                            "hero": "nav-file-check",
                             "group": "overview",
                             "module": null
                         }
@@ -19001,6 +19289,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "reviews.index",
                     "label": "My reviews",
                     "icon": "file",
@@ -19246,14 +19542,6 @@
                     "icon": "bell",
                     "hero": "nav-bell-ring",
                     "group": "you",
-                    "module": null
-                },
-                {
-                    "route": "hr.inbox",
-                    "label": "HR inbox",
-                    "icon": "flag",
-                    "hero": "nav-inbox",
-                    "group": "overview",
                     "module": null
                 },
                 {
@@ -19554,7 +19842,7 @@
                 },
                 {
                     "route": "hr.activity.index",
-                    "label": "Activity archive",
+                    "label": "Activity archive (before the hub)",
                     "icon": "undo",
                     "hero": "nav-file-clock",
                     "group": "administration",
@@ -19571,6 +19859,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "reviews.index",
                 "strategies.index",
                 "programs.index",
@@ -19602,7 +19891,6 @@
                 "admin.narrative-questions.index",
                 "security.edit",
                 "notification-settings.edit",
-                "hr.inbox",
                 "hr.employees.index",
                 "hr.contracts.index",
                 "hr.positions.index",
@@ -19849,7 +20137,7 @@
                         "description": "Leaves, items and profile changes waiting on you.",
                         "icon": "flag",
                         "size": "L",
-                        "register": "hr.inbox",
+                        "register": "waiting.index",
                         "kind": "panel"
                     },
                     "hr-late": {
@@ -19858,7 +20146,7 @@
                         "description": "Leaves that started undecided and contracts that ended without a new one.",
                         "icon": "flag",
                         "size": "M",
-                        "register": "hr.inbox",
+                        "register": "waiting.index",
                         "kind": "panel"
                     },
                     "hr-news": {
@@ -20365,6 +20653,15 @@
                         "register": "admin.users.index",
                         "kind": "action"
                     },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
+                    },
                     "g-reviews": {
                         "id": "g-reviews",
                         "title": "My reviews",
@@ -20642,15 +20939,6 @@
                         "icon": "nav-bell-ring",
                         "size": "S",
                         "register": "notification-settings.edit",
-                        "kind": "page"
-                    },
-                    "g-hr-inbox": {
-                        "id": "g-hr-inbox",
-                        "title": "HR inbox",
-                        "description": "A button that opens HR inbox.",
-                        "icon": "nav-inbox",
-                        "size": "S",
-                        "register": "hr.inbox",
                         "kind": "page"
                     },
                     "g-hr-employees": {
@@ -20988,8 +21276,8 @@
                     },
                     "g-hr-activity": {
                         "id": "g-hr-activity",
-                        "title": "Activity archive",
-                        "description": "A button that opens Activity archive.",
+                        "title": "Activity archive (before the hub)",
+                        "description": "A button that opens Activity archive (before the hub).",
                         "icon": "nav-file-clock",
                         "size": "S",
                         "register": "hr.activity.index",
@@ -21205,6 +21493,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "reviews.index": "reviews",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
@@ -21236,7 +21525,6 @@
                     "admin.narrative-questions.index": "p-admin-narrative-questions",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
-                    "hr.inbox": "hr-decisions",
                     "hr.employees.index": "g-hr-employees",
                     "hr.contracts.index": "hr-ending-contracts",
                     "hr.positions.index": "g-hr-positions",
@@ -21974,6 +22262,15 @@
                     "route": "admin.users.index",
                     "href": "http://hc-hub.test/admin/users?quick=create"
                 },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-reviews": {
                     "id": "g-reviews",
                     "key": "reviews",
@@ -22252,15 +22549,6 @@
                     "icon": "nav-bell-ring",
                     "route": "notification-settings.edit",
                     "href": "http://hc-hub.test/notifications-settings"
-                },
-                "g-hr-inbox": {
-                    "id": "g-hr-inbox",
-                    "key": "hr-inbox",
-                    "kind": "page",
-                    "label": "HR inbox",
-                    "icon": "nav-inbox",
-                    "route": "hr.inbox",
-                    "href": "http://hc-hub.test/hr/inbox"
                 },
                 "g-hr-employees": {
                     "id": "g-hr-employees",
@@ -22599,7 +22887,7 @@
                     "id": "g-hr-activity",
                     "key": "hr-activity",
                     "kind": "page",
-                    "label": "Activity archive",
+                    "label": "Activity archive (before the hub)",
                     "icon": "nav-file-clock",
                     "route": "hr.activity.index",
                     "href": "http://hc-hub.test/hr/activity"
@@ -22627,6 +22915,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -22898,6 +23194,14 @@
                     "label": "Your desk",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
                     "group": "overview",
                     "module": null
                 },
@@ -23207,7 +23511,7 @@
                 },
                 {
                     "route": "hr.activity.index",
-                    "label": "Activity archive",
+                    "label": "Activity archive (before the hub)",
                     "icon": "undo",
                     "hero": "nav-file-clock",
                     "group": "administration",
@@ -23224,6 +23528,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "notifications.index",
                 "activity.index",
                 "security.edit",
@@ -23327,7 +23632,7 @@
                         "description": "Leaves that started undecided and contracts that ended without a new one.",
                         "icon": "flag",
                         "size": "M",
-                        "register": "hr.inbox",
+                        "register": "waiting.index",
                         "kind": "panel"
                     },
                     "hr-news": {
@@ -23518,6 +23823,15 @@
                         "size": "L",
                         "register": "activity.index",
                         "kind": "card"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-notifications": {
                         "id": "g-notifications",
@@ -23863,8 +24177,8 @@
                     },
                     "g-hr-activity": {
                         "id": "g-hr-activity",
-                        "title": "Activity archive",
-                        "description": "A button that opens Activity archive.",
+                        "title": "Activity archive (before the hub)",
+                        "description": "A button that opens Activity archive (before the hub).",
                         "icon": "nav-file-clock",
                         "size": "S",
                         "register": "hr.activity.index",
@@ -24111,6 +24425,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
                     "security.edit": "g-security-edit",
@@ -24348,6 +24663,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",
@@ -24694,7 +25018,7 @@
                     "id": "g-hr-activity",
                     "key": "hr-activity",
                     "kind": "page",
-                    "label": "Activity archive",
+                    "label": "Activity archive (before the hub)",
                     "icon": "nav-file-clock",
                     "route": "hr.activity.index",
                     "href": "http://hc-hub.test/hr/activity"
@@ -24722,6 +25046,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -24792,6 +25124,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "notifications.index",
                     "label": "Notifications",
                     "icon": "bell",
@@ -24850,6 +25190,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "notifications.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -25021,6 +25362,15 @@
                         "size": "M",
                         "register": null,
                         "kind": "panel"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-notifications": {
                         "id": "g-notifications",
@@ -25310,6 +25660,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -25490,6 +25841,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",
@@ -25569,6 +25929,14 @@
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -25637,6 +26005,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "notifications.index",
                     "label": "Notifications",
                     "icon": "bell",
@@ -25695,6 +26071,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "notifications.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -25866,6 +26243,15 @@
                         "size": "M",
                         "register": null,
                         "kind": "panel"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-notifications": {
                         "id": "g-notifications",
@@ -26159,6 +26545,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -26339,6 +26726,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",
@@ -26418,6 +26814,14 @@
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -26486,6 +26890,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "notifications.index",
                     "label": "Notifications",
                     "icon": "bell",
@@ -26544,6 +26956,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "notifications.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -26715,6 +27128,15 @@
                         "size": "M",
                         "register": null,
                         "kind": "panel"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-notifications": {
                         "id": "g-notifications",
@@ -27048,6 +27470,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -27228,6 +27651,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",
@@ -27305,6 +27737,14 @@
                             "label": "Your desk",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
                         }
@@ -27407,6 +27847,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "notifications.index",
                     "label": "Notifications",
                     "icon": "bell",
@@ -27505,6 +27953,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "notifications.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -27708,6 +28157,15 @@
                         "size": "M",
                         "register": null,
                         "kind": "panel"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-notifications": {
                         "id": "g-notifications",
@@ -28111,6 +28569,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -28314,6 +28773,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",
@@ -28438,6 +28906,14 @@
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -28506,6 +28982,14 @@
                     "module": null
                 },
                 {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "notifications.index",
                     "label": "Notifications",
                     "icon": "bell",
@@ -28564,6 +29048,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "notifications.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -28735,6 +29220,15 @@
                         "size": "M",
                         "register": null,
                         "kind": "panel"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-notifications": {
                         "id": "g-notifications",
@@ -29052,6 +29546,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -29232,6 +29727,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",
@@ -29311,6 +29815,14 @@
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -29336,6 +29848,14 @@
                     "label": "Your desk",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
                     "group": "overview",
                     "module": null
                 },
@@ -29366,6 +29886,7 @@
             ],
             "allows": [
                 "dashboard",
+                "waiting.index",
                 "notifications.index",
                 "security.edit",
                 "notification-settings.edit"
@@ -29443,6 +29964,15 @@
                         "size": "M",
                         "register": null,
                         "kind": "panel"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
                     },
                     "g-notifications": {
                         "id": "g-notifications",
@@ -29750,6 +30280,7 @@
                     }
                 ],
                 "items_for_routes": {
+                    "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit"
@@ -29824,6 +30355,15 @@
                 ]
             },
             "shortcuts": {
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",

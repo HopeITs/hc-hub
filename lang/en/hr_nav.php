@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'group' => 'Human resources',
-    'inbox' => 'HR inbox',
     'employees' => 'Employees',
     'contracts' => 'Contracts',
     'positions' => 'Positions',
@@ -41,7 +40,7 @@ return [
     'reports_training' => 'Training',
     'reports_profile_completeness' => 'Profile completeness',
     'assistant' => 'HR assistant',
-    'activity' => 'Activity archive',
+    'activity' => 'Activity archive (before the hub)',
     'feedback' => 'Feedback',
     'settings' => 'HR settings',
     'message_templates' => 'Message templates',

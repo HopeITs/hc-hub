@@ -36,7 +36,7 @@ return [
     'popups_on' => 'Desktop popups are on.',
     'popups_off' => 'Desktop popups are off.',
     'unread_count' => ':count unread',
-    'full_page' => 'Open the full inbox',
+    'full_page' => 'Open all notifications',
     'filters_toggle' => 'Filters',
     'more_filters' => 'More filters',
     'clear_filters' => 'Clear filters',
@@ -47,7 +47,7 @@ return [
     'selected_count' => '{1} 1 selected|[2,*] :count selected',
     'open' => 'Open',
     'day_count' => '{1} 1 notification|[2,*] :count notifications',
-    'rail' => ['label' => 'Inbox filters', 'status' => 'Status', 'type' => 'Type', 'priority' => 'Priority', 'modules' => 'Modules', 'all' => 'All'],
+    'rail' => ['label' => 'Notification filters', 'status' => 'Status', 'type' => 'Type', 'priority' => 'Priority', 'modules' => 'Modules', 'all' => 'All'],
     'brief' => ['unread' => 'Unread', 'caught_up' => 'All caught up', 'critical' => 'Critical', 'alerts' => 'Alerts', 'snoozed' => 'Snoozed'],
     'empty_states' => [
         'unread' => ['heading' => 'Nothing unread', 'body' => 'You have read everything. New activity will land here.'],

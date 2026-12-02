@@ -94,6 +94,7 @@ new class extends Component {
     :tagline="$tagline"
     :facets="$pg['facets']"
     :register="$register"
+    :register-query="$source?->registerQuery() ?? []"
     :size="$size"
     :cols="$gridCols"
     :height="$gridRows"

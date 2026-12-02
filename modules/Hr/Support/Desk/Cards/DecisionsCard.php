@@ -9,7 +9,7 @@ use Modules\Core\Models\User;
 use Modules\Hr\Support\Inbox\WorkInbox;
 
 /**
- * HR decisions: what waits on the viewer in the HR inbox (leaves to decide
+ * HR decisions: what waits on the viewer on Waiting on me (leaves to decide
  * or review, items to hand over, profile changes, journeys), the longest
  * wait first. Each row opens the record's own page.
  */
@@ -27,7 +27,12 @@ final class DecisionsCard extends HrCard
 
     public function register(): ?string
     {
-        return 'hr.inbox';
+        return 'waiting.index';
+    }
+
+    public function registerQuery(): array
+    {
+        return ['source' => 'hr-inbox'];
     }
 
     public function icon(): string
@@ -74,7 +79,7 @@ final class DecisionsCard extends HrCard
             $dates = $row['from'] === null ? '' : $this->span($row['from'], $row['to']);
 
             return $this->shaped(
-                $this->row($row['key'], $row['name'], trim(implode(' · ', array_filter([$row['what'], $dates, $row['city']]))), ['label' => (string) __('hr_communications.inbox.action.'.$row['action']), 'tone' => $row['urgent'] ? 'critical' : ($row['source'] === 'leave' ? 'warn' : 'neutral')], $row['href'] !== '' ? $row['href'] : $this->link('hr.inbox'), $row['words']),
+                $this->row($row['key'], $row['name'], trim(implode(' · ', array_filter([$row['what'], $dates, $row['city']]))), ['label' => (string) __('hr_communications.inbox.action.'.$row['action']), 'tone' => $row['urgent'] ? 'critical' : ($row['source'] === 'leave' ? 'warn' : 'neutral')], $row['href'] !== '' ? $row['href'] : $this->link('waiting.index', ['source' => 'hr-inbox']), $row['words']),
                 lead: $this->face((int) $row['employee_id'], $row['name']),
                 end: $waited === '' ? null : ['big' => $waited],
             );

@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Role;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -163,19 +162,6 @@ test('the employee directory and the profile header draw the dot', function () {
 
     Livewire::actingAs($viewer)->test('hr::employees.show', ['employee' => $lina['employee']])
         ->assertSeeHtml('data-presence="online"');
-});
-
-test('a work inbox row carries the dot of the person it is about', function () {
-    $reviewer = ($this->person)()['user'];
-    $reviewer->assignRole(Role::findOrCreate('HR-SYR', 'web'));
-    $reviewer->givePermissionTo(Permission::findOrCreate('leaves.review', 'web'));
-    HrAccess::flush();
-
-    $lina = ($this->person)(Department::factory()->create());
-    ($this->onLeaveToday)($lina['contract'])->update(['approved_by' => Employee::factory()->create()->id, 'approved_at' => now()]);
-
-    Livewire::actingAs($reviewer->fresh())->test('hr::inbox.index')
-        ->assertSeeHtml('aria-label="On leave" title="On leave" data-presence="offline"');
 });
 
 test('the dot draws nothing without a status', function () {

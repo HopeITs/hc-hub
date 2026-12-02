@@ -2,6 +2,7 @@
 
 use App\Models\Activity;
 use App\Models\Role;
+use App\Support\Desk\Destinations;
 use App\Support\Modules\Contracts\WorkItemSource;
 use App\Support\Modules\ModuleRegistry;
 use Livewire\Livewire;
@@ -12,6 +13,7 @@ use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveRequest;
 use Modules\Hr\Models\OnboardingJourney;
+use Modules\Hr\Support\Inbox\InboxWorkItems;
 use Modules\Hr\Support\Inbox\WorkInbox;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReviewStage;
@@ -22,7 +24,7 @@ use Modules\Tracking\Models\Task;
 use Spatie\Permission\Models\Permission;
 
 /*
-| Waiting on me (roadmap 4.9, D7): the items of the HR inbox, of the Desk's
+| Waiting on me (roadmap 4.9, D7): the items of HR, of the Desk's
 | Needs you and of My reviews on one page, each place with the count its own
 | page or card reports. The old places keep working (the rollback rule).
 */
@@ -92,16 +94,15 @@ test('HR, Tracking and the platform each register one place where work waits', f
     expect($keys)->toContain('hr-inbox', 'needs', 'reviews')->toHaveCount(3);
 });
 
-test('the page lists the items of the HR inbox, Needs you and My reviews with the count each of them reports', function () {
+test('the page lists the items of HR, Needs you and My reviews with the count each of them reports', function () {
     $viewer = waitingViewer();
     waitingWork($viewer);
 
-    $inbox = printedCount(Livewire::actingAs($viewer)->test('hr::inbox.index')->assertOk()->html(), 'data-count-badge');
+    $inbox = app(WorkInbox::class)->count($viewer);
     $needs = printedCount(Livewire::actingAs($viewer)->test('desk.panels.needs', ['size' => 'L'])->html(), 'data-panel-count');
     $reviews = printedCount(Livewire::actingAs($viewer)->test('desk.panels.reviews', ['size' => 'M'])->html(), 'data-panel-count');
 
-    expect([$inbox, $needs, $reviews])->toBe([2, 3, 1])
-        ->and(app(WorkInbox::class)->count($viewer))->toBe($inbox);
+    expect([$inbox, $needs, $reviews])->toBe([2, 3, 1]);
 
     $page = Livewire::actingAs($viewer)->test('pages::waiting.index')
         ->assertOk()
@@ -126,7 +127,7 @@ test('picking a place shows the rows of that place, as many as its count', funct
     expect(substr_count($page->html(), 'data-waiting-row="'.$source.'"'))->toBe($rows)
         ->and(substr_count($page->html(), 'data-waiting-row='))->toBe($rows);
 })->with([
-    'the HR inbox' => ['hr-inbox', 2, ['Layla Nassar', 'Rami Saad'], ['Survey the wells', 'Water Access']],
+    'HR' => ['hr-inbox', 2, ['Layla Nassar', 'Rami Saad'], ['Survey the wells', 'Water Access']],
     'Needs you' => ['needs', 3, ['Layla Nassar', 'Survey the wells', 'Water Access'], ['Rami Saad']],
     'My reviews' => ['reviews', 1, ['Water Access'], ['Layla Nassar', 'Rami Saad', 'Survey the wells']],
 ]);
@@ -161,4 +162,30 @@ test('the page is for signed-in people only', function () {
     $this->get(route('waiting.index'))->assertRedirect(route('login'));
 
     $this->actingAs(User::factory()->create())->get(route('waiting.index'))->assertOk()->assertSee(__('titles.waiting'));
+});
+
+test('the old HR inbox link lands on Waiting on me filtered to HR', function () {
+    $this->actingAs(waitingViewer())
+        ->get(route('hr.inbox'))
+        ->assertRedirect('/waiting-on-me?source=hr-inbox');
+});
+
+test('a manager with HR items sees them on the filtered page, and the HR source links there', function () {
+    $viewer = waitingViewer();
+    waitingWork($viewer);
+
+    Livewire::withQueryParams(['source' => 'hr-inbox'])->actingAs($viewer)->test('pages::waiting.index')
+        ->assertSet('picked', 'hr-inbox')
+        ->assertSee(['Layla Nassar', 'Rami Saad'])
+        ->assertDontSee('Survey the wells');
+
+    expect(app(InboxWorkItems::class)->href($viewer))->toBe(route('waiting.index', ['source' => 'hr-inbox']));
+});
+
+test('the sidebar offers Waiting on me and no HR inbox to someone with HR items', function () {
+    $viewer = waitingViewer();
+    $links = collect(app(Destinations::class)->sidebarFor($viewer))->flatMap(fn (array $group): array => $group['items']);
+
+    expect($links->pluck('route'))->toContain('waiting.index')->not->toContain('hr.inbox')
+        ->and($links->firstWhere('route', 'waiting.index')['label'])->toBe(__('titles.waiting'));
 });

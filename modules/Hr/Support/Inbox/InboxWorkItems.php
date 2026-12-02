@@ -10,8 +10,8 @@ use Modules\Core\Models\User;
 
 /**
  * The HR work inbox as a source of the "Waiting on me" page (D7). Every row
- * and the count come from WorkInbox, the one reader behind `hr.inbox`, so
- * this source and that page always list the same items.
+ * and the count come from WorkInbox, the one reader behind the Desk's HR
+ * cards, so they always list the same items.
  */
 final class InboxWorkItems implements WorkItemSource
 {
@@ -34,7 +34,7 @@ final class InboxWorkItems implements WorkItemSource
 
     public function href(User $user): ?string
     {
-        return Route::has('hr.inbox') ? route('hr.inbox') : null;
+        return Route::has('waiting.index') ? route('waiting.index', ['source' => $this->key()]) : null;
     }
 
     public function count(User $user): int

@@ -17,7 +17,6 @@ use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\Hr\Support\Assistant\HrAssistant;
 use Modules\Hr\Support\Entitlements\Entitlements;
-use Modules\Hr\Support\Inbox\WorkInbox;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 use Modules\Hr\Support\Reports\ReportCatalog;
@@ -31,8 +30,7 @@ use Modules\Hr\Support\Reports\ReportCatalog;
  *
  * The sidebar groups pages by the work, not by module: HR's pages sit in
  * `people` (staff, structure, leave management) and `recruitment`, and a page
- * that repeats an idea the hub already has joins that group: the inbox with
- * the Desk, the viewer's own leaves and folders with their workspace, HR
+ * that repeats an idea the hub already has joins that group: the viewer's own leaves and folders with their workspace, HR
  * settings and the HR archive with the administration.
  *
  * A page whose route does not exist (an area still being built) is left out,
@@ -50,9 +48,6 @@ final class HrDestinations implements DestinationSource
         $staff = fn (User $user): bool => $user->employee_id !== null;
 
         $pages = [
-            // What waits for the viewer sits with their Desk and reviews.
-            ['hr.inbox', 'inbox', 'flag', 'nav-inbox', 'overview', fn (User $user): bool => app(WorkInbox::class)->hasSources($user)],
-
             ['hr.employees.index', 'employees', 'users', 'nav-users', 'people', $can('employees.view')],
             ['hr.contracts.index', 'contracts', 'file', 'nav-file-text', 'people', $can('contracts.view')],
             ['hr.positions.index', 'positions', 'grid', 'nav-layers', 'people', $can('positions.view')],

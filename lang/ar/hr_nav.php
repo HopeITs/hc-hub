@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'group' => 'الموارد البشرية',
-    'inbox' => 'وارد الموارد البشرية',
     'employees' => 'الموظفون',
     'contracts' => 'العقود',
     'positions' => 'المناصب',
@@ -41,7 +40,7 @@ return [
     'reports_training' => 'التدريب',
     'reports_profile_completeness' => 'اكتمال الملفات',
     'assistant' => 'مساعد الموارد البشرية',
-    'activity' => 'أرشيف النشاط',
+    'activity' => 'أرشيف النشاط (قبل المنصة)',
     'feedback' => 'الملاحظات',
     'settings' => 'إعدادات الموارد البشرية',
     'message_templates' => 'قوالب الرسائل',

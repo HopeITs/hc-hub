@@ -34,7 +34,12 @@ final class LateCard extends HrCard
 
     public function register(): ?string
     {
-        return 'hr.inbox';
+        return 'waiting.index';
+    }
+
+    public function registerQuery(): array
+    {
+        return ['source' => 'hr-inbox'];
     }
 
     public function icon(): string
@@ -84,7 +89,7 @@ final class LateCard extends HrCard
                     'name' => $row['name'],
                     'words' => $row['words'],
                     'since' => CarbonImmutable::instance($row['from'])->startOfDay(),
-                    'href' => $row['href'] !== '' ? $row['href'] : $this->link('hr.inbox'),
+                    'href' => $row['href'] !== '' ? $row['href'] : $this->link('waiting.index', ['source' => 'hr-inbox']),
                 ])->values()
                 : collect();
 

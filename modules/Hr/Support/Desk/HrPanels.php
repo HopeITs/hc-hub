@@ -104,7 +104,6 @@ final class HrPanels implements DeskPanelSource
      * @var array<string, string>
      */
     public const array RoutePanels = [
-        'hr.inbox' => 'hr-decisions',
         'hr.news.index' => 'hr-news',
         'hr.contracts.index' => 'hr-ending-contracts',
         'hr.leave.team-calendar' => 'hr-team',

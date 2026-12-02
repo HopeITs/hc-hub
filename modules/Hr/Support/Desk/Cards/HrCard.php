@@ -45,6 +45,16 @@ abstract class HrCard extends PageCard
         return null;
     }
 
+    /**
+     * The query string the register link carries (the HR source of Waiting on me).
+     *
+     * @return array<string, string>
+     */
+    public function registerQuery(): array
+    {
+        return [];
+    }
+
     public function route(): string
     {
         return (string) $this->register();

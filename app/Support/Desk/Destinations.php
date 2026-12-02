@@ -355,6 +355,7 @@ final class Destinations
 
         return [
             $page('dashboard', 'desk.your_desk', 'grid', 'nav-layout-dashboard', 'overview', $everyone),
+            $page('waiting.index', 'titles.waiting', 'flag', 'nav-inbox', 'overview', $everyone),
             $page('reviews.index', 'common.my_reviews', 'file', 'nav-file-check', 'overview', $this->hasReviews(...)),
 
             $page('strategies.index', 'common.strategies', 'chart', 'nav-lightbulb', 'strategy_planning', $can('strategies.view'), 'strategies'),

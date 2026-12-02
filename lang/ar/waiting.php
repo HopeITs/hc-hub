@@ -2,7 +2,7 @@
 
 return [
     'sources' => [
-        'hr-inbox' => 'وارد الموارد البشرية',
+        'hr-inbox' => 'الموارد البشرية',
     ],
     'source' => 'من',
     'all_sources' => 'الكل',

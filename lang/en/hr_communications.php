@@ -4,23 +4,12 @@ declare(strict_types=1);
 
 return [
     'titles' => [
-        'inbox' => 'Waiting on you',
         'feedback' => 'Feedback',
-        'activity' => 'Activity archive',
+        'activity' => 'Activity archive (before the hub)',
         'assistant' => 'Ask HR',
     ],
 
     'inbox' => [
-        'search' => 'Search people or items',
-        'kind' => 'Kind',
-        'kinds' => [
-            'all' => 'Everything',
-            'decide' => 'Leaves to decide',
-            'review' => 'Leaves to review',
-            'checklist' => 'Equipment items',
-            'profile' => 'Profile changes',
-            'journey' => 'Open journeys',
-        ],
         'action' => [
             'decide' => 'Decide leave',
             'review' => 'Review leave',
@@ -41,17 +30,6 @@ return [
             'exit' => 'Exit still open',
         ],
         'profile_section' => 'Profile change: :section',
-        'columns' => [
-            'who' => 'Who',
-            'action' => 'To do',
-            'what' => 'What',
-            'when' => 'Dates',
-            'since' => 'Waiting since',
-        ],
-        'open' => 'Open',
-        'started' => 'Already started',
-        'empty' => 'Nothing is waiting on you.',
-        'empty_filtered' => 'Nothing matches these filters.',
     ],
 
     'feedback' => [

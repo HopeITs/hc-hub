@@ -54,7 +54,7 @@ return [
     'tools' => [
         'kicker' => 'The top',
         'title' => 'Notifications and help',
-        'body' => 'The bell opens your inbox. The question mark beside it holds the tour, the written guide, Report a problem and, when your browser offers it, Install app.',
+        'body' => 'The bell opens your notifications. The question mark beside it holds the tour, the written guide, Report a problem and, when your browser offers it, Install app.',
     ],
     'locale' => [
         'kicker' => 'The top',

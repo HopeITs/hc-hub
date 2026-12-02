@@ -2,7 +2,7 @@
 
 return [
     'sources' => [
-        'hr-inbox' => 'HR inbox',
+        'hr-inbox' => 'HR',
     ],
     'source' => 'From',
     'all_sources' => 'Everything',

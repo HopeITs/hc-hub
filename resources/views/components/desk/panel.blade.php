@@ -7,6 +7,7 @@
     'total',
     'count' => null,
     'register' => null,
+    'registerQuery' => [],
     'facets' => [],
     'filtered' => false,
     'filterable' => true,
@@ -66,7 +67,7 @@
         </button>
         @endif
         @if ($register !== null)
-            <a href="{{ route($register) }}" wire:navigate class="dk-iconbtn dk-sm" data-panel-register aria-label="{{ __('desk.panel_open_full', ['panel' => $title]) }}" title="{{ __('desk.panel_open_full_short') }}">
+            <a href="{{ route($register, $registerQuery) }}" wire:navigate class="dk-iconbtn dk-sm" data-panel-register aria-label="{{ __('desk.panel_open_full', ['panel' => $title]) }}" title="{{ __('desk.panel_open_full_short') }}">
                 <x-desk.icon name="expand" />
             </a>
         @endif

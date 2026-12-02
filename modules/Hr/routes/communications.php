@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Hr\Support\News\ShowNewsCover;
 
 /*
- * HR communications: news and events, the work inbox, in-app feedback, the
+ * HR communications: news and events, the old work-inbox link (now Waiting on me), in-app feedback, the
  * old activity log, statistics and the assistant.
  */
 
@@ -17,7 +17,7 @@ Route::livewire('/hr/news/{news}/preview', 'hr::news.show')->whereNumber('news')
 Route::livewire('/hr/news/{news}/edit', 'hr::news.form')->whereNumber('news')->name('hr.news.edit');
 Route::get('/hr/news/{news}/cover', ShowNewsCover::class)->whereNumber('news')->name('hr.news.cover');
 
-Route::livewire('/hr/inbox', 'hr::inbox.index')->name('hr.inbox');
+Route::redirect('/hr/inbox', '/waiting-on-me?source=hr-inbox')->name('hr.inbox');
 Route::livewire('/hr/feedback', 'hr::feedback.index')->name('hr.feedback.index');
 Route::livewire('/hr/activity', 'hr::activity.index')->name('hr.activity.index');
 Route::redirect('/hr/statistics', '/hr/statistics/general')->name('hr.statistics.index');
