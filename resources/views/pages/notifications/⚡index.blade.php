@@ -357,13 +357,15 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                     </dl>
                 </div>
 
-                <button type="button" x-on:click="filtersOpen = ! filtersOpen" x-bind:aria-expanded="filtersOpen.toString()" class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-secondary-soft px-3.5 text-sm font-semibold @4xl/directory:hidden dark:border-line">
-                    <flux:icon.funnel variant="micro" />
-                    {{ __('notifications.filters_toggle') }}
-                    @if ($this->filtersActive || $state !== 'all')
-                        <span class="size-1.5 rounded-full bg-primary dark:bg-ink" aria-hidden="true"></span>
-                    @endif
-                </button>
+                <div class="@4xl/directory:hidden">
+                    <x-ui.button type="button" x-on:click="filtersOpen = ! filtersOpen" x-bind:aria-expanded="filtersOpen.toString()">
+                        <flux:icon.funnel variant="micro" />
+                        {{ __('notifications.filters_toggle') }}
+                        @if ($this->filtersActive || $state !== 'all')
+                            <span class="size-1.5 rounded-full bg-primary dark:bg-ink" aria-hidden="true"></span>
+                        @endif
+                    </x-ui.button>
+                </div>
             </div>
 
             <div
@@ -474,10 +476,12 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                 @endif
                 </div>
 
-                <button type="button" x-on:click="help = true" class="hidden cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-secondary-medium hover:text-secondary-dark lg:inline-flex dark:text-ink-muted dark:hover:text-ink">
-                    <kbd class="inline-flex size-5 items-center justify-center rounded border border-secondary-soft font-sans text-xs dark:border-line">?</kbd>
-                    {{ __('notifications.keyboard.hint') }}
-                </button>
+                <div class="hidden lg:block">
+                    <x-ui.button type="button" tone="ghost" size="sm" x-on:click="help = true">
+                        <kbd class="inline-flex size-5 items-center justify-center rounded border border-secondary-soft font-sans text-xs dark:border-line">?</kbd>
+                        {{ __('notifications.keyboard.hint') }}
+                    </x-ui.button>
+                </div>
             </div>
         </aside>
 
@@ -533,7 +537,7 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                         </button>
                     @endforeach
                     @if ($this->filtersActive)
-                        <button type="button" wire:click="clearFilters" class="ms-1 cursor-pointer font-semibold text-status-critical hover:underline hover:underline-offset-4">{{ __('notifications.clear_filters') }}</button>
+                        <x-ui.button type="button" tone="ghost" size="sm" wire:click="clearFilters">{{ __('notifications.clear_filters') }}</x-ui.button>
                     @endif
                 </div>
             @endif
@@ -570,12 +574,12 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                         <span class="text-sm text-secondary-medium tabular-nums dark:text-ink-muted">{{ $date->translatedFormat(__('formats.date')) }}</span>
                         <span class="text-xs font-semibold text-secondary-medium dark:text-ink-faint">{{ trans_choice('notifications.day_count', $rows->count(), ['count' => $rows->count()]) }}</span>
                         <div class="ms-auto flex items-center gap-1 transition-opacity lg:opacity-0 lg:group-hover/day:opacity-100 lg:group-focus-within/day:opacity-100">
-                            <button type="button" x-on:click="$wire.set('selected', [...new Set([...$wire.selected, ...@js($dayIds)])])" class="inline-flex min-h-8 cursor-pointer items-center rounded-lg px-2.5 text-xs font-semibold text-secondary-medium hover:bg-secondary-soft/50 hover:text-secondary-dark dark:text-ink-muted dark:hover:bg-white/10 dark:hover:text-ink">{{ __('notifications.select_day') }}</button>
+                            <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.set('selected', [...new Set([...$wire.selected, ...@js($dayIds)])])">{{ __('notifications.select_day') }}</x-ui.button>
                             @if ($dayUnread !== [])
-                                <button type="button" x-on:click="$wire.markIdsRead(@js($dayUnread))" class="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-secondary-medium hover:bg-secondary-soft/50 hover:text-secondary-dark dark:text-ink-muted dark:hover:bg-white/10 dark:hover:text-ink" data-mark-day-read>
+                                <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.markIdsRead(@js($dayUnread))" data-mark-day-read>
                                     <flux:icon.check variant="micro" class="size-3.5" />
                                     {{ __('notifications.mark_day_read') }}
-                                </button>
+                                </x-ui.button>
                             @endif
                         </div>
                     </div>
@@ -611,10 +615,10 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
             @if ($this->hasMore)
                 <div x-intersect="$wire.loadMore()" data-load-more class="flex items-center gap-4 py-8 text-sm text-secondary-medium dark:text-ink-muted">
                     <span class="h-px flex-1 bg-secondary-soft dark:bg-line" aria-hidden="true"></span>
-                    <button type="button" wire:click="loadMore" class="inline-flex cursor-pointer items-center gap-2 font-semibold hover:text-secondary-dark dark:hover:text-ink">
+                    <x-ui.button type="button" tone="ghost" wire:click="loadMore">
                         <span wire:loading.remove wire:target="loadMore">{{ __('notifications.load_more') }}</span>
                         <span wire:loading wire:target="loadMore">{{ __('notifications.loading') }}</span>
-                    </button>
+                    </x-ui.button>
                     <span class="h-px flex-1 bg-secondary-soft dark:bg-line" aria-hidden="true"></span>
                 </div>
             @endif
@@ -644,19 +648,15 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
         </template>
     </div>
 
-    {{-- Keyboard shortcuts --}}
-    <div x-show="help" x-cloak x-transition.opacity.duration.150ms class="fixed inset-0 z-50 flex items-end justify-center bg-secondary-dark/20 p-4 backdrop-blur-[2px] sm:items-center" x-on:click.self="help = false" x-on:keydown.escape.window="help = false">
-        <div role="dialog" aria-modal="true" aria-labelledby="inbox-shortcuts-heading" class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-[0_24px_48px_rgba(16,24,40,0.22)] dark:bg-surface-3 dark:shadow-raised dark:ring-1 dark:ring-line" x-trap.noscroll="help">
-            <div class="flex items-center justify-between">
-                <h2 id="inbox-shortcuts-heading" class="text-base font-bold">{{ __('notifications.keyboard.hint') }}</h2>
-                <button type="button" x-on:click="help = false" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-secondary-medium hover:bg-secondary-soft/60 dark:text-ink-muted dark:hover:bg-white/10" aria-label="{{ __('notifications.keyboard.close') }}"><flux:icon.x-mark variant="micro" /></button>
-            </div>
-            <dl class="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
+    {{-- Keyboard shortcuts: the shared dialog shell; the inbox's `help` flag (the ? key) and the dialog follow each other. --}}
+    <div x-effect="help ? $flux.modal('inbox-shortcuts').show() : $flux.modal('inbox-shortcuts').close()">
+        <x-ui.modal name="inbox-shortcuts" size="sm" :title="__('notifications.keyboard.hint')" x-on:close="help = false">
+            <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
                 @foreach ([['j', 'next'], ['k', 'previous'], ['Enter', 'open'], ['e', 'toggle_read'], ['s', 'snooze'], ['x', 'select'], ['/', 'search'], ['Esc', 'clear'], ['?', 'help']] as [$key, $label])
                     <dt><kbd class="inline-flex min-w-7 items-center justify-center rounded-md border border-b-2 border-secondary-soft px-1.5 py-0.5 font-sans text-xs font-bold dark:border-line">{{ $key }}</kbd></dt>
                     <dd class="text-secondary-medium dark:text-ink-muted">{{ __("notifications.keyboard.{$label}") }}</dd>
                 @endforeach
             </dl>
-        </div>
+        </x-ui.modal>
     </div>
 </x-desk.register>

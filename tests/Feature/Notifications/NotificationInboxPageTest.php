@@ -271,3 +271,13 @@ test('the rail counts unread notifications per priority and type', function () {
         ->and($counts['kinds'])->toEqualCanonicalizing(['action' => 1, 'alert' => 1])
         ->and($counts['snoozed'])->toBe(0);
 });
+
+test('the keyboard shortcuts open in the shared dialog shell, not a hand-rolled overlay', function () {
+    $user = Activity::withoutRecording(fn () => User::factory()->create());
+
+    Livewire::actingAs($user)->test('pages::notifications.index')
+        ->assertSeeHtml('modal-shell')
+        ->assertSeeHtml('inbox-shortcuts')
+        ->assertDontSeeHtml('inbox-shortcuts-heading')
+        ->assertDontSeeHtml('role="dialog"');
+});

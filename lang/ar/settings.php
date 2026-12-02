@@ -26,6 +26,7 @@ return [
     'no_passkeys_yet' => 'لا توجد مفاتيح مرور بعد',
     'once_your_account_is_deleted_all_of_its_resources_and_data_w' => 'بمجرد حذف حسابك، ستُحذف كل موارده وبياناته نهائيًا. يرجى إدخال كلمة المرور لتأكيد رغبتك في حذف حسابك نهائيًا.',
     'or_enter_the_code_manually' => 'أو أدخل الرمز يدويًا',
+    'copy_setup_key' => 'نسخ مفتاح الإعداد',
     'other_devices_signed_out' => 'تم تسجيل الخروج من أجهزتك الأخرى.',
     'passkey_removed' => 'تمت إزالة مفتاح المرور.',
     'passkeys' => 'مفاتيح المرور',

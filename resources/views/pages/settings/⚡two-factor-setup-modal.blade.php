@@ -268,17 +268,10 @@ new class extends Component {
                                     class="w-full p-3 bg-transparent outline-none text-stone-900 dark:text-ink"
                                 />
 
-                                <button
-                                    @click="copy()"
-                                    class="px-3 transition-colors border-s cursor-pointer border-stone-200 dark:border-line"
-                                >
+                                <x-ui.button type="button" tone="ghost" size="icon" :label="__('settings.copy_setup_key')" @click="copy()">
                                     <flux:icon.document-duplicate x-show="!copied" variant="outline"></flux:icon>
-                                    <flux:icon.check
-                                        x-show="copied"
-                                        variant="solid"
-                                        class="text-status-good"
-                                    ></flux:icon>
-                                </button>
+                                    <flux:icon.check x-show="copied" variant="solid"></flux:icon>
+                                </x-ui.button>
                             @endempty
                         </div>
                     </div>

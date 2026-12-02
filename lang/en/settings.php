@@ -26,6 +26,7 @@ return [
     'no_passkeys_yet' => 'No passkeys yet',
     'once_your_account_is_deleted_all_of_its_resources_and_data_w' => 'Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
     'or_enter_the_code_manually' => 'or, enter the code manually',
+    'copy_setup_key' => 'Copy the setup key',
     'other_devices_signed_out' => 'Your other devices have been signed out.',
     'passkey_removed' => 'Passkey removed.',
     'passkeys' => 'Passkeys',
