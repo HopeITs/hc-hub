@@ -999,12 +999,6 @@
             "min_rows": 1,
             "icon": "grid"
         },
-        "a-project": {
-            "kind": "actions",
-            "rows": 1,
-            "min_rows": 1,
-            "icon": "grid"
-        },
         "a-report": {
             "kind": "actions",
             "rows": 1,
@@ -8076,15 +8070,6 @@
                         "register": "proposals.index",
                         "kind": "action"
                     },
-                    "a-project": {
-                        "id": "a-project",
-                        "title": "New project",
-                        "description": "A button that opens the form for “New project”.",
-                        "icon": "folder-plus",
-                        "size": "S",
-                        "register": "projects.index",
-                        "kind": "action"
-                    },
                     "a-report": {
                         "id": "a-report",
                         "title": "Record a report",
@@ -9114,15 +9099,6 @@
                     "icon": "document-plus",
                     "route": "proposals.index",
                     "href": "http://hc-hub.test/proposals?quick=create"
-                },
-                "a-project": {
-                    "id": "a-project",
-                    "key": "project",
-                    "kind": "action",
-                    "label": "New project",
-                    "icon": "folder-plus",
-                    "route": "projects.index",
-                    "href": "http://hc-hub.test/projects?quick=create"
                 },
                 "a-report": {
                     "id": "a-report",
@@ -16834,15 +16810,6 @@
                         "register": "proposals.index",
                         "kind": "action"
                     },
-                    "a-project": {
-                        "id": "a-project",
-                        "title": "New project",
-                        "description": "A button that opens the form for “New project”.",
-                        "icon": "folder-plus",
-                        "size": "S",
-                        "register": "projects.index",
-                        "kind": "action"
-                    },
                     "a-report": {
                         "id": "a-report",
                         "title": "Record a report",
@@ -18020,15 +17987,6 @@
                     "icon": "document-plus",
                     "route": "proposals.index",
                     "href": "http://hc-hub.test/proposals?quick=create"
-                },
-                "a-project": {
-                    "id": "a-project",
-                    "key": "project",
-                    "kind": "action",
-                    "label": "New project",
-                    "icon": "folder-plus",
-                    "route": "projects.index",
-                    "href": "http://hc-hub.test/projects?quick=create"
                 },
                 "a-report": {
                     "id": "a-report",
@@ -20212,15 +20170,6 @@
                         "register": "proposals.index",
                         "kind": "action"
                     },
-                    "a-project": {
-                        "id": "a-project",
-                        "title": "New project",
-                        "description": "A button that opens the form for “New project”.",
-                        "icon": "folder-plus",
-                        "size": "S",
-                        "register": "projects.index",
-                        "kind": "action"
-                    },
                     "a-report": {
                         "id": "a-report",
                         "title": "Record a report",
@@ -21820,15 +21769,6 @@
                     "icon": "document-plus",
                     "route": "proposals.index",
                     "href": "http://hc-hub.test/proposals?quick=create"
-                },
-                "a-project": {
-                    "id": "a-project",
-                    "key": "project",
-                    "kind": "action",
-                    "label": "New project",
-                    "icon": "folder-plus",
-                    "route": "projects.index",
-                    "href": "http://hc-hub.test/projects?quick=create"
                 },
                 "a-report": {
                     "id": "a-report",

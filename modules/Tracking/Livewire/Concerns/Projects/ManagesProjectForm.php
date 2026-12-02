@@ -20,6 +20,7 @@ use Modules\Tracking\Actions\Projects\RestoreProject;
 use Modules\Tracking\Actions\Projects\SaveProject;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Support\SimilarProjects;
 
 /**
@@ -414,8 +415,19 @@ trait ManagesProjectForm
         $this->showProjectModal = true;
     }
 
-    public function openEditModal(int $projectId): void
+    /**
+     * Open the form on the project a **location row** stands for (Y-16): the
+     * directory lists rows, while the form still writes the project until
+     * Y-17 moves the writers. The row is reached by its own key and answers
+     * for the permission; `project_id` leads to the record being edited
+     * (never the row's own id — they are different keys).
+     */
+    public function openEditModal(int $locationId): void
     {
+        $row = ProposalLocation::query()->select(['id', 'project_id'])->findOrFail($locationId);
+
+        Gate::authorize('update', $row);
+
         $project = Project::query()
             ->select([
                 'id',
@@ -435,9 +447,7 @@ trait ManagesProjectForm
                 'program_id',
                 'owner_employee_id',
             ])
-            ->findOrFail($projectId);
-
-        Gate::authorize('update', $project);
+            ->findOrFail($row->project_id);
 
         $this->resetValidation();
         $this->editingProjectId = $project->id;

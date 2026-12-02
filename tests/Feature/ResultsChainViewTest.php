@@ -69,11 +69,17 @@ function chainIndicator(Result $result, ?string $name = null): Indicator
 
 function chainTarget(Indicator $indicator, $source, ?Project $project, float $target): PlanIndicator
 {
+    // Y-16 (D-93): a proposal's target is committed at a place; an annual
+    // plan's carries none (D-44). Stated here rather than left to the
+    // factory, so every target of a run is shaped the same way.
+    $fromPlan = $source instanceof AnnualPlan;
+
     return PlanIndicator::factory()->create([
-        'source_type' => $source instanceof AnnualPlan ? 'annual_plan' : 'proposal',
+        'source_type' => $fromPlan ? 'annual_plan' : 'proposal',
         'source_id' => $source->id,
         'indicator_id' => $indicator->id,
         'project_id' => $project?->id,
+        'proposal_location_id' => $fromPlan || $project === null ? null : rowFor($project)->id,
         'target' => $target,
     ]);
 }
@@ -168,11 +174,33 @@ test('an indicator filter narrows the chain and promotes a node with its hidden 
 
 test('a center filter keeps only that center\'s targets', function () {
     $chain = chainProposalFramework($this->proposal, $this->centerA, $this->centerB);
+    // Y-16 (D-93): the filter holds a location row, and only a proposal's
+    // target is committed at one, so the program page is where it applies.
+    $targetA = chainTarget($chain['indicator'], $this->proposal, $this->centerA, 100);
+    $targetB = chainTarget($chain['indicator'], $this->proposal, $this->centerB, 50);
 
-    chainTab($this->viewer, $this->proposal)
-        ->set('chainCenter', (string) $this->centerB->id)
-        ->assertSeeHtml('data-chain-target="'.$chain['targetB']->id.'"')
-        ->assertDontSeeHtml('data-chain-target="'.$chain['targetA']->id.'"');
+    Livewire::actingAs($this->viewer)->test('tracking::programs.show', ['program' => $this->program])->set('tab', 'results')
+        ->set('chainCenter', (string) rowFor($this->centerB)->id)
+        ->assertSeeHtml('data-chain-target="'.$targetB->id.'"')
+        ->assertDontSeeHtml('data-chain-target="'.$targetA->id.'"');
+});
+
+test('a saved link with a project id opens on the location row that took the project over', function () {
+    $chain = chainProposalFramework($this->proposal, $this->centerA, $this->centerB);
+    chainTarget($chain['indicator'], $this->proposal, $this->centerA, 100);
+    $targetB = chainTarget($chain['indicator'], $this->proposal, $this->centerB, 50);
+    $rowB = rowFor($this->centerB);
+
+    // A project id that is not also a row id, so the translation is what answers.
+    $legacy = Project::factory()->create(['id' => (int) ProposalLocation::query()->max('id') + 1000, 'program_id' => $this->program->id]);
+    ProposalLocation::query()->whereKey($rowB->id)->update(['project_id' => $legacy->id]);
+
+    expect(ProposalLocation::query()->whereKey($legacy->id)->exists())->toBeFalse();
+
+    Livewire::withQueryParams(['chain_center' => (string) $legacy->id])
+        ->actingAs($this->viewer)
+        ->test('tracking::programs.show', ['program' => $this->program])
+        ->assertSet('chainCenter', (string) $rowB->id);
 });
 
 test('an unknown filter value falls back to all', function (string $property) {
@@ -325,24 +353,28 @@ test('a proposal activity takes the calendar of the location row carrying the fi
         return array_keys($find($tree)['schedule']);
     };
 
+    // Y-16 (D-93): the center filter holds a location row id.
     expect($monthsUnder(''))->toBe(['2026-03'])
-        ->and($monthsUnder((string) $this->centerB->id))->toBe(['2026-06'])
-        ->and($monthsUnder((string) $this->centerA->id))->toBe(['2026-03']);
+        ->and($monthsUnder((string) $centerRow->id))->toBe(['2026-06'])
+        ->and($monthsUnder((string) rowFor($this->centerA)->id))->toBe(['2026-03']);
 });
 
 test('an activity shows each center\'s confirmed status as a text badge, only the selected center under a filter', function () {
     $chain = chainProposalFramework($this->proposal, $this->centerA, $this->centerB);
-    ProjectActivityStatus::factory()->create(['project_id' => $this->centerA->id, 'result_id' => $chain['activity']->id, 'status' => ActivityStatus::Started]);
-    ProjectActivityStatus::factory()->create(['project_id' => $this->centerB->id, 'result_id' => $chain['activity']->id, 'status' => ActivityStatus::Completed]);
-    chainTarget(chainIndicator($chain['activity']), $this->plan, $this->centerA, 10); // the center filter keeps an activity with a target in that center
+    // Y-16 (D-93): a confirmed status sits on a location row and is named by its place.
+    $rowA = rowFor($this->centerA);
+    $rowB = rowFor($this->centerB);
+    ProjectActivityStatus::factory()->forLocation($rowA)->create(['result_id' => $chain['activity']->id, 'status' => ActivityStatus::Started]);
+    ProjectActivityStatus::factory()->forLocation($rowB)->create(['result_id' => $chain['activity']->id, 'status' => ActivityStatus::Completed]);
+    chainTarget(chainIndicator($chain['activity']), $this->proposal, $this->centerA, 10); // the center filter keeps an activity with a target in that center
 
-    chainTab($this->viewer, $this->proposal)
-        ->assertSeeHtml('data-chain-activity-status="'.$this->centerA->id.'"')
-        ->assertSeeHtml('data-chain-activity-status="'.$this->centerB->id.'"')
-        ->assertSeeInOrder(['Hope Center Sarmada', ActivityStatus::Started->label(), 'Unmapped Water Project', ActivityStatus::Completed->label()])
-        ->set('chainCenter', (string) $this->centerA->id)
-        ->assertSeeHtml('data-chain-activity-status="'.$this->centerA->id.'"')
-        ->assertDontSeeHtml('data-chain-activity-status="'.$this->centerB->id.'"');
+    Livewire::actingAs($this->viewer)->test('tracking::programs.show', ['program' => $this->program])->set('tab', 'results')
+        ->assertSeeHtml('data-chain-activity-status="'.$rowA->id.'"')
+        ->assertSeeHtml('data-chain-activity-status="'.$rowB->id.'"')
+        ->assertSeeInOrder(['Hope Center Sarmada', ActivityStatus::Started->label(), ActivityStatus::Completed->label()])
+        ->set('chainCenter', (string) $rowA->id)
+        ->assertSeeHtml('data-chain-activity-status="'.$rowA->id.'"')
+        ->assertDontSeeHtml('data-chain-activity-status="'.$rowB->id.'"');
 });
 
 test('an activity without a confirmed status shows no status badge', function () {

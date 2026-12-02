@@ -10,13 +10,13 @@ use Modules\Tracking\Livewire\Concerns\Calendar\ShowsCalendarDay;
 use Modules\Tracking\Livewire\Concerns\Calendar\ShowsCalendarLayers;
 use Modules\Tracking\Livewire\Concerns\ChecksFinanceVisibility;
 use Modules\Tracking\Livewire\Concerns\NavigatesCalendarPeriods;
-use Modules\Tracking\Models\Project;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Modules\Tracking\Models\ProposalLocation;
 
 new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component {
     use BuildsCalendarGrid;
@@ -57,7 +57,11 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
     #[Computed]
     public function projectOptions(): Collection
     {
-        return Project::query()->select(['id', 'name'])->orderBy('name')->orderBy('id')->get();
+        // Y-16 (D-93): a task hangs off a place.
+        return ProposalLocation::query()
+            ->with(['city:id,name_en,name_ar', 'program:id', 'centers', 'proposal:id,name'])
+            ->orderBy('id')
+            ->get(['id', 'proposal_id', 'city_id', 'city_wide', 'program_id']);
     }
 };
 ?>

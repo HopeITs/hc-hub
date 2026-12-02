@@ -14,8 +14,8 @@ use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Task;
 
@@ -158,7 +158,7 @@ trait ReadsProposalHealth
                 'project-'.$project->id,
                 'project',
                 $project->end_date,
-                __('proposals.project_ends', ['project' => $project->name]),
+                __('proposals.project_ends', ['project' => $project->headline()]),
                 $project->program->name,
                 route('projects.show', $project),
                 'projects',
@@ -293,7 +293,7 @@ trait ReadsProposalHealth
             ];
         }
 
-        $outrunning = $this->projects->filter(fn (Project $project): bool => $project->end_date !== null
+        $outrunning = $this->projects->filter(fn (ProposalLocation $project): bool => $project->end_date !== null
             && $this->proposal->planned_date_end !== null
             && $project->end_date->gt($this->proposal->planned_date_end))->count();
 

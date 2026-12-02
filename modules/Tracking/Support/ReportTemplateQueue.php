@@ -18,6 +18,7 @@ use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Models\ReportTemplatePlacement;
+use Modules\Tracking\Support\Locations\ProjectSuccessor;
 use Modules\Tracking\Support\Reporting\PlaceBridge;
 
 /**
@@ -131,6 +132,10 @@ final class ReportTemplateQueue
         $knownCityIds = $templates->pluck('city_id')->unique()->values()->all();
         $cities = City::query()->whereKey($knownCityIds)->get(['id', 'name_en', 'name_ar'])->keyBy('id');
 
+        // Y-16 (D-93): Review opens the place the template is for. Resolved
+        // for the whole queue in one query, so the page does not ask per line.
+        $reviewRows = app(ProjectSuccessor::class)->rowForMany($projects->keys()->map(intval(...))->all());
+
         $rows = [];
 
         foreach ($templates as $template) {
@@ -142,6 +147,7 @@ final class ReportTemplateQueue
             $rows[] = [
                 'template' => $template,
                 'project' => $project,
+                'reviewRow' => $project === null ? null : ($reviewRows[$project->id] ?? null),
                 'name' => $project->name ?? (string) $template->program?->name,
                 'status' => $template->status,
                 'pendingLineCount' => (int) $groups->sum('line_count'),

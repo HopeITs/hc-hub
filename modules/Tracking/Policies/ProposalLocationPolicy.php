@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Policies;
 
+use App\Support\Access\AccessScope;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Support\TrackingDuties;
@@ -37,7 +38,7 @@ class ProposalLocationPolicy
 
     public function view(User $user, ProposalLocation $location): bool
     {
-        return $user->can('projects.view');
+        return $this->holds($user, 'projects.view', $location);
     }
 
     /**
@@ -60,7 +61,7 @@ class ProposalLocationPolicy
             return false;
         }
 
-        return $user->can('projects.update') || in_array($location->id, TrackingDuties::for($user)->ownedLocationIds(), true);
+        return $this->holds($user, 'projects.update', $location) || in_array($location->id, TrackingDuties::for($user)->ownedLocationIds(), true);
     }
 
     /**
@@ -69,7 +70,7 @@ class ProposalLocationPolicy
      */
     public function reassign(User $user, ProposalLocation $location): bool
     {
-        return ! $location->isOwnerRejected() && $user->can('projects.update');
+        return ! $location->isOwnerRejected() && $this->holds($user, 'projects.update', $location);
     }
 
     /**
@@ -94,7 +95,7 @@ class ProposalLocationPolicy
      */
     public function delete(User $user, ProposalLocation $location): bool
     {
-        return $user->can('projects.delete');
+        return $this->holds($user, 'projects.delete', $location);
     }
 
     public function restore(User $user, ProposalLocation $location): bool
@@ -105,5 +106,30 @@ class ProposalLocationPolicy
     public function forceDelete(User $user, ProposalLocation $location): bool
     {
         return false;
+    }
+
+    /**
+     * The permission everywhere, or on this row through an active scoped
+     * grant: on the project the row took over, on its program or on its city
+     * (the hub's access grants, which name a project by its own id). A row
+     * loaded with only some of its columns is matched on the ones it carries.
+     */
+    private function holds(User $user, string $permission, ProposalLocation $location): bool
+    {
+        if ($user->can($permission)) {
+            return true;
+        }
+
+        if (! AccessScope::enabled()) {
+            return false;
+        }
+
+        $loaded = $location->getAttributes();
+
+        return app(AccessScope::class)->grants($user, $permission, [
+            'project' => isset($loaded['project_id']) ? (int) $loaded['project_id'] : null,
+            'program' => isset($loaded['program_id']) ? (int) $loaded['program_id'] : null,
+            'city' => isset($loaded['city_id']) ? (int) $loaded['city_id'] : null,
+        ]);
     }
 }

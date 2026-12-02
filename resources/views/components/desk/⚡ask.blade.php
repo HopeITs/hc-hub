@@ -8,7 +8,6 @@ use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\Indicator;
 use Modules\Core\Models\Program;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Strategy;
@@ -26,6 +25,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Number;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * The Ask bar: one box that answers questions ("what is late?", "due today",
@@ -282,7 +282,7 @@ new class extends Component {
     private function countOf(string $module, bool $mine): ?int
     {
         $query = match ($module) {
-            'projects' => Project::query(),
+            'projects' => ProposalLocation::query()->with(['city:id,name_en,name_ar', 'program:id', 'centers', 'proposal:id,name']),
             'proposals' => Proposal::query(),
             'donors' => Donor::query(),
             'tasks' => Task::query()->whereNull('parent_task_id')->where('status', '!=', TaskStatus::Done)
@@ -307,7 +307,17 @@ new class extends Component {
     private function records(string $terms, ?string $entity): array
     {
         $sources = [
-            'projects' => [Project::query(), 'name', 'folder', __('common.projects'), fn (Project $project): array => ['label' => $project->name, 'sub' => __('common.projects'), 'href' => route('projects.show', $project)]],
+            // Y-16 (D-93): a result is a place, named by its proposal.
+            'projects' => [
+                // A row is named by its proposal, joined so the search and the
+                // order can read that one column.
+                ProposalLocation::query()
+                    ->join('proposals', 'proposals.id', '=', 'proposal_locations.proposal_id')
+                    ->select('proposal_locations.*')
+                    ->with(['city:id,name_en,name_ar', 'program:id', 'centers', 'proposal:id,name']),
+                'proposals.name', 'folder', __('common.projects'),
+                fn (ProposalLocation $project): array => ['label' => $project->headline().' · '.$project->label(), 'sub' => __('common.projects'), 'href' => route('projects.show', $project)],
+            ],
             'proposals' => [Proposal::query(), 'name', 'file', __('common.proposals'), fn (Proposal $proposal): array => ['label' => $proposal->name, 'sub' => $proposal->status->label(), 'href' => route('proposals.show', $proposal)]],
             'donors' => [Donor::query(), 'name', 'users', __('common.donors'), fn (Donor $donor): array => ['label' => $donor->name, 'sub' => __('common.donors'), 'href' => route('donors.show', $donor)]],
             'tasks' => [Task::query()->whereNull('parent_task_id'), 'title', 'check', __('common.tasks'), fn (Task $task): array => ['label' => $task->title, 'sub' => $task->status->label(), 'href' => route('tasks.show', $task)]],

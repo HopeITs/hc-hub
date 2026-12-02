@@ -20,19 +20,20 @@
         3 => array_values(array_filter(['status', $this->canViewAgreements() ? 'funding' : null])),
         6 => ['reports', 'status'],
     ];
-    $project = $this->project;
+    $project = $this->location;
     $demographics = ['men' => $project->target_men, 'women' => $project->target_women, 'boys' => $project->target_boys, 'girls' => $project->target_girls];
     $openSection = $section;
     $sections = [
         'overview' => ['label' => __('story.sections.overview'), 'count' => null],
         'work' => ['label' => __('story.sections.work'), 'count' => $this->tasks->count() ?: null],
-        'funding' => ['label' => __('story.sections.funding'), 'count' => $project->proposals_count ?: null],
+        'funding' => ['label' => __('story.sections.funding'), 'count' => 1 ?: null],
         'files' => ['label' => __('story.sections.files'), 'count' => $project->media_count ?: null],
     ];
-    $canSeeTeam = \Illuminate\Support\Facades\Gate::allows('viewAny', [\Modules\Tracking\Models\ProjectMember::class, $project]);
+    $carriedProject = $this->carriedProject;
+    $canSeeTeam = $carriedProject !== null && \Illuminate\Support\Facades\Gate::allows('viewAny', [\Modules\Tracking\Models\ProjectMember::class, $carriedProject]);
 
     if ($canSeeTeam) {
-        $sections['team'] = ['label' => __('projects.team.title'), 'count' => $project->current_members_count ?: null];
+        $sections['team'] = ['label' => __('projects.team.title'), 'count' => $carriedProject->current_members_count ?: null];
     }
 
     if ($openSection === 'team' && ! $canSeeTeam) {
@@ -240,13 +241,13 @@
             </div>
         </div>
 
-        <x-notes.record :subject="$project" class="mt-4" />
+        <x-notes.record :subject="$carriedProject ?? $project" class="mt-4" />
     </section>
 
     {{-- Team (roadmap 2.4): who works on the project now and who did before. --}}
     @if ($canSeeTeam)
     <section class="dk-pjsec @container/detail" id="dk-section-team" role="tabpanel" aria-labelledby="dk-tab-team" x-show="section === 'team'" x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" @if ($openSection !== 'team') style="display: none" @endif data-section="team">
-        <livewire:projects.team :project-id="$project->id" :key="'project-team-'.$project->id" />
+        <livewire:projects.team :project-id="$carriedProject->id" :key="'project-team-'.$carriedProject->id" />
     </section>
     @endif
 </div>

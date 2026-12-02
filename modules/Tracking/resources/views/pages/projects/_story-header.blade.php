@@ -9,7 +9,7 @@
     $next = $story['next'];
     $lead = $story['lead'];
     $health = $story['health'];
-    $project = $this->project;
+    $project = $this->location;
     $beneficiaries = $project->targetDemographicTotal() ?? $project->target_beneficiaries;
     $money = $this->canViewMoney() ? $this->fundingByCurrency->first() : null;
     $isArchived = $project->status === \Modules\Tracking\Enums\ProjectStatus::Archived;
@@ -27,8 +27,8 @@
         $this->centerSummary === null ? null : ['label' => $this->centerSummary['unavailable'] ? '#'.$this->centerSummary['id'].' · '.__('common.hr_unavailable') : $this->centerSummary['name']],
         ['label' => $project->city?->name ?? __('common.unknown_city')],
     ]))"
-    :title="$project->name"
-    :unread="app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'project', $project->id)"
+    :title="$project->label()"
+    :unread="app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'proposal_location', $project->id)"
     data-test="project-crumb"
 >
     <x-slot:meta>
@@ -37,9 +37,13 @@
         @if ($this->centerSummary !== null)
             <span data-test="project-center"><x-tracking::projects.center-inactive-badge :inactive="$this->centerSummary['inactive']" /></span>
         @endif
-        <x-tracking::projects.host-center-badge :project="$project" />
+        {{-- Y-16: a row has no host centre. Its answer to "no centre here"
+             is field work (D-88), which label() already says. --}}
+        @if ($project->city_wide)
+            <span class="type-meta" data-test="row-field-work">{{ __('proposals.location_field_work') }}</span>
+        @endif
         <x-tracking::projects.sector-chips :sectors="$project->sectors" class="inline-flex!" data-test="project-sectors" />
-        <span><span class="dk-pjh-k">{{ __('story.facts.owner') }}</span> {{ $project->user?->name ?? '—' }}</span>
+        <span><span class="dk-pjh-k">{{ __('story.facts.owner') }}</span> {{ $project->responsible?->name ?? '—' }}</span>
         <span>
             <span class="dk-pjh-k">{{ __('story.facts.dates') }}</span>
             @if ($project->start_date !== null)
@@ -55,8 +59,8 @@
             <span>
                 <span class="dk-pjh-k">{{ __('story.facts.proposal') }}</span>
                 <x-ui.enum-badge :case="$lead->status" />
-                @if ($project->proposals_count > 1)
-                    <span class="dk-muted dk-small">+{{ $project->proposals_count - 1 }}</span>
+                @if (1 > 1)
+                    <span class="dk-muted dk-small">+{{ 1 - 1 }}</span>
                 @endif
             </span>
         @endif
@@ -66,8 +70,8 @@
         @if ($project->status === \Modules\Tracking\Enums\ProjectStatus::Draft && ! $project->hasActiveProposal())
             <span class="dk-pill dk-warn" data-test="no-active-proposal">{{ __('projects.no_active_proposal') }}</span>
         @endif
-        @if ($this->canStartConceptNote && $next['href'] !== route('proposals.index', ['for_project' => $project->id]))
-            <x-ui.button icon="plus" :href="route('proposals.index', ['for_project' => $project->id])" wire:navigate data-test="new-concept-note">{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</x-ui.button>
+        @if ($this->canStartConceptNote && $next['href'] !== route('proposals.index', ['for_project' => $project->project_id]))
+            <x-ui.button icon="plus" :href="route('proposals.index', ['for_project' => $project->project_id])" wire:navigate data-test="new-concept-note">{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</x-ui.button>
         @endif
         @if ($isArchived && $canArchiveProject)
             <x-ui.button tone="primary" icon="arrow-uturn-left" wire:click="restoreProject({{ $project->id }})" data-test="restore-project">{{ __('story.acts.restore') }}</x-ui.button>

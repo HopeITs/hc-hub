@@ -5,7 +5,7 @@ use Modules\Tracking\Enums\TaskKind;
 use Modules\Tracking\Enums\TaskStatus;
 use App\Livewire\Concerns\Dashboard\ReadsDashboardAttention;
 use App\Livewire\Concerns\Desk\IsDeskPanel;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
 use App\Support\Desk\DeskWork;
 use App\Support\Desk\TeamScope;
@@ -159,7 +159,7 @@ new class extends Component {
     #[Computed]
     public function pausedProjectIds(): array
     {
-        return Project::pausedIds();
+        return ProposalLocation::pausedIds();
     }
 
     /**

@@ -11,7 +11,7 @@
             wire:click="openUnblockModal({{ $project->id }})"
             class="inline-flex shrink-0 cursor-pointer touch-manipulation items-center rounded-full transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium"
             title="{{ __('projects.unblock_hint') }}"
-            aria-label="{{ __('projects.unblock_name', ['name' => $project->name]) }}"
+            aria-label="{{ __('projects.unblock_name', ['name' => $project->headline()]) }}"
             data-test="blocked-badge-unblock"
         >
             <x-ui.chip tone="critical" icon="lock-closed">{{ __('projects.blocked') }}</x-ui.chip>

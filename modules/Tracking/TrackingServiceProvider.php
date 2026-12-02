@@ -28,6 +28,7 @@ use Modules\Tracking\Console\Commands\BackfillProposalLocations;
 use Modules\Tracking\Console\Commands\BackfillRiskRows;
 use Modules\Tracking\Console\Commands\BackfillScheduleOverrideRows;
 use Modules\Tracking\Console\Commands\BackfillScheduleRows;
+use Modules\Tracking\Console\Commands\BackfillStoredSubjects;
 use Modules\Tracking\Console\Commands\BackfillTaskRows;
 use Modules\Tracking\Console\Commands\EnsureAnnualPlans2026;
 use Modules\Tracking\Console\Commands\ImportProgramFramework;
@@ -127,6 +128,7 @@ class TrackingServiceProvider extends ServiceProvider
             BackfillRiskRows::class,
             BackfillScheduleOverrideRows::class,
             BackfillScheduleRows::class,
+            BackfillStoredSubjects::class,
             BackfillTaskRows::class,
             EnsureAnnualPlans2026::class,
             ImportProgramFramework::class,
@@ -173,6 +175,7 @@ class TrackingServiceProvider extends ServiceProvider
     {
         Employee::resolveRelationUsing('managedAnnualPlans', fn (Employee $employee): HasMany => $employee->hasMany(AnnualPlan::class, 'manager_id'));
         Employee::resolveRelationUsing('projects', fn (Employee $employee): HasMany => $employee->hasMany(Project::class, 'owner_employee_id'));
+        Employee::resolveRelationUsing('locations', fn (Employee $employee): HasMany => $employee->hasMany(ProposalLocation::class, 'responsible_employee_id'));
         ProjectMember::resolveRelationUsing('employee', fn (ProjectMember $member): BelongsTo => $member->belongsTo(Employee::class, 'employee_id', 'id', 'employee'));
         ProposalLocation::resolveRelationUsing('responsible', fn (ProposalLocation $location): BelongsTo => $location->belongsTo(Employee::class, 'responsible_employee_id', 'id', 'responsible'));
         Employee::resolveRelationUsing('projectMemberships', fn (Employee $employee): HasMany => $employee->hasMany(ProjectMember::class));
@@ -192,6 +195,7 @@ class TrackingServiceProvider extends ServiceProvider
         Program::resolveRelationUsing('strategy', fn (Program $program): BelongsTo => $program->belongsTo(Strategy::class, 'strategy_id', 'id', 'strategy'));
         Program::resolveRelationUsing('pillar', fn (Program $program): BelongsTo => $program->belongsTo(StrategicPillar::class, 'strategic_pillar_id', 'id', 'pillar'));
         Program::resolveRelationUsing('projects', fn (Program $program): HasMany => $program->hasMany(Project::class));
+        Program::resolveRelationUsing('locations', fn (Program $program): HasMany => $program->hasMany(ProposalLocation::class));
         Program::resolveRelationUsing('annualPlans', fn (Program $program): HasMany => $program->hasMany(AnnualPlan::class));
         Program::resolveRelationUsing('results', fn (Program $program): HasMany => $program->hasMany(Result::class)->programFramework());
 

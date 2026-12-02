@@ -118,12 +118,12 @@ test('the record page carries the Notes panel of its own record', function (stri
     $subject = $record();
     $admin = userWithRole('Super Admin', insertHrEmployee());
 
-    $this->actingAs($admin)->get(route($route, $subject instanceof Employee ? ['employee' => $subject->username] : $subject))
+    $this->actingAs($admin)->get(route($route, $subject instanceof Employee ? ['employee' => $subject->username] : ($subject instanceof Project ? rowFor($subject) : $subject)))
         ->assertOk()
         ->assertSee('data-record-notes="'.$type.'"', false)
         ->assertSee('data-test="notes-panel"', false);
 })->with([
-    'a project' => ['project', 'projects.show', fn (): Model => Project::factory()->create()],
+    'a project' => ['project', 'projects.show', fn (): Model => projectWithRow()],
     'a proposal' => ['proposal', 'proposals.show', fn (): Model => Proposal::factory()->create()],
     'a program' => ['program', 'programs.show', fn (): Model => Program::factory()->create()],
     'a donor' => ['donor', 'donors.show', fn (): Model => Donor::factory()->create()],
