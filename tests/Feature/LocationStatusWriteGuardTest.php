@@ -108,7 +108,8 @@ function projectTableWrites(string $source): array
 }
 
 /**
- * Every scanned source, by path relative to the project root.
+ * Every scanned source, by path relative to the project root. The HR module has
+ * no location rows, so its own `status` columns are not scanned.
  *
  * @return array<string, string>
  */
@@ -119,6 +120,10 @@ function locationStatusScannedSources(): array
     foreach ([app_path(), base_path('modules'), resource_path('views')] as $directory) {
         foreach (File::allFiles($directory) as $file) {
             $path = str_replace('\\', '/', substr($file->getPathname(), strlen(base_path()) + 1));
+            if (str_starts_with($path, 'modules/Hr/')) {
+                continue;
+            }
+
             $sources[$path] = $file->getContents();
         }
     }
