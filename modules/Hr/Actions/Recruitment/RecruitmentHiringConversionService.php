@@ -323,7 +323,7 @@ class RecruitmentHiringConversionService
      *                                       employee (create: the form, see prefill());
      *                                       confirmNotDuplicate (create, when someone matched);
      *                                       sessionDuration (when the pay is per session);
-     *                                       electronics (item ids IT is asked for; absent = every item)
+     *                                       electronics (item ids IT is asked for; absent = the position's list)
      */
     public function convert(User $actor, Conversion $conversion, array $input): Conversion
     {
@@ -793,6 +793,20 @@ class RecruitmentHiringConversionService
         return [$start, $type->category === 'trial'
             ? $start->copy()->addMonthsNoOverflow((int) RecruitmentConfig::get('recruitment.conversions.trial_months', 3))
             : $start->copy()->endOfYear()->startOfDay()];
+    }
+
+    /**
+     * The new employee's details are complete and valid (the same rules as the
+     * hire), checked before HR is asked to confirm it: a hire is irreversible,
+     * so what is missing is shown on its field first.
+     *
+     * @param  array<string, mixed>  $input
+     *
+     * @throws ValidationException
+     */
+    public function checkEmployee(array $input): void
+    {
+        $this->validateEmployee($input);
     }
 
     /**

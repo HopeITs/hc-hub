@@ -483,3 +483,13 @@ test('a careers page renders inside the careers layout', function () {
         ->assertSee('<title>'.e($title).' - '.e(config('app.name')).'</title>', false)
         ->assertSee(__('hr_recruitment.careers.unavailable_message', [], 'en'));
 });
+
+test('the hire page checks the new employee before the confirm opens, naming each missing field', function () {
+    try {
+        app(RecruitmentHiringConversionService::class)->checkEmployee(['firstNameEn' => 'Rami', 'nationality' => Nationality::Syrian->value]);
+        $this->fail('A hire without a gender must not reach the confirm.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors())->toHaveKeys(['employee.gender', 'employee.maritalStatus', 'employee.lastNameEn'])
+            ->not->toHaveKey('employee.firstNameEn');
+    }
+});

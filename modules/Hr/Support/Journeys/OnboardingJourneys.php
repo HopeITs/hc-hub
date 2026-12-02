@@ -87,8 +87,8 @@ class OnboardingJourneys
     /**
      * Start the journey for a volunteer whose first real contract just
      * activated them (the same rule as OnboardingStarter, which hiring uses).
-     * The electronics asked for are what HR left ticked at the hire
-     * ($electronics, item ids); null asks for every item.
+     * The electronics asked for are HR's choice at the hire when there is one
+     * ($electronics, item ids), otherwise the contract position's list.
      *
      * @param  array<int, int|string>|null  $electronics
      */

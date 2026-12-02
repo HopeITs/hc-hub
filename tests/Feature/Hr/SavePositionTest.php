@@ -7,6 +7,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Positions\SavePosition;
+use Modules\Hr\Models\ChecklistItem;
 use Modules\Hr\Models\Department;
 use Modules\Hr\Models\Position;
 use Spatie\Permission\Models\Permission;
@@ -120,4 +121,18 @@ test('a seat being filled is not logged as a position change', function () {
     $this->position->update(['exist_emp' => 2]);
 
     expect(Activity::query()->where('subject_type', 'position')->where('event', 'position.updated')->exists())->toBeFalse();
+});
+
+test('a position keeps the electronics its new holders need, stored as null when every item is ticked', function () {
+    ChecklistItem::query()->where('onboarding_group', ChecklistItem::GROUP_ELECTRONICS)->update(['onboarding_group' => ChecklistItem::GROUP_OTHER]);
+    $email = ChecklistItem::query()->create(['name' => 'Email', 'order' => 1, 'onboarding_group' => ChecklistItem::GROUP_ELECTRONICS]);
+    $laptop = ChecklistItem::query()->create(['name' => 'Laptop', 'order' => 2, 'onboarding_group' => ChecklistItem::GROUP_ELECTRONICS]);
+
+    app(SavePosition::class)->handle($this->position, ($this->form)(['onboarding_electronics' => [(string) $email->id]]), $this->hr);
+
+    expect($this->position->fresh()->onboarding_electronics)->toBe([$email->id]);
+
+    app(SavePosition::class)->handle($this->position, ($this->form)(['onboarding_electronics' => [(string) $email->id, (string) $laptop->id]]), $this->hr);
+
+    expect($this->position->fresh()->onboarding_electronics)->toBeNull();
 });

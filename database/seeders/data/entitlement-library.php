@@ -11,7 +11,7 @@
  *   en, ar, category (Entitlement::CATEGORIES), list (a mail list address),
  *   description, and who gets it by default:
  *     titles       regexes on the position's English title (case-insensitive)
- *     departments  department codes (MGMT, FDesk, Tchr, Comp, IT, Comm, HR,
+ *     departments  department codes (MGMT, FDesk, Tchr, Comp, IT, CT, HR,
  *                  Fin, MEAL, Fund, Logi, LegA, Kprs, Asst, PSS)
  *     programs     program names
  *     centers      words in the center's English name
@@ -29,7 +29,7 @@
 $managers = ['Program Manager', 'Project Manager', 'Department Manager'];
 $executives = ['^Chief Executive Officer', 'Deputy Chief Executive Officer', '^Consaltant', '^Consultant'];
 $finManagers = ['^Financial Manager', 'Senior Financial Manager', 'Senior Accountant'];
-$office = ['Fin', 'HR', 'IT', 'MEAL', 'Comm', 'Fund', 'Logi', 'LegA'];
+$office = ['Fin', 'HR', 'IT', 'MEAL', 'CT', 'Fund', 'Logi', 'LegA'];
 $projectLead = ['^Program Manager', '^Relief Program Manager', '^Project Manager', 'Project Assistant Manager', '^Project Coordinator'];
 
 return [
@@ -115,15 +115,15 @@ return [
 
         // ── Communication ────────────────────────────────────────────
         ['en' => 'Communication team Telegram group', 'ar' => 'مجموعة تيليغرام فريق التواصل', 'category' => 'telegram',
-            'departments' => ['Comm']],
+            'departments' => ['CT']],
         ['en' => 'design@ mail list', 'ar' => 'قائمة البريد design@', 'category' => 'mail_list', 'list' => 'design@hcsyria.org',
             'titles' => ['Designer', '^Communication Manager', 'Associate Communication Manager']],
         ['en' => 'Social media pages (Facebook, Instagram)', 'ar' => 'صفحات التواصل الاجتماعي (فيسبوك، إنستغرام)', 'category' => 'social_media',
-            'departments' => ['Comm']],
+            'departments' => ['CT']],
         ['en' => 'LinkedIn page admin', 'ar' => 'إدارة صفحة لينكدإن', 'category' => 'social_media',
             'titles' => ['linkedIn', '^Communication Manager']],
         ['en' => 'Media archive drive (photos and videos)', 'ar' => 'مجلد أرشيف الإعلام (صور وفيديو)', 'category' => 'shared_drive',
-            'departments' => ['Comm'], 'titles' => ['Media Teacher']],
+            'departments' => ['CT'], 'titles' => ['Media Teacher']],
         ['en' => 'Design software licences', 'ar' => 'تراخيص برامج التصميم', 'category' => 'other',
             'titles' => ['Designer', 'Videographer']],
         ['en' => 'Camera and video equipment', 'ar' => 'معدات التصوير والفيديو', 'category' => 'equipment',

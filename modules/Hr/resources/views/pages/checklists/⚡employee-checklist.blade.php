@@ -83,7 +83,7 @@ new class extends Component {
     #[Computed]
     public function deliverers(): Collection
     {
-        return ChecklistPeople::deliverers();
+        return ChecklistPeople::deliverers($this->employee(), auth()->user()?->employee_id);
     }
 
     /**
@@ -100,6 +100,8 @@ new class extends Component {
 
     public function saveChecklist(): void
     {
+        $this->resetValidation();
+
         $notified = app(SaveEmployeeChecklist::class)->handle($this->employee(), array_map(fn (array $row): array => [
             'item_id' => $row['item_id'] ?? null,
             'is_selected' => (bool) ($row['is_selected'] ?? false),
@@ -277,8 +279,8 @@ new class extends Component {
                                 @endif
                             </div>
 
-                            <x-ui.form-select wire:model="rows.{{ $index }}.delivered_id" wire:key="deliverer-{{ $row['item_id'] }}-{{ $selected ? 'on' : 'off' }}" :label="__('hr_checklists.employee.deliver_by')" :placeholder="__('hr_checklists.employee.deliver_by_me')" :disabled="! $selected">
-                                <option value="">{{ __('hr_checklists.employee.deliver_by_me') }}</option>
+                            <x-ui.form-select wire:model="rows.{{ $index }}.delivered_id" wire:key="deliverer-{{ $row['item_id'] }}-{{ $selected ? 'on' : 'off' }}" :label="__('hr_checklists.employee.deliver_by')" :placeholder="__('hr_checklists.employee.deliver_by_choose')" :disabled="! $selected">
+                                <option value="">{{ __('hr_checklists.employee.deliver_by_choose') }}</option>
                                 @foreach ($deliverers as $deliverer)
                                     <option value="{{ $deliverer->id }}">{{ $deliverer->name }}</option>
                                 @endforeach

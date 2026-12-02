@@ -22,6 +22,8 @@ use Modules\Hr\Support\Checklists\ChecklistWorkflow;
  * starts a new cycle), or has its deliverer / receiver updated. Naming a
  * receiver on a delivered item starts its return; clearing it cancels that.
  * The new deliverer or receiver is notified, unless it is the person saving.
+ * A ticked item needs someone named to hand it over: it is never assigned
+ * silently to whoever saved the list.
  */
 final class SaveEmployeeChecklist
 {
@@ -73,10 +75,9 @@ final class SaveEmployeeChecklist
                     continue;
                 }
 
-                $deliveredId = (int) ($row['delivered_id'] ?? 0) ?: $actorEmployeeId;
+                $deliveredId = (int) ($row['delivered_id'] ?? 0) ?: null;
                 $receiverId = (int) ($row['receiver_id'] ?? 0) ?: null;
 
-                // With no employee record of their own, the person saving cannot be the fallback deliverer.
                 if ($deliveredId === null) {
                     throw ValidationException::withMessages(["rows.{$index}.delivered_id" => __('hr_checklists.employee.choose_deliverer')]);
                 }

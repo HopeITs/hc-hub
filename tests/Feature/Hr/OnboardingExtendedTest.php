@@ -409,6 +409,26 @@ test('HR picks the electronics on the hire page: only the ticked items go to IT,
         ->and(Checklist::query()->where('employee_id', $none->id)->count())->toBe(0);
 });
 
+test('without a choice at the hire the position list is asked, and a position needing none leaves nothing to wait on', function () {
+    ($this->newIt)();
+    [$email, $laptop] = ($this->electronics)('Email', 'Laptop');
+    $this->position->forceFill(['onboarding_electronics' => [$email->id]])->save();
+
+    $volunteer = ($this->volunteer)();
+
+    expect($volunteer->onboardingJourney->electronics_item_ids)->toBe([$email->id])
+        ->and(Checklist::query()->where('employee_id', $volunteer->id)->pluck('item_id')->map(fn ($id): int => (int) $id)->all())->toBe([$email->id]);
+
+    // HR's choice at the hire wins over the position's list.
+    expect(($this->volunteer)([], [(string) $laptop->id])->onboardingJourney->electronics_item_ids)->toBe([$laptop->id]);
+
+    $this->position->forceFill(['onboarding_electronics' => []])->save();
+    $none = ($this->volunteer)();
+
+    expect(($this->step)($none, 'electronics')['state'])->toBe('done')
+        ->and(Checklist::query()->where('employee_id', $none->id)->count())->toBe(0);
+});
+
 test('the city default deliverer of an item gets it on their list and is told, even with several IT people', function () {
     ($this->newIt)();
     $other = ($this->newIt)();

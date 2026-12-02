@@ -55,7 +55,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
 
     public string $confirmText = '';
 
-    /** @var list<string> the electronics items IT will be asked for (a new employee): all ticked, HR unticks what is not needed */
+    /** @var list<string> the electronics items IT will be asked for (a new employee): the position's list, which HR may change for this one person */
     public array $electronics = [];
 
     public function mount(int $offerId, Conversions $conversions, OnboardingDeliveries $deliveries): void
@@ -71,7 +71,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
         Gate::authorize('convert', $conversion);
 
         $this->employee = $conversions->prefill($conversion);
-        $this->electronics = $deliveries->electronicsItems()->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        $this->electronics = array_map('strval', $deliveries->electronicsFor($conversion->jobOffer?->position));
 
         // A member of staff who signed in to apply is that employee: linking
         // is preselected. No other match is ever preselected.
@@ -149,6 +149,19 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
         $conversion = $this->conversion;
         Gate::authorize('convert', $conversion);
         $this->resetErrorBag();
+
+        // What is missing shows on its field before the irreversible confirm.
+        if ($this->mode === Conversions::MODE_CREATE) {
+            try {
+                $conversions->checkEmployee($this->employee);
+            } catch (ValidationException $exception) {
+                foreach ($exception->errors() as $field => $messages) {
+                    $this->addError($field, $messages[0]);
+                }
+
+                return;
+            }
+        }
 
         // A name only for an employee the candidate may be linked to: an id
         // typed into the request names nobody.
@@ -440,7 +453,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                 </x-ui.panel>
             @endif
 
-            {{-- What IT will be asked to hand over (the onboarding journey's electronics step): all ticked, HR unticks what this person does not need. --}}
+            {{-- What IT will be asked to hand over (the onboarding journey's electronics step): the position's list, which HR may change for this person. --}}
             @if ($mode === Conversions::MODE_CREATE && $state['electronicsItems']->isNotEmpty())
                 <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.electronics_title')" data-test="convert-electronics">
                     <div class="space-y-3 p-4">

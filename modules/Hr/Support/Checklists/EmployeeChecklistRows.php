@@ -15,9 +15,13 @@ use Modules\Hr\Models\Employee;
  * applies to them, pre-filled from what is already assigned (the old
  * ChecklistForm::setEmployeeAndAllItems).
  *
- * A record created within the last month gets the probation-contract items;
- * an older one gets every other item. An employee with nothing assigned yet
- * starts with every row ticked and the governorate's default deliverer.
+ * A record created within the last month gets the probation-contract items
+ * and every item of the onboarding journey's card and "other" steps (ID
+ * card, web photo), which wait on being handed over; an older one gets every
+ * other item. An employee with nothing assigned yet starts with every row
+ * ticked. Every item without a row (also after the hire already asked IT for
+ * the electronics) starts with the governorate's default deliverer when the
+ * list names exactly one; with several named, HR picks: none is guessed.
  */
 final class EmployeeChecklistRows
 {
@@ -30,7 +34,13 @@ final class EmployeeChecklistRows
         $isRecent = $employee->created_at !== null && $employee->created_at->greaterThan(now()->subMonth());
 
         $items = ChecklistItem::query()
-            ->when($isRecent, fn ($query) => $query->where('order', $probation), fn ($query) => $query->where('order', '!=', $probation))
+            ->when(
+                $isRecent,
+                fn ($query) => $query->where(fn ($items) => $items
+                    ->where('order', $probation)
+                    ->orWhereIn('onboarding_group', [ChecklistItem::GROUP_CARD, ChecklistItem::GROUP_OTHER])),
+                fn ($query) => $query->where('order', '!=', $probation),
+            )
             ->orderBy('order')
             ->orderBy('id')
             ->get(['id', 'name']);
@@ -47,7 +57,8 @@ final class EmployeeChecklistRows
 
         $defaults = DefaultDeliverable::query()
             ->where('city_id', $employee->city_id)
-            ->pluck('employee_id', 'item_id');
+            ->get(['item_id', 'employee_id'])
+            ->groupBy('item_id');
 
         $rows = [];
 
@@ -57,8 +68,8 @@ final class EmployeeChecklistRows
             $deliveredId = $row?->delivered_id;
 
             if ($fullyReturned || $deliveredId === null) {
-                $default = $defaults->get($item->id);
-                $deliveredId = $default === null ? null : (int) $default;
+                $named = $defaults->get($item->id);
+                $deliveredId = $named !== null && $named->count() === 1 ? (int) $named->first()->employee_id : null;
             }
 
             $rows[] = [

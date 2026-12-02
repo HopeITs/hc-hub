@@ -15,6 +15,7 @@ use Modules\Core\Models\City;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Employees\HrAccess;
+use Modules\Hr\Support\Journeys\OnboardingDeliveries;
 
 /**
  * Create or edit a position (the old PositionForm). A regional HR role keeps
@@ -47,6 +48,8 @@ class SavePosition
             'responsibilities' => ['required', 'string', 'max:10000'],
             'max_emp' => ['required', 'integer', 'min:'.max(1, (int) $position?->exist_emp), 'max:500'],
             'is_active' => ['boolean'],
+            'onboarding_electronics' => ['sometimes', 'array'],
+            'onboarding_electronics.*' => ['integer', Rule::exists('checklist_items', 'id')],
         ], [], $this->attributes());
 
         if ($validator->fails()) {
@@ -88,6 +91,11 @@ class SavePosition
             'max_emp' => (int) $data['max_emp'],
             'is_active' => (bool) ($data['is_active'] ?? true),
         ];
+
+        // Null when every item is ticked, so an item added to the list later is asked for too.
+        if (array_key_exists('onboarding_electronics', $data)) {
+            $values['onboarding_electronics'] = app(OnboardingDeliveries::class)->electronicsSelection(array_values((array) $data['onboarding_electronics']));
+        }
 
         $target = $position ?? new Position;
         $target->forceFill($values)->save();

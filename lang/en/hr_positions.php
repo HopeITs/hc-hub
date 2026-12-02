@@ -35,6 +35,7 @@ return [
         'qualifications' => 'Qualifications',
         'responsibilities' => 'Responsibilities',
         'max_emp' => 'Seats',
+        'onboarding_electronics' => 'Electronics for a new holder',
         'seats' => 'Seats',
         'filled_seats' => 'Filled seats',
         'is_critical' => 'Critical',
@@ -44,6 +45,7 @@ return [
     'form' => [
         'no_center' => 'No center (online)',
         'no_manager' => 'No manager',
+        'onboarding_electronics_hint' => 'What IT is asked to hand over when someone starts in this position. HR can still change it for one person when hiring.',
     ],
 
     'actions' => [
