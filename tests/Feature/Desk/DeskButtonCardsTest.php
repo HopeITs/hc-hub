@@ -123,6 +123,32 @@ test('the migration moves what each person kept in quick access onto their desk 
         ->and(DB::table('users')->whereNotNull('desk_quick_access')->count())->toBe(0);
 });
 
+test('the HR inbox kept in quick access lands on the desk as the Waiting on me card', function () {
+    $user = User::factory()->role('Financial')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);
+    storeOldQuickAccess($user, ['go:hr.inbox', 'go:waiting.index']);
+
+    runQuickAccessMigration();
+
+    expect(array_column($user->fresh()->desk_layout, 'panel'))->toBe(['needs', 'g-waiting'])
+        ->and(deskCardIds($user))->toBe(['needs', 'g-waiting']);
+});
+
+test('an HR inbox card already on a desk becomes Waiting on me once, without a second copy', function () {
+    $migration = require database_path('migrations/2026_12_02_171901_replace_hr_inbox_desk_card_with_waiting_on_me.php');
+    $needs = ['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4];
+    $inbox = ['panel' => 'g-hr-inbox', 'size' => 'S', 'cols' => 4, 'rows' => 1];
+    $alone = User::factory()->role('Financial')->create(['desk_layout' => [$inbox, $needs]]);
+    $both = User::factory()->role('Financial')->create(['desk_layout' => [$needs, ['panel' => 'g-waiting', 'size' => 'S'], $inbox]]);
+    $untouched = User::factory()->role('Financial')->create(['desk_layout' => [$needs]]);
+
+    $migration->up();
+    $migration->up();
+
+    expect($alone->fresh()->desk_layout)->toEqual([['panel' => 'g-waiting', 'size' => 'S', 'cols' => 4, 'rows' => 1], $needs])
+        ->and(array_column($both->fresh()->desk_layout, 'panel'))->toBe(['needs', 'g-waiting'])
+        ->and($untouched->fresh()->desk_layout)->toEqual([$needs]);
+});
+
 test('old quick access values never break the desk, and what the viewer may not open stays off it', function () {
     $broken = User::factory()->role('Financial')->create();
     $forbidden = User::factory()->role('Media Team')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);

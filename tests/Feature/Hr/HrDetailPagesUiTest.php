@@ -38,7 +38,7 @@ test('the contract header keeps print, amendments, terminate and delete in the M
     expect(strpos($html, 'data-test="terminate-contract"'))->toBeLessThan(strpos($html, 'data-test="delete-contract"'));
 });
 
-test('the leave request page shows its details and notes on panels with the secondary actions in the menu', function () {
+test('the leave request page shows its details and notes on panels with the reviewer actions in the header', function () {
     $balance = LeaveBalance::factory()->for(Contract::factory()->for(Employee::factory()->create())->create(['is_active' => true]))->create();
     $leave = LeaveRequest::factory()->for($balance)->create(['status' => LeaveRequestStatus::Accepted->value]);
 
@@ -48,7 +48,23 @@ test('the leave request page shows its details and notes on panels with the seco
         ->toContain('data-section="leave-details"')
         ->toContain('data-section="leave-notes"')
         ->toContain('data-action-menu')
+        ->toContain('data-test="review-leave"')
+        ->toContain('data-test="object-leave"')
         ->not->toContain('data-section-body');
+
+    foreach (['review-leave', 'object-leave'] as $action) {
+        expect(strpos($html, 'data-test="'.$action.'"'))->toBeLessThan(strpos($html, 'data-action-menu'), "{$action} is hidden in the menu");
+    }
+});
+
+test('the reviewer actions stay hidden from someone who cannot review', function () {
+    $balance = LeaveBalance::factory()->for(Contract::factory()->for(Employee::factory()->create())->create(['is_active' => true]))->create();
+    $leave = LeaveRequest::factory()->for($balance)->create(['status' => LeaveRequestStatus::Accepted->value]);
+    $this->hr->revokePermissionTo('leaves.review');
+
+    Livewire::actingAs($this->hr->fresh())->test('hr::leave.show', ['leaveRequest' => $leave->id])
+        ->assertDontSeeHtml('data-test="review-leave"')
+        ->assertDontSeeHtml('data-test="object-leave"');
 });
 
 test('the employee form is guarded on what the form holds', function () {

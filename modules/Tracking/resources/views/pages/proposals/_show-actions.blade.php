@@ -85,15 +85,15 @@
     <x-ui.tag>{{ $proposal->phase->label() }}</x-ui.tag>
 
     @foreach ($visibleSecondary as $button)
-        <x-ui.button size="sm" :icon="$button['icon']" wire:click="{{ $button['call'] }}" data-test="{{ $button['test'] }}">{{ $button['label'] }}</x-ui.button>
+        <x-ui.button :icon="$button['icon']" wire:click="{{ $button['call'] }}" data-test="{{ $button['test'] }}">{{ $button['label'] }}</x-ui.button>
     @endforeach
 
     @if ($leadButton !== null)
-        <x-ui.button tone="primary" size="sm" :icon="$leadButton['icon']" wire:click="{{ $leadButton['call'] }}" data-test="{{ $leadButton['test'] }}">{{ $leadButton['label'] }}</x-ui.button>
+        <x-ui.button tone="primary" :icon="$leadButton['icon']" wire:click="{{ $leadButton['call'] }}" data-test="{{ $leadButton['test'] }}">{{ $leadButton['label'] }}</x-ui.button>
     @endif
 
     @if ($menuButtons !== [])
-        <x-ui.action-menu size="sm" data-test="proposal-actions-more">
+        <x-ui.action-menu data-test="proposal-actions-more">
             @foreach ($menuButtons as $button)
                 <flux:menu.item :icon="$button['icon']" wire:click="{{ $button['call'] }}" data-test="{{ $button['test'] }}">{{ $button['label'] }}</flux:menu.item>
             @endforeach

@@ -266,7 +266,7 @@
                                     <ul class="mt-2 flex flex-col" role="list">
                                         @foreach ($agreement->reports as $owedReport)
                                             <li wire:key="agreement-{{ $agreement->id }}-owed-{{ $owedReport->id }}" data-owed-donor-report="{{ $owedReport->id }}">
-                                                <a href="{{ route('funding-agreements.show', $agreement) }}#reports-heading" wire:navigate class="group flex min-h-9 items-center justify-between gap-3 border-b py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-secondary-medium {{ $hairline }}">
+                                                <a href="{{ route('funding-agreements.show', ['donorProposal' => $agreement, 'tab' => 'reports']) }}#reports-heading" wire:navigate class="group flex min-h-9 items-center justify-between gap-3 border-b py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-secondary-medium {{ $hairline }}">
                                                     <span class="min-w-0">
                                                         <span class="block truncate font-medium underline-offset-4 group-hover:underline {{ $inkText }}">{{ $owedReport->title }}</span>
                                                         <span class="block text-xs {{ $mutedText }}">{{ $owedReport->type->label() }}</span>

@@ -105,7 +105,11 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
 
         if ($result['status'] === 'saved') {
             Cache::put($this->submissionKey(), $this->employeeId, now()->addDay());
-            $this->dispatch('unsaved-saved');
+
+            // The autosave leaves the photo out, so a chosen photo keeps the leave guard armed until a real save stores it.
+            if ($this->photo === null) {
+                $this->dispatch('unsaved-saved');
+            }
         }
 
         return $result;

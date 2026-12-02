@@ -75,7 +75,7 @@ return new class extends Migration
             $button = match (true) {
                 ! is_string($key) => null,
                 str_starts_with($key, 'new:') => Shortcuts::ActionPrefix.substr($key, 4),
-                str_starts_with($key, 'go:') => Shortcuts::PagePrefix.Destinations::slugOf(substr($key, 3)),
+                str_starts_with($key, 'go:') => Shortcuts::PagePrefix.Destinations::slugOf($this->currentRoute(substr($key, 3))),
                 default => null,
             };
 
@@ -85,6 +85,14 @@ return new class extends Migration
         }
 
         return $buttons;
+    }
+
+    /**
+     * The HR inbox page is gone (UI 5.4): its button is the Waiting on me card.
+     */
+    private function currentRoute(string $route): string
+    {
+        return $route === 'hr.inbox' ? 'waiting.index' : $route;
     }
 
     /**

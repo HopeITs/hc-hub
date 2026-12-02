@@ -66,6 +66,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Providers/**, modules/*/*ServiceProvider.php | .ai/rules/providers.md |
 | app/Notifications/Recipients/**, modules/Tracking/Notifications/Recipients/** | .ai/rules/recipients.md |
 | {modules/Tracking/Livewire/Concerns/ManagesReportForm.php,modules/Tracking/resources/views/pages/reports/**,modules/Tracking/resources/views/components/reports/**} | .ai/rules/reports.md |
+| {resources/views/pages/**/⚡index.blade.php,modules/*/resources/views/pages/**/⚡index.blade.php,modules/*/resources/views/pages/**/_index-*.blade.php}, {resources/views/pages/**/⚡show.blade.php,modules/*/resources/views/pages/**/⚡show.blade.php,modules/*/resources/views/pages/**/_show-*.blade.php}, {resources/views/pages/**/⚡form.blade.php,modules/*/resources/views/pages/**/⚡form.blade.php,modules/*/resources/views/pages/**/_form-*.blade.php} | .ai/rules/resources-views-pages.md |
 | modules/Tracking/resources/views/pages/results/** | .ai/rules/results.md |
 | {modules/Tracking/Models/PlanIndicator.php,modules/Tracking/resources/views/pages/{results,indicators,targets,reports}/**} | .ai/rules/resultsindicatorstargetsreports.md |
 | modules/Tracking/resources/views/pages/reviews/** | .ai/rules/reviews.md |
@@ -73,6 +74,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | modules/Tracking/resources/views/pages/risks/** | .ai/rules/risks.md |
 | routes/web.php, modules/Tracking/routes/web.php | .ai/rules/routes.md |
 | {database/factories/**,database/seeders/**,tests/Pest.php} | .ai/rules/seeders.md |
+| {modules/Tracking/resources/views/pages/admin/**,modules/Hr/resources/views/pages/settings/**} | .ai/rules/settings.md |
 | modules/Tracking/resources/views/pages/strategies/⚡show.blade.php, modules/Tracking/resources/views/pages/strategies/⚡index.blade.php | .ai/rules/strategies.md |
 | {modules/Tracking/Support/AgreementMoney.php,modules/Tracking/Support/Tranches.php,modules/Tracking/Models/TransfersTracking.php} | .ai/rules/support-models.md |
 | modules/Tracking/resources/views/pages/targets/**, modules/Tracking/Livewire/Concerns/Targets/** | .ai/rules/targets.md |

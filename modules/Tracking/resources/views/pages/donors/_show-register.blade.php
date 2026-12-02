@@ -120,7 +120,7 @@
                         @foreach ($owedReports as $owed)
                             <tr wire:key="owed-report-{{ $owed['report']->id }}" data-owed-donor-report="{{ $owed['report']->id }}">
                                 <td data-label="{{ __('funding_agreements.report_title') }}" data-wide>
-                                    <a href="{{ route('funding-agreements.show', $owed['agreement']) }}#reports-heading" wire:navigate class="font-semibold underline-offset-2 hover:underline">{{ $owed['report']->title }}</a>
+                                    <a href="{{ route('funding-agreements.show', ['donorProposal' => $owed['agreement'], 'tab' => 'reports']) }}#reports-heading" wire:navigate class="font-semibold underline-offset-2 hover:underline">{{ $owed['report']->title }}</a>
                                 </td>
                                 <td data-label="{{ __('common.type') }}">{{ $owed['report']->type->label() }}</td>
                                 <td data-label="{{ __('common.proposal') }}">{{ $owed['agreement']->proposal->name }}</td>

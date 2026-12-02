@@ -76,8 +76,16 @@ test('the donor page lists reports still owed to the donor and records an agreem
     $owed = DonorReport::factory()->create(['donor_proposal_id' => $agreement->id, 'title' => 'Interim narrative', 'submitted_on' => null]);
     DonorReport::factory()->create(['donor_proposal_id' => $agreement->id, 'title' => 'Inception report', 'submitted_on' => CarbonImmutable::today()]);
 
+    $reportsTab = route('funding-agreements.show', ['donorProposal' => $agreement, 'tab' => 'reports']).'#reports-heading';
+
+    Livewire::actingAs($user)->test('tracking::donors.show', ['donor' => $agreement->donor])
+        ->set('view', 'overview')
+        ->assertSeeHtml('data-owed-donor-report="'.$owed->id.'"')
+        ->assertSeeHtml('href="'.$reportsTab.'"');
+
     Livewire::actingAs($user)->test('tracking::donors.show', ['donor' => $agreement->donor])
         ->assertSeeHtml('data-owed-donor-report="'.$owed->id.'"')
+        ->assertSeeHtml('href="'.$reportsTab.'"')
         ->assertDontSee('Inception report')
         ->call('recordAgreementForDonor')
         ->assertSet('showAgreementModal', true)

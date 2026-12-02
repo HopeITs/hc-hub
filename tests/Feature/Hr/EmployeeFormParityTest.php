@@ -232,3 +232,29 @@ test('the photo upload still refuses other files and large images', function (Up
     'pdf' => fn () => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf'),
     'oversized image' => fn () => UploadedFile::fake()->image('big.jpg')->size(5000),
 ]);
+
+test('a draft autosave keeps an unsaved photo guarded until a real save stores it', function () {
+    $draft = completeEmployee($this->city, ['username' => 'draft.photo', 'national_number' => 'D-2']);
+    $draft->forceFill(['record_status' => Employee::RECORD_DRAFT])->save();
+
+    $component = Livewire::actingAs($this->hr)->test('hr::employees.form', ['employee' => $draft])
+        ->set('form.first_name_en', 'Rami')
+        ->set('photo', UploadedFile::fake()->image('face.jpg'))
+        ->call('autosaveDraft');
+
+    expect($component->effects['returns'][0]['status'] ?? null)->toBe('saved');
+    $component->assertNotDispatched('unsaved-saved')
+        ->assertSet('photo', fn ($photo): bool => $photo !== null);
+
+    $component->call('saveAsDraft')->assertHasNoErrors()->assertDispatched('unsaved-saved')->assertSet('photo', null);
+});
+
+test('a draft autosave without a new photo marks the form saved', function () {
+    $draft = completeEmployee($this->city, ['username' => 'draft.nophoto', 'national_number' => 'D-3']);
+    $draft->forceFill(['record_status' => Employee::RECORD_DRAFT])->save();
+
+    Livewire::actingAs($this->hr)->test('hr::employees.form', ['employee' => $draft])
+        ->set('form.first_name_en', 'Rami')
+        ->call('autosaveDraft')
+        ->assertDispatched('unsaved-saved');
+});

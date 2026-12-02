@@ -11,11 +11,11 @@
         font-size: 1rem;
     }
 
-    /* Icon-only: a square, 2rem on a fine pointer and the full control height on touch. */
+    /* Icon-only: a square, the 38px compact control on a fine pointer and the full control height on touch. */
     [data-flux-button][data-ui-button][data-size='icon'] {
-        width: 2rem;
-        min-width: 2rem;
-        height: 2rem;
+        width: var(--control-h-compact);
+        min-width: var(--control-h-compact);
+        height: var(--control-h-compact);
         padding: 0;
         touch-action: manipulation;
     }

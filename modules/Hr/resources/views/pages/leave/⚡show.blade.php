@@ -256,21 +256,17 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
                 <x-ui.button tone="primary" icon="check" wire:click="openDecide('accept')" data-test="accept-leave">{{ __('hr_leave.ui.accept') }}</x-ui.button>
                 <x-ui.button tone="secondary" icon="x-mark" wire:click="openDecide('reject')" data-test="reject-leave">{{ __('hr_leave.ui.reject') }}</x-ui.button>
             @endif
+            {{-- Deciding needs a pending request, reviewing a decided one, so these never share the header. --}}
+            @if ($canReview)
+                <x-ui.button tone="primary" icon="eye" wire:click="openReview('seen')" data-test="review-leave">{{ __('hr_leave.ui.mark_seen') }}</x-ui.button>
+            @endif
+            @if ($canObject)
+                <x-ui.button :tone="$canReview ? 'secondary' : 'primary'" icon="arrow-uturn-left" wire:click="openReview('object')" data-test="object-leave">{{ __('hr_leave.ui.object') }}</x-ui.button>
+            @endif
             @if ($canEdit)
                 <x-ui.button tone="secondary" icon="pencil-square" wire:click="openEditForm({{ $leaveRequest->id }})" data-test="edit-leave">{{ __('hr_leave.ui.edit') }}</x-ui.button>
             @endif
         </x-slot:actions>
-
-        @if ($canReview || $canObject)
-            <x-slot:menu>
-                @if ($canReview)
-                    <flux:menu.item icon="eye" wire:click="openReview('seen')" data-test="review-leave">{{ __('hr_leave.ui.mark_seen') }}</flux:menu.item>
-                @endif
-                @if ($canObject)
-                    <flux:menu.item icon="arrow-uturn-left" wire:click="openReview('object')" data-test="object-leave">{{ __('hr_leave.ui.object') }}</flux:menu.item>
-                @endif
-            </x-slot:menu>
-        @endif
 
         @if ($canDelete)
             <x-slot:menuDanger>
