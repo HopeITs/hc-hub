@@ -256,19 +256,27 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
                 <x-ui.button tone="primary" icon="check" wire:click="openDecide('accept')" data-test="accept-leave">{{ __('hr_leave.ui.accept') }}</x-ui.button>
                 <x-ui.button tone="secondary" icon="x-mark" wire:click="openDecide('reject')" data-test="reject-leave">{{ __('hr_leave.ui.reject') }}</x-ui.button>
             @endif
-            @if ($canReview)
-                <x-ui.button tone="secondary" icon="eye" wire:click="openReview('seen')" data-test="review-leave">{{ __('hr_leave.ui.mark_seen') }}</x-ui.button>
-            @endif
-            @if ($canObject)
-                <x-ui.button tone="secondary" icon="arrow-uturn-left" wire:click="openReview('object')" data-test="object-leave">{{ __('hr_leave.ui.object') }}</x-ui.button>
-            @endif
             @if ($canEdit)
                 <x-ui.button tone="secondary" icon="pencil-square" wire:click="openEditForm({{ $leaveRequest->id }})" data-test="edit-leave">{{ __('hr_leave.ui.edit') }}</x-ui.button>
             @endif
-            @if ($canDelete)
-                <x-ui.button tone="danger" icon="trash" wire:click="confirmDelete" data-test="delete-leave">{{ $isMine && $isPending ? __('hr_leave.ui.withdraw') : __('common.delete') }}</x-ui.button>
-            @endif
         </x-slot:actions>
+
+        @if ($canReview || $canObject)
+            <x-slot:menu>
+                @if ($canReview)
+                    <flux:menu.item icon="eye" wire:click="openReview('seen')" data-test="review-leave">{{ __('hr_leave.ui.mark_seen') }}</flux:menu.item>
+                @endif
+                @if ($canObject)
+                    <flux:menu.item icon="arrow-uturn-left" wire:click="openReview('object')" data-test="object-leave">{{ __('hr_leave.ui.object') }}</flux:menu.item>
+                @endif
+            </x-slot:menu>
+        @endif
+
+        @if ($canDelete)
+            <x-slot:menuDanger>
+                <flux:menu.item variant="danger" icon="trash" wire:click="confirmDelete" data-test="delete-leave">{{ $isMine && $isPending ? __('hr_leave.ui.withdraw') : __('common.delete') }}</flux:menu.item>
+            </x-slot:menuDanger>
+        @endif
     </x-ui.detail-header>
 
     <div class="rounded-lg border border-secondary-soft bg-secondary-soft/40 px-4 py-3 text-sm dark:border-line dark:bg-surface-2" data-next-step>
@@ -276,8 +284,8 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
         {{ $nextStep->describe($leaveRequest, $user) }}
     </div>
 
-    <x-ui.section :title="__('hr_leave.ui.details')" key="leave-details">
-        <dl class="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+    <x-ui.panel :title="__('hr_leave.ui.details')" data-section="leave-details">
+        <dl class="grid gap-x-6 gap-y-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
                 <dt class="type-label {{ $muted }}">{{ __('hr_leave.fields.employee') }}</dt>
                 <dd dir="auto">{{ $employee?->name ?? '—' }}</dd>
@@ -325,13 +333,13 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
                 </div>
             @endif
         </dl>
-    </x-ui.section>
+    </x-ui.panel>
 
-    <x-ui.section :title="__('hr_leave.ui.notes')" key="leave-notes">
+    <x-ui.panel :title="__('hr_leave.ui.notes')" :count="$leaveRequest->notes->count()" data-section="leave-notes">
         @if ($leaveRequest->notes->isEmpty())
-            <p class="mt-3 text-sm {{ $muted }}">{{ __('hr_leave.ui.no_notes') }}</p>
+            <p class="p-4 text-sm {{ $muted }}">{{ __('hr_leave.ui.no_notes') }}</p>
         @else
-            <ul class="mt-3 flex flex-col gap-3">
+            <ul class="flex flex-col gap-3 p-4">
                 @foreach ($leaveRequest->notes as $note)
                     <li class="rounded-lg border border-secondary-soft px-3 py-2 text-sm dark:border-line" wire:key="leave-note-{{ $note->id }}">
                         <p class="text-xs {{ $muted }}">
@@ -344,7 +352,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
                 @endforeach
             </ul>
         @endif
-    </x-ui.section>
+    </x-ui.panel>
 
     @include('hr::pages.leave._request-form-modal')
 

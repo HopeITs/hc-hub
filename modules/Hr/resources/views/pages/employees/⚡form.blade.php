@@ -105,6 +105,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
 
         if ($result['status'] === 'saved') {
             Cache::put($this->submissionKey(), $this->employeeId, now()->addDay());
+            $this->dispatch('unsaved-saved');
         }
 
         return $result;
@@ -184,6 +185,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
 
         Cache::put($this->submissionKey(), $employee->id, now()->addDay());
         $this->isDraft = $employee->isDraft();
+        $this->dispatch('unsaved-saved');
 
         Flux::toast(variant: 'success', text: $complete ? __('hr_employees.toasts.saved_complete') : __('hr_employees.toasts.saved_draft'));
 
@@ -274,6 +276,8 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
     x-on:input="touched()"
     x-on:change="touched()"
 >
+    <x-ui.unsaved-guard :watch="['form', 'photo', 'isBoardMember', 'createAccount']" />
+
     <x-ui.detail-header
         :back="BackUrl::for(route('hr.employees.index'))"
         :breadcrumbs="[

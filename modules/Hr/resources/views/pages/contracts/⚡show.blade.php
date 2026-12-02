@@ -248,6 +248,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
     $date = fn (?\DateTimeInterface $value): string => $value?->translatedFormat(__('formats.date')) ?? '—';
     $title = $employee?->name ?? __('hr_contracts.titles.show');
     $user = auth()->user();
+    $canTerminate = $user->can('update', $contract) && ! $contract->isTerminated() && $status !== ContractStatus::Draft;
 @endphp
 
 <section class="@container/record flex flex-col gap-5" data-contract="{{ $contract->id }}">
@@ -267,31 +268,35 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
         </x-slot:meta>
 
         <x-slot:actions>
-            <div class="flex flex-wrap items-center gap-2">
-                @if ($employee?->username)
-                    <x-ui.button icon="user" :href="route('hr.employees.show', $employee->username)" wire:navigate>{{ __('hr_contracts.actions.open_employee') }}</x-ui.button>
-                @endif
-                @can('export', $contract)
-                    <x-ui.button icon="printer" :href="route('hr.contracts.print', $contract->id)" target="_blank" data-test="print-contract">{{ __('hr_contracts.actions.print') }}</x-ui.button>
-                @endcan
-                @can('export', $contract)
-                    <x-ui.button icon="document-text" :href="route('hr.contracts.legal', $contract->id)" target="_blank" data-test="print-contract-legal">{{ __('hr_contract_amendments.actions.print_legal') }}</x-ui.button>
-                @endcan
-                <x-ui.button icon="document-duplicate" :href="route('hr.contracts.amendments.index', $contract->id)" wire:navigate data-test="contract-amendments">{{ __('hr_contract_amendments.actions.list') }}</x-ui.button>
-                @can('update', $contract)
-                    <x-ui.button icon="pencil-square" :href="route('hr.contracts.edit', $contract->id)" wire:navigate>{{ __('hr_contracts.actions.edit') }}</x-ui.button>
-                    @unless ($contract->isTerminated() || $status === ContractStatus::Draft)
-                        <x-ui.button icon="no-symbol" wire:click="openTerminate" data-test="terminate-contract">{{ __('hr_contracts.actions.terminate') }}</x-ui.button>
-                    @endunless
-                @endcan
-                @can('renew', $contract)
-                    <x-ui.button tone="primary" icon="arrow-path" wire:click="openRenew" data-test="renew-contract">{{ __('hr_contracts.actions.renew') }}</x-ui.button>
-                @endcan
-                @can('delete', $contract)
-                    <x-ui.button tone="ghost" icon="trash" wire:click="confirmDelete" :aria-label="__('common.delete')" />
-                @endcan
-            </div>
+            @if ($employee?->username)
+                <x-ui.button icon="user" :href="route('hr.employees.show', $employee->username)" wire:navigate>{{ __('hr_contracts.actions.open_employee') }}</x-ui.button>
+            @endif
+            @can('update', $contract)
+                <x-ui.button icon="pencil-square" :href="route('hr.contracts.edit', $contract->id)" wire:navigate>{{ __('hr_contracts.actions.edit') }}</x-ui.button>
+            @endcan
+            @can('renew', $contract)
+                <x-ui.button tone="primary" icon="arrow-path" wire:click="openRenew" data-test="renew-contract">{{ __('hr_contracts.actions.renew') }}</x-ui.button>
+            @endcan
         </x-slot:actions>
+
+        <x-slot:menu>
+            @can('export', $contract)
+                <flux:menu.item icon="printer" :href="route('hr.contracts.print', $contract->id)" target="_blank" data-test="print-contract">{{ __('hr_contracts.actions.print') }}</flux:menu.item>
+                <flux:menu.item icon="document-text" :href="route('hr.contracts.legal', $contract->id)" target="_blank" data-test="print-contract-legal">{{ __('hr_contract_amendments.actions.print_legal') }}</flux:menu.item>
+            @endcan
+            <flux:menu.item icon="document-duplicate" :href="route('hr.contracts.amendments.index', $contract->id)" wire:navigate data-test="contract-amendments">{{ __('hr_contract_amendments.actions.list') }}</flux:menu.item>
+        </x-slot:menu>
+
+        @if ($canTerminate || $user->can('delete', $contract))
+            <x-slot:menuDanger>
+                @if ($canTerminate)
+                    <flux:menu.item variant="danger" icon="no-symbol" wire:click="openTerminate" data-test="terminate-contract">{{ __('hr_contracts.actions.terminate') }}</flux:menu.item>
+                @endif
+                @can('delete', $contract)
+                    <flux:menu.item variant="danger" icon="trash" wire:click="confirmDelete" data-test="delete-contract">{{ __('common.delete') }}</flux:menu.item>
+                @endcan
+            </x-slot:menuDanger>
+        @endif
     </x-ui.detail-header>
 
     <div class="grid gap-5 @4xl/record:grid-cols-2">
