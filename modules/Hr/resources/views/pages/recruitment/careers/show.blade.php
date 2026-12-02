@@ -26,10 +26,31 @@
 @endphp
 
 <main dir="{{ $direction }}" class="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-    <div class="mb-4 flex justify-end gap-2 text-sm font-semibold">
-        <a href="{{ $careerUrl('en') }}" class="cursor-pointer rounded-full px-3 py-1.5 {{ $locale === 'en' ? 'bg-primary text-white' : 'bg-white text-neutral-600' }}">{{ strtoupper(\App\Enums\Locale::English->value) }}</a>
-        <a href="{{ $careerUrl('ar') }}" class="cursor-pointer rounded-full px-3 py-1.5 {{ $locale === 'ar' ? 'bg-primary text-white' : 'bg-white text-neutral-600' }}">{{ strtoupper(\App\Enums\Locale::Arabic->value) }}</a>
-    </div>
+    {{-- The language lives in the link (?lang=), not the session: a shared vacancy link opens in the language it was sent in. --}}
+    <nav class="mb-4 flex items-center justify-end gap-2" aria-labelledby="career-language-label" data-career-language-switch>
+        <span id="career-language-label" class="flex items-center gap-1.5 text-sm font-semibold text-secondary-medium">
+            <flux:icon.language variant="micro" class="size-4" />
+            {{ __('hr_recruitment.careers.language') }}
+        </span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-secondary-soft/40 p-1">
+            @foreach (\App\Enums\Locale::cases() as $language)
+                @php
+                    $isCurrentLanguage = $language->value === $locale;
+                @endphp
+                <a
+                    href="{{ $careerUrl($language->value) }}"
+                    hreflang="{{ $language->value }}"
+                    lang="{{ $language->value }}"
+                    @if ($isCurrentLanguage) aria-current="page" @endif
+                    @class([
+                        'inline-flex min-h-11 touch-manipulation items-center rounded-full px-4 text-sm transition-colors',
+                        'bg-white font-bold text-secondary-dark shadow-sm' => $isCurrentLanguage,
+                        'font-semibold text-secondary-medium hover:text-secondary-dark' => ! $isCurrentLanguage,
+                    ])
+                >{{ __('hr_recruitment.careers.language_'.$language->value) }}</a>
+            @endforeach
+        </span>
+    </nav>
 
     <x-hr::recruitment.public-brand-banner />
 
@@ -120,98 +141,130 @@
         </div>
 
         @if ($stepCount > 1)
-            <div class="rounded-[16px] border border-neutral-200 bg-white px-6 py-5 shadow-card sm:px-9">
-                <div class="flex items-center justify-between gap-4">
-                    <p class="font-semibold text-neutral-900" aria-live="polite">
+            <div class="rounded-[16px] border border-secondary-soft bg-white px-4 py-5 shadow-card sm:px-9">
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <p class="font-semibold text-secondary-dark" aria-live="polite">
                         {{ __('hr_recruitment.careers.step') }} <span data-current-step>1</span> {{ __('hr_recruitment.careers.of') }} {{ $stepCount }}
                     </p>
-                    <span class="text-sm text-neutral-500" data-current-section></span>
+                    <span class="text-sm text-secondary-medium" data-current-section></span>
                 </div>
                 <div class="mt-4 grid gap-2" style="grid-template-columns: repeat({{ $stepCount }}, minmax(0, 1fr));" aria-hidden="true">
                     @for ($step = 0; $step < $stepCount; $step++)
-                        <span class="h-1.5 rounded-full {{ $step === 0 ? 'bg-primary' : 'bg-neutral-200' }}" data-progress-segment></span>
+                        <span class="h-1.5 rounded-full {{ $step === 0 ? 'bg-primary' : 'bg-secondary-soft' }}" data-progress-segment></span>
                     @endfor
                 </div>
             </div>
         @endif
 
         @foreach ($fieldsBySection as $sectionKey => $sectionFields)
-            @php $section = $sections->get($sectionKey); @endphp
+            @php
+                $section = $sections->get($sectionKey);
+                $sectionLabel = $section['label'][$locale] ?? $section['label']['en'] ?? '';
+                $sectionDescription = $section['description'][$locale] ?? $section['description']['en'] ?? '';
+            @endphp
             <section
-                class="space-y-3"
+                class="overflow-hidden rounded-[16px] border border-secondary-soft bg-white shadow-card"
                 data-wizard-step
-                data-section-label="{{ $section['label'][$locale] ?? $section['label']['en'] ?? '' }}"
+                data-section-label="{{ $sectionLabel }}"
                 @if (! $loop->first) hidden @endif
             >
-                <header class="overflow-hidden rounded-[16px] bg-primary px-6 py-4 text-white shadow-card sm:px-9">
-                    <h2 class="text-lg font-bold">{{ $section['label'][$locale] ?? $section['label']['en'] ?? '' }}</h2>
-                    @if ($description = ($section['description'][$locale] ?? $section['description']['en'] ?? ''))
-                        <p class="mt-1 text-sm text-white/80">{{ $description }}</p>
+                <header class="border-b border-secondary-soft px-4 py-5 sm:px-9" data-career-section-header>
+                    <h2 class="flex items-center gap-3 text-lg font-bold text-secondary-dark">
+                        <span class="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+                        {{ $sectionLabel }}
+                    </h2>
+                    @if ($sectionDescription)
+                        <p class="mt-1 ps-4 text-sm text-secondary-medium">{{ $sectionDescription }}</p>
                     @endif
                 </header>
 
-                <div class="space-y-3">
+                <div class="space-y-6 px-4 py-6 sm:px-9">
                     @foreach ($sectionFields as $field)
                         @php
                             $key = $field['key'];
+                            $fieldId = 'field-'.$key;
+                            $fieldName = 'answers['.$key.']';
                             $label = $field['label'][$locale] ?: $field['label']['en'];
                             $help = $field['help'][$locale] ?: $field['help']['en'];
                         @endphp
-                        <div class="rounded-[8px] border border-neutral-200 bg-white px-6 py-6 shadow-card sm:px-9">
-                            <label id="field-{{ $key }}-label" class="block font-medium text-neutral-900" @if (!in_array($field['type'], ['radio', 'checkbox'], true)) for="field-{{ $key }}" @endif>
-                                {{ $label }} @if ($field['required']) <span class="text-primary">*</span> @endif
-                            </label>
-                            @if ($help) <p class="mt-1 text-sm leading-5 text-neutral-500">{{ $help }}</p> @endif
-
+                        <div data-career-field="{{ $key }}">
                             @switch($field['type'])
                                 @case('textarea')
-                                    <textarea id="field-{{ $key }}" name="answers[{{ $key }}]" rows="1" placeholder="{{ __('hr_recruitment.careers.your_answer') }}" class="mt-2 block min-h-9 w-full max-w-xl field-sizing-content resize-none rounded-none border-0 border-b border-neutral-300 bg-transparent px-0 py-1 text-base shadow-none outline-none placeholder:text-neutral-500 focus:border-primary focus:ring-0" @if ($field['required']) required @endif></textarea>
+                                    <x-ui.form-textarea
+                                        :id="$fieldId"
+                                        :label="$label"
+                                        :help="$help ?: null"
+                                        :required="$field['required']"
+                                        :name="$fieldName"
+                                        :placeholder="__('hr_recruitment.careers.your_answer')"
+                                    />
                                     @break
                                 @case('select')
-                                    <div class="public-career-select-wrap mt-4 w-full max-w-52">
-                                        <select id="field-{{ $key }}" name="answers[{{ $key }}]" class="public-career-select block w-full cursor-pointer rounded-md border border-neutral-300 bg-white px-3 py-3 text-base shadow-card outline-none focus:border-primary focus:ring-1 focus:ring-primary" @if ($field['required']) required @endif>
-                                            <option value="">{{ __('hr_recruitment.careers.choose') }}</option>
-                                            @foreach ($field['options'] as $option)
-                                                <option value="{{ $option['value'] }}">{{ $option['label'][$locale] ?: $option['label']['en'] }}</option>
-                                            @endforeach
-                                        </select>
-                                        <p id="field-{{ $key }}-error" data-public-select-error class="mt-2 text-sm text-primary" role="alert" hidden>{{ __('hr_recruitment.careers.choose_an_option') }}</p>
-                                    </div>
+                                    <x-ui.form-field :label="$label" :for="$fieldId" :required="$field['required']" :help="$help ?: null">
+                                        <div class="form-box">
+                                            <select
+                                                id="{{ $fieldId }}"
+                                                name="{{ $fieldName }}"
+                                                class="form-box-input cursor-pointer"
+                                                @if ($field['required']) required aria-required="true" @endif
+                                                @if ($help) aria-describedby="{{ $fieldId }}-help" @endif
+                                            >
+                                                <option value="">{{ __('hr_recruitment.careers.choose') }}</option>
+                                                @foreach ($field['options'] as $option)
+                                                    <option value="{{ $option['value'] }}">{{ $option['label'][$locale] ?: $option['label']['en'] }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </x-ui.form-field>
                                     @break
                                 @case('radio')
-                                    <div class="mt-3 space-y-2">
-                                        @foreach ($field['options'] as $option)
-                                            <label class="flex cursor-pointer items-center gap-3 text-base text-neutral-700">
-                                                <input type="radio" name="answers[{{ $key }}]" value="{{ $option['value'] }}" class="text-primary focus:ring-primary" @if ($field['required']) required @endif>
-                                                <span>{{ $option['label'][$locale] ?: $option['label']['en'] }}</span>
-                                            </label>
-                                        @endforeach
-                                    </div>
-                                    @break
                                 @case('checkbox')
-                                    <label class="mt-3 flex cursor-pointer items-start gap-3 text-base text-neutral-700">
-                                        <input type="checkbox" name="answers[{{ $key }}]" value="1" class="mt-1 rounded text-primary focus:ring-primary" @if ($field['required']) required @endif>
-                                        <span>{{ __('hr_recruitment.careers.agree') }}</span>
-                                    </label>
+                                    <fieldset @if ($help) aria-describedby="{{ $fieldId }}-help" @endif>
+                                        <legend id="{{ $fieldId }}-label" class="form-label">
+                                            {{ $label }}
+                                            @if ($field['required'])
+                                                <span class="form-required" aria-hidden="true">*</span>
+                                            @endif
+                                        </legend>
+                                        @if ($help)
+                                            <p id="{{ $fieldId }}-help" class="form-help mb-2">{{ $help }}</p>
+                                        @endif
+                                        <div class="grid gap-2">
+                                            @foreach ($field['type'] === 'radio' ? $field['options'] : [['value' => '1', 'label' => ['en' => __('hr_recruitment.careers.agree'), $locale => __('hr_recruitment.careers.agree')]]] as $option)
+                                                <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-secondary-soft bg-white px-3.5 py-2 text-base text-secondary-dark hover:border-secondary-light has-checked:border-primary">
+                                                    <input
+                                                        type="{{ $field['type'] }}"
+                                                        name="{{ $fieldName }}"
+                                                        value="{{ $option['value'] }}"
+                                                        class="size-5 shrink-0 cursor-pointer accent-primary"
+                                                        @if ($field['required']) required @endif
+                                                    >
+                                                    <span>{{ $option['label'][$locale] ?: $option['label']['en'] }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </fieldset>
                                     @break
                                 @case('file')
-                                    <input
-                                        id="field-{{ $key }}"
-                                        type="file"
-                                        name="answers[{{ $key }}]{{ $field['multiple'] ? '[]' : '' }}"
-                                        accept="{{ collect($field['accept'])->map(fn ($extension) => '.'.$extension)->implode(',') }}"
-                                        @if ($field['multiple']) multiple @endif
-                                        @if ($field['required']) required @endif
-                                        class="sr-only"
-                                        data-file-input
-                                    >
-                                    <label for="field-{{ $key }}" class="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2.5 text-base font-semibold text-primary hover:bg-neutral-50 focus-within:ring-2 focus-within:ring-primary">
-                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
-                                        </svg>
-                                        {{ __('hr_recruitment.careers.add_file') }}
-                                    </label>
-                                    <p class="mt-2 text-sm text-neutral-500" data-file-name>{{ __('hr_recruitment.careers.no_file_selected') }}</p>
+                                    <x-ui.form-field :label="$label" :for="$fieldId" :required="$field['required']" :help="$help ?: null">
+                                        {{-- The input sits inside the button-look label: Tab reaches it, Space or Enter opens the picker. --}}
+                                        <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-secondary-light bg-white px-4 text-base font-semibold text-secondary-dark hover:bg-secondary-soft/40 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+                                            <input
+                                                id="{{ $fieldId }}"
+                                                type="file"
+                                                name="{{ $fieldName }}{{ $field['multiple'] ? '[]' : '' }}"
+                                                accept="{{ collect($field['accept'])->map(fn ($extension) => '.'.$extension)->implode(',') }}"
+                                                class="sr-only"
+                                                data-file-input
+                                                @if ($field['multiple']) multiple @endif
+                                                @if ($field['required']) required aria-required="true" @endif
+                                                @if ($help) aria-describedby="{{ $fieldId }}-help" @endif
+                                            >
+                                            <flux:icon.arrow-up-tray variant="micro" class="size-4" />
+                                            {{ __('hr_recruitment.careers.add_file') }}
+                                        </label>
+                                        <p class="mt-2 text-sm text-secondary-medium" data-file-name aria-live="polite">{{ __('hr_recruitment.careers.no_file_selected') }}</p>
+                                    </x-ui.form-field>
                                     @break
                                 @default
                                     @php
@@ -220,78 +273,90 @@
                                         $isPhone = $key === 'phone';
                                         $isBirthDate = $key === 'date_of_birth';
                                         $hasAgeRange = $age_range['minimum'] !== null && $age_range['maximum'] !== null;
+                                        $isNameField = in_array($key, \Modules\Hr\Actions\Recruitment\RecruitmentApplicationFormService::NAME_FIELDS, true);
+                                        $note = match (true) {
+                                            $isPhone => __('hr_recruitment.careers.phone_help'),
+                                            $isBirthDate && $hasAgeRange => __('hr_recruitment.careers.age_help', ['minimum' => $age_range['minimum'], 'maximum' => $age_range['maximum']]),
+                                            $isBirthDate => null,
+                                            $workEmail => __('hr_recruitment.careers.internal.work_email_note'),
+                                            $invitedEmailField => __('hr_recruitment.careers.invitation.email_note'),
+                                            isset($prefill[$key]) => __('hr_recruitment.careers.internal.from_record'),
+                                            default => null,
+                                        };
+                                        $fieldHelp = collect([$help, $note])->filter()->implode(' ');
+                                        /* A name is typed in its own script, whatever the page language; email and phone are always left to right. */
+                                        $inputAttributes = array_filter([
+                                            'name' => $fieldName,
+                                            'value' => $prefill[$key] ?? '',
+                                            'placeholder' => $field['type'] === 'date' ? null : __('hr_recruitment.careers.your_answer'),
+                                            'dir' => match (true) {
+                                                $isNameField => str_ends_with($key, '_ar') ? 'rtl' : 'ltr',
+                                                in_array($field['type'], ['email', 'tel'], true) => 'ltr',
+                                                default => null,
+                                            },
+                                            'lang' => $isNameField ? (str_ends_with($key, '_ar') ? 'ar' : 'en') : null,
+                                            'inputmode' => $isPhone ? 'numeric' : null,
+                                            'pattern' => $isPhone ? '09[0-9]{8}' : null,
+                                            'minlength' => $isPhone ? '10' : null,
+                                            'maxlength' => $isPhone ? '10' : null,
+                                            'autocomplete' => $isPhone ? 'tel' : null,
+                                            'data-phone-input' => $isPhone,
+                                            'max' => $isBirthDate ? today()->toDateString() : null,
+                                            'data-birthdate-input' => $isBirthDate,
+                                            'data-birthdate-error-message' => $isBirthDate ? __('hr_recruitment.careers.errors.invalid_birth_date') : null,
+                                            'data-minimum-age' => $isBirthDate && $hasAgeRange ? (string) $age_range['minimum'] : null,
+                                            'data-maximum-age' => $isBirthDate && $hasAgeRange ? (string) $age_range['maximum'] : null,
+                                            'data-age-error-message' => $isBirthDate && $hasAgeRange ? __('hr_recruitment.careers.age_ineligible', ['minimum' => $age_range['minimum'], 'maximum' => $age_range['maximum']]) : null,
+                                            'readonly' => $workEmail || $invitedEmailField,
+                                        ], fn (mixed $value): bool => $value !== null && $value !== false);
                                     @endphp
-                                    <input
-                                        id="field-{{ $key }}"
-                                        type="{{ in_array($field['type'], ['email', 'tel', 'number', 'date', 'url'], true) ? $field['type'] : 'text' }}"
-                                        name="answers[{{ $key }}]"
-                                        value="{{ $prefill[$key] ?? '' }}"
-                                        placeholder="{{ $field['type'] === 'date' ? '' : __('hr_recruitment.careers.your_answer') }}"
-                                        class="mt-4 block w-full max-w-sm rounded-none border-0 border-b border-neutral-300 bg-transparent px-0 py-2 text-base shadow-none outline-none placeholder:text-neutral-500 focus:border-primary focus:ring-0 {{ in_array($field['type'], ['email', 'tel'], true) ? 'rtl:text-end' : '' }} {{ $workEmail || $invitedEmailField ? 'cursor-not-allowed text-neutral-600' : '' }}"
-                                        @if ($field['type'] === 'email' || $field['type'] === 'tel') dir="ltr" @endif
-                                        {{-- A name is typed in its own script, whatever the page language. --}}
-                                        @if (in_array($key, \Modules\Hr\Actions\Recruitment\RecruitmentApplicationFormService::NAME_FIELDS, true)) dir="{{ str_ends_with($key, '_ar') ? 'rtl' : 'ltr' }}" lang="{{ str_ends_with($key, '_ar') ? 'ar' : 'en' }}" @endif
-                                        @if ($isPhone)
-                                            inputmode="numeric"
-                                            pattern="09[0-9]{8}"
-                                            minlength="10"
-                                            maxlength="10"
-                                            autocomplete="tel"
-                                            data-phone-input
-                                        @endif
-                                        @if ($isBirthDate)
-                                            max="{{ today()->toDateString() }}"
-                                            data-birthdate-input
-                                            data-birthdate-error-message="{{ __('hr_recruitment.careers.errors.invalid_birth_date') }}"
-                                            @if ($hasAgeRange)
-                                                data-minimum-age="{{ $age_range['minimum'] }}"
-                                                data-maximum-age="{{ $age_range['maximum'] }}"
-                                                data-age-error-message="{{ __('hr_recruitment.careers.age_ineligible', ['minimum' => $age_range['minimum'], 'maximum' => $age_range['maximum']]) }}"
-                                            @endif
-                                        @endif
-                                        @if ($workEmail || $invitedEmailField) readonly aria-describedby="field-{{ $key }}-note" @endif
-                                        @if ($field['required']) required @endif
-                                    >
+                                    <x-ui.form-input
+                                        :id="$fieldId"
+                                        :type="in_array($field['type'], ['email', 'tel', 'number', 'date', 'url'], true) ? $field['type'] : 'text'"
+                                        :label="$label"
+                                        :help="$fieldHelp !== '' ? $fieldHelp : null"
+                                        :required="$field['required']"
+                                        :attributes="new \Illuminate\View\ComponentAttributeBag($inputAttributes)"
+                                    />
                                     @if ($isPhone)
-                                        <p class="mt-2 text-sm text-neutral-500">{{ __('hr_recruitment.careers.phone_help') }}</p>
-                                        <p id="field-{{ $key }}-format-error" data-phone-format-error class="mt-1 text-sm text-primary" role="alert" hidden>{{ __('hr_recruitment.careers.errors.invalid_phone') }}</p>
+                                        <p id="{{ $fieldId }}-format-error" data-phone-format-error class="form-error" role="alert" hidden>
+                                            <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                                            {{ __('hr_recruitment.careers.errors.invalid_phone') }}
+                                        </p>
                                     @elseif ($isBirthDate)
+                                        <p id="{{ $fieldId }}-birthdate-error" data-birthdate-error class="form-error" role="alert" hidden>
+                                            <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                                            {{ __('hr_recruitment.careers.errors.invalid_birth_date') }}
+                                        </p>
                                         @if ($hasAgeRange)
-                                            <p class="mt-2 text-sm text-neutral-500">{{ __('hr_recruitment.careers.age_help', ['minimum' => $age_range['minimum'], 'maximum' => $age_range['maximum']]) }}</p>
+                                            <p id="{{ $fieldId }}-age-error" data-age-error class="form-error" role="alert" hidden>
+                                                <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                                                {{ __('hr_recruitment.careers.age_ineligible', ['minimum' => $age_range['minimum'], 'maximum' => $age_range['maximum']]) }}
+                                            </p>
                                         @endif
-                                        <p id="field-{{ $key }}-birthdate-error" data-birthdate-error class="mt-1 text-sm text-primary" role="alert" hidden>{{ __('hr_recruitment.careers.errors.invalid_birth_date') }}</p>
-                                        @if ($hasAgeRange)
-                                            <p id="field-{{ $key }}-age-error" data-age-error class="mt-1 text-sm text-primary" role="alert" hidden>{{ __('hr_recruitment.careers.age_ineligible', ['minimum' => $age_range['minimum'], 'maximum' => $age_range['maximum']]) }}</p>
-                                        @endif
-                                    @elseif ($workEmail)
-                                        <p id="field-{{ $key }}-note" class="mt-2 text-sm text-neutral-500">{{ __('hr_recruitment.careers.internal.work_email_note') }}</p>
-                                    @elseif ($invitedEmailField)
-                                        <p id="field-{{ $key }}-note" class="mt-2 text-sm text-neutral-500">{{ __('hr_recruitment.careers.invitation.email_note') }}</p>
-                                    @elseif (isset($prefill[$key]))
-                                        <p class="mt-2 text-sm text-neutral-500">{{ __('hr_recruitment.careers.internal.from_record') }}</p>
                                     @endif
                             @endswitch
                         </div>
                     @endforeach
                 </div>
 
-                <footer class="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-neutral-200 bg-white px-6 py-4 shadow-card sm:px-9">
+                <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-secondary-soft px-4 py-4 sm:px-9">
                     <div>
                         @if (! $loop->first)
-                            <button type="button" data-wizard-previous class="cursor-pointer rounded-md border border-neutral-300 bg-white px-5 py-2.5 font-semibold text-neutral-700 hover:bg-neutral-100">
+                            <x-ui.button type="button" tone="neutral" size="lg" data-wizard-previous>
                                 {{ __('hr_recruitment.careers.previous') }}
-                            </button>
+                            </x-ui.button>
                         @endif
                     </div>
 
                     @if (! $loop->last)
-                        <button type="button" data-wizard-next class="cursor-pointer rounded-md bg-primary px-6 py-2.5 font-semibold text-white hover:bg-primary/90">
+                        <x-ui.button type="button" tone="primary" size="lg" data-wizard-next>
                             {{ __('hr_recruitment.careers.next') }}
-                        </button>
+                        </x-ui.button>
                     @else
-                        <button type="submit" @disabled(! $accepting_applications) class="cursor-pointer rounded-md bg-primary px-6 py-2.5 font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-neutral-300">
-                            {{ $accepting_applications ? __('hr_recruitment.careers.submit_application') : __('hr_recruitment.careers.not_accepting') }}
-                        </button>
+                        <x-ui.button type="submit" tone="primary" size="lg" data-career-submit data-busy-label="{{ __('hr_recruitment.careers.submitting') }}">
+                            <span data-submit-label>{{ __('hr_recruitment.careers.submit_application') }}</span>
+                        </x-ui.button>
                     @endif
                 </footer>
             </section>
@@ -319,41 +384,19 @@
         const segments = Array.from(form.querySelectorAll('[data-progress-segment]'));
         const currentStep = form.querySelector('[data-current-step]');
         const currentSection = form.querySelector('[data-current-section]');
+        const submitButton = form.querySelector('[data-career-submit]');
+        const submitLabel = submitButton?.querySelector('[data-submit-label]');
+        const submitText = submitLabel?.textContent ?? '';
         let activeStep = 0;
+        let sending = false;
 
-        if (window.jQuery?.fn?.select2) {
-            window.jQuery(form).find('.public-career-select').each((_, element) => {
-                const select = window.jQuery(element);
-                select.select2({
-                    width: '100%',
-                    dir: form.closest('[dir]')?.dir || document.documentElement.dir || 'ltr',
-                    minimumResultsForSearch: Infinity,
-                    dropdownCssClass: 'public-career-dropdown',
-                });
-
-                const selection = element.nextElementSibling?.querySelector('.select2-selection');
-                selection?.setAttribute('aria-labelledby', `${element.id}-label select2-${element.id}-container`);
-
-                select.on('change', () => {
-                    const error = element.parentElement.querySelector('[data-public-select-error]');
-                    if (error) error.hidden = true;
-                    selection?.removeAttribute('aria-invalid');
-                    selection?.removeAttribute('aria-describedby');
-                });
-            });
-
-            form.noValidate = true;
-        }
-
-        const visibleControl = (control) => control?.matches('.public-career-select')
-            ? control.nextElementSibling?.querySelector('.select2-selection') ?? control
-            : control;
+        const fieldOf = (input) => input.closest('[data-career-field]');
 
         const validatePhone = (input) => {
             if (!input) return true;
 
             const valid = input.value === '' || /^09[0-9]{8}$/.test(input.value);
-            const error = input.parentElement?.querySelector('[data-phone-format-error]');
+            const error = fieldOf(input)?.querySelector('[data-phone-format-error]');
             input.setCustomValidity(valid ? '' : @json(__('hr_recruitment.careers.errors.invalid_phone')));
             if (error) error.hidden = valid;
 
@@ -380,8 +423,8 @@
         const validateBirthDate = (input) => {
             if (!input || input.value === '') return true;
 
-            const ageError = input.parentElement?.querySelector('[data-age-error]');
-            const dateError = input.parentElement?.querySelector('[data-birthdate-error]');
+            const ageError = fieldOf(input)?.querySelector('[data-age-error]');
+            const dateError = fieldOf(input)?.querySelector('[data-birthdate-error]');
             const clear = () => { if (ageError) ageError.hidden = true; if (dateError) dateError.hidden = true; };
 
             const age = ageOnDate(input.value);
@@ -438,14 +481,14 @@
             steps.forEach((step, stepIndex) => { step.hidden = stepIndex !== activeStep; });
             segments.forEach((segment, segmentIndex) => {
                 segment.classList.toggle('bg-primary', segmentIndex <= activeStep);
-                segment.classList.toggle('bg-neutral-200', segmentIndex > activeStep);
+                segment.classList.toggle('bg-secondary-soft', segmentIndex > activeStep);
             });
             if (currentStep) currentStep.textContent = String(activeStep + 1);
             if (currentSection) currentSection.textContent = steps[activeStep]?.dataset.sectionLabel ?? '';
 
             if (focus) {
                 steps[activeStep]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                visibleControl(steps[activeStep]?.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])'))?.focus({ preventScroll: true });
+                steps[activeStep]?.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])')?.focus({ preventScroll: true });
             }
         };
 
@@ -457,18 +500,6 @@
             if (!invalid) return true;
 
             showStep(index, false);
-            if (invalid.matches('.public-career-select') && window.jQuery?.fn?.select2) {
-                const selection = visibleControl(invalid);
-                const error = invalid.parentElement.querySelector('[data-public-select-error]');
-                if (error) error.hidden = false;
-                selection?.setAttribute('aria-invalid', 'true');
-                selection?.setAttribute('aria-describedby', `${invalid.id}-error`);
-                selection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                selection?.focus({ preventScroll: true });
-                window.jQuery(invalid).select2('open');
-                return false;
-            }
-
             invalid.reportValidity();
             invalid.focus({ preventScroll: true });
             invalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -487,21 +518,40 @@
 
         form.querySelectorAll('[data-file-input]').forEach((input) => {
             input.addEventListener('change', () => {
-                const output = input.parentElement?.querySelector('[data-file-name]');
+                const output = fieldOf(input)?.querySelector('[data-file-name]');
                 if (!output) return;
                 const names = Array.from(input.files ?? []).map((file) => file.name);
                 output.textContent = names.length ? names.join(', ') : @json(__('hr_recruitment.careers.no_file_selected'));
             });
         });
 
+        // Sending: the button is locked and says so, so a slow upload is never sent twice.
+        const setSending = (state) => {
+            sending = state;
+            if (!submitButton) return;
+            submitButton.disabled = state;
+            submitButton.setAttribute('aria-busy', String(state));
+            if (submitLabel) submitLabel.textContent = state ? submitButton.dataset.busyLabel : submitText;
+        };
+
         form.addEventListener('submit', (event) => {
+            if (sending) {
+                event.preventDefault();
+                return;
+            }
+
             for (let index = 0; index < steps.length; index += 1) {
                 if (!validateStep(index)) {
                     event.preventDefault();
                     return;
                 }
             }
+
+            setSending(true);
         });
+
+        // Back from the next page restores this one from the cache: unlock the button again.
+        window.addEventListener('pageshow', () => setSending(false));
 
         showStep(0, false);
     });

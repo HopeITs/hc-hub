@@ -333,6 +333,50 @@ test('the invitation check answers in words, and sign-in opens the login in the 
         ->assertSessionHas(SetLocale::SessionKey, 'ar');
 });
 
+test('a careers vacancy form uses the shared bordered fields, a labelled language switch and a sending state', function () {
+    [, , , $token] = ($this->campaign)(($this->approvedVacancy)());
+
+    $page = $this->withoutVite()->get(route('hr.careers.show', ['token' => $token, 'lang' => 'ar']))
+        ->assertOk()
+        ->assertSee('aria-labelledby="career-language-label"', false)
+        ->assertSee(__('hr_recruitment.careers.language', [], 'ar'))
+        ->assertSee('hreflang="en"', false)
+        ->assertSee('aria-current="page"', false)
+        ->assertSee('class="form-box"', false)
+        ->assertSee('data-career-section-header', false)
+        ->assertSee('data-career-submit', false)
+        ->assertSee('data-busy-label="'.__('hr_recruitment.careers.submitting', [], 'ar').'"', false)
+        ->assertDontSee('border-b border-neutral-300', false)
+        ->assertDontSee('bg-primary px-6 py-4 text-white', false)
+        ->assertDontSee('select2', false)
+        ->assertDontSee('jQuery', false);
+
+    // Every typed answer, file and choice still posts under answers[...], one control per field.
+    $content = $page->getContent();
+    expect(substr_count($content, 'id="field-phone"'))->toBe(1)
+        ->and($content)->toContain('name="answers[phone]"')
+        ->and($content)->toContain('pattern="09[0-9]{8}"')
+        ->and($content)->toContain('id="field-cv"')
+        ->and($content)->toContain('data-phone-format-error');
+});
+
+test('a careers application that fails validation comes back on the same form with the reasons', function () {
+    [, , , $token] = ($this->campaign)(($this->approvedVacancy)());
+
+    $this->withoutVite()->post(route('hr.careers.submit', ['token' => $token]), [
+        'locale' => 'en',
+        'submission_key' => str_repeat('b2', 32),
+        'answers' => [],
+    ])
+        ->assertStatus(422)
+        ->assertSee('role="alert"', false)
+        ->assertSee('data-recruitment-wizard', false)
+        ->assertSee('value="'.str_repeat('b2', 32).'"', false)
+        ->assertSee('class="form-box"', false);
+
+    expect(RecruitmentApplication::query()->count())->toBe(0);
+});
+
 test('a careers page renders inside the careers layout', function () {
     $title = __('hr_recruitment.careers.unavailable_title', [], 'en');
 

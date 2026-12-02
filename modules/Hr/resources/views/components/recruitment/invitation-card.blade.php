@@ -15,33 +15,33 @@
         <h2 class="text-lg font-bold text-secondary-dark">{{ __('hr_recruitment.careers.invitation.title') }}</h2>
         <p class="mt-2 max-w-xl text-base leading-7 text-secondary-medium">{{ __('hr_recruitment.careers.invitation.message') }}</p>
 
-        <form method="POST" action="{{ route('hr.careers.invitation', ['token' => $token]) }}" class="mt-5 flex flex-wrap items-end gap-4" novalidate>
+        <form method="POST" action="{{ route('hr.careers.invitation', ['token' => $token]) }}" class="mt-5 flex flex-wrap items-end gap-4" novalidate data-invitation-check>
             @csrf
             <input type="hidden" name="locale" value="{{ $locale }}">
-            <div class="min-w-[240px] flex-1">
-                <label for="invitee_email" class="block text-base font-semibold text-secondary-dark">{{ __('hr_recruitment.careers.invitation.email') }}</label>
-                <input
+            <div class="min-w-0 flex-1 basis-60">
+                <x-ui.form-input
                     id="invitee_email"
                     type="email"
+                    :label="__('hr_recruitment.careers.invitation.email')"
                     name="invitee_email"
-                    value="{{ old('invitee_email') }}"
+                    :value="old('invitee_email')"
                     dir="ltr"
                     autocomplete="email"
                     required
-                    @if ($invitation['error'] ?? null) aria-invalid="true" aria-describedby="invitee_email_error" @endif
-                    class="mt-2 block w-full max-w-sm rounded-none border-0 border-b border-neutral-300 bg-transparent px-0 py-2 text-base shadow-none outline-none focus:border-primary focus:ring-0 rtl:text-end"
-                >
+                    :aria-invalid="($invitation['error'] ?? null) ? 'true' : null"
+                    :aria-describedby="($invitation['error'] ?? null) ? 'invitee_email_error' : null"
+                />
             </div>
-            <button
-                type="submit"
-                class="inline-flex cursor-pointer items-center rounded-md bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            >
+            <x-ui.button type="submit" tone="primary" size="lg">
                 {{ __('hr_recruitment.careers.invitation.check') }}
-            </button>
+            </x-ui.button>
         </form>
 
         @if ($invitation['error'] ?? null)
-            <p id="invitee_email_error" class="mt-3 text-base font-semibold text-primary" role="alert">{{ $invitation['error'] }}</p>
+            <p id="invitee_email_error" class="form-error mt-3" role="alert">
+                <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                {{ $invitation['error'] }}
+            </p>
         @endif
     @endif
 </section>
