@@ -112,7 +112,7 @@ new #[Layout('layouts::desk'), Title('titles.user_directory')] class extends Com
             @endcan
         @endif
 
-        <navclass="flex min-h-11 items-center gap-1 rounded-lg border border-secondary-soft bg-secondary-soft/40 p-1 dark:border-line dark:bg-surface-2" aria-label="{{ __('users.users') }}">
+        <nav class="flex min-h-11 items-center gap-1 rounded-lg border border-secondary-soft bg-secondary-soft/40 p-1 dark:border-line dark:bg-surface-2" aria-label="{{ __('users.users') }}">
             <button type="button" wire:click="showTab('users')" @class([
                 'min-h-11 sm:min-h-9 rounded-md px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium',
                 'bg-white text-primary dark:text-brand-text shadow-sm dark:bg-surface-3 dark:shadow-raised' => $activeTab === 'users',

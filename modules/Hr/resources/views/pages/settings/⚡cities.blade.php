@@ -261,15 +261,15 @@ new class extends Component {
             <x-slot:head>
                 <th>{{ __('hr_settings.fields.name_ar') }}</th>
                 <th>{{ __('hr_settings.fields.name_en') }}</th>
-                <th class="w-20!">{{ __('hr_settings.fields.slug') }}</th>
-                <th class="w-20!">{{ __('hr_settings.fields.code') }}</th>
-                <th class="w-40!">{{ __('hr_settings.fields.hr_hotline') }}</th>
-                <th class="w-24!">{{ __('hr_settings.cities.centers') }}</th>
-                <th class="w-24!">{{ __('hr_settings.cities.positions') }}</th>
-                <th class="w-24!">{{ __('hr_settings.cities.employees') }}</th>
-                <th class="w-28!">{{ __('common.status') }}</th>
+                <th class="w-20">{{ __('hr_settings.fields.slug') }}</th>
+                <th class="w-20">{{ __('hr_settings.fields.code') }}</th>
+                <th class="w-40">{{ __('hr_settings.fields.hr_hotline') }}</th>
+                <th class="w-24">{{ __('hr_settings.cities.centers') }}</th>
+                <th class="w-24">{{ __('hr_settings.cities.positions') }}</th>
+                <th class="w-24">{{ __('hr_settings.cities.employees') }}</th>
+                <th class="w-28">{{ __('common.status') }}</th>
                 @if ($canUpdate)
-                    <th class="w-24!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                    <th class="w-24"><span class="sr-only">{{ __('common.actions') }}</span></th>
                 @endif
             </x-slot:head>
 

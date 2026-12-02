@@ -319,11 +319,11 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
     @else
         <x-ui.data-table :caption="__('hr_checklists.titles.default_deliverables')">
             <x-slot:head>
-                <th class="w-20!">{{ __('hr_checklists.columns.id') }}</th>
+                <th class="w-20">{{ __('hr_checklists.columns.id') }}</th>
                 <th>{{ __('hr_checklists.columns.employee') }}</th>
                 <th>{{ __('common.city') }}</th>
                 <th>{{ __('hr_checklists.columns.item') }}</th>
-                <th class="w-24!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                <th class="w-24"><span class="sr-only">{{ __('common.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($rows as $row)

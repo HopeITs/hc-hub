@@ -264,9 +264,9 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
                 <th>{{ __('hr_positions.fields.title') }}</th>
                 <th>{{ __('common.program') }}</th>
                 <th>{{ __('hr_positions.fields.center_id') }}</th>
-                <th class="w-40!">{{ __('hr_positions.fields.job_level_id') }}</th>
-                <th class="w-28!">{{ __('hr_positions.fields.seats') }}</th>
-                <th class="w-40!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                <th class="w-40">{{ __('hr_positions.fields.job_level_id') }}</th>
+                <th class="w-28">{{ __('hr_positions.fields.seats') }}</th>
+                <th class="w-40"><span class="sr-only">{{ __('common.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($positions as $position)

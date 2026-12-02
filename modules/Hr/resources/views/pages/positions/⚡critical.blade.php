@@ -59,7 +59,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.title')] class exten
                 <th>{{ __('hr_positions.fields.title') }}</th>
                 <th>{{ __('common.city') }}</th>
                 <th>{{ __('hr_positions.critical.holders') }}</th>
-                <th class="w-52!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                <th class="w-52"><span class="sr-only">{{ __('common.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($rows as $row)

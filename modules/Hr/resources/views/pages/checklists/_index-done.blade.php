@@ -22,11 +22,11 @@
     <x-ui.data-table :caption="__('hr_checklists.lists.done')">
         <x-slot:head>
             <th>{{ __('hr_checklists.columns.done_by') }}</th>
-            <th class="w-32!">{{ __('hr_checklists.columns.action') }}</th>
+            <th class="w-32">{{ __('hr_checklists.columns.action') }}</th>
             <th>{{ __('hr_checklists.columns.item') }}</th>
             <th>{{ __('hr_checklists.columns.counterparty') }}</th>
-            <th class="w-36!">{{ __('hr_checklists.columns.requested_on') }}</th>
-            <th class="w-36!">{{ __('hr_checklists.columns.done_on') }}</th>
+            <th class="w-36">{{ __('hr_checklists.columns.requested_on') }}</th>
+            <th class="w-36">{{ __('hr_checklists.columns.done_on') }}</th>
             <th>{{ __('hr_checklists.columns.note') }}</th>
         </x-slot:head>
 

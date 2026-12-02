@@ -198,13 +198,13 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
         <x-ui.data-table :caption="__('hr_settings.titles.centers')">
             <x-slot:head>
                 <th>{{ __('hr_settings.centers.center') }}</th>
-                <th class="w-36!">{{ __('common.city') }}</th>
-                <th class="w-36!">{{ __('hr_settings.centers.hours') }}</th>
+                <th class="w-36">{{ __('common.city') }}</th>
+                <th class="w-36">{{ __('hr_settings.centers.hours') }}</th>
                 <th>{{ __('hr_settings.centers.address') }}</th>
-                <th class="w-24!">{{ __('hr_settings.cities.positions') }}</th>
-                <th class="w-24!">{{ __('hr_settings.cities.employees') }}</th>
-                <th class="w-28!">{{ __('common.status') }}</th>
-                <th class="w-14!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                <th class="w-24">{{ __('hr_settings.cities.positions') }}</th>
+                <th class="w-24">{{ __('hr_settings.cities.employees') }}</th>
+                <th class="w-28">{{ __('common.status') }}</th>
+                <th class="w-14"><span class="sr-only">{{ __('common.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($centers as $center)

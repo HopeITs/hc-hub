@@ -289,10 +289,10 @@ new class extends Component {
                     <th>{{ __('hr_settings.fields.'.$column) }}</th>
                 @endforeach
                 @if ($tracksUsage)
-                    <th class="w-28!">{{ __('hr_settings.used_by') }}</th>
+                    <th class="w-28">{{ __('hr_settings.used_by') }}</th>
                 @endif
                 @if ($canUpdate || $canDelete)
-                    <th class="w-24!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                    <th class="w-24"><span class="sr-only">{{ __('common.actions') }}</span></th>
                 @endif
             </x-slot:head>
 

@@ -286,13 +286,13 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
             <x-ui.data-table :caption="__('hr_news.titles.index')">
                 <x-slot:head>
                     <th>{{ __('hr_news.list.columns.title') }}</th>
-                    <th class="w-28!">{{ __('hr_news.list.columns.type') }}</th>
-                    <th class="w-44!">{{ __('hr_news.list.columns.audience') }}</th>
-                    <th class="w-36!">{{ __('hr_news.list.columns.publish_at') }}</th>
-                    <th class="w-36!">{{ __('hr_news.list.columns.event_date') }}</th>
-                    <th class="w-28!">{{ __('hr_news.list.columns.status') }}</th>
-                    <th class="w-36!">{{ __('hr_news.list.columns.author') }}</th>
-                    <th class="w-12!"><span class="sr-only">{{ __('hr_news.list.columns.actions') }}</span></th>
+                    <th class="w-28">{{ __('hr_news.list.columns.type') }}</th>
+                    <th class="w-44">{{ __('hr_news.list.columns.audience') }}</th>
+                    <th class="w-36">{{ __('hr_news.list.columns.publish_at') }}</th>
+                    <th class="w-36">{{ __('hr_news.list.columns.event_date') }}</th>
+                    <th class="w-28">{{ __('hr_news.list.columns.status') }}</th>
+                    <th class="w-36">{{ __('hr_news.list.columns.author') }}</th>
+                    <th class="w-12"><span class="sr-only">{{ __('hr_news.list.columns.actions') }}</span></th>
                 </x-slot:head>
 
                 @foreach ($rows as $news)
