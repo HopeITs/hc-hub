@@ -317,5 +317,5 @@
                 @endforeach
             </ul>
 
-            <flux:pagination :paginator="$this->transfers" class="text-secondary-medium! dark:text-ink-muted!" scroll-to="#transfer-ladder-heading" />
+            <x-ui.pager :paginator="$this->transfers" scroll-to="#transfer-ladder-heading" />
         @endif

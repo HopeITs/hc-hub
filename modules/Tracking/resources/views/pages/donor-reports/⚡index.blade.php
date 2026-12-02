@@ -226,14 +226,14 @@ new #[Layout('layouts::desk'), Title('titles.donor_reports')] class extends Comp
         <x-ui.data-table loading-target="search,donor,proposal,state,gotoPage,nextPage,previousPage,clearFilters" :caption="__('titles.donor_reports')" data-tour="donor-reports-list">
             <x-slot:head>
                 <th>{{ __('common.proposal') }}</th>
-                <th class="w-40!">{{ __('funding_agreements.donor') }}</th>
+                <th class="w-40">{{ __('funding_agreements.donor') }}</th>
                 <th>{{ __('donor_reports.report') }}</th>
-                <th class="w-36!">{{ __('common.period') }}</th>
-                <th class="w-32!">{{ __('common.state') }}</th>
-                <th class="w-44!">{{ __('donor_reports.responsible') }}</th>
-                <th class="w-36!">{{ __('funding_agreements.due') }}</th>
-                <th class="w-36!">{{ __('donor_reports.submitted_on') }}</th>
-                <th class="w-16!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                <th class="w-36">{{ __('common.period') }}</th>
+                <th class="w-32">{{ __('common.state') }}</th>
+                <th class="w-44">{{ __('donor_reports.responsible') }}</th>
+                <th class="w-36">{{ __('funding_agreements.due') }}</th>
+                <th class="w-36">{{ __('donor_reports.submitted_on') }}</th>
+                <th class="w-16"><span class="sr-only">{{ __('common.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($this->reports as $report)
@@ -300,7 +300,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_reports')] class extends Comp
 
         @if ($this->reports->hasPages())
             <div class="mt-4">
-                <flux:pagination :paginator="$this->reports" class="text-secondary-medium! dark:text-ink-muted!" scroll-to="#donor-reports-heading" />
+                <x-ui.pager :paginator="$this->reports" scroll-to="#donor-reports-heading" />
             </div>
         @endif
     @endif

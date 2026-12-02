@@ -105,10 +105,10 @@
                 </div>
 
                 <div class="hidden items-center gap-2 @3xl/cal:flex">
-                    <button type="button" x-on:click="goToToday()" class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors hover:bg-board-head focus-visible:outline-2 focus-visible:outline-secondary-medium dark:hover:bg-white/5 {{ $hairline }} {{ $inkText }}" data-jump-today>
+                    <x-ui.button type="button" tone="neutral" size="sm" x-on:click="goToToday()" data-jump-today>
                         <span class="size-2 rounded-full bg-primary dark:bg-ink" aria-hidden="true"></span>
                         {{ __('common.today') }}
-                    </button>
+                    </x-ui.button>
                     <div class="inline-flex rounded-lg bg-board-head p-1 dark:bg-white/5" role="group" aria-label="{{ __('funding_agreements.calendar_zoom') }}">
                         <button type="button" x-on:click="setZoom('month')" :aria-pressed="(zoom === 'month').toString()" class="min-h-7 rounded-md px-3 text-xs font-bold transition-colors {{ $mutedText }} aria-pressed:bg-white aria-pressed:text-secondary-dark aria-pressed:shadow-sm dark:aria-pressed:bg-surface-2 dark:aria-pressed:text-ink">{{ __('funding_agreements.zoom_months') }}</button>
                         <button type="button" x-on:click="setZoom('quarter')" :aria-pressed="(zoom === 'quarter').toString()" class="min-h-7 rounded-md px-3 text-xs font-bold transition-colors {{ $mutedText }} aria-pressed:bg-white aria-pressed:text-secondary-dark aria-pressed:shadow-sm dark:aria-pressed:bg-surface-2 dark:aria-pressed:text-ink">{{ __('funding_agreements.zoom_quarters') }}</button>
@@ -303,7 +303,7 @@
                 </div>
 
                 <div class="mt-4">
-                    <flux:pagination :paginator="$this->agreements" class="text-secondary-medium! dark:text-ink-muted!" scroll-to="#agreement-directory-heading" />
+                    <x-ui.pager :paginator="$this->agreements" scroll-to="#agreement-directory-heading" />
                 </div>
             @endif
         </section>

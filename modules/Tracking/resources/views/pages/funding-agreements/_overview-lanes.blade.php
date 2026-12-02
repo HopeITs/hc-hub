@@ -304,7 +304,7 @@
                                                     @endif
                                                     <div class="mt-4 flex flex-wrap items-center gap-2">
                                                         <x-ui.button tone="secondary" size="sm" icon="eye" :href="route('funding-agreements.show', $agreement)" wire:navigate>{{ __('funding_agreements.open_agreement') }}</x-ui.button>
-                                                        <button type="button" x-on:click="open = null" class="inline-flex min-h-8 items-center rounded-md px-2 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-secondary-medium {{ $mutedText }}">{{ __('common.close') }}</button>
+                                                        <x-ui.button type="button" tone="ghost" size="sm" x-on:click="open = null">{{ __('common.close') }}</x-ui.button>
                                                     </div>
                                                 </div>
                                             </div>

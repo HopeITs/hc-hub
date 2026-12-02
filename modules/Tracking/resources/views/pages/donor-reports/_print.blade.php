@@ -11,9 +11,9 @@
                 · {{ __('donor_reports.generated_at', ['date' => \Carbon\CarbonImmutable::parse($report->snapshot['generated_at'] ?? $report->created_at)->translatedFormat(__('formats.date'))]) }}
             </p>
         </div>
-        <button type="button" onclick="window.print()" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white print:hidden" data-test="print-donor-report">
+        <x-ui.button type="button" tone="primary" onclick="window.print()" class="print:hidden" data-test="print-donor-report">
             {{ __('donor_reports.print') }}
-        </button>
+        </x-ui.button>
     </div>
 
     <x-tracking::donor-reports.snapshot :snapshot="$report->snapshot" :show-finance="$showFinance" print />

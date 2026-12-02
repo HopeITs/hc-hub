@@ -387,6 +387,6 @@
             @endif
 
             <div class="mt-3">
-                <flux:pagination :paginator="$this->donors" class="text-secondary-medium! dark:text-ink-muted!" scroll-to="#donor-directory-heading" />
+                <x-ui.pager :paginator="$this->donors" scroll-to="#donor-directory-heading" />
             </div>
         </section>
