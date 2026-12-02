@@ -7,7 +7,9 @@ use Modules\Core\Models\Center;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Contracts\SaveContract;
 use Modules\Hr\Actions\Contracts\TerminateContract;
+use Modules\Hr\Console\DeactivateExpiredContractsCommand;
 use Modules\Hr\Enums\ContractPlace;
+use Modules\Hr\Enums\ContractStatus;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Enums\Currency;
 use Modules\Hr\Enums\PayMode;
@@ -130,6 +132,33 @@ test('terminating a contract records the date and reason, switches it off and fr
         ->and((int) $row->termination_reason_id)->toBe($reasonId)
         ->and((bool) $row->is_active)->toBeFalse()
         ->and((bool) $row->auto_renew)->toBeFalse()
+        ->and((int) DB::table('positions')->where('id', $this->position->id)->value('exist_emp'))->toBe(0);
+});
+
+test('a termination dated later keeps the contract in force and its seat until that night', function () {
+    $contract = app(SaveContract::class)->handle(null, ($this->form)(), [], $this->hr);
+    $reasonId = DB::table('termination_reasons')->insertGetId(['title_en' => 'Resigned', 'title_ar' => 'Resigned', 'created_at' => now(), 'updated_at' => now()]);
+
+    app(TerminateContract::class)->handle($contract->fresh(), ['terminated_at' => '2026-11-30', 'termination_reason_id' => $reasonId], $this->hr);
+
+    $pending = $contract->fresh();
+
+    expect($pending->is_active)->toBeTrue()
+        ->and($pending->auto_renew)->toBeFalse()
+        ->and($pending->hasPendingTermination())->toBeTrue()
+        ->and(ContractStatus::for($pending))->toBe(ContractStatus::Ending)
+        ->and((int) DB::table('positions')->where('id', $this->position->id)->value('exist_emp'))->toBe(1);
+
+    $this->travelTo('2026-11-29 21:30:00');
+    $this->artisan(DeactivateExpiredContractsCommand::class)->assertSuccessful();
+
+    expect($contract->fresh()->is_active)->toBeTrue();
+
+    $this->travelTo('2026-11-30 21:30:00');
+    $this->artisan(DeactivateExpiredContractsCommand::class)->assertSuccessful();
+
+    expect($contract->fresh()->is_active)->toBeFalse()
+        ->and($contract->fresh()->hasEndedByTermination())->toBeTrue()
         ->and((int) DB::table('positions')->where('id', $this->position->id)->value('exist_emp'))->toBe(0);
 });
 

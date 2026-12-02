@@ -16,6 +16,7 @@ use Modules\Hr\Enums\SalaryPer;
 use Modules\Hr\Models\ContractType;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentJobOffer;
+use Modules\Hr\Support\Recruitment\ApprovedRequestTerms;
 use Modules\Hr\Support\Recruitment\OfferTerms;
 
 /**
@@ -68,6 +69,43 @@ trait ManagesJobOfferForm
 
     /** Revise only: why this version differs from the last. Internal. */
     public string $reason = '';
+
+    /**
+     * What the approved recruitment request said (ApprovedRequestTerms); the
+     * fields HR changed from it are marked on the form, never blocking. Only
+     * people who may see the offer's pay open this form.
+     *
+     * @var array<string, int|string>
+     */
+    #[Locked]
+    public array $approved = [];
+
+    /** A contract type that allows one work type only sets it at once (a service contract is freelance). */
+    public function updatedContractTypeId(): void
+    {
+        $allowed = $this->employmentTypesFor($this->contractTypeId);
+
+        if (count($allowed) === 1) {
+            $this->employmentType = $allowed[0]->value;
+        } elseif (! in_array((int) $this->employmentType, array_map(fn (EmploymentType $type): int => $type->value, $allowed), true)) {
+            $this->employmentType = '';
+        }
+    }
+
+    /**
+     * The form fields whose value is not the approved request's.
+     *
+     * @return array<int, string>
+     */
+    public function differsFromApproved(): array
+    {
+        $current = [];
+        foreach (array_keys($this->approved) as $field) {
+            $current[$field] = $this->{$field};
+        }
+
+        return ApprovedRequestTerms::differences($this->approved, $current);
+    }
 
     public function save(RecruitmentJobOfferService $offers): void
     {
@@ -136,9 +174,37 @@ trait ManagesJobOfferForm
                 ->all(),
             'currencies' => collect([Currency::USD, Currency::SYP, Currency::EUR])->mapWithKeys(fn (Currency $case): array => [$case->value => OfferTerms::currency($case->value)])->all(),
             'salaryPers' => collect([SalaryPer::Month, SalaryPer::Hour, SalaryPer::Session])->mapWithKeys(fn (SalaryPer $case): array => [$case->value => OfferTerms::salaryPer($case->value)])->all(),
-            'employmentTypes' => collect([EmploymentType::FullTime, EmploymentType::PartTime, EmploymentType::Freelance])->mapWithKeys(fn (EmploymentType $case): array => [$case->value => OfferTerms::employmentType($case->value)])->all(),
+            'employmentTypes' => collect($this->employmentTypesFor($this->contractTypeId))->mapWithKeys(fn (EmploymentType $case): array => [$case->value => OfferTerms::employmentType($case->value)])->all(),
             'places' => collect([ContractPlace::Onsite, ContractPlace::Online])->mapWithKeys(fn (ContractPlace $case): array => [$case->value => OfferTerms::place($case->value)])->all(),
         ];
+    }
+
+    /** P5: a new offer starts from the approved request, not empty. */
+    protected function startFromApprovedRequest(RecruitmentApplication $application): void
+    {
+        $this->approved = ApprovedRequestTerms::forApplication($application);
+
+        foreach ($this->approved as $field => $value) {
+            $this->{$field} = $value;
+        }
+    }
+
+    /**
+     * Freelance for a service contract and only for one (the rule
+     * RecruitmentJobOfferService::validateTerms applies), so the list never
+     * offers a choice the save would refuse.
+     *
+     * @return array<int, EmploymentType>
+     */
+    protected function employmentTypesFor(int|string $contractTypeId): array
+    {
+        $type = $contractTypeId !== '' ? ContractType::query()->find((int) $contractTypeId) : null;
+
+        return match (true) {
+            $type === null => [EmploymentType::FullTime, EmploymentType::PartTime, EmploymentType::Freelance],
+            $type->category === 'service' => [EmploymentType::Freelance],
+            default => [EmploymentType::FullTime, EmploymentType::PartTime],
+        };
     }
 
     /** Fills the form from the offer's current version — the terms being edited or revised. */
@@ -162,5 +228,6 @@ trait ManagesJobOfferForm
         $this->employmentType = (string) ($version->terms_json['employment_type'] ?? '');
         $this->place = (string) ($version->terms_json['place'] ?? '');
         $this->notes = (string) ($version->terms_json['notes'] ?? '');
+        $this->approved = ApprovedRequestTerms::forApplication($offer->application);
     }
 }

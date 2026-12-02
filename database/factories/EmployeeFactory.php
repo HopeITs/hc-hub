@@ -35,4 +35,12 @@ class EmployeeFactory extends Factory
     {
         return $this->state(['is_active' => false]);
     }
+
+    /**
+     * Indicate a current member of the board of directors.
+     */
+    public function boardMember(): static
+    {
+        return $this->state(['is_board_member' => true]);
+    }
 }

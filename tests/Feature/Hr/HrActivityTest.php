@@ -27,8 +27,8 @@ test('creating and changing an employee is recorded without notifying anyone', f
     Queue::assertNothingPushed();
 });
 
-test('identity, contact and security columns never reach the employee log', function () {
-    $employee = Employee::factory()->create();
+test('identity and security columns never reach the employee log and contact values are redacted', function () {
+    $employee = Employee::factory()->create(['personal_phone' => null]);
 
     $employee->update([
         'national_number' => '01234567890',
@@ -38,10 +38,25 @@ test('identity, contact and security columns never reach the employee log', func
         'last_name_en' => 'Visible',
     ]);
 
-    $changes = Activity::query()->where('subject_type', 'employee')->where('event', 'employee.updated')->latest('id')->firstOrFail()->changes;
+    $activity = Activity::query()->where('subject_type', 'employee')->where('event', 'employee.updated')->latest('id')->firstOrFail();
+    $changes = $activity->changes;
 
     expect($changes)->toHaveKey('last_name_en')
-        ->and(array_keys($changes))->not->toContain('national_number', 'personal_phone', 'personal_email', 'address_en');
+        ->and(array_keys($changes))->not->toContain('national_number')
+        ->and($changes['personal_phone'])->toBe([null, '[redacted]'])
+        ->and($changes['personal_email'][1])->toBe('[redacted]')
+        ->and($changes['address_en'][1])->toBe('[redacted]')
+        ->and(json_encode($activity->getAttributes()))->not->toContain('+963900000000', 'private@example.com', 'Secret street');
+});
+
+test('a contact-only edit still writes an entry naming the field with its value redacted', function () {
+    $employee = Employee::factory()->create(['work_phone' => '+963911111111']);
+
+    $employee->update(['work_phone' => '+963922222222']);
+
+    $activity = Activity::query()->where('subject_type', 'employee')->where('event', 'employee.updated')->latest('id')->firstOrFail();
+
+    expect($activity->changes)->toBe(['work_phone' => ['[redacted]', '[redacted]']]);
 });
 
 test('a leave decision is recorded as approved without the free-text reason', function () {

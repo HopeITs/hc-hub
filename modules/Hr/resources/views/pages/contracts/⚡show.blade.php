@@ -261,7 +261,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
         :subtitle="$contract->position?->title"
     >
         <x-slot:meta>
-            <x-hr::contracts.status-badge :status="$status" />
+            <x-hr::contracts.status-badge :status="$status" :label="ContractStatus::labelFor($contract)" />
             <span>{{ ContractOptions::typeName($contract->contract_type_id) }}</span>
             <span class="tabular-nums">{{ $date($contract->start_date) }} – {{ $date($contract->end_date) }}</span>
         </x-slot:meta>
@@ -326,6 +326,10 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
 
         @include('hr::pages.contracts._show-terms')
     </div>
+
+    @can('viewWorkDays', $contract)
+        <livewire:hr::contracts.work-days :contract-id="$contract->id" :key="'contract-work-days-'.$contract->id" />
+    @endcan
 
     @if ($contract->isTrial() && $contract->probationReview !== null)
         {{-- The last-third review of the trial: where it stands, never pay. --}}

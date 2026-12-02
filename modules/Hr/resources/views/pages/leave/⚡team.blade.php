@@ -24,7 +24,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.team')] class extends Comp
     use ManagesLeaveRequestForm;
     use WithPagination;
 
-    public const STATUSES = ['pending', 'accepted', 'rejected'];
+    public const STATUSES = ['pending', 'accepted', 'rejected', 'cancelled'];
 
     #[Url(except: '')]
     public string $search = '';
@@ -60,6 +60,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.team')] class extends Comp
             ->when($this->status !== '', fn ($query) => $query->withStatus(match ($this->status) {
                 'accepted' => LeaveRequestStatus::Accepted->value,
                 'rejected' => LeaveRequestStatus::Rejected->value,
+                'cancelled' => LeaveRequestStatus::Cancelled->value,
                 default => LeaveRequestStatus::Pending->value,
             }))
             ->when($this->upcoming, fn ($query) => $query->upcoming())

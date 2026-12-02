@@ -10,7 +10,7 @@
 <div class="grid gap-5 @4xl/directory:grid-cols-2">
     <x-ui.panel :title="__('hr_employees.records.relatives')" :count="$this->relatives->count()" class="self-start">
         <x-slot:toolbar>
-            @if ($canEdit)
+            @if ($canEdit || $this->canAddOwnRecord('relative'))
                 <x-ui.button size="sm" icon="plus" wire:click="openRecord('relative')" data-test="add-relative">{{ __('common.add') }}</x-ui.button>
             @endif
         </x-slot:toolbar>

@@ -36,10 +36,10 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.required_policies.title')] c
     {
         $this->authorizeHr();
 
-        $policies->setRequired(PolicyDocument::query()->findOrFail($documentId), $required);
+        $saved = $policies->setRequired(PolicyDocument::query()->findOrFail($documentId), $required);
 
         unset($this->documents);
-        Flux::toast(variant: 'success', text: __('hr_onboarding.required_policies.saved'));
+        Flux::toast(variant: $saved ? 'success' : 'danger', text: __($saved ? 'hr_onboarding.required_policies.saved' : 'hr_onboarding.required_policies.no_text'));
     }
 
     /** policy (read and agreed) or review (made by another team, only reviewed). */
@@ -77,9 +77,14 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.required_policies.title')] c
             <ul class="divide-y divide-secondary-soft dark:divide-line">
                 @foreach ($documents as $document)
                     <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="document-{{ $document->id }}" data-policy-document="{{ $document->id }}">
-                        <span class="min-w-0 font-semibold" dir="auto">{{ $document->title }}</span>
+                        <span class="min-w-0">
+                            <span class="font-semibold" dir="auto">{{ $document->title }}</span>
+                            @if ($document->read_status !== \Modules\Hr\Models\PolicyDocument::READY)
+                                <span class="block text-xs {{ $muted }}" data-read-status="{{ $document->read_status }}">{{ __('hr_policies.status.'.$document->read_status) }}@if ($document->read_error) · {{ __('hr_policies.error.'.$document->read_error) }}@endif</span>
+                            @endif
+                        </span>
                         <span class="flex flex-wrap items-center gap-3">
-                            <flux:checkbox :checked="$document->required_for_onboarding" wire:click="setRequired({{ $document->id }}, {{ $document->required_for_onboarding ? 'false' : 'true' }})" :label="__('hr_onboarding.required_policies.required')" />
+                            <flux:checkbox :checked="$document->required_for_onboarding" :disabled="! $document->required_for_onboarding && ! $document->hasText()" wire:click="setRequired({{ $document->id }}, {{ $document->required_for_onboarding ? 'false' : 'true' }})" :label="__('hr_onboarding.required_policies.required')" />
                             @if ($document->required_for_onboarding)
                                 @foreach (\Modules\Hr\Models\PolicyDocument::KINDS as $kind)
                                     <x-ui.button size="sm" :tone="$document->onboarding_kind === $kind ? 'primary' : 'secondary'" wire:click="setKind({{ $document->id }}, '{{ $kind }}')" data-test="kind-{{ $kind }}">{{ __('hr_onboarding.required_policies.kinds.'.$kind) }}</x-ui.button>

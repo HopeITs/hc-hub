@@ -23,7 +23,7 @@ final class PendingRequestsCard extends HrCard
 
     public function allows(User $user): bool
     {
-        return $user->employee_id !== null && $user->can('checklists.deliver');
+        return $user->employee_id !== null && $user->can('deliver', Checklist::class);
     }
 
     public function register(): ?string

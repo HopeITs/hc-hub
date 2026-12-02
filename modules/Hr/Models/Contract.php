@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Closure;
 use Database\Factories\ContractFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,6 +26,7 @@ use Modules\Core\Models\User;
 use Modules\Hr\Casts\EncryptedSalary;
 use Modules\Hr\Enums\ContractAmendmentStatus;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
+use Modules\Hr\Enums\ScheduleMode;
 use Modules\Hr\Observers\HrStatisticsObserver;
 use Modules\Hr\Support\Employees\HrAccess;
 
@@ -70,11 +72,13 @@ use Modules\Hr\Support\Employees\HrAccess;
  * @property int|null $weekly_hours
  * @property bool $is_active
  * @property bool $auto_renew
+ * @property int|null $probation_days
+ * @property string|null $other_terms
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
 #[ObservedBy(HrStatisticsObserver::class)]
-#[Fillable(['employee_id', 'position_id', 'contract_type_id', 'type', 'place', 'start_date', 'end_date', 'termination_reason_id', 'terminated_at', 'reason_of_termination', 'salary', 'currency', 'salary_per', 'work_hours_from', 'work_hours_to', 'work_hours_2_from', 'work_hours_2_to', 'work_days_en', 'work_days_ar', 'weekly_hours', 'schedule_mode', 'work_day_from', 'work_day_to', 'work_weekdays', 'show_days_per_week', 'show_hours_per_week', 'show_hours_per_day', 'show_day_range', 'show_weekend_clause', 'flex_days_per_week', 'flex_hours_per_week', 'flex_hours_per_month', 'flex_varies_by_requirements', 'flex_coordinated_with_manager', 'flex_custom_en', 'flex_custom_ar', 'pay_mode', 'session_duration', 'is_active', 'auto_renew'])]
+#[Fillable(['employee_id', 'position_id', 'contract_type_id', 'type', 'place', 'start_date', 'end_date', 'termination_reason_id', 'terminated_at', 'reason_of_termination', 'salary', 'currency', 'salary_per', 'work_hours_from', 'work_hours_to', 'work_hours_2_from', 'work_hours_2_to', 'work_days_en', 'work_days_ar', 'weekly_hours', 'schedule_mode', 'work_day_from', 'work_day_to', 'work_weekdays', 'show_days_per_week', 'show_hours_per_week', 'show_hours_per_day', 'show_day_range', 'show_weekend_clause', 'flex_days_per_week', 'flex_hours_per_week', 'flex_hours_per_month', 'flex_varies_by_requirements', 'flex_coordinated_with_manager', 'flex_custom_en', 'flex_custom_ar', 'pay_mode', 'session_duration', 'is_active', 'auto_renew', 'probation_days', 'other_terms'])]
 class Contract extends Model implements TracksActivity
 {
     /** @use HasFactory<ContractFactory> */
@@ -196,6 +200,7 @@ class Contract extends Model implements TracksActivity
             'currency' => 'integer',
             'salary' => EncryptedSalary::class,
             'auto_renew' => 'boolean',
+            'probation_days' => 'integer',
         ];
     }
 
@@ -448,6 +453,73 @@ class Contract extends Model implements TracksActivity
     }
 
     /**
+     * The days worked from each date on, oldest first (ContractWorkPatterns).
+     *
+     * @return HasMany<ContractWorkPattern, $this>
+     */
+    public function workPatterns(): HasMany
+    {
+        return $this->hasMany(ContractWorkPattern::class)->orderBy('effective_from');
+    }
+
+    /**
+     * The days this contract works on $date: the work pattern in force then
+     * (a day off moved, an amendment, the picked days), else the days its own
+     * terms state — the picked days, or every day of its day range. Null when
+     * it states none (flexible, or nothing set): the center's weekend alone.
+     *
+     * @return list<int>|null
+     */
+    public function workWeekdaysOn(DateTimeInterface|string $date): ?array
+    {
+        if (! $this->exists) {
+            return self::termsDays($this->getAttributes());
+        }
+
+        $day = Carbon::parse($date)->toDateString();
+        $rows = $this->loadMissing('workPatterns')->workPatterns;
+
+        // Never changed: the contract's own terms say it.
+        if ($rows->isEmpty()) {
+            return self::termsDays($this->getAttributes());
+        }
+
+        // Changed since: the row in force. Before the first one the contract
+        // stated no days (its start row is written whenever it did).
+        return $rows->last(fn (ContractWorkPattern $pattern): bool => $pattern->effective_from->toDateString() <= $day)?->days();
+    }
+
+    /**
+     * The days a set of terms (a contract's, or an amendment's before/after)
+     * says are worked: its picked days, else each day of its from–to range.
+     * Null for a flexible schedule or one that names no days.
+     *
+     * @param  array<string, mixed>  $terms
+     * @return list<int>|null
+     */
+    public static function termsDays(array $terms): ?array
+    {
+        if ((int) ($terms['schedule_mode'] ?? ScheduleMode::Fixed->value) === ScheduleMode::Flexible->value) {
+            return null;
+        }
+
+        $picked = self::parseWeekdays($terms['work_weekdays'] ?? null);
+
+        if ($picked !== []) {
+            return $picked;
+        }
+
+        $from = $terms['work_day_from'] ?? null;
+        $to = $terms['work_day_to'] ?? null;
+
+        if (! is_numeric($from) || ! is_numeric($to) || (int) $to < (int) $from) {
+            return null;
+        }
+
+        return range((int) $from, (int) $to);
+    }
+
+    /**
      * @return HasMany<ContractAmendment, $this>
      */
     public function amendments(): HasMany
@@ -582,12 +654,45 @@ class Contract extends Model implements TracksActivity
     }
 
     /**
+     * Does a termination recorded with this date and reason end the contract
+     * at once? Yes when its date is today or past, or when only a reason is
+     * given. A future-dated one keeps the contract running (seat, card, roles)
+     * until that date; contracts:deactivate-expired ends it that night (R2-3).
+     * The rule SaveContract and TerminateContract apply on save.
+     */
+    public static function terminationEndsNow(mixed $terminatedAt, mixed $terminationReasonId): bool
+    {
+        if (filled($terminatedAt)) {
+            return Carbon::parse($terminatedAt)->toDateString() <= today()->toDateString();
+        }
+
+        return filled($terminationReasonId);
+    }
+
+    /**
      * A termination is recorded by either half of it: the date, or the reason.
-     * Same rule ContractForm and ContractEdit use to deactivate on save.
+     * Whether it ends the contract today: terminationEndsNow().
      */
     public function isTerminated(): bool
     {
         return filled($this->terminated_at) || filled($this->termination_reason_id);
+    }
+
+    /**
+     * A termination recorded for a later date (R2-3): the contract still runs
+     * until that night (shown as running with its end date, its days off can
+     * still move up to that date, and it counts down to it, R2-3b).
+     */
+    public function hasPendingTermination(): bool
+    {
+        return filled($this->terminated_at)
+            && Carbon::parse($this->terminated_at)->toDateString() > today()->toDateString();
+    }
+
+    /** Terminated and already past it: a pending termination does not count. */
+    public function hasEndedByTermination(): bool
+    {
+        return $this->isTerminated() && ! $this->hasPendingTermination();
     }
 
     /**

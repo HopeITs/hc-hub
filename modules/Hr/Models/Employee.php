@@ -73,6 +73,7 @@ use Modules\Hr\Observers\HrStatisticsObserver;
  * @property CarbonImmutable|null $archived_at when the employee left and was archived instead of deleted
  * @property int|null $archived_by the login that archived them
  * @property CarbonImmutable|null $joined_at
+ * @property CarbonImmutable|null $welcomed_at
  * @property bool $is_board_member
  * @property mixed|null $board_member_started_at
  * @property mixed|null $board_member_end_at
@@ -109,6 +110,7 @@ class Employee extends Model implements TracksActivity
             'board_member_started_at' => 'datetime',
             'board_member_end_at' => 'datetime',
             'joined_at' => 'date',
+            'welcomed_at' => 'datetime',
             'is_active' => 'boolean',
             'archived_at' => 'datetime',
             'is_board_member' => 'boolean',
@@ -185,8 +187,8 @@ class Employee extends Model implements TracksActivity
     }
 
     /**
-     * Identity, contact and security columns never reach the log, which more
-     * people can read than the private profile.
+     * Identity and security columns never reach the log, which more people
+     * can read than the private profile.
      *
      * @return list<string>
      */
@@ -195,10 +197,20 @@ class Employee extends Model implements TracksActivity
         return [
             'national_number', 'civil_registry_office', 'civil_registry_number', 'actual_dob', 'dob',
             'pob_en', 'pob_ar', 'father_name_en', 'father_name_ar', 'mother_name_en', 'mother_name_ar',
-            'personal_phone', 'personal_email', 'address_en', 'address_ar',
             'digital_id_token', 'digital_id_enabled', 'digital_id_rotated_at', 'digital_id_revoked_at', 'digital_id_card_index',
             'last_saved_by',
         ];
+    }
+
+    /**
+     * Contact columns the owner edits on their own profile: a change to one
+     * of them alone still writes an entry naming the field, its value redacted.
+     *
+     * @return list<string>
+     */
+    protected function activityRedactedFields(): array
+    {
+        return ['personal_phone', 'personal_email', 'address_en', 'address_ar', 'work_phone', 'whatsapp_work', 'telegram_work'];
     }
 
     public function nameForLocale(string $locale): string
@@ -272,6 +284,19 @@ class Employee extends Model implements TracksActivity
             : $this->realContracts()->exists();
 
         return ! $hasRealContract;
+    }
+
+    /**
+     * A real contract in force today, its termination (if any) still ahead.
+     * Deactivation is refused while one is (HR decision 2026-11-26): the
+     * contract is ended first, with its reason and date, so its seat is freed.
+     */
+    public function hasRunningContract(): bool
+    {
+        return $this->realContracts()
+            ->activeNow()
+            ->where(fn (Builder $query) => $query->whereNull('terminated_at')->orWhereDate('terminated_at', '>', today()))
+            ->exists();
     }
 
     /**

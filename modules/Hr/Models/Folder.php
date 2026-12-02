@@ -17,11 +17,13 @@ use Modules\Core\Models\User;
  * @property string $name
  * @property int|null $parent_id
  * @property int|null $user_id
- * @property int $is_shared
+ * @property bool $is_shared
+ * @property bool|null $inherits_access
+ * @property bool $is_policy_library
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['name', 'parent_id', 'user_id', 'is_shared'])]
+#[Fillable(['name', 'parent_id', 'user_id', 'is_shared', 'inherits_access'])]
 class Folder extends Model
 {
     /**
@@ -49,10 +51,30 @@ class Folder extends Model
     }
 
     /**
+     * People it is shared with one by one, each with a role (viewer / editor).
+     *
      * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(User::class)->withPivot('role');
+    }
+
+    /**
+     * Groups it is shared with, each with a role (FolderAccess).
+     *
+     * @return HasMany<FolderGroupShare, $this>
+     */
+    public function groupShares(): HasMany
+    {
+        return $this->hasMany(FolderGroupShare::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['is_shared' => 'boolean', 'inherits_access' => 'boolean', 'is_policy_library' => 'boolean'];
     }
 }

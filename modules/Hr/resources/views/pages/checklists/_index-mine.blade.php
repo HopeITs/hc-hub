@@ -12,11 +12,11 @@
 @else
     <x-ui.data-table :caption="__('hr_checklists.lists.mine')">
         <x-slot:head>
-            <th>{{ __('hr_checklists.columns.item') }}</th>
-            <th class="w-40!">{{ __('hr_checklists.columns.status') }}</th>
-            <th class="w-40!">{{ __('hr_checklists.columns.delivered_at') }}</th>
-            <th class="w-40!">{{ __('hr_checklists.columns.returned_at') }}</th>
-            <th>{{ __('hr_checklists.columns.notes') }}</th>
+            <th scope="col">{{ __('hr_checklists.columns.item') }}</th>
+            <th scope="col" class="w-40!">{{ __('hr_checklists.columns.status') }}</th>
+            <th scope="col" class="w-40!">{{ __('hr_checklists.columns.delivered_at') }}</th>
+            <th scope="col" class="w-40!">{{ __('hr_checklists.columns.returned_at') }}</th>
+            <th scope="col">{{ __('hr_checklists.columns.notes') }}</th>
         </x-slot:head>
 
         @foreach ($items as $row)

@@ -180,19 +180,21 @@ final class ContractAmendmentDescriber
      */
     private function days(array $t): string
     {
-        // Days picked one by one are counted, never named: which ones (and so the volunteer's own
-        // day off) stays in the system.
+        $name = fn (int $d): string => Carbon::now()->startOfWeek(Carbon::SUNDAY)->addDays($d)->translatedFormat('l');
+
+        // Days picked one by one are named, Saturday first, so the amendment says which
+        // days change, not only how many.
         $picked = Contract::parseWeekdays($t['work_weekdays'] ?? null);
 
         if ($picked !== []) {
-            return trans_choice('hr_contract_amendments.terms.days_per_week', count($picked), ['count' => count($picked)]);
+            usort($picked, fn (int $a, int $b): int => ($a + 1) % 7 <=> ($b + 1) % 7);
+
+            return implode(app()->getLocale() === 'ar' ? '، ' : ', ', array_map($name, $picked));
         }
 
         if (! is_numeric($t['work_day_from'] ?? null) || ! is_numeric($t['work_day_to'] ?? null)) {
             return '';
         }
-
-        $name = fn (int $d): string => Carbon::now()->startOfWeek(Carbon::SUNDAY)->addDays($d)->translatedFormat('l');
 
         return (int) $t['work_day_from'] === (int) $t['work_day_to']
             ? $name((int) $t['work_day_from'])

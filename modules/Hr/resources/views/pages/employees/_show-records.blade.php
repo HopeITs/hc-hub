@@ -18,7 +18,7 @@
 <div class="flex flex-col gap-5">
     <x-ui.panel :title="__('hr_employees.records.education')" :count="$this->educations->count()">
         <x-slot:toolbar>
-            @if ($canEdit)
+            @if ($canEdit || $this->canAddOwnRecord('education'))
                 <x-ui.button size="sm" icon="plus" wire:click="openRecord('education')" data-test="add-education">{{ __('common.add') }}</x-ui.button>
             @endif
         </x-slot:toolbar>
@@ -44,7 +44,7 @@
 
     <x-ui.panel :title="__('hr_employees.records.experience')" :count="$this->experiences->count()">
         <x-slot:toolbar>
-            @if ($canEdit)
+            @if ($canEdit || $this->canAddOwnRecord('experience'))
                 <x-ui.button size="sm" icon="plus" wire:click="openRecord('experience')" data-test="add-experience">{{ __('common.add') }}</x-ui.button>
             @endif
         </x-slot:toolbar>
@@ -70,7 +70,7 @@
 
     <x-ui.panel :title="__('hr_employees.records.courses')" :count="$this->courses->count()">
         <x-slot:toolbar>
-            @if ($canEdit)
+            @if ($canEdit || $this->canAddOwnRecord('course'))
                 <x-ui.button size="sm" icon="plus" wire:click="openRecord('course')" data-test="add-course">{{ __('common.add') }}</x-ui.button>
             @endif
         </x-slot:toolbar>

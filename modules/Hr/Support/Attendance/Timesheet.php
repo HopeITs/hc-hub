@@ -17,6 +17,7 @@ use Modules\Hr\Models\Holiday;
 use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveRequest;
 use Modules\Hr\Models\LeaveType;
+use Modules\Hr\Support\Leave\LeaveRequestPricing;
 
 /**
  * One employee's month, day by day, in the terms of the printed Monthly TimeSheet: the leave type
@@ -25,7 +26,8 @@ use Modules\Hr\Models\LeaveType;
  *
  * Where each figure comes from:
  *  - the days the contract covers, and its daily hours (weekly hours / 5): the contract;
- *  - weekends: the center's weekend setting; holidays: the Holidays page;
+ *  - weekends: the center's weekend setting, plus the days the contract's work pattern leaves out
+ *    on that day (Contract::workWeekdaysOn()); holidays: the Holidays page;
  *  - leave: accepted leave requests (a full day or an hourly leave);
  *  - worked or not, and the time at work: the uploaded punches (first to last of the day);
  *  - a working day with no record, or only one punch: nothing is assumed, it waits for an answer
@@ -58,6 +60,9 @@ class Timesheet
 
     /** Every kind a day can be, in the order the key shows them. */
     public const KINDS = [self::WORKED, self::DECIDED_WORKED, self::ONE_PUNCH, self::NO_RECORD, self::UPCOMING, self::LEAVE, self::DECIDED_ABSENT, self::WEEKEND, self::HOLIDAY, self::OUTSIDE];
+
+    /** One for the whole page, so the program centers' weekend is read once (it caches). */
+    private ?LeaveRequestPricing $pricing = null;
 
     /**
      * @return array{
@@ -94,7 +99,7 @@ class Timesheet
         $last = $month->endOfMonth()->startOfDay();
 
         $contracts = Contract::query()
-            ->with('position.center', 'position.program', 'position.department')
+            ->with('position.center', 'position.program', 'position.department', 'workPatterns')
             ->whereIn('employee_id', $ids)
             ->where(fn ($type) => $type->whereNull('type')->orWhere('type', '!=', ContractType::Draft->value))
             ->whereDate('start_date', '<=', $last->toDateString())
@@ -225,18 +230,26 @@ class Timesheet
             $key = ($position?->program_id ?? 0).'-'.($position?->city_id ?? 0);
             $holidayCache[$key] ??= $this->holidaysFor($position?->program_id, $position?->city_id, $first, $last);
 
-            // Days picked one by one on the contract: every other day is off (the center's day plus the volunteer's own).
-            $weekends = $this->daysOff($contract)['days'];
+            // The days off in force on this day: the same rule the calendar line and leave read.
+            $weekends = $this->daysOff($contract, $day)['days'];
             $isWeekend = in_array($day->dayOfWeek, $weekends, true);
 
             if ($isWeekend || isset($holidayCache[$key][$date])) {
                 $row['kind'] = $isWeekend ? self::WEEKEND : self::HOLIDAY;
-                $row['leave_hours'] = $daily;
+                // Neither a weekly day off nor an official holiday is leave the employee took (HR-034):
+                // no leave hours, and a leave that falls on one is not counted as leave. Both stay a paid day.
+                $row['leave_hours'] = 0.0;
                 $row['working_days'] = 1.0;
                 $row['note'] = $isWeekend ? null : $holidayCache[$key][$date];
                 $row['paid_off_day'] = true;
 
-                if ($overtime['weekend_counts_fully'] && $workedMinutes !== null) {
+                // Saturday of a Saturday + Sunday center is the sixth day a center may call in when
+                // needed: worked, it is a plain working day, not overtime.
+                $saturdayOfTwoDayWeekend = $isWeekend && $day->dayOfWeek === 6 && in_array(0, $weekends, true);
+
+                if ($saturdayOfTwoDayWeekend && $workedMinutes !== null) {
+                    $row['overtime_minutes'] = $this->overtimeMinutes($workedMinutes, $daily, $overtime);
+                } elseif ($overtime['weekend_counts_fully'] && $workedMinutes !== null) {
                     $row['overtime_minutes'] = intdiv($workedMinutes, $block) * $block;
                 }
 
@@ -314,7 +327,7 @@ class Timesheet
 
         return [
             'month' => $first,
-            'placement' => $this->placement($latest),
+            'placement' => $this->placement($latest, $last),
             'daily_hours' => $dailyHours,
             'rows' => $rows,
             'totals' => $this->totals($rows, $dailyHours),
@@ -402,10 +415,11 @@ class Timesheet
      *
      * @return array{days_off: list<int>, days_off_from: ?string, program_id: ?int, program: ?string, department_id: ?int, department: ?string, center: ?string, position: ?string}
      */
-    private function placement(?Contract $contract): array
+    private function placement(?Contract $contract, CarbonImmutable $last): array
     {
         $position = $contract?->position;
-        $off = $contract !== null ? $this->daysOff($contract) : ['days' => [], 'from' => null];
+        // The days off as the month ends, so a past month shows the days it had.
+        $off = $contract !== null ? $this->daysOff($contract, $last) : ['days' => [], 'from' => null];
 
         return [
             // The weekly days off of the latest contract in the month, and where they come from.
@@ -421,18 +435,21 @@ class Timesheet
     }
 
     /**
-     * A contract's weekly days off (0 = Sunday ... 6 = Saturday), and where they come from: the days
-     * picked on the contract itself (every other day is off), else the center of its position,
-     * else the configured default.
+     * A contract's weekly days off on $on (0 = Sunday ... 6 = Saturday), and where they come from:
+     *  - 'contract': the days the contract works then (Contract::workWeekdaysOn(): its picked days
+     *    or day range, a day off moved from a date, an amendment's): every other day is off, plus
+     *    the place's own day off, the same days leave is priced with (LeaveRequestPricing::weekendFor);
+     *  - else the center of its position, else the configured default.
      *
      * @return array{days: list<int>, from: 'contract'|'center'|'default'}
      */
-    private function daysOff(Contract $contract): array
+    private function daysOff(Contract $contract, CarbonImmutable $on): array
     {
-        $workdays = $contract->workWeekdays();
-
-        if ($workdays !== null) {
-            return ['days' => array_values(array_diff(range(0, 6), $workdays)), 'from' => 'contract'];
+        if ($contract->workWeekdaysOn($on) !== null) {
+            return [
+                'days' => ($this->pricing ??= app(LeaveRequestPricing::class))->weekendFor($contract, $on)[0],
+                'from' => 'contract',
+            ];
         }
 
         // "0" is Sunday, not "nothing set": only a missing or blank value falls back to the default.

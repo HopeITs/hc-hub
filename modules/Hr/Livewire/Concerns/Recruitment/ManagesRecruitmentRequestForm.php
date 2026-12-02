@@ -14,6 +14,7 @@ use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Recruitment\RecruitmentEditableFields;
 use Modules\Hr\Actions\Recruitment\RecruitmentRequestDraftService;
+use Modules\Hr\Actions\Recruitment\RecruitmentRequestSubmissionService;
 use Modules\Hr\Actions\Recruitment\RecruitmentScopeResolver;
 use Modules\Hr\Enums\RecruitmentEventType;
 use Modules\Hr\Enums\RecruitmentRequestMode;
@@ -184,8 +185,10 @@ trait ManagesRecruitmentRequestForm
         }
 
         if ($isFill) {
-            // Room in the establishment, not an existing vacancies row.
+            // Room in the establishment, not an existing vacancies row; and
+            // not a seat another active request is already filling or closing.
             $positions->where('is_active', true)->whereColumn('exist_emp', '<', 'max_emp');
+            app(RecruitmentRequestSubmissionService::class)->withoutFillConflictOnPosition($positions, $this->requestId);
         }
 
         $positions = $positions
@@ -397,8 +400,10 @@ trait ManagesRecruitmentRequestForm
         $positions = $this->targetablePositions($this->viewer())
             ->where('is_active', true)->whereColumn('exist_emp', '<', 'max_emp');
 
-        return Vacancy::query()->available()
+        $vacancies = Vacancy::query()->available()
             ->whereIn('position_id', $positions->select('id'))
             ->where('position_id', $this->data['position_id'] ?? 0);
+
+        return app(RecruitmentRequestSubmissionService::class)->withoutFillConflictOnVacancy($vacancies, $this->requestId);
     }
 }

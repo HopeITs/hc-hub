@@ -274,7 +274,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
 @php
     $t = 'hr_recruitment.applicant_ui.interviews.';
     $muted = 'text-secondary-medium dark:text-ink-muted';
-    $zoned = fn ($interview, $date) => $date?->copy()->setTimezone($interview->timezone ?: config('app.timezone'));
+    $zoned = fn ($interview, $date) => $date?->copy()->setTimezone(\Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::TIMEZONE);
     $briefing = $this->briefing;
     $options = $this->options;
     $filtering = $search !== '' || $type !== '' || $campaign !== '' || $participant !== '' || $dateFrom !== '' || $dateTo !== '' || $mine;
@@ -353,7 +353,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                     <a href="{{ route('hr.recruitment.interviews.show', ['interviewId' => $next->id]) }}" wire:navigate class="text-base font-semibold underline-offset-4 hover:underline" dir="auto">{{ $next->application?->applicant?->full_name }}</a>
                     <p class="{{ $muted }}" dir="auto">{{ $next->application?->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy') }} · {{ __($t.'types.'.$next->interview_type) }}</p>
                     <p class="tabular-nums">{{ $start->translatedFormat('l j F Y') }} · {{ $start->format('H:i') }}@if ($end)–{{ $end->format('H:i') }}@endif
-                        <span class="{{ $muted }}">({{ $next->timezone ?: config('app.timezone') }})</span></p>
+                        <span class="{{ $muted }}">({{ \Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::TIMEZONE }})</span></p>
                     <p>{{ __($t.'location_types.'.$next->location_type) }}@if ($next->location_value) · <span dir="auto">{{ $next->location_value }}</span>@endif</p>
                     @if ($next->currentParticipants->isNotEmpty())
                         <p class="{{ $muted }}">{{ __($t.'board.panel') }}: {{ $next->currentParticipants->map(fn ($p) => $p->user_id === auth()->id() ? __($t.'board.you') : $p->user?->name)->implode('، ') }}</p>

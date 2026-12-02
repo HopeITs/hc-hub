@@ -26,7 +26,9 @@ use Modules\Hr\Support\Settings\HrAccess;
  *  - on_behalf:  HR in scope, only while every such manager is on an
  *                accepted leave covering now; shown as "on behalf of <name>";
  *  - no_manager: HR in scope, when the requester has no direct manager (no
- *                manager position, or nobody holds it) (C3-Q1).
+ *                manager position, or nobody holds it) (C3-Q1);
+ *  - hr_approval: HR in scope, on an exceptional (December) request the
+ *                manager already approved; only HR decides it then (T1).
  *
  * Nobody decides their own request, on any basis (G-C-2), and nobody decides
  * a former employee's (G-C-11). The technical
@@ -41,6 +43,9 @@ final class LeaveDecisionAuthority
     public const ON_BEHALF = 'on_behalf';
 
     public const NO_MANAGER = 'no_manager';
+
+    /** HR's second approval of an exceptional request the manager already approved (T1). */
+    public const HR_APPROVAL = 'hr_approval';
 
     /**
      * Answers kept for one pass over many requests (forOnePass()), or null:
@@ -78,6 +83,13 @@ final class LeaveDecisionAuthority
         // A former employee's request is nobody's pending work (approval-source-contract.md §5, G-C-11 F10).
         if (! $leaveRequest->leaveBalance?->contract?->employee?->is_active) {
             return null;
+        }
+
+        // T1: once the manager approved an exceptional request, only HR in scope finishes it.
+        if ($leaveRequest->awaitsHrApproval()) {
+            return $user->can('leaves.decide') && $this->isHrDecider($user) && $this->isManageableBy($user, $leaveRequest)
+                ? self::HR_APPROVAL
+                : null;
         }
 
         $managers = $this->directManagers($leaveRequest);

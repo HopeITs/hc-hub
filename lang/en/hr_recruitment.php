@@ -211,6 +211,7 @@ return [
         'copied' => 'Copied',
         'copy_warning' => 'For security, this exact URL is shown only now. Regenerate it if it is lost.',
         'hash_only_notice' => 'The link is active, but its address is only shown to the person who created it, while they are signed in. Create a new address if you need to copy it again.',
+        'active_open_ended' => 'Active while the campaign runs',
         'active_until' => 'Active until :date',
         'view_only_until' => 'View-only link until :date',
         'view_only_notice' => 'Applications are closed, so this link only shows the vacancy announcement. Reopen applications to make the form available again.',
@@ -1582,6 +1583,7 @@ return [
             'revision_reason' => 'Reason for this version',
             'revision_reason_hint' => 'Required. Kept with the version; internal.',
             'draft_hint' => 'Saved as a draft. Nothing reaches the candidate until you send it.',
+            'differs_from_request' => 'Differs from the approved request:',
             'form_title' => [
                 'create' => 'Create job offer',
                 'edit' => 'Edit draft offer',
@@ -1699,6 +1701,8 @@ return [
             ],
         ],
         'conversions' => [
+            'electronics_title' => 'IT will be asked to hand over',
+            'electronics_hint' => 'Untick what this person does not need: only the ticked items go to IT on the onboarding journey.',
             'title' => 'Hire the candidate',
             'hint' => 'Creates the employee and the contract in the HR system from the accepted offer, in one step: all of it is saved, or none of it. A hire is made once.',
             'open' => 'Hire: create employee and contract',

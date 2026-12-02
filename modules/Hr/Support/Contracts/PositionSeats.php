@@ -41,6 +41,36 @@ final class PositionSeats
     }
 
     /**
+     * Positions held by more people (active, non-draft contracts) than their
+     * max_emp, counted from the contracts, not the stored counter.
+     *
+     * @return list<array{position: int, actual: int, max_emp: int}>
+     */
+    public static function overCapacity(): array
+    {
+        $held = Contract::query()
+            ->where('is_active', true)
+            ->where('type', '!=', ContractTypeEnum::Draft->value)
+            ->whereNotNull('position_id')
+            ->groupBy('position_id')
+            ->selectRaw('position_id, count(*) as holders')
+            ->pluck('holders', 'position_id');
+
+        if ($held->isEmpty()) {
+            return [];
+        }
+
+        return Position::query()
+            ->whereIn('id', $held->keys())
+            ->orderBy('id')
+            ->get(['id', 'max_emp'])
+            ->filter(fn (Position $position): bool => (int) $held[$position->id] > (int) $position->max_emp)
+            ->map(fn (Position $position): array => ['position' => (int) $position->id, 'actual' => (int) $held[$position->id], 'max_emp' => (int) $position->max_emp])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Set one position's counter back to the contracts that hold a seat on it
      * (`positions:recount-seats`). Returns what was off, or null when the
      * counter was already right; with $write false nothing is changed.

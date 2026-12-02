@@ -15,6 +15,9 @@ enum LeaveRequestStatus: int implements HasStatusTone
 
     case Rejected = 2;
 
+    /** An accepted leave withdrawn before it started (HR-027); its hours went back to the balance. */
+    case Cancelled = 3;
+
     /**
      * @return array<string, mixed>
      */
@@ -33,7 +36,7 @@ enum LeaveRequestStatus: int implements HasStatusTone
     {
         return match ($this->value) {
             self::Accepted->value => StatusTone::Done,
-            self::Rejected->value => StatusTone::Stop,
+            self::Rejected->value, self::Cancelled->value => StatusTone::Stop,
             default => StatusTone::Wait,
         };
     }
@@ -43,6 +46,7 @@ enum LeaveRequestStatus: int implements HasStatusTone
         return match ($this->value) {
             self::Accepted->value => 'check',
             self::Rejected->value => 'x',
+            self::Cancelled->value => 'ban',
             default => 'clock',
         };
     }
@@ -57,6 +61,7 @@ enum LeaveRequestStatus: int implements HasStatusTone
         return match ($value) {
             self::Accepted->value => 'hr_leave.status.accepted',
             self::Rejected->value => 'hr_leave.status.rejected',
+            self::Cancelled->value => 'hr_leave.status.cancelled',
             default => 'hr_leave.status.pending',
         };
     }

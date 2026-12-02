@@ -18,6 +18,7 @@ use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentApplicationParticipant;
 use Modules\Hr\Models\RecruitmentTag;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
+use Modules\Hr\Support\Recruitment\StaffPicker;
 
 /**
  * The applicants list's bulk actions (tag, reject, grant profile access) and
@@ -203,7 +204,7 @@ trait ManagesApplicantBulk
             ->get();
     }
 
-    /** @return array<int, string> user id => "name — email", for the profile-access picker */
+    /** @return array<int, string> user id => "name · position · email", for the profile-access picker */
     #[Computed]
     public function activeStaff(): array
     {
@@ -211,14 +212,7 @@ trait ManagesApplicantBulk
             return [];
         }
 
-        $directory = User::directory();
-
-        return User::query()
-            ->whereHas('employee', fn (Builder $employee): Builder => $employee->where('is_active', true))
-            ->pluck('id')
-            ->mapWithKeys(fn ($id): array => [(int) $id => ($directory[(int) $id]['name'] ?? '#'.$id).' — '.($directory[(int) $id]['email'] ?? '')])
-            ->sort()
-            ->all();
+        return StaffPicker::options(User::query());
     }
 
     /** @return list<string> */

@@ -1,5 +1,7 @@
 <?php
 
+use Flux\Flux;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -8,6 +10,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Hr\Support\Employees\WorkPresence;
 use Modules\Hr\Support\Inbox\WorkInbox;
+use Modules\Hr\Support\Leave\LeaveRequestReview;
 
 /**
  * Waiting on you: every HR item this person must act on, oldest first —
@@ -23,6 +26,9 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.inbox')] class ex
 
     #[Url(except: '')]
     public string $search = '';
+
+    /** Bulk "mark as seen" for decided leaves older than this many days (T3); 0 = off. */
+    public int $bulkDays = 0;
 
     public function mount(): void
     {
@@ -68,6 +74,46 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.inbox')] class ex
         return app(WorkPresence::class)->for(auth()->user(), $this->rows->pluck('employee_id')->filter()->unique()->all());
     }
 
+    /**
+     * The decided leaves waiting for review longer than $bulkDays (T3).
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    #[Computed]
+    public function backlog(): Collection
+    {
+        if (! in_array($this->bulkDays, [30, 60, 90], true)) {
+            return collect();
+        }
+
+        $before = now()->subDays($this->bulkDays);
+
+        return $this->inbox['rows']
+            ->filter(fn (array $row): bool => $row['source'] === 'leave' && $row['action'] === 'review' && $row['since']?->lt($before) === true)
+            ->values();
+    }
+
+    /** Marks every review in the backlog as seen, skipping any the viewer may no longer review. */
+    public function markBacklogSeen(): void
+    {
+        $review = app(LeaveRequestReview::class);
+        $marked = 0;
+
+        foreach ($this->backlog as $row) {
+            try {
+                $review->markSeen((int) explode(':', $row['key'])[1], auth()->user(), null);
+                $marked++;
+            } catch (AuthorizationException) {
+                continue;
+            }
+        }
+
+        $this->bulkDays = 0;
+        $this->redirectRoute('hr.inbox', ['kind' => 'review'], navigate: true);
+
+        Flux::toast(variant: 'success', text: trans_choice('hr_leave.review_backlog.bulk_done', $marked, ['count' => $marked]));
+    }
+
     public function resetFilters(): void
     {
         $this->reset('kind', 'search');
@@ -95,6 +141,23 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.inbox')] class ex
             @endforeach
         </x-ui.header-filter-select>
     </x-slot:filters>
+
+    @if ($kind === 'review' && ($counts['review'] ?? 0) > 0)
+        <div class="mb-3 flex flex-wrap items-end gap-2 text-sm" data-review-backlog>
+            <x-ui.header-filter-select :label="__('hr_leave.review_backlog.bulk_label')" wire:model.live="bulkDays" :value="$bulkDays">
+                <option value="0">—</option>
+                @foreach ([30, 60, 90] as $days)
+                    <option value="{{ $days }}">{{ __('hr_leave.review_backlog.bulk_option', ['days' => $days]) }}</option>
+                @endforeach
+            </x-ui.header-filter-select>
+            @if ($bulkDays > 0)
+                <span>{{ trans_choice('hr_leave.review_backlog.bulk_preview', $this->backlog->count(), ['count' => $this->backlog->count(), 'days' => $bulkDays]) }}</span>
+                @if ($this->backlog->isNotEmpty())
+                    <x-ui.button tone="secondary" size="sm" wire:click="markBacklogSeen" data-test="mark-backlog-seen">{{ __('hr_leave.review_backlog.bulk_apply') }}</x-ui.button>
+                @endif
+            @endif
+        </div>
+    @endif
 
     @if ($rows->isEmpty())
         <x-ui.empty-state icon="inbox" :heading="$kind !== '' || $search !== '' ? __('hr_communications.inbox.empty_filtered') : __('hr_communications.inbox.empty')">
@@ -127,7 +190,15 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.inbox')] class ex
                     <x-ui.data-table.cell :label="__('hr_communications.inbox.columns.action')">
                         <span @class(['dk-pill', 'dk-bad' => $row['urgent'] || $row['started'], 'dk-act' => ! $row['urgent'] && ! $row['started']])>{{ __('hr_communications.inbox.action.'.$row['action']) }}</span>
                     </x-ui.data-table.cell>
-                    <x-ui.data-table.cell :label="__('hr_communications.inbox.columns.what')">{{ $row['what'] !== '' ? $row['what'] : '—' }}</x-ui.data-table.cell>
+                    <x-ui.data-table.cell :label="__('hr_communications.inbox.columns.what')">
+                        {{ $row['what'] !== '' ? $row['what'] : '—' }}
+                        @if ($row['exceptional'] ?? false)
+                            <span class="type-meta block text-secondary-medium dark:text-ink-muted" data-inbox-exceptional>{{ __('hr_leave.ui.exceptional_december') }}</span>
+                        @endif
+                        @if ($row['stale'] ?? false)
+                            <span class="type-meta block text-status-critical" data-inbox-stale>{{ __('hr_leave.review_backlog.stale') }}</span>
+                        @endif
+                    </x-ui.data-table.cell>
                     <x-ui.data-table.cell :label="__('hr_communications.inbox.columns.when')" numeric>
                         @if ($row['from'])
                             {{ $row['from']->translatedFormat(__('formats.date_short')) }}@if ($row['to'] && ! $row['to']->isSameDay($row['from'])) – {{ $row['to']->translatedFormat(__('formats.date_short')) }}@endif

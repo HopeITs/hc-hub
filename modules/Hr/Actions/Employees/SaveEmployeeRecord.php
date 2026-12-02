@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
+use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Support\Employees\HrMedia;
 
@@ -15,6 +16,9 @@ use Modules\Hr\Support\Employees\HrMedia;
  * Add or change one row of an employee's record: an education, a past job
  * (experience), a course or a relative. Education, experience and course
  * rows may carry one supporting file.
+ *
+ * HR in scope may do all of it. An active employee may only add a new row to
+ * their own record (mayAddOwn); changing or removing one stays with HR.
  */
 class SaveEmployeeRecord
 {
@@ -26,12 +30,30 @@ class SaveEmployeeRecord
         'relative' => ['relatives', null],
     ];
 
+    /** The kinds an employee may add to their own record. */
+    public const OWN_KINDS = ['education', 'experience', 'course', 'relative'];
+
+    /**
+     * May $user add a new row of $kind to $employee's own record? Only the
+     * active owner, and never a document.
+     */
+    public static function mayAddOwn(?User $user, Employee $employee, string $kind): bool
+    {
+        return $user !== null
+            && $user->employee_id !== null
+            && (int) $user->employee_id === (int) $employee->getKey()
+            && (bool) $employee->is_active
+            && in_array($kind, self::OWN_KINDS, true);
+    }
+
     /**
      * @param  array<string, mixed>  $data  validated columns of the row
      */
     public function handle(Employee $employee, string $kind, ?int $id, array $data, ?UploadedFile $file = null): Model
     {
-        Gate::authorize('update', $employee);
+        if ($id !== null || ! self::mayAddOwn(auth()->user(), $employee, $kind)) {
+            Gate::authorize('update', $employee);
+        }
 
         [$relation, $mediaType] = self::KINDS[$kind] ?? throw new InvalidArgumentException("Unknown employee record kind [{$kind}].");
 

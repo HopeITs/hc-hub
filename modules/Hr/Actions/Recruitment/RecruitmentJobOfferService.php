@@ -23,6 +23,8 @@ use Modules\Hr\Models\RecruitmentJobOfferVersion as Version;
 use Modules\Hr\Models\Vacancy;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
+use Modules\Hr\Support\Recruitment\ApprovedRequestTerms;
+use Modules\Hr\Support\Recruitment\Notifications\RecruitmentOfferUpdated;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 use Throwable;
 
@@ -99,7 +101,7 @@ class RecruitmentJobOfferService
         $terms = $this->validateTerms($input);
 
         try {
-            return DB::transaction(function () use ($actor, $application, $terms): Offer {
+            return DB::transaction(function () use ($actor, $application, $terms, $input): Offer {
                 $locked = $this->lockApplication($application);
 
                 if ($locked->status === AppStatus::Rejected) {
@@ -142,7 +144,7 @@ class RecruitmentJobOfferService
 
                 $offer->forceFill(['current_version_id' => $version->getKey()])->save();
 
-                $this->log($actor, $offer, 'created', ['version_no' => 1]);
+                $this->log($actor, $offer, 'created', ['version_no' => 1, 'differs_from_request' => $this->differsFromRequest($locked, $input)]);
 
                 return $offer;
             });
@@ -162,8 +164,8 @@ class RecruitmentJobOfferService
         Gate::forUser($actor)->authorize('manage', $offer);
         $terms = $this->validateTerms($input);
 
-        return DB::transaction(function () use ($actor, $offer, $expectedVersionId, $terms): Offer {
-            [, $locked, $version] = $this->lock($offer, $expectedVersionId);
+        return DB::transaction(function () use ($actor, $offer, $expectedVersionId, $terms, $input): Offer {
+            [$application, $locked, $version] = $this->lock($offer, $expectedVersionId);
 
             if (! $locked->isEditable() || ! $version->isDraft()) {
                 throw $this->error('offer', 'not_editable');
@@ -178,7 +180,7 @@ class RecruitmentJobOfferService
             $version->forceFill([...$terms, 'updated_by_user_id' => $actor->getKey()])->save();
             $locked->forceFill(['updated_by_user_id' => $actor->getKey()])->save();
 
-            $this->log($actor, $locked, 'draft_updated', ['version_no' => $version->version_no, 'changed_fields' => $changed]);
+            $this->log($actor, $locked, 'draft_updated', ['version_no' => $version->version_no, 'changed_fields' => $changed, 'differs_from_request' => $this->differsFromRequest($application, $input)]);
 
             return $locked;
         });
@@ -228,6 +230,7 @@ class RecruitmentJobOfferService
             }
 
             $this->log($actor, $locked, 'sent', ['version_no' => $version->version_no, 'expires_at' => $expiresAt->toIso8601String()]);
+            $this->notifyFollowers($actor, $locked, RecruitmentOfferUpdated::SENT);
 
             return $locked;
         });
@@ -246,7 +249,7 @@ class RecruitmentJobOfferService
         $terms = $this->validateTerms($input);
         $reason = $this->validateReason($reason, 'reason');
 
-        return DB::transaction(function () use ($actor, $offer, $expectedVersionId, $terms, $reason): Offer {
+        return DB::transaction(function () use ($actor, $offer, $expectedVersionId, $terms, $reason, $input): Offer {
             [$application, $locked, $version] = $this->lock($offer, $expectedVersionId);
 
             if (! Status::canMove($locked->status, Status::Revised)) {
@@ -276,6 +279,7 @@ class RecruitmentJobOfferService
                 'from_version_no' => $version->version_no,
                 'version_no' => $revision->version_no,
                 'changed_fields' => $this->changedTerms($version, $terms),
+                'differs_from_request' => $this->differsFromRequest($application, $input),
             ]);
 
             return $locked;
@@ -335,6 +339,7 @@ class RecruitmentJobOfferService
             }
 
             $this->log($actor, $locked, $response, ['version_no' => $version->version_no]);
+            $this->notifyFollowers($actor, $locked, $accepted ? RecruitmentOfferUpdated::ACCEPTED : RecruitmentOfferUpdated::REJECTED);
 
             return $locked;
         });
@@ -723,6 +728,43 @@ class RecruitmentJobOfferService
             array_keys($current),
             fn (string $field): bool => $current[$field] != $terms[$field],
         ));
+    }
+
+    /**
+     * P5: the manager the position was requested for (or who raised the
+     * request) and HR Syria learn the offer was sent or answered, once
+     * committed; never the person who did it. A notice that cannot be written
+     * is logged and never undoes the offer.
+     */
+    private function notifyFollowers(User $actor, Offer $offer, string $event): void
+    {
+        DB::afterCommit(fn () => rescue(function () use ($actor, $offer, $event): void {
+            $request = $offer->vacancy?->createdFromRequest;
+            $ids = collect([$request?->actual_requester_user_id ?? $request?->requester_user_id])
+                ->merge(User::query()
+                    ->whereHas('roles', fn ($roles) => $roles->where('name', 'HR-SYR'))
+                    ->whereHas('employee', fn ($employee) => $employee->where('is_active', true))
+                    ->pluck('id'))
+                ->filter()
+                ->map(fn ($id): int => (int) $id)
+                ->reject(fn (int $id): bool => $id === (int) $actor->getKey())
+                ->unique();
+
+            User::query()->whereKey($ids->all())->get()
+                ->each(fn (User $user) => $user->notify(new RecruitmentOfferUpdated($offer, $event)));
+        }));
+    }
+
+    /**
+     * P5: which terms are not the approved request's (field names only, never
+     * a value). Recorded in the audit log; it never blocks a save.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<int, string>
+     */
+    private function differsFromRequest(RecruitmentApplication $application, array $input): array
+    {
+        return ApprovedRequestTerms::differences(ApprovedRequestTerms::forApplication($application), $input);
     }
 
     private function log(User $actor, Offer $offer, string $event, array $properties): void

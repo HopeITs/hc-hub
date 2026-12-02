@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Livewire\Concerns\Leave;
 
+use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -143,22 +144,63 @@ trait ManagesLeaveRequestForm
             $this->requestType = LeaveWindow::DAY;
         }
 
+        // Choosing a type answers "type is required": the old message goes with it.
+        $this->resetErrorBag('leaveBalanceId');
         $this->dropUnavailableAlternative();
     }
 
     public function updatedRequestType(): void
     {
+        $this->checkDatesNow();
         $this->dropUnavailableAlternative();
     }
 
     public function updatedStartAt(): void
     {
+        $this->checkDatesNow();
         $this->dropUnavailableAlternative();
     }
 
     public function updatedEndAt(): void
     {
+        $this->checkDatesNow();
         $this->dropUnavailableAlternative();
+    }
+
+    /**
+     * Dates are checked as they are picked, not only on review: a past start
+     * (for one's own request; HR may backdate for someone else) or an end
+     * before the start says so at once, with the same messages as the save.
+     */
+    private function checkDatesNow(): void
+    {
+        $this->resetErrorBag(['startAt', 'endAt']);
+
+        if ($this->requestType === LeaveWindow::HOUR) {
+            return;
+        }
+
+        $start = rescue(fn (): ?CarbonImmutable => $this->startAt !== '' ? CarbonImmutable::parse($this->startAt)->startOfDay() : null, null, false);
+        $end = rescue(fn (): ?CarbonImmutable => $this->endAt !== '' ? CarbonImmutable::parse($this->endAt)->startOfDay() : null, null, false);
+
+        if ($start !== null && $start->lt(today()) && ! $this->requestMayBackdate()) {
+            $this->addError('startAt', __('hr_leave.validation.start-in-past'));
+        }
+
+        if ($start !== null && $end !== null && $end->lt($start)) {
+            $this->addError('endAt', __('hr_leave.validation.end-before-start'));
+        }
+    }
+
+    /** Mirrors SaveLeaveRequest::mayBackdate(): only HR filing for someone else. */
+    private function requestMayBackdate(): bool
+    {
+        $user = Auth::user();
+
+        return $user instanceof User
+            && $this->requestEmployeeId !== ''
+            && (int) $this->requestEmployeeId !== (int) $user->employee_id
+            && $user->can('createForOthers', LeaveRequest::class);
     }
 
     public function updatedLeaveDate(): void

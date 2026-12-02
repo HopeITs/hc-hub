@@ -461,7 +461,7 @@ class HiringCampaignService
 
         $hasActiveLink = $campaign->publicLinks()
             ->where('status', PublicRecruitmentLink::STATUS_ACTIVE)
-            ->where('expires_at', '>', now())
+            ->unexpired()
             ->exists();
 
         if (! $hasActiveLink) {

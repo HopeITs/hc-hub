@@ -26,4 +26,7 @@ return [
     'lists' => [
         'label' => 'Mail lists',
     ],
+    'policies' => [
+        'label' => 'Policies',
+    ],
 ];

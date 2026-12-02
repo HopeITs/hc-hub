@@ -80,7 +80,7 @@
                     @if ($key === 'electronics' && $journey !== null && $step['note'] === 'electronics-choose-it')
                         <x-ui.form-select wire:change="chooseElectronicsDeliverer($event.target.value)" :label="__('hr_journeys.onboarding.choose_deliverer')" :placeholder="__('common.select')">
                             @foreach ($step['data']['candidates'] as $candidate)
-                                <option value="{{ $candidate->id }}">{{ $candidate->name }}</option>
+                                <option value="{{ $candidate->id }}" @selected((int) $journey->electronics_deliverer_id === $candidate->id)>{{ $candidate->name }}</option>
                             @endforeach
                         </x-ui.form-select>
                     @elseif ($key === 'manager_orientation' && $journey !== null)
@@ -105,6 +105,8 @@
                         @elseif ($step['state'] === 'todo' && $canCreateContracts)
                             <x-ui.button size="sm" icon="plus" :href="route('hr.contracts.create', ['employee' => $employeeId])" wire:navigate>{{ __('hr_journeys.onboarding.create_contract') }}</x-ui.button>
                         @endif
+                    @elseif ($key === 'account' && $step['note'] === 'account-missing')
+                        <x-ui.button size="sm" icon="user-plus" wire:click="createLoginAccount" wire:loading.attr="disabled" data-test="create-login-account">{{ __('hr_journeys.onboarding.create_account') }}</x-ui.button>
                     @elseif ($key === 'card' && $journey !== null)
                         @if ($isDone)
                             <x-ui.button tone="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'card')">{{ __('hr_journeys.undo') }}</x-ui.button>

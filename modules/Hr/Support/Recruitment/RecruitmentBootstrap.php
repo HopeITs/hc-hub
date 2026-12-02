@@ -58,7 +58,7 @@ final class RecruitmentBootstrap
             $app->bind('hr.recruitment.leave-balances', fn () => fn (Contract $contract) => app(LeaveBalanceService::class)->create($contract));
         }
         if (! $app->bound('hr.recruitment.onboarding')) {
-            $app->bind('hr.recruitment.onboarding', fn () => fn (Employee $employee, Contract $contract) => app(OnboardingStarter::class)($employee, $contract));
+            $app->bind('hr.recruitment.onboarding', fn () => fn (Employee $employee, Contract $contract, ?array $electronics = null) => app(OnboardingStarter::class)($employee, $contract, $electronics));
         }
 
         RecruitmentApplicant::observe(RecruitmentApplicantObserver::class);

@@ -8,12 +8,14 @@ use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use App\Support\EmployeeLookup;
 use App\Support\Modules\ModuleRegistry;
 use Closure;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -24,13 +26,18 @@ use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Console\ApplyContractAmendmentsCommand;
 use Modules\Hr\Console\BackfillEntitlementsCommand;
+use Modules\Hr\Console\CheckBoardAccessCommand;
 use Modules\Hr\Console\CheckContractAmendmentsCommand;
+use Modules\Hr\Console\CheckEmployeeIntegrityCommand;
 use Modules\Hr\Console\CopyHrFilesCommand;
+use Modules\Hr\Console\CreateMissingAccountsCommand;
 use Modules\Hr\Console\DeactivateExpiredContractsCommand;
+use Modules\Hr\Console\EnsureNextBoardMeetingCommand;
 use Modules\Hr\Console\HrSchedule;
 use Modules\Hr\Console\ImportHrCommand;
 use Modules\Hr\Console\Journeys\DeactivateDepartedEmployees;
 use Modules\Hr\Console\Journeys\SendContractExpirationWarnings;
+use Modules\Hr\Console\Journeys\SendNewColleagueWelcomes;
 use Modules\Hr\Console\Journeys\SendOnboardingStepReminders;
 use Modules\Hr\Console\Journeys\SendOrientationReminders;
 use Modules\Hr\Console\Journeys\TrackRenewalJourneys;
@@ -46,8 +53,11 @@ use Modules\Hr\Console\RemindMissingLeavingReasonsCommand;
 use Modules\Hr\Console\ReportAccountGapsCommand;
 use Modules\Hr\Console\ReportRecruitmentAccessCommand;
 use Modules\Hr\Console\SendAttendanceRemindersCommand;
+use Modules\Hr\Console\SendBoardMeetingRemindersCommand;
 use Modules\Hr\Console\SendLeaveDecisionRemindersCommand;
+use Modules\Hr\Console\SendLeaveReviewDigestCommand;
 use Modules\Hr\Console\StartProbationReviewsCommand;
+use Modules\Hr\Console\SyncOrgRolesCommand;
 use Modules\Hr\Http\Middleware\DevicePushEnabled;
 use Modules\Hr\Livewire\Chat\Dock as ChatDock;
 use Modules\Hr\Livewire\Chat\HeaderButton as ChatHeaderButton;
@@ -57,12 +67,15 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\MailList;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Support\Access\OrgRoleSync;
+use Modules\Hr\Support\Calendar\BoardCalendarLayer;
 use Modules\Hr\Support\Calendar\HolidayCalendarLayer;
 use Modules\Hr\Support\Calendar\LeaveCalendarLayer;
 use Modules\Hr\Support\CriticalPositions\CandidateAiRanker;
 use Modules\Hr\Support\CriticalPositions\NullCandidateAiRanker;
 use Modules\Hr\Support\Desk\HrDestinations;
 use Modules\Hr\Support\Desk\HrPanels;
+use Modules\Hr\Support\Employees\FolderAccess;
 use Modules\Hr\Support\Employees\HrEmployeeLookup;
 use Modules\Hr\Support\Entitlements\EntitlementHooks;
 use Modules\Hr\Support\Inbox\DeskAgenda;
@@ -90,6 +103,7 @@ use Modules\Hr\Support\Search\ContractSearchSource;
 use Modules\Hr\Support\Search\EmployeeSearchSource;
 use Modules\Hr\Support\Search\LeaveRequestSearchSource;
 use Modules\Hr\Support\Search\MailListSearchSource;
+use Modules\Hr\Support\Search\PolicySearchSource;
 use Modules\Hr\Support\Search\PositionSearchSource;
 use Modules\Hr\Support\Search\RecruitmentRequestSearchSource;
 use Modules\Hr\Support\Timeline\ContractsTimelineSource;
@@ -114,6 +128,7 @@ class HrServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SalaryCipher::class);
+        $this->app->scoped(FolderAccess::class);
 
         // Critical positions: the AI re-ranking layer is a no-op unless a real one is bound.
         $this->app->bind(CandidateAiRanker::class, NullCandidateAiRanker::class);
@@ -135,6 +150,7 @@ class HrServiceProvider extends ServiceProvider
             CheckContractAmendmentsCommand::class,
             SendOrientationReminders::class,
             SendOnboardingStepReminders::class,
+            SendNewColleagueWelcomes::class,
             SendContractExpirationWarnings::class,
             TrackRenewalJourneys::class,
             DeactivateDepartedEmployees::class,
@@ -143,13 +159,18 @@ class HrServiceProvider extends ServiceProvider
             RemindMissingLeavingReasonsCommand::class,
             StartProbationReviewsCommand::class,
             SendLeaveDecisionRemindersCommand::class,
+            SendLeaveReviewDigestCommand::class,
             RecountPositionSeatsCommand::class,
+            CheckEmployeeIntegrityCommand::class,
             SendAttendanceRemindersCommand::class,
             LoadMailListsCommand::class,
             QueueMailListStartersCommand::class,
             NotifyBirthdayConflictsCommand::class,
             NotifyCriticalPositionsCommand::class,
             PurgeUploadedPunchesCommand::class,
+            CheckBoardAccessCommand::class,
+            EnsureNextBoardMeetingCommand::class,
+            SendBoardMeetingRemindersCommand::class,
             AnalyzeRecruitmentCvs::class,
             ApplyDueRecruitmentRequests::class,
             CheckRecruitmentScanner::class,
@@ -166,6 +187,9 @@ class HrServiceProvider extends ServiceProvider
 
         // Hub unification reports (read only).
         $this->commands([ReportAccountGapsCommand::class, ReportRecruitmentAccessCommand::class]);
+
+        // Accounts and HR roles: the nightly org-chart role sync and the missing-account repair.
+        $this->commands([SyncOrgRolesCommand::class, CreateMissingAccountsCommand::class]);
 
         // The move of hr_media into the encrypted media store: dry run, --copy, --verify (never deletes).
         $this->commands([MoveHrMediaCommand::class]);
@@ -195,6 +219,20 @@ class HrServiceProvider extends ServiceProvider
         User::created(function (User $user): void {
             try {
                 MailList::queueNewAccount($user);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        });
+
+        // A sign-in brings the user's HR roles in line with the org chart (OrgRoleSync; HR role
+        // names only, Tracking roles are never touched). Nothing here may stop a sign-in.
+        Event::listen(Login::class, function (Login $event): void {
+            if (! $event->user instanceof User) {
+                return;
+            }
+
+            try {
+                app(OrgRoleSync::class)->syncUser($event->user);
             } catch (Throwable $exception) {
                 report($exception);
             }
@@ -267,6 +305,7 @@ class HrServiceProvider extends ServiceProvider
         $modules->addSubjectLinks(HrSubjectLinks::class);
         $modules->addCalendarLayer(HolidayCalendarLayer::class);
         $modules->addCalendarLayer(LeaveCalendarLayer::class);
+        $modules->addCalendarLayer(BoardCalendarLayer::class);
         $modules->addTimeline(ContractsTimelineSource::class);
         $modules->addTimeline(EquipmentTimelineSource::class);
         $modules->addTimeline(JourneysTimelineSource::class);
@@ -276,6 +315,7 @@ class HrServiceProvider extends ServiceProvider
         $modules->addSearch(LeaveRequestSearchSource::class);
         $modules->addSearch(RecruitmentRequestSearchSource::class);
         $modules->addSearch(MailListSearchSource::class);
+        $modules->addSearch(PolicySearchSource::class);
         $modules->addMetrics(HrMetrics::class);
         $modules->addWorkItems(InboxWorkItems::class);
         $modules->addPickerScopes(HrPickerScopes::class);

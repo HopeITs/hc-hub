@@ -49,7 +49,8 @@ class LeaveRequestNextStep
      */
     public function decisionSummary(LeaveRequest $leaveRequest): string
     {
-        $outcome = (int) $leaveRequest->status === LeaveRequestStatus::Accepted->value ? 'accepted' : 'rejected';
+        // A cancelled leave (T4) was accepted first; the summary keeps that decision.
+        $outcome = in_array((int) $leaveRequest->status, [LeaveRequestStatus::Accepted->value, LeaveRequestStatus::Cancelled->value], true) ? 'accepted' : 'rejected';
         $decidedBy = $this->decidedByName($leaveRequest);
         $onBehalfOf = $leaveRequest->decided_on_behalf_of
             ? Employee::query()->find($leaveRequest->decided_on_behalf_of)?->name
@@ -60,8 +61,10 @@ class LeaveRequestNextStep
         }
 
         $name = $this->isolate($decidedBy);
+        $managerApprover = $leaveRequest->decision_basis === LeaveDecisionAuthority::HR_APPROVAL ? $this->managerApproverName($leaveRequest) : null;
 
         return match (true) {
+            $managerApprover !== null => __("hr_leave.decision.summary.{$outcome}-hr-approval", ['name' => $name, 'manager' => $this->isolate($managerApprover)]),
             $leaveRequest->decision_basis === LeaveDecisionAuthority::ON_BEHALF && $onBehalfOf !== null => __("hr_leave.decision.summary.{$outcome}-on-behalf", ['name' => $name, 'manager' => $this->isolate($onBehalfOf)]),
             $leaveRequest->decision_basis === LeaveDecisionAuthority::NO_MANAGER => __("hr_leave.decision.summary.{$outcome}-no-manager", ['name' => $name]),
             $leaveRequest->decision_basis === LeaveDecisionAuthority::MANAGER => __("hr_leave.decision.summary.{$outcome}-manager", ['name' => $name]),
@@ -93,6 +96,21 @@ class LeaveRequestNextStep
     private function pending(LeaveRequest $leaveRequest, ?User $viewer): string
     {
         $requester = $leaveRequest->leaveBalance?->contract?->employee;
+
+        // T1: the manager approved an exceptional request; only HR finishes it.
+        if ($leaveRequest->awaitsHrApproval()) {
+            if ($viewer !== null && app(LeaveDecisionAuthority::class)->basisFor($viewer, $leaveRequest) !== null) {
+                return __('hr_leave.next-step.pending-you');
+            }
+
+            $forRequester = $viewer === null || ($requester !== null && (int) $viewer->employee_id === (int) $requester->id);
+
+            return __($forRequester ? 'hr_leave.next-step.awaiting-hr-approval' : 'hr_leave.next-step.awaiting-hr-approval-other', [
+                'manager' => $this->isolate($this->managerApproverName($leaveRequest) ?? '—'),
+                'city' => $requester?->city?->name ?? '—',
+            ]);
+        }
+
         $audience = $this->notifications->newRequestAudience($leaveRequest, $requester?->account);
 
         if ($viewer !== null && $audience['managers']->contains('id', $viewer->id)) {
@@ -155,7 +173,12 @@ class LeaveRequestNextStep
             ? Employee::query()->find($leaveRequest->decided_on_behalf_of)?->name
             : null;
 
+        $managerApprover = $leaveRequest->decision_basis === LeaveDecisionAuthority::HR_APPROVAL ? $this->managerApproverName($leaveRequest) : null;
+
         $decision = match (true) {
+            $decidedBy && $managerApprover !== null => __('hr_leave.next-step.decided-hr-approval', [
+                'name' => $this->isolate($decidedBy), 'manager' => $this->isolate($managerApprover), 'date' => $this->isolate((string) $date),
+            ]),
             $decidedBy && $leaveRequest->decision_basis === LeaveDecisionAuthority::ON_BEHALF && $onBehalfOf => __('hr_leave.next-step.decided-on-behalf', [
                 'name' => $this->isolate($decidedBy), 'manager' => $this->isolate($onBehalfOf), 'date' => $this->isolate((string) $date),
             ]),
@@ -177,6 +200,14 @@ class LeaveRequestNextStep
     {
         return $leaveRequest->approved_by
             ? Employee::query()->find($leaveRequest->approved_by)?->name
+            : null;
+    }
+
+    /** The direct manager who approved an exceptional request first (T1). */
+    private function managerApproverName(LeaveRequest $leaveRequest): ?string
+    {
+        return $leaveRequest->manager_approved_by
+            ? Employee::query()->find($leaveRequest->manager_approved_by)?->name
             : null;
     }
 

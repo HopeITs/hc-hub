@@ -16,7 +16,7 @@ use Modules\Hr\Models\Employee;
  * part in the container:
  *
  *   $this->app->bind('hr.recruitment.leave-balances', fn () => fn (Contract $contract) => ...);
- *   $this->app->bind('hr.recruitment.onboarding', fn () => fn (Employee $employee, Contract $contract) => ...);
+ *   $this->app->bind('hr.recruitment.onboarding', fn () => fn (Employee $employee, Contract $contract, ?array $electronics = null) => ...);
  *
  * Until both are bound a conversion is refused, so no employee is ever hired
  * with a contract that has no leave balance behind it.
@@ -32,7 +32,10 @@ class HiringHandoff
         return app()->bound(self::LEAVE) && app()->bound(self::ONBOARDING);
     }
 
-    public function contractCreated(Employee $employee, Contract $contract): void
+    /**
+     * @param  array<int, int|string>|null  $electronics  the electronics HR left ticked at the hire; null asks for every item
+     */
+    public function contractCreated(Employee $employee, Contract $contract, ?array $electronics = null): void
     {
         if (! $this->ready()) {
             throw ValidationException::withMessages([
@@ -41,6 +44,6 @@ class HiringHandoff
         }
 
         app(self::LEAVE)($contract);
-        app(self::ONBOARDING)($employee, $contract);
+        app(self::ONBOARDING)($employee, $contract, $electronics);
     }
 }

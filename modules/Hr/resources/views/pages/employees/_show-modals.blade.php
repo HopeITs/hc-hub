@@ -12,6 +12,7 @@
 @use('Modules\Hr\Enums\EducationStatus')
 @use('Modules\Hr\Enums\EducationType')
 @use('Modules\Hr\Enums\KinshipType')
+@use('Modules\Hr\Enums\MaritalStatus')
 @use('Modules\Hr\Models\CourseCategory')
 @use('Modules\Hr\Support\Employees\EnumLabel')
 
@@ -138,7 +139,15 @@
                 <p class="rounded-lg bg-status-critical-soft px-3 py-2 text-sm text-status-critical" role="alert">{{ $message }}</p>
             @enderror
             @foreach ($this::SECTIONS[$editingSection] ?? [] as $sectionField)
-                @if (in_array($sectionField, ['skills', 'interests'], true))
+                @if ($sectionField === 'marital_status')
+                    <x-ui.form-select wire:model="sectionFields.marital_status" :label="__('hr_employees.fields.marital_status')" :placeholder="__('common.select')" required wire:key="section-marital_status">
+                        @foreach (EnumLabel::options(MaritalStatus::class) as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </x-ui.form-select>
+                @elseif ($sectionField === 'children')
+                    <x-ui.form-input wire:model="sectionFields.children" :label="__('hr_employees.fields.children')" type="number" min="0" max="30" dir="ltr" wire:key="section-children" />
+                @elseif (in_array($sectionField, ['skills', 'interests'], true))
                     <x-ui.form-input wire:model="sectionFields.{{ $sectionField }}" :label="__('hr_employees.fields.'.$sectionField)" :help="__('hr_employees.profile.tags_help')" maxlength="255" wire:key="section-{{ $sectionField }}" />
                 @else
                     <x-ui.form-input

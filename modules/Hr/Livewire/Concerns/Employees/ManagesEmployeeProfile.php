@@ -5,18 +5,25 @@ declare(strict_types=1);
 namespace Modules\Hr\Livewire\Concerns\Employees;
 
 use Flux\Flux;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Hr\Actions\Contracts\ReservePosition;
+use Modules\Hr\Enums\MaritalStatus;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Employees\DigitalId;
+use Modules\Hr\Support\Employees\ProfileEditNotifier;
 
 /**
- * The small edits made from the profile page itself: the contact and skills
- * sections, the ID card, and holding a position for a new employee.
+ * The small edits made from the profile page itself: the contact, skills and
+ * family-status sections, the ID card, and holding a position for a new
+ * employee. The employee edits every section here directly, with no approval,
+ * and HR of their city is told what changed (ProfileEditNotifier); identity,
+ * contracts and pay are no section at all.
  */
 trait ManagesEmployeeProfile
 {
@@ -27,6 +34,7 @@ trait ManagesEmployeeProfile
         'personal-contact' => ['personal_phone', 'personal_email', 'address_ar', 'address_en'],
         'work-contact' => ['work_phone', 'whatsapp_work', 'telegram_work'],
         'skills' => ['skills', 'interests'],
+        'family-status' => ['marital_status', 'children'],
     ];
 
     public bool $showSectionModal = false;
@@ -42,8 +50,8 @@ trait ManagesEmployeeProfile
     public bool $showDraftModal = false;
 
     /**
-     * HR edits every section; the employee edits their own personal contact
-     * details and skills while they are active.
+     * HR in scope edits every section; so does the employee, on their own
+     * profile, while they are active.
      */
     public function canEditSection(string $section): bool
     {
@@ -51,9 +59,7 @@ trait ManagesEmployeeProfile
             return false;
         }
 
-        $self = $this->isSelf && $this->employee->is_active;
-
-        return $section === 'work-contact' ? $this->canEdit : ($this->canEdit || $self);
+        return $this->canEdit || ($this->isSelf && $this->employee->is_active);
     }
 
     public function openSection(string $section): void
@@ -81,7 +87,7 @@ trait ManagesEmployeeProfile
         $section = $this->editingSection;
         abort_unless($this->canEditSection($section), 404);
 
-        foreach (['personal_phone', 'work_phone'] as $phone) {
+        foreach (['personal_phone', 'work_phone', 'children'] as $phone) {
             if (filled($this->sectionFields[$phone] ?? null)) {
                 $this->sectionFields[$phone] = $this->westernDigits((string) $this->sectionFields[$phone]);
             }
@@ -97,6 +103,8 @@ trait ManagesEmployeeProfile
             'interests' => ['nullable', 'string', 'max:255'],
             'whatsapp_work' => ['nullable', 'string', 'max:255'],
             'telegram_work' => ['nullable', 'string', 'max:255'],
+            'marital_status' => ['required', Rule::enum(MaritalStatus::class)],
+            'children' => ['nullable', 'integer', 'min:0', 'max:30'],
         ], array_flip(self::SECTIONS[$section]));
 
         $prefixed = [];
@@ -125,7 +133,17 @@ trait ManagesEmployeeProfile
                 return;
             }
 
-            $current->forceFill($entries)->save();
+            $current->forceFill($entries);
+            $changes = [];
+
+            foreach (array_keys($current->getDirty()) as $column) {
+                $changes[$column] = [$current->getOriginal($column), $current->getAttribute($column)];
+            }
+
+            $current->save();
+
+            // The employee's own edit is reported to HR of their city, once per save, after the commit.
+            app(ProfileEditNotifier::class)->fieldsChanged(Auth::user(), $current, $changes);
         });
 
         if ($stale) {

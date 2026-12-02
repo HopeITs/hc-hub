@@ -157,6 +157,13 @@ trait ManagesContractForm
         $this->form['terminated_at'] = '';
         $this->form['termination_reason_id'] = '';
         $this->form['reason_of_termination'] = '';
+
+        // The days worked at the end of the old term, a day off moved since included.
+        if ($source->end_date !== null && ($lastDays = $source->workWeekdaysOn($source->end_date)) !== null) {
+            $this->form['work_weekdays'] = array_map('strval', $lastDays);
+            $this->form['work_day_from'] = '';
+            $this->form['work_day_to'] = '';
+        }
     }
 
     /**

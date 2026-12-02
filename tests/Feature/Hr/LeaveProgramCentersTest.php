@@ -1,5 +1,6 @@
 <?php
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
@@ -12,9 +13,11 @@ use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveType;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Support\Attendance\Timesheet;
 use Modules\Hr\Support\Leave\LeaveQuote;
 use Modules\Hr\Support\Leave\LeaveRequestPricing;
 use Modules\Hr\Support\Leave\LeaveWindow;
+use Modules\Hr\Support\Leave\TeamCoverage;
 
 /*
 | A position without a center (every Study Zone position) takes the weekend
@@ -224,4 +227,94 @@ test('the data migration does nothing without the study zone program', function 
     (require base_path('modules/Hr/database/migrations/2026_11_13_000002_link_study_zone_centers_to_study_zone.php'))->up();
 
     expect(DB::table('center_program')->count())->toBe(0);
+});
+
+/** The contract's own working days from $from on (what the contract form and the work-days dialog save). */
+function leaveCentersWorkDays(Contract $contract, string $days, string $from = '2026-01-01'): void
+{
+    $contract->update(['work_weekdays' => $days]);
+    DB::table('contract_work_patterns')->insert([
+        'contract_id' => $contract->id, 'weekdays' => $days, 'effective_from' => $from,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+}
+
+test('picked working days apply to a position with its own center too', function () {
+    // Any program: a Micro Project center closed Friday and Saturday, and a part-timer who works three days.
+    $center = ($this->center)($this->homs, '5,6', '09:00', '17:00', [$this->micro]);
+    [$contract, $balance] = ($this->volunteer)($this->micro, $this->homs, $center);
+    $contract->update(['weekly_hours' => 24]);
+    leaveCentersWorkDays($contract, '0,2,4');
+
+    // Sunday 1 Nov → Thursday 5 Nov: Sunday, Tuesday and Thursday only.
+    $quote = $this->pricing->quote($contract->fresh(), $balance, LeaveWindow::days('2026-11-01', '2026-11-05'));
+
+    expect($this->pricing->weekendFor($contract->fresh()))->toBe([[1, 3, 5, 6], 'contract'])
+        ->and($quote->countedDays)->toBe(3)
+        ->and($quote->hoursPerDay)->toBe(8.0);
+});
+
+test('a leave across a moved day off counts each side with its own days', function () {
+    // The day off moved on Sunday 15 Nov, from Saturday to Thursday: Thu 12, Sun 15 to Wed 18 and Sat 21 count.
+    ($this->center)($this->homs, '5', '09:00', '17:00', [$this->studyZone]);
+    [$contract, $balance] = ($this->volunteer)($this->studyZone, $this->homs);
+    leaveCentersWorkDays($contract, '0,1,2,3,4');
+    leaveCentersWorkDays($contract, '6,0,1,2,3', '2026-11-15');
+
+    $quote = $this->pricing->quote($contract->fresh(), $balance, LeaveWindow::days('2026-11-12', '2026-11-21'));
+
+    expect($quote->countedDays)->toBe(6)
+        ->and($quote->excludedDates)->toBe([
+            ['date' => '2026-11-13', 'reason' => 'weekend'],
+            ['date' => '2026-11-14', 'reason' => 'day_off'],
+            ['date' => '2026-11-19', 'reason' => 'day_off'],
+            ['date' => '2026-11-20', 'reason' => 'weekend'],
+        ])
+        ->and($this->pricing->weekendFor($contract->fresh(), CarbonImmutable::parse('2026-11-16')))->toBe([[4, 5], 'contract'])
+        ->and($this->pricing->weekendFor($contract->fresh(), CarbonImmutable::parse('2026-11-10')))->toBe([[5, 6], 'contract']);
+});
+
+test('a day the center closes later is never charged whatever the pattern says', function () {
+    $center = ($this->center)($this->homs, '5', '09:00', '17:00', [$this->micro]);
+    [$contract, $balance] = ($this->volunteer)($this->micro, $this->homs, $center);
+    leaveCentersWorkDays($contract, '0,1,2,3,4');
+
+    DB::table('centers')->where('id', $center)->update(['weekends' => '4,5']);
+
+    $quote = $this->pricing->quote($contract->fresh(), $balance, LeaveWindow::days('2026-11-05', '2026-11-05'));
+
+    expect($quote->errors)->toBe([LeaveQuote::NO_COUNTABLE_DAYS])
+        ->and($quote->excludedDates)->toBe([['date' => '2026-11-05', 'reason' => 'weekend']]);
+});
+
+test('two volunteers of one center keep their own days on team coverage', function () {
+    ($this->center)($this->homs, '5', '09:00', '17:00', [$this->studyZone]);
+    [$tuesdayOff] = ($this->volunteer)($this->studyZone, $this->homs);
+    [$thursdayOff] = ($this->volunteer)($this->studyZone, $this->homs);
+    leaveCentersWorkDays($tuesdayOff, '6,0,1,3,4');
+    leaveCentersWorkDays($thursdayOff, '6,0,1,2,3');
+
+    $coverage = app(TeamCoverage::class);
+    $from = CarbonImmutable::parse('2026-11-01');
+    $to = CarbonImmutable::parse('2026-11-07');
+    $working = fn (Contract $c): array => (fn () => $this->workingDates($c->fresh(['position.center', 'employee']), $from, $to))->call($coverage);
+
+    expect($working($tuesdayOff))->toBe(['2026-11-01', '2026-11-02', '2026-11-04', '2026-11-05', '2026-11-07'])
+        ->and($working($thursdayOff))->toBe(['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-07']);
+});
+
+test('the timesheet follows a day off moved in the middle of the month', function () {
+    ($this->center)($this->homs, '5', '09:00', '17:00', [$this->studyZone]);
+    [$contract] = ($this->volunteer)($this->studyZone, $this->homs);
+    leaveCentersWorkDays($contract, '0,1,2,3,4');
+    leaveCentersWorkDays($contract, '6,0,1,2,3', '2026-11-15');
+
+    $rows = collect(app(Timesheet::class)->forEmployee($contract->employee, CarbonImmutable::parse('2026-11-01'))['rows'])
+        ->mapWithKeys(fn (array $row): array => [$row['date']->toDateString() => $row['kind']]);
+
+    expect($rows['2026-11-07'])->toBe('weekend')       // Saturday, off before the move
+        ->and($rows['2026-11-12'])->not->toBe('weekend') // Thursday, worked before
+        ->and($rows['2026-11-19'])->toBe('weekend')      // Thursday, off after
+        ->and($rows['2026-11-21'])->not->toBe('weekend') // Saturday, worked after
+        ->and($rows['2026-11-20'])->toBe('weekend');     // Friday, the center's
 });

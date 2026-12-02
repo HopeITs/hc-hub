@@ -75,7 +75,7 @@ test('a device that called is added by choosing its center', function () {
         ->and(AttendanceDeviceSighting::query()->count())->toBe(0);
 });
 
-test('the list shows the state of each device and the centers without one', function () {
+test('the list shows the state of each device and leaves the technical side to IT', function () {
     $withDevice = ($this->center)($this->city, 'Alpha Center');
     ($this->center)($this->city, 'Bravo Center');
     AttendanceDevice::query()->create(['serial' => 'QUIET00001', 'name' => 'Alpha clock', 'center_id' => $withDevice->id, 'last_seen_at' => now()->subDays(5)]);
@@ -83,8 +83,11 @@ test('the list shows the state of each device and the centers without one', func
     Livewire::actingAs(($this->hr)($this->city))->test('hr::attendance.devices')
         ->assertSeeHtml('data-health="silent"')
         ->assertSee('Alpha clock')
-        ->assertSeeHtml('data-centers-without-device')
-        ->assertSee('Bravo Center');
+        // HR sees the devices: no list of centers without one, no device settings (that is IT's).
+        ->assertDontSeeHtml('data-centers-without-device')
+        ->assertDontSee('Bravo Center')
+        ->assertDontSeeHtml('data-device-setup')
+        ->assertSee(__('hr_attendance.devices.tell-it'));
 });
 
 test('a device can be blocked, edited and removed', function () {

@@ -71,6 +71,13 @@ class LeaveNotificationService
     public function sendDecision(LeaveRequest $leaveRequest, ?User $actor = null): void
     {
         $leaveRequest = $this->loadContext($leaveRequest);
+
+        if ($leaveRequest->awaitsHrApproval()) {
+            $this->sendAwaitsHr($leaveRequest, $actor);
+
+            return;
+        }
+
         $accepted = (int) $leaveRequest->status === LeaveRequestStatus::Accepted->value;
         $employees = $this->unique(collect([$this->requesterAccount($leaveRequest)]), [$actor?->id]);
 
@@ -82,6 +89,42 @@ class LeaveNotificationService
             $actor,
             NotificationPriority::Info,
         );
+    }
+
+    /**
+     * An accepted leave was cancelled before it started (HR-027): the employee
+     * (unless they cancelled it), the direct managers, and the city's HR unless
+     * the actor is one of them.
+     */
+    public function sendCancellation(LeaveRequest $leaveRequest, ?User $actor = null): void
+    {
+        $leaveRequest = $this->loadContext($leaveRequest);
+        $employee = $this->unique(collect([$this->requesterAccount($leaveRequest)]), [$actor?->id]);
+        $requesterId = $this->requesterAccount($leaveRequest)?->id;
+        $managers = $this->unique($this->managerRecipients($leaveRequest), [$actor?->id, $requesterId]);
+        $hr = $this->hrRecipients($leaveRequest);
+        $hr = $actor !== null && $hr->contains('id', $actor->id)
+            ? collect()
+            : $this->unique($hr, [$requesterId, ...$managers->pluck('id')->all()]);
+        $date = ['date' => ['date' => $leaveRequest->start_at?->toDateString()]];
+
+        $this->send($employee, $leaveRequest, 'cancelled_you', $actor, NotificationPriority::Important, $date, $this->ids($employee));
+        $this->send($managers->merge($hr), $leaveRequest, 'cancelled', $actor, NotificationPriority::Info, $date, $this->ids($managers));
+    }
+
+    /**
+     * The direct manager approved an exceptional December leave (T1): the
+     * requester hears it now waits for HR, and the city's HR is asked to
+     * approve or reject it.
+     */
+    public function sendAwaitsHr(LeaveRequest $leaveRequest, ?User $actor = null): void
+    {
+        $leaveRequest = $this->loadContext($leaveRequest);
+        $employee = $this->unique(collect([$this->requesterAccount($leaveRequest)]), [$actor?->id]);
+        $hr = $this->unique($this->hrRecipients($leaveRequest), [$actor?->id, ...$employee->pluck('id')->all()]);
+
+        $this->send($employee, $leaveRequest, 'awaits_hr_you', $actor, NotificationPriority::Info, directIds: $this->ids($employee));
+        $this->send($hr, $leaveRequest, 'awaits_hr', $actor, NotificationPriority::Important, directIds: $this->ids($hr));
     }
 
     public function sendHrReview(LeaveRequest $leaveRequest, ?User $actor = null): void

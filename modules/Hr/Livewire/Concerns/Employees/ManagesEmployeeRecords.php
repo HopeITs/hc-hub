@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Livewire\Concerns\Employees;
 
 use Flux\Flux;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -17,11 +18,16 @@ use Modules\Hr\Enums\EducationStatus;
 use Modules\Hr\Enums\EducationType;
 use Modules\Hr\Enums\KinshipType;
 use Modules\Hr\Support\Employees\HrMedia;
+use Modules\Hr\Support\Employees\ProfileEditNotifier;
 
 /**
  * The add / edit dialog for the rows of an employee's record on the profile
  * page: education, experience, courses, relatives and documents. One dialog
  * serves all five; `recordKind` says which fields it shows.
+ *
+ * HR in scope adds, edits and removes rows. The employee, on their own active
+ * profile, may add new education, experience, course and relative rows
+ * directly (nothing else), and HR of their city is told what was added.
  *
  * Expects the page to use WithFileUploads and ReadsEmployeeProfile.
  */
@@ -52,10 +58,29 @@ trait ManagesEmployeeRecords
     #[Locked]
     public ?int $deletingId = null;
 
+    /**
+     * May the signed-in employee add a new row of this kind to their own record?
+     */
+    public function canAddOwnRecord(string $kind): bool
+    {
+        return $this->isSelf && SaveEmployeeRecord::mayAddOwn(Auth::user(), $this->employee, $kind);
+    }
+
+    /** Whether the profile shows the employee their own add buttons. */
+    public function canAddOwnRecords(): bool
+    {
+        return $this->canAddOwnRecord('education');
+    }
+
     public function openRecord(string $kind, ?int $id = null): void
     {
-        abort_unless($this->canEdit && array_key_exists($kind, $this->recordDefaults()), 404);
-        Gate::authorize('update', $this->employee);
+        $ownAdd = ! $this->canEdit && $id === null && $this->canAddOwnRecord($kind);
+
+        abort_unless(($this->canEdit || $ownAdd) && array_key_exists($kind, $this->recordDefaults()), 404);
+
+        if (! $ownAdd) {
+            Gate::authorize('update', $this->employee);
+        }
 
         $this->resetValidation();
         $this->recordKind = $kind;
@@ -77,7 +102,9 @@ trait ManagesEmployeeRecords
 
     public function saveRecord(): void
     {
-        abort_unless($this->canEdit && $this->recordKind !== '', 404);
+        $ownAdd = ! $this->canEdit && $this->recordId === null && $this->canAddOwnRecord($this->recordKind);
+
+        abort_unless(($this->canEdit || $ownAdd) && $this->recordKind !== '', 404);
 
         $validated = $this->validate($this->recordRules(), [], $this->recordAttributes());
         $data = array_map(fn (mixed $value): mixed => $value === '' ? null : $value, $validated['record']);
@@ -87,12 +114,16 @@ trait ManagesEmployeeRecords
             app(SaveEmployeeAttachment::class)->handle($this->employee, $this->recordId, (string) $data['name'], (string) ($data['category'] ?? ''), $file);
         } else {
             app(SaveEmployeeRecord::class)->handle($this->employee, $this->recordKind, $this->recordId, $data, $file);
+
+            if ($ownAdd) {
+                app(ProfileEditNotifier::class)->entryAdded(Auth::user(), $this->employee, $this->recordKind, $data);
+            }
         }
 
         $this->closeRecord();
         $this->forgetRecords();
 
-        Flux::toast(variant: 'success', text: __('hr_employees.toasts.record_saved'));
+        Flux::toast(variant: 'success', text: __($ownAdd ? 'hr_employees.toasts.record_added_own' : 'hr_employees.toasts.record_saved'));
     }
 
     public function confirmRecordDelete(string $kind, int $id): void

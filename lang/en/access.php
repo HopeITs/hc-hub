@@ -63,6 +63,7 @@ return [
         'recruitment-links' => 'Public recruitment links',
         'recruitment-indicators' => 'Recruitment indicators',
         'recruitment-applicants' => 'Applicants',
+        'board-meetings' => 'Board meetings',
     ],
     'actions' => [
         'view' => 'View',
@@ -92,6 +93,7 @@ return [
         'amend' => 'Amend',
         'mark-critical' => 'Mark as critical',
         'manage-library' => 'Manage the library',
+        'write-minutes' => 'Write the minutes',
         'assign' => 'Assign to people',
         'view-replacements' => 'View suggested replacements',
         'view-all' => 'View all',

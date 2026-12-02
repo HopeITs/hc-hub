@@ -63,6 +63,7 @@ return [
         'recruitment-links' => 'روابط التوظيف العامة',
         'recruitment-indicators' => 'مؤشرات التوظيف',
         'recruitment-applicants' => 'المتقدمون',
+        'board-meetings' => 'اجتماعات البورد',
     ],
     'actions' => [
         'view' => 'عرض',
@@ -92,6 +93,7 @@ return [
         'amend' => 'تعديل العقد',
         'mark-critical' => 'وسم كمنصب حرج',
         'manage-library' => 'إدارة المكتبة',
+        'write-minutes' => 'كتابة المحضر',
         'assign' => 'إسناد للأشخاص',
         'view-replacements' => 'عرض البدلاء المقترحين',
         'view-all' => 'عرض الكل',

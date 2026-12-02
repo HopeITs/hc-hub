@@ -11,6 +11,7 @@ use Modules\Core\Models\User;
 use Modules\Hr\Support\Desk\Cards\AttentionCard;
 use Modules\Hr\Support\Desk\Cards\BadgesCard;
 use Modules\Hr\Support\Desk\Cards\BirthdaysCard;
+use Modules\Hr\Support\Desk\Cards\BoardMeetingCard;
 use Modules\Hr\Support\Desk\Cards\CalendarCard;
 use Modules\Hr\Support\Desk\Cards\ChecklistCard;
 use Modules\Hr\Support\Desk\Cards\ClockCard;
@@ -77,6 +78,7 @@ final class HrPanels implements DeskPanelSource
         JobLevelsCard::class,
         ContractTypesCard::class,
         NoLeavesCard::class,
+        BoardMeetingCard::class,
     ];
 
     /**

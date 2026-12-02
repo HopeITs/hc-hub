@@ -170,3 +170,25 @@ test('the covering colleagues follow the dates and a choice the new dates rule o
 
     expect($dialog->instance()->alternativeOptions)->toHaveKey($this->colleague->id);
 });
+
+test('a past start or an end before the start is reported while picking the dates', function () {
+    ($this->dialog)()
+        ->set('startAt', '2026-10-20')
+        ->assertHasErrors(['startAt'])
+        ->set('startAt', '2026-11-05')
+        ->assertHasNoErrors(['startAt'])
+        ->set('endAt', '2026-11-04')
+        ->assertHasErrors(['endAt'])
+        ->set('endAt', '2026-11-06')
+        ->assertHasNoErrors(['startAt', 'endAt']);
+});
+
+test('choosing a leave type clears the stale "type is required" error', function () {
+    Livewire::actingAs($this->requester)->test('hr::leave.index')
+        ->call('openRequestForm')
+        ->set('reason', 'Family visit out of town.')
+        ->call('reviewRequest')
+        ->assertHasErrors(['leaveBalanceId'])
+        ->set('leaveBalanceId', (string) $this->balance->id)
+        ->assertHasNoErrors(['leaveBalanceId']);
+});

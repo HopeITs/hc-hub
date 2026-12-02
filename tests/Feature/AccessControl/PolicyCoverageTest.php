@@ -25,11 +25,16 @@ use Modules\Hr\Models\AttendanceDeviceSighting;
 use Modules\Hr\Models\AttendanceImport;
 use Modules\Hr\Models\AttendanceMonth;
 use Modules\Hr\Models\AttendancePunch;
+use Modules\Hr\Models\BoardMeeting;
+use Modules\Hr\Models\BoardMeetingAttendee;
+use Modules\Hr\Models\BoardMeetingFollowUp;
+use Modules\Hr\Models\BoardMeetingSection;
 use Modules\Hr\Models\ChatAttachment;
 use Modules\Hr\Models\ChatMessage;
 use Modules\Hr\Models\ChatParticipant;
 use Modules\Hr\Models\ContractAmendmentPayTier;
 use Modules\Hr\Models\ContractPayTier;
+use Modules\Hr\Models\ContractWorkPattern;
 use Modules\Hr\Models\Course;
 use Modules\Hr\Models\Education;
 use Modules\Hr\Models\EmployeeEntitlement;
@@ -37,6 +42,7 @@ use Modules\Hr\Models\EmployeeNote;
 use Modules\Hr\Models\Entitlement;
 use Modules\Hr\Models\Evaluation;
 use Modules\Hr\Models\Experience;
+use Modules\Hr\Models\FolderGroupShare;
 use Modules\Hr\Models\HolidayProject;
 use Modules\Hr\Models\JobPostVersion;
 use Modules\Hr\Models\LeaveRequestNote;
@@ -80,6 +86,7 @@ use Modules\Hr\Models\RecruitmentWorkflowInstance;
 use Modules\Hr\Models\RecruitmentWorkflowStep;
 use Modules\Hr\Models\Relative;
 use Modules\Hr\Models\RenewalJourney;
+use Modules\Hr\Models\UserRoleSuspension;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\ActivityPlanBatch;
 use Modules\Tracking\Models\ActivityPlanFollowUp;
@@ -160,6 +167,13 @@ function modelsGuardedWithoutPolicy(): array
         AttendanceImport::class => ['attendance', 'Written only by AttendanceImporter from the upload page under attendance.manage.'],
         AttendanceMonth::class => ['attendance', 'Moved only by the MonthWorkflow abilities (attendance.view-own for the employee\'s own month, Roster and attendance.manage for others).'],
         AttendancePunch::class => ['attendance', 'Part of its attendance import: written only by AttendanceImporter under attendance.manage.'],
+        BoardMeeting::class => [null, 'Written only from the board pages, under BoardAccess (board.view / board.manage / board.write) checked by every action.'],
+        BoardMeetingAttendee::class => [null, 'Part of its board meeting: written only from the board pages under BoardAccess.'],
+        BoardMeetingFollowUp::class => [null, 'Part of its board meeting: written only from the board pages under BoardAccess::canWrite.'],
+        BoardMeetingSection::class => [null, 'Part of its board meeting: written only from the board pages under BoardAccess::canWrite.'],
+        ContractWorkPattern::class => ['contracts', 'Part of its contract: written only by ContractWorkPatterns from the work-days page under ContractPolicy::changeWorkDays.'],
+        UserRoleSuspension::class => [null, 'Written only by OrgRoleSync (sign-in listener and access:sync-org-roles), never from a page.'],
+        FolderGroupShare::class => [null, 'Part of its folder: written only by ManageArchive under FolderPolicy::share, read by FolderAccess.'],
         ChatAttachment::class => [null, 'Part of its chat message: written only by ChatService under ChatConversationPolicy::send, downloaded through ChatFileController under ChatConversationPolicy::view.'],
         ChatMessage::class => [null, 'Part of its conversation: written only by ChatService and ChatGroupService under ChatConversationPolicy (send, view, deleteOthersMessages).'],
         ChatParticipant::class => [null, 'Part of its conversation: written only by ChatService and ChatGroupService under ChatConversationPolicy (addMembers, removeMembers, addAdmins).'],

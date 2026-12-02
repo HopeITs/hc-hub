@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Livewire\Concerns\Recruitment;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Modules\Core\Models\User;
@@ -16,6 +15,7 @@ use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentInterviewParticipant;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
+use Modules\Hr\Support\Recruitment\StaffPicker;
 
 /**
  * Form state of the interview form: schedule one for an application, or
@@ -40,7 +40,7 @@ trait ManagesInterviewForm
 
     public string $type = RecruitmentInterviewType::Hr;
 
-    /** Local wall-clock time, Y-m-d\TH:i, in the application timezone. */
+    /** Local wall-clock time, Y-m-d\TH:i, in Damascus time. */
     public string $startsAt = '';
 
     public int|string $duration = 60;
@@ -147,18 +147,11 @@ trait ManagesInterviewForm
      * Active staff the panel can be picked from, by name: only active
      * employees can be added.
      *
-     * @return array<int, string> user id => "name — email"
+     * @return array<int, string> user id => "name · position · email"
      */
     protected function staffOptions(): array
     {
-        $directory = User::directory();
-
-        return User::query()
-            ->whereHas('employee', fn (Builder $employee): Builder => $employee->where('is_active', true))
-            ->pluck('id')
-            ->mapWithKeys(fn ($id): array => [(int) $id => ($directory[(int) $id]['name'] ?? '#'.$id).' — '.($directory[(int) $id]['email'] ?? '')])
-            ->sort()
-            ->all();
+        return StaffPicker::options(User::query());
     }
 
     /** @param  array<string, array{owner_id: int, attendee_id: int}>  $assignments */

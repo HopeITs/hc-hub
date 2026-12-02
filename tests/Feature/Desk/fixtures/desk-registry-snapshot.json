@@ -513,6 +513,14 @@
             "module": null
         },
         {
+            "route": "hr.board.meetings.index",
+            "label": "Board meetings",
+            "icon": "cal",
+            "hero": "nav-calendar-range",
+            "group": "workspace",
+            "module": null
+        },
+        {
             "route": "hr.mail-lists.index",
             "label": "Mail lists",
             "icon": "users",
@@ -884,6 +892,12 @@
             "rows": 4,
             "min_rows": 2,
             "icon": "chart"
+        },
+        "hr-board-meeting": {
+            "kind": "people",
+            "rows": 3,
+            "min_rows": 2,
+            "icon": "cal"
         },
         "hr-notes": {
             "kind": "people",
@@ -1450,6 +1464,12 @@
             "icon": "grid"
         },
         "g-hr-attendance-upload": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-hr-board-meetings": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -2582,6 +2602,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -4404,6 +4429,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -6324,6 +6354,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -8439,6 +8474,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -10655,6 +10695,11 @@
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
                         "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -12862,6 +12907,11 @@
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
                         "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -14964,6 +15014,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -17305,6 +17360,11 @@
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
                         "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -18475,6 +18535,14 @@
                             "module": null
                         },
                         {
+                            "route": "hr.board.meetings.index",
+                            "label": "Board meetings",
+                            "icon": "cal",
+                            "hero": "nav-calendar-range",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "hr.mail-lists.index",
                             "label": "Mail lists",
                             "icon": "users",
@@ -19439,6 +19507,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.board.meetings.index",
+                    "label": "Board meetings",
+                    "icon": "cal",
+                    "hero": "nav-calendar-range",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "hr.mail-lists.index",
                     "label": "Mail lists",
                     "icon": "users",
@@ -19589,6 +19665,7 @@
                 "hr.leave.index",
                 "hr.attendance.timesheets",
                 "hr.attendance.upload",
+                "hr.board.meetings.index",
                 "hr.mail-lists.index",
                 "hr.checklists.index",
                 "hr.archives.mine",
@@ -19997,6 +20074,15 @@
                         "icon": "chart",
                         "size": "M",
                         "register": "hr.statistics.index",
+                        "kind": "panel"
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "description": "When the board meets next, and the follow-ups waiting on you.",
+                        "icon": "cal",
+                        "size": "M",
+                        "register": "hr.board.meetings.index",
                         "kind": "panel"
                     },
                     "hr-notes": {
@@ -20854,6 +20940,15 @@
                         "register": "hr.attendance.upload",
                         "kind": "page"
                     },
+                    "g-hr-board-meetings": {
+                        "id": "g-hr-board-meetings",
+                        "title": "Board meetings",
+                        "description": "A button that opens Board meetings.",
+                        "icon": "nav-calendar-range",
+                        "size": "S",
+                        "register": "hr.board.meetings.index",
+                        "kind": "page"
+                    },
                     "g-hr-mail-lists": {
                         "id": "g-hr-mail-lists",
                         "title": "Mail lists",
@@ -21214,6 +21309,7 @@
                     "hr.leave.index": "g-hr-leave",
                     "hr.attendance.timesheets": "g-hr-attendance-timesheets",
                     "hr.attendance.upload": "g-hr-attendance-upload",
+                    "hr.board.meetings.index": "g-hr-board-meetings",
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.checklists.index": "g-hr-checklists",
                     "hr.archives.mine": "g-hr-archives-mine",
@@ -22453,6 +22549,15 @@
                     "icon": "nav-file-plus",
                     "route": "hr.attendance.upload",
                     "href": "http://hc-hub.test/hr/attendance/upload"
+                },
+                "g-hr-board-meetings": {
+                    "id": "g-hr-board-meetings",
+                    "key": "hr-board-meetings",
+                    "kind": "page",
+                    "label": "Board meetings",
+                    "icon": "nav-calendar-range",
+                    "route": "hr.board.meetings.index",
+                    "href": "http://hc-hub.test/hr/board/meetings"
                 },
                 "g-hr-mail-lists": {
                     "id": "g-hr-mail-lists",
@@ -23910,6 +24015,11 @@
                         "id": "hr-pending-requests",
                         "title": "Items to deliver",
                         "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -25161,6 +25271,11 @@
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
                         "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -26005,6 +26120,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -26854,6 +26974,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -27878,6 +28003,11 @@
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
                         "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -28875,6 +29005,11 @@
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
                         "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -29596,6 +29731,11 @@
                     "hr-no-leaves": {
                         "id": "hr-no-leaves",
                         "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     }
                 },
