@@ -253,10 +253,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
 
                 <div class="contents" x-data="{ open: @js($moreFiltersAreActive) }">
                     <div class="flex items-end">
-                        <button type="button" class="dk-btn min-h-11 w-full touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="matrix-more-filters" data-test="more-filters-button">
-                            <flux:icon.adjustments-horizontal variant="micro" class="size-4" aria-hidden="true" />
-                            {{ __('reports.matrix.more_filters') }}
-                        </button>
+                        <x-ui.button tone="action" icon="adjustments-horizontal" class="min-h-11 w-full touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="matrix-more-filters" data-test="more-filters-button">{{ __('reports.matrix.more_filters') }}</x-ui.button>
                     </div>
 
                     <div id="matrix-more-filters" class="contents" x-show="open" x-cloak data-matrix-more-filters data-test="matrix-more-filters">
@@ -365,6 +362,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         </div>
     @endunless
 
+<div class="relative" wire:loading.delay.attr="aria-busy" wire:target="proposal,donor,center,city,program,indicator,pillar,from,to,year,mine,view,tab,pwd,focus,thisYear,wholeGrant,toggleMine,setFocus,clearFilters,gotoPage,nextPage,previousPage" data-loading-region>
     @if ($onActivities)
         @include('tracking::pages.reports._monthly-matrix-activities')
     @elseif ($paged->isEmpty())
@@ -373,4 +371,9 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         @include('tracking::pages.reports._monthly-matrix-legend')
         @include('tracking::pages.reports._monthly-matrix-table')
     @endif
+    {{-- Loading recipe (x-ui.skeleton): after the delay a skeleton covers the stale table. --}}
+    <div class="hidden" wire:loading.delay.class.remove="hidden" wire:target="proposal,donor,center,city,program,indicator,pillar,from,to,year,mine,view,tab,pwd,focus,thisYear,wholeGrant,toggleMine,setFocus,clearFilters,gotoPage,nextPage,previousPage">
+        <x-ui.skeleton variant="row" :count="4" class="absolute inset-0 z-10 overflow-hidden rounded-xl bg-ground/90 p-4 dark:bg-surface-1/90" />
+    </div>
+</div>
 </x-desk.register>

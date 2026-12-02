@@ -1,7 +1,7 @@
         <x-ui.panel :subtitle="__('reports.reports_grouped_by_project_and_indicator_so_the_connection_b')">
             <x-slot:toolbar>
                 @if ($filtersAreActive)
-                    <flux:button size="sm" variant="ghost" class="text-secondary-medium! dark:text-ink-muted!" wire:click="clearFilters">{{ __('common.reset_filters') }}</flux:button>
+                    <x-ui.button tone="ghost" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
                 @endif
             </x-slot:toolbar>
 

@@ -169,7 +169,7 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
 
     @if ($filtersAreActive)
         <div>
-            <flux:button size="sm" variant="ghost" class="text-secondary-medium! dark:text-ink-muted!" wire:click="clearFilters">{{ __('common.reset_filters') }}</flux:button>
+            <x-ui.button tone="ghost" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
         </div>
     @endif
 
@@ -188,8 +188,14 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
             </x-ui.empty-state>
         </x-ui.panel>
     @else
-        @include('tracking::pages.results._index-cascade')
-        @include('tracking::pages.results._index-proposal-cards')
+        <div class="relative" wire:loading.delay.attr="aria-busy" wire:target="search,program,clearFilters" data-loading-region>
+            @include('tracking::pages.results._index-cascade')
+            @include('tracking::pages.results._index-proposal-cards')
+            {{-- Loading recipe (x-ui.skeleton): after the delay a skeleton covers the stale cascade. --}}
+            <div class="hidden" wire:loading.delay.class.remove="hidden" wire:target="search,program,clearFilters">
+                <x-ui.skeleton variant="row" :count="4" class="absolute inset-0 z-10 overflow-hidden rounded-xl bg-ground/90 p-4 dark:bg-surface-1/90" />
+            </div>
+        </div>
     @endif
 
     @include('tracking::pages.results._index-result-modal')

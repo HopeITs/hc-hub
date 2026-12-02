@@ -824,7 +824,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_reports')] class extends Co
 
                 @if ($filtersAreActive)
                     <div class="flex items-end">
-                        <button type="button" class="dk-btn dk-ghost dk-sm" wire:click="clearFilters"><x-desk.icon name="x" />{{ __('desk.register.clear') }}</button>
+                        <x-ui.button tone="ghost" size="sm" icon="x-mark" wire:click="clearFilters">{{ __('desk.register.clear') }}</x-ui.button>
                     </div>
                 @endif
             </div>
