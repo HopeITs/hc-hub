@@ -16,6 +16,7 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
+use Modules\Tracking\Console\Commands\BackfillIndicatorRows;
 use Modules\Tracking\Console\Commands\BackfillLocationsFromProjects;
 use Modules\Tracking\Console\Commands\BackfillMealCoveragePlaces;
 use Modules\Tracking\Console\Commands\BackfillMonthlyReports;
@@ -56,6 +57,7 @@ use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\IndicatorProgress;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\StrategicPillar;
@@ -111,6 +113,7 @@ class TrackingServiceProvider extends ServiceProvider
         $this->app->make(ModuleRegistry::class)->addWorkItems(ReviewWorkItems::class);
 
         $this->commands([
+            BackfillIndicatorRows::class,
             BackfillLocationsFromProjects::class,
             BackfillMealCoveragePlaces::class,
             BackfillMonthlyReports::class,
@@ -167,6 +170,7 @@ class TrackingServiceProvider extends ServiceProvider
         Employee::resolveRelationUsing('managedAnnualPlans', fn (Employee $employee): HasMany => $employee->hasMany(AnnualPlan::class, 'manager_id'));
         Employee::resolveRelationUsing('projects', fn (Employee $employee): HasMany => $employee->hasMany(Project::class, 'owner_employee_id'));
         ProjectMember::resolveRelationUsing('employee', fn (ProjectMember $member): BelongsTo => $member->belongsTo(Employee::class, 'employee_id', 'id', 'employee'));
+        ProposalLocation::resolveRelationUsing('responsible', fn (ProposalLocation $location): BelongsTo => $location->belongsTo(Employee::class, 'responsible_employee_id', 'id', 'responsible'));
         Employee::resolveRelationUsing('projectMemberships', fn (Employee $employee): HasMany => $employee->hasMany(ProjectMember::class));
         Employee::resolveRelationUsing('assignedTasks', fn (Employee $employee): HasManyThrough => $employee->hasManyThrough(Task::class, TaskAssignee::class, 'employee_id', 'id', 'id', 'task_id'));
     }

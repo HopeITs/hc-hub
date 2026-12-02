@@ -295,9 +295,11 @@ test('the promises reading counts targets carrying a report and flags one commit
 
     $funded = Project::factory()->create();
     $proposal->projects()->attach($funded);
+    $row = proposalRowForProject($proposal, $funded);
 
     $reported = PlanIndicator::factory()->forProposal($proposal)->create([
         'project_id' => $funded->id,
+        'proposal_location_id' => $row->id,
         'target' => '100.00',
     ]);
     Report::factory()->approved()->create([
@@ -307,8 +309,10 @@ test('the promises reading counts targets carrying a report and flags one commit
 
     // Committed against a project this proposal does not fund: a real state the
     // page must name rather than quietly render as if it were sound.
+    $elsewhere = Project::factory()->create();
     PlanIndicator::factory()->forProposal($proposal)->create([
-        'project_id' => Project::factory()->create()->id,
+        'project_id' => $elsewhere->id,
+        'proposal_location_id' => proposalRowForProject(Proposal::factory()->create(), $elsewhere)->id,
         'target' => '50.00',
     ]);
 

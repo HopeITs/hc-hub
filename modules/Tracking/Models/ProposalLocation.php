@@ -218,6 +218,17 @@ class ProposalLocation extends Model
     }
 
     /**
+     * The register risks raised against this row (Y-13, D-93). Logframe risks
+     * belong to a proposal and are not here.
+     *
+     * @return HasMany<Risk, $this>
+     */
+    public function risks(): HasMany
+    {
+        return $this->hasMany(Risk::class, 'proposal_location_id');
+    }
+
+    /**
      * The proposal targets of this row (Y-10, D-91): one per indicator.
      *
      * @return HasMany<PlanIndicator, $this>
@@ -317,6 +328,17 @@ class ProposalLocation extends Model
     public function isOpen(): bool
     {
         return $this->status->isOpen();
+    }
+
+    /**
+     * Whether the employee responsible for this row has rejected the
+     * appointment, which blocks every change to it (Y-16, D-93).
+     *
+     * The twin of `Project::isOwnerRejected()`, on the row's own assignment.
+     */
+    public function isOwnerRejected(): bool
+    {
+        return $this->ownerAssignment?->status === AssignmentStatus::Rejected;
     }
 
     /**
