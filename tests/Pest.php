@@ -38,6 +38,7 @@ use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\Account;
+use Modules\Tracking\Models\Assignment;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Indicator;
@@ -632,14 +633,95 @@ function userWithRole(string $role, ?int $employeeId = null): User
 }
 
 /**
+ * One location row for the proposal form's `locations.0`: a fresh HR city, a
+ * program with a manager and a city-wide (field work, no center) row, so a
+ * form test that only needs "a place" fills it in one `set`.
+ *
+ * @return array<string, mixed>
+ */
+function proposalPlaceRow(): array
+{
+    $cityId = insertHrCity('Place '.Str::random(5), 'مكان');
+    $employeeId = insertHrEmployee($cityId);
+
+    return [
+        'key' => Str::random(8),
+        'city_id' => (string) $cityId,
+        'program_id' => (string) Program::factory()->create(['manager_id' => $employeeId])->id,
+        'responsible_employee_id' => (string) $employeeId,
+        'center_ids' => [],
+        'city_wide' => true,
+        'new_program_name_en' => '',
+        'new_program_name_ar' => '',
+        'new_center_name_en' => '',
+        'new_center_name_ar' => '',
+        'is_new' => false,
+        'locked' => false,
+        'location_id' => null,
+    ];
+}
+
+/**
+ * A complete place of the proposal whose responsible has acknowledged being
+ * in charge — what `ApproveProposal` needs to approve (Y-17).
+ *
+ * @param  array<string, mixed>  $attributes  passed to ProposalLocation::factory()
+ */
+function approvablePlace(Proposal $proposal, array $attributes = []): ProposalLocation
+{
+    $cityId = insertHrCity('Place '.Str::random(5), 'مكان');
+    $employeeId = insertHrEmployee($cityId);
+
+    $row = ProposalLocation::factory()->create([
+        'proposal_id' => $proposal->id,
+        'city_id' => $cityId,
+        'program_id' => Program::factory()->create(['manager_id' => $employeeId])->id,
+        'responsible_employee_id' => $employeeId,
+        'target_beneficiaries' => 10,
+        ...$attributes,
+    ]);
+    $row->centers()->create(['center_id' => insertHrCenter($cityId, 'C'.Str::random(6))]);
+    $row->currentAssignment('responsible_employee_id')?->forceFill([
+        'status' => AssignmentStatus::Acknowledged->value,
+        'responded_at' => now(),
+    ])->save();
+
+    return $row->fresh();
+}
+
+/**
+ * One complete location-row payload for `SaveProposal`'s `locations` key: a
+ * fresh HR city, a program, a responsible who manages it, and a center of
+ * that city.
+ *
+ * Y-17: a proposal is created with its places and links no project, so every
+ * fixture that creates one through SaveProposal sends at least one of these.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function placePayload(array $overrides = []): array
+{
+    $cityId = insertHrCity('Place '.Str::random(5), 'مكان');
+    $employeeId = insertHrEmployee($cityId);
+
+    return [
+        'city_id' => $cityId,
+        'program_id' => Program::factory()->create(['manager_id' => $employeeId])->id,
+        'responsible_employee_id' => $employeeId,
+        'center_ids' => [insertHrCenter($cityId, 'C'.Str::random(6))],
+        ...$overrides,
+    ];
+}
+
+/**
  * The location row that carries this project (Y-16, D-93): the state the
  * Projects screen shows, where one entry is one row of one proposal.
  *
  * One line for the tests that navigate to `projects.index` or `projects.show`,
  * composing with any factory state the test already uses. The proposal is
  * approved unless a proposal is given, because a project exists only once
- * one was (D-84), and the row
- * mirrors what Y-11 moved onto it so `locations:verify-mirror` stays happy.
+ * one was (D-84), and the row carries the state the Projects screen shows.
  * The row takes the project's own centre when it has one and is "centre not
  * set" otherwise (D-82) — never a centre invented for it.
  */
@@ -1231,7 +1313,23 @@ function placementFixture(bool $cityWide = false): array
             ]);
             $proposal->projects()->attach($project->id, ['target_beneficiaries' => 100]);
             $row = proposalRowForProject($proposal, $project, $cityWide ? false : $centerId);
-            $row->forceFill(['responsible_employee_id' => $project->user_id])->save();
+            // Y-17: the place is what MEAL confirms a template for, so it
+            // carries the project's approved state, its period and an
+            // acknowledged appointment.
+            $row->forceFill([
+                'responsible_employee_id' => $project->user_id,
+                'status' => $project->status,
+                'start_date' => $project->start_date,
+                'end_date' => $project->end_date,
+            ])->save();
+            Assignment::query()->create([
+                'assignable_type' => 'proposal_location',
+                'assignable_id' => $row->id,
+                'field' => 'responsible_employee_id',
+                'employee_id' => (int) $project->user_id,
+                'status' => AssignmentStatus::Acknowledged->value,
+                'responded_at' => now(),
+            ]);
             $targets[] = donorReportTarget($proposal, $project, $library);
             $proposals[] = $proposal;
         }

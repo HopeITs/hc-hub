@@ -8,10 +8,7 @@ use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
-use Modules\Tracking\Enums\AssignmentStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
-use Modules\Tracking\Support\Locations\ProjectLocationMirror;
 
 /**
  * Unblocking a place its owner rejected, from the directory: the dialog's
@@ -65,19 +62,9 @@ trait UnblocksProjects
 
         $validated = $this->validate(['unblockNote' => ['nullable', 'string', 'max:1000']]);
 
-        // The owner column still lives on the project until Y-18, so the
-        // block is lifted where it was raised and the mirror carries it to
-        // every row of that project. A row with no project behind it (there
-        // is none yet, but the column is nullable) answers for itself.
-        $project = $row->project_id === null ? null : Project::query()->find($row->project_id);
-        $onProject = $project?->currentAssignment('user_id');
-
-        if ($project !== null && $onProject !== null && $onProject->status === AssignmentStatus::Rejected) {
-            $onProject->unblock(Auth::user(), $validated['unblockNote']);
-            app(ProjectLocationMirror::class)->syncAcknowledgement($project);
-        } else {
-            $assignment->unblock(Auth::user(), $validated['unblockNote']);
-        }
+        // Y-17: the place answers for itself. The block is lifted on the
+        // row's own appointment, which is where it was raised.
+        $assignment->unblock(Auth::user(), $validated['unblockNote']);
 
         $this->closeUnblockModal();
 

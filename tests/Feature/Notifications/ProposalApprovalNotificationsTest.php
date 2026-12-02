@@ -6,7 +6,6 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Actions\Proposals\ApproveProposal;
-use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
@@ -74,9 +73,9 @@ test('approving writes the approved events on the proposal and none carries an a
         'planned_date_end' => '2027-10-31',
         'requested_budget' => '987654.00',
     ]);
-    $project = Project::factory()->create();
-    $project->currentAssignment('user_id')->forceFill(['status' => AssignmentStatus::Acknowledged])->save();
-    $proposal->projects()->attach($project->id, ['target_beneficiaries' => 10]);
+    // Y-17: approval completes the proposal's places, so it needs one with
+    // an acknowledged responsible; no project is created or linked.
+    $project = approvablePlace($proposal);
 
     $this->actingAs($actor);
     app(ApproveProposal::class)->handle($proposal, ProposalStatus::Submitted, [
@@ -109,9 +108,9 @@ test('the General Manager is told when the Public Relations Manager approves a p
         'planned_date_begin' => '2026-11-01',
         'planned_date_end' => '2027-10-31',
     ]);
-    $project = Project::factory()->create();
-    $project->currentAssignment('user_id')->forceFill(['status' => AssignmentStatus::Acknowledged])->save();
-    $proposal->projects()->attach($project->id, ['target_beneficiaries' => 10]);
+    // Y-17: approval completes the proposal's places, so it needs one with
+    // an acknowledged responsible; no project is created or linked.
+    $project = approvablePlace($proposal);
 
     $this->actingAs($actor);
     app(ApproveProposal::class)->handle($proposal, ProposalStatus::Submitted, [
@@ -135,6 +134,7 @@ test('a rolled-back approval leaves no activity and no notification', function (
     $proposal = Proposal::factory()->create(['status' => ProposalStatus::Submitted, 'planned_date_begin' => '2026-11-01', 'planned_date_end' => '2027-10-31']);
     $project = Project::factory()->create();
     $proposal->projects()->attach($project->id, ['target_beneficiaries' => 10]);
+    approvablePlace($proposal);
     $before = Activity::query()->count();
 
     $this->actingAs($actor);
@@ -168,9 +168,8 @@ test('the donor approval reaches the project owner and the proposal reviewers', 
         'planned_date_begin' => '2026-11-01',
         'planned_date_end' => '2027-10-31',
     ]);
-    $project = Project::factory()->create(['user_id' => $ownerEmployee]);
-    $project->currentAssignment('user_id')->forceFill(['status' => AssignmentStatus::Acknowledged])->save();
-    $proposal->projects()->attach($project->id, ['target_beneficiaries' => 10]);
+    // Y-17: the owner is the place's responsible; no project is linked.
+    approvablePlace($proposal, ['responsible_employee_id' => $ownerEmployee]);
     DB::table('proposal_reviewers')->insert([
         'proposal_id' => $proposal->id, 'stage' => 'proposal', 'employee_id' => $reviewerEmployee,
         'slot' => 'meal_manager', 'created_at' => now(), 'updated_at' => now(),

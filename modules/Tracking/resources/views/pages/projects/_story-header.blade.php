@@ -70,8 +70,8 @@
         @if ($project->status === \Modules\Tracking\Enums\ProjectStatus::Draft && ! $project->hasActiveProposal())
             <span class="dk-pill dk-warn" data-test="no-active-proposal">{{ __('projects.no_active_proposal') }}</span>
         @endif
-        @if ($this->canStartConceptNote && $next['href'] !== route('proposals.index', ['for_project' => $project->project_id]))
-            <x-ui.button icon="plus" :href="route('proposals.index', ['for_project' => $project->project_id])" wire:navigate data-test="new-concept-note">{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</x-ui.button>
+        @if ($this->canStartConceptNote && $next['href'] !== route('proposals.index', ['for_project' => $project->id]))
+            <x-ui.button icon="plus" :href="route('proposals.index', ['for_project' => $project->id])" wire:navigate data-test="new-concept-note">{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</x-ui.button>
         @endif
         @if ($isArchived && $canArchiveProject)
             <x-ui.button tone="primary" icon="arrow-uturn-left" wire:click="restoreProject({{ $project->id }})" data-test="restore-project">{{ __('story.acts.restore') }}</x-ui.button>

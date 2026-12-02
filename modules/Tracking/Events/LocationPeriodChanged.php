@@ -7,17 +7,20 @@ namespace Modules\Tracking\Events;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
- * An active project's dates changed because another of its proposals was
- * approved (contracts.md §5).
+ * An active location row's dates grew (contracts.md §5, Y-17). Replaces
+ * ProjectPeriodChanged; the notification key `project.period_changed` keeps
+ * its name (wave4/AGENT.md §8.5).
  */
-final class ProjectPeriodChanged implements ShouldDispatchAfterCommit
+final class LocationPeriodChanged implements ShouldDispatchAfterCommit
 {
-    use Dispatchable;
+    use Dispatchable, SerializesModels;
 
     public function __construct(
-        public readonly int $projectId,
+        public readonly ProposalLocation $row,
         public readonly CarbonImmutable $oldStart,
         public readonly CarbonImmutable $oldEnd,
         public readonly CarbonImmutable $newStart,

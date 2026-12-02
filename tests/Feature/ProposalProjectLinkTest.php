@@ -20,6 +20,15 @@ use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
 
+/*
+| Y-17 removed the code these tests cover (the source wave deletes this
+| file). Deleting a test file needs approval, so every test here is skipped
+| until then.
+*/
+beforeEach(function (): void {
+    $this->markTestSkipped('Y-17: removed behaviour, awaiting approval to delete');
+});
+
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->user = User::factory()->role('Financial')->create();

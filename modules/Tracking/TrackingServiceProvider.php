@@ -18,13 +18,11 @@ use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Console\Commands\BackfillActivityStatusRows;
 use Modules\Tracking\Console\Commands\BackfillIndicatorRows;
-use Modules\Tracking\Console\Commands\BackfillLocationsFromProjects;
 use Modules\Tracking\Console\Commands\BackfillMealCoveragePlaces;
 use Modules\Tracking\Console\Commands\BackfillMonthlyReports;
 use Modules\Tracking\Console\Commands\BackfillPlanIndicatorRows;
 use Modules\Tracking\Console\Commands\BackfillPlanUpdateRows;
 use Modules\Tracking\Console\Commands\BackfillProjectMembers;
-use Modules\Tracking\Console\Commands\BackfillProposalLocations;
 use Modules\Tracking\Console\Commands\BackfillRiskRows;
 use Modules\Tracking\Console\Commands\BackfillScheduleOverrideRows;
 use Modules\Tracking\Console\Commands\BackfillScheduleRows;
@@ -33,7 +31,6 @@ use Modules\Tracking\Console\Commands\BackfillTaskRows;
 use Modules\Tracking\Console\Commands\EnsureAnnualPlans2026;
 use Modules\Tracking\Console\Commands\ImportProgramFramework;
 use Modules\Tracking\Console\Commands\ImportStrategyPillars;
-use Modules\Tracking\Console\Commands\MapProjectCenters;
 use Modules\Tracking\Console\Commands\PlaceBackfillPlanIndicators;
 use Modules\Tracking\Console\Commands\PlaceBackfillReportTemplates;
 use Modules\Tracking\Console\Commands\PrefillActiveReportTemplates;
@@ -44,15 +41,14 @@ use Modules\Tracking\Console\Commands\ScanPlanMilestones;
 use Modules\Tracking\Console\Commands\SeedIndicatorLibrary;
 use Modules\Tracking\Console\Commands\SendMonthlyDigest;
 use Modules\Tracking\Console\Commands\TemplateBackfillMonthlyReports;
-use Modules\Tracking\Console\Commands\VerifyLocationMirror;
 use Modules\Tracking\Console\TrackingSchedule;
 use Modules\Tracking\Enums\DonorAttribution;
 use Modules\Tracking\Events\FundingAgreementRecorded;
-use Modules\Tracking\Events\ProjectPeriodChanged;
+use Modules\Tracking\Events\LocationPeriodChanged;
 use Modules\Tracking\Events\ProposalStatusChanged;
 use Modules\Tracking\Events\ReportTemplateConfirmed;
 use Modules\Tracking\Listeners\GenerateExpectedTransfersOnAgreementRecorded;
-use Modules\Tracking\Listeners\GenerateMonthlyReportsForProject;
+use Modules\Tracking\Listeners\GenerateMonthlyReportsForLocation;
 use Modules\Tracking\Listeners\PrefillReportTemplates;
 use Modules\Tracking\Listeners\RebaseProposalPlanOnApproval;
 use Modules\Tracking\Listeners\ShiftActivitySchedulesOnApproval;
@@ -118,13 +114,11 @@ class TrackingServiceProvider extends ServiceProvider
         $this->commands([
             BackfillActivityStatusRows::class,
             BackfillIndicatorRows::class,
-            BackfillLocationsFromProjects::class,
             BackfillMealCoveragePlaces::class,
             BackfillMonthlyReports::class,
             BackfillProjectMembers::class,
             BackfillPlanIndicatorRows::class,
             BackfillPlanUpdateRows::class,
-            BackfillProposalLocations::class,
             BackfillRiskRows::class,
             BackfillScheduleOverrideRows::class,
             BackfillScheduleRows::class,
@@ -133,7 +127,6 @@ class TrackingServiceProvider extends ServiceProvider
             EnsureAnnualPlans2026::class,
             ImportProgramFramework::class,
             ImportStrategyPillars::class,
-            MapProjectCenters::class,
             PlaceBackfillPlanIndicators::class,
             PlaceBackfillReportTemplates::class,
             PrefillActiveReportTemplates::class,
@@ -144,7 +137,6 @@ class TrackingServiceProvider extends ServiceProvider
             SeedIndicatorLibrary::class,
             SendMonthlyDigest::class,
             TemplateBackfillMonthlyReports::class,
-            VerifyLocationMirror::class,
         ]);
 
         if (! $this->app->routesAreCached()) {
@@ -159,8 +151,8 @@ class TrackingServiceProvider extends ServiceProvider
     protected function registerListeners(): void
     {
         Event::listen(FundingAgreementRecorded::class, GenerateExpectedTransfersOnAgreementRecorded::class.'@handle');
-        Event::listen(ReportTemplateConfirmed::class, GenerateMonthlyReportsForProject::class.'@handleReportTemplateConfirmed');
-        Event::listen(ProjectPeriodChanged::class, GenerateMonthlyReportsForProject::class.'@handleProjectPeriodChanged');
+        Event::listen(ReportTemplateConfirmed::class, GenerateMonthlyReportsForLocation::class.'@handleReportTemplateConfirmed');
+        Event::listen(LocationPeriodChanged::class, GenerateMonthlyReportsForLocation::class.'@handleLocationPeriodChanged');
         Event::listen(ProposalStatusChanged::class, PrefillReportTemplates::class.'@handle');
         Event::listen(ProposalStatusChanged::class, RebaseProposalPlanOnApproval::class.'@handle');
         Event::listen(ProposalStatusChanged::class, ShiftActivitySchedulesOnApproval::class.'@handle');

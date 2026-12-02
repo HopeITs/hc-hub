@@ -6,19 +6,24 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 
 beforeEach(fn () => $this->travelTo('2026-10-14 10:00:00'));
 
 /**
- * A submitted proposal planned 2026-11-01 to 2027-10-31, with one project
- * whose owner has acknowledged and one still waiting.
+ * A submitted proposal planned 2026-11-01 to 2027-10-31, with two places of
+ * its own: one whose responsible has acknowledged and one still waiting.
  *
- * @return array{proposal: Proposal, ready: Project, waiting: Project}
+ * Y-17: a place IS a location row of the proposal (D-93), so there is no
+ * project anywhere in this fixture.
+ *
+ * @return array{proposal: Proposal, ready: ProposalLocation, waiting: ProposalLocation}
  */
 function proposalReadyToApprove(): array
 {
@@ -27,10 +32,25 @@ function proposalReadyToApprove(): array
         'planned_date_begin' => '2026-11-01',
         'planned_date_end' => '2027-10-31',
     ]);
-    $ready = Project::factory()->create(['name' => 'Ready project']);
-    $ready->currentAssignment('user_id')->forceFill(['status' => AssignmentStatus::Acknowledged])->save();
-    $waiting = Project::factory()->create(['name' => 'Waiting project']);
-    $proposal->projects()->attach([$ready->id => ['target_beneficiaries' => 10], $waiting->id => ['target_beneficiaries' => 10]]);
+
+    $place = function (string $label) use ($proposal): ProposalLocation {
+        $cityId = insertHrCity($label, 'مكان');
+        $employeeId = insertHrEmployee($cityId);
+        $row = ProposalLocation::factory()->create([
+            'proposal_id' => $proposal->id,
+            'city_id' => $cityId,
+            'program_id' => Program::factory()->create(['manager_id' => $employeeId])->id,
+            'responsible_employee_id' => $employeeId,
+            'target_beneficiaries' => 10,
+        ]);
+        $row->centers()->create(['center_id' => insertHrCenter($cityId, 'C'.Str::random(6))]);
+
+        return $row->fresh();
+    };
+
+    $ready = $place('Ready place');
+    $ready->currentAssignment('responsible_employee_id')->forceFill(['status' => AssignmentStatus::Acknowledged])->save();
+    $waiting = $place('Waiting place');
 
     return ['proposal' => $proposal, 'ready' => $ready, 'waiting' => $waiting];
 }
@@ -73,8 +93,8 @@ test('the dialog pre-fills the planned dates and previews each project in Englis
         ->assertSee(__('proposals.approval_outcome_waiting'));
 
     expect($component->instance()->approvalPreview)->toBe([
-        $ready->id => ['name' => 'Ready project', 'outcome' => 'funded'],
-        $waiting->id => ['name' => 'Waiting project', 'outcome' => 'waiting'],
+        $ready->id => ['name' => $ready->label(), 'outcome' => 'funded'],
+        $waiting->id => ['name' => $waiting->label(), 'outcome' => 'waiting'],
     ]);
 })->with(['en', 'ar']);
 
@@ -165,16 +185,30 @@ test('a proposal that cannot be approved does not open the dialog', function () 
     approveModal('Public Relations Manager', $proposal)->assertSet('showApproveModal', false);
 });
 
-test('the preview names extended and skipped projects too', function () {
+test('the preview names extended and skipped places too', function () {
     ['proposal' => $proposal] = proposalReadyToApprove();
-    $active = Project::factory()->active()->create(['name' => 'Running project']);
-    $archived = Project::factory()->status(ProjectStatus::Archived)->create(['name' => 'Archived project']);
-    $proposal->projects()->attach([$active->id => ['target_beneficiaries' => 10], $archived->id => ['target_beneficiaries' => 10]]);
+
+    $place = function (ProjectStatus $status) use ($proposal): ProposalLocation {
+        $cityId = insertHrCity('Place '.Str::random(5), 'مكان');
+        $row = ProposalLocation::factory()->complete()->create([
+            'proposal_id' => $proposal->id,
+            'city_id' => $cityId,
+            'status' => $status,
+            'start_date' => '2026-11-01',
+            'end_date' => '2027-10-31',
+        ]);
+        $row->centers()->create(['center_id' => insertHrCenter($cityId, 'C'.Str::random(6))]);
+
+        return $row->fresh();
+    };
+
+    $active = $place(ProjectStatus::Active);
+    $archived = $place(ProjectStatus::Archived);
 
     $outcomes = collect(approveModal('Public Relations Manager', $proposal)->instance()->approvalPreview)->pluck('outcome', 'name');
 
-    expect($outcomes['Running project'])->toBe('extended')
-        ->and($outcomes['Archived project'])->toBe('skipped');
+    expect($outcomes[$active->label()])->toBe('extended')
+        ->and($outcomes[$archived->label()])->toBe('skipped');
 });
 
 test('an approval that fails for a reason other than validation leaves no evidence file behind', function () {

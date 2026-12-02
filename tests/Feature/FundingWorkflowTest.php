@@ -10,7 +10,6 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\TransfersTracking;
@@ -122,7 +121,7 @@ test('a new proposal opens its status history, and editing it never changes the 
     $component = Livewire::actingAs($user)->test('tracking::proposals.index')
         ->call('openCreateModal')
         ->set('name', 'Winter response')
-        ->set('donorId', (string) insertDonor())->set('projectIds', [(string) Project::factory()->create()->id])->set('internalProjectNumber', 'HC-2026-051')
+        ->set('donorId', (string) insertDonor())->set('locations.0', proposalPlaceRow())->set('internalProjectNumber', 'HC-2026-051')
         ->set('plannedDateBegin', '2026-01-01')
         ->set('plannedDateEnd', '2026-12-31')
         ->call('saveProposal')
