@@ -6,7 +6,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\TaskPriority;
 use Modules\Tracking\Enums\TaskStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Task;
 
 beforeEach(function () {
@@ -63,7 +62,7 @@ test('the task being deleted cannot be swapped from the browser', function () {
 });
 
 test('adding a task on a project needs tasks.create', function () {
-    $slug = rowFor(Project::factory()->create())->slug;
+    $slug = placeRow()->slug;
 
     Livewire::actingAs($this->assignee)->test('tracking::projects.show', ['project' => $slug])->call('openAddTaskModal')->assertForbidden();
     Livewire::actingAs(userWithRole('Media Team'))->test('tracking::projects.show', ['project' => $slug])->call('openAddTaskModal')->assertOk();

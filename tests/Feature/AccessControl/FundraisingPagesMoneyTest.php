@@ -7,7 +7,6 @@ use Livewire\Livewire;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\TransfersTracking;
 
@@ -202,10 +201,8 @@ function seedProposalPaperwork(): array
 {
     Storage::fake('local');
     ['proposal' => $proposal] = seedMoneyPagesFixture();
-    $project = Project::factory()->create();
-    $proposal->projects()->attach($project);
     // Y-16 (D-93): grant paper is filed on the place the proposal pays for.
-    $row = proposalRowForProject($proposal, $project);
+    $row = placeRow(['proposal_id' => $proposal->id]);
 
     $file = fn (string $mediableType, int $mediableId, MediaCollection $collection, string $name): Media => Media::factory()->create([
         'mediable_type' => $mediableType,

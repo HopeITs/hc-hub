@@ -5,7 +5,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Actions\Tasks\MoveTask;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
@@ -17,13 +16,11 @@ use Modules\Tracking\Models\Task;
 
 beforeEach(function () {
     $this->program = Program::factory()->create();
-    $this->project = Project::factory()->create(['program_id' => $this->program->id, 'name' => 'Wells Project']);
-    $this->otherProject = Project::factory()->create(['program_id' => $this->program->id, 'name' => 'Pumps Project']);
+    $this->row = placeRowFrom(['program_id' => $this->program->id, 'name' => 'Wells Project']);
+    $this->otherRow = placeRowFrom(['program_id' => $this->program->id, 'name' => 'Pumps Project']);
     $this->manager = userWithRole('General Manager', insertHrEmployee());
     // Y-16 (D-93): a task lives at a place, and moves between the places of
     // its program.
-    $this->row = rowFor($this->project);
-    $this->otherRow = rowFor($this->otherProject);
     $this->task = Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $this->row->id]);
     $this->subtask = Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $this->row->id, 'parent_task_id' => $this->task->id]);
 });
@@ -41,12 +38,12 @@ test('the task page lists every place in the program and marks the current one',
 });
 
 test('a task never moves outside its program', function () {
-    $foreignProject = Project::factory()->create();
+    $foreignRow = placeRow();
 
     Livewire::actingAs($this->manager)
         ->test('tracking::tasks.show', ['task' => $this->task])
         ->call('openMoveModal')
-        ->set('moveTarget', 'project:'.$foreignProject->id)
+        ->set('moveTarget', 'location:'.$foreignRow->id)
         ->call('moveTask')
         ->assertSet('showMoveModal', true);
 

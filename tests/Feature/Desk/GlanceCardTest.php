@@ -6,7 +6,6 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
 
@@ -25,8 +24,8 @@ function glanceFor(User $user): array
 test('figures are computed with their trend: new running projects are good, more late tasks are bad', function () {
     Activity::withoutRecording(function (): void {
         // Y-16 (D-93): At a glance counts running places.
-        rowFor(Project::factory()->create(['status' => ProjectStatus::Active, 'start_date' => '2026-09-02']));
-        rowFor(Project::factory()->create(['status' => ProjectStatus::Active, 'start_date' => '2026-03-01']));
+        placeRowFrom(['status' => ProjectStatus::Active, 'start_date' => '2026-09-02']);
+        placeRowFrom(['status' => ProjectStatus::Active, 'start_date' => '2026-03-01']);
         Task::factory()->create(['due_date' => '2026-09-10', 'status' => TaskStatus::Todo, 'created_at' => '2026-08-01']);
         Task::factory()->create(['due_date' => '2026-09-12', 'status' => TaskStatus::InProgress, 'created_at' => '2026-08-01']);
     });

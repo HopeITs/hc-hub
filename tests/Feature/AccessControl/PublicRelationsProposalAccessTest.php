@@ -6,7 +6,6 @@ use Modules\Tracking\Actions\Proposals\TransitionProposal;
 use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Donor;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 
@@ -36,7 +35,6 @@ test('the fundraiser moves a concept note to review, which needs proposals.updat
         'requested_budget' => '120000.00',
         'requested_currency' => Currency::Usd,
     ]);
-    $proposal->projects()->attach(Project::factory()->create()->id, ['target_beneficiaries' => 400]);
     ProposalLocation::factory()->for($proposal)->complete()->create();
 
     $this->actingAs($this->fundraiser);

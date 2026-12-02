@@ -14,7 +14,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReportStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\ReportFile;
@@ -49,7 +48,7 @@ function uploadSurface(string $kind): array
     return match ($kind) {
         'project' => (function (): array {
             // Y-16 (D-93): files hang off the location row, and the page is the row's.
-            $location = rowFor(Project::factory()->create());
+            $location = placeRow();
             $user = User::factory()->role('General Manager')->create();
 
             return [
@@ -60,7 +59,7 @@ function uploadSurface(string $kind): array
                 'row' => fn () => Media::query()->where('mediable_type', 'proposal_location')->where('mediable_id', $location->id)->latest('id')->firstOrFail(),
                 'download' => fn (Model $row) => route('projects.files.download', [$location, $row]),
                 'preview' => fn (Model $row) => route('projects.files.download', [$location, $row]),
-                'foreignDownload' => fn (Model $row) => route('projects.files.download', [rowFor(Project::factory()->create()), $row]),
+                'foreignDownload' => fn (Model $row) => route('projects.files.download', [placeRow(), $row]),
                 'edit' => null,
             ];
         })(),

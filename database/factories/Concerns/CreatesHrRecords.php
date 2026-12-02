@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Concerns;
 
+use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Hr\Models\Department;
 use Modules\Hr\Models\Employee;
@@ -19,6 +20,14 @@ trait CreatesHrRecords
     protected function createHrCity(): int
     {
         return City::factory()->create()->id;
+    }
+
+    /**
+     * Create an HR center of a city and return its id.
+     */
+    protected function createHrCenter(int $cityId): int
+    {
+        return Center::factory()->create(['city_id' => $cityId])->id;
     }
 
     /**

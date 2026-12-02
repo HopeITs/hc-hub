@@ -10,13 +10,13 @@ use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Strategy;
 
 /**
- * Demo delivery under the first four programs: annual plans, projects,
- * proposals and the links between them.
+ * Demo delivery under the first four programs: annual plans, proposals
+ * and the places (location rows) they deliver at.
  *
  * Programs, their managers and strategies are not touched here: programs come
  * from HR (ProgrammeSeeder) and strategies from StrategySeeder. A program with
@@ -50,21 +50,6 @@ class DemoDeliverySeeder extends Seeder
                 ]);
             }
 
-            // One active project and one closed one per program, so every
-            // lifecycle filter in the UI has something on both sides of it.
-            $projects = Project::factory(2)
-                ->sequence(
-                    ['status' => ProjectStatus::Active],
-                    ['status' => ProjectStatus::Closed],
-                )
-                // One random owner per project, written to both owner columns.
-                ->state(fn (): array => ['owner_employee_id' => $employeeIds->random()])
-                ->create([
-                    'name' => fn (): string => $name.' Community Response '.fake()->unique()->numerify('###'),
-                    'program_id' => $program->id,
-                    'city_id' => fn (): int => $cityIds->random(),
-                ]);
-
             $proposal = Proposal::factory()->running()->create([
                 'donor_id' => $donors->random()->id,
                 'name' => $name.' Emergency Response',
@@ -73,7 +58,22 @@ class DemoDeliverySeeder extends Seeder
                 'planned_date_end' => $strategy->start_year.'-12-31',
             ]);
 
-            $proposal->projects()->attach($projects->pluck('id'));
+            // One active place and one closed one per program, so every
+            // lifecycle filter in the UI has something on both sides of it.
+            // Y-18: a place is a row of its proposal.
+            $cities = $cityIds->shuffle()->values();
+
+            foreach ([ProjectStatus::Active, ProjectStatus::Closed] as $position => $status) {
+                $cityId = $cities->get($position) ?? $cities->first();
+
+                ProposalLocation::factory()->{$status->value}()->create([
+                    'proposal_id' => $proposal->id,
+                    'city_id' => $cityId,
+                    'program_id' => $position > 0 && $cityId === $cities->first() ? null : $program->id,
+                    'responsible_employee_id' => $employeeIds->random(),
+                    'sort' => $position + 1,
+                ]);
+            }
 
             DonorProposal::factory()->create([
                 'proposal_id' => $proposal->id,

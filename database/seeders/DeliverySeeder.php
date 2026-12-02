@@ -8,7 +8,7 @@ use Database\Seeders\Concerns\PicksHrRecords;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TaskAssignee;
@@ -31,22 +31,13 @@ class DeliverySeeder extends Seeder
         $users = User::query()->get();
         $employeeIds = $this->hrEmployeeIds();
 
-        Project::query()->with('proposals')->each(function (Project $project) use ($users, $employeeIds): void {
-            Risk::factory(2)->create([
-                'project_id' => $project->id,
-            ]);
+        // Y-18: the places are location rows, of one proposal each.
+        ProposalLocation::query()->each(function (ProposalLocation $project) use ($users, $employeeIds): void {
+            Risk::factory(2)->onRow($project)->create();
 
-            Risk::factory()->happened()->create([
-                'project_id' => $project->id,
-            ]);
+            Risk::factory()->onRow($project)->happened()->create();
 
             $this->seedMedia($project, $users);
-
-            $proposal = $project->proposals->first();
-
-            if ($proposal === null) {
-                return;
-            }
 
             $this->seedTasks($project, $users, $employeeIds);
         });
@@ -61,11 +52,11 @@ class DeliverySeeder extends Seeder
      *
      * @param  Collection<int, User>  $users
      */
-    protected function seedMedia(Project $project, Collection $users): void
+    protected function seedMedia(ProposalLocation $project, Collection $users): void
     {
         foreach ([MediaCollection::Proposal, MediaCollection::Agreement, MediaCollection::Photo] as $collection) {
             Media::factory()->inCollection($collection)->create([
-                'mediable_type' => 'project',
+                'mediable_type' => 'proposal_location',
                 'mediable_id' => $project->id,
                 'uploaded_by' => $users->random()->id,
             ]);
@@ -78,18 +69,18 @@ class DeliverySeeder extends Seeder
      * @param  Collection<int, User>  $users
      * @param  Collection<int, int>  $employeeIds
      */
-    protected function seedTasks(Project $project, $users, Collection $employeeIds): void
+    protected function seedTasks(ProposalLocation $project, $users, Collection $employeeIds): void
     {
         $assignee = TaskAssignee::factory()->state(fn (): array => ['employee_id' => $employeeIds->random()]);
 
         $open = Task::factory(2)->has($assignee, 'taskAssignees')->create([
-            'source_type' => 'project',
+            'source_type' => 'proposal_location',
             'source_id' => $project->id,
             'created_by' => fn (): int => $users->random()->id,
         ]);
 
         $done = Task::factory()->completed()->has($assignee, 'taskAssignees')->create([
-            'source_type' => 'project',
+            'source_type' => 'proposal_location',
             'source_id' => $project->id,
             'created_by' => $users->random()->id,
         ]);

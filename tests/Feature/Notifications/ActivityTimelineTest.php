@@ -6,7 +6,6 @@ use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Strategy;
@@ -109,7 +108,7 @@ test('the task page folds its activity and builds the timeline only when opened'
 });
 
 test('the project Story shows its activity timeline in the side column', function () {
-    $project = Activity::withoutRecording(fn () => rowFor(Project::factory()->create()));
+    $project = Activity::withoutRecording(fn () => placeRow());
 
     Livewire::actingAs(Activity::withoutRecording(fn () => User::factory()->create()))->test('tracking::projects.show', ['project' => $project->slug])
         ->assertSeeLivewire('activity.timeline');

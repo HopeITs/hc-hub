@@ -9,7 +9,6 @@ use Modules\Tracking\Actions\Locations\CloseLocation;
 use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\Assignment;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
 
 /*
@@ -23,11 +22,10 @@ beforeEach(function () {
     $this->owner = userWithRole('Team Member', $this->ownerEmployee);
     $this->manager = userWithRole('Managers');
     $this->actingAs($this->manager);
-    $project = Project::factory()->active()->create([
+    $this->row = placeRowFrom([
         'user_id' => $this->ownerEmployee,
         'program_id' => Program::factory()->create(['manager_id' => insertHrEmployee()])->id,
-    ]);
-    $this->row = rowFor($project);
+    ], 'active');
     auth()->logout();
 
     $this->close = fn ($user) => Livewire::actingAs($user)->test('tracking::projects.show', ['project' => $this->row->slug]);

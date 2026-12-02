@@ -6,7 +6,6 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Strategy;
@@ -21,7 +20,7 @@ dataset('module pages', [
     'annual plans' => [fn (): string => route('annual-plans.index')],
     'annual plan' => [fn (): string => route('annual-plans.show', AnnualPlan::factory()->create())],
     'projects' => [fn (): string => route('projects.index')],
-    'project' => [fn (): string => route('projects.show', rowFor(Project::factory()->create()))],
+    'project' => [fn (): string => route('projects.show', placeRow())],
     'risks' => [fn (): string => route('risks.index')],
     'results' => [fn (): string => route('results.index')],
     'indicators' => [fn (): string => route('indicators.index')],

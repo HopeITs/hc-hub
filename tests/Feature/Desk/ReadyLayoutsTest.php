@@ -17,7 +17,6 @@ use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\IndicatorProgress;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
@@ -423,8 +422,8 @@ test('passed deadlines are the fundraising role\'s to answer for: red for it, am
 
 test('the delivery signal states what the projects card shows by default: every place, for an owner too', function () {
     $owner = userWithRole('Managers', insertHrEmployee());
-    Project::factory()->count(2)->create(['user_id' => $owner->employee_id])->each(fn (Project $project) => rowFor($project));
-    Project::factory()->count(3)->create()->each(fn (Project $project) => rowFor($project));
+    collect(range(1, 2))->each(fn () => placeRow(['responsible_employee_id' => $owner->employee_id]));
+    collect(range(1, 3))->each(fn () => placeRow());
     $bystander = userWithRole('General Manager', insertHrEmployee());
 
     expect(deskCardCount($owner, 'projects'))->toBe(5)
@@ -435,8 +434,8 @@ test('the delivery signal states what the projects card shows by default: every 
 
 test('a late place is critical only for the person who owns it', function () {
     $owner = userWithRole('Managers', insertHrEmployee());
-    rowFor(Project::factory()->create(['user_id' => $owner->employee_id, 'status' => ProjectStatus::Active, 'end_date' => '2026-09-01']));
-    rowFor(Project::factory()->create(['status' => ProjectStatus::Active]));
+    placeRowFrom(['user_id' => $owner->employee_id, 'status' => ProjectStatus::Active, 'end_date' => '2026-09-01']);
+    placeRowFrom(['status' => ProjectStatus::Active]);
 
     expect(readySignalsFor($owner)['delivery'])->toMatchArray(['tone' => 'critical', 'count' => 1])
         ->and(readySignalsFor(userWithRole('General Manager', insertHrEmployee()))['delivery'])->toMatchArray(['tone' => 'warn', 'count' => 1]);
@@ -498,8 +497,8 @@ test('for a leader, red stays on their own late work and the suggestion keeps it
     $admin = userWithRole('Super Admin', insertHrEmployee());
     readyTargets(red: 11, onPace: 1);
     TransfersTracking::factory()->count(4)->create(['scheduled_date' => '2026-09-01']);
-    rowFor(Project::factory()->create(['status' => ProjectStatus::Active, 'end_date' => '2026-09-01']));
-    rowFor(Project::factory()->create(['status' => ProjectStatus::Active]));
+    placeRowFrom(['status' => ProjectStatus::Active, 'end_date' => '2026-09-01']);
+    placeRowFrom(['status' => ProjectStatus::Active]);
     readyTask($admin, $admin->employee_id, '2026-09-01');
 
     $signals = app(ReadyLayoutSignals::class)->for(tap($admin, fn (User $user) => test()->actingAs($user)), ['total' => 9, 'late' => 5]);

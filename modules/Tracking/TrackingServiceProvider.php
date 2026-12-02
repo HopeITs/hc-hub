@@ -35,6 +35,7 @@ use Modules\Tracking\Console\Commands\PlaceBackfillPlanIndicators;
 use Modules\Tracking\Console\Commands\PlaceBackfillReportTemplates;
 use Modules\Tracking\Console\Commands\PrefillActiveReportTemplates;
 use Modules\Tracking\Console\Commands\PrepareMonthlyReports;
+use Modules\Tracking\Console\Commands\ProjectsRetireAudit;
 use Modules\Tracking\Console\Commands\RemindAnnualPlanUpdates;
 use Modules\Tracking\Console\Commands\RemindProposalOwners;
 use Modules\Tracking\Console\Commands\ScanPlanMilestones;
@@ -131,6 +132,7 @@ class TrackingServiceProvider extends ServiceProvider
             PlaceBackfillReportTemplates::class,
             PrefillActiveReportTemplates::class,
             PrepareMonthlyReports::class,
+            ProjectsRetireAudit::class,
             RemindAnnualPlanUpdates::class,
             RemindProposalOwners::class,
             ScanPlanMilestones::class,

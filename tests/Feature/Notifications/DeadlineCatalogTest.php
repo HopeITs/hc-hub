@@ -9,10 +9,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\User;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Task;
@@ -38,7 +36,7 @@ test('the catalog lists open dated items with their direct people and closes the
 
         return [
             'report' => Report::factory()->reviewed()->create(['planned_date' => '2026-09-29'])->id,
-            'project' => Project::factory()->status(ProjectStatus::Closed)->create(['end_date' => '2026-09-28'])->id,
+            'proposal_location' => placeRowFrom(['end_date' => '2026-09-28'], 'closed')->id,
         ];
     });
 
