@@ -1087,3 +1087,21 @@ test('the relation tabs carry an id, a test hook and an alert dot with its text'
         ->and($html)->toContain('<span class="sr-only">Past due</span>')
         ->and(substr_count($html, 'rounded-full bg-primary'))->toBe(1);
 });
+
+test('the detail header shows a destructive action even when it is the only menu item', function () {
+    $html = Blade::render(<<<'BLADE'
+        <x-ui.detail-header title="Leave request">
+            <x-slot:menuDanger><flux:menu.item variant="danger" data-test="withdraw">Withdraw</flux:menu.item></x-slot:menuDanger>
+        </x-ui.detail-header>
+        BLADE);
+
+    expect($html)->toContain('data-action-menu')
+        ->and($html)->toContain('data-test="withdraw"')
+        ->and($html)->not->toContain('data-flux-menu-separator');
+});
+
+test('the detail header title is the page heading', function () {
+    $html = Blade::render('<x-ui.detail-header title="Water Security" />');
+
+    expect($html)->toMatch('/<h1[^>]*>\s*Water Security\s*<\/h1>/');
+});

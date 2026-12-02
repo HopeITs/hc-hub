@@ -18,7 +18,10 @@
     <flux:menu>
         {{ $slot }}
         @isset($danger)
-            <flux:menu.separator />
+            {{-- Inside a Livewire page an empty slot still carries morph marker comments. --}}
+            @if (trim((string) preg_replace('/<!--.*?-->/s', '', (string) $slot)) !== '')
+                <flux:menu.separator />
+            @endif
             {{ $danger }}
         @endisset
     </flux:menu>
