@@ -9,11 +9,11 @@
                 @endif
             </p>
             @if ($scopeLabel !== null)
-                <button type="button" wire:click="clearIndicatorScope" class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-secondary-dark bg-secondary-dark px-3 py-1 text-xs font-semibold text-white hover:opacity-90 dark:border-ink dark:bg-ink dark:text-surface-0" data-test="indicator-scope-chip">
+                <x-ui.button tone="inverse" size="sm" class="max-w-full rounded-full" wire:click="clearIndicatorScope" data-test="indicator-scope-chip">
                     <span class="truncate">{{ $scopeLabel }}</span>
                     <flux:icon.x-mark variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
                     <span class="sr-only">{{ __('common.reset_filters') }}</span>
-                </button>
+                </x-ui.button>
             @endif
         </div>
 
@@ -83,7 +83,7 @@
                                     ])>
                                         <div class="flex min-w-0 flex-col gap-1.5">
                                             <div class="flex flex-wrap items-center gap-2">
-                                                <a href="{{ route('indicators.index', ['inspect' => $targetIndicator->id]) }}" wire:navigate class="text-[15px] font-semibold leading-snug hover:text-primary dark:hover:text-brand-text hover:underline"><bdi>{{ $targetIndicator->name }}</bdi></a>
+                                                <a href="{{ route('indicators.index', ['inspect' => $targetIndicator->id]) }}" wire:navigate class="type-heading hover:text-primary dark:hover:text-brand-text hover:underline"><bdi>{{ $targetIndicator->name }}</bdi></a>
                                                 <x-ui.enum-badge :case="$target->period" />
                                             </div>
 
@@ -96,7 +96,7 @@
                                             @endforeach
 
                                             {{-- Where it belongs, in one line. The links, donors and money are behind Details. --}}
-                                            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-secondary-medium dark:text-ink-muted">
+                                            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary-medium dark:text-ink-muted">
                                                 <span class="inline-flex items-center gap-1 font-medium">
                                                     @if ($isProposal)
                                                         <flux:icon.document-text variant="micro" class="size-3.5" aria-hidden="true" />
@@ -123,7 +123,7 @@
                                         <div class="flex flex-col gap-1.5">
                                             <div class="flex items-baseline justify-between gap-3">
                                                 <span class="shrink-0 whitespace-nowrap text-sm font-semibold {{ $statusMeta[$rowStatus]['text'] }}" data-test="target-status-{{ $target->id }}">{{ $statusMeta[$rowStatus]['label'] }}</span>
-                                                <span class="min-w-0 text-end text-[13px] tabular-nums text-secondary-medium dark:text-ink-muted" dir="ltr">
+                                                <span class="min-w-0 text-end text-sm tabular-nums text-secondary-medium dark:text-ink-muted" dir="ltr">
                                                     <span class="font-semibold text-secondary-dark dark:text-ink">{{ $formatValue($actualAmount) }}{{ $unitSuffix }}</span>
                                                     {{ __('targets.of_target', ['target' => $formatValue($targetAmount).$unitSuffix]) }}
                                                     @if ($unitWord !== null)
@@ -183,7 +183,7 @@
                                     @if ($isExpanded)
                                         <div id="target-details-{{ $target->id }}" class="mb-3 me-2 ms-6 mt-1 flex flex-col gap-4" data-test="target-details-{{ $target->id }}">
                                             {{-- Where it was committed: the plan or proposal, its program or donors, the project. --}}
-                                            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-secondary-medium dark:text-ink-muted">
+                                            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary-medium dark:text-ink-muted">
                                                 <span class="font-semibold text-secondary-dark dark:text-ink">{{ __('targets.where_committed') }}:</span>
                                                 @if ($sourceLabel !== null)
                                                     @if ($sourceUrl !== null)
@@ -256,7 +256,7 @@
                                                         @foreach ($this->expandedReports as $report)
                                                             <li wire:key="target-report-{{ $report->id }}">
                                                                 <a href="{{ route('reports.show', $report) }}" wire:navigate class="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-md px-3 py-2.5 transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:outline-secondary-medium @2xl/directory:grid-cols-[minmax(0,1fr)_auto_auto_auto] dark:hover:bg-white/[0.04]">
-                                                                    <span class="flex min-w-0 flex-col text-[13px] font-medium">
+                                                                    <span class="flex min-w-0 flex-col text-sm font-medium">
                                                                         <span class="truncate">
                                                                             @if ($report->period_start && $report->period_end)
                                                                                 {{ $report->period_start->translatedFormat(__('formats.date')) }} – {{ $report->period_end->translatedFormat(__('formats.date')) }}

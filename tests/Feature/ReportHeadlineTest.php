@@ -44,7 +44,7 @@ test('a pressed button says how many it shows and how to show all again', functi
         ->assertSeeHtml('data-test="focus-tab-clear-attention"')
         ->assertDontSeeHtml('data-test="focus-tab-clear-approved"')
         ->assertSeeText('Showing 2 of 4 reports.')
-        ->assertSeeHtml('wire:click="setFocus(\'attention\')" class="cursor-pointer')
+        ->assertSeeHtml('data-test="focus-show-all"')
         ->call('setFocus', 'attention')
         ->assertDontSeeHtml('data-test="focus-showing"')
         ->assertDontSeeHtml('data-test="focus-tab-clear-attention"');

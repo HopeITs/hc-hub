@@ -79,7 +79,7 @@
 
                             @can('update', $report)
                                 <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditFileModal({{ $file->id }})" :aria-label="__('common.edit_name', ['name' => $fileName])" data-test="edit-file-button" />
-                                <x-ui.button tone="ghost" size="icon" icon="trash" class="text-primary! dark:text-brand-text! hover:bg-status-critical-soft!" wire:click="confirmDeleteFile({{ $file->id }})" :aria-label="__('common.delete_name', ['name' => $fileName])" data-test="delete-file-button" />
+                                <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDeleteFile({{ $file->id }})" :aria-label="__('common.delete_name', ['name' => $fileName])" data-test="delete-file-button" />
                             @endcan
                         </div>
                     </li>

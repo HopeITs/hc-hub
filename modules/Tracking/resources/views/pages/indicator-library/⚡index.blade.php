@@ -119,10 +119,7 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
             </x-ui.header-filter-select>
 
             <div class="contents" x-data="{ open: @js($level !== '' || $measure !== '' || $collector !== '' || $english !== '') }">
-                <button type="button" class="dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
-                    <flux:icon.adjustments-horizontal variant="micro" class="size-4" />
-                    {{ __('indicator_library.more_filters') }}
-                </button>
+                <x-ui.button tone="action" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('indicator_library.more_filters') }}</x-ui.button>
 
                 <div class="contents" x-show="open" x-cloak>
                     <x-ui.header-filter-select :label="__('indicator_library.level')" wire:model.live="level" :value="$level">

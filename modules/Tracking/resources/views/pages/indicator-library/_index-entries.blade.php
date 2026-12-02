@@ -50,7 +50,7 @@
                             </div>
 
                             <div class="min-w-0 flex-1">
-                                <p class="text-[15px] font-semibold leading-snug"><bdi>{{ $displayName }}</bdi></p>
+                                <p class="type-heading"><bdi>{{ $displayName }}</bdi></p>
                                 @if ($secondaryName !== null)
                                     <p class="mt-0.5 text-sm text-secondary-medium dark:text-ink-muted"><bdi>{{ $secondaryName }}</bdi></p>
                                 @endif

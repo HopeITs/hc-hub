@@ -165,10 +165,7 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
             </x-ui.header-filter-select>
 
             <div class="contents" x-data="{ open: @js($sourceType !== '' || $location !== '' || $period !== '' || $donor !== '' || $year !== '') }">
-                <button type="button" class="dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
-                    <flux:icon.adjustments-horizontal variant="micro" class="size-4" />
-                    {{ __('targets.more_filters') }}
-                </button>
+                <x-ui.button tone="action" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('targets.more_filters') }}</x-ui.button>
 
                 <div class="contents" x-show="open" x-cloak>
                     <x-ui.header-filter-select :label="__('targets.committed_in')" wire:model.live="sourceType" :value="$sourceType">

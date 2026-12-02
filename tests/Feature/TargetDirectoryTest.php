@@ -287,7 +287,7 @@ test('a pressed status button says how many targets it shows and how to show all
         ->call('filterStatus', 'achieved')
         ->assertSeeHtml('data-test="status-filter-clear-achieved"')
         ->assertSeeText('Showing 0 of 2 targets.')
-        ->assertSeeHtml('data-test="status-show-all"')
+        ->assertSeeHtml('data-test="focus-show-all"')
         ->call('filterStatus', 'achieved')
         ->assertDontSeeHtml('data-test="status-showing"')
         ->assertDontSeeHtml('data-test="status-filter-clear-achieved"');
