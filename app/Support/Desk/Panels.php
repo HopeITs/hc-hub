@@ -763,45 +763,6 @@ final class Panels
     }
 
     /**
-     * Which Desk panels the person pinned to the top (in the order they
-     * pinned them) and which they folded into a small tile, as saved on
-     * users.desk_panel_flags. Anything malformed is dropped; panels no
-     * longer on the Desk are left for the caller to filter.
-     *
-     * @return array{pinned: list<string>, folded: list<string>}
-     */
-    public function flagsFor(User $user): array
-    {
-        $stored = is_array($user->desk_panel_flags) ? $user->desk_panel_flags : [];
-        $list = fn (string $key): array => array_values(array_unique(array_filter(is_array($stored[$key] ?? null) ? $stored[$key] : [], is_string(...))));
-
-        return ['pinned' => $list('pinned'), 'folded' => $list('folded')];
-    }
-
-    /**
-     * The layout with its pinned panels first, in the order they were
-     * pinned, and every other panel after them in its own order. The cards
-     * trade places, never shapes (as Move did): every slot keeps its size,
-     * so pinning can never open a hole in the Desk.
-     *
-     * @param  list<array{panel: string, size: string, cols: int, rows: int}>  $layout
-     * @param  list<string>  $pinned
-     * @return list<array{panel: string, size: string, cols: int, rows: int}>
-     */
-    public function pinnedFirst(array $layout, array $pinned): array
-    {
-        $order = array_column($layout, 'panel');
-        $first = array_values(array_intersect($pinned, $order));
-        $wanted = [...$first, ...array_values(array_diff($order, $first))];
-
-        if ($wanted === $order) {
-            return $layout;
-        }
-
-        return array_map(fn (array $slot, string $panel): array => $this->sized($panel, $slot['size'], $slot['cols'], $slot['rows']), $layout, $wanted);
-    }
-
-    /**
      * The layout cut into rows, in order: a card that would pass the
      * twelfth column starts the next row.
      *

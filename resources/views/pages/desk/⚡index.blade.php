@@ -271,84 +271,13 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
             $layout = $panels->flush(array_values(array_filter($layout, fn (array $entry): bool => ! Shortcuts::isShortcut($entry['panel']))));
         }
 
-        if ($layout === null) {
-            // Back to the role's layout: nothing is pinned or folded any more.
-            $user->desk_layout = null;
-            $user->desk_panel_flags = null;
-        } else {
-            $flags = $panels->flagsFor($user);
-            $placed = array_column($layout, 'panel');
-            $pinned = array_values(array_intersect($flags['pinned'], $placed));
-            $folded = array_values(array_intersect($flags['folded'], $placed));
-
-            $user->desk_layout = $panels->pinnedFirst(array_values($layout), $pinned);
-            $user->desk_panel_flags = $pinned === [] && $folded === [] ? null : ['pinned' => $pinned, 'folded' => $folded];
-        }
+        /* users.desk_panel_flags (the removed pin and collapse) is no longer read or written; a value saved there is ignored. */
+        $user->desk_layout = $layout === null ? null : array_values($layout);
 
         // Someone who has arranged their Desk has found their way around it: no first-run welcome after this.
         $user->page_prefs = [...($user->page_prefs ?? []), self::WelcomedPref => true];
         $user->save();
-        unset($this->layout, $this->panelFlags, $this->firstRun);
-    }
-
-    /**
-     * The panels on the Desk that are pinned to the top (in pin order) and
-     * folded into tiles, for the panels' menus and desk-fold.js.
-     *
-     * @return array{pinned: list<string>, folded: list<string>}
-     */
-    #[Computed]
-    public function panelFlags(): array
-    {
-        $flags = app(Panels::class)->flagsFor(auth()->user());
-        $placed = array_column($this->layout, 'panel');
-
-        return [
-            'pinned' => array_values(array_intersect($flags['pinned'], $placed)),
-            'folded' => array_values(array_intersect($flags['folded'], $placed)),
-        ];
-    }
-
-    /**
-     * A panel menu's Pin to top / Unpin: a pinned panel goes after the ones
-     * pinned before it, ahead of everything else; unpinning lets it fall back
-     * behind the pinned ones. Pinning a collapsed panel opens it too, so it
-     * sits at the top as a full panel.
-     */
-    public function pinPanel(string $panel, bool $pinned = true): void
-    {
-        if ($pinned) {
-            $user = auth()->user();
-            $flags = app(Panels::class)->flagsFor($user);
-            $user->desk_panel_flags = [...$flags, 'folded' => array_values(array_diff($flags['folded'], [$panel]))];
-        }
-
-        $this->storeFlag('pinned', $panel, $pinned);
-    }
-
-    /** A panel menu's Collapse / Expand: a folded panel shows as a small tile at the end of the Desk. */
-    public function foldPanel(string $panel, bool $folded = true): void
-    {
-        $this->storeFlag('folded', $panel, $folded);
-    }
-
-    /**
-     * @param  'pinned'|'folded'  $flag
-     */
-    private function storeFlag(string $flag, string $panel, bool $on): void
-    {
-        if (! in_array($panel, array_column($this->layout, 'panel'), true)) {
-            return;
-        }
-
-        $user = auth()->user();
-        $flags = app(Panels::class)->flagsFor($user);
-        $flags[$flag] = $on
-            ? array_values(array_unique([...$flags[$flag], $panel]))
-            : array_values(array_diff($flags[$flag], [$panel]));
-        $user->desk_panel_flags = $flags;
-
-        $this->storeLayout($this->layout);
+        unset($this->layout, $this->firstRun);
     }
 
     /**
@@ -429,8 +358,6 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
 
     {{-- What each sidebar page becomes when dragged onto the Desk (desk-drop.js). --}}
     <script type="application/json" data-desk-routes>@json($this->dropItems)</script>
-    {{-- Panels pinned to the top and folded into tiles (resources/js/desk-fold.js). --}}
-    <script type="application/json" data-desk-flags>@json($this->panelFlags)</script>
     {{-- Below 1280px a true row keeps together: each such panel reads its --narrow-<id> from here (x-desk.panel, desk-grid.css). --}}
     <div class="dk-grid" id="dk-grid" @if (($narrow = app(Panels::class)->narrowSpansOf($layout)) !== []) style="{{ collect($narrow)->map(fn (int $span, string $panel): string => "--narrow-{$panel}:{$span}")->implode(';') }}" @endif data-desk-grid data-desk-drop data-drop-text="{{ __('desk-workspace.drop_here', ['item' => '__I__']) }}">
         {{-- Each panel loads right after the Desk paints (defer): the page never waits for its slowest panel, and one that fails says so in its own cells (desk-load.js). --}}

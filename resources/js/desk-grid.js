@@ -362,7 +362,7 @@ document.addEventListener('pointerdown', (event) => {
 
     const blocker = event.target.closest(interactive);
 
-    // A folded tile (desk-fold.js) sits outside the rows, so it is not carried; it opens from its own button.
+    // A folded tile (desk-fold.js) sits outside the rows, so it is not carried; a click opens it for this visit.
     if (! panel || panel.hasAttribute('data-folded') || event.button !== 0 || move || resize || (blocker && ! blocker.hasAttribute('data-drag-through'))) {
         return;
     }
