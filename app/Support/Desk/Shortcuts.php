@@ -73,7 +73,7 @@ final class Shortcuts
 
     /**
      * The viewer's actions and page buttons per access and language, kept for
-     * the request: the Ask index, Quick access, the Customize sheet and the
+     * the request: the Ask index, the Customize sheet and the
      * Desk's own items each ask for the same lists. Labels are translated, so
      * the language is part of the key (memoKey).
      *

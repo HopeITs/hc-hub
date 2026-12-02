@@ -67,15 +67,16 @@ test('quick actions have their own group, first under the Buttons tab of the Cus
         ->and($html)->toMatch('/data-customize-group="money".*?data-customize-group="actions".*?data-customize-add="a-transfer".*?data-customize-group="buttons-/s');
 });
 
-test('a saved layout keeps the panels and cards the viewer may use, and never a button', function () {
+test('a saved layout keeps the panels, cards and buttons the viewer may use', function () {
     $user = User::factory()->role('Media Team')->create(['desk_layout' => [
         ['panel' => 'a-task', 'size' => 'S', 'cols' => 3, 'rows' => 1],
         ['panel' => 'p-admin-accounts', 'size' => 'L'],
+        ['panel' => 'a-transfer', 'size' => 'S', 'cols' => 3, 'rows' => 1],
         ['panel' => 'g-security-edit', 'size' => 'S', 'cols' => 3, 'rows' => 1],
         ['panel' => 'needs', 'size' => 'L'],
     ]]);
 
-    expect(placedItems($user))->toBe(['needs']);
+    expect(placedItems($user))->toBe(['a-task', 'g-security-edit', 'needs']);
 });
 
 test('a sidebar page dropped on the desk is saved where the drop showed it', function () {
@@ -108,19 +109,19 @@ test('a drop is ignored unless it adds exactly one new item the viewer may use',
     expect(placedItems($user))->toBe(['needs']);
 });
 
-test('adding by route puts what stands for the page on the desk once, and a button in quick access', function () {
+test('adding by route or by id puts the item on the desk once, a button included', function () {
     $user = User::factory()->role('Super Admin')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);
     $desk = Livewire::actingAs($user)->test('pages::desk.index');
 
     $desk->call('addRoute', 'admin.sectors.index')->assertReturned('p-admin-sectors');
     $desk->call('addRoute', 'admin.sectors.index')->assertReturned(null);
-    $desk->call('addItem', 'a-task', 0)->assertReturned(true)->assertDispatched('dk-item-placed', panel: 'a-task', quick: true);
+    $desk->call('addItem', 'a-task', 0)->assertReturned(true)->assertDispatched('dk-item-placed', panel: 'a-task');
+    $desk->call('addItem', 'a-task')->assertReturned(false);
 
-    expect(placedItems($user))->toBe(['needs', 'p-admin-sectors'])
-        ->and($user->fresh()->desk_quick_access)->toBe(['new:task']);
+    expect(placedItems($user))->toBe(['a-task', 'needs', 'p-admin-sectors']);
 });
 
-test('the desk draws page cards beside its panels, and its buttons only in quick access', function () {
+test('the desk draws its buttons as tiles beside its panels and page cards', function () {
     $user = User::factory()->role('Super Admin')->create(['desk_layout' => [
         ['panel' => 'a-task', 'size' => 'S', 'cols' => 6, 'rows' => 1],
         ['panel' => 'g-security-edit', 'size' => 'S', 'cols' => 6, 'rows' => 1],
@@ -132,10 +133,12 @@ test('the desk draws page cards beside its panels, and its buttons only in quick
 
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()
-        ->assertDontSee('data-panel="a-task"', false)
-        ->assertDontSee('data-tile=', false)
-        ->assertSee('data-quick-key="new:task"', false)
+        ->assertSee('data-panel="a-task"', false)
+        ->assertSee('data-tile="action"', false)
+        ->assertSee('data-panel="g-security-edit"', false)
+        ->assertSee('data-tile="page"', false)
         ->assertSee(route('tasks.index', ['quick' => 'create']), false)
+        ->assertDontSee('data-quick-access', false)
         ->assertSee('data-panel="p-admin-evidence-types"', false)
         ->assertSee('data-card="admin.evidence-types.index"', false)
         ->assertSee('class="dk-tabs"', false)

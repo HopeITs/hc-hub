@@ -67,7 +67,7 @@ class FooServiceProvider extends ServiceProvider
 
 | العقد | لماذا | دالة التسجيل | مثال حقيقي |
 | --- | --- | --- | --- |
-| `DestinationSource` | صفحات القائمة الجانبية، شريط Ask، أزرار Desk، Quick access: `pages()` تعيد route, label, icon, hero, group, allows, bindsAdministrators, under | `addDestinations()` | `Modules\Hr\Support\Desk\HrDestinations` |
+| `DestinationSource` | صفحات القائمة الجانبية، شريط Ask، أزرار Desk: `pages()` تعيد route, label, icon, hero, group, allows, bindsAdministrators, under | `addDestinations()` | `Modules\Hr\Support\Desk\HrDestinations` |
 | `DeskPanelSource` | بطاقات Desk: `owns()`, `component()`, `kind()`, `definitions()`, `routePanels()`, `roleLayouts()` | `addDeskPanels()` | `Modules\Hr\Support\Desk\HrPanels` |
 | `DeskAgendaSource` | صفوف "Coming up" في Desk: `between($user, $from, $to)` | `addDeskAgenda()` | `Modules\Hr\Support\Inbox\DeskAgenda` |
 | `SubjectLinkSource` | إلى أين يقود سجل الوحدة من إشعار أو صف نشاط: `handles($morphType)`, `routeFor($type, $id)` | `addSubjectLinks()` | `Modules\Hr\Support\Inbox\HrSubjectLinks` |

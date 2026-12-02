@@ -8,8 +8,8 @@ use Closure;
 use Modules\Core\Models\User;
 
 /**
- * A module's Desk panels for App\Support\Desk\Panels: placed, sized, pinned,
- * folded and removed like the platform's own, but defined, permitted and
+ * A module's Desk panels for App\Support\Desk\Panels: placed, sized and
+ * removed like the platform's own, but defined, permitted and
  * drawn by the module. Registered with ModuleRegistry::addDeskPanels().
  */
 interface DeskPanelSource

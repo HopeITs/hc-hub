@@ -620,8 +620,6 @@ return [
         'adjust' => 'تعديل اللوحات',
         'add_title' => 'أضف لوحات',
         'add_panel' => 'أضف :panel',
-        'add_quick' => 'أضف «:panel» إلى الوصول السريع',
-        'buttons_note' => 'الزر الذي تختاره يُضاف إلى الوصول السريع في الأعلى عند الضغط على تم.',
         'search_placeholder' => 'ابحث في اللوحات',
         'no_match' => 'لا توجد لوحة تطابق هذا البحث.',
         'remove_panel' => 'أزل :panel',

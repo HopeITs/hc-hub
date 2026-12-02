@@ -37,7 +37,7 @@ use Modules\Hr\Support\Desk\Cards\WhoIsOutCard;
  *
  * Registered with the module registry (HrServiceProvider::registerDesk),
  * App\Support\Desk\Panels reads definitions() into its own catalogue, so an
- * HR card is placed, sized, pinned, folded and removed like any other panel.
+ * HR card is placed, sized and removed like any other panel.
  * Ids are "hr-<key>"; every card but the notes is drawn by one component
  * (hr::desk.card) from its HrCard class, the notes by hr::desk.notes.
  * Texts are hr_desk.cards.<key>.{title,description,tagline,empty,locked}.

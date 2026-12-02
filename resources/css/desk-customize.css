@@ -129,8 +129,6 @@
     .dk-cz-pick > span { flex: 1; min-width: 0; }
     .dk-cz-pick svg.dk-i { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
     .dk-cz-none { margin-block-start: 16px; font-size: 13px; color: var(--ink-3); }
-    /* The Buttons tab's one line: a button goes to Quick access, not the draft (padding, since desk.css zeroes a p's margin). */
-    .dk-cz-note { padding-block: 2px 8px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
 
     .dk-cz-f { flex: none; }
     .dk-cz-sum { margin: 0; }

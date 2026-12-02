@@ -473,66 +473,8 @@
     .dk-tabs-over .dk-tab-drop { border-style: solid; background: var(--sunk); }
     /* The page in front is a frame: while something is carried it lets the drag through to the Desk around it. */
     html.dk-carrying .dk-tabframe { pointer-events: none; }
-    /* Carried out of the Ask bar: the palette steps aside so the tab bar and Quick access can be seen. */
+    /* Carried out of the Ask bar: the palette steps aside so the tab bar can be seen. */
     html.dk-carry-ask :is(.dk-pal-scrim, .dk-pal) { opacity: 0; pointer-events: none; transition: opacity .15s; }
-
-    /* ── Quick access (pages/desk/_quick-access, desk-quick.js) ───────
-     * A quiet paper button and, under it, a card of the same width that fades in as it drops 4px
-     * (140ms; reduced motion: it just appears). Two shared lines hold it together:
-     *  - start: the bolt tile and every row's icon tile are one 30px grey square 7px in from the edge
-     *    (button: border 1 + padding 6; list: border 1 + padding 4 + row 2), so the names line up;
-     *  - end: the button's count and every row's number are one 24px badge 7px in from the edge
-     *    (button: border 1 + padding 6; list: border 1 + padding 4 + 2), so the numbers line up.
-     * A row's × takes its number's place on hover. Colours: the site red and greys only. */
-    .dk-quick { --qa-w: 216px; --qa-r: var(--radius-surface); position: relative; z-index: 30; flex: none; width: var(--qa-w); }
-    .dk-quick-none { display: none; }
-    html:is(.dk-carry-ask, .dk-carry-quick) .dk-quick-none { display: block; }
-
-    .dk-quick-b { display: flex; align-items: center; gap: 10px; width: 100%; height: 42px; padding-inline: 6px; border: 1px solid var(--line-2); border-radius: var(--qa-r); background: var(--paper); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: 0 1px 2px rgb(16 24 40 / .05); transition: background-color .15s; }
-    .dk-quick-b:hover, .dk-quick-open .dk-quick-b { background: var(--tint); }
-    .dk-quick-b:focus-visible { background: var(--sunk); }
-    .dk-quick-ic, .dk-quick-rI { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--sunk); }
-    .dk-quick-ic { color: var(--brand-ink); }
-    .dk-quick-ic svg.dk-i { width: 16px; height: 16px; fill: currentColor; stroke-width: 1.5; }
-    .dk-quick-l, .dk-quick-rT { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
-    .dk-quick-n, .dk-quick-key { flex: none; width: 24px; height: 22px; display: grid; place-items: center; border-radius: var(--radius-control); font-family: inherit; font-size: 12px; font-weight: 800; }
-    .dk-quick-n { background: var(--ink); color: var(--paper); }
-
-    /* The list: its own card 6px under the button, the button's width. */
-    .dk-quick-pop { position: absolute; inset-inline: 0; inset-block-start: calc(100% + 6px); padding: 4px; border: 1px solid var(--line-2); border-radius: var(--qa-r); background: var(--paper); box-shadow: 0 16px 32px -16px rgb(16 24 40 / .3), 0 2px 6px rgb(16 24 40 / .05); visibility: hidden; opacity: 0; transform: translateY(-4px); transition: opacity .14s ease, transform .14s ease, visibility 0s .14s; }
-    .dk-quick-open .dk-quick-pop { visibility: visible; opacity: 1; transform: none; transition: opacity .14s ease, transform .14s ease; }
-    .dark .dk-quick-pop { box-shadow: 0 16px 32px -14px rgb(0 0 0 / .7); }
-    @media (prefers-reduced-motion: reduce) { .dk-quick-pop, .dk-quick-open .dk-quick-pop { transform: none; transition: none; } }
-
-    .dk-quick-list { display: grid; gap: 2px; list-style: none; }
-    .dk-quick-row { position: relative; display: flex; align-items: center; gap: 0; border-radius: var(--radius-control); transition: background-color .12s; }
-    .dk-quick-row:hover, .dk-quick-row:focus-within { background: var(--sunk); }
-    .dk-quick-row > a { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; height: 40px; padding-inline: 2px 8px; border-radius: var(--radius-control); color: var(--ink); text-decoration: none; }
-    .dk-quick-row > a:focus-visible { box-shadow: inset 0 0 0 2px var(--ink-2); }
-    .dk-quick-rI { color: var(--ink-2); transition: background-color .12s, color .12s; }
-    .dk-quick-rI svg.dk-i { width: 14px; height: 14px; }
-    .dk-quick-row:is(:hover, :focus-within) .dk-quick-rI { background: var(--paper); color: var(--ink); }
-
-    /* The number at rest; on hover or focus the × takes its place in a badge of the same shape (always on touch).
-       A row is dragged by itself to reorder (no grip outside the card); the link inside keeps the pointer. */
-    .dk-quick-key { margin-inline-end: 2px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink-3); }
-    .dk-quick-x { flex: none; width: 24px; height: 22px; margin-inline-end: 2px; padding: 0; border: 1px solid var(--line-2); border-radius: var(--radius-control); background: var(--paper); color: var(--ink-3); display: none; place-items: center; cursor: pointer; transition: color .12s, border-color .12s; }
-    .dk-quick-x svg.dk-i { width: 10px; height: 10px; stroke-width: 2.4; }
-    .dk-quick-row:is(:hover, :focus-within) .dk-quick-key { display: none; }
-    .dk-quick-row:is(:hover, :focus-within) .dk-quick-x { display: grid; }
-    .dk-quick-x:hover, .dk-quick-x:focus-visible { border-color: var(--brand-ink); color: var(--brand-ink); }
-    .dk-quick-row { cursor: grab; }
-    .dk-quick-row:active { cursor: grabbing; }
-    @media (hover: none) { .dk-quick-key { display: none; } .dk-quick-x { display: grid; } }
-    .dk-quick-row.dk-quick-moving { opacity: .4; }
-
-    /* Carrying a row from the Ask bar, or a sidebar page that is only a button (dk-carry-quick): a dashed target of the button's own size stands in for it. */
-    .dk-quick-drop { display: none; }
-    html:is(.dk-carry-ask, .dk-carry-quick) .dk-quick-b { display: none; }
-    html:is(.dk-carry-ask, .dk-carry-quick) .dk-quick-drop { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding-inline: 12px; border: 1.5px dashed var(--brand); border-radius: var(--qa-r); background: var(--paper); color: var(--brand-ink); font-size: 12.5px; font-weight: 700; white-space: nowrap; transition: background-color .12s; }
-    .dk-quick-drop svg.dk-i { width: 17px; height: 17px; pointer-events: none; }
-    .dk-quick-drop span { pointer-events: none; overflow: hidden; text-overflow: ellipsis; }
-    .dk-quick-over .dk-quick-drop { border-style: solid; background: var(--sunk); }
 
     /* The tab in front: the real page in its frame, filling the main column under the strip */
     .dk-tabframes { position: fixed; z-index: 20; inset-block: calc(var(--top-h) + var(--tabs-h)) 0; inset-inline-start: var(--side-w); inset-inline-end: 0; background: var(--ground); }

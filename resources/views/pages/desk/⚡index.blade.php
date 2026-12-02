@@ -5,7 +5,6 @@ use App\Livewire\Concerns\Dashboard\ReadsDashboardWork;
 use App\Livewire\Concerns\Dashboard\ReadsDeskDecisions;
 use App\Livewire\Concerns\Desk\ArrangesPanels;
 use App\Support\Desk\Panels;
-use App\Support\Desk\QuickAccess;
 use App\Support\Desk\ReadyLayoutSignals;
 use App\Support\Desk\Shortcuts;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,44 +20,21 @@ use Livewire\Component;
  * panels they arranged (or their role's default) on a twelve-column grid.
  * Every change to the arrangement is saved on users.desk_layout at once.
  *
- * The grid holds two kinds of item: hand-made panels (their own components)
- * and page cards (desk.panels.page). Buttons ("New …" actions and page
- * buttons, Shortcuts) never land on it: however one is put on the Desk, it is
- * kept in Quick access instead (storeLayout). Pages opened from the Desk load
- * in Desk tabs above the grid (pages.desk._tabs).
+ * The grid holds three kinds of item: hand-made panels (their own
+ * components), page cards (desk.panels.page) and buttons ("New …" actions
+ * and page buttons, Shortcuts), drawn here by x-desk.tile without a
+ * component of their own. Pages opened from the Desk load in Desk tabs
+ * above the grid (pages.desk._tabs).
  */
 new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Component
 {
-    use ArrangesPanels {
-        addItem as protected placeOnDesk;
-        dropItem as protected dropOnDesk;
-    }
+    use ArrangesPanels;
     use ReadsDashboardAttention;
     use ReadsDashboardWork;
     use ReadsDeskDecisions;
 
     /** The users.page_prefs key set once the first-run welcome is done with. */
     private const string WelcomedPref = 'desk.welcomed';
-
-    /**
-     * A Desk saved while buttons could sit on it hands them to Quick access
-     * once, and is saved again without them.
-     */
-    public function mount(): void
-    {
-        $user = auth()->user();
-        $buttons = is_array($user->desk_layout) ? app(Panels::class)->buttonsIn($user->desk_layout) : [];
-
-        if ($buttons === []) {
-            return;
-        }
-
-        foreach ($buttons as $button) {
-            app(QuickAccess::class)->addItem($user, $button);
-        }
-
-        $this->storeLayout($this->layout);
-    }
 
     /**
      * @return list<array{panel: string, size: string, cols: int, rows: int}>
@@ -81,8 +57,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     /**
      * What each sidebar page becomes when it is dragged onto the Desk
      * (resources/js/desk-drop.js): route => the item, its title and the
-     * cell it starts at, and whether it is already on the Desk (a button:
-     * already in Quick access).
+     * cell it starts at, and whether it is already on the Desk.
      *
      * @return array<string, array{item: string, title: string, kind: string, cols: int, rows: int, placed: bool}>
      */
@@ -91,7 +66,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     {
         $panels = app(Panels::class);
         $library = $this->library;
-        $placed = array_flip([...array_column($this->layout, 'panel'), ...app(QuickAccess::class)->itemIds(auth()->user())]);
+        $placed = array_flip(array_column($this->layout, 'panel'));
         $items = [];
 
         foreach ($panels->itemsForRoutes(auth()->user()) as $route => $id) {
@@ -164,114 +139,25 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     }
 
     /**
-     * The pages and actions behind the Quick access button, in the viewer's order.
+     * The buttons the viewer may place, by item id, for drawing the ones on the Desk.
      *
-     * @return list<array{key: string, kind: 'page'|'action', label: string, icon: string, href: string}>
+     * @return array<string, array{id: string, key: string, kind: 'action'|'page', label: string, icon: string, route: string, href: string}>
      */
     #[Computed]
-    public function quickAccess(): array
+    public function buttons(): array
     {
-        return app(QuickAccess::class)->for(auth()->user());
+        return app(Shortcuts::class)->for(auth()->user());
     }
-
-    /** A page or action dropped on Quick access from the Ask bar (resources/js/desk-drop.js). */
-    public function addQuickAccess(string $key): void
-    {
-        app(QuickAccess::class)->add(auth()->user(), $key);
-        unset($this->quickAccess);
-    }
-
     /**
-     * Put a button (an `a-…` action or a `g-…` page, Shortcuts) in Quick
-     * access: the Customize sheet's Buttons tab, a page dragged in from the
-     * sidebar, the Ask bar. True when it is there afterwards.
-     */
-    public function addQuickItem(string $id): bool
-    {
-        $quick = app(QuickAccess::class);
-        $wasThere = in_array($id, $quick->itemIds(auth()->user()), true);
-        $added = $quick->addItem(auth()->user(), $id);
-        unset($this->quickAccess);
-
-        if ($added && ! $wasThere) {
-            $this->dispatch('dk-item-placed', panel: $id, title: (string) ($this->library[$id]['title'] ?? ''), quick: true);
-        }
-
-        return $added;
-    }
-
-    /** The Undo of a button put in Quick access. */
-    public function removeQuickItem(string $id): void
-    {
-        app(QuickAccess::class)->removeItem(auth()->user(), $id);
-        unset($this->quickAccess);
-    }
-
-    /**
-     * One item onto the Desk (ArrangesPanels::addItem), except a button,
-     * which goes to Quick access.
-     */
-    public function addItem(string $panel, ?int $position = null): bool
-    {
-        return Shortcuts::isShortcut($panel) ? $this->addQuickItem($panel) : $this->placeOnDesk($panel, $position);
-    }
-
-    /**
-     * A sidebar page dropped on the grid (ArrangesPanels::dropItem); a page
-     * whose Desk item is a button goes to Quick access instead.
-     *
-     * @param  array<mixed>  $entries
-     */
-    public function dropItem(string $panel, array $entries): void
-    {
-        if (Shortcuts::isShortcut($panel)) {
-            $this->addQuickItem($panel);
-
-            return;
-        }
-
-        $this->dropOnDesk($panel, $entries);
-    }
-
-    public function removeQuickAccess(string $key): void
-    {
-        app(QuickAccess::class)->remove(auth()->user(), $key);
-        unset($this->quickAccess);
-    }
-
-    /**
-     * @param  array<mixed>  $keys
-     */
-    public function sortQuickAccess(array $keys): void
-    {
-        app(QuickAccess::class)->reorder(auth()->user(), $keys);
-        unset($this->quickAccess);
-    }
-
-    /**
-     * Every change to the Desk is saved here, so this is the one gate that
-     * keeps buttons off it: any button in the new arrangement (a saved
-     * Customize draft, an Undo, a drop) is put in Quick access and the rest
-     * close up (Panels::flush).
+     * Every change to the Desk is saved here.
      *
      * @param  list<array{panel: string, size: string, cols: int, rows: int}>|null  $layout
      */
     protected function storeLayout(?array $layout): void
     {
         $user = auth()->user();
-        $panels = app(Panels::class);
-        $buttons = $layout === null ? [] : $panels->buttonsIn($layout);
 
-        if ($buttons !== []) {
-            foreach ($buttons as $button) {
-                app(QuickAccess::class)->addItem($user, $button);
-            }
-
-            unset($this->quickAccess);
-            $layout = $panels->flush(array_values(array_filter($layout, fn (array $entry): bool => ! Shortcuts::isShortcut($entry['panel']))));
-        }
-
-        /* users.desk_panel_flags (the removed pin and collapse) is no longer read or written; a value saved there is ignored. */
+        /* users.desk_panel_flags (the removed pin and collapse) and users.desk_quick_access (the removed Quick access) are no longer read or written. */
         $user->desk_layout = $layout === null ? null : array_values($layout);
 
         // Someone who has arranged their Desk has found their way around it: no first-run welcome after this.
@@ -305,15 +191,15 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
 
 @php
     $layout = $this->layout;
+    $buttons = $this->buttons;
     $placed = array_column($layout, 'panel');
-    /* "More to add" counts panels and page cards: buttons go to Quick access, never onto the Desk. */
+    /* "More to add" counts panels and page cards; every page and action can also be a button, which would only inflate it. */
     $more = count(array_diff(array_keys(array_filter($this->library, fn (array $item): bool => in_array($item['kind'], ['panel', 'card'], true))), $placed));
     /* The Undo toast's sentence per kind (resources/js/desk-hero.js deskUndo), __X__ standing for the item. */
     $undoTexts = [
         'removed' => __('desk.panel_removed', ['panel' => '__X__']),
         'applied' => __('desk.ready.applied', ['layout' => '__X__']),
         'placed' => __('desk-workspace.placed', ['item' => '__X__']),
-        'quick' => __('desk-workspace.quick.placed', ['item' => '__X__']),
     ];
 @endphp
 
@@ -325,10 +211,6 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         <div class="dk-hello-main">
             <p class="dk-eyebrow">{{ now()->translatedFormat(__('formats.date_long')) }}</p>
             <h1 class="page-title">{{ rtrim($this->greeting(), '.!') }}</h1>
-        </div>
-
-        <div class="dk-hello-end">
-            @include('pages.desk._quick-access', ['quick' => $this->quickAccess])
         </div>
     </section>
 
@@ -367,6 +249,8 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
             @endphp
             @if ($kind === 'card')
                 <livewire:desk.panels.page defer :card="$entry['panel']" :size="$entry['size']" :grid-cols="$entry['cols']" :grid-rows="$entry['rows']" :index="$i" :total="count($layout)" :wire:key="'panel-'.$entry['panel']" />
+            @elseif (isset($buttons[$entry['panel']]))
+                <x-desk.tile :entry="$entry" :button="$buttons[$entry['panel']]" :index="$i" :total="count($layout)" wire:key="panel-{{ $entry['panel'] }}" />
             @elseif (($moduleComponent = app(Panels::class)->moduleComponentOf($entry['panel'])) !== null)
                 {{-- A module's panel (e.g. an HR card "hr-…"): drawn by the module's own component (ModuleRegistry). --}}
                 <livewire:is defer :component="$moduleComponent" :card="$entry['panel']" :size="$entry['size']" :grid-cols="$entry['cols'] ?? 0" :grid-rows="$entry['rows'] ?? 0" :index="$i" :total="count($layout)" :wire:key="'panel-'.$entry['panel']" />
@@ -389,7 +273,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
 
     @include('pages.desk._customize-sheet')
 
-    {{-- One Undo toast for the latest change (a panel removed, a ready layout applied, something placed on the Desk or in Quick access); deskUndo says what and how long. --}}
+    {{-- One Undo toast for the latest change (a panel removed, a ready layout applied, something placed on the Desk); deskUndo says what and how long. --}}
     <div class="dk-undo" role="status" aria-live="polite" x-show="undo" x-cloak x-transition.opacity data-desk-undo>
         <span x-text="text()"></span>
         <button type="button" class="dk-btn dk-sm" x-on:click="run()" data-desk-undo-run><x-desk.icon name="undo" />{{ __('desk.undo') }}</button>

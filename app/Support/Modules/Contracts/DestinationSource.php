@@ -9,7 +9,7 @@ use Modules\Core\Models\User;
 
 /**
  * A module's pages for App\Support\Desk\Destinations: the sidebar, the Ask
- * bar, Desk buttons and Quick access offer them by the same rule as the
+ * bar and Desk buttons offer them by the same rule as the
  * platform's own pages. Registered with ModuleRegistry::addDestinations().
  */
 interface DestinationSource

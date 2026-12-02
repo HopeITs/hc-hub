@@ -242,14 +242,8 @@
     .dk-panel :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
 
     /* ── Hero: briefing, command strip ──────────────────── */
-    /* The greeting on one side, Quick access across from it; on a narrow screen it sits under it. */
-    .dk-hello { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main figs"; padding-bottom: 12px; }
-    /* The Quick access button sits at the end of the row (pages/desk/_quick-access). */
-    .dk-hello-end { grid-area: figs; align-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px 28px; min-width: 0; }
-    @media (max-width: 760px) {
-        .dk-hello { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "figs"; }
-        .dk-hello-end { justify-content: space-between; }
-    }
+    /* The greeting alone on its row. */
+    .dk-hello { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main"; padding-bottom: 12px; }
 
 
     .dk-start { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }

@@ -18,16 +18,12 @@
  * moving and pulling an edge on the map never leave a hole, and the map shows
  * exactly the rows the Desk will have.
  *
- * Buttons ("New …" actions a-…, page buttons g-…) are never part of the
- * draft: the Desk holds only panels and page cards. A click in the Buttons
- * tab only marks the button (quickPending, hidden from the tab); "Done" puts
- * the marked buttons in Quick access ($wire.addQuickItem), Cancel drops them.
- * The tab hides what Quick access already holds (data-quick-items).
+ * Buttons ("New …" actions a-…, page buttons g-…) are Desk cards like any
+ * other: a click in the Buttons tab puts the button in the draft, and "Done"
+ * saves it with the rest.
  */
 import { flush, resized, sameLayout } from './desk-rows';
 
-/** A Desk button: kept in Quick access, never on the Desk itself. */
-const isButton = (id) => /^[ag]-/.test(id);
 
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('deskCustomize', (starting, ready = [], favourite = null, panels = {}, texts = {}) => ({
@@ -41,8 +37,6 @@ document.addEventListener('alpine:init', () => {
         browsed: false,
         resizing: null,
         search: '',
-        quick: [],
-        quickPending: [],
         signals: {},
         signalsAt: 0,
         signalsRead: false,
@@ -53,8 +47,6 @@ document.addEventListener('alpine:init', () => {
         openSheet(requestedPane = 'desk', layout = null) {
             this.saved = JSON.parse(this.$root.dataset.layout || '[]');
             this.draft = this.saved.map((entry) => ({ ...entry }));
-            this.quick = JSON.parse(this.$root.dataset.quickItems || '[]');
-            this.quickPending = [];
             this.resetting = false;
             this.selected = null;
             this.search = '';
@@ -80,12 +72,8 @@ document.addEventListener('alpine:init', () => {
         },
 
         async save() {
-            const buttons = [...this.quickPending];
-            this.quickPending = [];
-
             if (this.isUnchanged()) {
                 this.discard();
-                await this.addButtons(buttons);
 
                 return;
             }
@@ -103,23 +91,11 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            await this.addButtons(buttons);
-
             if (choice) {
                 this.$root.dispatchEvent(new CustomEvent('dk-layout-applied', { bubbles: true, detail: { title: choice.title, previous } }));
             }
         },
 
-        /** The buttons marked in the Buttons tab, put in Quick access once "Done" is pressed. */
-        async addButtons(buttons) {
-            for (const button of buttons) {
-                try {
-                    await this.$wire.addQuickItem(button);
-                } catch {
-                    return;
-                }
-            }
-        },
 
         layoutToSave(entries) {
             return entries.map(({ panel, size, cols, rows }) => ({ panel, size, cols, rows }));
@@ -255,28 +231,8 @@ document.addEventListener('alpine:init', () => {
             this.selected = null;
         },
 
-        /** A button is marked for Quick access (added on Done); anything else goes into the draft. */
-        pick(panel) {
-            if (! isButton(panel)) {
-                this.add(panel);
-
-                return;
-            }
-
-            if (this.quick.includes(panel)) {
-                return;
-            }
-
-            const offered = this.visibleControls('[data-customize-add] button');
-            const next = offered[offered.findIndex((button) => button.closest('[data-customize-add]').dataset.customizeAdd === panel) + 1];
-
-            this.quick = [...this.quick, panel];
-            this.quickPending = [...this.quickPending, panel];
-            this.$nextTick(() => (next ?? this.$refs.search).focus());
-        },
-
         add(panel) {
-            if (this.has(panel) || isButton(panel)) {
+            if (this.has(panel)) {
                 return;
             }
 
@@ -392,9 +348,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         isAddable(panel) {
-            const taken = isButton(panel) ? this.quick.includes(panel) : this.has(panel);
-
-            return ! taken && this.matchesSearch(panels[panel]?.search ?? '');
+            return ! this.has(panel) && this.matchesSearch(panels[panel]?.search ?? '');
         },
 
         groupHasMatches(kind) {

@@ -620,8 +620,6 @@ return [
         'adjust' => 'Adjust panels',
         'add_title' => 'Add panels',
         'add_panel' => 'Add :panel',
-        'add_quick' => 'Add :panel to quick access',
-        'buttons_note' => 'A button you pick goes to your quick access at the top when you press Done.',
         'search_placeholder' => 'Search panels',
         'no_match' => 'No panel matches that search.',
         'remove_panel' => 'Remove :panel',

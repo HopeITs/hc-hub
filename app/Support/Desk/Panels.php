@@ -173,7 +173,6 @@ final class Panels
      * The ready layouts of the Customize sheet: each names the panel without
      * which it is not offered (core) and its rows, every row an ordered list
      * of [panel, cols, rows] that totals twelve columns and shares one height.
-     * Only panels and page cards: buttons live in Quick access, never on the Desk.
      *
      * The first three are the hub's three views (roadmap 3.7), each mixing the
      * modules' cards: the viewer's own space, the organisation, and the
@@ -605,46 +604,13 @@ final class Panels
 
     /**
      * The user's Desk: their own arrangement, or their role's default, with
-     * every panel they may not see (and every unknown entry) left out. Buttons
-     * are never on it: they live in Quick access (QuickAccess::addItem).
+     * every panel they may not see (and every unknown entry) left out.
      *
      * @return list<array{panel: string, size: string, cols: int, rows: int}>
      */
     public function layoutFor(User $user): array
     {
-        return is_array($user->desk_layout) ? $this->clean($this->withoutButtons($user->desk_layout), $user) : $this->startingLayoutFor($user);
-    }
-
-    /**
-     * The button ids (Shortcuts, `a-…` / `g-…`) a stored Desk layout still
-     * holds, in its order. The Desk keeps only panels and page cards; buttons
-     * live in Quick access, and a Desk saved before that moves them there.
-     *
-     * @param  array<mixed>  $stored
-     * @return list<string>
-     */
-    public function buttonsIn(array $stored): array
-    {
-        $buttons = [];
-
-        foreach ($stored as $entry) {
-            $panel = is_array($entry) ? ($entry['panel'] ?? null) : null;
-
-            if (is_string($panel) && Shortcuts::isShortcut($panel) && ! in_array($panel, $buttons, true)) {
-                $buttons[] = $panel;
-            }
-        }
-
-        return $buttons;
-    }
-
-    /**
-     * @param  array<mixed>  $stored
-     * @return array<mixed>
-     */
-    private function withoutButtons(array $stored): array
-    {
-        return array_values(array_filter($stored, fn (mixed $entry): bool => ! (is_array($entry) && is_string($entry['panel'] ?? null) && Shortcuts::isShortcut($entry['panel']))));
+        return is_array($user->desk_layout) ? $this->clean($user->desk_layout, $user) : $this->startingLayoutFor($user);
     }
 
     /**

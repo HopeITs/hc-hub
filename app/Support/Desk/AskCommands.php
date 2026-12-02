@@ -90,8 +90,7 @@ final class AskCommands
          * The index is the same on every page a person opens and took ~150ms to build, so it is kept
          * for ten minutes under a key made of exactly what it depends on: the pages they may open,
          * their roles and permissions, and the language. Any change of access gives a new key.
-         * What is on their Desk changes with every drop, so it is always read fresh. It also lists the
-         * buttons kept in Quick access (where the Desk's buttons live), so the Ask bar says they are there.
+         * What is on their Desk changes with every drop, so it is always read fresh.
          */
         $fingerprint = md5(json_encode([
             array_column($this->destinations->for($user), 'route'),
@@ -103,7 +102,7 @@ final class AskCommands
 
         return [
             ...Cache::remember($key, now()->addMinutes(10), fn (): array => $this->build($user)),
-            'placed' => [...array_column($this->panels->layoutFor($user), 'panel'), ...app(QuickAccess::class)->itemIds($user)],
+            'placed' => array_column($this->panels->layoutFor($user), 'panel'),
         ];
     }
 

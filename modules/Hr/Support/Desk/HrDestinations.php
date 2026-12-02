@@ -26,8 +26,8 @@ use Modules\Hr\Support\Reports\ReportCatalog;
  * The HR pages of the sidebar: every HR page with the permission that opens
  * it and the sidebar group it sits in. Registered with the module registry
  * (HrServiceProvider::registerDesk), App\Support\Desk\Destinations reads it
- * into its own table, so the sidebar, the Ask bar, Desk buttons and
- * Quick access all offer an HR page by the same rule.
+ * into its own table, so the sidebar, the Ask bar and Desk buttons all
+ * offer an HR page by the same rule.
  *
  * The sidebar groups pages by the work, not by module: HR's pages sit in
  * `people` (staff, structure, leave management) and `recruitment`, and a page

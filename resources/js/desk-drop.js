@@ -1,10 +1,7 @@
 /**
  * Drag a page from the sidebar onto My desk (pages/desk/⚡index). The page
  * lands as whatever stands for it on the Desk (Panels::itemForRoute): its
- * hand-made panel or its page card. A page that only has a button opens no
- * slot on the grid: buttons live in Quick access, so while it is carried the
- * Quick access drop target shows, as for an Ask row, and keeps it
- * ($wire.addQuickItem).
+ * hand-made panel, its page card, or else a button that opens it.
  *
  * While the link is carried over the Desk a "drop here" slot of the item's
  * own size opens where it would land: beside the card under the pointer (the
@@ -24,9 +21,8 @@
  * Desk can still be dropped there.
  *
  * A page or "New ..." action carried out of the Ask bar (data-ask-carry)
- * drops the same way on the tab bar, or on Quick access beside the greeting
- * (data-quick-access), which keeps it ($wire.addQuickAccess). While it is
- * carried the palette steps aside so both can be seen.
+ * drops the same way on the tab bar. While it is carried the palette steps
+ * aside so the tab bar can be seen.
  *
  * HTML drag and drop has no touch support: the "+" beside each sidebar link
  * (x-desk.side-add) and every page's "Add to desk" do the same by tap or key.
@@ -82,11 +78,10 @@ function cleanUp(restore) {
 
     cancelAnimationFrame(drag.frame);
     existing?.classList.remove('dk-drop-ring');
-    document.documentElement.classList.remove('dk-dropping', 'dk-carrying', 'dk-carry-quick');
+    document.documentElement.classList.remove('dk-dropping', 'dk-carrying');
     // A frame later: a drop closes the palette first, so it never flashes back in between.
     requestAnimationFrame(() => document.documentElement.classList.remove('dk-carry-ask'));
     document.querySelector('[data-desk-tabs]')?.classList.remove('dk-tabs-droppable', 'dk-tabs-over');
-    document.querySelector('[data-quick-access]')?.classList.remove('dk-quick-over');
 
     // Only a page that stands for something on the Desk moved its cards.
     if (! drag.item) {
@@ -228,8 +223,6 @@ document.addEventListener('dragstart', (event) => {
 
     // A page with nothing to stand for it on the Desk can still be opened as a tab.
     const item = itemsOnDesk()[link.dataset.deskRoute] ?? null;
-    // A page that is only a button goes to Quick access, never onto the grid.
-    const quick = Boolean(item && /^[ag]-/.test(item.item));
 
     event.dataTransfer.effectAllowed = 'copyLink';
     event.dataTransfer.setData(type, link.dataset.deskRoute);
@@ -242,14 +235,13 @@ document.addEventListener('dragstart', (event) => {
         route: link.dataset.deskRoute,
         href: link.href,
         item,
-        quick,
         grid,
         layout: layoutOf(grid),
         placed: null,
         target: undefined,
         place: null,
         slot: null,
-        existing: item?.placed && ! quick ? grid.querySelector(`:scope > [data-panel="${CSS.escape(item.item)}"]`) : null,
+        existing: item?.placed ? grid.querySelector(`:scope > [data-panel="${CSS.escape(item.item)}"]`) : null,
         text: grid.dataset.dropText ?? '__I__',
         rtl: getComputedStyle(grid).direction === 'rtl',
         over: null,
@@ -260,16 +252,12 @@ document.addEventListener('dragstart', (event) => {
     };
 
     // The cards change cells while the slot moves: they fit their rows again once the drop is saved, not on every step.
-    if (item && ! quick) {
+    if (item) {
         panelsIn(grid).forEach((card) => (card.dataset.resizing = ''));
         document.documentElement.classList.add('dk-dropping');
     }
 
     document.documentElement.classList.add('dk-carrying');
-
-    if (quick) {
-        document.documentElement.classList.add('dk-carry-quick');
-    }
     tabs.classList.add('dk-tabs-droppable');
 });
 
@@ -279,29 +267,19 @@ document.addEventListener('dragover', (event) => {
     }
 
     const tabs = document.querySelector('[data-desk-tabs]');
-    const quick = document.querySelector('[data-quick-access]');
 
     if (overTabs(event.target)) {
         event.preventDefault();
         event.dataTransfer.dropEffect = 'link';
         tabs?.classList.add('dk-tabs-over');
-        quick?.classList.remove('dk-quick-over');
 
         return;
     }
 
     tabs?.classList.remove('dk-tabs-over');
 
-    if (drag.source === 'ask' || drag.quick) {
-        const onQuick = Boolean(event.target.closest('[data-quick-access]'));
-
-        quick?.classList.toggle('dk-quick-over', onQuick);
-
-        if (onQuick) {
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'copy';
-        }
-
+    // An Ask row only opens as a tab.
+    if (drag.source === 'ask') {
         return;
     }
 
@@ -342,22 +320,7 @@ document.addEventListener('drop', (event) => {
         return;
     }
 
-    if (drag.source === 'ask' || drag.quick) {
-        const quick = event.target.closest('[data-quick-access]');
-        const host = quick?.closest('[wire\\:id]');
-        const desk = host ? window.Livewire?.find(host.getAttribute('wire:id')) : null;
-
-        if (quick && desk) {
-            event.preventDefault();
-
-            if (drag.source === 'ask') {
-                desk.addQuickAccess(drag.carried.key);
-                window.dispatchEvent(new CustomEvent('dk-ask-close'));
-            } else {
-                desk.addQuickItem(drag.item.item);
-            }
-        }
-
+    if (drag.source === 'ask') {
         cleanUp(true);
 
         return;

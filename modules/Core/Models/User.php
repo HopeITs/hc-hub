@@ -66,8 +66,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property array<mixed>|null $desk_layout the saved Desk arrangement, list<array{panel: string, size: string}> as written; read through Panels::layoutFor(), which drops anything malformed
  * @property array<mixed>|null $page_panels the Panels popup's sets per route name, array<string, list<array{panel: string, size: string}>> as written; read through Panels::pageLayoutFor()
  * @property array<string, mixed>|null $page_prefs pure view preferences per page key (proposal page: framework layout, open sections), written by proposals/show
- * @property array<mixed>|null $desk_panel_flags the Desk panels pinned to the top and folded into tiles, array{pinned?: list<string>, folded?: list<string>} as written; read through Panels::flagsFor()
- * @property array<mixed>|null $desk_quick_access the Desk's Quick access list, Ask row keys in order (list<string>) as written; read through QuickAccess::for(), which drops what is no longer offered
+ * @property array<mixed>|null $desk_panel_flags the removed Desk pin and fold, no longer read or written (an old value is ignored)
  * @property bool $notification_popups
  * @property CarbonImmutable|null $tour_seen_at
  * @property CarbonImmutable|null $email_verified_at
@@ -168,7 +167,6 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser, 
         'desk_layout' => null,
         'page_panels' => null,
         'page_prefs' => null,
-        'desk_quick_access' => null,
         'desk_panel_flags' => null,
         'nav_pins' => null,
         'nav_recent' => null,
@@ -590,7 +588,6 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser, 
             'desk_layout' => 'array',
             'page_panels' => 'array',
             'page_prefs' => 'array',
-            'desk_quick_access' => 'array',
             'desk_panel_flags' => 'array',
             'nav_pins' => 'array',
             'nav_recent' => 'array',
