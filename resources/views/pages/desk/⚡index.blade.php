@@ -37,6 +37,9 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     use ReadsDashboardWork;
     use ReadsDeskDecisions;
 
+    /** The users.page_prefs key set once the first-run welcome is done with. */
+    private const string WelcomedPref = 'desk.welcomed';
+
     /**
      * A Desk saved while buttons could sit on it hands them to Quick access
      * once, and is saved again without them.
@@ -123,6 +126,27 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         $signals = $reader->for($user, $this->needsCount);
 
         return ['signals' => $signals, 'suggestion' => $reader->suggestionFor($user, $signals)];
+    }
+
+    /**
+     * The viewer's first visit, read from the account (not the browser): they
+     * are still on their role's starting Desk and have not dismissed the
+     * welcome. Saving any arrangement ends it too (storeLayout).
+     */
+    #[Computed]
+    public function firstRun(): bool
+    {
+        $user = auth()->user();
+
+        return $user->desk_layout === null && ($user->page_prefs[self::WelcomedPref] ?? false) !== true;
+    }
+
+    /** The welcome's "Got it": never shown again, in any browser. */
+    public function dismissWelcome(): void
+    {
+        $user = auth()->user();
+        $user->forceFill(['page_prefs' => [...($user->page_prefs ?? []), self::WelcomedPref => true]])->saveQuietly();
+        unset($this->firstRun);
     }
 
     /**
@@ -261,8 +285,10 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
             $user->desk_panel_flags = $pinned === [] && $folded === [] ? null : ['pinned' => $pinned, 'folded' => $folded];
         }
 
+        // Someone who has arranged their Desk has found their way around it: no first-run welcome after this.
+        $user->page_prefs = [...($user->page_prefs ?? []), self::WelcomedPref => true];
         $user->save();
-        unset($this->layout, $this->panelFlags);
+        unset($this->layout, $this->panelFlags, $this->firstRun);
     }
 
     /**
@@ -353,9 +379,16 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     $placed = array_column($layout, 'panel');
     /* "More to add" counts panels and page cards: buttons go to Quick access, never onto the Desk. */
     $more = count(array_diff(array_keys(array_filter($this->library, fn (array $item): bool => in_array($item['kind'], ['panel', 'card'], true))), $placed));
+    /* The Undo toast's sentence per kind (resources/js/desk-hero.js deskUndo), __X__ standing for the item. */
+    $undoTexts = [
+        'removed' => __('desk.panel_removed', ['panel' => '__X__']),
+        'applied' => __('desk.ready.applied', ['layout' => '__X__']),
+        'placed' => __('desk-workspace.placed', ['item' => '__X__']),
+        'quick' => __('desk-workspace.quick.placed', ['item' => '__X__']),
+    ];
 @endphp
 
-<div data-desk x-data="{ removed: null, applied: null, placed: null, timer: null }" x-on:dk-panel-removed="removed = $event.detail; applied = null; placed = null; clearTimeout(timer); timer = setTimeout(() => removed = null, 6000)" x-on:dk-layout-applied="applied = $event.detail; removed = null; placed = null; clearTimeout(timer); timer = setTimeout(() => applied = null, 8000)" x-on:dk-item-placed.window="placed = $event.detail; removed = null; applied = null; clearTimeout(timer); timer = setTimeout(() => placed = null, 5000); $nextTick(() => document.getElementById('dk-panel-' + $event.detail.panel)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))" x-on:dk-desk-changed.window="$wire.$refresh()">
+<div data-desk x-data="deskUndo(@js($undoTexts))" x-on:dk-panel-removed="offer('removed', $event.detail)" x-on:dk-layout-applied="offer('applied', $event.detail)" x-on:dk-item-placed.window="offer('placed', $event.detail)" x-on:dk-desk-changed.window="$wire.$refresh()">
     {{-- Pages opened from the Desk load as tabs here, the Desk itself staying the first tab. --}}
     @include('pages.desk._tabs')
 
@@ -370,23 +403,36 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         </div>
     </section>
 
-    {{-- First visit: one gentle hint, dismissed for good (kept in this browser). --}}
-    <div class="dk-hint" x-data="deskHint" x-show="shown" x-cloak x-transition.opacity role="note" data-desk-hint>
-        <span class="dk-live" aria-hidden="true"></span>
-        <p>{{ __('desk-cards.edit.hint') }}</p>
-        <button type="button" class="dk-btn dk-sm" x-on:click="dismiss()">{{ __('desk-cards.edit.got_it') }}</button>
-    </div>
+    {{-- First visit (read from the account, so it shows once in any browser): what the Desk is and how to shape it. --}}
+    @if ($this->firstRun)
+        <div class="dk-hint dk-welcome" role="note" data-desk-welcome>
+            <span class="dk-live" aria-hidden="true"></span>
+            <div class="dk-welcome-t">
+                <p>{{ __('desk.welcome.title') }}</p>
+                <p class="dk-welcome-lede">{{ __('desk.welcome.lede') }}</p>
+            </div>
+            <div class="dk-welcome-acts">
+                <button type="button" class="dk-btn dk-sm" x-on:click="$dispatch('dk-customize-open', { pane: 'layouts' })" data-desk-welcome-layouts>{{ __('desk.welcome.layouts') }}</button>
+                <button type="button" class="dk-btn dk-sm dk-primary" wire:click="dismissWelcome" data-desk-welcome-dismiss>{{ __('desk-cards.edit.got_it') }}</button>
+            </div>
+        </div>
+    @endif
 
+    {{-- Nothing on the Desk at all: say so, and how to fill it. --}}
+    @if ($layout === [])
+        <div class="dk-pempty dk-desk-empty" role="note" data-desk-empty>
+            <p class="dk-desk-empty-t">{{ __('desk.empty_desk.title') }}</p>
+            <p>{{ __('desk.empty_desk.lede') }}</p>
+            <button type="button" class="dk-btn dk-primary" x-on:click="$dispatch('dk-customize-open', { pane: 'layouts' })">{{ __('desk.empty_desk.action') }}</button>
+        </div>
+    @endif
 
-    {{-- Below 1280px a true row keeps together (desk-grid.css reads --span-r only there). --}}
-    @foreach (app(Panels::class)->narrowSpansOf($layout) as $panel => $span)
-        <style>#dk-panel-{{ $panel }} { --span-r: {{ $span }}; }</style>
-    @endforeach
     {{-- What each sidebar page becomes when dragged onto the Desk (desk-drop.js). --}}
     <script type="application/json" data-desk-routes>@json($this->dropItems)</script>
     {{-- Panels pinned to the top and folded into tiles (resources/js/desk-fold.js). --}}
     <script type="application/json" data-desk-flags>@json($this->panelFlags)</script>
-    <div class="dk-grid" id="dk-grid" data-desk-grid data-desk-drop data-drop-text="{{ __('desk-workspace.drop_here', ['item' => '__I__']) }}">
+    {{-- Below 1280px a true row keeps together: each such panel reads its --narrow-<id> from here (x-desk.panel, desk-grid.css). --}}
+    <div class="dk-grid" id="dk-grid" @if (($narrow = app(Panels::class)->narrowSpansOf($layout)) !== []) style="{{ collect($narrow)->map(fn (int $span, string $panel): string => "--narrow-{$panel}:{$span}")->implode(';') }}" @endif data-desk-grid data-desk-drop data-drop-text="{{ __('desk-workspace.drop_here', ['item' => '__I__']) }}">
         {{-- Each panel loads right after the Desk paints (defer): the page never waits for its slowest panel, and one that fails says so in its own cells (desk-load.js). --}}
         @foreach ($layout as $i => $entry)
             @php
@@ -416,27 +462,11 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
 
     @include('pages.desk._customize-sheet')
 
-    {{-- A ready layout was put on the desk: Undo saves what was there before, null for someone still on the role's layout. --}}
-    <div class="dk-undo" role="status" aria-live="polite" x-show="applied" x-cloak x-transition.opacity data-desk-layout-applied>
-        <span x-text="applied ? {{ \Illuminate\Support\Js::from(__('desk.ready.applied', ['layout' => '__L__'])) }}.replace('__L__', applied.title) : ''"></span>
-        <button type="button" class="dk-btn dk-sm" x-on:click="$wire.saveLayout(applied.previous); applied = null" data-desk-layout-undo><x-desk.icon name="undo" />{{ __('desk.undo') }}</button>
-        <button type="button" class="dk-iconbtn dk-sm" x-on:click="applied = null" aria-label="{{ __('common.close') }}"><x-desk.icon name="x" /></button>
-        <span class="dk-undo-timer" style="--dk-undo-ms: 8s" x-effect="applied; $el.style.animation = 'none'; $el.offsetWidth; $el.style.animation = ''" aria-hidden="true"></span>
-    </div>
-
-    {{-- Something was put on the Desk (dragged in from the sidebar, or added from the Ask bar or a page), or a button into Quick access: say what, with Undo. --}}
-    <div class="dk-undo" role="status" aria-live="polite" x-show="placed" x-cloak x-transition.opacity data-desk-item-placed>
-        <span x-text="placed ? (placed.quick ? {{ \Illuminate\Support\Js::from(__('desk-workspace.quick.placed', ['item' => '__I__'])) }} : {{ \Illuminate\Support\Js::from(__('desk-workspace.placed', ['item' => '__I__'])) }}).replace('__I__', placed.title) : ''"></span>
-        <button type="button" class="dk-btn dk-sm" x-on:click="placed.quick ? $wire.removeQuickItem(placed.panel) : $wire.removePanel(placed.panel); placed = null"><x-desk.icon name="undo" />{{ __('desk.undo') }}</button>
-        <button type="button" class="dk-iconbtn dk-sm" x-on:click="placed = null" aria-label="{{ __('common.close') }}"><x-desk.icon name="x" /></button>
-        <span class="dk-undo-timer" style="--dk-undo-ms: 5s" x-effect="placed; $el.style.animation = 'none'; $el.offsetWidth; $el.style.animation = ''" aria-hidden="true"></span>
-    </div>
-
-    {{-- Undo for a removed panel, for ~6 seconds (undoRemove puts it back where it was). --}}
-    <div class="dk-undo" role="status" aria-live="polite" x-show="removed" x-cloak x-transition.opacity data-desk-undo>
-        <span x-text="removed ? {{ \Illuminate\Support\Js::from(__('desk.panel_removed', ['panel' => '__P__'])) }}.replace('__P__', removed.title) : ''"></span>
-        <button type="button" class="dk-btn dk-sm" x-on:click="$wire.undoRemove(removed.panel, removed.position, removed.size, removed.cols ?? null, removed.rows ?? null); removed = null"><x-desk.icon name="undo" />{{ __('desk.undo') }}</button>
-        <button type="button" class="dk-iconbtn dk-sm" x-on:click="removed = null" aria-label="{{ __('common.close') }}"><x-desk.icon name="x" /></button>
-        <span class="dk-undo-timer" style="--dk-undo-ms: 6s" x-effect="removed; $el.style.animation = 'none'; $el.offsetWidth; $el.style.animation = ''" aria-hidden="true"></span>
+    {{-- One Undo toast for the latest change (a panel removed, a ready layout applied, something placed on the Desk or in Quick access); deskUndo says what and how long. --}}
+    <div class="dk-undo" role="status" aria-live="polite" x-show="undo" x-cloak x-transition.opacity data-desk-undo>
+        <span x-text="text()"></span>
+        <button type="button" class="dk-btn dk-sm" x-on:click="run()" data-desk-undo-run><x-desk.icon name="undo" />{{ __('desk.undo') }}</button>
+        <button type="button" class="dk-iconbtn dk-sm" x-on:click="close()" aria-label="{{ __('common.close') }}"><x-desk.icon name="x" /></button>
+        <span class="dk-undo-timer" x-effect="if (undo) { $el.style.setProperty('--dk-undo-ms', undo.ms + 'ms'); undo.at; $el.style.animation = 'none'; $el.offsetWidth; $el.style.animation = '' }" aria-hidden="true"></span>
     </div>
 </div>

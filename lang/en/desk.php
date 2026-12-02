@@ -371,6 +371,16 @@ return [
     'panel_resize' => 'Drag to resize',
     'panel_removed' => ':panel was removed',
     'undo' => 'Undo',
+    'welcome' => [
+        'title' => 'Welcome to your Desk',
+        'lede' => 'These cards were picked for your role. Drag a card by its top to move it, pull its edges to resize it, or start from a ready layout.',
+        'layouts' => 'See ready layouts',
+    ],
+    'empty_desk' => [
+        'title' => 'Your Desk is empty',
+        'lede' => 'Add the cards you use every day, or start from a ready layout.',
+        'action' => 'Choose cards',
+    ],
     'start_title' => 'Start something',
     'ask_cta' => 'Ask or find anything',
     'start' => [

@@ -1,12 +1,14 @@
 /* Desk free cell grid (resources/js/desk-grid.js).
  * Panels sit on a 12-column cell grid: --span = the entry's cols, --rows its
  * row units. Below 1280px the spans collapse through --span-r (data-cols
- * ranges), never [style*="--span"]. Nothing on the Desk repaints while it rests.
+ * ranges), never [style*="--span"], unless the card sits in a true row: then
+ * its --narrow (read from the grid's --narrow-<id>, Panels::narrowSpansOf)
+ * wins. Nothing on the Desk repaints while it rests.
  * Own classes only, all prefixed dk-, in @layer components like desk.css. */
 
 @layer components {
     /* ── Responsive spans ─────────────────────────────────────────── */
-    .dk-grid > .dk-panel { grid-column: span var(--span-r, var(--span)); }
+    .dk-grid > .dk-panel { grid-column: span var(--narrow, var(--span-r, var(--span))); }
     @media (min-width: 1280px) {
         .dk-grid > .dk-panel { grid-column: span var(--span); }
     }
@@ -185,6 +187,15 @@
         box-shadow: var(--panel-shadow);
     }
     .dk-hint p { margin: 0; font-weight: 600; }
+    /* The first-run welcome (pages/desk/⚡index firstRun): a title, one line on how to shape the Desk, two buttons. */
+    .dk-welcome { flex-wrap: wrap; }
+    .dk-welcome-t { flex: 1 1 280px; min-width: 0; display: grid; gap: 2px; }
+    .dk-welcome-t .dk-welcome-lede { font-weight: 400; color: var(--ink-2); }
+    .dk-welcome-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* Nothing on the Desk at all: the dotted empty state, larger, above the add tile. */
+    .dk-desk-empty { padding-block: 40px 24px; }
+    .dk-desk-empty p { margin: 0; }
+    .dk-desk-empty .dk-desk-empty-t { font-size: 18px; font-weight: 700; color: var(--ink); }
 
     /* ── Friendly empty states with the dot motif ─────────────────── */
     .dk-pempty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 22px 8px; color: var(--ink-2); }
@@ -203,6 +214,7 @@
         .dk-panel .dk-seg button { height: auto; min-height: 44px; min-width: 44px; justify-content: center; }
         .dk-panel .dk-flow-step > a { min-height: 44px; }
         .dk-hint .dk-btn { min-height: 44px; }
+        .dk-desk-empty .dk-btn { min-height: 44px; }
         .dk-panel .dk-load { grid-template-columns: repeat(14, 44px); overflow-x: auto; scrollbar-width: none; }
     }
 

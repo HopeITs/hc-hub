@@ -28,13 +28,13 @@ test('a placeholder sits on the same grid cells as its panel and offers Retry, h
 
     Livewire::actingAs($user)
         ->test('desk.panels.needs', ['defer' => true, ...$size])
-        ->assertSeeHtml('id="dk-panel-needs" style="--span:5;--rows:3;--i:2" data-cols="5" data-rows="3" data-panel="needs" data-idx="2" data-desk-pending')
+        ->assertSeeHtml('id="dk-panel-needs" style="--span:5;--rows:3;--i:2;--narrow:var(--narrow-needs)" data-cols="5" data-rows="3" data-panel="needs" data-idx="2" data-desk-pending')
         ->assertSeeHtml('role="alert" hidden data-desk-failed')
         ->assertSeeHtml('data-desk-retry');
 
     Livewire::actingAs($user)
         ->test('desk.panels.needs', $size)
-        ->assertSeeHtml('style="--span:5;--rows:3;--i:2" data-cols="5" data-rows="3" data-panel="needs"')
+        ->assertSeeHtml('style="--span:5;--rows:3;--i:2;--narrow:var(--narrow-needs)" data-cols="5" data-rows="3" data-panel="needs"')
         ->assertDontSeeHtml('data-desk-pending');
 });
 

@@ -92,7 +92,6 @@ return [
         'start' => 'Edit desk',
         'done' => 'Done',
         'bar' => 'Drag a card by its top to move it. Pull any edge or the corner to resize. Press Done when it looks right.',
-        'hint' => 'Drag a card to move it · pull its edges to resize',
         'got_it' => 'Got it',
     ],
     'tagline' => [

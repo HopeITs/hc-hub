@@ -42,7 +42,7 @@
     panel (resources/js/desk-grid.js); the menu's actions call the Desk page
     (pages::desk.index) through $wire.$parent.
 --}}
-<section {{ $attributes->class('dk-panel') }} id="dk-panel-{{ $id }}" @if ($health !== null) data-health="{{ $health }}" @endif style="--span:{{ $span }};--rows:{{ $rows }};--i:{{ $index }}" data-cols="{{ $span }}" data-rows="{{ $rows }}" data-panel="{{ $id }}" data-idx="{{ $index }}" @if ($empty) data-empty @endif aria-labelledby="dk-ph-{{ $id }}" x-data="deskPanel(@js($id))" @if ($search !== null) x-init="searching = @js($searchValue !== '')" @endif x-on:keydown.escape="menu = false">
+<section {{ $attributes->class('dk-panel') }} id="dk-panel-{{ $id }}" @if ($health !== null) data-health="{{ $health }}" @endif style="--span:{{ $span }};--rows:{{ $rows }};--i:{{ $index }};--narrow:var(--narrow-{{ $id }})" data-cols="{{ $span }}" data-rows="{{ $rows }}" data-panel="{{ $id }}" data-idx="{{ $index }}" @if ($empty) data-empty @endif aria-labelledby="dk-ph-{{ $id }}" x-data="deskPanel(@js($id))" @if ($search !== null) x-init="searching = @js($searchValue !== '')" @endif x-on:keydown.escape="menu = false">
     {{-- The whole header is the drag handle (desk-grid.js): press and move with a mouse, press and hold on touch. --}}
     <header class="dk-ph" data-drag="{{ $id }}" title="{{ __('desk.panel_drag') }}" x-on:click="if ($event.target.closest('[data-panel-menu]')) { return } if ($root.dataset.folded === 'user') { fold(false) } else if ($root.dataset.folded === 'empty') { peek() }">
         <span class="dk-fold-ic" aria-hidden="true"><x-desk.icon :name="$foldIcon" /></span>

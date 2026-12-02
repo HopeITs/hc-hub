@@ -168,10 +168,12 @@ test('below 1280px a true row keeps together: two cards halve, a third goes unde
     $user->desk_layout = readyLayout($user, 'money')['entries'];
     $user->save();
 
+    /* One custom property per true-row card on the grid itself, read by each card's --narrow: no <style> per panel. */
     Livewire::actingAs($user->fresh())->test('pages::desk.index')
-        ->assertSeeHtml('#dk-panel-money { --span-r: 6; }')
-        ->assertSeeHtml('#dk-panel-transfers { --span-r: 6; }')
-        ->assertDontSeeHtml('#dk-panel-pipeline { --span-r');
+        ->assertSeeHtml('--narrow-money:6')
+        ->assertSeeHtml('--narrow-transfers:6')
+        ->assertDontSeeHtml('--narrow-pipeline:')
+        ->assertDontSeeHtml('<style>');
 });
 
 test('the money signal counts late transfers and what is still to arrive, per currency', function () {
