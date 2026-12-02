@@ -10,6 +10,7 @@
     'compact' => false,
     'hideLabel' => false,
     'clearable' => false,
+    'viewable' => false,
 ])
 
 @php
@@ -23,8 +24,12 @@
      * variant="search" adds a leading magnifier, type search and (with `clearable`)
      * a clear button; `compact` is the 38px desktop-toolbar height; `hideLabel`
      * keeps the label for screen readers only. x-ui.input forwards here.
+     *
+     * `viewable` on a password field adds a show/hide button that flips the
+     * input between password and text.
      */
     $isSearch = $variant === 'search';
+    $isViewable = $viewable && $type === 'password';
     $type = $isSearch ? 'search' : $type;
     $model = (string) $attributes->wire('model')->value();
     $id ??= $model !== '' ? 'field-'.substr(md5($model.'|'.$label), 0, 10) : 'field-'.\Illuminate\Support\Str::random(10);
@@ -42,6 +47,7 @@
         class="form-box"
         @if ($error !== '') data-invalid @endif
         @if ($compact) data-size="sm" @endif
+        @if ($isViewable) x-data="{ shown: false }" @endif
         @if ($isSearch && $clearable) x-data="{ filled: false }" x-init="filled = $el.querySelector('input').value !== ''" x-on:input="filled = $event.target.value !== ''" @endif
     >
         @if ($isSearch)
@@ -56,6 +62,7 @@
             id="{{ $id }}"
             type="{{ $type }}"
             {{ $attributes->except('class')->class(['form-box-input', 'tabular-nums' => $type === 'number']) }}
+            @if ($isViewable) x-bind:type="shown ? 'text' : 'password'" @endif
             @if ($required) required aria-required="true" @endif
             @if ($error !== '') aria-invalid="true" @endif
             @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
@@ -63,6 +70,21 @@
 
         @if ($suffix !== null)
             <span id="{{ $id }}-suffix" class="form-affix">{{ $suffix }}</span>
+        @endif
+
+        @if ($isViewable)
+            <x-ui.button
+                type="button"
+                tone="ghost"
+                size="icon"
+                :label="__('Toggle password visibility')"
+                x-on:click="shown = ! shown"
+                x-bind:aria-pressed="shown.toString()"
+                data-test="toggle-password"
+            >
+                <flux:icon.eye variant="micro" class="size-4" x-show="! shown" />
+                <flux:icon.eye-slash variant="micro" class="size-4" x-show="shown" x-cloak />
+            </x-ui.button>
         @endif
 
         @if ($isSearch && $clearable)

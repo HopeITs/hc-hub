@@ -45,6 +45,7 @@
                     required
                     autocomplete="current-password"
                     :placeholder="__('common.password')"
+                    viewable
                     :aria-invalid="$errors->has('password') ? 'true' : null"
                 />
                 @error('password')

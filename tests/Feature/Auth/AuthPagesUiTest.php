@@ -9,6 +9,7 @@ test('the login page uses the shared field, a language switch, a busy submit and
         ->toContain('form-box-input')
         ->toContain('data-test="auth-locale-toggle"')
         ->toContain('data-test="login-forgot-password"')
+        ->toContain('data-test="toggle-password"')
         ->toContain('x-bind:disabled="busy"')
         ->not->toContain('border-blue-100')
         ->not->toContain('bg-blue-50');
