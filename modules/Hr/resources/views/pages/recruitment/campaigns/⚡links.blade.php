@@ -197,7 +197,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.public_link.title')] class 
                 @if ($shareUrl !== '')
                     <div class="flex flex-col gap-2 sm:flex-row" x-data="{ copied: false }">
                         <flux:input x-ref="url" readonly :value="$shareUrl" dir="ltr" class="flex-1" :aria-label="__('hr_recruitment.public_link.copy_now')" x-on:focus="$el.select()" />
-                        <x-ui.button tone="primary" icon="clipboard" x-on:click="navigator.clipboard.writeText(@js($shareUrl)); copied = true; setTimeout(() => copied = false, 1800)">
+                        <x-ui.button tone="primary" icon="clipboard" x-on:click="navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($shareUrl) }}); copied = true; setTimeout(() => copied = false, 1800)">
                             <span x-show="!copied">{{ __('hr_recruitment.public_link.copy') }}</span>
                             <span x-cloak x-show="copied">{{ __('hr_recruitment.public_link.copied') }}</span>
                         </x-ui.button>

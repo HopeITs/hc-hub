@@ -281,3 +281,23 @@ test('the keyboard shortcuts open in the shared dialog shell, not a hand-rolled 
         ->assertDontSeeHtml('inbox-shortcuts-heading')
         ->assertDontSeeHtml('role="dialog"');
 });
+
+test('no component tag carries @js in an attribute, where Blade leaves it uncompiled and the click breaks', function () {
+    $offenders = [];
+
+    foreach ([resource_path('views'), base_path('modules')] as $root) {
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+
+        foreach ($files as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+
+            if (preg_match('/<(?:x-|flux:)[\w.:-]+\s[^>]*@js\(/', file_get_contents($file->getPathname())) === 1) {
+                $offenders[] = $file->getPathname();
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});

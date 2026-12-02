@@ -574,9 +574,9 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                         <span class="text-sm text-secondary-medium tabular-nums dark:text-ink-muted">{{ $date->translatedFormat(__('formats.date')) }}</span>
                         <span class="text-xs font-semibold text-secondary-medium dark:text-ink-faint">{{ trans_choice('notifications.day_count', $rows->count(), ['count' => $rows->count()]) }}</span>
                         <div class="ms-auto flex items-center gap-1 transition-opacity lg:opacity-0 lg:group-hover/day:opacity-100 lg:group-focus-within/day:opacity-100">
-                            <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.set('selected', [...new Set([...$wire.selected, ...@js($dayIds)])])">{{ __('notifications.select_day') }}</x-ui.button>
+                            <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.set('selected', [...new Set([...$wire.selected, ...{{ \Illuminate\Support\Js::from($dayIds) }}])])">{{ __('notifications.select_day') }}</x-ui.button>
                             @if ($dayUnread !== [])
-                                <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.markIdsRead(@js($dayUnread))" data-mark-day-read>
+                                <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.markIdsRead({{ \Illuminate\Support\Js::from($dayUnread) }})" data-mark-day-read>
                                     <flux:icon.check variant="micro" class="size-3.5" />
                                     {{ __('notifications.mark_day_read') }}
                                 </x-ui.button>
