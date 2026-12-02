@@ -26,4 +26,6 @@ return [
     'human_check_failed' => 'We could not confirm that you are not a robot. Wait for the check above the button to finish, then try again.',
     'trust_this_device' => 'Don\'t ask for a code on this device for 30 days',
     'email_code_resent' => 'A new code is on its way to your email.',
+    'signing_in' => 'Signing in...',
+    'forgot_password_hint' => 'Cannot sign in? Ask your administrator to reset your password.',
 ];

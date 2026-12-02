@@ -15,22 +15,32 @@
             :separator="__('authentication.or_confirm_with_password')"
         />
 
-        <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-6">
+        <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-6" x-data="{ busy: false }" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
             @csrf
 
-            <flux:input
-                name="password"
-                :label="__('common.password')"
-                type="password"
-                required
-                autocomplete="current-password"
-                :placeholder="__('common.password')"
-                viewable
-            />
+            <div>
+                <x-ui.form-input
+                    id="confirm-password"
+                    :label="__('common.password')"
+                    name="password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    :placeholder="__('common.password')"
+                    :aria-invalid="$errors->has('password') ? 'true' : null"
+                />
+                @error('password')
+                    <p class="form-error">
+                        <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                        {{ $message }}
+                    </p>
+                @enderror
+            </div>
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="confirm-password-button">
-                {{ __('common.confirm') }}
-            </flux:button>
+            <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="confirm-password-button">
+                <span x-show="! busy">{{ __('common.confirm') }}</span>
+                <span x-show="busy" x-cloak>{{ __('authentication.confirming') }}</span>
+            </x-ui.button>
         </form>
     </div>
 </x-layouts::auth>

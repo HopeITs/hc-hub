@@ -9,7 +9,7 @@
             <flux:text class="text-center" data-test="email-code-status">{{ session('status') }}</flux:text>
         @endif
 
-        <form method="POST" action="{{ route('email-two-factor.login.store') }}" class="space-y-5 text-center">
+        <form method="POST" action="{{ route('email-two-factor.login.store') }}" class="space-y-5 text-center" x-data="{ busy: false }" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
             @csrf
 
             <div class="flex items-center justify-center my-5" x-ref="otp">
@@ -30,9 +30,10 @@
                 <flux:checkbox name="remember_device" value="1" checked :label="__('authentication.trust_this_device')" data-test="trust-device" />
             </div>
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="email-code-submit">
-                {{ __('common.continue') }}
-            </flux:button>
+            <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="email-code-submit">
+                <span x-show="! busy">{{ __('common.continue') }}</span>
+                <span x-show="busy" x-cloak>{{ __('authentication.signing_in') }}</span>
+            </x-ui.button>
         </form>
 
         <form method="POST" action="{{ route('email-two-factor.resend') }}" class="text-sm text-center">

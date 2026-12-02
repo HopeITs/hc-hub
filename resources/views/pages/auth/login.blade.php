@@ -5,48 +5,54 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
+        <form
+            method="POST"
+            action="{{ route('login.store') }}"
+            class="flex flex-col gap-5"
+            x-data="{ busy: false }"
+            x-on:submit="busy = true"
+            x-on:pageshow.window="busy = false"
+        >
             @csrf
 
-            @php
-                $fieldClasses = 'rounded-lg! border! border-blue-100! bg-blue-50! px-4! py-2.5! h-auto! text-secondary-dark! placeholder:text-secondary-medium! focus:outline! focus:outline-2! focus:outline-secondary-medium! focus:outline-offset-2! focus:shadow-none! dark:border-field-line! dark:bg-surface-2! dark:text-ink! dark:placeholder:text-ink-faint! dark:focus:outline-ink-muted!';
-            @endphp
-
-            <!-- Email Address -->
             <div>
-                <label for="login-email" class="mb-1.5 block text-sm font-semibold text-secondary-dark dark:text-ink">
-                    {{ __('authentication.email_address') }} <span class="text-primary dark:text-brand-text">*</span>
-                </label>
-                <flux:input
+                <x-ui.form-input
                     id="login-email"
+                    :label="__('authentication.email_address')"
                     name="email"
-                    :value="old('email')"
                     type="email"
+                    :value="old('email')"
                     required
                     autofocus
                     autocomplete="email"
                     placeholder="email@example.com"
-                    input:class="{{ $fieldClasses }}"
+                    :aria-invalid="$errors->has('email') ? 'true' : null"
                 />
-                <flux:error name="email" class="text-primary! dark:text-brand-text!" />
+                @error('email')
+                    <p class="form-error" data-test="login-email-error">
+                        <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                        {{ $message }}
+                    </p>
+                @enderror
             </div>
 
-            <!-- Password -->
-            <div class="relative">
-                <label for="login-password" class="mb-1.5 block text-sm font-semibold text-secondary-dark dark:text-ink">
-                    {{ __('common.password') }} <span class="text-primary dark:text-brand-text">*</span>
-                </label>
-                <flux:input
+            <div>
+                <x-ui.form-input
                     id="login-password"
+                    :label="__('common.password')"
                     name="password"
                     type="password"
                     required
                     autocomplete="current-password"
                     :placeholder="__('common.password')"
-                    viewable
-                    input:class="{{ $fieldClasses }}"
+                    :aria-invalid="$errors->has('password') ? 'true' : null"
                 />
-                <flux:error name="password" class="text-primary! dark:text-brand-text!" />
+                @error('password')
+                    <p class="form-error" data-test="login-password-error">
+                        <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                        {{ $message }}
+                    </p>
+                @enderror
             </div>
 
             <!-- Remember Me -->
@@ -68,15 +74,25 @@
                         data-theme="auto"
                         data-test="login-human-check"
                     ></div>
-                    <flux:error :name="\App\Support\Turnstile::ResponseField" class="text-primary! dark:text-brand-text!" />
+                    @error(\App\Support\Turnstile::ResponseField)
+                        <p class="form-error">
+                            <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" />
+                            {{ $message }}
+                        </p>
+                    @enderror
                 </div>
 
                 <script src="{{ \App\Support\Turnstile::Origin }}/turnstile/v0/api.js" async defer></script>
             @endif
 
-            <x-ui.button type="submit" tone="primary" class="min-h-11 w-full cursor-pointer!" data-test="login-button">
-                {{ __('authentication.sign_in') }}
+            <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="login-button">
+                <span x-show="! busy">{{ __('authentication.sign_in') }}</span>
+                <span x-show="busy" x-cloak>{{ __('authentication.signing_in') }}</span>
             </x-ui.button>
         </form>
+
+        <p class="text-center text-sm text-secondary-medium dark:text-ink-muted" data-test="login-forgot-password">
+            {{ __('authentication.forgot_password_hint') }}
+        </p>
     </div>
 </x-layouts::auth>
