@@ -30,6 +30,27 @@
             <div class="dk-main" data-app-main>
                 @unless ($inTab)
                     <x-desk.top-bar :shows-inbox="$showsInbox" />
+
+                    {{-- "View as role" is on (App\Support\Access\ViewAsRole): say so on every page, with the way back. --}}
+                    @auth
+                        @php
+                            $viewingAsRole = \App\Support\Access\ViewAsRole::viewing(auth()->user());
+                        @endphp
+                        @if ($viewingAsRole)
+                            <div class="shrink-0 px-4 pt-3" data-test="view-as-banner">
+                                <x-ui.alert tone="info">
+                                    {{ __('access.view-as.banner', ['role' => $viewingAsRole->name]) }}
+                                    <x-slot:action>
+                                        <form method="POST" action="{{ route('view-as-role.update') }}">
+                                            @csrf
+                                            <input type="hidden" name="role_id" value="" />
+                                            <x-ui.button type="submit" tone="neutral" size="sm" data-test="view-as-back">{{ __('access.view-as.back') }}</x-ui.button>
+                                        </form>
+                                    </x-slot:action>
+                                </x-ui.alert>
+                            </div>
+                        @endif
+                    @endauth
                 @endunless
 
                 {{-- The page scrolls here, under the top bar, so its scrollbar never runs beside the bar. --}}

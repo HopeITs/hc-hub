@@ -11,6 +11,9 @@
     $where = $user ? app(\App\Support\Desk\Destinations::class)->currentFor($user, $routeName) : null;
     $guidelineUrl = 'https://docs.google.com/document/d/1-cQQQrmqRirFbkwU22RL9YkpIY1_D8n8/edit';
     $reportUrl = 'https://forms.gle/5QfGGarkeejAe3HS6';
+    /* "View as role": offered only to someone who really holds two roles or more. */
+    $viewAsRoles = $user instanceof \Modules\Core\Models\User ? \App\Support\Access\ViewAsRole::realRoles($user) : collect();
+    $viewingAs = \App\Support\Access\ViewAsRole::viewing($user);
 @endphp
 
 {{--
@@ -142,6 +145,34 @@
                                 <flux:icon.bell variant="outline" class="dk-menu-ic" />
                                 <span class="dk-menu-t"><strong>{{ __('desk.my_notifications') }}</strong></span>
                             </a>
+                        @endif
+                        {{-- "View as role": see the hub as one of your own roles, or as all of them. --}}
+                        @if ($viewAsRoles->count() >= 2)
+                            <div class="contents" role="group" aria-label="{{ __('access.view-as.label') }}" data-test="view-as-menu">
+                                <p class="dk-pop-h">{{ __('access.view-as.label') }}</p>
+                                <form method="POST" action="{{ route('view-as-role.update') }}" class="contents">
+                                    @csrf
+                                    <button type="submit" role="menuitemradio" aria-checked="{{ $viewingAs === null ? 'true' : 'false' }}" name="role_id" value="" data-test="view-as-all">
+                                        <flux:icon.user-group variant="outline" class="dk-menu-ic" />
+                                        <span class="dk-menu-t"><strong>{{ __('access.view-as.all') }}</strong></span>
+                                        @if ($viewingAs === null)
+                                            <flux:icon.check variant="micro" class="dk-menu-ext" />
+                                        @endif
+                                    </button>
+                                </form>
+                                @foreach ($viewAsRoles as $viewAsRole)
+                                    <form method="POST" action="{{ route('view-as-role.update') }}" class="contents">
+                                        @csrf
+                                        <button type="submit" role="menuitemradio" aria-checked="{{ $viewingAs?->is($viewAsRole) ? 'true' : 'false' }}" name="role_id" value="{{ $viewAsRole->id }}" data-test="view-as-role-{{ $viewAsRole->id }}">
+                                            <flux:icon.user variant="outline" class="dk-menu-ic" />
+                                            <span class="dk-menu-t"><strong>{{ $viewAsRole->name }}</strong></span>
+                                            @if ($viewingAs?->is($viewAsRole))
+                                                <flux:icon.check variant="micro" class="dk-menu-ext" />
+                                            @endif
+                                        </button>
+                                    </form>
+                                @endforeach
+                            </div>
                         @endif
                         {{-- Below 560px the language and theme pair leaves the bar and sits here. --}}
                         <div class="dk-narrow-tools">

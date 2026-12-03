@@ -12,7 +12,7 @@
 
 import { pageScroller } from './page-scroller';
 
-const items = (menu) => [...menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')].filter((item) => item.offsetParent !== null);
+const items = (menu) => [...menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')].filter((item) => item.offsetParent !== null);
 
 function syncScrolled() {
     document.documentElement.classList.toggle('dk-scrolled', pageScroller().scrollTop > 2);
