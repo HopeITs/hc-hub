@@ -386,7 +386,7 @@ test('readable text never uses the faint grey: it is for icons, borders and disa
     // The text roles (labels, meta, captions, headers, hints, empty states) of the Desk and the annual plan.
     $textRoles = [
         'desk.css' => ['.dk-eyebrow', '.dk-muted', '.dk-tl-legend'],
-        'desk-shell.css' => ['.dk-side-empty', '.dk-where-g span', '.dk-pal-in input::placeholder'],
+        'desk-shell.css' => ['.dk-where-g span', '.dk-pal-in input::placeholder'],
         'desk-story.css' => ['.dk-prog-stat-n.dk-muted', '.dk-ptk-card-n small'],
     ];
 

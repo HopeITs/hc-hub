@@ -188,9 +188,9 @@
                     </div>
                 @endunless
 
-                {{-- After the main links: the viewer's pinned pages and recent records. --}}
+                {{-- After the main links: the viewer's pinned pages, shown only once something is pinned. --}}
                 @if ($group['group'] === 'overview')
-                    <section class="dk-side-g dk-side-me" data-side-personal>
+                    <section class="dk-side-g dk-side-me" data-side-personal x-show="pins.length > 0" @style(['display: none' => $pins === []])>
                         <button type="button" class="dk-side-a dk-side-gb dk-side-star" data-fly="personal" x-on:click="toggle()" data-label="{{ __('navigation.pinned') }}" aria-label="{{ __('navigation.pinned') }}">
                             <span class="dk-side-icw"><flux:icon name="nav-pin" variant="outline" class="dk-side-ic" /></span>
                         </button>

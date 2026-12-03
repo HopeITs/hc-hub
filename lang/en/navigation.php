@@ -51,7 +51,6 @@ return [
     'pinned' => 'Pinned',
     'pin_page' => 'Pin :page to the top',
     'unpin_page' => 'Unpin :page',
-    'pin_hint' => 'Pin a page to keep it here',
     'all_pages' => 'All pages',
     'project_sections' => 'This project',
     'section_story' => 'Story',

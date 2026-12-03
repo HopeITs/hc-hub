@@ -11,5 +11,4 @@
             </button>
         </li>
     </template>
-    <li x-show="pins.length === 0"><p class="dk-side-empty">{{ __('navigation.pin_hint') }}</p></li>
 </ul>

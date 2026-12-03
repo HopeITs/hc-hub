@@ -51,7 +51,6 @@ return [
     'pinned' => 'المثبتة',
     'pin_page' => 'ثبّت :page في الأعلى',
     'unpin_page' => 'ألغِ تثبيت :page',
-    'pin_hint' => 'ثبّت صفحة لتبقى هنا',
     'all_pages' => 'كل الصفحات',
     'project_sections' => 'هذا المشروع',
     'section_story' => 'القصة',

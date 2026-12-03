@@ -65,6 +65,19 @@ test('opening a project counts as a use of it, kept once however often it is ope
 
 });
 
+test('the pinned section stays hidden until a page is pinned', function () {
+    $hidden = 'data-side-personal x-show="pins.length > 0" style="display: none"';
+
+    $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee($hidden, false);
+
+    $this->actingAs(User::factory()->role('Super Admin')->create(['nav_pins' => ['transfers.index']]))->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-side-personal', false)
+        ->assertDontSee($hidden, false);
+});
+
 test('the sidebar does not list the most used records', function () {
     $user = User::factory()->role('Super Admin')->create();
     $project = Project::factory()->create();
