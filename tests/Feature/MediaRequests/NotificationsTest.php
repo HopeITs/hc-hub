@@ -232,7 +232,7 @@ test('the payload names the module, subject, actor and a link to the media reque
             && $payload->key === 'notifications.events.media_request.started'
             && $payload->subjectType === 'media_request'
             && $payload->subjectId === $request->id
-            && $payload->link === ['route' => 'media-requests.index', 'parameters' => []]
+            && $payload->link === ['route' => 'media-requests.show', 'parameters' => ['mediaRequest' => $request->id]]
             && $payload->params['subject'] === $request->activityLabel()
             && $payload->params['actor']['localized']['en'] === 'Lina Saleh';
     });

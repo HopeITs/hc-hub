@@ -1,13 +1,28 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\MediaRequests\Models\MediaRequest;
 
 /*
-| The media requests list. Loaded by MediaRequestsServiceProvider inside the
-| auth + 2FA group.
+| The media requests pages. Loaded by MediaRequestsServiceProvider inside the
+| auth + 2FA group. The policy decides per request who may open or edit one.
 */
 Route::prefix('media-requests')->name('media-requests.')->group(function (): void {
     Route::livewire('/', 'media-requests::requests.index')
         ->can('media-requests.view-own')
         ->name('index');
+
+    Route::livewire('create', 'media-requests::requests.form')
+        ->can('create', MediaRequest::class)
+        ->name('create');
+
+    Route::livewire('{mediaRequest}', 'media-requests::requests.show')
+        ->whereNumber('mediaRequest')
+        ->can('view', 'mediaRequest')
+        ->name('show');
+
+    Route::livewire('{mediaRequest}/edit', 'media-requests::requests.form')
+        ->whereNumber('mediaRequest')
+        ->can('update', 'mediaRequest')
+        ->name('edit');
 });
