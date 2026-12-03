@@ -68,6 +68,7 @@ use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\MailList;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Access\OrgRoleSync;
+use Modules\Hr\Support\Calendar\BirthdayCalendarLayer;
 use Modules\Hr\Support\Calendar\BoardCalendarLayer;
 use Modules\Hr\Support\Calendar\HolidayCalendarLayer;
 use Modules\Hr\Support\Calendar\LeaveCalendarLayer;
@@ -305,6 +306,7 @@ class HrServiceProvider extends ServiceProvider
         $modules->addSubjectLinks(HrSubjectLinks::class);
         $modules->addCalendarLayer(HolidayCalendarLayer::class);
         $modules->addCalendarLayer(LeaveCalendarLayer::class);
+        $modules->addCalendarLayer(BirthdayCalendarLayer::class);
         $modules->addCalendarLayer(BoardCalendarLayer::class);
         $modules->addTimeline(ContractsTimelineSource::class);
         $modules->addTimeline(EquipmentTimelineSource::class);

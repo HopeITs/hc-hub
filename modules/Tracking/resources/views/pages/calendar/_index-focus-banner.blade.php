@@ -2,7 +2,9 @@
     Above the grid on calendar/index: the "showing one type" banner when the
     calendar is focused on a type, otherwise the colour legend. Included by
     ⚡index.blade.php, whose top PHP block defines $focusedType,
-    $typeDotClasses and $typeLabels.
+    $typeDotClasses, $typeLabels and $layerToneClasses. The legend ends with
+    one switch per layer other modules add (birthdays, leave, holidays…),
+    in the layer's own tone, dimmed while it is off.
 --}}
         @if ($focusedType !== null)
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-secondary-soft bg-secondary-soft/30 px-4 py-3 dark:border-line dark:bg-white/[0.04]" data-test="calendar-focused-banner">
@@ -34,5 +36,27 @@
                     <span class="flex items-center gap-1.5"><span class="size-2 shrink-0 rounded-full {{ $typeDotClasses['donor'] }}"></span>{{ __('calendar.donor_follow_up') }}</span>
                 @endif
                 <span class="flex items-center gap-1.5"><span class="size-2 shrink-0 rounded-full {{ $typeDotClasses['project'] }}"></span>{{ __('calendar.project_timeline') }}</span>
+                @if ($this->calendarLayers !== [])
+                    <span class="hidden h-4 w-px bg-secondary-soft sm:block dark:bg-line" aria-hidden="true"></span>
+                    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('calendar.layers_heading') }}" data-test="calendar-layer-chips">
+                        @foreach ($this->calendarLayers as $layer)
+                            <button
+                                type="button"
+                                wire:click="toggleLayer('{{ $layer['key'] }}')"
+                                aria-pressed="{{ $layer['shown'] ? 'true' : 'false' }}"
+                                @class([
+                                    'inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
+                                    $layerToneClasses[$layer['tone']] ?? $layerToneClasses['neutral'] => $layer['shown'],
+                                    'border border-dashed border-secondary-light bg-transparent text-secondary-medium opacity-70 hover:opacity-100 dark:border-line dark:text-ink-faint' => ! $layer['shown'],
+                                ])
+                                data-tone="{{ $layer['tone'] }}"
+                                data-test="calendar-layer-chip-{{ $layer['key'] }}"
+                            >
+                                <flux:icon :name="$layer['shown'] ? $layer['icon'] : 'eye-slash'" variant="micro" class="size-3 shrink-0" aria-hidden="true" />
+                                <span @class(['line-through' => ! $layer['shown']])>{{ $layer['label'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         @endif

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Calendar;
 
+use App\Enums\StatusTone;
 use App\Support\Modules\Contracts\CalendarLayerSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,11 @@ final class HolidayCalendarLayer implements CalendarLayerSource
     public function icon(): string
     {
         return 'sun';
+    }
+
+    public function tone(): StatusTone
+    {
+        return StatusTone::Good;
     }
 
     public function leads(): bool

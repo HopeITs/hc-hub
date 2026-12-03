@@ -24,7 +24,7 @@ use Livewire\Attributes\Computed;
  *
  * @property array<int, string> $hiddenLayers
  * @property-read array{month: CarbonImmutable, weeks: ?array<int, array<int, CarbonImmutable>>, days: ?array<int, CarbonImmutable>} $calendar  #[Computed] calendar()
- * @property-read list<array{key: string, label: string, icon: string, leads: bool, shown: bool}> $calendarLayers  #[Computed] calendarLayers()
+ * @property-read list<array{key: string, label: string, icon: string, tone: string, leads: bool, shown: bool}> $calendarLayers  #[Computed] calendarLayers()
  */
 trait ShowsCalendarLayers
 {
@@ -47,7 +47,7 @@ trait ShowsCalendarLayers
     /**
      * The layers the viewer is offered, in registration order.
      *
-     * @return list<array{key: string, label: string, icon: string, leads: bool, shown: bool}>
+     * @return list<array{key: string, label: string, icon: string, tone: string, leads: bool, shown: bool}>
      */
     #[Computed]
     public function calendarLayers(): array
@@ -56,6 +56,7 @@ trait ShowsCalendarLayers
             'key' => $layer->key(),
             'label' => $layer->label(),
             'icon' => $layer->icon(),
+            'tone' => $layer->tone()->value,
             'leads' => $layer->leads(),
             'shown' => ! in_array($layer->key(), $this->hiddenLayers, true),
         ], $this->offeredLayers());
@@ -64,7 +65,7 @@ trait ShowsCalendarLayers
     /**
      * Every shown layer's items per day on screen, leading layers first.
      *
-     * @return array<string, list<array{layer: string, icon: string, leads: bool, id: string, title: string, context: string|null, href: string|null}>> keyed by Y-m-d
+     * @return array<string, list<array{layer: string, icon: string, tone: string, leads: bool, id: string, title: string, context: string|null, href: string|null}>> keyed by Y-m-d
      */
     #[Computed]
     public function layerItemsByDay(): array
@@ -86,7 +87,7 @@ trait ShowsCalendarLayers
 
             foreach ($layer->between($user, $shown[0], $shown[count($shown) - 1]) as $date => $items) {
                 foreach ($items as $item) {
-                    $days[$date][] = ['layer' => $layer->key(), 'icon' => $layer->icon(), 'leads' => $layer->leads()] + $item;
+                    $days[$date][] = ['layer' => $layer->key(), 'icon' => $layer->icon(), 'tone' => $layer->tone()->value, 'leads' => $layer->leads()] + $item;
                 }
             }
         }

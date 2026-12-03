@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Calendar;
 
+use App\Enums\StatusTone;
 use App\Support\Modules\Contracts\CalendarLayerSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,11 @@ final class LeaveCalendarLayer implements CalendarLayerSource
     public function icon(): string
     {
         return 'user-minus';
+    }
+
+    public function tone(): StatusTone
+    {
+        return StatusTone::Warn;
     }
 
     public function leads(): bool

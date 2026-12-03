@@ -411,6 +411,7 @@ return [
         'layers' => [
             'leave' => 'Leave',
             'holiday' => 'Holidays',
+            'birthday' => 'Birthdays',
         ],
         'titles' => [
             'holidays' => 'Holidays',

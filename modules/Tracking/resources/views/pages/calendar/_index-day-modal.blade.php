@@ -1,7 +1,8 @@
 {{--
     The day-detail dialog of calendar/index: every visible item on one day.
     Included by ⚡index.blade.php, whose top PHP block defines
-    $typeDotClasses.
+    $typeDotClasses and $layerToneClasses (a layer row shows its layer's
+    icon in its tone).
 --}}
     <x-ui.modal
         wire:model="showDayDetailModal"
@@ -14,9 +15,15 @@
         <div class="flex flex-col gap-2" data-test="calendar-daydetail-list">
             @forelse ($this->dayDetailItems as $item)
                 <div class="flex items-start gap-2 rounded-xl border border-secondary-soft bg-white p-2.5 shadow-hairline dark:border-line dark:bg-surface-1" wire:key="calendar-daydetail-{{ $item['type'] }}-{{ $item['kind'] }}-{{ $item['id'] }}">
-                    <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary-soft dark:bg-surface-2">
-                        <span class="size-2 rounded-full {{ $typeDotClasses[$item['type']] }}"></span>
-                    </span>
+                    @if (isset($item['icon'], $item['tone']))
+                        <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full {{ $layerToneClasses[$item['tone']] ?? $layerToneClasses['neutral'] }}" data-tone="{{ $item['tone'] }}">
+                            <flux:icon :name="$item['icon']" variant="micro" class="size-3.5" aria-hidden="true" />
+                        </span>
+                    @else
+                        <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary-soft dark:bg-surface-2">
+                            <span class="size-2 rounded-full {{ $typeDotClasses[$item['type']] }}"></span>
+                        </span>
+                    @endif
                     <div class="min-w-0 flex-1">
                         @if ($item['kind'] === 'modal-task')
                             <button type="button" wire:click="closeDayDetail(); openEditTaskModal({{ $item['id'] }})" class="block w-full min-w-0 truncate text-start text-xs font-semibold hover:text-primary hover:underline dark:hover:text-status-critical" data-test="calendar-daydetail-item-{{ $item['id'] }}">

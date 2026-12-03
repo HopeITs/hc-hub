@@ -24,7 +24,7 @@ use Modules\Tracking\Models\TransfersTracking;
  * BuildsCalendarGrid, canViewAgreements() from ChecksFinanceVisibility,
  * layerItemsByDay() from ShowsCalendarLayers.
  *
- * @property-read array<string, list<array{layer: string, icon: string, leads: bool, id: string, title: string, context: string|null, href: string|null}>> $layerItemsByDay  #[Computed] layerItemsByDay()
+ * @property-read array<string, list<array{layer: string, icon: string, tone: string, leads: bool, id: string, title: string, context: string|null, href: string|null}>> $layerItemsByDay  #[Computed] layerItemsByDay()
  * @property-read array{month: CarbonImmutable, weeks: ?array<int, array<int, CarbonImmutable>>, days: ?array<int, CarbonImmutable>, tasksByDay: \Illuminate\Support\Collection<string, Collection<int, Task>>, reportsByDay: \Illuminate\Support\Collection<string, Collection<int, Report>>, monthlyReportsByDay: \Illuminate\Support\Collection<string, Collection<int, MonthlyReport>>, proposalsByDay: \Illuminate\Support\Collection<string, Collection<int, Proposal>>, transfersByDay: \Illuminate\Support\Collection<string, Collection<int, TransfersTracking>>, donorFollowUpsByDay: \Illuminate\Support\Collection<string, Collection<int, Donor>>, donorReportsByDay: \Illuminate\Support\Collection<string, Collection<int, DonorReport>>, projectStartsByDay: \Illuminate\Support\Collection<string, Collection<int, Project>>, projectEndsByDay: \Illuminate\Support\Collection<string, Collection<int, Project>>, reviewMeetingsByDay: \Illuminate\Support\Collection<string, Collection<int, ProposalStatusNote>>, unscheduledTasks: Collection<int, Task>, nowOffsetPercent: float} $calendar  #[Computed] calendar()
  */
 trait ShowsCalendarDay
@@ -60,7 +60,7 @@ trait ShowsCalendarDay
      * render from, so this list never disagrees with what the day's chips
      * actually show.
      *
-     * @return \Illuminate\Support\Collection<int, array{type: string, kind: string, id: int|string, url: ?string, title: string, subLabel: ?string}>
+     * @return \Illuminate\Support\Collection<int, array{type: string, kind: string, id: int|string, url: ?string, title: string, subLabel: ?string, icon?: string, tone?: string}> layer rows also carry their layer's icon and tone
      */
     #[Computed]
     public function dayDetailItems(): \Illuminate\Support\Collection
@@ -75,7 +75,7 @@ trait ShowsCalendarDay
 
         foreach ($this->layerItemsByDay[$date] ?? [] as $item) {
             if ($item['leads']) {
-                $rows->push(['type' => 'layer', 'kind' => 'link', 'id' => $item['id'], 'url' => $item['href'], 'title' => $item['title'], 'subLabel' => $item['context']]);
+                $rows->push(['type' => 'layer', 'kind' => 'link', 'id' => $item['id'], 'url' => $item['href'], 'title' => $item['title'], 'subLabel' => $item['context'], 'icon' => $item['icon'], 'tone' => $item['tone']]);
             }
         }
 
@@ -129,7 +129,7 @@ trait ShowsCalendarDay
 
         foreach ($this->layerItemsByDay[$date] ?? [] as $item) {
             if (! $item['leads']) {
-                $rows->push(['type' => 'layer', 'kind' => 'link', 'id' => $item['id'], 'url' => $item['href'], 'title' => $item['title'], 'subLabel' => $item['context']]);
+                $rows->push(['type' => 'layer', 'kind' => 'link', 'id' => $item['id'], 'url' => $item['href'], 'title' => $item['title'], 'subLabel' => $item['context'], 'icon' => $item['icon'], 'tone' => $item['tone']]);
             }
         }
 

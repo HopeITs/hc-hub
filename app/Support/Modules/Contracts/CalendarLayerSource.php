@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Modules\Contracts;
 
+use App\Enums\StatusTone;
 use Carbon\CarbonImmutable;
 use Modules\Core\Models\User;
 
@@ -32,6 +33,12 @@ interface CalendarLayerSource
      * A Heroicon name, drawn in front of each of the layer's items.
      */
     public function icon(): string;
+
+    /**
+     * The layer's colour on the calendar: its chips, its legend switch and
+     * its rows in the day list all take it, so two layers read apart.
+     */
+    public function tone(): StatusTone;
 
     /**
      * Whether the layer's items come before the day's own work (a holiday

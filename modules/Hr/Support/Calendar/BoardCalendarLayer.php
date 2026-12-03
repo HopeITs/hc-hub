@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Calendar;
 
+use App\Enums\StatusTone;
 use App\Support\Modules\Contracts\CalendarLayerSource;
 use Carbon\CarbonImmutable;
 use Modules\Core\Models\User;
@@ -30,6 +31,11 @@ final class BoardCalendarLayer implements CalendarLayerSource
     public function icon(): string
     {
         return 'user-group';
+    }
+
+    public function tone(): StatusTone
+    {
+        return StatusTone::Active;
     }
 
     public function leads(): bool

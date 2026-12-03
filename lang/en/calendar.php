@@ -41,4 +41,9 @@ return [
     'all_staff' => 'All staff',
     'calendar_of' => 'Calendar: :name',
     'calendar_of_people' => '{1} Calendar: :count person|[2,*] Calendar: :count people',
+    'layers_heading' => 'People & days off',
+    'pick_month' => 'Choose a month and year',
+    'previous_year' => 'Previous year',
+    'next_year' => 'Next year',
+    'current_month' => 'This month',
 ];

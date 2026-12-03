@@ -41,4 +41,9 @@ return [
     'all_staff' => 'كل الموظفين',
     'calendar_of' => 'تقويم: :name',
     'calendar_of_people' => '{1} تقويم: شخص واحد|{2} تقويم: شخصان|[3,10] تقويم: :count أشخاص|[11,*] تقويم: :count شخصًا',
+    'layers_heading' => 'الأشخاص والإجازات',
+    'pick_month' => 'اختر الشهر والسنة',
+    'previous_year' => 'السنة السابقة',
+    'next_year' => 'السنة التالية',
+    'current_month' => 'هذا الشهر',
 ];

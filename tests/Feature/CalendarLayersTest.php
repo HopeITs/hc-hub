@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\StatusTone;
 use Carbon\CarbonImmutable;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
@@ -9,6 +10,9 @@ use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\Holiday;
 use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveRequest;
+use Modules\Hr\Support\Calendar\BirthdayCalendarLayer;
+use Modules\Hr\Support\Calendar\BoardCalendarLayer;
+use Modules\Hr\Support\Calendar\HolidayCalendarLayer;
 use Modules\Hr\Support\Calendar\LeaveCalendarLayer;
 use Spatie\Permission\Models\Permission;
 
@@ -119,4 +123,86 @@ test('a leave that began before the days on screen is cut to those days', functi
     expect(array_keys($days))->toBe(['2026-11-10', '2026-11-11'])
         ->and($days['2026-11-10'])->toHaveCount(1)
         ->and($days['2026-11-10'][0])->toMatchArray(['id' => 'leave-'.$leave->id, 'title' => 'Lina Saleh']);
+});
+
+test('a team member\'s birthday shows on its day with the name only, and goes when the layer is switched off', function () {
+    $colleague = Employee::factory()->create(['first_name_en' => 'Omar', 'last_name_en' => 'Haddad', 'actual_dob' => '1990-11-20']);
+
+    Livewire::actingAs($this->viewer)
+        ->test('tracking::calendar.index')
+        ->set('month', '2026-11')
+        ->assertSeeHtml('data-test="calendar-layer-birthday-birthday-'.$colleague->id.'-2026-11-20"')
+        ->assertDontSee('calendar-layer-birthday-birthday-'.$colleague->id.'-2026-11-21', false)
+        ->assertSee('Omar Haddad')
+        ->assertDontSeeText('1990')
+        ->call('toggleLayer', 'birthday')
+        ->assertSet('hiddenLayers', ['birthday'])
+        ->assertDontSee('calendar-layer-birthday-birthday-'.$colleague->id.'-2026-11-20', false);
+});
+
+test('a former employee\'s birthday is left off', function () {
+    $former = Employee::factory()->inactive()->create(['actual_dob' => '1990-11-20']);
+
+    $days = app(BirthdayCalendarLayer::class)->between($this->viewer, CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30'));
+
+    expect(collect($days)->flatten(1)->pluck('id'))->not->toContain('birthday-'.$former->id);
+});
+
+test('someone with no employee record is not offered the birthday layer', function () {
+    $user = User::factory()->role('General Manager')->create(['employee_id' => null]);
+
+    expect(app(BirthdayCalendarLayer::class)->allows($user))->toBeFalse()
+        ->and(app(BirthdayCalendarLayer::class)->allows($this->viewer))->toBeTrue();
+});
+
+test('a 29 February birthday shows on 1 March in a year without one, and on 29 February in a leap year', function () {
+    $leapling = Employee::factory()->create(['actual_dob' => '1992-02-29']);
+    $layer = app(BirthdayCalendarLayer::class);
+
+    $plain = $layer->between($this->viewer, CarbonImmutable::parse('2027-02-25'), CarbonImmutable::parse('2027-03-03'));
+    $leap = $layer->between($this->viewer, CarbonImmutable::parse('2028-02-25'), CarbonImmutable::parse('2028-03-03'));
+
+    expect(collect($plain['2027-03-01'] ?? [])->pluck('id')->all())->toContain('birthday-'.$leapling->id)
+        ->and(collect($leap['2028-02-29'] ?? [])->pluck('id')->all())->toContain('birthday-'.$leapling->id)
+        ->and(collect($leap['2028-03-01'] ?? [])->pluck('id')->all())->not->toContain('birthday-'.$leapling->id);
+});
+
+test('birthdays are found on both sides of a year boundary and on a single day', function () {
+    $december = Employee::factory()->create(['actual_dob' => '1985-12-30']);
+    $january = Employee::factory()->create(['actual_dob' => '1988-01-02']);
+    $layer = app(BirthdayCalendarLayer::class);
+
+    $days = $layer->between($this->viewer, CarbonImmutable::parse('2026-12-28'), CarbonImmutable::parse('2027-01-05'));
+    $oneDay = $layer->between($this->viewer, CarbonImmutable::parse('2027-01-02'), CarbonImmutable::parse('2027-01-02'));
+
+    expect($days['2026-12-30'])->toBe([['id' => 'birthday-'.$december->id, 'title' => $december->name, 'context' => null, 'href' => null]])
+        ->and(collect($days['2027-01-02'])->pluck('id')->all())->toBe(['birthday-'.$january->id])
+        ->and(array_keys($oneDay))->toBe(['2027-01-02']);
+});
+
+test('each layer names its own tone', function () {
+    expect(app(HolidayCalendarLayer::class)->tone())->toBe(StatusTone::Good)
+        ->and(app(LeaveCalendarLayer::class)->tone())->toBe(StatusTone::Warn)
+        ->and(app(BirthdayCalendarLayer::class)->tone())->toBe(StatusTone::Neutral)
+        ->and(app(BoardCalendarLayer::class)->tone())->toBe(StatusTone::Active);
+});
+
+test('the legend row carries a switch per offered layer that turns the layer off and on', function () {
+    $holiday = nationalHoliday('2026-11-23');
+
+    $page = Livewire::actingAs($this->viewer)
+        ->test('tracking::calendar.index')
+        ->set('month', '2026-11')
+        ->assertSeeHtml('data-test="calendar-layer-chip-birthday"')
+        ->assertDontSee('calendar-layer-chip-leave', false);
+
+    expect($page->html())->toMatch('/aria-pressed="true"[^>]*data-tone="good"[^>]*data-test="calendar-layer-chip-holiday"/');
+
+    $page->call('toggleLayer', 'holiday')
+        ->assertDontSee('calendar-layer-holiday-holiday-'.$holiday->id.'-2026-11-23', false);
+
+    expect($page->html())->toMatch('/aria-pressed="false"[^>]*data-test="calendar-layer-chip-holiday"/');
+
+    $page->call('toggleLayer', 'holiday')
+        ->assertSee('calendar-layer-holiday-holiday-'.$holiday->id.'-2026-11-23', false);
 });

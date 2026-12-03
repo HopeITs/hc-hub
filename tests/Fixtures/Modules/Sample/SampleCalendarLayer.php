@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Sample;
 
+use App\Enums\StatusTone;
 use App\Support\Modules\Contracts\CalendarLayerSource;
 use Carbon\CarbonImmutable;
 use Modules\Core\Models\User;
@@ -23,6 +24,11 @@ final class SampleCalendarLayer implements CalendarLayerSource
     public function icon(): string
     {
         return 'calendar';
+    }
+
+    public function tone(): StatusTone
+    {
+        return StatusTone::Neutral;
     }
 
     public function leads(): bool

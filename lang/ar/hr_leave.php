@@ -411,6 +411,7 @@ return [
         'layers' => [
             'leave' => 'الإجازات',
             'holiday' => 'العطل',
+            'birthday' => 'أعياد الميلاد',
         ],
         'titles' => [
             'holidays' => 'العطل',

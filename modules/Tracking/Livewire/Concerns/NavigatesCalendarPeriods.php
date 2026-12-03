@@ -30,6 +30,30 @@ trait NavigatesCalendarPeriods
         $this->month = $this->activeMonth()->addMonthNoOverflow()->format('Y-m');
     }
 
+    /**
+     * Jumps to a month picked in the period picker ('Y-m'). Any other value,
+     * or an impossible month, is ignored. The day / 4-days / week views move
+     * to the month's first day, or to today when it is the current month.
+     */
+    public function goToMonth(string $month): void
+    {
+        if (preg_match('/^\d{4}-\d{2}$/', $month) !== 1) {
+            return;
+        }
+
+        $parsed = CarbonImmutable::createFromFormat('Y-m-d', $month.'-01');
+
+        if ($parsed === null || $parsed->format('Y-m') !== $month) {
+            return;
+        }
+
+        $this->month = $month;
+
+        if ($this->viewMode !== 'month') {
+            $this->anchorDate = $parsed->isSameMonth(CarbonImmutable::now()) ? '' : $parsed->format('Y-m-d');
+        }
+    }
+
     public function goToToday(): void
     {
         $this->month = '';

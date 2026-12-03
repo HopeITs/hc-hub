@@ -137,6 +137,20 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
         'project' => __('calendar.project_timeline'),
     ];
 
+    // A layer's colour (CalendarLayerSource::tone(), a StatusTone value) as a
+    // soft filled chip, used by the grid chips, the legend switches and the
+    // day list. Literal tokens, for the same Tailwind reason as above.
+    $layerToneClasses = [
+        'good' => 'bg-status-good text-white dark:text-surface-0',
+        'warn' => 'bg-status-warn-soft text-secondary-dark ring-1 ring-inset ring-status-warn/40 dark:text-ink',
+        'critical' => 'bg-status-critical-soft text-status-critical-text ring-1 ring-inset ring-status-critical/50',
+        'active' => 'bg-status-active-soft text-status-active ring-1 ring-inset ring-status-active',
+        'neutral' => 'bg-secondary-soft text-secondary-dark dark:bg-surface-2 dark:text-ink',
+    ];
+
+    // The period picker's twelve months, in the page's language.
+    $pickerMonths = array_map(fn (int $number): string => \Carbon\CarbonImmutable::create(2000, $number, 1)->translatedFormat('M'), range(1, 12));
+
     // Which per-day grouping(s) in $calendar back each type, so the grid can
     // tell whether a given day carries the focused type without re-querying.
     $focusedGroupKeys = $this->typeDayGroups();
@@ -206,7 +220,7 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
         <x-ui.button tone="ghost" size="icon" icon="chevron-left" class="rtl:rotate-180" wire:click="{{ $viewMode === 'month' ? 'previousMonth' : 'previousPeriod' }}" :aria-label="__('common.previous')" />
         <x-ui.button tone="secondary" size="sm" wire:click="goToToday" data-test="calendar-today-button">{{ __('common.today') }}</x-ui.button>
         <x-ui.button tone="ghost" size="icon" icon="chevron-right" class="rtl:rotate-180" wire:click="{{ $viewMode === 'month' ? 'nextMonth' : 'nextPeriod' }}" :aria-label="__('common.next')" />
-        <h2 class="ms-1 text-base font-bold text-secondary-dark dark:text-ink" aria-live="polite">{{ $periodHeading }}</h2>
+        @include('tracking::pages.calendar._index-period-picker')
     </div>
 
     @if (! $hasEmployee)

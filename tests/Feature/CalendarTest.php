@@ -1072,3 +1072,33 @@ test('rejected and completed proposals leave the calendar, and an extended propo
 
     expect($html)->toMatch('/class="[^"]*bg-status-active-soft[^"]*"\s+data-test="calendar-proposal-'.$extended->id.'"/');
 });
+
+test('the period picker jumps the month grid to the picked month and ignores anything that is not a real month', function (string $invalid) {
+    $employeeId = insertHrEmployee();
+    $user = linkUserToEmployee(User::factory()->role('General Manager')->create(), $employeeId);
+
+    Livewire::actingAs($user)
+        ->test('tracking::calendar.index')
+        ->assertSeeHtml('data-test="calendar-period-picker-button"')
+        ->assertSeeHtml('data-test="calendar-period-picker-month-12"')
+        ->call('goToMonth', '2031-02')
+        ->assertSet('month', '2031-02')
+        ->assertSet('anchorDate', '')
+        ->call('goToMonth', $invalid)
+        ->assertSet('month', '2031-02');
+})->with(['2031-13', '2031-2', 'next', '']);
+
+test('picking a month in a day or week view moves the anchor to its first day, or to today for the current month', function () {
+    $this->travelTo('2026-06-16 09:00:00');
+    $employeeId = insertHrEmployee();
+    $user = linkUserToEmployee(User::factory()->role('General Manager')->create(), $employeeId);
+
+    Livewire::actingAs($user)
+        ->test('tracking::calendar.index')
+        ->set('viewMode', 'week')
+        ->call('goToMonth', '2027-03')
+        ->assertSet('anchorDate', '2027-03-01')
+        ->assertSet('month', '2027-03')
+        ->call('goToMonth', '2026-06')
+        ->assertSet('anchorDate', '');
+});
