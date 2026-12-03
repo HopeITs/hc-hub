@@ -38,6 +38,9 @@ enum MediaCollection: string
     case Credential = 'credential';
     case ArchiveFile = 'archive_file';
     case NewsImage = 'news_image';
+    case MediaRequestBrief = 'media_request_brief';
+    case MediaRequestDraft = 'media_request_draft';
+    case MediaRequestResult = 'media_request_result';
 
     /**
      * Whether only a staff record holds files of this collection: a person's
@@ -48,6 +51,16 @@ enum MediaCollection: string
     public function isStaffRecordOnly(): bool
     {
         return in_array($this, [self::Avatar, self::EmployeeAttachment, self::Credential, self::ArchiveFile, self::NewsImage], true);
+    }
+
+    /**
+     * Whether a media request holds files of this collection (its brief, the
+     * team's drafts and results), so project and proposal file pickers never
+     * offer it.
+     */
+    public function isMediaRequestOnly(): bool
+    {
+        return in_array($this, [self::MediaRequestBrief, self::MediaRequestDraft, self::MediaRequestResult], true);
     }
 
     /**

@@ -9,7 +9,9 @@ use App\Support\Modules\ModuleRegistry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\MediaRequests\Commands\BuildMediaPackIndexCommand;
 use Modules\MediaRequests\Support\Desk\MediaRequestsDestinations;
+use Modules\MediaRequests\Support\HcPack;
 use Modules\MediaRequests\Support\MediaTeam;
 
 /**
@@ -30,12 +32,14 @@ class MediaRequestsServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/config/media-requests.php', 'media-requests');
         $this->app->scoped(MediaTeam::class);
+        $this->app->scoped(HcPack::class);
     }
 
     public function boot(): void
     {
         $this->registerResources();
         $this->registerDesk();
+        $this->commands([BuildMediaPackIndexCommand::class]);
 
         if (! $this->app->routesAreCached()) {
             $this->loadAreaRoutes();

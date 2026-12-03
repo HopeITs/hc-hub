@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\MediaRequests\Models;
 
 use App\Concerns\RecordsActivity;
+use App\Models\Media;
 use App\Notifications\TracksActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\MediaRequestFactory;
@@ -13,11 +14,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\MediaRequests\Enums\MediaRequestStatus;
 use Modules\MediaRequests\Models\Concerns\BelongsToEmployees;
+use Modules\MediaRequests\Support\MediaRequestFiles;
 
 /**
  * One request to the media team, tracked from approval to delivery.
@@ -191,6 +194,27 @@ class MediaRequest extends Model implements TracksActivity
     public function assistantLogs(): HasMany
     {
         return $this->hasMany(MediaAssistantLog::class);
+    }
+
+    /**
+     * Every stored file of the request, whatever its group.
+     *
+     * @return MorphMany<Media, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable')->oldest('id');
+    }
+
+    /**
+     * Files of one group: 'brief' (the requester's), 'draft' or 'result' (the team's).
+     *
+     * @param  'brief'|'draft'|'result'  $group
+     * @return MorphMany<Media, $this>
+     */
+    public function filesIn(string $group): MorphMany
+    {
+        return $this->files()->where('collection', MediaRequestFiles::collectionFor($group)->value);
     }
 
     /**
