@@ -67,6 +67,12 @@ use Modules\Hr\Models\Folder;
 use Modules\Hr\Models\LeaveRequest;
 use Modules\Hr\Models\News;
 use Modules\Hr\Models\Position;
+use Modules\MediaRequests\Models\MediaAssistantLesson;
+use Modules\MediaRequests\Models\MediaAssistantLog;
+use Modules\MediaRequests\Models\MediaPackFile;
+use Modules\MediaRequests\Models\MediaProofread;
+use Modules\MediaRequests\Models\MediaRequest;
+use Modules\MediaRequests\Models\MediaRequestComment;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
@@ -512,6 +518,12 @@ class AppServiceProvider extends ServiceProvider
             'course' => Course::class,
             'folder' => Folder::class,
             'news' => News::class,
+            'media_request' => MediaRequest::class,
+            'media_request_comment' => MediaRequestComment::class,
+            'media_assistant_log' => MediaAssistantLog::class,
+            'media_assistant_lesson' => MediaAssistantLesson::class,
+            'media_proofread' => MediaProofread::class,
+            'media_pack_file' => MediaPackFile::class,
         ]);
     }
 
@@ -536,7 +548,7 @@ class AppServiceProvider extends ServiceProvider
         Factory::guessModelNamesUsing(function (Factory $factory): string {
             $model = substr(class_basename($factory), 0, -strlen('Factory'));
 
-            foreach (['App\\Models\\', 'Modules\\Core\\Models\\', 'Modules\\Tracking\\Models\\', 'Modules\\Hr\\Models\\'] as $namespace) {
+            foreach (['App\\Models\\', 'Modules\\Core\\Models\\', 'Modules\\Tracking\\Models\\', 'Modules\\Hr\\Models\\', 'Modules\\MediaRequests\\Models\\'] as $namespace) {
                 if (is_a($namespace.$model, Model::class, true)) {
                     return $namespace.$model;
                 }
