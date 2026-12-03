@@ -17,6 +17,7 @@
     <div class="grid gap-x-4 gap-y-3 @2xl/form:grid-cols-2">
         <div class="@2xl/form:col-span-2">
             <x-ui.form-textarea wire:model="description" :label="__('media_requests.fields.description')" :help="__('media_requests.form.description_hint')" rows="4" maxlength="5000" />
+            @include('media-requests::pages.requests._proofread', ['field' => 'description'])
         </div>
 
         <x-ui.form-select wire:model="deliveryChannel" :label="__('media_requests.fields.delivery_channel')" :placeholder="__('common.select')">

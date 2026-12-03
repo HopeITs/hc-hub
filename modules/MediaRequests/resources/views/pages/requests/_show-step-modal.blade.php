@@ -62,6 +62,7 @@
 
     @if ($step === 'approveText')
         <x-ui.form-textarea wire:model="postText" :label="__('media_requests.fields.post_text')" :help="__('media_requests.steps.approveText.text_hint')" rows="6" maxlength="5000" />
+        @include('media-requests::pages.requests._proofread', ['field' => 'postText'])
     @endif
 
     @if ($step === 'publish')
