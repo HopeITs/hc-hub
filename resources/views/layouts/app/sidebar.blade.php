@@ -17,6 +17,9 @@
         @include('partials.head')
     </head>
     <body class="dk-body min-h-screen" @if ($showsInbox && ! $inTab) data-user-id="{{ auth()->id() }}" data-notification-popups="{{ auth()->user()->notification_popups ? 'on' : 'off' }}" data-session-lifetime="{{ (int) config('session.lifetime') }}" @endif @if ($inTab) data-desk-tab-page @endif>
+        {{-- First focusable element: shown only on keyboard focus; jumps past the side nav and top bar to the page's <main id="main">. --}}
+        <a href="#main" class="skip-link" data-skip-link>{{ __('common.skip_to_content') }}</a>
+
         <div class="dk-app" data-app-shell>
             @auth
                 @unless ($inTab)

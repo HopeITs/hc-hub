@@ -280,6 +280,8 @@
 
     .dk-seg { display: contents; }
     .dk-seg-lang { font-size: 15px !important; font-weight: 600 !important; line-height: 1 !important; }
+    /* The language label is text, so it takes the full desk ink (the muted ink of the icons reads 4.3:1 on the dock). */
+    .dk-top .dk-tools .dk-iconbtn.dk-seg-lang { color: var(--ink-2) !important; }
     /* Somar Sans inks ع 3.5px below the line's middle and EN 1.5px above it; the padding puts each glyph on the icons' centre line. */
     .dk-top .dk-tools .dk-seg-lang[lang="ar"] { padding-bottom: 7px; }
     .dk-top .dk-tools .dk-seg-lang[lang="en"] { padding-top: 3px; }
@@ -786,4 +788,34 @@
     .dk-psearch:focus-within { border-color: var(--ink-3); background: var(--paper); }
     .dk-scope .dk-psearch svg.dk-i { width: 16px; height: 16px; }
     .dk-psearch input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--ink); font-size: 13.5px; }
+}
+
+/*
+ * Touch targets (decision D6): on a coarse pointer the small top-bar and header controls reach 44px
+ * by a transparent hit area around them, so their drawn size and the desktop density do not change.
+ * ::before, because .dk-tip uses ::after for its tooltip.
+ */
+@layer components {
+    @media (pointer: coarse) {
+        .dk-top .dk-tools .dk-iconbtn::before,
+        .dk-tools [data-notification-bell] > button::before,
+        .dk-top-mark::before,
+        .dk-me::before,
+        .dk-back::before,
+        .dk-crumb a::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+        }
+
+        .dk-top-mark,
+        .dk-me,
+        .dk-back,
+        .dk-crumb a {
+            position: relative;
+        }
+
+        .dk-me::before { inset: -2px; }
+        .dk-crumb a::before { inset: -12px -4px; }
+    }
 }

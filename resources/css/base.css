@@ -183,3 +183,34 @@
         color: var(--color-status-critical-text) !important;
     }
 }
+
+/*
+ * Skip link (first focusable element of the app layout): off screen until keyboard focus, then a
+ * button-like bar at the page's start edge. It takes the global focus ring above; the page's <main>
+ * (tabindex -1) is the target, so it needs no ring of its own when the link moves focus there.
+ */
+@layer components {
+    .skip-link {
+        position: fixed;
+        inset-block-start: 0.5rem;
+        inset-inline-start: 0.5rem;
+        z-index: 100;
+        padding: 0.625rem 1rem;
+        border-radius: var(--radius-control);
+        background: var(--color-paper);
+        color: var(--color-desk-ink);
+        border: 1px solid var(--color-desk-line-2);
+        font-weight: 700;
+        text-decoration: none;
+        transform: translateY(-200%);
+    }
+
+    .skip-link:focus {
+        transform: none;
+    }
+}
+
+/* Unlayered like the focus ring it answers: a page region focused by script, not by a control, shows no ring. */
+main[tabindex='-1']:focus-visible {
+    outline: none;
+}

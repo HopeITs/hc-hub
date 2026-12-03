@@ -1,7 +1,7 @@
 {{-- The Tracking Desk frame: the top bar from layouts/app/sidebar, then the page on the Desk ground at the Desk's width, then the copyright line. --}}
 <x-layouts::app.sidebar :title="$title ?? null">
     <div class="dk-scope">
-        <main class="dk-wrap" id="main" data-desk-page>
+        <main class="dk-wrap" id="main" tabindex="-1" data-desk-page>
             {{ $slot }}
         </main>
 

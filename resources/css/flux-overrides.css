@@ -1018,3 +1018,13 @@ ui-toast-group {
         }
     }
 }
+
+/*
+ * Flux paginates in text-zinc-400 (3.0 : 1 at 12px on white). In light the idle page numbers and the
+ * gap mark read in the muted ink (5 : 1); hover keeps Flux's own darker ink, and dark keeps its own.
+ */
+@layer utilities {
+    :root:not(.dark) [data-flux-pagination] .text-zinc-400:not(:hover) {
+        color: var(--color-secondary-medium);
+    }
+}

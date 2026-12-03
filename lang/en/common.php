@@ -3,6 +3,7 @@
 return [
     'accounts' => 'Accounts',
     'actions' => 'Actions',
+    'skip_to_content' => 'Skip to content',
     'export_excel' => 'Export to Excel',
     'yes' => 'Yes',
     'no' => 'No',

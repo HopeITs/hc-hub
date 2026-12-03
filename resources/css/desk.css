@@ -42,6 +42,8 @@
 .dark .dk-logo-light { display: none; }
 .dark .dk-logo-dark { display: block; }
 .dk-body { background: var(--ground); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+/* Arabic reads body text at 17px on a 1.7 line height: the tokens are set on html[lang='ar'] in typography.css; English keeps the Desk's 15px. */
+html[lang='ar'] .dk-body { font-size: var(--text-body); line-height: var(--text-body--line-height); }
 .dk-scope .dk-mono { font-variant-numeric: tabular-nums; }
 @media (max-width: 720px) { .dk-logo-img { height: 30px; } }
 .dk-scope *,.dk-scope *::before,.dk-scope *::after{ box-sizing:border-box }

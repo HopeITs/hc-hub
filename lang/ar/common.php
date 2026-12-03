@@ -3,6 +3,7 @@
 return [
     'accounts' => 'الحسابات',
     'actions' => 'الإجراءات',
+    'skip_to_content' => 'تخطَّ إلى المحتوى',
     'export_excel' => 'تصدير إلى Excel',
     'yes' => 'نعم',
     'no' => 'لا',

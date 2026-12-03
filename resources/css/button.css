@@ -37,4 +37,16 @@
     [data-flux-button][data-ui-button][data-tone='danger']:hover {
         background-color: var(--color-status-critical-soft);
     }
+
+    /* Touch targets (decision D6): on a coarse pointer a compact button and the view switch reach 44px. */
+    @media (pointer: coarse) {
+        [data-flux-button][data-ui-button][data-size='sm'] {
+            min-width: var(--control-h-compact);
+        }
+
+        [data-view-toggle] {
+            /* 44px options inside the 4px padding and the 1px border on each side. */
+            height: calc(var(--control-h-compact) + 0.625rem);
+        }
+    }
 }

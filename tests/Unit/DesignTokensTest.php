@@ -352,8 +352,9 @@ test('one global focus ring: an ink token in both themes, never red, and no styl
         ->and($base)->toMatch('/textarea, select\):focus-visible \{\s*outline: none;\s*border-color: var\(--color-focus\);\s*box-shadow: 0 0 0 3px var\(--color-focus-ring\);/');
 
     // Allowed `outline: none`: the two field rules in base.css (ink border and ring in the same rule, or left to the
-    // field box) and two dialog containers that only ever take programmatic focus (tabindex -1 / focus trap).
-    $allowed = ['base.css' => 2, 'desk-bell.css' => 1, 'desk-customize.css' => 1];
+    // field box), the page's <main tabindex="-1"> the skip link moves focus to, and two dialog containers that only
+    // ever take programmatic focus (tabindex -1 / focus trap).
+    $allowed = ['base.css' => 3, 'desk-bell.css' => 1, 'desk-customize.css' => 1];
     $found = [];
 
     foreach (glob($css.'*.css') as $file) {
@@ -557,4 +558,29 @@ test('red icons on the Desk read in the ink tokens, and the toast badge ring is 
 
     expect($flux)->toContain('box-shadow: inset 0 0 0 2px var(--color-brand-text);')
         ->and($flux)->not->toContain('color: #fff;');
+});
+
+test('the Desk body reads the Arabic body token, so Arabic pages get 17px on a 1.7 line height and English keeps 15px', function () {
+    $desk = file_get_contents(dirname(__DIR__, 2).'/resources/css/desk.css');
+
+    expect($desk)->toContain('.dk-body { background: var(--ground); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55;')
+        ->toContain("html[lang='ar'] .dk-body { font-size: var(--text-body); line-height: var(--text-body--line-height); }");
+});
+
+test('small controls reach 44px by hit area on a coarse pointer only, and the light contrast fixes are in place', function () {
+    $css = dirname(__DIR__, 2).'/resources/css/';
+
+    foreach (['desk-shell.css' => ['.dk-top-mark::before', '.dk-me::before', '.dk-back::before', '.dk-crumb a::before'], 'button.css' => ['[data-view-toggle]', "[data-size='sm']"], 'forms.css' => ['ui-checkbox[data-flux-checkbox]::before']] as $file => $selectors) {
+        // The coarse-pointer media block is the only place these appear, so desktop density is unchanged.
+        preg_match('/@media \(pointer: coarse\) \{(.*)$/s', file_get_contents($css.$file), $coarse);
+        $outside = str_replace($coarse[1] ?? '', '', file_get_contents($css.$file));
+
+        foreach ($selectors as $selector) {
+            expect($coarse[1] ?? '')->toContain($selector)
+                ->and($outside)->not->toContain($selector);
+        }
+    }
+
+    expect(file_get_contents($css.'flux-overrides.css'))->toContain(':root:not(.dark) [data-flux-pagination] .text-zinc-400:not(:hover) {')
+        ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-tools .dk-iconbtn.dk-seg-lang { color: var(--ink-2) !important; }');
 });

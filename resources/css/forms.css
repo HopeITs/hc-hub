@@ -2148,3 +2148,18 @@
     .hc-picker-photo { flex: none; width: 24px; height: 24px; margin-inline-end: 8px; border-radius: var(--radius-round); object-fit: cover; background: var(--color-hr-avatar); }
     .gap-2 > .hc-picker-photo { margin-inline-end: 0; }
 }
+
+/* Touch targets (decision D6): a Flux checkbox keeps its 18px box; on a coarse pointer a transparent hit area around it reaches 44px. */
+@layer utilities {
+    @media (pointer: coarse) {
+        ui-checkbox[data-flux-checkbox] {
+            position: relative;
+        }
+
+        ui-checkbox[data-flux-checkbox]::before {
+            content: '';
+            position: absolute;
+            inset: -13px;
+        }
+    }
+}
