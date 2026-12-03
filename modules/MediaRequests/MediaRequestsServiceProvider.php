@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\MediaRequests\Support\Desk\MediaRequestsDestinations;
+use Modules\MediaRequests\Support\MediaTeam;
 
 /**
  * The Media Requests module: staff ask the media team for design, photo,
@@ -21,6 +22,16 @@ use Modules\MediaRequests\Support\Desk\MediaRequestsDestinations;
  */
 class MediaRequestsServiceProvider extends ServiceProvider
 {
+    /**
+     * The module config under `media-requests`, and MediaTeam memoized per
+     * request or job (scoped, so a queue worker reads fresh data each job).
+     */
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/config/media-requests.php', 'media-requests');
+        $this->app->scoped(MediaTeam::class);
+    }
+
     public function boot(): void
     {
         $this->registerResources();
