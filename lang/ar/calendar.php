@@ -46,4 +46,6 @@ return [
     'previous_year' => 'السنة السابقة',
     'next_year' => 'السنة التالية',
     'current_month' => 'هذا الشهر',
+    'show_this_day' => 'اعرض هذا اليوم',
+    'day_options' => 'خيارات يوم :date',
 ];

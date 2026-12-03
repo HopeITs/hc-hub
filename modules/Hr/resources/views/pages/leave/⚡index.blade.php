@@ -48,6 +48,14 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
 
         if (request()->boolean('new')) {
             $this->openRequestForm();
+
+            // The calendar's click-a-day menu passes the day; only a day from today on.
+            $date = request()->string('date')->toString();
+
+            if ($this->showRequestModal && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 && $date >= today()->format('Y-m-d')) {
+                $this->startAt = $date;
+                $this->endAt = $date;
+            }
         }
     }
 

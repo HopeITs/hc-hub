@@ -47,6 +47,11 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.holidays')] class
         if (! in_array($this->kind, self::KINDS, true)) {
             $this->kind = '';
         }
+
+        // The calendar's click-a-day menu: ?new=1&date=Y-m-d opens the form on that day.
+        if (request()->boolean('new')) {
+            $this->openCreateHoliday(request()->string('date')->toString() ?: null);
+        }
     }
 
     public function updated(string $property): void

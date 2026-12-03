@@ -832,16 +832,17 @@ test('an active proposal with an extended end shows on the extended day, marked 
         ->assertSee('data-test="calendar-proposal-extended-'.$extended->id.'"', false);
 });
 
-test('someone who may not add tasks gets no Add button and no click-a-day menu', function () {
+test('someone who may not add tasks gets no Add task, but still the click-a-day menu with Show this day', function () {
     $employeeId = insertHrEmployee();
     $viewer = linkUserToEmployee(User::factory()->role('Team Member')->create(), $employeeId);
 
     Livewire::actingAs($viewer)
         ->test('tracking::calendar.index')
         ->assertOk()
-        ->assertDontSee('data-test="calendar-add-button"', false)
+        ->assertDontSee('data-test="calendar-add-task-button"', false)
         ->assertDontSee('data-test="calendar-context-add-task"', false)
-        ->assertDontSee('menuOpen = true', false);
+        ->assertSee('data-test="calendar-context-show-day"', false)
+        ->assertSee('menuOpen = true', false);
 
     Livewire::actingAs(linkUserToEmployee(User::factory()->role('General Manager')->create(), insertHrEmployee()))
         ->test('tracking::calendar.index')
@@ -1040,7 +1041,7 @@ test('dates use the language patterns, with the year only when it is not this ye
         ->assertSeeText('تشرين الثاني 2026');
 });
 
-test('people who may add can open the add menu from the keyboard on the day number', function () {
+test('everyone can open the day menu from the keyboard on the day number', function () {
     $user = linkUserToEmployee(User::factory()->role('General Manager')->create(), insertHrEmployee());
     $viewer = linkUserToEmployee(User::factory()->role('Team Member')->create(), insertHrEmployee());
     $today = now()->toDateString();
@@ -1049,7 +1050,7 @@ test('people who may add can open the add menu from the keyboard on the day numb
         ->assertSee('data-test="calendar-day-add-'.$today.'"', false);
 
     Livewire::actingAs($viewer)->test('tracking::calendar.index')
-        ->assertDontSee('data-test="calendar-day-add-'.$today.'"', false);
+        ->assertSee('data-test="calendar-day-add-'.$today.'"', false);
 });
 
 test('rejected and completed proposals leave the calendar, and an extended proposal is not shown as overdue after its planned end', function () {

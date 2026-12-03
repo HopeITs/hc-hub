@@ -35,14 +35,12 @@
                         @endphp
                         <div
                             wire:key="calendar-allday-{{ $day->toDateString() }}"
-                            @if ($canAdd)
                             x-on:click="menuOpen = true; menuX = $event.clientX; menuY = $event.clientY; menuDate = '{{ $day->toDateString() }}'"
                             x-on:contextmenu.prevent="menuOpen = true; menuX = $event.clientX; menuY = $event.clientY; menuDate = '{{ $day->toDateString() }}'"
-                            @endif
                             @class([
                                 'flex min-h-10 flex-col gap-1 border-e border-board-line p-1.5 text-start last:border-e-0 transition-opacity',
                                 'bg-secondary-soft/40 dark:bg-surface-2/40' => in_array($day->dayOfWeek, $weekendDays, true),
-                                'cursor-pointer hover:bg-secondary-soft/40 dark:hover:bg-surface-2' => $canAdd,
+                                'cursor-pointer hover:bg-secondary-soft/40 dark:hover:bg-surface-2' => true,
                                 'opacity-50' => $focusedType !== null && $dayFocusedCount === 0,
                                 'ring-2 ring-inset '.$typeRingClasses[$focusedType ?? 'task'] => $focusedType !== null && $dayFocusedCount > 0,
                             ])

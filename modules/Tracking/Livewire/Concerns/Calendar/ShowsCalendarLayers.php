@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Livewire\Concerns\Calendar;
 
+use App\Support\Modules\Contracts\CalendarDayAction;
 use App\Support\Modules\Contracts\CalendarLayerSource;
 use App\Support\Modules\ModuleRegistry;
 use Carbon\CarbonImmutable;
@@ -28,6 +29,12 @@ use Livewire\Attributes\Computed;
  */
 trait ShowsCalendarLayers
 {
+    /**
+     * The day every action's link is built for; the click-a-day menu swaps
+     * the clicked day in, in the browser.
+     */
+    public const string DAY_PLACEHOLDER = '1900-01-01';
+
     /**
      * Switches one layer off or back on.
      */
@@ -98,6 +105,34 @@ trait ShowsCalendarLayers
         }
 
         return $days;
+    }
+
+    /**
+     * The adds other modules offer the viewer from the calendar (click-a-day
+     * menu and the Add dropdown), each as a link built for the placeholder day.
+     *
+     * @return list<array{key: string, label: string, icon: string, href: string}>
+     */
+    #[Computed]
+    public function calendarDayActions(): array
+    {
+        $user = auth()->user();
+
+        if ($user === null) {
+            return [];
+        }
+
+        $placeholder = CarbonImmutable::parse(self::DAY_PLACEHOLDER);
+
+        return array_values(array_map(fn (CalendarDayAction $action): array => [
+            'key' => $action->key(),
+            'label' => $action->label(),
+            'icon' => $action->icon(),
+            'href' => $action->href($placeholder),
+        ], array_filter(
+            app(ModuleRegistry::class)->calendarDayActions(),
+            fn (CalendarDayAction $action): bool => $action->allows($user),
+        )));
     }
 
     /**

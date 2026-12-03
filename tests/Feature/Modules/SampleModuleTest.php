@@ -4,6 +4,7 @@ use App\Notifications\SubjectLinks;
 use App\Support\Desk\Destinations;
 use App\Support\Desk\Panels;
 use App\Support\Metrics\OrgMetrics;
+use App\Support\Modules\Contracts\CalendarDayAction;
 use App\Support\Modules\Contracts\CalendarLayerSource;
 use App\Support\Modules\Contracts\DeskAgendaSource;
 use App\Support\Modules\Contracts\DeskPanelSource;
@@ -23,6 +24,7 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Tests\Fixtures\Modules\Sample\SampleAgenda;
+use Tests\Fixtures\Modules\Sample\SampleCalendarDayAction;
 use Tests\Fixtures\Modules\Sample\SampleCalendarLayer;
 use Tests\Fixtures\Modules\Sample\SampleDestinations;
 use Tests\Fixtures\Modules\Sample\SampleEmployeeTab;
@@ -58,6 +60,7 @@ beforeEach(function (): void {
 function sampleModuleCoverage(): array
 {
     return [
+        CalendarDayAction::class => ['calendarDayActions', SampleCalendarDayAction::class],
         CalendarLayerSource::class => ['calendarLayerSources', SampleCalendarLayer::class],
         DeskAgendaSource::class => ['deskAgendaSources', SampleAgenda::class],
         DeskPanelSource::class => ['deskPanelSources', SamplePanels::class],

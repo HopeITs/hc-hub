@@ -51,6 +51,18 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
     public function mount(): void
     {
         abort_unless(app(BoardAccess::class)->canView($this->user()), 403);
+
+        // The calendar's click-a-day menu: ?new=1&date=Y-m-d opens the form on that day.
+        if (request()->boolean('new') && app(BoardAccess::class)->canManage($this->user())) {
+            $this->openAdd();
+
+            $date = request()->string('date')->toString();
+
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 && checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
+                $this->startsAt = $date.substr($this->startsAt, 10);
+                $this->endsAt = $date.substr($this->endsAt, 10);
+            }
+        }
     }
 
     /** An old meeting was brought in: the lists are drawn again on the next render. */

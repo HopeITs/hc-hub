@@ -46,4 +46,6 @@ return [
     'previous_year' => 'Previous year',
     'next_year' => 'Next year',
     'current_month' => 'This month',
+    'show_this_day' => 'Show this day',
+    'day_options' => 'Options for :date',
 ];

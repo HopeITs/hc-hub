@@ -22,14 +22,12 @@
                             @endphp
                             <div
                                 wire:key="calendar-day-{{ $day->toDateString() }}"
-                                @if ($canAdd)
                                 x-on:click="menuOpen = true; menuX = $event.clientX; menuY = $event.clientY; menuDate = '{{ $day->toDateString() }}'"
                                 x-on:contextmenu.prevent="menuOpen = true; menuX = $event.clientX; menuY = $event.clientY; menuDate = '{{ $day->toDateString() }}'"
-                                @endif
                                 @class([
                                     'flex min-h-28 flex-col gap-1 border-b border-e border-board-line p-1.5 text-start last:border-e-0 [&:nth-child(7n)]:border-e-0 transition-opacity',
                                     'bg-secondary-soft/40 dark:bg-surface-2/40' => in_array($day->dayOfWeek, $weekendDays, true),
-                                    'cursor-pointer hover:bg-secondary-soft/40 dark:hover:bg-surface-2' => $canAdd,
+                                    'cursor-pointer hover:bg-secondary-soft/40 dark:hover:bg-surface-2' => true,
                                     'opacity-60' => ! $isCurrentMonth,
                                     'opacity-50' => $focusedType !== null && $dayFocusedCount === 0,
                                     'ring-2 ring-inset '.$typeRingClasses[$focusedType ?? 'task'] => $focusedType !== null && $dayFocusedCount > 0,
@@ -43,18 +41,14 @@
                                         'text-secondary-dark dark:text-ink' => ! $isToday,
                                     ];
                                 @endphp
-                                @if ($canAdd)
-                                    {{-- The day number opens the add menu from the keyboard too; a mouse click anywhere in the cell still does. --}}
-                                    <button
-                                        type="button"
-                                        x-on:click.stop="const box = $el.getBoundingClientRect(); menuOpen = true; menuX = box.left; menuY = box.bottom; menuDate = '{{ $day->toDateString() }}'"
-                                        aria-label="{{ __('calendar.add_on_day', ['date' => $day->translatedFormat(__('formats.date'))]) }}"
-                                        @class(array_merge($dayNumberClasses, ['cursor-pointer focus-visible:outline-2 focus-visible:outline-primary']))
-                                        data-test="calendar-day-add-{{ $day->toDateString() }}"
-                                    >{{ $day->day }}</button>
-                                @else
-                                    <span @class($dayNumberClasses)>{{ $day->day }}</span>
-                                @endif
+                                {{-- The day number opens the day menu from the keyboard too; a mouse click anywhere in the cell still does. --}}
+                                <button
+                                    type="button"
+                                    x-on:click.stop="const box = $el.getBoundingClientRect(); menuOpen = true; menuX = box.left; menuY = box.bottom; menuDate = '{{ $day->toDateString() }}'"
+                                    aria-label="{{ __('calendar.day_options', ['date' => $day->translatedFormat(__('formats.date'))]) }}"
+                                    @class(array_merge($dayNumberClasses, ['cursor-pointer focus-visible:outline-2 focus-visible:outline-primary']))
+                                    data-test="calendar-day-add-{{ $day->toDateString() }}"
+                                >{{ $day->day }}</button>
 
                                 @if ($dayItemCount > 0)
                                     {{-- Phone cells are too narrow for chip names: a count opens the day list instead. --}}

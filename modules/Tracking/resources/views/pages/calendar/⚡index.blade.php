@@ -71,9 +71,12 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
     $today = \Carbon\CarbonImmutable::today();
     $hasEmployee = auth()->user()->employee_id !== null;
     $canAddTask = auth()->user()->can('create', Modules\Tracking\Models\Task::class);
-    // Someone who may not add a task gets no Add button and no click-a-day
-    // menu, instead of an empty dropdown.
-    $canAdd = $canAddTask;
+    // Adds other modules offer (leave, holiday, board meeting…). Someone with
+    // no add at all gets no Add button instead of an empty dropdown; the
+    // click-a-day menu always has "Show this day".
+    $dayActions = $this->calendarDayActions;
+    $dayPlaceholder = $this::DAY_PLACEHOLDER;
+    $canAdd = $canAddTask || $dayActions !== [];
 
     $proposalTone = function (\Modules\Tracking\Models\Proposal $proposal) use ($today): string {
         if ($proposal->actual_date_end !== null) {
@@ -207,6 +210,12 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
                             {{ __('tasks.add_task') }}
                         </flux:menu.item>
                     @endif
+                    @foreach ($dayActions as $action)
+                        <flux:menu.item :href="str_replace($dayPlaceholder, $today->toDateString(), $action['href'])" wire:navigate data-test="calendar-add-action-{{ $action['key'] }}">
+                            <flux:icon :name="$action['icon']" variant="micro" class="size-4" />
+                            {{ $action['label'] }}
+                        </flux:menu.item>
+                    @endforeach
                 </flux:menu>
             </flux:dropdown>
         </x-slot:actions>
@@ -252,6 +261,15 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
                 class="fixed z-50 min-w-40 rounded-md border border-secondary-soft bg-white py-1 shadow-lg dark:border-line dark:bg-surface-3 dark:shadow-raised"
                 data-test="calendar-context-menu"
             >
+                <button
+                    type="button"
+                    x-on:click="menuOpen = false; $wire.openDayDetail(menuDate)"
+                    class="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-start text-sm text-secondary-dark hover:bg-secondary-soft dark:text-ink dark:hover:bg-white/[0.06]"
+                    data-test="calendar-context-show-day"
+                >
+                    <flux:icon.eye variant="micro" class="size-4" />
+                    {{ __('calendar.show_this_day') }}
+                </button>
                 @if ($canAddTask)
                     <button
                         type="button"
@@ -263,6 +281,18 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
                         {{ __('tasks.add_task') }}
                     </button>
                 @endif
+                @foreach ($dayActions as $action)
+                    <a
+                        href="{{ $action['href'] }}"
+                        x-bind:href="@js($action['href']).replace(@js($dayPlaceholder), menuDate)"
+                        wire:navigate
+                        class="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-start text-sm text-secondary-dark hover:bg-secondary-soft dark:text-ink dark:hover:bg-white/[0.06]"
+                        data-test="calendar-context-action-{{ $action['key'] }}"
+                    >
+                        <flux:icon :name="$action['icon']" variant="micro" class="size-4" />
+                        {{ $action['label'] }}
+                    </a>
+                @endforeach
             </div>
         </div>
 

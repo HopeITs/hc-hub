@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Modules;
 
+use App\Support\Modules\Contracts\CalendarDayAction;
 use App\Support\Modules\Contracts\CalendarLayerSource;
 use App\Support\Modules\Contracts\DeskAgendaSource;
 use App\Support\Modules\Contracts\DeskPanelSource;
@@ -64,6 +65,11 @@ final class ModuleRegistry
      * @var list<class-string<CalendarLayerSource>>
      */
     private array $calendarLayers = [];
+
+    /**
+     * @var list<class-string<CalendarDayAction>>
+     */
+    private array $calendarDayActions = [];
 
     /**
      * @var list<class-string<TimelineSource>>
@@ -208,6 +214,26 @@ final class ModuleRegistry
     public function calendarLayerSources(): array
     {
         return array_map(fn (string $source): CalendarLayerSource => app($source), $this->calendarLayers);
+    }
+
+    /**
+     * @param  class-string<CalendarDayAction>  $action
+     */
+    public function addCalendarDayAction(string $action): void
+    {
+        if (! in_array($action, $this->calendarDayActions, true)) {
+            $this->calendarDayActions[] = $action;
+        }
+    }
+
+    /**
+     * The adds modules offer from the calendar, in registration order.
+     *
+     * @return list<CalendarDayAction>
+     */
+    public function calendarDayActions(): array
+    {
+        return array_map(fn (string $action): CalendarDayAction => app($action), $this->calendarDayActions);
     }
 
     /**
