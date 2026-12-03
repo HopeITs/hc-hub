@@ -117,6 +117,13 @@
         font: inherit;
     }
 
+    /* The input itself is the tap target: on touch it is the full control height, not the box minus its borders (43px). */
+    @media (pointer: coarse) {
+        .form-box .form-box-input:not(textarea) {
+            min-height: var(--control-h);
+        }
+    }
+
     textarea.form-box-input {
         height: auto;
         padding-block: 0.5rem;

@@ -29,3 +29,13 @@ test('the password confirmation page uses the shared field and a busy submit', f
         ->assertSee('form-box-input', false)
         ->assertSee('x-bind:disabled="busy"', false);
 });
+
+test('the login language buttons grow to the control height on touch and read in the dark muted ink', function () {
+    $html = $this->get(route('login'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('pointer-coarse:min-h-11')
+        ->toContain('pointer-coarse:min-w-11')
+        ->toContain('text-secondary-dark hover:text-secondary-dark')
+        ->not->toContain('text-xs text-secondary-medium');
+});

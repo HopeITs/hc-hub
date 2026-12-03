@@ -19,9 +19,9 @@
             name="locale" value="{{ $case->value }}"
             aria-pressed="{{ $isCurrent ? 'true' : 'false' }}"
             @class([
-                'cursor-pointer touch-manipulation rounded-full px-3.5 py-2 text-xs transition-colors',
+                'cursor-pointer touch-manipulation rounded-full px-3.5 py-2 text-xs transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                 'bg-white font-bold text-secondary-dark shadow-sm dark:bg-surface-3 dark:shadow-raised dark:text-ink' => $isCurrent,
-                'font-semibold text-secondary-medium hover:text-secondary-dark dark:text-ink-muted dark:hover:text-ink' => ! $isCurrent,
+                'font-semibold text-secondary-dark hover:text-secondary-dark dark:text-ink-muted dark:hover:text-ink' => ! $isCurrent,
             ])
         >
             {{ $case === \App\Enums\Locale::Arabic ? 'AR' : 'EN' }}

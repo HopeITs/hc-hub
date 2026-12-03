@@ -84,3 +84,83 @@ html[lang='ar'] {
         letter-spacing: normal;
     }
 }
+
+/*
+ * Arabic reading text. Arabic joins its letters and reads smaller than Latin at the same size,
+ * so body and reading text takes the Arabic body token (17px / 1.7): paragraphs, descriptions,
+ * help and error lines, field labels and field text, detail-page fact values, alert prose.
+ * Dense UI stays compact (decision D6): tables and registers, buttons, badges, chips, tabs and
+ * segmented controls, menus, top bar, sidebar, breadcrumbs, pagination, filter bars, Gantt and
+ * calendar. Those are excluded by container, and any element that sets its own caption size
+ * (text-xs, text-[..], text-caption, text-th, type-meta, type-label) keeps it, so the 12px floor
+ * holds. English is untouched: every selector needs html[lang='ar'].
+ */
+@layer utilities {
+    html[lang='ar']
+        :is(
+            p,
+            dd,
+            [data-flux-text],
+            [data-flux-description],
+            [data-flux-label],
+            [data-flux-error],
+            [data-ui-alert],
+            .form-label,
+            .form-help,
+            .form-error,
+            .type-body,
+            input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color']),
+            textarea,
+            select
+        ):not([class*='text-xs'], [class*='text-['], [class*='text-caption'], [class*='text-th'], [class*='type-meta'], [class*='type-label']):not(
+            :where(
+                    table,
+                    [role='table'],
+                    [role='grid'],
+                    [role='row'],
+                    [role='menu'],
+                    [role='listbox'],
+                    [role='tablist'],
+                    [role='tooltip'],
+                    nav,
+                    button,
+                    [data-flux-button],
+                    [data-flux-badge],
+                    [data-flux-tabs],
+                    [data-flux-sidebar],
+                    [data-flux-breadcrumbs],
+                    [data-flux-pagination],
+                    [data-flux-menu],
+                    ui-tooltip,
+                    ui-dropdown,
+                    [data-data-table],
+                    [data-finance-pager],
+                    [data-filter-bar],
+                    [data-view-toggle],
+                    [data-relation-tabs],
+                    [data-stat-tile],
+                    [data-gantt],
+                    .filter-picker,
+                    .directory-filters,
+                    .dk-top,
+                    .dk-side,
+                    .dk-reg-bar,
+                    .dk-reg-tools,
+                    .dk-reg-actions,
+                    .dk-regcal,
+                    .cal-ledger,
+                    .cal-scroller,
+                    .cal-pill
+                )
+                *
+        ) {
+        font-size: var(--text-body);
+        line-height: var(--text-body--line-height);
+    }
+}
+
+/* Unlayered: desk.css sets the fact value at 15px unlayered, which only an unlayered rule can beat. */
+html[lang='ar'] .dk-facts dd {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+}

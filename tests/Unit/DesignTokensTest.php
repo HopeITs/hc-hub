@@ -566,11 +566,17 @@ test('red icons on the Desk read in the ink tokens, and the toast badge ring is 
         ->and($flux)->not->toContain('color: #fff;');
 });
 
-test('the Desk body reads the Arabic body token, so Arabic pages get 17px on a 1.7 line height and English keeps 15px', function () {
+test('Arabic reading text takes the body token while dense UI and captions are excluded', function () {
+    $css = file_get_contents(dirname(__DIR__, 2).'/resources/css/typography.css');
     $desk = file_get_contents(dirname(__DIR__, 2).'/resources/css/desk.css');
 
-    expect($desk)->toContain('.dk-body { background: var(--ground); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55;')
-        ->toContain("html[lang='ar'] .dk-body { font-size: var(--text-body); line-height: var(--text-body--line-height); }");
+    preg_match("/html\[lang='ar'\]\s*:is\((.*?)\)\s*:not\(\[class\*='text-xs'\](.*?)\)\s*\{(.*?)\}/s", $css, $rule);
+
+    expect($rule)->not->toBeEmpty()
+        ->and($rule[1])->toContain('[data-flux-text]', '[data-flux-description]', '.form-label')
+        ->and($rule[2])->toContain('table', 'button', '[data-gantt]', '.filter-picker')
+        ->and($rule[3])->toContain('font-size: var(--text-body);', 'line-height: var(--text-body--line-height);')
+        ->and($desk)->not->toContain("html[lang='ar'] .dk-body");
 });
 
 test('small controls reach 44px by hit area on a coarse pointer only, and the light contrast fixes are in place', function () {

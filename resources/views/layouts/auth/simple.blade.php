@@ -21,7 +21,7 @@
                     {{ $slot }}
                 </div>
 
-                <p class="text-center text-xs text-secondary-medium dark:text-ink-muted">
+                <p class="text-center text-xs text-secondary-dark dark:text-ink-muted">
                     {{ __('authentication.copyright_notice', ['year' => now()->year]) }}
                 </p>
             </div>

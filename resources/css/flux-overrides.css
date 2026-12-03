@@ -1028,3 +1028,18 @@ ui-toast-group {
         color: var(--color-secondary-medium);
     }
 }
+
+/* Touch targets (decision D6): on a coarse pointer Flux's size-8 pager arrows and page numbers reach 44px, and a checkbox row is at least that tall. */
+@layer utilities {
+    @media (pointer: coarse) {
+        [data-flux-pagination] button {
+            min-width: var(--control-h);
+            min-height: var(--control-h);
+        }
+
+        [data-flux-field]:has(> ui-checkbox) {
+            min-height: var(--control-h);
+            align-items: center;
+        }
+    }
+}
