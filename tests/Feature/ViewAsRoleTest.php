@@ -93,3 +93,21 @@ test('only someone with two roles or more sees the View as menu, and the banner 
         ->assertSee('data-test="view-as-banner"', false)
         ->assertSee(__('access.view-as.banner', ['role' => 'Team Member']));
 });
+
+test('two roles that mean the same thing are offered once and viewed together', function () {
+    App\Models\Role::findOrCreate('super-admin', 'web');
+    $user = User::factory()->role('Super Admin')->role('super-admin')->role('Team Member')->create();
+
+    expect(ViewAsRole::options($user)->pluck('name')->all())->toBe(['Super Admin', 'Team Member']);
+
+    $this->actingAs($user)
+        ->withSession([ViewAsRole::SessionKey => viewAsRoleId('super-admin')])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('data-test="view-as-role-'.viewAsRoleId('super-admin').'"', false)
+        ->assertSee(__('access.view-as.banner', ['role' => 'Super Admin']));
+
+    expect($user->getRoleNames()->sort()->values()->all())->toBe(['Super Admin', 'super-admin'])
+        ->and($user->isAdministrator())->toBeTrue()
+        ->and(ViewAsRole::label(App\Models\Role::findOrCreate('general-manager', 'web')))->toBe('General Manager');
+});

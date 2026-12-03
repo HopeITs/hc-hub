@@ -12,7 +12,7 @@
     $guidelineUrl = 'https://docs.google.com/document/d/1-cQQQrmqRirFbkwU22RL9YkpIY1_D8n8/edit';
     $reportUrl = 'https://forms.gle/5QfGGarkeejAe3HS6';
     /* "View as role": offered only to someone who really holds two roles or more. */
-    $viewAsRoles = $user instanceof \Modules\Core\Models\User ? \App\Support\Access\ViewAsRole::realRoles($user) : collect();
+    $viewAsRoles = $user instanceof \Modules\Core\Models\User ? \App\Support\Access\ViewAsRole::options($user) : collect();
     $viewingAs = \App\Support\Access\ViewAsRole::viewing($user);
 @endphp
 
@@ -165,7 +165,7 @@
                                         @csrf
                                         <button type="submit" role="menuitemradio" aria-checked="{{ $viewingAs?->is($viewAsRole) ? 'true' : 'false' }}" name="role_id" value="{{ $viewAsRole->id }}" data-test="view-as-role-{{ $viewAsRole->id }}">
                                             <flux:icon.user variant="outline" class="dk-menu-ic" />
-                                            <span class="dk-menu-t"><strong>{{ $viewAsRole->name }}</strong></span>
+                                            <span class="dk-menu-t"><strong>{{ \App\Support\Access\ViewAsRole::label($viewAsRole) }}</strong></span>
                                             @if ($viewingAs?->is($viewAsRole))
                                                 <flux:icon.check variant="micro" class="dk-menu-ext" />
                                             @endif

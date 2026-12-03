@@ -39,7 +39,7 @@
                         @if ($viewingAsRole)
                             <div class="shrink-0 px-4 pt-3" data-test="view-as-banner">
                                 <x-ui.alert tone="info">
-                                    {{ __('access.view-as.banner', ['role' => $viewingAsRole->name]) }}
+                                    {{ __('access.view-as.banner', ['role' => \App\Support\Access\ViewAsRole::label($viewingAsRole)]) }}
                                     <x-slot:action>
                                         <form method="POST" action="{{ route('view-as-role.update') }}">
                                             @csrf

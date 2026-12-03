@@ -7,6 +7,7 @@ namespace App\Support\Access;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Core\Models\User;
+use Modules\Hr\Support\Recruitment\Text;
 use WeakMap;
 
 /**
@@ -15,7 +16,8 @@ use WeakMap;
  *
  * The choice lives in the session only (SessionKey), so signing out ends it.
  * The ViewAsRole middleware narrows the signed-in user model for the request:
- * its loaded `roles` relation holds that one role and its `permissions`
+ * its loaded `roles` relation holds that one role (with the user's other
+ * roles of the same meaning, see options()) and its `permissions`
  * relation is empty, so every hasRole(), can() and @can follows the chosen
  * role alone. Nothing is written to the database, and users.active_role_id
  * (display only) is untouched. It can only narrow: the role must be one the
@@ -46,16 +48,19 @@ final class ViewAsRole
 
         /** @var Collection<int, Role> $real */
         $real = $user->roles()->orderBy('name')->get();
-        $role = $real->firstWhere('id', $roleId);
+        $chosen = $real->firstWhere('id', $roleId);
 
-        if (! $role instanceof Role) {
+        if (! $chosen instanceof Role) {
             return null;
         }
+
+        $kept = self::sameMeaning($chosen, $real);
+        $role = self::shown($kept);
 
         self::$narrowed ??= new WeakMap;
         self::$narrowed[$user] = ['real' => $real, 'viewing' => $role];
 
-        $user->setRelation('roles', new Collection([$role]));
+        $user->setRelation('roles', $kept);
         $user->setRelation('permissions', new Collection);
 
         return $role;
@@ -101,5 +106,70 @@ final class ViewAsRole
 
         /** @var Collection<int, Role> */
         return $user->loadMissing('roles')->roles->sortBy('name')->values();
+    }
+
+    /**
+     * The roles the user can view as: their real roles, with the roles that
+     * mean the same thing (HR's "super-admin" beside the hub's "Super Admin",
+     * see RoleAliases) offered once, under the hub's name.
+     *
+     * @return Collection<int, Role>
+     */
+    public static function options(User $user): Collection
+    {
+        $real = self::realRoles($user);
+
+        /** @var Collection<int, Role> */
+        return $real
+            ->map(fn (Role $role): Role => self::shown(self::sameMeaning($role, $real)))
+            ->unique(fn (Role $role): mixed => $role->getKey())
+            ->sortBy(fn (Role $role): string => self::label($role), SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+    }
+
+    /**
+     * The role's name as people read it: a city HR role shows its city
+     * ("HR-ALP" becomes "HR · Aleppo"), and HR's slug of a hub role shows
+     * the hub's name ("general-manager" becomes "General Manager").
+     */
+    public static function label(Role $role): string
+    {
+        /** @var list<string> $hubNames */
+        $hubNames = (array) config('access-control.role_aliases.'.$role->name, []);
+
+        return Text::roleLabel($hubNames === [] ? $role->name : (string) end($hubNames));
+    }
+
+    /**
+     * The role with the user's other roles that mean the same thing.
+     *
+     * @param  Collection<int, Role>  $real
+     * @return Collection<int, Role>
+     */
+    private static function sameMeaning(Role $role, Collection $real): Collection
+    {
+        $aliases = app(RoleAliases::class);
+
+        foreach (array_keys((array) config('access-control.role_aliases', [])) as $alias) {
+            $names = $aliases->roleNames((string) $alias);
+
+            if (in_array(strtoupper(trim($role->name)), $names, true)) {
+                return $real->filter(fn (Role $other): bool => in_array(strtoupper(trim($other->name)), $names, true))->values();
+            }
+        }
+
+        return new Collection([$role]);
+    }
+
+    /**
+     * The one role a group of same-meaning roles is offered as: the hub's
+     * name ("Super Admin") before HR's slug ("super-admin").
+     *
+     * @param  Collection<int, Role>  $roles
+     */
+    private static function shown(Collection $roles): Role
+    {
+        /** @var Role */
+        return $roles->first(fn (Role $role): bool => $role->name !== strtolower($role->name)) ?? $roles->first();
     }
 }
