@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'index' => [
+        'search' => 'Search by name or reference',
+        'stage' => 'Status',
+        'stages' => [
+            'all' => 'All requests',
+            'open' => 'Open',
+            'closed' => 'Rejected or cancelled',
+        ],
+        'all_services' => 'All services',
+        'service' => 'Service',
+        'figures' => [
+            'open' => 'Open',
+            'delivered' => 'Delivered',
+            'total' => 'All',
+        ],
+        'columns' => [
+            'request' => 'Request',
+            'service' => 'Service',
+            'status' => 'Status',
+            'with' => 'With',
+            'needed_by' => 'Needed by',
+        ],
+        'late' => 'Late',
+        'rush' => 'Rush',
+    ],
+    'approvals' => [
+        'title' => 'Waiting on you',
+        'empty' => [
+            'heading' => 'Nothing is waiting on you',
+            'body' => 'Requests that need your decision or your review will appear here.',
+        ],
+        'groups' => [
+            'program' => 'Program approval',
+            'media' => 'Media approval',
+            'check' => 'Result check',
+            'text' => 'Text check',
+            'publish' => 'Ready to post',
+            'review' => 'Your review of the result',
+            'reply' => 'Waiting for your answer',
+            'resume' => 'On hold, you can resume',
+        ],
+        'open' => 'Open the request',
+        'waiting_since' => 'Waiting :time',
+    ],
+    'board' => [
+        'title' => 'Team board',
+        'columns' => [
+            'approval' => 'Approval',
+            'claim' => 'To take',
+            'work' => 'In work',
+            'int' => 'Media check',
+            'req' => 'Requester review',
+            'finish' => 'Finishing',
+            'done' => 'Delivered (30 days)',
+        ],
+        'filters' => [
+            'assignee' => 'Assigned to',
+            'all_assignees' => 'Everyone',
+            'me' => 'Me',
+            'unassigned' => 'Not assigned',
+            'service' => 'Service',
+            'all_services' => 'All services',
+            'priority' => 'Priority',
+            'all_priorities' => 'All priorities',
+            'field' => 'Field',
+            'all_fields' => 'All fields',
+        ],
+        'fields' => [
+            'design' => 'Design',
+            'photo' => 'Photography',
+            'video' => 'Filming',
+            'montage' => 'Editing',
+        ],
+        'yours' => 'Your field',
+        'late' => 'Late',
+        'rush' => 'Rush',
+        'with' => 'With :name',
+        'unassigned' => 'Not assigned',
+        'claim' => 'I will take it',
+        'start' => 'Start work',
+        'claimed' => 'The request is yours now.',
+        'started' => 'Work started.',
+        'stale' => 'This request has changed, so that step is no longer possible. The board was refreshed.',
+        'forbidden' => 'You are not allowed to take this step.',
+    ],
+];

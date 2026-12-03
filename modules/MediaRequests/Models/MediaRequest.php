@@ -20,6 +20,7 @@ use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\MediaRequests\Enums\MediaRequestStatus;
 use Modules\MediaRequests\Models\Concerns\BelongsToEmployees;
+use Modules\MediaRequests\Models\Concerns\FiltersRequestLists;
 use Modules\MediaRequests\Support\MediaRequestFiles;
 
 /**
@@ -89,6 +90,7 @@ use Modules\MediaRequests\Support\MediaRequestFiles;
 class MediaRequest extends Model implements TracksActivity
 {
     use BelongsToEmployees;
+    use FiltersRequestLists;
 
     /** @use HasFactory<MediaRequestFactory> */
     use HasFactory;

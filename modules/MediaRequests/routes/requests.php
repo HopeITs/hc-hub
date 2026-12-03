@@ -12,6 +12,13 @@ Route::prefix('media-requests')->name('media-requests.')->group(function (): voi
         ->can('media-requests.view-own')
         ->name('index');
 
+    Route::livewire('approvals', 'media-requests::requests.approvals')
+        ->can('media-requests.view-own')
+        ->name('approvals');
+
+    Route::livewire('board', 'media-requests::requests.board')
+        ->name('board');
+
     Route::livewire('create', 'media-requests::requests.form')
         ->can('create', MediaRequest::class)
         ->name('create');
