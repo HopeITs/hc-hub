@@ -35,6 +35,7 @@ return [
         'qualifications' => 'المؤهلات',
         'responsibilities' => 'المسؤوليات',
         'max_emp' => 'المقاعد',
+        'onboarding_electronics' => 'العُهدة الإلكترونية لشاغل المنصب الجديد',
         'seats' => 'المقاعد',
         'filled_seats' => 'المقاعد المشغولة',
         'is_critical' => 'حرج',
@@ -44,6 +45,7 @@ return [
     'form' => [
         'no_center' => 'بلا مركز (عن بعد)',
         'no_manager' => 'بلا مدير',
+        'onboarding_electronics_hint' => 'ما يُطلب من IT تسليمه عند بدء شخص بهذا المنصب. يبقى بإمكان HR تعديله لشخص بعينه عند التوظيف.',
     ],
 
     'actions' => [

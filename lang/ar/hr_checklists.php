@@ -88,7 +88,7 @@ return [
         'no_items_heading' => 'لا توجد عناصر مناسبة',
         'no_items_body' => 'أضف عناصر العهدة من إعدادات الموارد البشرية أولاً.',
         'deliver_by' => 'يسلّمه',
-        'deliver_by_me' => 'أنا',
+        'deliver_by_choose' => 'اختر…',
         'receive_by' => 'يستلمه',
         'no_return_yet' => 'لم تُطلب الإعادة',
         'receive_help' => 'اختيار شخص يطلب منه استلام العنصر.',

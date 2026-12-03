@@ -19,8 +19,8 @@ use Modules\Hr\Support\Journeys\OnboardingJourneys;
  * journey (orientation, card hand-over) belongs to that area.
  *
  * Only a first real contract starts a journey, and only once per employee.
- * The electronics asked for are what HR left ticked at the hire (item ids);
- * null asks for every item. A new journey puts each item on its deliverer's
+ * The electronics asked for are HR's choice at the hire when there is one
+ * (item ids), otherwise the contract position's list; null asks for every item. A new journey puts each item on its deliverer's
  * list straight away.
  */
 final class OnboardingStarter
@@ -90,7 +90,7 @@ final class OnboardingStarter
             'contract_id' => $contract->getKey(),
             'started_at' => now(),
             'orientation_due_on' => $start->copy()->addDays(self::ORIENTATION_DAYS)->toDateString(),
-            'electronics_item_ids' => app(OnboardingDeliveries::class)->electronicsSelection($electronics),
+            'electronics_item_ids' => app(OnboardingDeliveries::class)->electronicsSelection($electronics ?? $contract->position?->onboarding_electronics),
         ])->save();
 
         $this->activity->log('onboarding_started', $journey, properties: [

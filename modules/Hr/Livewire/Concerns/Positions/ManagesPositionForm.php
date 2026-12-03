@@ -16,6 +16,7 @@ use Modules\Hr\Actions\Positions\SavePosition;
 use Modules\Hr\Models\JobLevel;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Employees\HrAccess;
+use Modules\Hr\Support\Journeys\OnboardingDeliveries;
 
 /**
  * The position create / edit modal on the positions register.
@@ -40,6 +41,8 @@ trait ManagesPositionForm
         $this->form = array_fill_keys(self::FORM_FIELDS, '');
         $this->form['is_active'] = true;
         $this->form['max_emp'] = '1';
+        $deliveries = app(OnboardingDeliveries::class);
+        $this->form['onboarding_electronics'] = array_map('strval', $deliveries->electronicsFor(null));
 
         if ($positionId !== null) {
             $position = Position::query()->findOrFail($positionId);
@@ -51,6 +54,8 @@ trait ManagesPositionForm
                 $value = $position->getAttribute($field);
                 $this->form[$field] = is_bool($value) ? $value : (string) ($value ?? '');
             }
+
+            $this->form['onboarding_electronics'] = array_map('strval', $deliveries->electronicsFor($position));
         } else {
             Gate::authorize('create', Position::class);
 
@@ -108,6 +113,19 @@ trait ManagesPositionForm
 
         unset($this->criticalMark, $this->positions);
         Flux::toast(variant: 'success', text: __($position->is_critical ? 'hr_positions.critical.marked' : 'hr_positions.critical.unmarked'));
+    }
+
+    /**
+     * The electronics items a new holder may be asked for at onboarding.
+     *
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function electronicsOptions(): array
+    {
+        return app(OnboardingDeliveries::class)->electronicsItems()
+            ->mapWithKeys(fn ($item): array => [(int) $item->id => (string) $item->name])
+            ->all();
     }
 
     public function updatedFormCityId(): void

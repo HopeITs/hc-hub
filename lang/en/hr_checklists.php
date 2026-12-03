@@ -88,7 +88,7 @@ return [
         'no_items_heading' => 'No equipment items apply',
         'no_items_body' => 'Add equipment items in HR settings first.',
         'deliver_by' => 'Delivered by',
-        'deliver_by_me' => 'Me',
+        'deliver_by_choose' => 'Choose…',
         'receive_by' => 'Received by',
         'no_return_yet' => 'No return requested',
         'receive_help' => 'Choosing a person asks them to take the item back.',

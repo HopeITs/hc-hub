@@ -49,7 +49,7 @@ final class TeamCoverage
     public const int PROJECT_MANAGER_GRADE = 3;
 
     /** Department codes that serve every project of a governorate. */
-    public const array SERVICE_DEPARTMENT_CODES = ['Comm', 'IT', 'HR', 'Fund', 'Fin', 'MEAL', 'Logi', 'LegA'];
+    public const array SERVICE_DEPARTMENT_CODES = ['CT', 'IT', 'HR', 'Fund', 'Fin', 'MEAL', 'Logi', 'LegA'];
 
     /** Leave types a colleague sees only as "On leave" (health and family reasons). */
     public const array NEUTRAL_TYPE_IDS = [

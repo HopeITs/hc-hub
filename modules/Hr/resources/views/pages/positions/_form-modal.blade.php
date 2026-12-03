@@ -48,6 +48,17 @@
             <x-ui.form-textarea wire:model="form.qualifications" :label="__('hr_positions.fields.qualifications')" rows="4" required class="sm:col-span-2" />
             <x-ui.form-textarea wire:model="form.responsibilities" :label="__('hr_positions.fields.responsibilities')" rows="4" required class="sm:col-span-2" />
             <flux:checkbox wire:model="form.is_active" :label="__('hr_positions.fields.is_active')" />
+            @if ($this->electronicsOptions !== [])
+                {{-- What a new holder is asked for at onboarding (the journey's electronics step); HR may still change it at the hire. --}}
+                <div class="space-y-2 sm:col-span-2" data-test="position-electronics">
+                    <flux:checkbox.group wire:model="form.onboarding_electronics" :label="__('hr_positions.fields.onboarding_electronics')" :description="__('hr_positions.form.onboarding_electronics_hint')" class="flex flex-wrap gap-x-4 gap-y-2">
+                        @foreach ($this->electronicsOptions as $itemId => $itemName)
+                            <flux:checkbox value="{{ $itemId }}" :label="$itemName" />
+                        @endforeach
+                    </flux:checkbox.group>
+                    <flux:error name="form.onboarding_electronics" />
+                </div>
+            @endif
             @if ($this->criticalMark !== null)
                 {{-- HR only: a critical position must never stay without a holder (alerts and suggested replacements). --}}
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-secondary-soft px-3 py-2.5 sm:col-span-2 dark:border-line" data-critical-toggle>

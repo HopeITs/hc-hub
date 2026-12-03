@@ -7,6 +7,7 @@ namespace Modules\Hr\Support\Checklists;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Core\Models\User;
+use Modules\Hr\Models\Checklist;
 use Modules\Hr\Models\DefaultDeliverable;
 use Modules\Hr\Models\Employee;
 
@@ -23,7 +24,12 @@ final class ChecklistPeople
     /** Department names whose staff see their department's finished hand-overs. */
     public const array SERVICE_DEPARTMENT_NAMES = ['IT', 'Communication', 'HR'];
 
-    /** Department codes whose staff may be a governorate's default deliverer. */
+    /**
+     * Department codes whose staff hand items over and take them back (the
+     * default deliverers page, the checklist tab, the hand-over page).
+     * Communication's code is "CT" (it was "Comm" until
+     * 2026_12_02_000102_rename_communication_department_code).
+     */
     public const array SERVICE_DEPARTMENT_CODES = ['IT', 'CT', 'HR'];
 
     /**
@@ -53,23 +59,38 @@ final class ChecklistPeople
 
     /**
      * The people offered as deliverer or receiver on an employee's checklist:
-     * everyone set as a default deliverer, or the service departments' staff
-     * when no default exists yet.
+     * the default deliverers of their governorate, every active member of a
+     * service department in it (so HR can pick a colleague of the one on the
+     * list), whoever is already named on their items, and the person filling
+     * the list.
      *
      * @return Collection<int, Employee>
      */
-    public static function deliverers(): Collection
+    public static function deliverers(Employee $employee, ?int $actorEmployeeId = null): Collection
     {
-        $defaults = Employee::query()
-            ->whereIn('id', DefaultDeliverable::query()->select('employee_id'))
+        $named = DefaultDeliverable::query()->where('city_id', $employee->city_id)->select('employee_id');
+
+        $team = Employee::query()
+            ->where('is_active', true)
+            ->where('city_id', $employee->city_id)
+            ->whereKeyNot($employee->id)
+            ->whereHas('contracts', fn (Builder $contract) => $contract
+                ->activeNow()
+                ->whereHas('position.department', fn (Builder $department) => $department->whereIn('code', self::SERVICE_DEPARTMENT_CODES)))
+            ->select('id');
+
+        $deliverers = Checklist::query()->where('employee_id', $employee->id)->whereNotNull('delivered_id')->select('delivered_id');
+        $receivers = Checklist::query()->where('employee_id', $employee->id)->whereNotNull('receiver_id')->select('receiver_id');
+
+        return Employee::query()
+            ->where(fn (Builder $query) => $query
+                ->whereIn('id', $named)
+                ->orWhereIn('id', $team)
+                ->orWhereIn('id', $deliverers)
+                ->orWhereIn('id', $receivers)
+                ->when($actorEmployeeId !== null, fn (Builder $query) => $query->orWhereKey($actorEmployeeId)))
             ->orderBy(Employee::translatedColumn('first_name'))
             ->get(self::NAME_COLUMNS);
-
-        return $defaults->isNotEmpty()
-            ? $defaults
-            : self::inServiceDepartments('name', self::SERVICE_DEPARTMENT_NAMES)
-                ->orderBy(Employee::translatedColumn('first_name'))
-                ->get(self::NAME_COLUMNS);
     }
 
     /**
