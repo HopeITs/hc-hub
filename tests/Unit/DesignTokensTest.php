@@ -190,8 +190,14 @@ test('every page title shares the HR title style and the eyebrow uses the muted 
         ->and(file_get_contents($css.'/typography.css'))->toContain('@utility page-title')
         ->and(file_get_contents($css.'/desk.css'))->toContain('.dk-eyebrow{ font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3) }');
 
-    foreach (['pages/desk/⚡index.blade.php', 'components/desk/register.blade.php', 'pages/projects/_story-header.blade.php', 'pages/programs/⚡show.blade.php'] as $path) {
+    foreach (['pages/desk/⚡index.blade.php', 'components/desk/register.blade.php'] as $path) {
         expect($views[$path])->toContain('<h1 class="page-title"');
+    }
+
+    // The project and program pages take their title from the shared detail header (UI 4.5), not an h1 of their own.
+    foreach (['pages/projects/_story-header.blade.php', 'pages/programs/⚡show.blade.php'] as $path) {
+        expect($views[$path])->toContain('<x-ui.detail-header')
+            ->not->toContain('<h1');
     }
 
     expect($views['components/ui/detail-header.blade.php'])->toContain('class="page-title! {{ $titleClass }}"')
