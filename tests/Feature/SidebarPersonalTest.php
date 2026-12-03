@@ -66,7 +66,7 @@ test('opening a project counts as a use of it, kept once however often it is ope
 });
 
 test('the pinned section stays hidden until a page is pinned', function () {
-    $hidden = 'data-side-personal x-show="pins.length > 0" style="display: none"';
+    $hidden = 'data-side-personal x-show="pins.length > 0" style="display: none;"';
 
     $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('dashboard'))
         ->assertOk()
