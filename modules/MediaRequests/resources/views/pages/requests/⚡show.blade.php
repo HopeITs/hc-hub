@@ -383,7 +383,7 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
     $hasDanger = Gate::any(['reject', 'cancel'], $r);
 @endphp
 
-<section class="@container/record flex flex-col gap-5" data-media-request="{{ $r->id }}">
+<section class="wizard-in @container/record flex flex-col gap-5" data-media-request="{{ $r->id }}">
     <x-ui.detail-header
         :back="BackUrl::for(route('media-requests.index'))"
         :breadcrumbs="[

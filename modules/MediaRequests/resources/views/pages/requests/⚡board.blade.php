@@ -265,7 +265,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.board.title')] class 
                             $specialty = $team->specialty($request->service, $request->type);
                             $holder = $request->isOpen() ? $lists->holderName($request) : null;
                         @endphp
-                        <x-desk.board-card wire:key="media-card-{{ $request->id }}" data-test="board-card-{{ $request->id }}">
+                        <x-desk.board-card class="mr-card" wire:key="media-card-{{ $request->id }}" data-test="board-card-{{ $request->id }}">
                             <a href="{{ route('media-requests.show', $request) }}" wire:navigate class="block min-w-0">
                                 <strong dir="auto">{{ $request->title }}</strong>
                                 <span class="dk-is" dir="ltr">{{ $request->reference }}</span>
@@ -277,7 +277,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.board.title')] class 
                                     <x-ui.chip tone="warn" icon="bolt">{{ __('media_requests_lists.board.rush') }}</x-ui.chip>
                                 @endif
                                 @if ($lists->isLate($request))
-                                    <x-ui.chip tone="critical" icon="clock">{{ __('media_requests_lists.board.late') }}</x-ui.chip>
+                                    <x-ui.chip tone="critical" icon="clock" class="mr-late">{{ __('media_requests_lists.board.late') }}</x-ui.chip>
                                 @endif
                                 @if ($specialty !== null && in_array($specialty, $skills, true) && $request->isOpen())
                                     <x-ui.tag>{{ __('media_requests_lists.board.yours') }}</x-ui.tag>

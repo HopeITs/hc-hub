@@ -27,6 +27,7 @@
 @import './desk-workspace.css';
 @import './annual-plan.css';
 @import './proposal-page.css';
+@import './media-requests.css';
 
 /* flux.css already scans Flux's own stubs; these are the app's views and Laravel's pagination views. */
 @source '../views';

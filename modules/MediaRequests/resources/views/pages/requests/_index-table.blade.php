@@ -59,7 +59,7 @@
                 <td>
                     <x-ui.chip :tone="$lists->chipTone($request->status)" data-test="request-status">{{ $request->status->label($request->type) }}</x-ui.chip>
                     @if ($lists->isLate($request))
-                        <x-ui.chip tone="critical" icon="clock" class="ms-1">{{ __('media_requests_lists.index.late') }}</x-ui.chip>
+                        <x-ui.chip tone="critical" icon="clock" class="mr-late ms-1">{{ __('media_requests_lists.index.late') }}</x-ui.chip>
                     @endif
                 </td>
                 <td>
