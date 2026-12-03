@@ -1,5 +1,6 @@
 {{-- The profile's dialogs: a decision, a CV archive, a flag, a note deletion, the reviewer's own review and the erasure request. --}}
 @php
+    use Modules\Hr\Actions\Recruitment\RecruitmentCvArchiveService;
     use Modules\Hr\Enums\RecruitmentApplicationStatus as Stage;
     use Modules\Hr\Enums\RecruitmentEvaluationRecommendation;
     use Modules\Hr\Models\RecruitmentApplicationFlag;
@@ -8,6 +9,7 @@
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $statusApplication = $statusApplicationId ? $applications->firstWhere('id', $statusApplicationId) : null;
     $archiveFile = $archiveFileId ? $applications->flatMap->files->merge($profile['orphans'])->firstWhere('id', $archiveFileId) : null;
+    $needsReason = $archiveFile !== null && app(RecruitmentCvArchiveService::class)->requiresReason($archiveFile);
     $deletingNote = $deletingNoteId ? $this->notes->firstWhere('id', $deletingNoteId) : null;
     $maxText = (int) RecruitmentConfig::get('recruitment.evaluations.max_text_length', 5000);
 @endphp
