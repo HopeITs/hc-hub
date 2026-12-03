@@ -17,6 +17,12 @@ use Modules\Hr\Models\Folder;
 use Modules\Hr\Models\LeaveRequest;
 use Modules\Hr\Models\News;
 use Modules\Hr\Models\Position;
+use Modules\MediaRequests\Models\MediaAssistantLesson;
+use Modules\MediaRequests\Models\MediaAssistantLog;
+use Modules\MediaRequests\Models\MediaPackFile;
+use Modules\MediaRequests\Models\MediaProofread;
+use Modules\MediaRequests\Models\MediaRequest;
+use Modules\MediaRequests\Models\MediaRequestComment;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
@@ -84,6 +90,12 @@ test('the morph map registers exactly the target sources, task sources, media ow
         'course' => Course::class,
         'folder' => Folder::class,
         'news' => News::class,
+        'media_request' => MediaRequest::class,
+        'media_request_comment' => MediaRequestComment::class,
+        'media_assistant_log' => MediaAssistantLog::class,
+        'media_assistant_lesson' => MediaAssistantLesson::class,
+        'media_proofread' => MediaProofread::class,
+        'media_pack_file' => MediaPackFile::class,
     ]);
 });
 
