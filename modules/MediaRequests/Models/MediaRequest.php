@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\MediaRequests\Models;
 
+use App\Concerns\RecordsActivity;
+use App\Notifications\TracksActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\MediaRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -81,13 +83,14 @@ use Modules\MediaRequests\Models\Concerns\BelongsToEmployees;
     'last_nudged_at', 'last_reminded_on', 'review_alerted_at', 'text_ok_at', 'text_ok_by',
     'delivered_at', 'imported_from',
 ])]
-class MediaRequest extends Model
+class MediaRequest extends Model implements TracksActivity
 {
     use BelongsToEmployees;
 
     /** @use HasFactory<MediaRequestFactory> */
     use HasFactory;
 
+    use RecordsActivity;
     use SoftDeletes;
 
     /**
@@ -188,5 +191,145 @@ class MediaRequest extends Model
     public function assistantLogs(): HasMany
     {
         return $this->hasMany(MediaAssistantLog::class);
+    }
+
+    /**
+     * HC_PACK: a ready-made pack handed over by the team, no design work.
+     */
+    public function isPack(): bool
+    {
+        return $this->service === '000';
+    }
+
+    /**
+     * A LinkedIn post: photos from the team, text cleared before publishing.
+     */
+    public function isLinkedIn(): bool
+    {
+        return $this->service === '004';
+    }
+
+    /**
+     * A new design the requester also wants printed.
+     */
+    public function wantsPrint(): bool
+    {
+        return $this->service === '001' && $this->type === 'new' && $this->answer('alsoPrint') === 'yes';
+    }
+
+    /**
+     * Whether an approved result still goes to production (printing) before delivery.
+     */
+    public function needsProduction(): bool
+    {
+        return ($this->service === '001' && in_array($this->type, ['print', 'production'], true)) || $this->wantsPrint();
+    }
+
+    /**
+     * Photos and filming end at the team's own check: no requester review.
+     */
+    public function shortPath(): bool
+    {
+        return $this->service === '002' || ($this->service === '003' && $this->type === 'shoot');
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->status->isOpen();
+    }
+
+    /**
+     * Who holds the next move: requester, program_manager, media_manager,
+     * team or assignee; null once closed.
+     */
+    public function owner(): ?string
+    {
+        if ($this->status === MediaRequestStatus::OnHold) {
+            return $this->held_by;
+        }
+
+        if ($this->status === MediaRequestStatus::Delivery && $this->assignee_id === null) {
+            return 'team';
+        }
+
+        return $this->status->owner();
+    }
+
+    /**
+     * Whether someone already nudged within the configured window.
+     */
+    public function nudgedRecently(): bool
+    {
+        return $this->last_nudged_at !== null
+            && $this->last_nudged_at->greaterThan(now()->subHours((int) config('media-requests.nudge_every_hours', 24)));
+    }
+
+    /**
+     * One of the request form's answers, by dot key.
+     */
+    public function answer(string $key, mixed $default = null): mixed
+    {
+        return data_get($this->answers ?? [], $key, $default);
+    }
+
+    public function activityModule(): string
+    {
+        return 'media-requests';
+    }
+
+    public function activityProgramId(): ?int
+    {
+        return $this->program_id;
+    }
+
+    public function activityLabel(): string
+    {
+        return trim($this->reference.' '.$this->title);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function activityEmployeeFields(): array
+    {
+        return ['requester_id', 'assignee_id', 'program_approver_id', 'media_approver_id', 'text_ok_by'];
+    }
+
+    /**
+     * Workflow steps record their own named event (MediaRequestWorkflow);
+     * this only names a status change made outside it.
+     *
+     * @return array<string, string>
+     */
+    public function activityEvents(): array
+    {
+        return ['status' => 'status_changed'];
+    }
+
+    /**
+     * Notifications for media requests are sent by the module (M07), not by
+     * the activity fan-out.
+     */
+    protected function activityNotifies(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Bookkeeping columns that change on their own and say nothing to a reader.
+     *
+     * @return list<string>
+     */
+    protected function activityExcludedFields(): array
+    {
+        return ['status_changed_at', 'last_reminded_on', 'review_alerted_at'];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function activityProperties(string $event): array
+    {
+        return ['employee_id' => $this->requester_id, 'reference' => $this->reference];
     }
 }

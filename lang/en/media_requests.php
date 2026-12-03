@@ -28,4 +28,8 @@ return [
         'cancelled' => 'Cancelled',
     ],
     'status_production_print' => 'In print',
+    'errors' => [
+        'illegal_transition' => 'This step (:step) is not possible while the request is :status.',
+        'note_required' => 'Please write a note.',
+    ],
 ];

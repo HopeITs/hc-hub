@@ -28,4 +28,8 @@ return [
         'cancelled' => 'ملغى',
     ],
     'status_production_print' => 'قيد الطباعة',
+    'errors' => [
+        'illegal_transition' => 'هذه الخطوة (:step) غير ممكنة والطلب في حالة :status.',
+        'note_required' => 'يرجى كتابة ملاحظة.',
+    ],
 ];

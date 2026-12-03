@@ -16,6 +16,14 @@
 
 return [
 
+    // A request is "late" once it has waited this long in one step; it cannot be nudged before.
+    'late_after_hours' => 24,
+
+    // Hours between two nudges of the same request.
+    'nudge_every_hours' => 24,
+
+    'priorities' => ['high', 'normal', 'low'],
+
     /*
     | The media team's specialties. Everyone can do everything, but each person
     | has their own field: a request shows first to the people of its field and
