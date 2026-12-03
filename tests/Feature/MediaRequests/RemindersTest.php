@@ -88,7 +88,7 @@ test('a request due on the next working day reminds whoever holds it', function 
     expectReminded(['assignee'], $people);
     Notification::assertSentTo($people['assignee'], AppNotification::class, fn (AppNotification $n): bool => $n->payload->key === 'notifications.events.media_request.due_soon'
         && $n->payload->subjectId === $request->id
-        && $n->payload->link['route'] === 'media-requests.index');
+        && $n->payload->link['route'] === 'media-requests.show');
     expect($request->refresh()->last_reminded_on?->toDateString())->toBe('2026-12-07');
 });
 

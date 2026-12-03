@@ -34,6 +34,14 @@ final class MediaRequestPolicy
     }
 
     /**
+     * The team's own pages (board, statistics): the media team and the media manager.
+     */
+    public function viewTeam(User $user): bool
+    {
+        return $this->team->isMember($user) || $this->team->canManage($user);
+    }
+
+    /**
      * Whether the user may file a request (needs an HR employee to be the requester).
      */
     public function create(User $user): bool

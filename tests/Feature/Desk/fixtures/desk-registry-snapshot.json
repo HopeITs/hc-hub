@@ -607,6 +607,54 @@
             "hero": "nav-circle-user",
             "group": "you",
             "module": null
+        },
+        {
+            "route": "media-requests.index",
+            "label": "Media requests",
+            "icon": "file",
+            "hero": "nav-file-plus",
+            "group": "workspace",
+            "module": null
+        },
+        {
+            "route": "media-requests.approvals",
+            "label": "Waiting on you",
+            "icon": "check",
+            "hero": "nav-list-checks",
+            "group": "workspace",
+            "module": null
+        },
+        {
+            "route": "media-requests.board",
+            "label": "Team board",
+            "icon": "grid",
+            "hero": "nav-folder-kanban",
+            "group": "workspace",
+            "module": null
+        },
+        {
+            "route": "media-requests.pack",
+            "label": "HC_PACK",
+            "icon": "folder",
+            "hero": "nav-folder-open",
+            "group": "workspace",
+            "module": null
+        },
+        {
+            "route": "media-requests.stats",
+            "label": "Media statistics",
+            "icon": "chart",
+            "hero": "nav-chart-line",
+            "group": "workspace",
+            "module": null
+        },
+        {
+            "route": "media-requests.log",
+            "label": "Media requests log",
+            "icon": "list",
+            "hero": "nav-file-clock",
+            "group": "administration",
+            "module": null
         }
     ],
     "page_cards": [
@@ -904,6 +952,24 @@
             "rows": 4,
             "min_rows": 2,
             "icon": "check"
+        },
+        "media-waiting": {
+            "kind": "work",
+            "rows": 4,
+            "min_rows": 2,
+            "icon": "check"
+        },
+        "media-mine": {
+            "kind": "work",
+            "rows": 4,
+            "min_rows": 2,
+            "icon": "file"
+        },
+        "media-workload": {
+            "kind": "work",
+            "rows": 4,
+            "min_rows": 2,
+            "icon": "grid"
         },
         "p-strategies": {
             "kind": "pages",
@@ -1540,6 +1606,42 @@
             "rows": 1,
             "min_rows": 1,
             "icon": "grid"
+        },
+        "g-media-requests": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-media-requests-approvals": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-media-requests-board": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-media-requests-pack": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-media-requests-stats": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-media-requests-log": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
         }
     },
     "viewers": {
@@ -1618,6 +1720,30 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
                         }
@@ -1979,6 +2105,30 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -2006,7 +2156,10 @@
                 "hr.mail-lists.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.pack"
             ],
             "panels": {
                 "available": {
@@ -2224,6 +2377,24 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -2522,6 +2693,33 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -2633,6 +2831,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -2822,7 +3025,10 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
                     {
@@ -3385,6 +3591,33 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
                 }
             }
         },
@@ -3463,6 +3696,46 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.board",
+                            "label": "Team board",
+                            "icon": "grid",
+                            "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.stats",
+                            "label": "Media statistics",
+                            "icon": "chart",
+                            "hero": "nav-chart-line",
                             "group": "workspace",
                             "module": null
                         }
@@ -3824,6 +4097,46 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.board",
+                    "label": "Team board",
+                    "icon": "grid",
+                    "hero": "nav-folder-kanban",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.stats",
+                    "label": "Media statistics",
+                    "icon": "chart",
+                    "hero": "nav-chart-line",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -3851,7 +4164,12 @@
                 "hr.mail-lists.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.board",
+                "media-requests.pack",
+                "media-requests.stats"
             ],
             "panels": {
                 "available": {
@@ -4069,6 +4387,33 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "description": "Who in the media team is working on how many requests.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "media-requests.board",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -4385,6 +4730,51 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-board": {
+                        "id": "g-media-requests-board",
+                        "title": "Team board",
+                        "description": "A button that opens Team board.",
+                        "icon": "nav-folder-kanban",
+                        "size": "S",
+                        "register": "media-requests.board",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
+                    },
+                    "g-media-requests-stats": {
+                        "id": "g-media-requests-stats",
+                        "title": "Media statistics",
+                        "description": "A button that opens Media statistics.",
+                        "icon": "nav-chart-line",
+                        "size": "S",
+                        "register": "media-requests.stats",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -4689,7 +5079,12 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.board": "media-workload",
+                    "media-requests.pack": "g-media-requests-pack",
+                    "media-requests.stats": "g-media-requests-stats"
                 },
                 "ready": [
                     {
@@ -5270,6 +5665,51 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-board": {
+                    "id": "g-media-requests-board",
+                    "key": "media-requests-board",
+                    "kind": "page",
+                    "label": "Team board",
+                    "icon": "nav-folder-kanban",
+                    "route": "media-requests.board",
+                    "href": "http://hc-hub.test/media-requests/board"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
+                },
+                "g-media-requests-stats": {
+                    "id": "g-media-requests-stats",
+                    "key": "media-requests-stats",
+                    "kind": "page",
+                    "label": "Media statistics",
+                    "icon": "nav-chart-line",
+                    "route": "media-requests.stats",
+                    "href": "http://hc-hub.test/media-requests/stats"
                 }
             }
         },
@@ -5348,6 +5788,30 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
                         }
@@ -5748,6 +6212,30 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -5777,7 +6265,10 @@
                 "hr.mail-lists.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.pack"
             ],
             "panels": {
                 "available": {
@@ -6013,6 +6504,24 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -6356,6 +6865,33 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -6457,6 +6993,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -6648,7 +7189,10 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
                     {
@@ -7308,6 +7852,33 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
                 }
             }
         },
@@ -7386,6 +7957,30 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
                         }
@@ -7834,6 +8429,30 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -7866,7 +8485,10 @@
                 "hr.mail-lists.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.pack"
             ],
             "panels": {
                 "available": {
@@ -8111,6 +8733,24 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -8517,6 +9157,33 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -8613,6 +9280,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -8839,7 +9511,10 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
                     {
@@ -9562,6 +10237,33 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
                 }
             }
         },
@@ -9640,6 +10342,30 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
                         }
@@ -10081,6 +10807,30 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -10113,7 +10863,10 @@
                 "hr.mail-lists.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.pack"
             ],
             "panels": {
                 "available": {
@@ -10358,6 +11111,24 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -10773,6 +11544,33 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -10869,6 +11667,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -11095,7 +11898,10 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
                     {
@@ -11760,6 +12566,33 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
                 }
             }
         },
@@ -11838,6 +12671,30 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
                         }
@@ -12302,6 +13159,30 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -12335,7 +13216,10 @@
                 "hr.mail-lists.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.pack"
             ],
             "panels": {
                 "available": {
@@ -12598,6 +13482,24 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -13031,6 +13933,33 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -13117,6 +14046,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -13332,7 +14266,10 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
                     {
@@ -14123,6 +15060,33 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
                 }
             }
         },
@@ -14201,6 +15165,30 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
                         }
@@ -14562,6 +15550,30 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -14589,7 +15601,10 @@
                 "hr.mail-lists.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.pack"
             ],
             "panels": {
                 "available": {
@@ -14807,6 +15822,24 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -15150,6 +16183,33 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -15261,6 +16321,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -15482,7 +16547,10 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
                     {
@@ -16090,6 +17158,33 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
                 }
             }
         },
@@ -16168,6 +17263,46 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.board",
+                            "label": "Team board",
+                            "icon": "grid",
+                            "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.stats",
+                            "label": "Media statistics",
+                            "icon": "chart",
+                            "hero": "nav-chart-line",
                             "group": "workspace",
                             "module": null
                         }
@@ -16379,6 +17514,14 @@
                             "label": "Sectors",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "administration",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.log",
+                            "label": "Media requests log",
+                            "icon": "list",
+                            "hero": "nav-file-clock",
                             "group": "administration",
                             "module": null
                         }
@@ -16688,6 +17831,54 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.board",
+                    "label": "Team board",
+                    "icon": "grid",
+                    "hero": "nav-folder-kanban",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.stats",
+                    "label": "Media statistics",
+                    "icon": "chart",
+                    "hero": "nav-chart-line",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.log",
+                    "label": "Media requests log",
+                    "icon": "list",
+                    "hero": "nav-file-clock",
+                    "group": "administration",
+                    "module": null
                 }
             ],
             "allows": [
@@ -16725,7 +17916,13 @@
                 "hr.assistant",
                 "hr.feedback.index",
                 "hr.activity.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.board",
+                "media-requests.pack",
+                "media-requests.stats",
+                "media-requests.log"
             ],
             "panels": {
                 "available": {
@@ -16988,6 +18185,33 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "description": "Who in the media team is working on how many requests.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "media-requests.board",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -17556,6 +18780,60 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-board": {
+                        "id": "g-media-requests-board",
+                        "title": "Team board",
+                        "description": "A button that opens Team board.",
+                        "icon": "nav-folder-kanban",
+                        "size": "S",
+                        "register": "media-requests.board",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
+                    },
+                    "g-media-requests-stats": {
+                        "id": "g-media-requests-stats",
+                        "title": "Media statistics",
+                        "description": "A button that opens Media statistics.",
+                        "icon": "nav-chart-line",
+                        "size": "S",
+                        "register": "media-requests.stats",
+                        "kind": "page"
+                    },
+                    "g-media-requests-log": {
+                        "id": "g-media-requests-log",
+                        "title": "Media requests log",
+                        "description": "A button that opens Media requests log.",
+                        "icon": "nav-file-clock",
+                        "size": "S",
+                        "register": "media-requests.log",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -17841,7 +19119,13 @@
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
                     "hr.activity.index": "g-hr-activity",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.board": "media-workload",
+                    "media-requests.pack": "g-media-requests-pack",
+                    "media-requests.stats": "g-media-requests-stats",
+                    "media-requests.log": "g-media-requests-log"
                 },
                 "ready": [
                     {
@@ -18749,6 +20033,60 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-board": {
+                    "id": "g-media-requests-board",
+                    "key": "media-requests-board",
+                    "kind": "page",
+                    "label": "Team board",
+                    "icon": "nav-folder-kanban",
+                    "route": "media-requests.board",
+                    "href": "http://hc-hub.test/media-requests/board"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
+                },
+                "g-media-requests-stats": {
+                    "id": "g-media-requests-stats",
+                    "key": "media-requests-stats",
+                    "kind": "page",
+                    "label": "Media statistics",
+                    "icon": "nav-chart-line",
+                    "route": "media-requests.stats",
+                    "href": "http://hc-hub.test/media-requests/stats"
+                },
+                "g-media-requests-log": {
+                    "id": "g-media-requests-log",
+                    "key": "media-requests-log",
+                    "kind": "page",
+                    "label": "Media requests log",
+                    "icon": "nav-file-clock",
+                    "route": "media-requests.log",
+                    "href": "http://hc-hub.test/media-requests/log"
                 }
             }
         },
@@ -18875,6 +20213,46 @@
                             "label": "Feedback",
                             "icon": "info",
                             "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.board",
+                            "label": "Team board",
+                            "icon": "grid",
+                            "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.stats",
+                            "label": "Media statistics",
+                            "icon": "chart",
+                            "hero": "nav-chart-line",
                             "group": "workspace",
                             "module": null
                         }
@@ -19276,6 +20654,14 @@
                             "label": "Permissions Library",
                             "icon": "check",
                             "hero": "nav-shield-check",
+                            "group": "administration",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.log",
+                            "label": "Media requests log",
+                            "icon": "list",
+                            "hero": "nav-file-clock",
                             "group": "administration",
                             "module": null
                         }
@@ -19889,6 +21275,54 @@
                     "hero": "nav-circle-user",
                     "group": "you",
                     "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.board",
+                    "label": "Team board",
+                    "icon": "grid",
+                    "hero": "nav-folder-kanban",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.stats",
+                    "label": "Media statistics",
+                    "icon": "chart",
+                    "hero": "nav-chart-line",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.log",
+                    "label": "Media requests log",
+                    "icon": "list",
+                    "hero": "nav-file-clock",
+                    "group": "administration",
+                    "module": null
                 }
             ],
             "allows": [
@@ -19964,7 +21398,13 @@
                 "hr.message-templates.index",
                 "hr.entitlements.index",
                 "hr.activity.index",
-                "hr.employees.me"
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.board",
+                "media-requests.pack",
+                "media-requests.stats",
+                "media-requests.log"
             ],
             "panels": {
                 "available": {
@@ -20380,6 +21820,33 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "description": "Who in the media team is working on how many requests.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "media-requests.board",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -21335,6 +22802,60 @@
                         "size": "S",
                         "register": "hr.employees.me",
                         "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-board": {
+                        "id": "g-media-requests-board",
+                        "title": "Team board",
+                        "description": "A button that opens Team board.",
+                        "icon": "nav-folder-kanban",
+                        "size": "S",
+                        "register": "media-requests.board",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
+                    },
+                    "g-media-requests-stats": {
+                        "id": "g-media-requests-stats",
+                        "title": "Media statistics",
+                        "description": "A button that opens Media statistics.",
+                        "icon": "nav-chart-line",
+                        "size": "S",
+                        "register": "media-requests.stats",
+                        "kind": "page"
+                    },
+                    "g-media-requests-log": {
+                        "id": "g-media-requests-log",
+                        "title": "Media requests log",
+                        "description": "A button that opens Media requests log.",
+                        "icon": "nav-file-clock",
+                        "size": "S",
+                        "register": "media-requests.log",
+                        "kind": "page"
                     }
                 },
                 "locked": [],
@@ -21608,7 +23129,13 @@
                     "hr.message-templates.index": "g-hr-message-templates",
                     "hr.entitlements.index": "g-hr-entitlements",
                     "hr.activity.index": "g-hr-activity",
-                    "hr.employees.me": "g-hr-employees-me"
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.board": "media-workload",
+                    "media-requests.pack": "g-media-requests-pack",
+                    "media-requests.stats": "g-media-requests-stats",
+                    "media-requests.log": "g-media-requests-log"
                 },
                 "ready": [
                     {
@@ -22945,6 +24472,60 @@
                     "icon": "nav-circle-user",
                     "route": "hr.employees.me",
                     "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-board": {
+                    "id": "g-media-requests-board",
+                    "key": "media-requests-board",
+                    "kind": "page",
+                    "label": "Team board",
+                    "icon": "nav-folder-kanban",
+                    "route": "media-requests.board",
+                    "href": "http://hc-hub.test/media-requests/board"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
+                },
+                "g-media-requests-stats": {
+                    "id": "g-media-requests-stats",
+                    "key": "media-requests-stats",
+                    "kind": "page",
+                    "label": "Media statistics",
+                    "icon": "nav-chart-line",
+                    "route": "media-requests.stats",
+                    "href": "http://hc-hub.test/media-requests/stats"
+                },
+                "g-media-requests-log": {
+                    "id": "g-media-requests-log",
+                    "key": "media-requests-log",
+                    "kind": "page",
+                    "label": "Media requests log",
+                    "icon": "nav-file-clock",
+                    "route": "media-requests.log",
+                    "href": "http://hc-hub.test/media-requests/log"
                 }
             }
         },
@@ -24334,6 +25915,21 @@
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -25626,6 +27222,21 @@
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -26511,6 +28122,21 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -27401,6 +29027,21 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -28466,6 +30107,21 @@
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -29504,6 +31160,21 @@
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "reason": "Your role does not include this card."
                     }
                 },
                 "default": [
@@ -30266,6 +31937,21 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "reason": "Your role does not include this card."
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
                         "reason": "Your role does not include this card."
                     }
                 },

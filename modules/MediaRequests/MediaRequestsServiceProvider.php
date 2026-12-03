@@ -17,9 +17,13 @@ use Modules\MediaRequests\Console\SendDeadlineRemindersCommand;
 use Modules\MediaRequests\Console\SendReviewAlertsCommand;
 use Modules\MediaRequests\Events\MediaRequestStepTaken;
 use Modules\MediaRequests\Listeners\SendMediaRequestNotifications;
+use Modules\MediaRequests\Support\Desk\MediaPanels;
 use Modules\MediaRequests\Support\Desk\MediaRequestsDestinations;
 use Modules\MediaRequests\Support\HcPack;
+use Modules\MediaRequests\Support\Inbox\MediaRequestSubjectLinks;
+use Modules\MediaRequests\Support\Inbox\MediaRequestWorkItems;
 use Modules\MediaRequests\Support\MediaTeam;
+use Modules\MediaRequests\Support\Search\MediaRequestSearchSource;
 
 /**
  * The Media Requests module: staff ask the media team for design, photo,
@@ -65,11 +69,18 @@ class MediaRequestsServiceProvider extends ServiceProvider
     }
 
     /**
-     * The module's sidebar pages, read by App\Support\Desk\Destinations through the module registry.
+     * What the module offers the hub through the module registry: its sidebar
+     * pages (App\Support\Desk\Destinations), its Desk cards, what waits on a
+     * person (Waiting on me) and its requests in the Ask bar.
      */
     private function registerDesk(): void
     {
-        $this->app->make(ModuleRegistry::class)->addDestinations(MediaRequestsDestinations::class);
+        $modules = $this->app->make(ModuleRegistry::class);
+        $modules->addDestinations(MediaRequestsDestinations::class);
+        $modules->addDeskPanels(MediaPanels::class);
+        $modules->addWorkItems(MediaRequestWorkItems::class);
+        $modules->addSearch(MediaRequestSearchSource::class);
+        $modules->addSubjectLinks(MediaRequestSubjectLinks::class);
     }
 
     /**
