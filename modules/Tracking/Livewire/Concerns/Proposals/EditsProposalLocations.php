@@ -15,6 +15,7 @@ use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Actions\Targets\ClearLocationTargets;
+use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Support\TargetCounts;
@@ -49,7 +50,7 @@ trait EditsProposalLocations
      * `project` names the linked project of a row that has one and `is_new`
      * carries the stored flag of a kept row; `key` and `project` are not sent.
      *
-     * @var list<array{key: string, city_id: string, program_id: string, responsible_employee_id: string, center_ids: list<string>, city_wide: bool, new_program_name_en: string, new_program_name_ar: string, new_center_name_en: string, new_center_name_ar: string, is_new: bool, project: string|null, location_id: int|null}>
+     * @var list<array{key: string, city_id: string, program_id: string, responsible_employee_id: string, center_ids: list<string>, city_wide: bool, new_program_name_en: string, new_program_name_ar: string, new_center_name_en: string, new_center_name_ar: string, is_new: bool, locked: bool, location_id: int|null}>
      */
     public array $locations = [];
 
@@ -156,12 +157,19 @@ trait EditsProposalLocations
     }
 
     /**
-     * Remove a row. A row that stands for a linked project stays: only
-     * unlinking the project on the Projects tab removes it.
+     * Remove a row.
+     *
+     * Y-17: a row is no longer kept by the project it stood for — nothing
+     * links projects. What keeps a row now is its own state: a row that has
+     * been approved is being delivered at, and a place that has started
+     * belongs in the archive, not in the bin. Beyond that,
+     * `ProposalLocationRows::refuseWhenRowInUse()` refuses on save, with
+     * `proposals.location_in_use`, a row that carries targets, risks,
+     * milestones or a report template.
      */
     public function removeLocationRow(int $index): void
     {
-        if (! isset($this->locations[$index]) || $this->locations[$index]['project'] !== null) {
+        if (! isset($this->locations[$index]) || $this->locations[$index]['locked']) {
             return;
         }
 
@@ -318,7 +326,7 @@ trait EditsProposalLocations
     {
         $rows = ProposalLocation::query()
             ->where('proposal_id', $proposalId)
-            ->with(['centers', 'project:id,name'])
+            ->with(['centers'])
             ->orderBy('sort')
             ->orderBy('id')
             ->get();
@@ -335,7 +343,9 @@ trait EditsProposalLocations
             'new_center_name_en' => '',
             'new_center_name_ar' => '',
             'is_new' => $row->is_new,
-            'project' => $row->project?->name,
+            // Y-17: an approved row is being delivered at, so its place is
+            // fixed and it cannot be removed from the form.
+            'locked' => $row->status !== ProjectStatus::Draft,
             'location_id' => $row->id,
         ])->all());
 
@@ -380,12 +390,11 @@ trait EditsProposalLocations
     }
 
     /**
-     * @param  array{city_id: string, program_id: string, responsible_employee_id: string, center_ids: list<string>, city_wide: bool, new_center_name_en: string, new_center_name_ar: string, project: string|null, location_id?: int|null}  $row
+     * @param  array{city_id: string, program_id: string, responsible_employee_id: string, center_ids: list<string>, city_wide: bool, new_center_name_en: string, new_center_name_ar: string, locked?: bool, location_id?: int|null}  $row
      */
     private function isBlankLocationRow(array $row): bool
     {
-        return $row['project'] === null
-            && $row['city_id'] === ''
+        return $row['city_id'] === ''
             && $row['program_id'] === ''
             && $row['responsible_employee_id'] === ''
             && $row['center_ids'] === []
@@ -395,7 +404,7 @@ trait EditsProposalLocations
     }
 
     /**
-     * @return array{key: string, city_id: string, program_id: string, responsible_employee_id: string, center_ids: list<string>, city_wide: bool, new_program_name_en: string, new_program_name_ar: string, new_center_name_en: string, new_center_name_ar: string, is_new: bool, project: null, location_id: null}
+     * @return array{key: string, city_id: string, program_id: string, responsible_employee_id: string, center_ids: list<string>, city_wide: bool, new_program_name_en: string, new_program_name_ar: string, new_center_name_en: string, new_center_name_ar: string, is_new: bool, locked: false, location_id: null}
      */
     private function blankLocationRow(): array
     {
@@ -411,8 +420,25 @@ trait EditsProposalLocations
             'new_center_name_en' => '',
             'new_center_name_ar' => '',
             'is_new' => false,
-            'project' => null,
+            'locked' => false,
             'location_id' => null,
         ];
+    }
+
+    /**
+     * Start the form with one row taken from a project (New Concept Note on
+     * the project page): its city, program, responsible and center. The
+     * project is not linked; the row is a place like any other.
+     */
+    protected function seedLocationRowFromPlace(ProposalLocation $place): void
+    {
+        $row = $this->blankLocationRow();
+        $row['city_id'] = (string) $place->city_id;
+        $row['program_id'] = $place->program_id !== null ? (string) $place->program_id : '';
+        $row['responsible_employee_id'] = $place->responsible_employee_id !== null ? (string) $place->responsible_employee_id : '';
+        $row['center_ids'] = array_map(strval(...), $place->centerIds());
+        $row['city_wide'] = $place->city_wide;
+
+        $this->locations = [$row];
     }
 }

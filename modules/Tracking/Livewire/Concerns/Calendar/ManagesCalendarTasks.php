@@ -19,8 +19,8 @@ use Modules\Tracking\Livewire\Concerns\SavesTaskForm;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Task;
@@ -36,7 +36,7 @@ use Modules\Tracking\Models\TransfersTracking;
  * ScopesCalendarPeople; the #[Computed] calendar() it refreshes from
  * BuildsCalendarGrid.
  *
- * @property-read array{month: CarbonImmutable, weeks: ?array<int, array<int, CarbonImmutable>>, days: ?array<int, CarbonImmutable>, tasksByDay: \Illuminate\Support\Collection<string, Collection<int, Task>>, reportsByDay: \Illuminate\Support\Collection<string, Collection<int, Report>>, monthlyReportsByDay: \Illuminate\Support\Collection<string, Collection<int, MonthlyReport>>, proposalsByDay: \Illuminate\Support\Collection<string, Collection<int, Proposal>>, transfersByDay: \Illuminate\Support\Collection<string, Collection<int, TransfersTracking>>, donorFollowUpsByDay: \Illuminate\Support\Collection<string, Collection<int, Donor>>, donorReportsByDay: \Illuminate\Support\Collection<string, Collection<int, DonorReport>>, projectStartsByDay: \Illuminate\Support\Collection<string, Collection<int, Project>>, projectEndsByDay: \Illuminate\Support\Collection<string, Collection<int, Project>>, reviewMeetingsByDay: \Illuminate\Support\Collection<string, Collection<int, ProposalStatusNote>>, unscheduledTasks: Collection<int, Task>, nowOffsetPercent: float} $calendar  #[Computed] calendar()
+ * @property-read array{month: CarbonImmutable, weeks: ?array<int, array<int, CarbonImmutable>>, days: ?array<int, CarbonImmutable>, tasksByDay: \Illuminate\Support\Collection<string, Collection<int, Task>>, reportsByDay: \Illuminate\Support\Collection<string, Collection<int, Report>>, monthlyReportsByDay: \Illuminate\Support\Collection<string, Collection<int, MonthlyReport>>, proposalsByDay: \Illuminate\Support\Collection<string, Collection<int, Proposal>>, transfersByDay: \Illuminate\Support\Collection<string, Collection<int, TransfersTracking>>, donorFollowUpsByDay: \Illuminate\Support\Collection<string, Collection<int, Donor>>, donorReportsByDay: \Illuminate\Support\Collection<string, Collection<int, DonorReport>>, projectStartsByDay: \Illuminate\Support\Collection<string, Collection<int, ProposalLocation>>, projectEndsByDay: \Illuminate\Support\Collection<string, Collection<int, ProposalLocation>>, reviewMeetingsByDay: \Illuminate\Support\Collection<string, Collection<int, ProposalStatusNote>>, unscheduledTasks: Collection<int, Task>, nowOffsetPercent: float} $calendar  #[Computed] calendar()
  */
 trait ManagesCalendarTasks
 {
@@ -107,7 +107,11 @@ trait ManagesCalendarTasks
     public function sourceOptions(): Collection
     {
         return match ($this->taskSourceType) {
-            'project' => Project::query()->select(['id', 'name'])->orderBy('name')->orderBy('id')->get(),
+            // Y-16 (D-93): a task hangs off a place (key `proposal_location`).
+            'proposal_location' => ProposalLocation::query()
+                ->with(['city:id,name_en,name_ar', 'program:id', 'centers', 'proposal:id,name'])
+                ->orderBy('id')
+                ->get(['id', 'proposal_id', 'city_id', 'city_wide', 'program_id']),
             'program' => Program::options(),
             'department' => Department::query()->select(['id', 'name'])->orderBy('name')->orderBy('id')->get(),
             default => Proposal::query()->select(['id', 'name'])->orderBy('name')->orderBy('id')->get(),

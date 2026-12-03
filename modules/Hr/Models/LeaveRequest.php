@@ -37,13 +37,15 @@ use Modules\Hr\Support\Settings\HrAccess;
  * @property int|null $decided_on_behalf_of
  * @property mixed|null $approved_at
  * @property bool $hr_approved
+ * @property CarbonImmutable|null $manager_approved_at
+ * @property int|null $manager_approved_by
  * @property string|null $reject_reason
  * @property int $status
  * @property int|null $alternative_employee_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['leave_balance_id', 'type', 'start_at', 'end_at', 'reason', 'approved_by', 'approved_at', 'hr_approved', 'reject_reason', 'status', 'alternative_employee_id', 'computed_hours', 'rule_version', 'is_exceptional', 'decision_basis', 'decided_on_behalf_of'])]
+#[Fillable(['leave_balance_id', 'type', 'start_at', 'end_at', 'reason', 'approved_by', 'approved_at', 'hr_approved', 'reject_reason', 'status', 'alternative_employee_id', 'computed_hours', 'rule_version', 'is_exceptional', 'decision_basis', 'decided_on_behalf_of', 'manager_approved_at', 'manager_approved_by'])]
 class LeaveRequest extends Model implements TracksActivity
 {
     /** @use HasFactory<LeaveRequestFactory> */
@@ -138,6 +140,7 @@ class LeaveRequest extends Model implements TracksActivity
             'start_at' => 'datetime',
             'end_at' => 'datetime',
             'approved_at' => 'datetime',
+            'manager_approved_at' => 'immutable_datetime',
             'hr_approved' => 'boolean',
             'status' => 'integer',
             'computed_hours' => 'float',
@@ -169,6 +172,41 @@ class LeaveRequest extends Model implements TracksActivity
             $day->lte(today()->addDays(self::STARTS_SOON_DAYS)) => 'soon',
             default => null,
         };
+    }
+
+    /**
+     * An exceptional (December) request the direct manager approved, still
+     * pending until HR approves or rejects it (T1).
+     */
+    public function awaitsHrApproval(): bool
+    {
+        return $this->status === LeaveRequestStatus::Pending->value
+            && $this->is_exceptional
+            && $this->manager_approved_at !== null;
+    }
+
+    /**
+     * Still undecided although its first day is behind today (T2).
+     */
+    public function isOverdue(?DateTimeInterface $today = null): bool
+    {
+        if ($this->status !== LeaveRequestStatus::Pending->value || $this->start_at === null) {
+            return false;
+        }
+
+        $today = CarbonImmutable::instance($today ?? today())->startOfDay();
+
+        return CarbonImmutable::instance($this->start_at)->startOfDay()->lt($today);
+    }
+
+    /**
+     * The direct manager who approved an exceptional request first (T1).
+     *
+     * @return BelongsTo<Employee, $this>
+     */
+    public function managerApprover(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'manager_approved_by');
     }
 
     /**

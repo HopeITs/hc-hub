@@ -7,7 +7,7 @@ use App\Enums\MediaCollection;
 use App\Models\Media;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Core\Models\User;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * @extends Factory<Media>
@@ -18,8 +18,8 @@ class MediaFactory extends Factory
      * Define the model's default state.
      *
      * `collection`, `disk` and `uploaded_at` are left to the column defaults so
-     * the schema tests keep exercising them. The owner defaults to a Project
-     * because that is the common case.
+     * the schema tests keep exercising them. The owner defaults to a location row
+     * (a place of a proposal), the common case.
      *
      * `mediable_type` is set to the morph map KEY, not a class name, exactly as
      * the column stores it.
@@ -35,8 +35,8 @@ class MediaFactory extends Factory
         $name = fake()->slug(3).'.'.$type->value;
 
         return [
-            'mediable_type' => 'project',
-            'mediable_id' => Project::factory(),
+            'mediable_type' => 'proposal_location',
+            'mediable_id' => ProposalLocation::factory(),
             'path' => 'media/'.fake()->uuid().'.'.$type->value,
             'original_name' => $name,
             'mime_type' => match ($type) {

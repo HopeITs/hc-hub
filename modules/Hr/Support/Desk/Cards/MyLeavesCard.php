@@ -58,6 +58,7 @@ final class MyLeavesCard extends HrCard
             $tone = match ($status) {
                 LeaveRequestStatus::Accepted => 'good',
                 LeaveRequestStatus::Rejected => 'critical',
+                LeaveRequestStatus::Cancelled => 'neutral',
                 default => 'warn',
             };
 

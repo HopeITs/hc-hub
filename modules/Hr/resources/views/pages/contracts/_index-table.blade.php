@@ -49,7 +49,7 @@
                         <span class="block text-xs {{ $muted }}">{{ __('hr_contracts.auto_renews') }}</span>
                     @endif
                 </td>
-                <td><x-hr::contracts.status-badge :status="ContractStatus::for($contract)" /></td>
+                <td><x-hr::contracts.status-badge :status="ContractStatus::for($contract)" :label="ContractStatus::labelFor($contract)" /></td>
                 <td>
                     <span class="flex items-center justify-end gap-1">
                         <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $contract->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $contract->employee?->name ?? ''])" />

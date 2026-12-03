@@ -417,7 +417,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
     $t = 'hr_recruitment.applicant_ui.interviews.';
     $e = 'hr_recruitment.applicant_ui.evaluations.';
     $muted = 'text-secondary-medium dark:text-ink-muted';
-    $timezone = $interview->timezone ?: config('app.timezone');
+    $timezone = \Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::TIMEZONE;
     $starts = $interview->scheduled_at->copy()->setTimezone($timezone);
     $ends = $interview->ends_at?->copy()->setTimezone($timezone);
     $application = $interview->application;

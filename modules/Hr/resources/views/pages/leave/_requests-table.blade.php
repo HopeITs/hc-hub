@@ -29,18 +29,22 @@
         <tr wire:key="leave-request-{{ $leaveRequest->id }}" data-leave-request="{{ $leaveRequest->id }}">
             @if ($showEmployee)
                 <x-ui.data-table.cell :label="__('hr_leave.fields.employee')">
-                    <span class="font-semibold" dir="auto">{{ $employeeName }}</span>
+                    <a href="{{ route('hr.leave.show', $leaveRequest->id) }}" wire:navigate class="font-semibold hover:underline" dir="auto" aria-label="{{ __('hr_leave.ui.open_request_for', ['name' => $employeeName]) }}">{{ $employeeName }}</a>
                     @if ($contract?->employee && ! $contract->employee->is_active)
                         <span class="text-xs {{ $muted }}">{{ __('hr_leave.ui.former_staff') }}</span>
                     @endif
                 </x-ui.data-table.cell>
             @endif
-            <x-ui.data-table.cell :label="__('hr_leave.fields.leave_balance_id')">{{ $leaveRequest->leaveBalance?->leaveType?->name }}</x-ui.data-table.cell>
+            <x-ui.data-table.cell :label="__('hr_leave.fields.leave_balance_id')">{{ $leaveRequest->leaveBalance?->leaveType?->name }}
+                @if ($leaveRequest->is_exceptional)
+                    <span class="block text-xs {{ $muted }}" data-leave-exceptional>{{ __('hr_leave.ui.exceptional_december') }}</span>
+                @endif
+            </x-ui.data-table.cell>
             <x-ui.data-table.cell :label="__('hr_leave.ui.period')"><span class="tabular-nums">{{ \Modules\Hr\Support\Leave\LeaveFormat::period($leaveRequest) }}</span></x-ui.data-table.cell>
             <x-ui.data-table.cell :label="__('hr_leave.ui.duration')">{{ \Modules\Hr\Support\Leave\LeaveFormat::duration($leaveRequest, $perDay) }}</x-ui.data-table.cell>
             <x-ui.data-table.cell :label="__('hr_leave.ui.status')">
-                <x-hr::leave.status :status="$leaveRequest->status" />
-                @if ($leaveRequest->status !== $pending && $leaveRequest->hr_approved)
+                <x-hr::leave.status :request="$leaveRequest" />
+                @if (in_array($leaveRequest->status, [\Modules\Hr\Enums\LeaveRequestStatus::Accepted->value, \Modules\Hr\Enums\LeaveRequestStatus::Rejected->value], true) && $leaveRequest->hr_approved)
                     <span class="block text-xs {{ $muted }}">{{ __('hr_leave.ui.hr_seen') }}</span>
                 @endif
             </x-ui.data-table.cell>

@@ -28,6 +28,7 @@ use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\Hr\Models\RecruitmentTag;
 use Modules\Hr\Support\Recruitment\Media\HrMedia;
+use Modules\Hr\Support\Recruitment\StaffPicker;
 
 /**
  * An applicant's profile, read once per render: the applicant, the
@@ -242,7 +243,7 @@ trait ReadsApplicantProfile
             ->all();
     }
 
-    /** @return array<int, string> user id => "name — email", for the profile-access picker */
+    /** @return array<int, string> user id => "name · position · email", for the profile-access picker */
     #[Computed]
     public function accessCandidates(): array
     {
@@ -250,18 +251,12 @@ trait ReadsApplicantProfile
             return [];
         }
 
-        $directory = User::directory();
         $taken = $this->profile['participants']->pluck('user_id')->map(fn ($id): int => (int) $id)->all();
         $employeeId = $this->applicant->employee_id;
 
-        return User::query()
-            ->whereHas('employee', fn ($employee) => $employee->where('is_active', true))
+        return StaffPicker::options(User::query()
             ->when($employeeId !== null, fn ($query) => $query->where(fn ($other) => $other->whereNull('employee_id')->orWhere('employee_id', '!=', $employeeId)))
-            ->whereKeyNot($taken)
-            ->pluck('id')
-            ->mapWithKeys(fn ($id): array => [(int) $id => ($directory[(int) $id]['name'] ?? '#'.$id).' — '.($directory[(int) $id]['email'] ?? '')])
-            ->sort()
-            ->all();
+            ->whereKeyNot($taken));
     }
 
     protected function resolveApplication(int $applicationId): RecruitmentApplication

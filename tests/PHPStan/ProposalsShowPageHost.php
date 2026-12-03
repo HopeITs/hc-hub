@@ -17,7 +17,6 @@ use Modules\Tracking\Livewire\Concerns\Proposals\ManagesGrantDates;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalApproval;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalFiles;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalForm;
-use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalRecord;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalReviewers;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalStatus;
 use Modules\Tracking\Livewire\Concerns\Proposals\ReadsProposalDelivery;
@@ -46,7 +45,6 @@ abstract class ProposalsShowPageHost extends Component
     use ManagesProposalApproval;
     use ManagesProposalFiles;
     use ManagesProposalForm;
-    use ManagesProposalRecord;
     use ManagesProposalReviewers;
     use ManagesProposalStatus;
     use ManagesTransferForm;

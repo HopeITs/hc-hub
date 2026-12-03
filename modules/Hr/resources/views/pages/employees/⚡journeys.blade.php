@@ -9,6 +9,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Modules\Core\Models\User;
+use Modules\Hr\Actions\Contracts\ActivateEmployeeForContract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\OffboardingJourney;
 use Modules\Hr\Models\OnboardingJourney;
@@ -181,6 +182,33 @@ new class extends Component {
     public function markCardHandedOver(OnboardingJourneys $journeys): void
     {
         $this->done($journeys->markCardHandedOver($this->authorizedEmployee(), $this->actor()), 'hr_journeys.onboarding.card_done');
+    }
+
+    /**
+     * HR creates the login a contract would have made (a taken work email, an import before
+     * activation existed). Only for a non-draft employee with a real contract.
+     */
+    public function createLoginAccount(ActivateEmployeeForContract $activation): void
+    {
+        $employee = $this->authorizedEmployee();
+        abort_unless(! $employee->isDraft() && $employee->realContracts()->exists(), 403);
+
+        $result = $activation->ensureAccount($employee);
+
+        unset($this->employee, $this->onboardingJourney, $this->onboardingSteps);
+
+        Flux::toast(
+            variant: match ($result) {
+                ActivateEmployeeForContract::ACCOUNT_CREATED => 'success',
+                ActivateEmployeeForContract::EMAIL_TAKEN => 'danger',
+                default => 'warning',
+            },
+            text: match ($result) {
+                ActivateEmployeeForContract::ACCOUNT_CREATED => __('hr_journeys.onboarding.account_created'),
+                ActivateEmployeeForContract::EMAIL_TAKEN => __('hr_journeys.onboarding.account_email_taken'),
+                default => __('hr_journeys.nothing_changed'),
+            },
+        );
     }
 
     public function markExitInterviewHeld(OffboardingJourneys $journeys): void

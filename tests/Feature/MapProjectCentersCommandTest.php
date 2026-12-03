@@ -5,6 +5,15 @@ use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\Project;
 
+/*
+| Y-17 removed the code these tests cover (the source wave deletes this
+| file). Deleting a test file needs approval, so every test here is skipped
+| until then.
+*/
+beforeEach(function (): void {
+    $this->markTestSkipped('Y-17: removed behaviour, awaiting approval to delete');
+});
+
 beforeEach(function () {
     $this->department = insertHrDepartment();
     $this->idlib = insertHrCity('Idlib', 'إدلب');

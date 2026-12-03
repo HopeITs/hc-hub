@@ -8,6 +8,7 @@ use App\Support\Modules\Contracts\ScheduleSource;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Hr\Console\Journeys\DeactivateDepartedEmployees;
 use Modules\Hr\Console\Journeys\SendContractExpirationWarnings;
+use Modules\Hr\Console\Journeys\SendNewColleagueWelcomes;
 use Modules\Hr\Console\Journeys\SendOnboardingStepReminders;
 use Modules\Hr\Console\Journeys\SendOrientationReminders;
 use Modules\Hr\Console\Journeys\TrackRenewalJourneys;
@@ -35,6 +36,8 @@ final class HrSchedule implements ScheduleSource
         $schedule->command(DeactivateExpiredContractsCommand::class)->dailyAt('21:30')->withoutOverlapping()->onOneServer();
         $schedule->command(ProcessContractAutoRenewalsCommand::class)->dailyAt('21:35')->withoutOverlapping()->onOneServer();
         $schedule->command(CheckContractAmendmentsCommand::class)->weeklyOn(0, '06:00')->onOneServer();
+        // Weekly: a bulk import or raw query can leave a seat counter off or a position over max_emp; this logs it (exits 1).
+        $schedule->command(RecountPositionSeatsCommand::class, ['--check' => true])->weeklyOn(0, '06:05')->withoutOverlapping()->onOneServer();
         // People who left over a month ago with no termination reason: HR of the city, once a month.
         $schedule->command(RemindMissingLeavingReasonsCommand::class)->monthlyOn(1, '08:30')->withoutOverlapping()->onOneServer();
 
@@ -44,11 +47,19 @@ final class HrSchedule implements ScheduleSource
         $schedule->command(SendOrientationReminders::class)->dailyAt('08:10')->withoutOverlapping()->onOneServer();
         // Weekly reminders to the owner of an overdue account, electronics, card or manager-session step.
         $schedule->command(SendOnboardingStepReminders::class)->dailyAt('08:12')->withoutOverlapping()->onOneServer();
+        // "Welcome X to the team" goes to the department on the first day, not when the contract is saved.
+        $schedule->command(SendNewColleagueWelcomes::class)->dailyAt('08:14')->withoutOverlapping()->onOneServer();
         $schedule->command(TrackRenewalJourneys::class)->dailyAt('21:45')->withoutOverlapping()->onOneServer();
         $schedule->command(DeactivateDepartedEmployees::class)->dailyAt('21:50')->withoutOverlapping()->onOneServer();
+        // After the contract runs and departures: HR roles follow the org chart and running contracts.
+        $schedule->command(SyncOrgRolesCommand::class)->dailyAt('21:55')->withoutOverlapping()->onOneServer();
+        // Then the guard: records that still disagree are logged and HR Syria is told when the list changed (exits 1).
+        $schedule->command(CheckEmployeeIntegrityCommand::class, ['--check' => true])->dailyAt('22:00')->withoutOverlapping()->onOneServer();
 
         // One reminder per leave request still waiting for its decision.
         $schedule->command(SendLeaveDecisionRemindersCommand::class)->dailyAt('08:05')->withoutOverlapping()->onOneServer();
+        // Sunday: HR hears how many decided leaves still wait for "Seen by HR" (T3).
+        $schedule->command(SendLeaveReviewDigestCommand::class)->weeklyOn(0, '08:10')->withoutOverlapping()->onOneServer();
 
         // The first days of a month: managers to approve last month's timesheets, HR to lock them.
         $schedule->command(SendAttendanceRemindersCommand::class)->dailyAt('08:15')->withoutOverlapping()->onOneServer();
@@ -61,6 +72,12 @@ final class HrSchedule implements ScheduleSource
 
         // Critical positions with no holder: HR of the city and the direct manager (once per episode).
         $schedule->command(NotifyCriticalPositionsCommand::class)->dailyAt('07:40')->withoutOverlapping()->onOneServer();
+
+        // The board: next week's meeting opened on Thursday afternoon (and checked each morning in
+        // case the week has none), and the reminder the day before.
+        $schedule->command(EnsureNextBoardMeetingCommand::class)->weeklyOn(4, '14:00')->withoutOverlapping()->onOneServer();
+        $schedule->command(EnsureNextBoardMeetingCommand::class)->dailyAt('07:30')->withoutOverlapping()->onOneServer();
+        $schedule->command(SendBoardMeetingRemindersCommand::class)->dailyAt('08:18')->withoutOverlapping()->onOneServer();
 
         // Recruitment (as the HR app ran it). Due position changes early, before the evening
         // contract runs read the seats; campaign windows every minute; the antivirus safety

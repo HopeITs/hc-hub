@@ -19,6 +19,7 @@ return [
     'attendance' => 'Timesheets',
     'attendance_upload' => 'Upload attendance report',
     'mail_lists' => 'Mail lists',
+    'board' => 'Board meetings',
     'recruitment_requests' => 'Recruitment requests',
     'vacancies' => 'Vacancies',
     'applicants' => 'Applicants',

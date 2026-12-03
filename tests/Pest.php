@@ -38,6 +38,7 @@ use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\Account;
+use Modules\Tracking\Models\Assignment;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Indicator;
@@ -632,11 +633,303 @@ function userWithRole(string $role, ?int $employeeId = null): User
 }
 
 /**
+ * One location row for the proposal form's `locations.0`: a fresh HR city, a
+ * program with a manager and a city-wide (field work, no center) row, so a
+ * form test that only needs "a place" fills it in one `set`.
+ *
+ * @return array<string, mixed>
+ */
+function proposalPlaceRow(): array
+{
+    $cityId = insertHrCity('Place '.Str::random(5), 'مكان');
+    $employeeId = insertHrEmployee($cityId);
+
+    return [
+        'key' => Str::random(8),
+        'city_id' => (string) $cityId,
+        'program_id' => (string) Program::factory()->create(['manager_id' => $employeeId])->id,
+        'responsible_employee_id' => (string) $employeeId,
+        'center_ids' => [],
+        'city_wide' => true,
+        'new_program_name_en' => '',
+        'new_program_name_ar' => '',
+        'new_center_name_en' => '',
+        'new_center_name_ar' => '',
+        'is_new' => false,
+        'locked' => false,
+        'location_id' => null,
+    ];
+}
+
+/**
+ * A complete place of the proposal whose responsible has acknowledged being
+ * in charge — what `ApproveProposal` needs to approve (Y-17).
+ *
+ * @param  array<string, mixed>  $attributes  passed to ProposalLocation::factory()
+ */
+function approvablePlace(Proposal $proposal, array $attributes = []): ProposalLocation
+{
+    $cityId = insertHrCity('Place '.Str::random(5), 'مكان');
+    $employeeId = insertHrEmployee($cityId);
+
+    $row = ProposalLocation::factory()->create([
+        'proposal_id' => $proposal->id,
+        'city_id' => $cityId,
+        'program_id' => Program::factory()->create(['manager_id' => $employeeId])->id,
+        'responsible_employee_id' => $employeeId,
+        'target_beneficiaries' => 10,
+        ...$attributes,
+    ]);
+    $row->centers()->create(['center_id' => insertHrCenter($cityId, 'C'.Str::random(6))]);
+    $row->currentAssignment('responsible_employee_id')?->forceFill([
+        'status' => AssignmentStatus::Acknowledged->value,
+        'responded_at' => now(),
+    ])->save();
+
+    return $row->fresh();
+}
+
+/**
+ * One complete location-row payload for `SaveProposal`'s `locations` key: a
+ * fresh HR city, a program, a responsible who manages it, and a center of
+ * that city.
+ *
+ * Y-17: a proposal is created with its places and links no project, so every
+ * fixture that creates one through SaveProposal sends at least one of these.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function placePayload(array $overrides = []): array
+{
+    $cityId = insertHrCity('Place '.Str::random(5), 'مكان');
+    $employeeId = insertHrEmployee($cityId);
+
+    return [
+        'city_id' => $cityId,
+        'program_id' => Program::factory()->create(['manager_id' => $employeeId])->id,
+        'responsible_employee_id' => $employeeId,
+        'center_ids' => [insertHrCenter($cityId, 'C'.Str::random(6))],
+        ...$overrides,
+    ];
+}
+
+/**
+ * The location row that carries this project (Y-16, D-93): the state the
+ * Projects screen shows, where one entry is one row of one proposal.
+ *
+ * One line for the tests that navigate to `projects.index` or `projects.show`,
+ * composing with any factory state the test already uses. The proposal is
+ * approved unless a proposal is given, because a project exists only once
+ * one was (D-84), and the row carries the state the Projects screen shows.
+ * The row takes the project's own centre when it has one and is "centre not
+ * set" otherwise (D-82) — never a centre invented for it. *
+ *
+ * @deprecated Y-18: a row needs no project. `placeRow()` is the replacement;
+ *             this stays while the fixtures are converted folder by folder.
+ */
+function rowFor(Project $project, ?Proposal $proposal = null): ProposalLocation
+{
+    return Activity::withoutRecording(function () use ($project, $proposal): ProposalLocation {
+        $existing = ProposalLocation::query()->where('project_id', $project->id)->orderBy('id')->first();
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        // The row's proposal carries the project's own name, so a register
+        // that names the proposal (Y-16) reads as the fixture wrote it. The
+        // project id is appended only when another proposal already holds
+        // that name: faker repeats names, and the slug the name produces is
+        // unique (Y-11).
+        $proposal ??= Proposal::factory()->running()->create(array_filter([
+            'name' => Proposal::query()->where('name', $project->name)->exists() ? $project->name.' #'.$project->id : $project->name,
+            'planned_date_begin' => $project->start_date?->toDateString(),
+            'planned_date_end' => $project->end_date?->toDateString(),
+        ]));
+
+        $row = ProposalLocation::factory()->forProject($project)->create([
+            'proposal_id' => $proposal->id,
+            'status' => $project->status,
+            'start_date' => $project->start_date,
+            'end_date' => $project->end_date,
+            'target_beneficiaries' => $project->target_beneficiaries,
+            'target_men' => $project->target_men,
+            'target_women' => $project->target_women,
+            'target_boys' => $project->target_boys,
+            'target_girls' => $project->target_girls,
+            'description' => $project->description,
+            'schedule_weekend' => $project->schedule_weekend,
+            'working_days' => $project->working_days,
+        ]);
+
+        if ($project->center_id !== null) {
+            $row->centers()->create(['center_id' => $project->center_id]);
+        }
+
+        return $row;
+    });
+}
+
+/**
+ * A monthly report at a location row's place (Y-16).
+ *
+ * A report belongs to a template, and a template reaches a row by matching
+ * its place, so a test that wants "this row's report" needs a template at
+ * that place. ReportTemplateFactory carries a legacy template with a row of
+ * its own (Y-03); that second row is removed here, since it would sit at the
+ * same place and read the same report (D-77 is tested on its own).
+ *
+ * @param  array<string, mixed>  $attributes  passed to MonthlyReport::factory()
+ */
+function reportAtRow(ProposalLocation $row, array $attributes = []): MonthlyReport
+{
+    return Activity::withoutRecording(function () use ($row, $attributes): MonthlyReport {
+        $template = ReportTemplate::query()
+            ->where('city_id', $row->city_id)
+            ->where('program_id', $row->program_id)
+            ->first();
+
+        if ($template === null) {
+            // A row with no project (Y-18) gets a template of the Y-02 kind,
+            // carried by the row's own proposal; `forPlace()` attaches it,
+            // which the legacy branch leaves to ReportTemplateFactory.
+            $template = $row->project_id === null
+                ? ReportTemplate::factory()->forPlace($row->place(), $row->proposal)->create()
+                : ReportTemplate::factory()->create([
+                    'project_id' => $row->project_id,
+                    'city_id' => $row->city_id,
+                    'program_id' => $row->program_id,
+                    'center_id' => $row->centerIds()[0] ?? null,
+                    'city_wide' => $row->city_wide,
+                ]);
+
+            ProposalLocation::query()
+                ->where('city_id', $row->city_id)
+                ->where('program_id', $row->program_id)
+                ->whereKeyNot($row->id)
+                ->delete();
+        }
+
+        return MonthlyReport::factory()->create([
+            'report_template_id' => $template->id,
+            'project_id' => $row->project_id,
+            ...$attributes,
+        ]);
+    });
+}
+
+/**
+ * A project and the row that carries it, for the common case with no factory
+ * state (Y-16).
+ *
+ * @param  array<string, mixed>  $attributes  passed to Project::factory()
+ *
+ * @deprecated Y-18: use `placeRow()`, which needs no project at all. Kept
+ *             while the fixtures are converted folder by folder.
+ */
+function projectWithRow(array $attributes = []): Project
+{
+    $project = Project::factory()->create($attributes);
+    rowFor($project);
+
+    return $project;
+}
+
+/**
+ * One place of its own proposal, with no project behind it (Y-18).
+ *
+ * The row-first replacement for `projectWithRow()`: what a fixture needs when
+ * it wants "a place on the Projects screen" and nothing about a project. The
+ * row is complete — a program and a responsible employee — and delivers at one
+ * HR center of its city, unless `city_wide` is passed, because a row is either
+ * tied to centers or field work (D-88).
+ *
+ * The proposal is running unless one is given: a place exists only once a
+ * proposal was approved (D-84, D-87). Pass any factory state's columns through
+ * `$attributes` (`status`, the dates, the five targets).
+ *
+ * @param  array<string, mixed>  $attributes  passed to ProposalLocation::factory()
+ */
+function placeRow(array $attributes = []): ProposalLocation
+{
+    return Activity::withoutRecording(function () use ($attributes): ProposalLocation {
+        $attributes['proposal_id'] ??= Proposal::factory()->running()->create()->id;
+
+        $factory = ProposalLocation::factory()->complete();
+
+        if (($attributes['city_wide'] ?? false) === false) {
+            $factory = $factory->withCenters();
+        }
+
+        return $factory->create($attributes)->fresh();
+    });
+}
+
+/**
+ * A place for a fixture that used to describe a project (Y-18): the old
+ * project attributes in, one row of its own proposal out, with no project
+ * behind it. `user_id` becomes the responsible employee, `center_id` the
+ * row's one center (`center_id => null` leaves the center not set, D-82;
+ * `city_wide => true` is field work, D-88), `name` the proposal's name; the dates, status, targets
+ * and description are the row's own.
+ *
+ * @param  'draft'|'approved'|'active'|'closed'|'archived'|null  $state  a dated lifecycle state of the row
+ * @param  array<string, mixed>  $project
+ */
+function placeRowFrom(array $project = [], ?string $state = null, ?Proposal $proposal = null): ProposalLocation
+{
+    return Activity::withoutRecording(function () use ($project, $state, $proposal): ProposalLocation {
+        $attributes = [];
+
+        foreach (['program_id', 'city_id', 'status', 'start_date', 'end_date', 'description', 'schedule_weekend', 'working_days',
+            'target_beneficiaries', 'target_men', 'target_women', 'target_boys', 'target_girls'] as $key) {
+            if (array_key_exists($key, $project)) {
+                $attributes[$key] = $project[$key] instanceof BackedEnum ? $project[$key]->value : $project[$key];
+            }
+        }
+
+        if (array_key_exists('user_id', $project)) {
+            $attributes['responsible_employee_id'] = $project['user_id'];
+        }
+
+        $proposalAttributes = array_filter([
+            'name' => $project['name'] ?? null,
+            'planned_date_begin' => isset($project['start_date']) ? (string) $project['start_date'] : null,
+            'planned_date_end' => isset($project['end_date']) ? (string) $project['end_date'] : null,
+        ]);
+        $attributes['proposal_id'] = ($proposal ?? Proposal::factory()->running()->create($proposalAttributes))->id;
+
+        $centerId = $project['center_id'] ?? null;
+        $cityWide = (bool) ($project['city_wide'] ?? false);
+        $centerNotSet = array_key_exists('center_id', $project) && $centerId === null;
+        $factory = ProposalLocation::factory()->complete();
+
+        if ($state !== null && $state !== 'draft') {
+            $factory = $factory->{$state}();
+        }
+
+        $row = $factory->create($attributes + ['city_wide' => $cityWide]);
+
+        if ($centerId !== null) {
+            $row->centers()->create(['center_id' => $centerId]);
+        } elseif (! $cityWide && ! $centerNotSet) {
+            $row->centers()->create(['center_id' => insertHrCenter((int) $row->city_id, 'Center '.Str::random(6))]);
+        }
+
+        return $row->fresh();
+    });
+}
+
+/**
  * A location row of the proposal that carries the project (Y-02): the
  * project's city and program, and one center (a new HR center of the city
  * unless one is given; `null` makes the row city-wide).
  *
  * @param  int|false|null  $centerId  false = city-wide, null = a new center
+ *
+ * @deprecated Y-18: use `placeRow()`. Kept while the fixtures that still
+ *             build a project are converted folder by folder.
  */
 function proposalRowForProject(Proposal $proposal, Project $project, int|false|null $centerId = null): ProposalLocation
 {
@@ -889,13 +1182,14 @@ function downloadedCsv(Testable $component): array
 }
 
 /**
- * An overdue task on a fresh project, assigned to one person, written without recording.
+ * An overdue task at a fresh place (Y-18: a location row), assigned to one
+ * person, written without recording.
  */
 function overdueTaskFor(User $assignee, string $due, ?int $programId = null): Task
 {
     return Activity::withoutRecording(function () use ($assignee, $due, $programId): Task {
-        $project = Project::factory()->create(['end_date' => '2027-12-31', ...($programId === null ? [] : ['program_id' => $programId])]);
-        $task = Task::factory()->create(['due_date' => $due, 'title' => 'Plan', 'source_type' => 'project', 'source_id' => $project->id]);
+        $row = placeRowFrom(['start_date' => '2026-01-01', 'end_date' => '2027-12-31', ...($programId === null ? [] : ['program_id' => $programId])], 'active');
+        $task = Task::factory()->create(['due_date' => $due, 'title' => 'Plan', 'source_type' => 'proposal_location', 'source_id' => $row->id]);
         $task->taskAssignees()->delete();
         $task->taskAssignees()->create(['employee_id' => $assignee->employee_id]);
 
@@ -1119,7 +1413,23 @@ function placementFixture(bool $cityWide = false): array
             ]);
             $proposal->projects()->attach($project->id, ['target_beneficiaries' => 100]);
             $row = proposalRowForProject($proposal, $project, $cityWide ? false : $centerId);
-            $row->forceFill(['responsible_employee_id' => $project->user_id])->save();
+            // Y-17: the place is what MEAL confirms a template for, so it
+            // carries the project's approved state, its period and an
+            // acknowledged appointment.
+            $row->forceFill([
+                'responsible_employee_id' => $project->user_id,
+                'status' => $project->status,
+                'start_date' => $project->start_date,
+                'end_date' => $project->end_date,
+            ])->save();
+            Assignment::query()->create([
+                'assignable_type' => 'proposal_location',
+                'assignable_id' => $row->id,
+                'field' => 'responsible_employee_id',
+                'employee_id' => (int) $project->user_id,
+                'status' => AssignmentStatus::Acknowledged->value,
+                'responded_at' => now(),
+            ]);
             $targets[] = donorReportTarget($proposal, $project, $library);
             $proposals[] = $proposal;
         }

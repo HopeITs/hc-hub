@@ -62,7 +62,8 @@ test('the directory searches english and arabic names and clears the search', fu
 test('each city shows how many projects run in it', function () {
     $aleppo = insertHrCity('Aleppo');
     insertHrCity('Homs');
-    Project::factory(2)->create(['city_id' => $aleppo]);
+    // Y-16 (D-93): the city directory counts the places that run in a city.
+    Project::factory(2)->create(['city_id' => $aleppo])->each(fn ($project) => rowFor($project));
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -91,8 +92,8 @@ test('the summary strip reports the portfolio footprint independent of the searc
     $aleppo = insertHrCity('Aleppo');
     insertHrCity('Homs');
     insertHrCity('Tartus', 'طرطوس', isActive: false);
-    Project::factory()->active()->create(['city_id' => $aleppo, 'target_beneficiaries' => 500]);
-    Project::factory()->closed()->create(['city_id' => $aleppo, 'target_beneficiaries' => 300]);
+    rowFor(Project::factory()->active()->create(['city_id' => $aleppo, 'target_beneficiaries' => 500]));
+    rowFor(Project::factory()->closed()->create(['city_id' => $aleppo, 'target_beneficiaries' => 300]));
 
     $component = Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -345,7 +346,7 @@ test('meal coverage adds a flat number of queries however many cities and projec
 
 test('the beneficiary figure is the target, formatted, never "reached"', function () {
     $aleppo = insertHrCity('Aleppo');
-    Project::factory()->active()->create(['city_id' => $aleppo, 'target_beneficiaries' => 65750]);
+    rowFor(Project::factory()->active()->create(['city_id' => $aleppo, 'target_beneficiaries' => 65750]));
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -357,8 +358,8 @@ test('the beneficiary figure is the target, formatted, never "reached"', functio
 test('projects whose city HR does not list are counted apart and shown, not lost', function () {
     $aleppo = insertHrCity('Aleppo');
     $missingCityId = $aleppo + 100;
-    Project::factory()->active()->create(['city_id' => $aleppo]);
-    Schema::withoutForeignKeyConstraints(fn () => Project::factory()->active()->count(2)->create(['city_id' => $missingCityId]));
+    rowFor(Project::factory()->active()->create(['city_id' => $aleppo]));
+    Schema::withoutForeignKeyConstraints(fn () => Project::factory()->active()->count(2)->create(['city_id' => $missingCityId])->each(fn (Project $project) => rowFor($project)));
 
     $component = Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')

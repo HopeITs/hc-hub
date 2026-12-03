@@ -16,40 +16,40 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
+use Modules\Tracking\Console\Commands\BackfillActivityStatusRows;
 use Modules\Tracking\Console\Commands\BackfillIndicatorRows;
-use Modules\Tracking\Console\Commands\BackfillLocationsFromProjects;
 use Modules\Tracking\Console\Commands\BackfillMealCoveragePlaces;
 use Modules\Tracking\Console\Commands\BackfillMonthlyReports;
 use Modules\Tracking\Console\Commands\BackfillPlanIndicatorRows;
+use Modules\Tracking\Console\Commands\BackfillPlanUpdateRows;
 use Modules\Tracking\Console\Commands\BackfillProjectMembers;
-use Modules\Tracking\Console\Commands\BackfillProposalLocations;
 use Modules\Tracking\Console\Commands\BackfillRiskRows;
 use Modules\Tracking\Console\Commands\BackfillScheduleOverrideRows;
 use Modules\Tracking\Console\Commands\BackfillScheduleRows;
+use Modules\Tracking\Console\Commands\BackfillStoredSubjects;
 use Modules\Tracking\Console\Commands\BackfillTaskRows;
 use Modules\Tracking\Console\Commands\EnsureAnnualPlans2026;
 use Modules\Tracking\Console\Commands\ImportProgramFramework;
 use Modules\Tracking\Console\Commands\ImportStrategyPillars;
-use Modules\Tracking\Console\Commands\MapProjectCenters;
 use Modules\Tracking\Console\Commands\PlaceBackfillPlanIndicators;
 use Modules\Tracking\Console\Commands\PlaceBackfillReportTemplates;
 use Modules\Tracking\Console\Commands\PrefillActiveReportTemplates;
 use Modules\Tracking\Console\Commands\PrepareMonthlyReports;
+use Modules\Tracking\Console\Commands\ProjectsRetireAudit;
 use Modules\Tracking\Console\Commands\RemindAnnualPlanUpdates;
 use Modules\Tracking\Console\Commands\RemindProposalOwners;
 use Modules\Tracking\Console\Commands\ScanPlanMilestones;
 use Modules\Tracking\Console\Commands\SeedIndicatorLibrary;
 use Modules\Tracking\Console\Commands\SendMonthlyDigest;
 use Modules\Tracking\Console\Commands\TemplateBackfillMonthlyReports;
-use Modules\Tracking\Console\Commands\VerifyLocationMirror;
 use Modules\Tracking\Console\TrackingSchedule;
 use Modules\Tracking\Enums\DonorAttribution;
 use Modules\Tracking\Events\FundingAgreementRecorded;
-use Modules\Tracking\Events\ProjectPeriodChanged;
+use Modules\Tracking\Events\LocationPeriodChanged;
 use Modules\Tracking\Events\ProposalStatusChanged;
 use Modules\Tracking\Events\ReportTemplateConfirmed;
 use Modules\Tracking\Listeners\GenerateExpectedTransfersOnAgreementRecorded;
-use Modules\Tracking\Listeners\GenerateMonthlyReportsForProject;
+use Modules\Tracking\Listeners\GenerateMonthlyReportsForLocation;
 use Modules\Tracking\Listeners\PrefillReportTemplates;
 use Modules\Tracking\Listeners\RebaseProposalPlanOnApproval;
 use Modules\Tracking\Listeners\ShiftActivitySchedulesOnApproval;
@@ -113,32 +113,32 @@ class TrackingServiceProvider extends ServiceProvider
         $this->app->make(ModuleRegistry::class)->addWorkItems(ReviewWorkItems::class);
 
         $this->commands([
+            BackfillActivityStatusRows::class,
             BackfillIndicatorRows::class,
-            BackfillLocationsFromProjects::class,
             BackfillMealCoveragePlaces::class,
             BackfillMonthlyReports::class,
             BackfillProjectMembers::class,
             BackfillPlanIndicatorRows::class,
-            BackfillProposalLocations::class,
+            BackfillPlanUpdateRows::class,
             BackfillRiskRows::class,
             BackfillScheduleOverrideRows::class,
             BackfillScheduleRows::class,
+            BackfillStoredSubjects::class,
             BackfillTaskRows::class,
             EnsureAnnualPlans2026::class,
             ImportProgramFramework::class,
             ImportStrategyPillars::class,
-            MapProjectCenters::class,
             PlaceBackfillPlanIndicators::class,
             PlaceBackfillReportTemplates::class,
             PrefillActiveReportTemplates::class,
             PrepareMonthlyReports::class,
+            ProjectsRetireAudit::class,
             RemindAnnualPlanUpdates::class,
             RemindProposalOwners::class,
             ScanPlanMilestones::class,
             SeedIndicatorLibrary::class,
             SendMonthlyDigest::class,
             TemplateBackfillMonthlyReports::class,
-            VerifyLocationMirror::class,
         ]);
 
         if (! $this->app->routesAreCached()) {
@@ -153,8 +153,8 @@ class TrackingServiceProvider extends ServiceProvider
     protected function registerListeners(): void
     {
         Event::listen(FundingAgreementRecorded::class, GenerateExpectedTransfersOnAgreementRecorded::class.'@handle');
-        Event::listen(ReportTemplateConfirmed::class, GenerateMonthlyReportsForProject::class.'@handleReportTemplateConfirmed');
-        Event::listen(ProjectPeriodChanged::class, GenerateMonthlyReportsForProject::class.'@handleProjectPeriodChanged');
+        Event::listen(ReportTemplateConfirmed::class, GenerateMonthlyReportsForLocation::class.'@handleReportTemplateConfirmed');
+        Event::listen(LocationPeriodChanged::class, GenerateMonthlyReportsForLocation::class.'@handleLocationPeriodChanged');
         Event::listen(ProposalStatusChanged::class, PrefillReportTemplates::class.'@handle');
         Event::listen(ProposalStatusChanged::class, RebaseProposalPlanOnApproval::class.'@handle');
         Event::listen(ProposalStatusChanged::class, ShiftActivitySchedulesOnApproval::class.'@handle');
@@ -169,6 +169,7 @@ class TrackingServiceProvider extends ServiceProvider
     {
         Employee::resolveRelationUsing('managedAnnualPlans', fn (Employee $employee): HasMany => $employee->hasMany(AnnualPlan::class, 'manager_id'));
         Employee::resolveRelationUsing('projects', fn (Employee $employee): HasMany => $employee->hasMany(Project::class, 'owner_employee_id'));
+        Employee::resolveRelationUsing('locations', fn (Employee $employee): HasMany => $employee->hasMany(ProposalLocation::class, 'responsible_employee_id'));
         ProjectMember::resolveRelationUsing('employee', fn (ProjectMember $member): BelongsTo => $member->belongsTo(Employee::class, 'employee_id', 'id', 'employee'));
         ProposalLocation::resolveRelationUsing('responsible', fn (ProposalLocation $location): BelongsTo => $location->belongsTo(Employee::class, 'responsible_employee_id', 'id', 'responsible'));
         Employee::resolveRelationUsing('projectMemberships', fn (Employee $employee): HasMany => $employee->hasMany(ProjectMember::class));
@@ -188,6 +189,7 @@ class TrackingServiceProvider extends ServiceProvider
         Program::resolveRelationUsing('strategy', fn (Program $program): BelongsTo => $program->belongsTo(Strategy::class, 'strategy_id', 'id', 'strategy'));
         Program::resolveRelationUsing('pillar', fn (Program $program): BelongsTo => $program->belongsTo(StrategicPillar::class, 'strategic_pillar_id', 'id', 'pillar'));
         Program::resolveRelationUsing('projects', fn (Program $program): HasMany => $program->hasMany(Project::class));
+        Program::resolveRelationUsing('locations', fn (Program $program): HasMany => $program->hasMany(ProposalLocation::class));
         Program::resolveRelationUsing('annualPlans', fn (Program $program): HasMany => $program->hasMany(AnnualPlan::class));
         Program::resolveRelationUsing('results', fn (Program $program): HasMany => $program->hasMany(Result::class)->programFramework());
 

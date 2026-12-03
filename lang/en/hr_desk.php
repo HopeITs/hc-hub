@@ -18,6 +18,7 @@ return [
         0 => 'Waiting',
         1 => 'Accepted',
         2 => 'Rejected',
+        3 => 'Cancelled',
     ],
 
     'stats' => [
@@ -113,6 +114,12 @@ return [
             'empty' => 'You have no leave requests.',
             'pending' => 'Waiting',
             'upcoming' => 'Accepted, ahead',
+        ],
+        'board-meeting' => [
+            'title' => 'Next board meeting',
+            'description' => 'When the board meets next, and the follow-ups waiting on you.',
+            'tagline' => 'For the board',
+            'empty' => 'No board meeting is scheduled.',
         ],
         'next-holiday' => [
             'title' => 'Next holiday',

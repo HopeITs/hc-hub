@@ -126,8 +126,8 @@ test('a regional HR reader gets the number of its governorates in both places', 
 });
 
 test('running projects are the active ones, and At a glance shows that number', function () {
-    Project::factory()->status(ProjectStatus::Active)->count(2)->create();
-    Project::factory()->status(ProjectStatus::Closed)->create();
+    Project::factory()->status(ProjectStatus::Active)->count(2)->create()->each(fn (Project $project) => rowFor($project));
+    rowFor(Project::factory()->status(ProjectStatus::Closed)->create());
 
     expect(app(OrgMetrics::class)->value('running_projects'))->toBe(2);
 

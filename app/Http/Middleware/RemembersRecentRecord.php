@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -51,6 +52,15 @@ class RemembersRecentRecord
         }
 
         $record = $request->route()->parameter($page['parameter']);
+
+        // Y-16: `projects.show` carries a slug, not a bound model, because an old
+        // project slug has to redirect to its row rather than 404 (D-94). A
+        // 200 means the slug was a row's, so resolve it here. The row's model
+        // is read from the morph map, so this class names no module.
+        if (is_string($record) && $page['kind'] === 'project') {
+            $rowModel = Relation::getMorphedModel('proposal_location');
+            $record = $rowModel === null ? null : $rowModel::query()->where('slug', $record)->first();
+        }
 
         if (! $record instanceof Model || ! method_exists($record, 'activityLabel')) {
             return $response;

@@ -6,6 +6,7 @@ namespace Modules\Hr\Policies;
 
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Support\Journeys\OnboardingDeliveries;
 use Modules\Hr\Support\Settings\HrAccess;
 
 /**
@@ -22,9 +23,17 @@ class ChecklistPolicy
         return $user->can('checklists.view-own');
     }
 
+    /**
+     * The hand-over page: the checklists.deliver permission (HR), or being IT
+     * of a city by position, named in the delivery list, or having something
+     * waiting (OnboardingDeliveries::mayHandOut). The rows are scoped to the
+     * person when written (ChecklistWorkflow), so this widens who sees the
+     * page, never what they can touch.
+     */
     public function deliver(User $user): bool
     {
-        return $user->can('checklists.deliver');
+        return $user->can('checklists.deliver')
+            || ($user->employee_id !== null && app(OnboardingDeliveries::class)->mayHandOut((int) $user->employee_id));
     }
 
     public function receive(User $user): bool

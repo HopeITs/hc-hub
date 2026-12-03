@@ -18,6 +18,9 @@ use App\Notifications\ActivityRecorder;
  */
 trait RecordsActivity
 {
+    /** The value written in place of a redacted field's old and new values. */
+    public const ACTIVITY_REDACTED = '[redacted]';
+
     /**
      * Properties captured while the row still existed, for the deleted event.
      *
@@ -118,6 +121,18 @@ trait RecordsActivity
     }
 
     /**
+     * Columns whose change is logged by name, with every non-null value
+     * written as the redaction marker: a change to one of them alone still
+     * writes an entry, but the value never reaches the log.
+     *
+     * @return list<string>
+     */
+    protected function activityRedactedFields(): array
+    {
+        return [];
+    }
+
+    /**
      * @return list<string>
      */
     public function activityEmployeeFields(): array
@@ -204,13 +219,15 @@ trait RecordsActivity
 
     /**
      * Raw old/new values of every changed column, minus timestamps, hidden
-     * columns and excluded fields (secrets never reach the log).
+     * columns and excluded fields (secrets never reach the log). Redacted
+     * fields keep their name, with each non-null value replaced by the marker.
      *
      * @return array<string, array{0: mixed, 1: mixed}>
      */
     protected function activityChanges(): array
     {
-        $skipped = [$this->getCreatedAtColumn(), $this->getUpdatedAtColumn(), ...$this->getHidden(), ...$this->activityExcludedFields()];
+        $redacted = $this->activityRedactedFields();
+        $skipped = array_diff([$this->getCreatedAtColumn(), $this->getUpdatedAtColumn(), ...$this->getHidden(), ...$this->activityExcludedFields()], $redacted);
         $changes = [];
 
         foreach (array_keys($this->getChanges()) as $field) {
@@ -218,7 +235,13 @@ trait RecordsActivity
                 continue;
             }
 
-            $changes[$field] = [$this->getRawOriginal($field), $this->getAttributes()[$field] ?? null];
+            $pair = [$this->getRawOriginal($field), $this->getAttributes()[$field] ?? null];
+
+            if (in_array($field, $redacted, true)) {
+                $pair = array_map(fn (mixed $value): mixed => $value === null ? null : self::ACTIVITY_REDACTED, $pair);
+            }
+
+            $changes[$field] = $pair;
         }
 
         return $changes;

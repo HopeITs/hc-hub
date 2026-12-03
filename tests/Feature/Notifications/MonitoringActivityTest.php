@@ -6,8 +6,6 @@ use App\Models\UserNotification;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\IndicatorProgress;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
-use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\Risk;
 
@@ -18,9 +16,7 @@ test('a risk that happens is critical for the owner, managers, meal and the top 
     $generalManager = userWithRole('General Manager');
     // Y-13 (D-93): the risk's direct recipient is the row's responsible employee.
     $risk = Activity::withoutRecording(fn () => Risk::factory()
-        ->onRow(ProposalLocation::factory()
-            ->forProject(Project::factory()->create())
-            ->create(['responsible_employee_id' => $ownerEmployee]))
+        ->onRow(placeRowFrom(['user_id' => $ownerEmployee]))
         ->create(['name' => 'Road closure']));
 
     $this->actingAs(userWithRole('Managers'));

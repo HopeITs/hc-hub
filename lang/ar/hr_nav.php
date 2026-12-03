@@ -19,6 +19,7 @@ return [
     'attendance' => 'الجداول الشهرية',
     'attendance_upload' => 'رفع تقرير الحضور',
     'mail_lists' => 'القوائم البريدية',
+    'board' => 'اجتماعات البورد',
     'recruitment_requests' => 'طلبات التوظيف',
     'vacancies' => 'الشواغر',
     'applicants' => 'المتقدمون',

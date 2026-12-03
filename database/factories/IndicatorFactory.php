@@ -5,7 +5,6 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Models\Indicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Result;
 
 /**

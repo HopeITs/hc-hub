@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Actions\AnnualPlans\ChooseActivityPlanActivities;
@@ -8,7 +7,6 @@ use Modules\Tracking\Actions\AnnualPlans\CreateActivityPlan;
 use Modules\Tracking\Actions\AnnualPlans\SaveActivityPlanItem;
 use Modules\Tracking\Actions\AnnualPlans\SubmitActivityPlan;
 use Modules\Tracking\Enums\ResultType;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Result;
 
@@ -23,8 +21,8 @@ beforeEach(function () {
     $this->homs = insertHrCity('Homs', 'حمص');
 
     foreach ([$this->aleppo, $this->homs] as $cityId) {
-        $project = Project::factory()->create(['program_id' => $this->program->id, 'city_id' => $cityId]);
-        DB::table('project_proposal')->insert(['project_id' => $project->id, 'proposal_id' => $this->proposal->id]);
+        // The plan's centres are the proposal's location rows of its program, one per city (Y-15).
+        $this->proposal->locations()->create(['city_id' => $cityId, 'program_id' => $this->program->id]);
     }
 
     $outcome = Result::factory()->type(ResultType::Outcome)->create(['proposal_id' => $this->proposal->id, 'program_id' => $this->program->id, 'statement' => 'Children find an academic path']);

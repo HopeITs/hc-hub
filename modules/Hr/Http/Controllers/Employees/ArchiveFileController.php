@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ArchiveFileController extends Controller
 {
     /** What an archive folder may hold. */
-    public const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx'];
+    public const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'txt'];
 
     private const PREVIEWABLE = ['jpg', 'jpeg', 'png', 'pdf'];
 

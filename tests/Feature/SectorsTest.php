@@ -259,12 +259,15 @@ describe('active and inactive sectors', function () {
         $active = Sector::factory()->create(['name_en' => 'Still offered']);
         $inactive = sectorInUse(['name_en' => 'Withdrawn', 'is_active' => false]);
         $project = $inactive->projects()->sole();
+        // Y-17 (D-93): the page shows the place's own sectors.
+        $row = rowFor($project);
+        $row->sectors()->attach($inactive->id);
 
         expect(Sector::query()->active()->pluck('id')->all())->toBe([$active->id])
             ->and(Sector::pickerOptions([])->pluck('id')->all())->toBe([$active->id])
             ->and(Sector::pickerOptions([$inactive->id])->pluck('id')->sort()->values()->all())->toBe(collect([$active->id, $inactive->id])->sort()->values()->all());
 
-        $this->actingAs(userWithRole('Team Member'))->get(route('projects.show', $project))
+        $this->actingAs(userWithRole('Team Member'))->get(route('projects.show', $row))
             ->assertOk()
             ->assertSee('Withdrawn')
             ->assertSee(__('sectors.inactive'));

@@ -24,6 +24,7 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Contracts\ContractOptions;
+use Modules\Hr\Support\Contracts\ContractWorkPatterns;
 use Modules\Hr\Support\Contracts\PositionSeats;
 use Modules\Hr\Support\Contracts\WeekendClause;
 use Modules\Hr\Support\Employees\HrAccess;
@@ -131,7 +132,9 @@ class SaveContract
                 $target->auto_renew = false;
             }
 
-            if ($target->isTerminated()) {
+            // Dated today or earlier (or a reason only): the contract ends now. A
+            // future date keeps it running until contracts:deactivate-expired that night (R2-3).
+            if (Contract::terminationEndsNow($target->terminated_at, $target->termination_reason_id)) {
                 $target->is_active = false;
             }
 
@@ -153,6 +156,8 @@ class SaveContract
             if (! $termsLocked) {
                 $this->syncTiers($target, $tiers, $payHidden, $renewalSource);
             }
+
+            $this->syncWorkPatterns($target);
 
             app(SyncContractLeaveBalances::class)->handle($target);
 
@@ -373,6 +378,25 @@ class SaveContract
     }
 
     /**
+     * The stated days are the contract's work pattern from its start date
+     * (ContractWorkPatterns::syncInitial()). Only when they or the start date
+     * changed, and never once an amendment has been applied: its own date
+     * carries its days, and rewriting the first row would erase the history.
+     */
+    private function syncWorkPatterns(Contract $contract): void
+    {
+        if (! $contract->wasRecentlyCreated && ! $contract->wasChanged([...ContractWorkPatterns::DAY_TERMS, 'start_date'])) {
+            return;
+        }
+
+        if ($contract->hasAppliedAmendments()) {
+            return;
+        }
+
+        app(ContractWorkPatterns::class)->syncInitial($contract);
+    }
+
+    /**
      * "Renew as is": the next contract on the source's terms over the given
      * period, with its own leave balances (hc-hr's ContractRenewModal).
      */
@@ -393,6 +417,13 @@ class SaveContract
 
         if ((int) $source->type === ContractTypeEnum::Draft->value) {
             $data['type'] = (string) ContractTypeEnum::FullTime->value;
+        }
+
+        // The days worked at the end of the old term, a day off moved since included.
+        if ($source->end_date !== null && ($lastDays = $source->workWeekdaysOn($source->end_date)) !== null) {
+            $data['work_weekdays'] = array_map('strval', $lastDays);
+            $data['work_day_from'] = '';
+            $data['work_day_to'] = '';
         }
 
         return $this->handle(null, $data, $payHidden ? [] : $this->tiersOf($source), $actor, $source);

@@ -67,12 +67,16 @@
         '</strong>'" />
 
 
-    <x-hr::contract-legal.dual class="mt-1" :en="'The first 3 months are considered a probation
-    period for the second party, in which the first
-    party has the right to terminate the contract
-    and not proceed with the second party.'" :ar="$Glyphs('ويعتبر أول ثلاثة أشهر فترة تجريبية للفريق الثاني،
-    يحق فيها للفريق الأول إنهاء العقد وعدم الاستمرار
-    مع الفريق الثاني.')" />
+    @if (! $contract->probation_days)
+        <x-hr::contract-legal.dual class="mt-1" :en="'The first 3 months are considered a probation
+        period for the second party, in which the first
+        party has the right to terminate the contract
+        and not proceed with the second party.'" :ar="$Glyphs('ويعتبر أول ثلاثة أشهر فترة تجريبية للفريق الثاني،
+        يحق فيها للفريق الأول إنهاء العقد وعدم الاستمرار
+        مع الفريق الثاني.')" />
+    @endif
+
+    <x-hr::contract-legal.offer-terms :contract="$contract" />
 </div>
 
 

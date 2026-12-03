@@ -310,7 +310,7 @@
                             @foreach ($state['interviews'] as $interview)
                                 @php
                                     $tally = $profile['tallies'][$interview->id] ?? null;
-                                    $tz = $interview->timezone ?: config('app.timezone');
+                                    $tz = \Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::TIMEZONE;
                                 @endphp
                                 <li wire:key="application-interview-{{ $interview->id }}" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                                     <a href="{{ Route::has('hr.recruitment.interviews.show') ? route('hr.recruitment.interviews.show', ['interviewId' => $interview->id]) : '#' }}" wire:navigate class="min-w-0 underline-offset-4 hover:underline">

@@ -29,7 +29,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
      * What a place's name needs (`ProposalLocation::placeLabels()`), so a page
      * of cards costs one HR query and none per row.
      */
-    private const PlaceRelations = ['location:id,proposal_id,project_id,program_id,city_id', 'location.program:id'];
+    private const PlaceRelations = ['location:id,slug,proposal_id,project_id,program_id,city_id', 'location.program:id'];
 
     #[Url(except: '')]
     public string $search = '';

@@ -11,6 +11,7 @@ use Modules\Hr\Actions\Employees\CreateEmployeeAccount;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Support\Journeys\OnboardingJourneys;
 
 /**
  * What a real, active contract does to its employee (the old EmployeeActivation):
@@ -47,23 +48,53 @@ class ActivateEmployeeForContract
                 $employee->forgetAvatars();
             }
 
-            return $this->ensureAccount($employee);
+            return $this->createAccountFor($employee);
         });
 
+        $this->announce($outcome, $email);
+
+        return $outcome;
+    }
+
+    /**
+     * HR's "Create login account" on an onboarding step: the same login a contract would make,
+     * for an employee who is not a draft. Never activates the employee; idempotent.
+     */
+    public function ensureAccount(Employee $employee): string
+    {
+        [$outcome, $email] = DB::transaction(function () use ($employee): array {
+            $locked = Employee::query()->lockForUpdate()->find($employee->getKey());
+
+            if ($locked === null || $locked->isDraft()) {
+                return [self::NONE, null];
+            }
+
+            return $this->createAccountFor($locked);
+        });
+
+        $this->announce($outcome, $email);
+
+        if ($outcome === self::ACCOUNT_CREATED) {
+            app(OnboardingJourneys::class)->settle($employee);
+        }
+
+        return $outcome;
+    }
+
+    private function announce(string $outcome, ?string $email): void
+    {
         if ($outcome === self::ACCOUNT_CREATED) {
             // HR emailed a password-setup link here; the hub has no password
             // reset flow, so how a new account first signs in is still open.
             // Listeners can pick this up once that is decided.
             event('hr.employee.account-created', [$email]);
         }
-
-        return $outcome;
     }
 
     /**
      * @return array{0: string, 1: ?string}
      */
-    private function ensureAccount(Employee $employee): array
+    private function createAccountFor(Employee $employee): array
     {
         if ($employee->account()->exists()) {
             return [self::NONE, null];

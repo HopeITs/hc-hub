@@ -5,7 +5,6 @@ use Database\Seeders\DeskShowcaseSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\Donor;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
 
@@ -16,7 +15,9 @@ test('the showcase seeder fills the empty desk cards once and records no activit
         User::factory()->create(['employee_id' => insertHrEmployee()]);
     }
     Activity::withoutRecording(function (): void {
-        Project::factory(10)->create();
+        foreach (range(1, 10) as $ignored) {
+            placeRow();
+        }
         Donor::factory(2)->create();
     });
     $activityBefore = Activity::query()->count();

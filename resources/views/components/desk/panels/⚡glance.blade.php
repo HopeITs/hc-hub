@@ -11,7 +11,7 @@ use App\Livewire\Concerns\Dashboard\ReadsDashboardAttention;
 use App\Livewire\Concerns\Desk\IsDeskPanel;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
@@ -51,7 +51,8 @@ new class extends Component {
         $figures = [];
 
         if ($this->canView('projects')) {
-            $new = $this->visible(Project::query(), 'projects')->where('status', ProjectStatus::Active)->whereDate('start_date', '>=', $monthStart)->count();
+            // Y-16 (D-93): running places, which is what the register counts.
+            $new = $this->visible(ProposalLocation::query(), 'projects')->where('proposal_locations.status', ProjectStatus::Active)->whereDate('start_date', '>=', $monthStart)->count();
             $figures[] = $this->figure('running', (string) app(OrgMetrics::class)->value('running_projects'), $new, upIsGood: true, href: 'projects.index', deltaKey: 'new');
         }
 

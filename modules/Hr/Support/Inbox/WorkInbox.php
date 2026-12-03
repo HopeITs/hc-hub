@@ -63,6 +63,11 @@ final class WorkInbox
     public const int UrgentDays = 2;
 
     /**
+     * How long a decided leave may wait for HR's review before it is flagged (T3).
+     */
+    public const int StaleReviewDays = 14;
+
+    /**
      * @var WeakMap<User, array{rows: Collection<int, array<string, mixed>>, counts: array<string, int>}>|null
      */
     private static ?WeakMap $snapshots = null;
@@ -95,7 +100,8 @@ final class WorkInbox
 
         $viewer = HrViewer::for($user);
 
-        return $user->canAny(['leaves.decide', 'leaves.review', 'checklists.deliver', 'checklists.receive'])
+        return $user->canAny(['leaves.decide', 'leaves.review', 'checklists.receive'])
+            || $user->can('deliver', Checklist::class)
             || ($this->isHr($viewer) && $user->can('employees.update'))
             || $viewer->reportIds() !== [];
     }
@@ -144,6 +150,8 @@ final class WorkInbox
 
         return $this->leaveQuery()
             ->where('status', LeaveRequestStatus::Pending->value)
+            // T1: once the manager approved an exceptional request, only HR finishes it.
+            ->when(! $asHr, fn (Builder $query) => $query->whereNull('manager_approved_at'))
             ->whereHas('leaveBalance.contract.employee', function (Builder $employee) use ($reports, $asHr, $cities, $viewer): void {
                 $employee->where('is_active', true)
                     ->where('employees.id', '!=', (int) $viewer->employeeId())
@@ -155,6 +163,8 @@ final class WorkInbox
                         }
                     });
             })
+            ->orderByDesc('is_exceptional')
+            ->orderBy('created_at')
             ->get()
             ->map(fn (LeaveRequest $leave): array => $this->leaveRow($leave, 'decide'));
     }
@@ -172,11 +182,14 @@ final class WorkInbox
         $self = $viewer->employeeId();
 
         return $this->leaveQuery()
-            ->where('status', '!=', LeaveRequestStatus::Pending->value)
+            ->whereIn('status', [LeaveRequestStatus::Accepted->value, LeaveRequestStatus::Rejected->value])
             ->where('hr_approved', false)
             ->when($self !== null, fn (Builder $query) => $query->where(fn (Builder $by) => $by->whereNull('approved_by')->orWhere('approved_by', '!=', $self)))
             ->when($self !== null, fn (Builder $query) => $query->whereDoesntHave('leaveBalance.contract', fn (Builder $contract) => $contract->where('employee_id', $self)))
             ->whereHas('leaveBalance.contract.employee', fn (Builder $employee) => $employee->where('is_active', true)->when($cities !== null, fn (Builder $inCity) => $inCity->whereIn('city_id', $cities)))
+            ->orderByDesc('is_exceptional')
+            ->orderByRaw('COALESCE(approved_at, updated_at)')
+            ->orderBy('id')
             ->get()
             ->map(fn (LeaveRequest $leave): array => $this->leaveRow($leave, 'review'));
     }
@@ -195,7 +208,7 @@ final class WorkInbox
             ->orderBy('created_at')
             ->limit(self::PerSource);
 
-        if ($self !== null && $user->can('checklists.deliver')) {
+        if ($self !== null && $user->can('deliver', Checklist::class)) {
             $rows = $rows->merge($query()->where('delivered_id', $self)->where('delivered_status', 'pending')->get()
                 ->map(fn (Checklist $item): array => $this->checklistRow($item, 'deliver', $item->created_at)));
         }
@@ -414,14 +427,13 @@ final class WorkInbox
     private function leaveQuery(): Builder
     {
         return LeaveRequest::query()
-            ->select(['id', 'leave_balance_id', 'type', 'start_at', 'end_at', 'status', 'hr_approved', 'approved_by', 'approved_at', 'created_at', 'updated_at'])
+            ->select(['id', 'leave_balance_id', 'type', 'start_at', 'end_at', 'status', 'is_exceptional', 'hr_approved', 'approved_by', 'approved_at', 'manager_approved_at', 'manager_approved_by', 'created_at', 'updated_at'])
             ->with([
                 'leaveBalance:id,contract_id,type_id',
                 'leaveBalance.leaveType:id,name_en,name_ar',
                 'leaveBalance.contract:id,employee_id',
                 'leaveBalance.contract.employee:'.implode(',', [...Employee::NameColumns, 'city_id']),
             ])
-            ->orderBy('created_at')
             ->limit(self::PerSource);
     }
 
@@ -442,6 +454,8 @@ final class WorkInbox
             'from' => $leave->start_at,
             'to' => $leave->end_at,
             'started' => $action === 'decide' && $leave->start_at !== null && $leave->start_at->isPast(),
+            'exceptional' => (bool) $leave->is_exceptional,
+            'stale' => $action === 'review' && ($leave->approved_at ?? $leave->updated_at)?->lt(now()->subDays(self::StaleReviewDays)) === true,
         ];
     }
 
@@ -454,7 +468,7 @@ final class WorkInbox
     }
 
     /**
-     * @return array{key: string, source: string, action: string, employee_id: int|null, name: string, words: string, what: string, city: string, since: CarbonInterface|null, urgent: bool, from: CarbonInterface|null, to: CarbonInterface|null, started: bool, href: string}
+     * @return array{key: string, source: string, action: string, employee_id: int|null, name: string, words: string, what: string, city: string, since: CarbonInterface|null, urgent: bool, from: CarbonInterface|null, to: CarbonInterface|null, started: bool, exceptional: bool, stale: bool, href: string}
      */
     private function row(string $key, string $source, string $action, ?Employee $employee, string $what, ?CarbonInterface $since, bool $urgent, string $href): array
     {
@@ -472,6 +486,8 @@ final class WorkInbox
             'from' => null,
             'to' => null,
             'started' => false,
+            'exceptional' => false,
+            'stale' => false,
             'href' => $href,
         ];
     }

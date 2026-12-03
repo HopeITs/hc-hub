@@ -187,7 +187,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
         $postReady = $this->isPublished($jobPost);
         $formReady = $this->isPublished($form);
         $activeLink = $campaign->publicLinks
-            ->filter(fn (PublicRecruitmentLink $link): bool => $link->status === PublicRecruitmentLink::STATUS_ACTIVE && $link->expires_at?->isFuture())
+            ->filter(fn (PublicRecruitmentLink $link): bool => $link->status === PublicRecruitmentLink::STATUS_ACTIVE && ($link->expires_at === null || $link->expires_at->isFuture()))
             ->sortByDesc('id')
             ->first();
         $linkReady = $activeLink !== null;

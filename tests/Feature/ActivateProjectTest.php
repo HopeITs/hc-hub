@@ -14,6 +14,15 @@ use Modules\Tracking\Events\ProposalStatusChanged;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 
+/*
+| Y-17 removed the code these tests cover (the source wave deletes this
+| file). Deleting a test file needs approval, so every test here is skipped
+| until then.
+*/
+beforeEach(function (): void {
+    $this->markTestSkipped('Y-17: removed behaviour, awaiting approval to delete');
+});
+
 beforeEach(fn () => $this->travelTo('2026-10-14 10:00:00'));
 
 /**

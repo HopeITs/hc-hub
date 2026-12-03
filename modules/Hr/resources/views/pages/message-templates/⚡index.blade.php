@@ -188,11 +188,11 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
     @else
         <x-ui.data-table :caption="__('hr_messages.title')">
             <x-slot:head>
-                <th>{{ __('hr_messages.fields.name') }}</th>
-                <th class="w-32!">{{ __('hr_messages.fields.channel') }}</th>
-                <th class="w-28!">{{ __('hr_messages.fields.language') }}</th>
-                <th class="w-28!">{{ __('hr_messages.fields.active') }}</th>
-                <th class="w-24!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                <th scope="col">{{ __('hr_messages.fields.name') }}</th>
+                <th scope="col" class="w-32!">{{ __('hr_messages.fields.channel') }}</th>
+                <th scope="col" class="w-28!">{{ __('hr_messages.fields.language') }}</th>
+                <th scope="col" class="w-28!">{{ __('hr_messages.fields.active') }}</th>
+                <th scope="col" class="w-24!"><span class="sr-only">{{ __('common.actions') }}</span></th>
             </x-slot:head>
 
             @foreach ($templates as $template)

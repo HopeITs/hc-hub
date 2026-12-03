@@ -8,26 +8,27 @@ use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\TransfersTracking;
 
 /**
- * One project funded by one proposal: a budget of 731,942 with 123,457 already
+ * One place of one proposal: a budget of 731,942 with 123,457 already
  * received, a pending 45,678 transfer and a donor report, figures no other
  * fixture on these pages can produce.
  *
- * @return array{project: Project, proposal: Proposal, agreement: DonorProposal, transfer: TransfersTracking, report: DonorReport}
+ * @return array{row: ProposalLocation, proposal: Proposal, agreement: DonorProposal, transfer: TransfersTracking, report: DonorReport}
  */
 function seedProjectMoneyFixture(): array
 {
-    $project = Project::factory()->create(['start_date' => '2026-10-01', 'end_date' => '2027-06-30']);
-    $proposal = Proposal::factory()->create([
+    // Y-16, D-93: the page reads the money of the ONE proposal behind its row,
+    // so the row is built on this fixture's proposal.
+    $proposal = Proposal::factory()->running()->create([
         'name' => 'Harbour Clean Water',
         'planned_date_begin' => '2026-06-01',
         'planned_date_end' => '2026-09-30',
     ]);
-    $project->proposals()->attach($proposal);
+    $row = placeRow(['proposal_id' => $proposal->id, 'start_date' => '2026-10-01', 'end_date' => '2027-06-30']);
 
     $fundingDonorId = Donor::factory()->create(['name' => 'Aurora Foundation'])->id;
     Proposal::query()->whereKey($proposal->id)->update(['donor_id' => $fundingDonorId]);
@@ -54,14 +55,14 @@ function seedProjectMoneyFixture(): array
         'due_on' => '2027-01-15',
     ]);
 
-    return compact('project', 'proposal', 'agreement', 'transfer', 'report');
+    return compact('row', 'proposal', 'agreement', 'transfer', 'report');
 }
 
 test('a Managers user sees no funding amounts on the project page but keeps the proposal and donor names', function () {
-    ['project' => $project] = seedProjectMoneyFixture();
+    ['row' => $row] = seedProjectMoneyFixture();
 
     $page = Livewire::actingAs(userWithRole('Managers'))
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => $row->slug])
         ->assertOk()
         ->assertDontSee('731,942')
         ->assertDontSee('123,457')
@@ -83,10 +84,10 @@ test('a Managers user sees no funding amounts on the project page but keeps the 
 });
 
 test('Financial and General Manager see the funding envelope, the amounts and a link to the proposal', function (string $role) {
-    ['project' => $project, 'proposal' => $proposal] = seedProjectMoneyFixture();
+    ['row' => $row, 'proposal' => $proposal] = seedProjectMoneyFixture();
 
     $page = Livewire::actingAs(userWithRole($role))
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => $row->slug])
         ->assertSee('Funding envelope')
         ->assertSee('731,942')
         ->assertSee('123,457');
@@ -94,67 +95,51 @@ test('Financial and General Manager see the funding envelope, the amounts and a 
     $page->set('tab', 'proposals')
         ->assertSee('Aurora Foundation')
         ->assertSee('731,942')
-        ->assertSeeHtml('href="'.route('projects.show', ['project' => $project, 'proposal' => $proposal->id]).'#proposal"');
+        ->assertSeeHtml('href="'.route('projects.show', ['project' => $row, 'proposal' => $proposal->id]).'#proposal"');
 
     expect($page->instance()->fundingByCurrency)->not->toBeEmpty();
 })->with(['Financial', 'General Manager']);
 
-test('a proposal editor without the money permissions links and unlinks proposals, choosing them by name', function () {
-    $project = Project::factory()->create();
-    $proposal = Proposal::factory()->create(['name' => 'Hilltop Schools']);
-    $proposal->projects()->attach(Project::factory()->create());
+test('Public Relations Manager opens the proposal from the project page, sees the agreement budget but not the transfers', function () {
+    ['row' => $row, 'proposal' => $proposal] = seedProjectMoneyFixture();
 
-    $page = Livewire::actingAs(userWithRole('Public Relations Manager'))
-        ->test('tracking::projects.show', ['project' => $project])
-        ->set('tab', 'proposals')
-        ->assertSee('Hilltop Schools')
-        ->set('proposalToAttach', (string) $proposal->id)
-        ->call('attachProposal')
-        ->assertHasNoErrors();
-
-    expect($project->proposals()->count())->toBe(1);
-
-    $page->call('detachProposal', $proposal->id);
-
-    expect($project->proposals()->count())->toBe(0);
-});
-
-test('Public Relations Manager opens the proposal from the project page but sees no funding figures', function () {
-    ['project' => $project, 'proposal' => $proposal] = seedProjectMoneyFixture();
-
+    // The role holds funding-agreements.view but not transfers.view, so the
+    // agreement budget is theirs to see and the received amount is not.
+    // Before Y-16 this asserted both were hidden — only because the fixture's
+    // proposal was a draft and so never reached the funding list. D-84 makes
+    // the row's proposal approved, which is the state the screen really has.
     Livewire::actingAs(userWithRole('Public Relations Manager'))
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => $row->slug])
         ->assertDontSee('Funding envelope')
         ->set('tab', 'proposals')
-        ->assertSeeHtml('href="'.route('projects.show', ['project' => $project, 'proposal' => $proposal->id]).'#proposal"')
+        ->assertSeeHtml('href="'.route('projects.show', ['project' => $row, 'proposal' => $proposal->id]).'#proposal"')
         ->assertSee('Aurora Foundation')
-        ->assertDontSee('731,942')
         ->assertDontSee('123,457');
 });
 
 /**
- * A project holding an agreement, an MOU and a photo, all filed on it.
+ * A place holding an agreement, an MOU and a photo, all filed on it.
  *
- * @return array{project: Project, agreement: Media, mou: Media, photo: Media}
+ * @return array{row: ProposalLocation, agreement: Media, mou: Media, photo: Media}
  */
 function seedProjectFilesFixture(): array
 {
     Storage::fake('local');
-    $project = Project::factory()->create();
-    $file = function (MediaCollection $collection, string $name) use ($project): Media {
-        $path = 'media/projects/'.$project->id.'/'.$name;
+    $row = placeRow();
+    $file = function (MediaCollection $collection, string $name) use ($row): Media {
+        $path = 'media/locations/'.$row->id.'/'.$name;
         Storage::disk('local')->put($path, 'contents of '.$name);
 
         return Media::factory()->inCollection($collection)->create([
-            'mediable_type' => 'project',
-            'mediable_id' => $project->id,
+            'mediable_type' => 'proposal_location',
+            'mediable_id' => $row->id,
             'path' => $path,
             'original_name' => $name,
         ]);
     };
 
     return [
-        'project' => $project,
+        'row' => $row,
         'agreement' => $file(MediaCollection::Agreement, 'signed-agreement.pdf'),
         'mou' => $file(MediaCollection::Mou, 'signed-mou.pdf'),
         'photo' => $file(MediaCollection::Photo, 'site-visit.pdf'),
@@ -162,10 +147,10 @@ function seedProjectFilesFixture(): array
 }
 
 test('a Managers user is not shown funding paper on the project files tab and cannot filter to it', function () {
-    ['project' => $project] = seedProjectFilesFixture();
+    ['row' => $row] = seedProjectFilesFixture();
 
     $page = Livewire::actingAs(userWithRole('Managers'))
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => $row->slug])
         ->set('tab', 'files')
         ->assertSee('site-visit.pdf')
         ->assertDontSee('signed-agreement.pdf')
@@ -174,30 +159,30 @@ test('a Managers user is not shown funding paper on the project files tab and ca
         ->assertDontSee('signed-agreement.pdf');
 
     $instance = $page->instance();
-    expect($instance->project->media_count)->toBe(1)
+    expect($instance->location->media_count)->toBe(1)
         ->and(collect($instance->fileCategoryCounts)->pluck('value')->all())->not->toContain('agreement', 'mou');
 });
 
 test('Financial sees the agreement and MOU files and counts them', function () {
-    ['project' => $project] = seedProjectFilesFixture();
+    ['row' => $row] = seedProjectFilesFixture();
 
     $page = Livewire::actingAs(userWithRole('Financial'))
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => $row->slug])
         ->set('tab', 'files')
         ->assertSee('signed-agreement.pdf')
         ->assertSee('signed-mou.pdf')
         ->assertSee('site-visit.pdf');
 
-    expect($page->instance()->project->media_count)->toBe(3);
+    expect($page->instance()->location->media_count)->toBe(3);
 });
 
 test('the project directory card counts funding paper only for viewers of funding agreements', function () {
-    ['project' => $project] = seedProjectFilesFixture();
+    ['row' => $row] = seedProjectFilesFixture();
     $fileCount = fn (string $role): int => Livewire::actingAs(userWithRole($role))
         ->test('tracking::projects.index')
         ->instance()
         ->projects
-        ->firstWhere('id', $project->id)
+        ->firstWhere('id', $row->id)
         ->media_count;
 
     expect($fileCount('Managers'))->toBe(1)
@@ -205,8 +190,8 @@ test('the project directory card counts funding paper only for viewers of fundin
 });
 
 test('a Managers user cannot edit, delete, or file a document into the funding paper categories', function () {
-    ['project' => $project, 'agreement' => $agreement, 'photo' => $photo] = seedProjectFilesFixture();
-    $fresh = fn () => Livewire::actingAs(userWithRole('Managers'))->test('tracking::projects.show', ['project' => $project]);
+    ['row' => $row, 'agreement' => $agreement, 'photo' => $photo] = seedProjectFilesFixture();
+    $fresh = fn () => Livewire::actingAs(userWithRole('Managers'))->test('tracking::projects.show', ['project' => $row->slug]);
 
     $fresh()->call('openEditFileModal', $agreement->id)->assertForbidden();
     $fresh()->call('confirmDeleteFile', $agreement->id)->assertForbidden();
@@ -222,7 +207,7 @@ test('a Managers user cannot edit, delete, or file a document into the funding p
         ->call('saveFile')
         ->assertForbidden();
 
-    expect(Media::query()->where('mediable_type', 'project')->count())->toBe(3)
+    expect(Media::query()->where('mediable_type', 'proposal_location')->count())->toBe(3)
         ->and($photo->fresh()->collection)->toBe(MediaCollection::Photo)
         ->and($agreement->fresh())->not->toBeNull();
 
@@ -236,10 +221,10 @@ test('a Managers user cannot edit, delete, or file a document into the funding p
 });
 
 test('General Manager may still edit and delete funding paper on a project', function () {
-    ['project' => $project, 'agreement' => $agreement] = seedProjectFilesFixture();
+    ['row' => $row, 'agreement' => $agreement] = seedProjectFilesFixture();
 
     Livewire::actingAs(userWithRole('General Manager'))
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => $row->slug])
         ->call('confirmDeleteFile', $agreement->id)
         ->assertOk()
         ->call('deleteFile')
@@ -249,18 +234,18 @@ test('General Manager may still edit and delete funding paper on a project', fun
 });
 
 test('the project file download refuses funding paper to a Managers user and serves it to Financial', function () {
-    ['project' => $project, 'agreement' => $agreement, 'mou' => $mou, 'photo' => $photo] = seedProjectFilesFixture();
+    ['row' => $row, 'agreement' => $agreement, 'mou' => $mou, 'photo' => $photo] = seedProjectFilesFixture();
     $manager = userWithRole('Managers');
 
-    $this->actingAs($manager)->get(route('projects.files.download', [$project, $agreement]))->assertForbidden();
-    $this->actingAs($manager)->get(route('projects.files.download', [$project, $mou]))->assertForbidden();
-    $this->actingAs($manager)->get(route('projects.files.download', [$project, $photo]))->assertOk();
+    $this->actingAs($manager)->get(route('projects.files.download', [$row, $agreement]))->assertForbidden();
+    $this->actingAs($manager)->get(route('projects.files.download', [$row, $mou]))->assertForbidden();
+    $this->actingAs($manager)->get(route('projects.files.download', [$row, $photo]))->assertOk();
 
-    $this->actingAs(userWithRole('Financial'))->get(route('projects.files.download', [$project, $agreement]))->assertOk();
+    $this->actingAs(userWithRole('Financial'))->get(route('projects.files.download', [$row, $agreement]))->assertOk();
 });
 
 test('the projects directory shows committed budgets in every view only to viewers of funding agreements, and keeps the donor and proposal names', function (string $view) {
-    ['project' => $project] = seedProjectMoneyFixture();
+    ['row' => $row] = seedProjectMoneyFixture();
 
     $managers = Livewire::actingAs(userWithRole('Managers'))
         ->test('tracking::projects.index')
@@ -270,7 +255,7 @@ test('the projects directory shows committed budgets in every view only to viewe
         ->assertDontSee('Committed funding');
 
     expect($managers->instance()->committedFunding)->toBe([])
-        ->and($managers->instance()->fundingByProject[$project->id])->toMatchArray([
+        ->and($managers->instance()->fundingByProject[$row->id])->toMatchArray([
             'currencies' => [],
             'donors' => ['Aurora Foundation'],
             'proposals' => ['Harbour Clean Water'],
@@ -298,10 +283,10 @@ test('the projects directory keeps the beneficiaries figure when the committed f
 });
 
 test('the project page loads no budget pivot for a viewer without funding agreements', function () {
-    ['project' => $project] = seedProjectMoneyFixture();
+    ['row' => $row] = seedProjectMoneyFixture();
 
     $proposal = Livewire::actingAs(userWithRole('Managers'))
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => $row->slug])
         ->instance()
         ->attachedProposals
         ->first();

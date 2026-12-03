@@ -2,14 +2,15 @@
 
 namespace Database\Seeders;
 
-use Database\Seeders\Concerns\PicksHrRecords;
 use Illuminate\Database\Seeder;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\ProjectStatus;
-use Modules\Tracking\Models\Project;
 
 /**
- * The organisation's real projects.
+ * The organisation's real places (Y-18: it used to write `projects`).
+ *
+ * It now holds the list as data; the location rows are written by
+ * RealProposalsSeeder, one per proposal that funds a place.
  *
  * Deliberately NOT wired into DatabaseSeeder::run() — this is real
  * programme data (actual HR city/program ids), not demo data every fresh
@@ -21,35 +22,23 @@ use Modules\Tracking\Models\Project;
  * or with every other real seeder, in dependency order, via RealDataSeeder.
  *
  * `city_id` and `program_id` are real HR ids, not demo ones — see the HR
- * note in .ai/rules/models.md; programs come from hub:import-hr. The owner
- * (`owner_employee_id`, and its old copy `user_id`, written too because
- * seeding may run without model events) has no source data (the list has no
- * owner per project) and is required, so every row is assigned the first
- * active HR employee.
- *
- * `firstOrCreate` on `name` makes re-running it a no-op for projects already
- * inserted, so it is safe to run again after adding a new row here.
+ * note in .ai/rules/models.md; programs come from hub:import-hr. The
+ * responsible employee has no source data (the list has none per place), so
+ * RealProposalsSeeder assigns the first active HR employee to every row.
  */
 class RealProjectsSeeder extends Seeder
 {
-    use PicksHrRecords;
-
     public function run(): void
     {
-        $ownerId = $this->hrEmployeeIds()->first();
-
-        foreach ($this->projects() as $project) {
-            Project::query()->firstOrCreate(
-                ['name' => $project['name']],
-                [...$project, 'owner_employee_id' => $ownerId, 'user_id' => $ownerId],
-            );
-        }
+        // Y-18: nothing is written here. The list below is the places' data;
+        // RealProposalsSeeder turns each entry into a location row of every
+        // proposal that funds it.
     }
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    protected function projects(): array
+    public function projects(): array
     {
         return [
             [

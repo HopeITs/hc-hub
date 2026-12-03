@@ -8,6 +8,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Modules\Core\Models\User;
+use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
 use Modules\Hr\Models\RecruitmentInterview;
 
 /**
@@ -52,7 +53,7 @@ trait ReadsInterviews
 
     protected function zone(RecruitmentInterview $interview): string
     {
-        return $interview->timezone ?: (string) config('app.timezone');
+        return RecruitmentInterviewSchedulingService::TIMEZONE;
     }
 
     protected function zoned(RecruitmentInterview $interview, ?CarbonInterface $date): ?CarbonInterface

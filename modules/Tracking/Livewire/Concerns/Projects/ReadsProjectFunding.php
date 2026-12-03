@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Livewire\Concerns\Projects;
 
-use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
-use Modules\Tracking\Actions\Proposals\LinkProposalProject;
-use Modules\Tracking\Actions\Proposals\UnlinkProposalProject;
 use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalPhase;
+use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * The money and the linked proposals on projects/show: committed vs. received
@@ -25,18 +22,12 @@ use Modules\Tracking\Models\Proposal;
  * Used by projects/show only. The page provides projectId and the #[Computed]
  * project(); canViewAgreements() comes from ChecksFinanceVisibility.
  *
- * @property int $projectId
- * @property-read Project $project  #[Computed] project()
+ * @property int $locationId
+ * @property-read ProposalLocation $location  #[Computed] location()
  * @property-read Collection<int, Proposal> $attachedProposals  #[Computed] attachedProposals()
  */
 trait ReadsProjectFunding
 {
-    public string $proposalToAttach = '';
-
-    public ?int $removingProposalId = null;
-
-    public bool $showRemoveProposalModal = false;
-
     /**
      * Whether the viewer may see the money on this page: committed and
      * received figures need both the agreements (budgets) and the transfers
@@ -64,7 +55,8 @@ trait ReadsProjectFunding
 
         return DonorProposal::query()
             ->select(['id', 'proposal_id', 'currency', 'budget'])
-            ->whereHas('proposal.projects', fn ($query) => $query->whereKey($this->projectId))
+            // A row is of one proposal (D-93), so its money is that one's.
+            ->where('proposal_id', $this->location->proposal_id)
             ->with(['transfers:id,donor_proposal_id,net_amount_received'])
             ->get()
             ->groupBy(fn (DonorProposal $donorProposal) => $donorProposal->currency->value)
@@ -91,7 +83,10 @@ trait ReadsProjectFunding
         $viewer = Auth::user();
         $needsReviewerRows = $viewer?->employee_id !== null && ! $viewer->can('proposals.view');
 
-        return $this->project->proposals()
+        // A row is of exactly one proposal (D-93), so its funding is that one;
+        // the shape stays a collection because the view lists it.
+        return Proposal::query()
+            ->whereKey($this->location->proposal_id)
             ->select(['proposals.id', 'proposals.name', 'proposals.internal_project_number', 'proposals.status', 'proposals.planned_date_begin', 'proposals.planned_date_end'])
             ->with('donorNames:id,name')
             ->when($needsReviewerRows, fn ($query) => $query->with(['reviewers' => fn ($query) => $query
@@ -108,22 +103,63 @@ trait ReadsProjectFunding
     }
 
     /**
-     * The project's funding history (T10): every proposal across the years,
+     * The place's funding history (T10): every proposal across the years,
      * oldest first, with its donor, status and planned and actual years. A
      * renewal names the number it renews. Names, dates and statuses only: no
      * money, so it is the same for every viewer.
+     *
+     * A place is of exactly one proposal (Y-16, D-93), but its history is
+     * that proposal **and the renewal chain it sits in** — a grant renewed
+     * for a third year is the same work at the same place, and the page is
+     * where that is read. The chain is walked rather than joined: it is a
+     * handful of rows, and `previous_proposal_id` is a single link each way.
      *
      * @return Collection<int, Proposal>
      */
     #[Computed]
     public function fundingHistory(): Collection
     {
-        return $this->project->proposals()
+        return Proposal::query()
+            ->whereKey($this->renewalChainIds())
             ->select(['proposals.id', 'proposals.slug', 'proposals.name', 'proposals.internal_project_number', 'proposals.status', 'proposals.donor_id', 'proposals.previous_proposal_id', 'proposals.planned_date_begin', 'proposals.planned_date_end', 'proposals.actual_date_begin', 'proposals.actual_date_end'])
             ->with(['donor:id,name', 'previousProposal:id,internal_project_number'])
             ->orderBy('proposals.planned_date_begin')
             ->orderBy('proposals.id')
             ->get();
+    }
+
+    /**
+     * Every proposal in the renewal chain the place's own proposal sits in:
+     * the ones it renews, and the ones that renew it.
+     *
+     * Capped so a cycle in the data cannot spin: a chain of twenty renewals
+     * is already beyond anything the organisation has filed.
+     *
+     * @return list<int>
+     */
+    private function renewalChainIds(): array
+    {
+        $ids = [];
+        $cursor = (int) $this->location->proposal_id;
+
+        while ($cursor > 0 && ! in_array($cursor, $ids, true) && count($ids) < 20) {
+            $ids[] = $cursor;
+            $cursor = (int) (Proposal::query()->whereKey($cursor)->toBase()->value('previous_proposal_id') ?? 0);
+        }
+
+        $frontier = $ids;
+
+        while ($frontier !== [] && count($ids) < 20) {
+            $next = array_values(array_diff(
+                Proposal::query()->whereIn('previous_proposal_id', $frontier)->toBase()->pluck('id')->map(intval(...))->all(),
+                $ids,
+            ));
+
+            $ids = array_merge($ids, $next);
+            $frontier = $next;
+        }
+
+        return $ids;
     }
 
     /**
@@ -136,7 +172,15 @@ trait ReadsProjectFunding
     #[Computed]
     public function fundingSources(): Collection
     {
-        return $this->project->fundingSources($this->canViewAgreements());
+        $statuses = array_values(array_filter(ProposalStatus::cases(), fn (ProposalStatus $status): bool => $status->isApprovedByDonor()));
+        $columns = ['proposals.id', 'proposals.name', 'proposals.slug', 'proposals.status', 'proposals.donor_id'];
+
+        return Proposal::query()
+            ->whereKey($this->location->proposal_id)
+            ->whereIn('proposals.status', $statuses)
+            ->select($this->canViewAgreements() ? [...$columns, 'proposals.requested_budget', 'proposals.requested_currency'] : $columns)
+            ->with('donor:id,name')
+            ->get();
     }
 
     /**
@@ -188,32 +232,10 @@ trait ReadsProjectFunding
     }
 
     /**
-     * Proposals this project could be linked to. Linking is a proposal edit,
-     * so the list is offered only to proposals.update holders, and only while
-     * the project itself is linkable (Project::linkableToProposals()).
-     *
-     * @return Collection<int, Proposal>
-     */
-    #[Computed]
-    public function attachableProposals(): Collection
-    {
-        if (! (auth()->user()?->can('proposals.update') ?? false)
-            || ! Project::query()->linkableToProposals()->whereKey($this->projectId)->exists()) {
-            return new Collection;
-        }
-
-        return Proposal::query()
-            ->select(['id', 'name', 'internal_project_number', 'status'])
-            ->whereDoesntHave('projects', fn ($query) => $query->whereKey($this->projectId))
-            ->orderBy('name')
-            ->orderBy('id')
-            ->get();
-    }
-
-    /**
      * Whether New Concept Note is offered: the viewer may create proposals
-     * and see projects, and this project may take a proposal
-     * (Project::linkableToProposals()). The proposal form checks both again.
+     * and see the Projects screen. Y-17: the new proposal gets a row of its
+     * own at this place (D-93), so there is no project to check for
+     * linkability — a closed or archived place may still be proposed again.
      */
     #[Computed]
     public function canStartConceptNote(): bool
@@ -222,79 +244,6 @@ trait ReadsProjectFunding
 
         return $user !== null
             && $user->can('create', Proposal::class)
-            && $user->can('projects.view')
-            && Project::query()->linkableToProposals()->whereKey($this->projectId)->exists();
-    }
-
-    /**
-     * Link the chosen proposal to this project through LinkProposalProject,
-     * which authorizes on the proposal. A refusal is shown under the picker.
-     */
-    public function attachProposal(): void
-    {
-        $validated = $this->validate([
-            'proposalToAttach' => ['required', 'integer', Rule::exists(Proposal::class, 'id')],
-        ], [
-            'proposalToAttach.required' => __('projects.select_a_proposal_to_link'),
-            'proposalToAttach.integer' => __('common.the_selected_proposal_is_no_longer_available'),
-            'proposalToAttach.exists' => __('common.the_selected_proposal_is_no_longer_available'),
-        ]);
-
-        try {
-            app(LinkProposalProject::class)->handle(Proposal::query()->findOrFail((int) $validated['proposalToAttach']), $this->projectId);
-        } catch (ValidationException $exception) {
-            throw ValidationException::withMessages(['proposalToAttach' => $exception->validator->errors()->all()]);
-        }
-
-        $this->proposalToAttach = '';
-        unset($this->project, $this->attachedProposals, $this->attachableProposals);
-
-        Flux::toast(variant: 'success', text: __('projects.proposal_linked_to_this_project'));
-    }
-
-    /**
-     * Unlink a proposal from this project through UnlinkProposalProject. A
-     * refusal (its last project, reported targets) is shown as a toast and
-     * kept in the error bag under `project`.
-     */
-    public function detachProposal(int $proposalId): void
-    {
-        try {
-            app(UnlinkProposalProject::class)->handle(Proposal::query()->findOrFail($proposalId), $this->projectId);
-        } catch (ValidationException $exception) {
-            $this->setErrorBag($exception->validator->errors());
-            Flux::toast(variant: 'danger', text: $exception->validator->errors()->first());
-
-            return;
-        }
-
-        unset($this->project, $this->attachedProposals, $this->attachableProposals);
-
-        Flux::toast(variant: 'success', text: __('projects.proposal_unlinked_from_this_project'));
-    }
-
-    public function confirmRemoveProposal(int $id): void
-    {
-        $this->removingProposalId = $id;
-        $this->showRemoveProposalModal = true;
-    }
-
-    public function cancelRemoveProposal(): void
-    {
-        $this->removingProposalId = null;
-        $this->showRemoveProposalModal = false;
-    }
-
-    /**
-     * The confirmed removal: runs only on the dialog's own button.
-     */
-    public function removeConfirmedProposal(): void
-    {
-        $id = $this->removingProposalId;
-        $this->cancelRemoveProposal();
-
-        if ($id !== null) {
-            $this->detachProposal($id);
-        }
+            && $user->can('projects.view');
     }
 }

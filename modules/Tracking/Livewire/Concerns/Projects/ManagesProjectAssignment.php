@@ -20,7 +20,7 @@ use Modules\Tracking\Models\Project;
  * Used by projects/show only. The page provides projectId; mount() opens the
  * dialog when the page is reached with ?respond=reject.
  *
- * @property int $projectId
+ * @property int $locationId
  * @property-read Assignment|null $ownerAssignment  #[Computed] ownerAssignment()
  */
 trait ManagesProjectAssignment
@@ -33,12 +33,13 @@ trait ManagesProjectAssignment
     public string $assignmentNote = '';
 
     /**
-     * The owner assignment that stands for this project right now.
+     * The appointment that stands for this place right now (Y-17: the row
+     * is where the responsible is asked and answers).
      */
     #[Computed]
     public function ownerAssignment(): ?Assignment
     {
-        return Project::query()->findOrFail($this->projectId)->currentAssignment('user_id')?->load('assigner');
+        return $this->location->currentAssignment('responsible_employee_id')?->load('assigner');
     }
 
     public function openAssignmentModal(string $mode): void

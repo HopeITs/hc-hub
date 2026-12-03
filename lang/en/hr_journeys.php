@@ -76,7 +76,10 @@ return [
         'mug_done' => 'Delivered.',
         'open_contract' => 'Open contract',
         'create_contract' => 'Create contract',
-        'account-missing' => 'No login account yet. A contract whose work email was already in use creates none. Create it from Access Management.',
+        'account-missing' => 'No login account yet. A contract whose work email was already in use creates none. Create it here.',
+        'create_account' => 'Create login account',
+        'account_created' => 'Login account created with the work email.',
+        'account_email_taken' => 'No account created: the work email is already used by another account.',
         'card-not-valid' => 'The digital card is not valid yet (inactive or disabled). Check it on the ID card tab.',
         'card_help' => 'The digital card works. Print it and hand it to the volunteer, then mark it here.',
         'card_action' => 'Card printed and handed over',
@@ -163,6 +166,10 @@ return [
     ],
 
     'notify' => [
+        'policy_updated' => [
+            'title' => 'A policy was updated',
+            'body' => 'A new version of ":title" came out. Read it and confirm you agree again.',
+        ],
         'onboarding-account-overdue' => [
             'title' => 'Onboarding step overdue',
             'body' => 'The login account for :name is not ready yet. It was due by :date.',
@@ -186,6 +193,14 @@ return [
         'last-contract-ended' => [
             'title' => 'Last contract ended',
             'body' => ":name's last contract ended on :ended. They will be deactivated on :date unless a new contract starts.",
+        ],
+        'roles-suspended' => [
+            'title' => 'Roles suspended',
+            'body' => ':name has no running contract, so these roles were suspended: :roles. They come back by themselves when a contract runs again.',
+        ],
+        'roles-restored' => [
+            'title' => 'Roles restored',
+            'body' => ':name has a running contract again, so these roles were restored: :roles.',
         ],
         'contract-expiring' => [
             'title' => 'Contract renewal reminder',
@@ -230,6 +245,10 @@ return [
         'contracts-awaiting-new-year' => [
             'title' => 'Contracts ended, renewing in the new year',
             'body' => ':count contract(s) have ended and will be renewed automatically on :date: :names.',
+        ],
+        'records-disagree' => [
+            'title' => 'Employee records that disagree',
+            'body' => ':total case(s) need HR: :ended contract(s) still active after their end, :inactive running contract(s) of inactive people, :never_contracted active employee(s) never contracted, :last_contract_ended whose last contract ended, :no_manager position(s) without a direct manager.',
         ],
     ],
 

@@ -121,19 +121,21 @@ test('approval creates no project for a field-work row and the approve dialog pr
     $proposal = Proposal::factory()->create(['status' => ProposalStatus::Submitted]);
     $centered = ProposalLocation::factory()->create(['proposal_id' => $proposal->id, 'city_id' => $this->aleppo, 'program_id' => $this->program->id, 'responsible_employee_id' => $this->employee]);
     $centered->centers()->create(['center_id' => $this->aleppoCenter]);
-    ProposalLocation::factory()->cityWide()->create(['proposal_id' => $proposal->id, 'city_id' => insertHrCity('Homs', 'حمص'), 'program_id' => $this->program->id, 'responsible_employee_id' => $this->employee, 'sort' => 1]);
+    $fieldWork = ProposalLocation::factory()->cityWide()->create(['proposal_id' => $proposal->id, 'city_id' => insertHrCity('Homs', 'حمص'), 'program_id' => $this->program->id, 'responsible_employee_id' => $this->employee, 'sort' => 1]);
 
     $this->actingAs($this->user);
     $preview = app(MaterialiseProposalLocations::class)->preview($proposal);
 
-    expect($preview->createdProjectIds)->toBe([$centered->id])
-        ->and($preview->waitingLocationIds)->toBe([]);
+    // Y-17: approval completes the rows themselves, field work included; both wait for their responsible.
+    expect($preview->approvedLocationIds)->toBe([])
+        ->and($preview->waitingForOwnerLocationIds)->toBe([$centered->id, $fieldWork->id])
+        ->and($preview->waitingForProgramLocationIds)->toBe([]);
 
     Livewire::actingAs(userWithRole('Public Relations Manager'))
         ->test('tracking::proposals.show', ['proposal' => $proposal])
         ->call('openApproveModal', $proposal->id)
-        ->assertSet('approvalLocations.create', 1)
+        ->assertSet('approvalLocations.waiting', 2)
         ->assertSeeHtml('data-test="approve-locations-preview"')
-        ->assertSeeText(trans_choice('proposals.approval_locations_create', 1, ['count' => 1]))
+        ->assertSeeText(trans_choice('proposals.approval_locations_waiting', 2, ['count' => 2]))
         ->assertDontSeeHtml('data-test="approve-no-projects"');
 });

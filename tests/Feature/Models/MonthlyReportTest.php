@@ -21,7 +21,6 @@ use Modules\Tracking\Models\MonthlyReportLineBreakdown;
 use Modules\Tracking\Models\MonthlyReportLineShare;
 use Modules\Tracking\Models\MonthlyReportReopenRequest;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\ReportTemplate;
@@ -60,9 +59,8 @@ test('a monthly report casts its period, status and people', function () {
         ->and($fresh->seen_by_meal_at)->toBeNull();
 });
 
-test('the slug is the template and the month, never the project (Y-03)', function () {
-    $project = Activity::withoutRecording(fn () => Project::factory()->create(['name' => 'Water Network Expansion']));
-    $report = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($project)->create(['period' => '2026-10-01']));
+test('the slug is the template and the month, never the place (Y-03)', function () {
+    $report = reportAtRow(placeRow(), ['period' => '2026-10-01']);
 
     expect($report->slug)->toBe('report-'.$report->report_template_id.'-2026-10')
         ->and($report->getRouteKeyName())->toBe('slug');
@@ -79,40 +77,37 @@ test('a slug made before Y-03 never changes, and its URL still finds the report'
         ->and(MonthlyReport::query()->where('slug', 'water-network-expansion-2026-10')->value('id'))->toBe($report->id);
 });
 
-test('the activity label names the proposals and the place, not the project', function () {
-    $project = Activity::withoutRecording(fn () => Project::factory()->create(['name' => 'Water Network Expansion']));
-    $report = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($project)->create(['period' => '2026-10-01']));
-    DB::table('projects')->where('id', $project->id)->update(['name' => 'Renamed Project']);
+test('the activity label names the proposals and the place', function () {
+    $report = reportAtRow(placeRow(), ['period' => '2026-10-01']);
     DB::table('proposals')->whereIn('id', $report->template->proposals()->pluck('proposals.id'))->update(['name' => 'Clean Water Proposal']);
 
     expect($report->activityLabel())->toStartWith('Clean Water Proposal · ')
-        ->and($report->activityLabel())->toEndWith(' · 2026-10')
-        ->and($report->activityLabel())->not->toContain('Renamed Project');
+        ->and($report->activityLabel())->toEndWith(' · 2026-10');
 });
 
 test('a new monthly report defaults to draft at the database', function () {
-    $projectId = Activity::withoutRecording(fn () => Project::factory()->create()->id);
-    $templateId = Activity::withoutRecording(fn () => ReportTemplate::factory()->create(['project_id' => $projectId])->id);
+    $row = placeRow();
+    $templateId = Activity::withoutRecording(fn () => ReportTemplate::factory()->forPlace($row->place(), $row->proposal)->create()->id);
 
     $id = DB::table('monthly_reports')->insertGetId([
-        'slug' => 'raw-2026-10', 'project_id' => $projectId, 'report_template_id' => $templateId, 'period' => '2026-10-01',
+        'slug' => 'raw-2026-10', 'report_template_id' => $templateId, 'period' => '2026-10-01',
     ]);
 
     expect(DB::table('monthly_reports')->find($id)->status)->toBe('draft');
 });
 
-test('a project has one monthly report per month', function () {
+test('a template has one monthly report per month', function () {
     $report = Activity::withoutRecording(fn () => MonthlyReport::factory()->create(['period' => '2026-10-01']));
 
     expect(fn () => Activity::withoutRecording(fn () => MonthlyReport::factory()->create([
-        'project_id' => $report->project_id, 'period' => '2026-10-01',
+        'report_template_id' => $report->report_template_id, 'period' => '2026-10-01',
     ])))->toThrow(UniqueConstraintViolationException::class);
 });
 
-test('a project with monthly reports cannot be deleted', function () {
+test('a template with monthly reports cannot be deleted', function () {
     $report = Activity::withoutRecording(fn () => MonthlyReport::factory()->create());
 
-    expect(fn () => DB::table('projects')->where('id', $report->project_id)->delete())->toThrow(QueryException::class);
+    expect(fn () => DB::table('report_templates')->where('id', $report->report_template_id)->delete())->toThrow(QueryException::class);
 });
 
 test('a user named on a monthly report cannot be deleted', function () {
@@ -204,15 +199,16 @@ test('an activity entry belongs to its report, one per activity, and keeps its a
         ->and(fn () => DB::table('results')->where('id', $entry->result_id)->delete())->toThrow(QueryException::class);
 });
 
-test('a project activity status is one per project and activity', function () {
+test('a project activity status is one per location row and activity', function () {
     $status = Activity::withoutRecording(fn () => ProjectActivityStatus::factory()->create(['status' => ActivityStatus::Ongoing]));
 
-    $fresh = ProjectActivityStatus::query()->with('project', 'activity', 'monthlyReport')->findOrFail($status->id);
+    $fresh = ProjectActivityStatus::query()->with('project', 'location', 'activity', 'monthlyReport')->findOrFail($status->id);
 
     expect($fresh->status)->toBe(ActivityStatus::Ongoing)
         ->and($fresh->monthlyReport)->toBeInstanceOf(MonthlyReport::class)
+        ->and($fresh->location?->id)->toBe($status->proposal_location_id)
         ->and(fn () => DB::table('project_activity_statuses')->insert([
-            'project_id' => $status->project_id, 'result_id' => $status->result_id, 'status' => 'started', 'monthly_report_id' => $status->monthly_report_id,
+            'proposal_location_id' => $status->proposal_location_id, 'result_id' => $status->result_id, 'status' => 'started', 'monthly_report_id' => $status->monthly_report_id,
         ]))->toThrow(UniqueConstraintViolationException::class);
 });
 

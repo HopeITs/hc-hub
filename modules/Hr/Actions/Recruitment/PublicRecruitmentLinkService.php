@@ -20,7 +20,6 @@ use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
 use Modules\Hr\Support\Recruitment\Exceptions\PublicRecruitmentSubmissionException;
 use Modules\Hr\Support\Recruitment\Exceptions\PublicRecruitmentUnavailableException;
-use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 
 class PublicRecruitmentLinkService
 {
@@ -43,16 +42,15 @@ class PublicRecruitmentLinkService
         $linkMode ??= $campaign->link_mode ?: HiringCampaign::PUBLIC_OPEN;
         $linkMode = $linkMode === HiringCampaign::LEGACY_INVITE_ONLY ? HiringCampaign::INVITE_ONLY : $linkMode;
 
-        // Without an explicit expiry the link lives exactly as long as the
-        // campaign window, which is what HR means almost every time.
+        // P2: without an explicit expiry the link follows the campaign: it
+        // ends when the campaign ends, or stays open while an open-ended one runs.
         $expiresAt = match (true) {
             $expiresAt instanceof CarbonInterface => CarbonImmutable::instance($expiresAt)->endOfDay(),
             filled($expiresAt) => CarbonImmutable::parse($expiresAt)->endOfDay(),
-            $campaign->ends_at !== null && $campaign->ends_at->isFuture() => CarbonImmutable::instance($campaign->ends_at)->endOfDay(),
-            default => CarbonImmutable::now()->addDays((int) RecruitmentConfig::get('recruitment.public_link_default_days', 30))->endOfDay(),
+            default => null,
         };
 
-        if ($expiresAt->lessThanOrEqualTo(now())) {
+        if ($expiresAt?->lessThanOrEqualTo(now())) {
             throw new DomainException(__('hr_recruitment.public_link.errors.future_expiry'));
         }
 
@@ -89,11 +87,11 @@ class PublicRecruitmentLinkService
                 throw new DomainException(__('hr_recruitment.public_link.errors.publish_form'));
             }
 
-            $effectiveExpiry = $lockedCampaign->ends_at && $lockedCampaign->ends_at->lessThan($expiresAt)
+            $effectiveExpiry = $lockedCampaign->ends_at && (! $expiresAt || $lockedCampaign->ends_at->lessThan($expiresAt))
                 ? CarbonImmutable::instance($lockedCampaign->ends_at)
                 : $expiresAt;
 
-            if ($effectiveExpiry->lessThanOrEqualTo(now())) {
+            if ($effectiveExpiry?->lessThanOrEqualTo(now())) {
                 throw new DomainException(__('hr_recruitment.public_link.errors.campaign_ended'));
             }
 
@@ -113,6 +111,7 @@ class PublicRecruitmentLinkService
                 'url_encrypted' => Crypt::encryptString($url),
                 'status' => PublicRecruitmentLink::STATUS_ACTIVE,
                 'expires_at' => $effectiveExpiry,
+                'follows_campaign_end' => $expiresAt === null,
                 'created_by_user_id' => $actor->getKey(),
             ]);
             $lockedCampaign->forceFill(['link_mode' => $linkMode])->save();
@@ -120,14 +119,14 @@ class PublicRecruitmentLinkService
             $this->recordEvent($lockedCampaign, $actor, RecruitmentEventType::PublicLinkChanged->value, 'Public recruitment link generated.', [
                 'public_link_id' => $link->getKey(),
                 'link_mode' => $linkMode,
-                'expires_at' => $effectiveExpiry->toIso8601String(),
+                'expires_at' => $effectiveExpiry?->toIso8601String(),
                 'job_post_version' => $jobVersion->version_no,
                 'form_version' => $formVersion->version_no,
             ]);
             $this->activityLogger->log('public_recruitment_link_generated', $link, $actor, [
                 'campaign_id' => $lockedCampaign->getKey(),
                 'link_mode' => $linkMode,
-                'expires_at' => $effectiveExpiry->toIso8601String(),
+                'expires_at' => $effectiveExpiry?->toIso8601String(),
             ], 'recruitment');
 
             return [
@@ -368,8 +367,7 @@ class PublicRecruitmentLinkService
     public function assertSubmissionLink(PublicRecruitmentLink $link): void
     {
         if ($link->status !== PublicRecruitmentLink::STATUS_ACTIVE
-            || ! $link->expires_at
-            || $link->expires_at->isPast()) {
+            || $link->expires_at?->isPast()) {
             throw PublicRecruitmentSubmissionException::because('link_expired');
         }
 
@@ -404,7 +402,7 @@ class PublicRecruitmentLinkService
             ->where('status', PublicRecruitmentLink::STATUS_ACTIVE)
             ->first();
 
-        if (! $link || ! $link->expires_at || $link->expires_at->isPast()) {
+        if (! $link || $link->expires_at?->isPast()) {
             throw new PublicRecruitmentUnavailableException;
         }
 

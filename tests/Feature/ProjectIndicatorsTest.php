@@ -9,13 +9,14 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
-use Modules\Tracking\Actions\Targets\ScopeIndicatorToProject;
+use Modules\Tracking\Actions\Targets\ScopeIndicatorToLocation;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
 
 beforeEach(function () {
@@ -24,9 +25,13 @@ beforeEach(function () {
     $this->actingAs($this->meal);
 
     $this->program = Program::factory()->create();
-    $this->project = Project::factory()->create(['program_id' => $this->program->id]);
-    $this->proposal = Proposal::factory()->create(['name' => 'Winter WASH Response']);
-    DB::table('project_proposal')->insert(['project_id' => $this->project->id, 'proposal_id' => $this->proposal->id]);
+    // Y-16, D-93: the tab reads the ONE proposal behind the row, so the
+    // framework hangs off that one rather than a pivot-linked extra.
+    $this->row = placeRowFrom(['program_id' => $this->program->id]);
+    $this->project = $this->row;
+    $this->proposal = $this->row->proposal;
+    DB::table('proposals')->where('id', $this->proposal->id)->update(['name' => 'Winter WASH Response']);
+    $this->proposal->refresh();
 
     $proposalNode = Result::factory()->create(['type' => ResultType::Output, 'program_id' => $this->program->id, 'proposal_id' => $this->proposal->id]);
     $this->proposalIndicator = Indicator::factory()->create(['result_id' => $proposalNode->id, 'name' => 'Latrines rehabilitated']);
@@ -35,14 +40,15 @@ beforeEach(function () {
     $this->programIndicator = Indicator::factory()->create(['result_id' => $this->programNode->id, 'name' => 'Hygiene sessions held']);
 });
 
-function projectTargetsTab(User $user, Project $project): Testable
+function projectTargetsTab(User $user, ProposalLocation $project): Testable
 {
-    return Livewire::actingAs($user)->test('tracking::projects.show', ['project' => $project])->set('tab', 'targets');
+    return Livewire::actingAs($user)->test('tracking::projects.show', ['project' => $project->slug])->set('tab', 'targets');
 }
 
-function scopeIndicator(Project $project, Indicator $indicator): Indicator
+function scopeIndicator(ProposalLocation $project, Indicator $indicator): Indicator
 {
-    return app(ScopeIndicatorToProject::class)->handle($project, $indicator->id);
+    // Y-16: the page scopes an indicator to the row now.
+    return app(ScopeIndicatorToLocation::class)->handle($project, $indicator->id);
 }
 
 test('the targets tab lists the indicators of its proposals and of its program framework', function () {
@@ -52,7 +58,7 @@ test('the targets tab lists the indicators of its proposals and of its program f
     ]);
     $elsewhere = Indicator::factory()->create([
         'result_id' => $this->programNode->id,
-        'project_id' => Project::factory()->create(['program_id' => $this->program->id])->id,
+        'proposal_location_id' => placeRowFrom(['program_id' => $this->program->id])->id,
         'name' => 'Pumps repaired elsewhere',
     ]);
 
@@ -67,21 +73,22 @@ test('the targets tab lists the indicators of its proposals and of its program f
     expect($otherProgramIndicator->exists && $elsewhere->exists)->toBeTrue();
 });
 
-test('MEAL scopes a program-framework indicator to the project and it is logged', function () {
+test('MEAL scopes a program-framework indicator to the row and it is logged', function () {
     projectTargetsTab($this->meal, $this->project)
         ->call('scopeIndicator', $this->programIndicator->id)
         ->assertHasNoErrors()
         ->assertSee(__('projects.indicator_scoped_here'));
 
-    expect(DB::table('indicators')->where('id', $this->programIndicator->id)->value('project_id'))->toBe($this->project->id)
+    // Y-16, D-93: the scope is the row's; project_id is left as it was.
+    expect(DB::table('indicators')->where('id', $this->programIndicator->id)->value('proposal_location_id'))->toBe($this->row->id)
         ->and(Activity::query()->where('subject_type', 'indicator')->where('subject_id', $this->programIndicator->id)->exists())->toBeTrue();
 });
 
 test('a project outside the result program is refused', function () {
-    $outsider = Project::factory()->create(['program_id' => Program::factory()->create()->id]);
+    $outsider = placeRowFrom(['program_id' => Program::factory()->create()->id]);
 
     expect(fn () => scopeIndicator($outsider, $this->programIndicator))->toThrow(ValidationException::class);
-    expect(DB::table('indicators')->where('id', $this->programIndicator->id)->value('project_id'))->toBeNull();
+    expect(DB::table('indicators')->where('id', $this->programIndicator->id)->value('proposal_location_id'))->toBeNull();
 });
 
 test('a proposal-framework indicator cannot be scoped from the project page', function () {
@@ -119,7 +126,7 @@ test('users without indicator rights see no scope button and are refused', funct
 test('the targets tab offers a New indicator link to the indicator directory scoped to this project', function () {
     projectTargetsTab($this->meal, $this->project)
         ->assertSeeHtml('data-new-indicator')
-        ->assertSeeHtml('href="'.e(route('indicators.index', ['create' => 1, 'project' => $this->project->id])).'"')
+        ->assertSeeHtml('href="'.e(route('indicators.index', ['create' => 1, 'location' => $this->row->id])).'"')
         ->assertSee(__('projects.new_indicator'));
 });
 

@@ -12,8 +12,8 @@ use Modules\Tracking\Enums\ArStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\TaskPriority;
 use Modules\Tracking\Enums\TaskStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
@@ -105,8 +105,8 @@ class NotificationDemoSeeder extends Seeder
         $tranche = TransfersTracking::query()->where('ar_status', ArStatus::Pending->value)->inRandomOrder()->first();
         $this->at($now->subDay(), fn () => $tranche?->update(['ar_status' => ArStatus::Failed]));
 
-        $project = Project::query()->where('owner_employee_id', '!=', $employeeId)->inRandomOrder()->first();
-        $this->at($now->subMinutes(40), fn () => $project?->update(['owner_employee_id' => $employeeId]));
+        $place = ProposalLocation::query()->where('responsible_employee_id', '!=', $employeeId)->inRandomOrder()->first();
+        $this->at($now->subMinutes(40), fn () => $place?->update(['responsible_employee_id' => $employeeId]));
 
         UserNotification::query()
             ->forUser($recipient)

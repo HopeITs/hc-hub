@@ -33,7 +33,7 @@ beforeEach(function () {
 
 test('the project page has a Team section listing the current team', function () {
     $this->actingAs($this->regular)
-        ->get(route('projects.show', ['project' => $this->project, 'view' => 'team']))
+        ->get(route('projects.show', ['project' => rowFor($this->project), 'view' => 'team']))
         ->assertOk()
         ->assertSee('data-section="team"', false)
         ->assertSee('data-test="project-team"', false)

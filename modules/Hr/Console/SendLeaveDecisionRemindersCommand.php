@@ -36,10 +36,15 @@ use Throwable;
  * Like them it passes RecipientFilter: the copy to city HR is team-wide, so an
  * HR account that muted the `leaves` module is skipped (and nothing is
  * claimed for it); whoever has to decide is always reminded.
+ *
+ * T2: a request still pending after its start day is escalated once more to
+ * the city's HR (hr_leave.notifications.overdue, its own ledger kind).
  */
 class SendLeaveDecisionRemindersCommand extends Command
 {
     public const LEDGER_KIND = 'leave-decision-reminder';
+
+    public const OVERDUE_LEDGER_KIND = 'leave-decision-overdue';
 
     private const AFTER_DAYS = 3;
 
@@ -79,9 +84,69 @@ class SendLeaveDecisionRemindersCommand extends Command
             }
         }
 
-        $this->components->info("Sent {$sent} leave decision reminder(s).");
+        $overdue = $this->escalateOverdue($ledger, $notifications, $filter);
+
+        $this->components->info("Sent {$sent} leave decision reminder(s) and {$overdue} overdue escalation(s).");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * T2: a request still pending once its start day has passed is escalated
+     * to HR in the requester's city, once per HR account (ledger keyed to the
+     * request), whatever reminder went before.
+     */
+    private function escalateOverdue(DeliveryLedger $ledger, LeaveNotificationService $notifications, RecipientFilter $filter): int
+    {
+        $sent = 0;
+
+        foreach ($this->overdueRequests($ledger->today()) as $leave) {
+            $day = $leave->start_at->timezone(config('app.timezone'))->startOfDay();
+            $audience = $notifications->newRequestAudience($leave, $leave->leaveBalance?->contract?->employee?->account);
+
+            foreach ($audience['hr'] as $user) {
+                if ($filter->apply([$user->id], LeaveNotificationService::MODULE, null, [$user->id]) === []) {
+                    continue;
+                }
+
+                if ($ledger->claim(self::OVERDUE_LEDGER_KIND, $user->id, [$leave->id], $day) === []) {
+                    continue;
+                }
+
+                try {
+                    $user->notify(new AppNotification($this->payload($leave, 'overdue')));
+                    $ledger->markDelivered(self::OVERDUE_LEDGER_KIND, $user->id, [$leave->id], $day);
+                    $sent++;
+                } catch (Throwable $e) {
+                    $ledger->release(self::OVERDUE_LEDGER_KIND, $user->id, [$leave->id], $day);
+                    report($e);
+                }
+            }
+        }
+
+        return $sent;
+    }
+
+    /**
+     * Pending, of an active employee, started before today, and not yet escalated.
+     *
+     * @return Collection<int, LeaveRequest>
+     */
+    private function overdueRequests(CarbonInterface $today): Collection
+    {
+        return LeaveRequest::query()
+            ->where('status', LeaveRequestStatus::Pending->value)
+            ->whereDate('start_at', '<', $today->toDateString())
+            ->whereHas('leaveBalance.contract.employee', fn (Builder $employee) => $employee->where('is_active', true))
+            ->whereNotIn('id', DB::table('notification_deliveries')->where('kind', self::OVERDUE_LEDGER_KIND)->select('subject_id'))
+            ->with([
+                'leaveBalance.leaveType',
+                'leaveBalance.contract.employee.account',
+                'leaveBalance.contract.employee.city',
+                'leaveBalance.contract.position.directManager.activeContracts.employee.account',
+            ])
+            ->orderBy('id')
+            ->get();
     }
 
     /**
@@ -129,7 +194,7 @@ class SendLeaveDecisionRemindersCommand extends Command
             kind: NotificationKind::Action,
             module: LeaveNotificationService::MODULE,
             priority: NotificationPriority::Important,
-            key: 'hr_leave.notifications.reminder_'.$type,
+            key: $type === 'overdue' ? 'hr_leave.notifications.overdue' : 'hr_leave.notifications.reminder_'.$type,
             params: [
                 'employee' => ['localized' => ['en' => $employee?->nameForLocale('en') ?? '', 'ar' => $employee?->nameForLocale('ar') ?? '']],
                 'type' => ['localized' => ['en' => (string) $leaveType?->name_en, 'ar' => (string) $leaveType?->name_ar]],

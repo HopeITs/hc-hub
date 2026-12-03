@@ -3,7 +3,6 @@
 use App\Support\Desk\Panels;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
-use Modules\Tracking\Models\Project;
 
 /**
  * @return list<string>
@@ -167,7 +166,7 @@ test('add to desk puts an item on and takes it off, and only items the viewer ma
 
 test('a record page added from its tab puts its register on the desk', function () {
     $user = User::factory()->role('Super Admin')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);
-    $project = Project::factory()->create();
+    $project = placeRow();
 
     $this->actingAs($user)->postJson(route('desk.items.toggle'), ['url' => route('projects.show', $project), 'placed' => true])
         ->assertOk()

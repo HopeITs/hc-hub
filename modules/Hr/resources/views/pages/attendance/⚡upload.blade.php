@@ -252,10 +252,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
 
                 <x-ui.data-table class="mt-4" :caption="__('hr_attendance.upload.device-numbers')">
                     <x-slot:head>
-                        <th>{{ __('hr_attendance.upload.device-no') }}</th>
-                        <th>{{ __('hr_attendance.upload.employee') }}</th>
-                        <th>{{ __('hr_attendance.upload.punches') }}</th>
-                        <th>{{ __('hr_attendance.upload.status') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.device-no') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.employee') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.punches') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.status') }}</th>
                     </x-slot:head>
                     @foreach (array_slice($preview['numbers'], 0, 40) as $row)
                         <tr wire:key="preview-{{ $row['device_no'] }}">
@@ -299,10 +299,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
             @else
                 <x-ui.data-table class="mt-4" :caption="__('hr_attendance.upload.unlinked-title')">
                     <x-slot:head>
-                        <th>{{ __('hr_attendance.upload.device-no') }}</th>
-                        <th>{{ __('hr_attendance.upload.punches') }}</th>
-                        <th>{{ __('hr_attendance.upload.seen') }}</th>
-                        <th>{{ __('hr_attendance.upload.employee-id') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.device-no') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.punches') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.seen') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.employee-id') }}</th>
                     </x-slot:head>
                     @foreach ($unlinked as $row)
                         <tr wire:key="unlinked-{{ $row->device_no }}" data-unlinked="{{ $row->device_no }}">
@@ -331,11 +331,11 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                 <h2 class="font-semibold">{{ __('hr_attendance.upload.recent') }}</h2>
                 <x-ui.data-table class="mt-3" :caption="__('hr_attendance.upload.recent')">
                     <x-slot:head>
-                        <th>{{ __('hr_attendance.upload.file') }}</th>
-                        <th>{{ __('hr_attendance.upload.period') }}</th>
-                        <th>{{ __('hr_attendance.upload.punches') }}</th>
-                        <th>{{ __('hr_attendance.upload.new') }}</th>
-                        <th>{{ __('hr_attendance.upload.by') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.file') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.period') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.punches') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.new') }}</th>
+                        <th scope="col">{{ __('hr_attendance.upload.by') }}</th>
                     </x-slot:head>
                     @foreach ($imports as $import)
                         <tr wire:key="import-{{ $import->id }}">

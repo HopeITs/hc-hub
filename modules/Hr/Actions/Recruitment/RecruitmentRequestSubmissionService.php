@@ -140,18 +140,11 @@ class RecruitmentRequestSubmissionService
         $type = (int) $request->request_type;
         $vacancyScoped = $type === Type::FillVacancy->value;
 
-        $base = RecruitmentRequest::query()
-            ->when($request->exists, fn (Builder $query): Builder => $query->whereKeyNot($request->getKey()))
-            ->where(function (Builder $query) use ($type): void {
-                $query->whereIn('status', self::ACTIVE);
-                if ($type === Type::FillVacancy->value) {
-                    $query->orWhere(fn (Builder $fill): Builder => $fill->blockingFill());
-                }
-            });
+        $base = $this->activeDuplicates($type, $request->exists ? $request->getKey() : null);
 
         if ($vacancyScoped && $request->target_vacancy_id !== null) {
             // Same intention twice, or the opposite intention, on one vacancy.
-            $clash = (clone $base)
+            $clash = $base
                 ->where(function (Builder $subject) use ($request): void {
                     $subject->where('target_vacancy_id', $request->target_vacancy_id)
                         ->orWhereHas('vacancy', fn (Builder $vacancy): Builder => $vacancy->whereKey($request->target_vacancy_id))
@@ -159,7 +152,6 @@ class RecruitmentRequestSubmissionService
                             ->where('target_position_id', $request->target_position_id)->whereNull('target_vacancy_id')
                             ->whereDoesntHave('vacancy'));
                 })
-                ->whereIn('request_type', [Type::FillVacancy->value, Type::CloseVacancy->value])
                 ->first(['request_number']);
 
             if ($clash !== null) {
@@ -177,14 +169,7 @@ class RecruitmentRequestSubmissionService
             return;
         }
 
-        $positionTypes = in_array($type, [Type::FillVacancy->value, Type::CloseVacancy->value], true)
-            ? [Type::FillVacancy->value, Type::CloseVacancy->value]
-            : [$type];
-
-        $clash = $base
-            ->where('target_position_id', $request->target_position_id)
-            ->whereIn('request_type', $positionTypes)
-            ->first(['request_number']);
+        $clash = $base->where('target_position_id', $request->target_position_id)->first(['request_number']);
 
         if ($clash !== null) {
             throw ValidationException::withMessages([
@@ -193,6 +178,69 @@ class RecruitmentRequestSubmissionService
                 ]),
             ]);
         }
+    }
+
+    /**
+     * P1: the request form offers only positions a fill request could still
+     * be submitted for: one with an open vacancy nobody is already filling or
+     * closing, or an empty seat with no such request on the position. The
+     * same rule assertNoActiveDuplicate() applies on submit.
+     *
+     * @param  Builder<Position>  $positions
+     * @return Builder<Position>
+     */
+    public function withoutFillConflictOnPosition(Builder $positions, ?int $except): Builder
+    {
+        $conflicts = $this->activeDuplicates(Type::FillVacancy->value, $except)
+            ->whereColumn('recruitment_requests.target_position_id', 'positions.id');
+
+        return $positions->where(fn (Builder $eligible): Builder => $eligible
+            ->whereHas('vacancies', fn (Builder $vacancies): Builder => $this->withoutFillConflictOnVacancy($vacancies->available(), $except))
+            ->orWhere(fn (Builder $empty): Builder => $empty
+                ->whereDoesntHave('vacancies', fn (Builder $vacancies): Builder => $vacancies->available())
+                ->whereNotExists($conflicts->toBase())));
+    }
+
+    /**
+     * The open vacancies no other active fill or close request already covers.
+     *
+     * @param  Builder<Vacancy>  $vacancies
+     * @return Builder<Vacancy>
+     */
+    public function withoutFillConflictOnVacancy(Builder $vacancies, ?int $except): Builder
+    {
+        $conflicts = $this->activeDuplicates(Type::FillVacancy->value, $except)
+            ->where(fn (Builder $subject): Builder => $subject
+                ->whereColumn('recruitment_requests.target_vacancy_id', 'vacancies.id')
+                ->orWhereColumn('recruitment_requests.id', 'vacancies.created_from_request_id')
+                ->orWhere(fn (Builder $position): Builder => $position
+                    ->whereColumn('recruitment_requests.target_position_id', 'vacancies.position_id')
+                    ->whereNull('target_vacancy_id')
+                    ->whereDoesntHave('vacancy')));
+
+        return $vacancies->whereNotExists($conflicts->toBase());
+    }
+
+    /**
+     * The other requests a request of this type would duplicate: the same
+     * type, or fill and close against each other, still active (or a fill
+     * still blocking its seat).
+     *
+     * @return Builder<RecruitmentRequest>
+     */
+    private function activeDuplicates(int $type, ?int $except): Builder
+    {
+        $fillOrClose = [Type::FillVacancy->value, Type::CloseVacancy->value];
+
+        return RecruitmentRequest::query()
+            ->when($except !== null, fn (Builder $query): Builder => $query->whereKeyNot($except))
+            ->whereIn('request_type', in_array($type, $fillOrClose, true) ? $fillOrClose : [$type])
+            ->where(function (Builder $query) use ($type): void {
+                $query->whereIn('status', self::ACTIVE);
+                if ($type === Type::FillVacancy->value) {
+                    $query->orWhere(fn (Builder $fill): Builder => $fill->blockingFill());
+                }
+            });
     }
 
     private function submitWithin(User $actor, RecruitmentRequest $request): RecruitmentRequest

@@ -4,10 +4,13 @@ use App\Http\Middleware\SetLocale;
 use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\Hr\Actions\Recruitment\PublicRecruitmentApplicationService;
+use Modules\Hr\Actions\Recruitment\PublicRecruitmentLinkService;
 use Modules\Hr\Actions\Recruitment\RecruitmentApplicationFormService;
 use Modules\Hr\Actions\Recruitment\RecruitmentApprovalService;
 use Modules\Hr\Actions\Recruitment\RecruitmentHiringConversionService;
@@ -28,10 +31,13 @@ use Modules\Hr\Enums\RecruitmentRequestStatus;
 use Modules\Hr\Enums\RecruitmentRequestType;
 use Modules\Hr\Enums\RecruitmentScopeType;
 use Modules\Hr\Enums\SalaryPer;
+use Modules\Hr\Enums\ScheduleMode;
 use Modules\Hr\Enums\WorkflowStepKey;
 use Modules\Hr\Models\AnnualLeaveRule;
 use Modules\Hr\Models\ApplicationForm;
 use Modules\Hr\Models\ApplicationFormVersion;
+use Modules\Hr\Models\Checklist;
+use Modules\Hr\Models\ChecklistItem;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\ContractType;
 use Modules\Hr\Models\Employee;
@@ -51,6 +57,10 @@ use Modules\Hr\Models\RecruitmentWorkflowInstanceStep;
 use Modules\Hr\Models\RecruitmentWorkflowStep;
 use Modules\Hr\Models\Vacancy;
 use Modules\Hr\Support\Recruitment\Access;
+use Modules\Hr\Support\Recruitment\ApprovedRequestTerms;
+use Modules\Hr\Support\Recruitment\Exceptions\PublicRecruitmentUnavailableException;
+use Modules\Hr\Support\Recruitment\Notifications\RecruitmentApplicationReceived;
+use Modules\Hr\Support\Recruitment\Notifications\RecruitmentOfferUpdated;
 use Modules\Hr\Support\Recruitment\RecruitmentBootstrap;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 
@@ -225,7 +235,7 @@ test('a fill-vacancy request runs to a hire: approval, offer, acceptance, conver
         'first_name_ar' => 'سارة', 'last_name_ar' => 'الأحمد', 'father_name_ar' => 'محمد', 'mother_name_ar' => 'ليلى',
         'first_name_en' => 'Sara', 'last_name_en' => 'Ahmad', 'father_name_en' => 'Mohammad', 'mother_name_en' => 'Layla',
     ];
-    foreach ($names as $key => $value) {
+    foreach ([...$names, 'marital_status' => 'married', 'date_of_birth' => '1994-02-18', 'city' => 'حمص', 'place_of_birth' => 'Hama'] as $key => $value) {
         $application->answers()->forceCreate(['form_version_id' => $formVersion->id, 'field_key' => $key, 'answer_json' => ['value' => $value]]);
     }
 
@@ -233,7 +243,7 @@ test('a fill-vacancy request runs to a hire: approval, offer, acceptance, conver
     $offer = $offers->create($this->hr, $application, [
         'contractTypeId' => $this->trial->id, 'salary' => '100', 'currency' => Currency::USD->value,
         'salaryPer' => SalaryPer::Month->value, 'startDate' => '2026-12-01', 'endDate' => '2027-02-28',
-        'probationDays' => 0, 'weeklyHours' => 20, 'employmentType' => EmploymentType::PartTime->value,
+        'probationDays' => 30, 'weeklyHours' => 20, 'employmentType' => EmploymentType::PartTime->value,
         'place' => ContractPlace::Onsite->value, 'notes' => 'Trial period first.',
     ]);
     $offer = $offers->send($this->hr, $offer, (int) $offer->current_version_id, null);
@@ -246,18 +256,26 @@ test('a fill-vacancy request runs to a hire: approval, offer, acceptance, conver
     $conversions = app(RecruitmentHiringConversionService::class);
     $conversion = RecruitmentHiringConversion::query()->where('job_offer_id', $offer->id)->firstOrFail();
 
-    // The hire form opens with the eight names the applicant already gave.
+    // The hire form opens with the eight names, marital status and birth date the applicant already gave.
     $prefill = $conversions->prefill($conversion);
     expect($prefill)->toMatchArray([
         'firstNameAr' => 'سارة', 'lastNameAr' => 'الأحمد', 'fatherNameAr' => 'محمد', 'motherNameAr' => 'ليلى',
         'firstNameEn' => 'Sara', 'lastNameEn' => 'Ahmad', 'fatherNameEn' => 'Mohammad', 'motherNameEn' => 'Layla',
+        'maritalStatus' => (string) MaritalStatus::Married->value, 'dob' => '1994-02-18',
+        // The residence is the address, in the column of its own script.
+        'addressAr' => 'حمص', 'addressEn' => '', 'pobEn' => 'Hama', 'pobAr' => '',
     ]);
 
-    $conversions->convert($this->hr, $conversion, ['mode' => 'create', 'employee' => [
+    // HR leaves only the email ticked: IT is asked for nothing else.
+    ChecklistItem::query()->where('onboarding_group', ChecklistItem::GROUP_ELECTRONICS)->update(['onboarding_group' => ChecklistItem::GROUP_OTHER]);
+    $email = ChecklistItem::query()->updateOrCreate(['name' => 'Email'], ['order' => 1, 'onboarding_group' => ChecklistItem::GROUP_ELECTRONICS]);
+    $laptop = ChecklistItem::query()->updateOrCreate(['name' => 'Laptop'], ['order' => 1, 'onboarding_group' => ChecklistItem::GROUP_ELECTRONICS]);
+
+    $conversions->convert($this->hr, $conversion, ['mode' => 'create', 'electronics' => [(string) $email->id], 'employee' => [
         ...collect($prefill)->only(['firstNameEn', 'lastNameEn', 'firstNameAr', 'lastNameAr', 'fatherNameEn', 'fatherNameAr', 'motherNameEn', 'motherNameAr'])->all(),
         'nationality' => Nationality::Syrian->value, 'nationalNumber' => '01234567890',
         'gender' => Gender::Female->value, 'maritalStatus' => MaritalStatus::Single->value,
-        'username' => 'sara.ahmad',
+        'username' => 'sara.ahmad', 'pobEn' => 'Homs', 'addressAr' => $prefill['addressAr'],
     ]]);
 
     $contract = Contract::query()->where('position_id', $this->target->id)->sole();
@@ -267,7 +285,64 @@ test('a fill-vacancy request runs to a hire: approval, offer, acceptance, conver
         ->and($application->fresh()->status)->toBe(RecruitmentApplicationStatus::Hired)
         // The hire takes the seat, and a trial is evaluated, never renewed.
         ->and((int) $this->target->fresh()->exist_emp)->toBe(1)
-        ->and((bool) $contract->auto_renew)->toBeFalse();
+        ->and((bool) $contract->auto_renew)->toBeFalse()
+        ->and(Employee::query()->find($contract->employee_id)->onboardingJourney->electronics_item_ids)->toBe([$email->id])
+        ->and(Checklist::query()->where('employee_id', $contract->employee_id)->where('item_id', $laptop->id)->exists())->toBeFalse();
+
+    // The contract carries what the candidate accepted: a 20-hour week is
+    // flexible (no 9-to-5 day), with the offer's probation and other terms.
+    expect([$contract->probation_days, $contract->other_terms, (int) $contract->schedule_mode, $contract->flex_hours_per_week, (bool) $contract->flex_coordinated_with_manager, (bool) $contract->show_hours_per_day])
+        ->toBe([30, 'Trial period first.', ScheduleMode::Flexible->value, 20, true, false])
+        ->and([$contract->employee->pob_en, $contract->employee->address_ar])->toBe(['Homs', 'حمص']);
+
+    $page = fn (string $view): string => view($view, ['contract' => $contract, 'leaveDays' => 0, 'pageNo' => 1, 'totalPages' => 3])->render();
+    // A trial is its own probation and never prints another; a service contract prints the offer's days instead of three months.
+    expect($page('hr::print.contract-legal.trial.page1'))->toContain('Ms./Mrs.: <strong>')
+        ->and($page('hr::print.contract-legal.trial.page2'))->toContain('Other terms: Trial period first.')->not->toContain('probation period for the second party')
+        ->and($page('hr::print.contract-legal.service.page2'))->toContain('<strong>30 days</strong>')->not->toContain('first 3 months');
+});
+
+test('the offer starts from the approved request, marks what HR changed, and tells the requester it was sent and answered', function () {
+    Notification::fake();
+    $vacancy = ($this->approvedVacancy)();
+    [$campaign, $formVersion, $link] = ($this->campaign)($vacancy);
+    $applicant = RecruitmentApplicant::query()->forceCreate([
+        'full_name' => 'Sara Ahmad', 'email_normalized' => 'sara@example.com', 'phone_normalized' => '0912345678',
+        'city_id' => $this->city->id, 'source' => 'public',
+    ]);
+    $application = RecruitmentApplication::query()->forceCreate([
+        'applicant_id' => $applicant->id, 'campaign_id' => $campaign->id, 'vacancy_id' => $vacancy->id,
+        'form_version_id' => $formVersion->id, 'public_link_id' => $link->id, 'email_normalized' => 'sara@example.com',
+        'status' => RecruitmentApplicationStatus::Selected, 'submitted_at' => now(),
+    ]);
+
+    $approved = ApprovedRequestTerms::forApplication($application);
+    expect($approved)->toMatchArray([
+        'salary' => '100', 'currency' => Currency::USD->value, 'salaryPer' => SalaryPer::Month->value,
+        'contractTypeId' => $this->trial->id, 'place' => ContractPlace::Onsite->value, 'weeklyHours' => 20,
+        'startDate' => '2026-12-01', 'endDate' => '2027-02-28',
+    ])->not->toHaveKey('employmentType');
+
+    $terms = [
+        'contractTypeId' => $this->trial->id, 'salary' => '150.00', 'currency' => Currency::USD->value,
+        'salaryPer' => SalaryPer::Month->value, 'startDate' => '2026-12-01', 'endDate' => '2027-02-28',
+        'probationDays' => 0, 'weeklyHours' => 20, 'employmentType' => EmploymentType::PartTime->value,
+        'place' => ContractPlace::Onsite->value, 'notes' => 'None.',
+    ];
+    // Only the pay differs; an equal amount written differently does not.
+    expect(ApprovedRequestTerms::differences($approved, $terms))->toBe(['salary'])
+        ->and(ApprovedRequestTerms::differences($approved, [...$terms, 'salary' => '100.00']))->toBe([]);
+
+    $offers = app(RecruitmentJobOfferService::class);
+    $offer = $offers->create($this->hr, $application, $terms);
+    $offer = $offers->send($this->hr, $offer, (int) $offer->current_version_id, null);
+    Notification::assertSentTo($this->requester, RecruitmentOfferUpdated::class, fn (RecruitmentOfferUpdated $notice): bool => $notice->event === RecruitmentOfferUpdated::SENT);
+
+    $offers->recordResponse($this->hr, $offer, (int) $offer->current_version_id, 'rejected', null);
+    Notification::assertSentTo($this->requester, RecruitmentOfferUpdated::class, fn (RecruitmentOfferUpdated $notice): bool => $notice->event === RecruitmentOfferUpdated::REJECTED);
+    // The one who acted is never told what he did.
+    Notification::assertNotSentTo($this->hr, RecruitmentOfferUpdated::class);
+    expect((new RecruitmentOfferUpdated($offer, RecruitmentOfferUpdated::SENT))->toArray($this->requester)['body']['en'])->not->toContain('150');
 });
 
 test('a submitted request is re-checked against the requester tree', function () {
@@ -280,6 +355,54 @@ test('a submitted request is re-checked against the requester tree', function ()
         ->toThrow(ValidationException::class);
 
     expect((int) $draft->fresh()->status)->toBe(RecruitmentRequestStatus::Draft->value);
+});
+
+test('a seat another active request is already filling is not offered again', function () {
+    $service = app(RecruitmentRequestSubmissionService::class);
+    $offered = fn (?int $except): bool => $service
+        ->withoutFillConflictOnPosition(Position::query()->whereKey($this->target->id), $except)
+        ->exists();
+
+    expect($offered(null))->toBeTrue();
+
+    $request = $service->submit($this->requester, ($this->draft)());
+
+    expect($offered(null))->toBeFalse()
+        ->and($offered((int) $request->id))->toBeTrue();
+});
+
+test('a new public application tells the requester and the governorate HR who may open it', function () {
+    Notification::fake();
+    $vacancy = ($this->approvedVacancy)();
+    [$campaign, $formVersion, $link] = ($this->campaign)($vacancy);
+    $applicant = RecruitmentApplicant::query()->forceCreate([
+        'full_name' => 'Sara Ahmad', 'email_normalized' => 'sara@example.com', 'phone_normalized' => '0912345678',
+        'city_id' => $this->city->id, 'source' => 'public',
+    ]);
+    $application = RecruitmentApplication::query()->forceCreate([
+        'applicant_id' => $applicant->id, 'campaign_id' => $campaign->id, 'vacancy_id' => $vacancy->id,
+        'form_version_id' => $formVersion->id, 'public_link_id' => $link->id, 'email_normalized' => 'sara@example.com',
+        'status' => RecruitmentApplicationStatus::Submitted, 'submitted_at' => now(),
+    ]);
+    $outsider = User::factory()->create(['employee_id' => Employee::factory()->create(['is_active' => true])->id]);
+
+    (fn () => $this->notifyApplicationReceived($application))->call(app(PublicRecruitmentApplicationService::class));
+
+    Notification::assertSentTo([$this->requester, $this->hr], RecruitmentApplicationReceived::class);
+    Notification::assertNotSentTo($outsider, RecruitmentApplicationReceived::class);
+});
+
+test('a link without an expiry stays open while the campaign runs, and an expired one does not', function () {
+    [, , $link, $token] = ($this->campaign)(($this->approvedVacancy)());
+    $links = app(PublicRecruitmentLinkService::class);
+
+    $link->forceFill(['expires_at' => null, 'follows_campaign_end' => true])->save();
+    expect($links->submissionLink($token)->is($link))->toBeTrue()
+        ->and(PublicRecruitmentLink::query()->unexpired()->whereKey($link->id)->exists())->toBeTrue();
+
+    $link->forceFill(['expires_at' => now()->subDay()])->save();
+    expect(fn () => $links->submissionLink($token))->toThrow(PublicRecruitmentUnavailableException::class)
+        ->and(PublicRecruitmentLink::query()->unexpired()->whereKey($link->id)->exists())->toBeFalse();
 });
 
 test('the form asks for the eight names, each in its own script, before the email', function () {
@@ -313,7 +436,25 @@ test('an application made before the names were asked is prefilled from its full
 
     expect(app(RecruitmentHiringConversionService::class)->prefill($conversion))->toMatchArray([
         'firstNameAr' => 'سارة', 'lastNameAr' => 'الأحمد', 'firstNameEn' => '', 'personalEmail' => 'sara@example.com',
+        'maritalStatus' => '', 'dob' => '',
     ]);
+});
+
+test('the default experience question is free text for any role, and a published form keeps its old choices', function () {
+    $service = app(RecruitmentApplicationFormService::class);
+    $experience = collect($service->defaultFields())->firstWhere('key', 'experience_field');
+
+    expect($experience['type'])->toBe('text')
+        ->and($experience['options'] ?? [])->toBe([]);
+
+    $legacy = [...$experience, 'type' => 'radio', 'options' => [
+        ['value' => 'it', 'label' => ['en' => 'IT', 'ar' => 'تقنية المعلومات']],
+        ['value' => 'programming', 'label' => ['en' => 'Programming', 'ar' => 'البرمجة']],
+    ]];
+    $old = collect($service->normalizeFields([$legacy]))->firstWhere('key', 'experience_field');
+
+    expect($old['type'])->toBe('radio')
+        ->and(array_column($old['options'], 'value'))->toBe(['it', 'programming']);
 });
 
 test('the invitation check answers in words, and sign-in opens the login in the vacancy language', function () {

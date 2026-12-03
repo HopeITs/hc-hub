@@ -7,16 +7,15 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
-use Modules\Tracking\Models\Project;
 
 test('uploading a valid file creates a media row and writes the file to disk', function () {
     Storage::fake('local');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
+    $project = projectWithRow();
     $file = validUpload('signed-agreement.pdf', 100);
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('openCreateFileModal')
         ->set('newFile', $file)
@@ -25,7 +24,7 @@ test('uploading a valid file creates a media row and writes the file to disk', f
         ->call('saveFile')
         ->assertHasNoErrors();
 
-    $media = Media::where('mediable_type', 'project')->where('mediable_id', $project->id)->sole();
+    $media = Media::where('mediable_type', 'proposal_location')->where('mediable_id', rowFor($project)->id)->sole();
 
     expect($media->collection)->toBe(MediaCollection::Agreement)
         ->and($media->type)->toBe(FileType::Pdf)
@@ -39,11 +38,11 @@ test('uploading a valid file creates a media row and writes the file to disk', f
 test('a display name typed without an extension keeps the uploaded files real extension, so the download filename still opens correctly', function () {
     Storage::fake('local');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
+    $project = projectWithRow();
     $file = validUpload('photo.jpg', 100);
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('openCreateFileModal')
         ->set('newFile', $file)
@@ -52,7 +51,7 @@ test('a display name typed without an extension keeps the uploaded files real ex
         ->call('saveFile')
         ->assertHasNoErrors();
 
-    $media = Media::where('mediable_type', 'project')->where('mediable_id', $project->id)->sole();
+    $media = Media::where('mediable_type', 'proposal_location')->where('mediable_id', rowFor($project)->id)->sole();
 
     expect($media->original_name)->toBe('Site visit.jpg');
 });
@@ -61,11 +60,11 @@ test('uploading a file over 5mb is refused on upload and stores no row, disk fil
     Storage::fake('local');
     Storage::fake('tmp-for-tests');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
+    $project = projectWithRow();
     $file = UploadedFile::fake()->create('too-big.pdf', 5121, 'application/pdf');
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('openCreateFileModal')
         ->set('newFile', $file)
@@ -75,20 +74,20 @@ test('uploading a file over 5mb is refused on upload and stores no row, disk fil
         ->call('saveFile')
         ->assertHasErrors('newFile');
 
-    expect(Media::where('mediable_type', 'project')->where('mediable_id', $project->id)->count())->toBe(0)
+    expect(Media::where('mediable_type', 'proposal_location')->where('mediable_id', rowFor($project)->id)->count())->toBe(0)
         ->and(Storage::disk('tmp-for-tests')->allFiles())->toBe([]);
-    Storage::disk('local')->assertDirectoryEmpty('media/projects/'.$project->id);
+    Storage::disk('local')->assertDirectoryEmpty('media/locations/'.rowFor($project)->id);
 });
 
 test('uploading a file with a disallowed extension is refused on upload and stores no row or temporary file', function () {
     Storage::fake('local');
     Storage::fake('tmp-for-tests');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
+    $project = projectWithRow();
     $file = UploadedFile::fake()->create('script.exe', 100, 'application/x-msdownload');
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('openCreateFileModal')
         ->set('newFile', $file)
@@ -98,24 +97,24 @@ test('uploading a file with a disallowed extension is refused on upload and stor
         ->call('saveFile')
         ->assertHasErrors('newFile');
 
-    expect(Media::where('mediable_type', 'project')->where('mediable_id', $project->id)->count())->toBe(0)
+    expect(Media::where('mediable_type', 'proposal_location')->where('mediable_id', rowFor($project)->id)->count())->toBe(0)
         ->and(Storage::disk('tmp-for-tests')->allFiles())->toBe([]);
 });
 
 test('editing a file updates its category and display name only', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
+    $project = projectWithRow();
     $media = Media::factory()->inCollection(MediaCollection::Other)->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $project->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($project)->id,
         'original_name' => 'old-name.pdf',
-        'path' => 'media/projects/'.$project->id.'/original-path.pdf',
+        'path' => 'media/locations/'.rowFor($project)->id.'/original-path.pdf',
         'type' => FileType::Pdf,
         'size' => 12345,
     ]);
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('openEditFileModal', $media->id)
         ->set('fileCategory', MediaCollection::Mou->value)
@@ -127,22 +126,22 @@ test('editing a file updates its category and display name only', function () {
 
     expect($media->collection)->toBe(MediaCollection::Mou)
         ->and($media->original_name)->toBe('New name.pdf')
-        ->and($media->path)->toBe('media/projects/'.$project->id.'/original-path.pdf')
+        ->and($media->path)->toBe('media/locations/'.rowFor($project)->id.'/original-path.pdf')
         ->and($media->disk)->toBe('local')
         ->and($media->size)->toBe(12345);
 });
 
 test('editing a file with a display name that already carries the right extension does not double it', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
+    $project = projectWithRow();
     $media = Media::factory()->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $project->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($project)->id,
         'type' => FileType::Pdf,
     ]);
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('openEditFileModal', $media->id)
         ->set('fileCategory', MediaCollection::Other->value)
@@ -156,17 +155,17 @@ test('editing a file with a display name that already carries the right extensio
 test('deleting a file removes the media row and the file from disk', function () {
     Storage::fake('local');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
-    $path = 'media/projects/'.$project->id.'/doomed.pdf';
+    $project = projectWithRow();
+    $path = 'media/locations/'.rowFor($project)->id.'/doomed.pdf';
     Storage::disk('local')->put($path, 'content');
     $media = Media::factory()->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $project->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($project)->id,
         'path' => $path,
     ]);
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('confirmDeleteFile', $media->id)
         ->call('deleteFile');
@@ -178,18 +177,18 @@ test('deleting a file removes the media row and the file from disk', function ()
 test('the download route streams a file that belongs to the project in the url', function () {
     Storage::fake('local');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
-    $path = 'media/projects/'.$project->id.'/report.pdf';
+    $project = projectWithRow();
+    $path = 'media/locations/'.rowFor($project)->id.'/report.pdf';
     Storage::disk('local')->put($path, 'file contents');
     $media = Media::factory()->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $project->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($project)->id,
         'path' => $path,
         'original_name' => 'report.pdf',
     ]);
 
     $this->actingAs($user)
-        ->get(route('projects.files.download', [$project, $media]))
+        ->get(route('projects.files.download', [rowFor($project), $media]))
         ->assertOk()
         ->assertDownload('report.pdf')
         ->assertHeader('X-Content-Type-Options', 'nosniff');
@@ -200,76 +199,76 @@ test('the download route stops scripted mass downloads but leaves other users un
     Storage::fake('local');
     $user = User::factory()->role('General Manager')->create();
     $colleague = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
-    $path = 'media/projects/'.$project->id.'/report.pdf';
+    $project = projectWithRow();
+    $path = 'media/locations/'.rowFor($project)->id.'/report.pdf';
     Storage::disk('local')->put($path, 'file contents');
     $media = Media::factory()->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $project->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($project)->id,
         'path' => $path,
         'original_name' => 'report.pdf',
     ]);
 
     foreach (range(1, 60) as $attempt) {
-        $this->actingAs($user)->get(route('projects.files.download', [$project, $media]))->assertOk();
+        $this->actingAs($user)->get(route('projects.files.download', [rowFor($project), $media]))->assertOk();
     }
 
     $this->actingAs($user)
-        ->get(route('projects.files.download', [$project, $media]))
+        ->get(route('projects.files.download', [rowFor($project), $media]))
         ->assertStatus(429);
 
     $this->actingAs($colleague)
-        ->get(route('projects.files.download', [$project, $media]))
+        ->get(route('projects.files.download', [rowFor($project), $media]))
         ->assertOk();
 });
 
 test('the download route returns 404 instead of crashing when the media row has no real file on disk', function () {
     Storage::fake('local');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
+    $project = projectWithRow();
     $media = Media::factory()->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $project->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($project)->id,
         'path' => 'media/never-actually-written.pdf',
     ]);
 
     $this->actingAs($user)
-        ->get(route('projects.files.download', [$project, $media]))
+        ->get(route('projects.files.download', [rowFor($project), $media]))
         ->assertNotFound();
 });
 
 test('the download route rejects a media id belonging to a different project', function () {
     Storage::fake('local');
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
-    $otherProject = Project::factory()->create();
+    $project = projectWithRow();
+    $otherProject = projectWithRow();
     $media = Media::factory()->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $otherProject->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($otherProject)->id,
     ]);
 
     $this->actingAs($user)
-        ->get(route('projects.files.download', [$project, $media]))
+        ->get(route('projects.files.download', [rowFor($project), $media]))
         ->assertNotFound();
 });
 
 test('editing and deleting reject a media id belonging to a different project', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
-    $otherProject = Project::factory()->create();
+    $project = projectWithRow();
+    $otherProject = projectWithRow();
     $media = Media::factory()->create([
-        'mediable_type' => 'project',
-        'mediable_id' => $otherProject->id,
+        'mediable_type' => 'proposal_location',
+        'mediable_id' => rowFor($otherProject)->id,
     ]);
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('openEditFileModal', $media->id)
         ->assertNotFound();
 
     Livewire::actingAs($user)
-        ->test('tracking::projects.show', ['project' => $project])
+        ->test('tracking::projects.show', ['project' => rowFor($project)->slug])
         ->set('tab', 'files')
         ->call('confirmDeleteFile', $media->id)
         ->assertNotFound();

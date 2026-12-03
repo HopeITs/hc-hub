@@ -222,14 +222,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
             ->sortBy(fn (AttendanceDevice $device): array => [$health[$device->health()] + ($device->isBlocked() ? 4 : 0), mb_strtolower((string) $device->name)])
             ->values();
 
-        $registered = $devices->pluck('center_id')->filter()->unique();
-
         return [
             'devices' => $devices,
             'sightings' => AttendanceDeviceSighting::query()->orderByDesc('last_seen_at')->limit(20)->get(),
             'centers' => $centers,
-            // Centers with no device yet: where to set one up.
-            'withoutDevice' => $centers->reject(fn (Center $center): bool => $registered->contains($center->id))->values(),
             'host' => (string) parse_url((string) config('app.url'), PHP_URL_HOST),
         ];
     }
@@ -281,6 +277,8 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $tone = ['online' => 'good', 'late' => 'warn', 'silent' => 'critical', 'never' => 'neutral'];
     $icon = ['online' => 'check', 'late' => 'clock', 'silent' => 'exclamation-triangle', 'never' => 'minus'];
+    // HR keeps devices named and in the right center; the technical side (setup values, serials, sync keys, blocking) is IT's, who work as super-admin.
+    $isIt = \Modules\Hr\Support\Employees\HrAccess::isSuperAdmin(auth()->user());
 @endphp
 
 <x-desk.register class="@container" heading-id="hr-attendance-devices-heading" :title="__('hr_attendance.devices.title')" :count="$devices->count()" data-hr-attendance-devices>
@@ -291,24 +289,6 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
 
     <div class="grid gap-y-6">
         <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.lead') }}</p>
-
-        {{-- A device read by the LAN agent never calls, so it is added by its serial. --}}
-        <x-ui.panel class="grid gap-y-3 p-4" data-device-add>
-            <div>
-                <h2 class="font-semibold">{{ __('hr_attendance.devices.add-title') }}</h2>
-                <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.add-help') }}</p>
-            </div>
-            <form wire:submit="addBySerial" class="flex flex-wrap items-start gap-3">
-                <x-ui.form-input wire:model="addSerial" name="addSerial" :label="__('hr_attendance.devices.serial')" dir="ltr" class="w-52" />
-                <x-ui.form-select wire:model="addCenter" name="addCenter" :label="__('hr_attendance.devices.center')" :placeholder="__('hr_attendance.devices.choose-center')" class="w-64">
-                    @foreach ($centers as $center)
-                        <option value="{{ $center->id }}">{{ $center->name }} · {{ $center->city?->name }}</option>
-                    @endforeach
-                </x-ui.form-select>
-                <x-ui.form-input wire:model="addName" name="addName" :label="__('hr_attendance.devices.name')" class="w-48" />
-                <x-ui.button type="submit" size="sm" class="self-end" data-test="device-add">{{ __('hr_attendance.devices.add') }}</x-ui.button>
-            </form>
-        </x-ui.panel>
 
         {{-- A device that called but is not registered: one click to add it. --}}
         @if ($sightings->isNotEmpty())
@@ -355,7 +335,9 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                         <th>{{ __('hr_attendance.devices.device') }}</th>
                         <th>{{ __('hr_attendance.devices.center') }}</th>
                         <th>{{ __('hr_attendance.devices.state') }}</th>
-                        <th>{{ __('hr_attendance.devices.key-title') }}</th>
+                        @if ($isIt)
+                            <th>{{ __('hr_attendance.devices.key-title') }}</th>
+                        @endif
                         <th>{{ __('hr_attendance.devices.last-seen') }}</th>
                         <th>{{ __('hr_attendance.devices.last-punch') }}</th>
                         <th><span class="sr-only">{{ __('hr_attendance.devices.actions') }}</span></th>
@@ -366,7 +348,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                         @endphp
                         <tr wire:key="device-{{ $device->id }}" data-health="{{ $state }}" data-device="{{ $device->serial }}">
                             @if ($editingId === $device->id)
-                                <td colspan="7">
+                                <td colspan="{{ $isIt ? 7 : 6 }}">
                                     <form wire:submit="saveDevice" class="flex flex-wrap items-start gap-3">
                                         <x-ui.form-input wire:model="editName" :label="__('hr_attendance.devices.name')" class="w-56" />
                                         <x-ui.form-select wire:model="editCenter" :label="__('hr_attendance.devices.center')" :placeholder="__('hr_attendance.devices.choose-center')" class="w-64">
@@ -397,7 +379,20 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                                     @else
                                         <x-ui.tone-badge :tone="$tone[$state]" :icon="$icon[$state]">{{ __('hr_attendance.devices.health.'.$state) }}</x-ui.tone-badge>
                                     @endif
+                                    @if ($state === 'silent')
+                                        <span class="mt-1 block text-xs {{ $muted }}">
+                                            @if ($device->last_seen_at)
+                                                {{ __('hr_attendance.devices.silent-since', ['time' => $device->last_seen_at->diffForHumans()]) }}
+                                            @endif
+                                            {{ $isIt ? __('hr_attendance.devices.silent-help') : __('hr_attendance.devices.tell-it') }}
+                                        </span>
+                                    @elseif ($state === 'never')
+                                        <span class="mt-1 block text-xs {{ $muted }}">{{ $isIt ? __('hr_attendance.devices.never-help') : __('hr_attendance.devices.never-help-hr') }}</span>
+                                    @elseif (! $device->last_punch_at)
+                                        <span class="mt-1 block text-xs {{ $muted }}">{{ __('hr_attendance.devices.no-punch-yet') }}</span>
+                                    @endif
                                 </x-ui.data-table.cell>
+                                @if ($isIt)
                                 <x-ui.data-table.cell :label="__('hr_attendance.devices.key-title')">
                                     @if ($device->hasAgentKey())
                                         <span class="block font-semibold tabular-nums" dir="ltr">{{ __('hr_attendance.devices.key-masked', ['hint' => $device->agent_key_hint]) }}</span>
@@ -419,12 +414,15 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                                         <x-ui.button tone="ghost" size="sm" wire:click="createKey({{ $device->id }})" data-test="device-key-create">{{ __('hr_attendance.devices.key-create') }}</x-ui.button>
                                     @endif
                                 </x-ui.data-table.cell>
+                                @endif
                                 <x-ui.data-table.cell :label="__('hr_attendance.devices.last-seen')"><span class="text-sm tabular-nums">{{ $device->last_seen_at?->diffForHumans() ?? '—' }}</span></x-ui.data-table.cell>
                                 <x-ui.data-table.cell :label="__('hr_attendance.devices.last-punch')"><bdi class="text-sm tabular-nums">{{ $device->last_punch_at?->format('d/m/Y H:i') ?? '—' }}</bdi></x-ui.data-table.cell>
                                 <x-ui.data-table.cell>
                                     <div class="flex flex-wrap justify-end gap-1">
                                         <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="edit({{ $device->id }})" :aria-label="__('hr_attendance.devices.edit')" data-test="device-edit" />
+                                        @if ($isIt)
                                         <x-ui.button tone="ghost" size="sm" :icon="$device->isBlocked() ? 'lock-open' : 'no-symbol'" wire:click="toggleBlock({{ $device->id }})" :aria-label="$device->isBlocked() ? __('hr_attendance.devices.unblock') : __('hr_attendance.devices.block')" data-test="device-block" />
+                                        @endif
                                         <x-ui.confirm-action :title="__('hr_attendance.devices.remove-confirm')" confirm="removeDevice({{ $device->id }})" :confirm-label="__('hr_attendance.devices.remove')" tone="danger">
                                             <x-ui.button tone="ghost" size="sm" icon="trash" :aria-label="__('hr_attendance.devices.remove')" data-test="device-remove" />
                                         </x-ui.confirm-action>
@@ -435,7 +433,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                         {{-- A key just made: shown once, here, and never again. --}}
                         @if ($newKey && $keyForId === $device->id)
                             <tr wire:key="device-key-{{ $device->id }}" data-new-key>
-                                <td colspan="7">
+                                <td colspan="{{ $isIt ? 7 : 6 }}">
                                     <p class="font-semibold">{{ __('hr_attendance.devices.key-shown-once') }}</p>
                                     <div class="mt-2 flex flex-wrap items-center gap-2">
                                         <code class="select-all rounded bg-zinc-100 px-3 py-2 font-semibold dark:bg-white/10" dir="ltr">{{ $newKey }}</code>
@@ -451,20 +449,26 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
             @endif
         </x-ui.panel>
 
-        {{-- Centers with no device yet --}}
-        @if ($withoutDevice->isNotEmpty())
-            <x-ui.panel class="p-4" data-centers-without-device>
-                <h2 class="font-semibold">{{ __('hr_attendance.devices.without-title') }}</h2>
-                <p class="mt-1 text-sm {{ $muted }}">{{ __('hr_attendance.devices.without-help') }}</p>
-                <p class="mt-3 flex flex-wrap gap-2">
-                    @foreach ($withoutDevice as $center)
-                        <x-ui.tone-badge tone="neutral"><bdi>{{ $center->name }} · {{ $center->city?->name }}</bdi></x-ui.tone-badge>
-                    @endforeach
-                </p>
+        @if ($isIt)
+            {{-- A device read by the LAN agent never calls, so it is added by its serial. --}}
+            <x-ui.panel class="grid gap-y-3 p-4" data-device-add>
+                <div>
+                    <h2 class="font-semibold">{{ __('hr_attendance.devices.add-title') }}</h2>
+                    <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.add-help') }}</p>
+                </div>
+                <form wire:submit="addBySerial" class="flex flex-wrap items-start gap-3">
+                    <x-ui.form-input wire:model="addSerial" name="addSerial" :label="__('hr_attendance.devices.serial')" dir="ltr" class="w-52" />
+                    <x-ui.form-select wire:model="addCenter" name="addCenter" :label="__('hr_attendance.devices.center')" :placeholder="__('hr_attendance.devices.choose-center')" class="w-64">
+                        @foreach ($centers as $center)
+                            <option value="{{ $center->id }}">{{ $center->name }} · {{ $center->city?->name }}</option>
+                        @endforeach
+                    </x-ui.form-select>
+                    <x-ui.form-input wire:model="addName" name="addName" :label="__('hr_attendance.devices.name')" class="w-48" />
+                    <x-ui.button type="submit" size="sm" class="self-end" data-test="device-add">{{ __('hr_attendance.devices.add') }}</x-ui.button>
+                </form>
             </x-ui.panel>
-        @endif
 
-        {{-- What to type on the device --}}
+            {{-- What to type on the device --}}
         <x-ui.panel class="grid gap-y-3 p-4" data-device-setup>
             <h2 class="font-semibold">{{ __('hr_attendance.devices.setup-title') }}</h2>
             <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.setup-intro') }}</p>
@@ -478,5 +482,6 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
             <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.setup-where') }}</p>
             <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.setup-after') }}</p>
         </x-ui.panel>
+        @endif
     </div>
 </x-desk.register>

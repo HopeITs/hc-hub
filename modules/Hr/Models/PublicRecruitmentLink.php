@@ -6,6 +6,7 @@ namespace Modules\Hr\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +22,7 @@ use Modules\Hr\Actions\Recruitment\RecruitmentScopeResolver;
  * @property string|null $url_encrypted
  * @property string $status
  * @property mixed $expires_at
+ * @property bool $follows_campaign_end
  * @property int $created_by_user_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -76,7 +78,18 @@ class PublicRecruitmentLink extends Model
 
     protected function casts(): array
     {
-        return ['expires_at' => 'datetime'];
+        return ['expires_at' => 'datetime', 'follows_campaign_end' => 'boolean'];
+    }
+
+    /**
+     * P2: still open: no expiry (it follows the campaign) or one in the future.
+     *
+     * @param  Builder<PublicRecruitmentLink>  $query
+     * @return Builder<PublicRecruitmentLink>
+     */
+    public function scopeUnexpired(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $dates): Builder => $dates->whereNull('expires_at')->orWhere('expires_at', '>', now()));
     }
 
     public function scopeVisibleTo(Builder $query, User $user): Builder

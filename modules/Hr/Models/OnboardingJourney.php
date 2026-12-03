@@ -30,6 +30,7 @@ use Modules\Core\Models\User;
  * @property mixed|null $manager_orientation_completed_at
  * @property int|null $manager_orientation_completed_by
  * @property int|null $electronics_deliverer_id
+ * @property list<int>|null $electronics_item_ids
  * @property mixed|null $completed_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -50,6 +51,7 @@ class OnboardingJourney extends Model
             'manager_orientation_scheduled_for' => 'date',
             'manager_orientation_completed_at' => 'datetime',
             'completed_at' => 'datetime',
+            'electronics_item_ids' => 'array',
         ];
     }
 

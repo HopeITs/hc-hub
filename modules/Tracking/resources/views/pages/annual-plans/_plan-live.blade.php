@@ -30,7 +30,7 @@
     $counts = ['done' => 0, 'on_track' => 0, 'late' => 0, 'suspended' => 0];
     foreach ($plan->items as $item) {
         foreach ($centres as $centre) {
-            if (! in_array(\Modules\Tracking\Support\MealCoverage::cityIdOf($centre), $item->cityIds(), true)) { continue; }
+            if (! in_array($centre->city_id, $item->cityIds(), true)) { continue; }
             $key = $execution->status($centre, $item)['key'];
             if ($key === 'cancelled') { $key = 'late'; }
             if (isset($counts[$key])) { $counts[$key]++; }
@@ -38,7 +38,7 @@
     }
     $people = ['m' => 0, 'f' => 0, 'd' => 0, 'months' => []];
     foreach ($centres as $centre) {
-        $latest = $execution->updates()->filter(fn ($u) => $u->project_id === $centre->id && $u->status->isOnThePlan())->sortByDesc('month')->first();
+        $latest = $execution->updates()->filter(fn ($u) => $u->proposal_location_id === $centre->id && $u->status->isOnThePlan())->sortByDesc('month')->first();
         if ($latest) { $people['m'] += (int) $latest->males; $people['f'] += (int) $latest->females; $people['d'] += (int) $latest->with_disability; $people['months'][$latest->month->format('Y-m')] = $latest->month; }
     }
     $peopleText = count($people['months']) > 1
@@ -50,7 +50,7 @@
 <div class="flex flex-col gap-4 p-5">
     <div class="flex flex-wrap items-center gap-2.5">
         <div class="min-w-0 flex-1"><h2 class="text-lg font-bold">{{ __('annual_plans.live.title') }}</h2><p class="text-sm text-desk-ink-2">{{ __('annual_plans.live.intro') }}</p></div>
-        @if (count($centres) < count($execution->projects()))<x-ui.tag>{{ __('annual_plans.live.own_centre_only') }}</x-ui.tag>@endif
+        @if (count($centres) < count($execution->locations()))<x-ui.tag>{{ __('annual_plans.live.own_centre_only') }}</x-ui.tag>@endif
     </div>
     <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5">
         <div class="flex flex-col gap-0.5 rounded-lg border border-desk-line bg-paper p-3" data-test="live-count-done"><b class="text-2xl font-bold tabular-nums text-status-good">{{ $counts['done'] }}</b><span class="text-xs text-desk-ink-2">{{ __('annual_plans.live.stat_done') }}</span></div>
@@ -70,7 +70,7 @@
     <div class="flex flex-col gap-2.5">
         @forelse ($items as $item)
             @php
-                $itemCentres = array_values(array_filter($centres, fn ($centre) => in_array(\Modules\Tracking\Support\MealCoverage::cityIdOf($centre), $item->cityIds(), true)));
+                $itemCentres = array_values(array_filter($centres, fn ($centre) => in_array($centre->city_id, $item->cityIds(), true)));
                 $total = (int) $item->batches->sum('planned_count') * count($itemCentres);
                 $held = array_sum(array_map(fn ($centre) => $execution->held($centre, $item), $itemCentres));
                 $expected = array_sum(array_map(fn ($centre) => $execution->plannedToDate($centre, $item), $itemCentres));
@@ -81,7 +81,7 @@
                     <span class="min-w-0 flex-1"><b dir="auto">{{ $item->activity?->statement }}</b><span class="block text-xs text-desk-ink-3">{{ $item->is_single_week ? trans_choice('annual_plans.wf.single_weeks', $item->batches->count(), ['count' => $item->batches->count()]) : trans_choice('annual_plans.wf.batches', $item->batches->count(), ['count' => $item->batches->count()]) }} · {{ $item->counted((int) $item->batches->sum('planned_count')) }} {{ __('annual_plans.live.per_centre') }}@if ($execution->isDoneEverywhere($item)) · <b class="text-status-good">{{ __('annual_plans.live.done_everywhere') }}</b>@endif</span></span>
                     @foreach ($itemCentres as $centre)
                         @php $status = $execution->status($centre, $item); @endphp
-                        <x-ui.chip :tone="$tones[$status['key']]" :title="$centre->name" :data-centre-status="$status['key']">{{ $centre->name }}: {{ $statusText($status) }}</x-ui.chip>
+                        <x-ui.chip :tone="$tones[$status['key']]" :title="$centre->label()" :data-centre-status="$status['key']">{{ $centre->label() }}: {{ $statusText($status) }}</x-ui.chip>
                     @endforeach
                 </summary>
                 <div class="flex flex-col gap-1 px-4 pb-3 text-xs text-desk-ink-2">
@@ -97,7 +97,7 @@
                             $entries = collect($execution->entriesFor($centre, $item))->groupBy(fn ($row) => $row['week']->toDateString());
                             $last = $execution->lastReportedMonday($centre);
                         @endphp
-                        <div class="ap-wrow"><span dir="auto">{{ $centre->name }}</span><div class="ap-wline">
+                        <div class="ap-wrow"><span dir="auto">{{ $centre->label() }}</span><div class="ap-wline">
                             @foreach ($mondays as $monday)
                                 @php
                                     $rows = $entries->get($monday->toDateString(), collect());
@@ -106,7 +106,7 @@
                                     $reported = $last !== null && $monday->lte($last);
                                     $offPlan = $reported && (($isPlanned && ($top === null || ! $top['entry']->status->isActive())) || (! $isPlanned && $top !== null && $top['entry']->status->isActive()));
                                 @endphp
-                                <i class="{{ ! $reported ? 'is-future' : ($top ? 'is-'.$top['entry']->status->value : '') }} {{ $offPlan ? 'is-off' : '' }} {{ $monday->equalTo($thisWeek) ? 'is-today' : '' }}" title="{{ $centre->name }} · {{ $monday->translatedFormat('j M') }}{{ $top ? ' · '.$top['entry']->status->label() : '' }}"></i>
+                                <i class="{{ ! $reported ? 'is-future' : ($top ? 'is-'.$top['entry']->status->value : '') }} {{ $offPlan ? 'is-off' : '' }} {{ $monday->equalTo($thisWeek) ? 'is-today' : '' }}" title="{{ $centre->label() }} · {{ $monday->translatedFormat('j M') }}{{ $top ? ' · '.$top['entry']->status->label() : '' }}"></i>
                             @endforeach
                         </div></div>
                     @endforeach
@@ -115,7 +115,7 @@
                 @if ($reasons->isNotEmpty())
                     <div class="flex flex-col gap-1 px-4 pb-3.5 text-sm"><b>{{ __('annual_plans.live.reasons') }}</b>
                         @foreach ($reasons as [$centre, $row])
-                            <span class="text-desk-ink-2" dir="auto">{{ $centre->name }} · {{ __('annual_plans.wf.week_of', ['date' => $row['week']->translatedFormat('j M')]) }} · {{ $row['entry']->status->label() }}@if ($row['entry']->new_week) → {{ $row['entry']->new_week->translatedFormat('j M') }}@endif: “{{ $row['entry']->reason }}”</span>
+                            <span class="text-desk-ink-2" dir="auto">{{ $centre->label() }} · {{ __('annual_plans.wf.week_of', ['date' => $row['week']->translatedFormat('j M')]) }} · {{ $row['entry']->status->label() }}@if ($row['entry']->new_week) → {{ $row['entry']->new_week->translatedFormat('j M') }}@endif: “{{ $row['entry']->reason }}”</span>
                         @endforeach
                     </div>
                 @endif

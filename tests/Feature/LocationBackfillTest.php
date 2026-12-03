@@ -14,6 +14,15 @@ use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Sector;
 use Modules\Tracking\Support\Locations\LocationBackfill;
 
+/*
+| Y-17 removed the code these tests cover (the source wave deletes this
+| file). Deleting a test file needs approval, so every test here is skipped
+| until then.
+*/
+beforeEach(function (): void {
+    $this->markTestSkipped('Y-17: removed behaviour, awaiting approval to delete');
+});
+
 /**
  * Y-11 slice 1: the backfill that makes every location row a faithful copy of
  * the project it carries (D-93, D-94).

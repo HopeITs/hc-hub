@@ -22,7 +22,7 @@ function proposalStatusWriters(): array
         'modules/Tracking/Actions/Proposals/TransitionProposal.php',
         'modules/Tracking/Actions/Proposals/CorrectProposalStatus.php',
         'modules/Tracking/Actions/Proposals/ApproveProposal.php',
-        'modules/Tracking/Actions/Projects/ActivateProject.php',
+        'modules/Tracking/Actions/Locations/ActivateLocation.php',
     ];
 }
 

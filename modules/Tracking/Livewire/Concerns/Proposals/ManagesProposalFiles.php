@@ -19,6 +19,7 @@ use Modules\Tracking\Actions\Proposals\DeleteProposalFile;
 use Modules\Tracking\Actions\Proposals\SaveProposalFile;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * The documents on proposals/show: the proposal's own files (upload, edit,
@@ -139,9 +140,10 @@ trait ManagesProposalFiles
     #[Computed]
     public function projectFiles(): Collection
     {
-        $projectIds = $this->projects->modelKeys();
+        // Y-16 (D-93): grant paper is filed on the place, not the project.
+        $locationIds = $this->projects->modelKeys();
 
-        if ($projectIds === []) {
+        if ($locationIds === []) {
             return new Collection;
         }
 
@@ -149,8 +151,8 @@ trait ManagesProposalFiles
 
         return Media::query()
             ->select(['id', 'mediable_type', 'mediable_id', 'collection', 'disk', 'path', 'original_name', 'type', 'size', 'uploaded_at', 'uploaded_by'])
-            ->where('mediable_type', 'project')
-            ->whereIn('mediable_id', $projectIds)
+            ->where('mediable_type', 'proposal_location')
+            ->whereIn('mediable_id', $locationIds)
             ->whereIn('collection', array_map(fn (MediaCollection $collection): string => $collection->value, $this->visibleGrantPaper()))
             ->with('uploader:id,email,employee_id')
             ->orderByDesc('uploaded_at')
@@ -293,7 +295,7 @@ trait ManagesProposalFiles
     {
         return $media->mediable_type === 'proposal'
             ? route('proposals.files.download', [$this->proposal, $media])
-            : route('projects.files.download', [Project::query()->findOrFail($media->mediable_id), $media]);
+            : route('projects.files.download', [ProposalLocation::query()->findOrFail($media->mediable_id), $media]);
     }
 
     public function closeFileModal(): void

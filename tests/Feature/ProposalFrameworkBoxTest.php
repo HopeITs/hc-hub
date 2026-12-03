@@ -1,7 +1,6 @@
 <?php
 
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -16,7 +15,6 @@ use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\Assumption;
 use Modules\Tracking\Models\Indicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\Risk;
@@ -27,8 +25,7 @@ beforeEach(function () {
     $this->travelTo('2026-11-18');
     $this->program = Program::factory()->create();
     $this->proposal = Proposal::factory()->create(['status' => ProposalStatus::ProposalDraft]);
-    $projectId = Project::factory()->create(['program_id' => $this->program->id])->id;
-    DB::table('project_proposal')->insert(['project_id' => $projectId, 'proposal_id' => $this->proposal->id]);
+    placeRowFrom(['program_id' => $this->program->id], proposal: $this->proposal);
     $this->meal = mealManager();
 });
 

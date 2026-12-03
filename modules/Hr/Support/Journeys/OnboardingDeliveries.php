@@ -21,10 +21,14 @@ use Modules\Hr\Models\Employee;
  * the journey, "other" items count for completion without a deadline, the Mug
  * (after_probation) is outside the journey, and "exit" items are returns.
  *
- * Who delivers: the electronics are handed over by IT of the volunteer's city.
- * With one IT person it is that person; with several, HR picks one for the
- * volunteer (OnboardingJourneys::chooseElectronicsDeliverer); with none the
- * step is blocked. Every other group uses the city's default deliverers
+ * Which electronics: the ones asked for this person, kept on their journey
+ * (electronics_item_ids): what HR left ticked on the hire page. Null asks for
+ * every item (older journeys, and ones started outside a hire).
+ *
+ * Who delivers an electronics item: the person HR picked for this volunteer
+ * (OnboardingJourneys::chooseElectronicsDeliverer), else whoever the city's
+ * delivery list names for that item, else the city's only IT person. With
+ * nobody the item waits for HR. Every other group uses the city's default deliverers
  * (DefaultDeliverable), and the items of those groups are the ones the city
  * names there.
  */
@@ -38,11 +42,9 @@ class OnboardingDeliveries
     public function group(Employee $employee, string $group): array
     {
         $electronics = $group === ChecklistItem::GROUP_ELECTRONICS;
-        $deliverer = $electronics ? $this->electronicsDeliverer($employee) : null;
 
         $entries = $electronics
-            ? ChecklistItem::query()->where('onboarding_group', $group)->orderBy('id')->get()
-                ->map(fn (ChecklistItem $item): array => ['id' => (int) $item->id, 'name' => (string) $item->name, 'deliverer' => $deliverer])
+            ? $this->electronicsEntries($employee)
             : $this->defaultEntries($employee, $group);
 
         $delivered = $entries->isEmpty()
@@ -57,9 +59,12 @@ class OnboardingDeliveries
         $items = $entries->map(fn (array $entry): array => $entry + ['delivered' => $delivered->has($entry['id'])])->values();
         $missing = $items->reject(fn (array $item): bool => $item['delivered'])->values();
 
+        // HR unticked every item at the hire: nothing to wait for.
+        $noneNeeded = $electronics && $employee->onboardingJourney?->electronics_item_ids === [];
+
         return [
-            'configured' => $items->isNotEmpty(),
-            'complete' => $items->isNotEmpty() && $missing->isEmpty(),
+            'configured' => $noneNeeded || $items->isNotEmpty(),
+            'complete' => $noneNeeded || ($items->isNotEmpty() && $missing->isEmpty()),
             'items' => $items,
             'missing' => $missing,
         ];
@@ -90,19 +95,56 @@ class OnboardingDeliveries
     }
 
     /**
-     * The IT person who hands the electronics over: the one HR picked for this
-     * volunteer (while still IT of the city), or the only one there is.
+     * People HR may pick to hand the electronics over: IT of the volunteer's
+     * city, plus whoever the city's delivery list names for electronics.
+     *
+     * @return Collection<int, Employee>
+     */
+    public function electronicsCandidates(Employee $volunteer): Collection
+    {
+        $named = $volunteer->city_id === null
+            ? collect()
+            : DefaultDeliverable::query()
+                ->where('city_id', $volunteer->city_id)
+                ->whereHas('item', fn ($item) => $item->where('onboarding_group', ChecklistItem::GROUP_ELECTRONICS))
+                ->with('employee.account')
+                ->get()
+                ->pluck('employee')
+                ->filter(fn (?Employee $employee): bool => $employee !== null && $employee->is_active && $employee->id !== $volunteer->id);
+
+        return $this->itStaff($volunteer)->concat($named)->unique('id')->sortBy('id')->values();
+    }
+
+    /**
+     * The single person handing every electronics item over, or null when it
+     * is several people (the city names different ones per item) or nobody.
      */
     public function electronicsDeliverer(Employee $volunteer): ?Employee
     {
-        $staff = $this->itStaff($volunteer);
-        $chosenId = $volunteer->onboardingJourney?->electronics_deliverer_id;
+        $people = $this->group($volunteer, ChecklistItem::GROUP_ELECTRONICS)['items']
+            ->pluck('deliverer')
+            ->filter()
+            ->unique('id');
 
-        if ($chosenId !== null && ($chosen = $staff->firstWhere('id', $chosenId))) {
-            return $chosen;
-        }
+        return $people->count() === 1 ? $people->first() : null;
+    }
 
-        return $staff->count() === 1 ? $staff->first() : null;
+    /**
+     * Whether a person may open the hand-over page: IT by position, anyone the
+     * delivery list names, anyone with something waiting for them. The rows
+     * themselves are scoped to the person (ChecklistWorkflow), so this only
+     * decides who sees the page, not what they can touch.
+     */
+    public function mayHandOut(int $employeeId): bool
+    {
+        return Employee::query()
+            ->whereKey($employeeId)
+            ->whereHas('contracts', fn ($contract) => $contract
+                ->activeNow()
+                ->whereHas('position.department', fn ($department) => $department->where('code', self::IT_DEPARTMENT_CODE)))
+            ->exists()
+            || DefaultDeliverable::query()->where('employee_id', $employeeId)->exists()
+            || Checklist::query()->where('delivered_id', $employeeId)->where('delivered_status', 'pending')->exists();
     }
 
     /**
@@ -147,6 +189,69 @@ class OnboardingDeliveries
             ->whereDate('start_date', '<=', $today->toDateString())
             ->get()
             ->contains(fn ($contract): bool => ! $contract->isTrial());
+    }
+
+    /**
+     * Every electronics item of the delivery list, in order.
+     *
+     * @return Collection<int, ChecklistItem>
+     */
+    public function electronicsItems(): Collection
+    {
+        return ChecklistItem::query()->where('onboarding_group', ChecklistItem::GROUP_ELECTRONICS)->orderBy('id')->get();
+    }
+
+    /**
+     * What to store for a chosen set of electronics: only real electronics
+     * items, and null when that is all of them, so an item added to the list
+     * later is asked for too.
+     *
+     * @param  array<int, mixed>|null  $ids
+     * @return list<int>|null
+     */
+    public function electronicsSelection(?array $ids): ?array
+    {
+        if ($ids === null) {
+            return null;
+        }
+
+        $all = $this->electronicsItems()->pluck('id')->map(fn ($id): int => (int) $id);
+        $wanted = array_map('intval', $ids);
+        $kept = $all->filter(fn (int $id): bool => in_array($id, $wanted, true))->values()->all();
+
+        return count($kept) === $all->count() ? null : $kept;
+    }
+
+    /** @return Collection<int, array{id: int, name: string, deliverer: ?Employee}> */
+    private function electronicsEntries(Employee $volunteer): Collection
+    {
+        // Only what HR left ticked at the hire; a journey started before
+        // that, or outside a hire, asks for every item.
+        $chosenItems = $volunteer->onboardingJourney?->electronics_item_ids;
+        $items = $this->electronicsItems()
+            ->when($chosenItems !== null, fn (Collection $items) => $items->whereIn('id', array_map('intval', $chosenItems))->values());
+
+        $defaults = $volunteer->city_id === null || $items->isEmpty()
+            ? collect()
+            : DefaultDeliverable::query()
+                ->where('city_id', $volunteer->city_id)
+                ->whereIn('item_id', $items->pluck('id'))
+                ->with('employee.account')
+                ->orderBy('id')
+                ->get()
+                ->groupBy('item_id');
+
+        $staff = $this->itStaff($volunteer);
+        $chosenId = $volunteer->onboardingJourney?->electronics_deliverer_id;
+        $chosen = $chosenId !== null ? $this->electronicsCandidates($volunteer)->firstWhere('id', $chosenId) : null;
+        $only = $staff->count() === 1 ? $staff->first() : null;
+
+        return $items->map(function (ChecklistItem $item) use ($defaults, $chosen, $only, $volunteer): array {
+            $named = $defaults->get($item->id)?->pluck('employee')
+                ->first(fn (?Employee $employee): bool => $employee !== null && $employee->is_active && $employee->id !== $volunteer->id);
+
+            return ['id' => (int) $item->id, 'name' => (string) $item->name, 'deliverer' => $chosen ?? $named ?? $only];
+        })->values();
     }
 
     /** @return Collection<int, array{id: int, name: string, deliverer: ?Employee}> */

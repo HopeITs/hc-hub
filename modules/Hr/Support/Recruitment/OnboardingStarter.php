@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Recruitment;
 
+use Closure;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\OnboardingJourney;
+use Modules\Hr\Support\Journeys\OnboardingDeliveries;
+use Modules\Hr\Support\Journeys\OnboardingJourneys;
 
 /**
  * Starts a hire's onboarding journey: the old OnboardingJourneys::startForContract(),
@@ -16,16 +19,55 @@ use Modules\Hr\Models\OnboardingJourney;
  * journey (orientation, card hand-over) belongs to that area.
  *
  * Only a first real contract starts a journey, and only once per employee.
+ * The electronics asked for are what HR left ticked at the hire (item ids);
+ * null asks for every item. A new journey puts each item on its deliverer's
+ * list straight away.
  */
 final class OnboardingStarter
 {
     /** The old OnboardingJourneys::ORIENTATION_DAYS (DEC-09). */
     public const ORIENTATION_DAYS = 14;
 
+    /**
+     * HR's electronics choice while the hire saves its contract: the contract
+     * observer (JourneyHooks) starts the journey on that save, before the
+     * hand-off runs, so it reads the choice from here.
+     *
+     * @var array{electronics: array<int, int|string>|null}|null
+     */
+    private static ?array $held = null;
+
     public function __construct(private readonly ActivityLogger $activity) {}
 
-    public function __invoke(Employee $employee, Contract $contract): ?OnboardingJourney
+    /**
+     * Run $callback (the hire's contract save) with HR's electronics choice
+     * held for any journey it starts.
+     *
+     * @template T
+     *
+     * @param  array<int, int|string>|null  $electronics
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public static function holdingElectronics(?array $electronics, Closure $callback): mixed
     {
+        $previous = self::$held;
+        self::$held = ['electronics' => $electronics];
+
+        try {
+            return $callback();
+        } finally {
+            self::$held = $previous;
+        }
+    }
+
+    /**
+     * @param  array<int, int|string>|null  $electronics
+     */
+    public function __invoke(Employee $employee, Contract $contract, ?array $electronics = null): ?OnboardingJourney
+    {
+        $electronics ??= self::$held['electronics'] ?? null;
+
         if ((int) $contract->type === ContractTypeEnum::Draft->value) {
             return null;
         }
@@ -48,12 +90,15 @@ final class OnboardingStarter
             'contract_id' => $contract->getKey(),
             'started_at' => now(),
             'orientation_due_on' => $start->copy()->addDays(self::ORIENTATION_DAYS)->toDateString(),
+            'electronics_item_ids' => app(OnboardingDeliveries::class)->electronicsSelection($electronics),
         ])->save();
 
         $this->activity->log('onboarding_started', $journey, properties: [
             'employee_id' => $employee->getKey(),
             'contract_id' => $contract->getKey(),
         ], logName: 'onboarding');
+
+        app(OnboardingJourneys::class)->assignElectronics($employee->unsetRelation('onboardingJourney'));
 
         return $journey;
     }

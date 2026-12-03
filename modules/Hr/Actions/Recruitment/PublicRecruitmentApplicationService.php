@@ -15,9 +15,11 @@ use Modules\Hr\Models\RecruitmentApplicant;
 use Modules\Hr\Models\RecruitmentApplicantFile;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentCampaignInvite;
+use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\Exceptions\PublicRecruitmentSubmissionException;
 use Modules\Hr\Support\Recruitment\Exceptions\UnsafeRecruitmentFileException;
 use Modules\Hr\Support\Recruitment\Jobs\SendRecruitmentResponseReceipt;
+use Modules\Hr\Support\Recruitment\Notifications\RecruitmentApplicationReceived;
 use Modules\Hr\Support\Recruitment\SecurityMonitor;
 use Modules\Hr\Support\Recruitment\Text;
 use Throwable;
@@ -297,6 +299,10 @@ class PublicRecruitmentApplicationService
                 rescue(fn () => SendRecruitmentResponseReceipt::dispatch($result['application']->getKey()));
             }
 
+            if (! $result['idempotent']) {
+                DB::afterCommit(fn () => rescue(fn () => $this->notifyApplicationReceived($result['application'])));
+            }
+
             return $result;
         } catch (PublicRecruitmentSubmissionException $exception) {
             throw $exception;
@@ -311,6 +317,27 @@ class PublicRecruitmentApplicationService
 
             throw PublicRecruitmentSubmissionException::because('server_error');
         }
+    }
+
+    /**
+     * P3: the governorate's HR who may open this application, and the manager
+     * the position was requested for, learn a new application came in. A
+     * retried (idempotent) submission tells nobody again.
+     */
+    private function notifyApplicationReceived(RecruitmentApplication $application): void
+    {
+        $request = $application->vacancy?->createdFromRequest;
+        $requesterId = $request?->actual_requester_user_id ?? $request?->requester_user_id;
+        $scopes = app(RecruitmentScopeResolver::class);
+        $role = $scopes->governorateHrRole($request?->scope_city_id === null ? null : (int) $request->scope_city_id);
+
+        Access::broadcastRecipientsQuery()
+            ->get()
+            ->filter(fn (User $user): bool => (int) $user->getKey() === (int) $requesterId
+                || (Access::activeRoleIs($user, $role)
+                    && Access::hasActivePermission($user, 'recruitment-applicants.view')
+                    && $scopes->canAccessApplication($user, $application)))
+            ->each(fn (User $user) => $user->notify(new RecruitmentApplicationReceived((int) $application->applicant_id)));
     }
 
     /** @param array<string, mixed> $input */

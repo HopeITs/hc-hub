@@ -8,6 +8,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Modules\Hr\Actions\Contracts\ActivateEmployeeForContract;
 use Modules\Hr\Actions\Recruitment\RecruitmentHiringConversionService as Conversions;
 use Modules\Hr\Enums\Gender;
 use Modules\Hr\Enums\MaritalStatus;
@@ -18,6 +19,7 @@ use Modules\Hr\Livewire\Concerns\Recruitment\AuthorizesRecruitment;
 use Modules\Hr\Livewire\Concerns\Recruitment\ResolvesJobOffers;
 use Modules\Hr\Models\RecruitmentHiringConversion;
 use Modules\Hr\Support\Employees\EnumLabel;
+use Modules\Hr\Support\Journeys\OnboardingDeliveries;
 
 /*
  * Hire the candidate whose offer was accepted: create the employee (or link
@@ -53,7 +55,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
 
     public string $confirmText = '';
 
-    public function mount(int $offerId, Conversions $conversions): void
+    /** @var list<string> the electronics items IT will be asked for (a new employee): all ticked, HR unticks what is not needed */
+    public array $electronics = [];
+
+    public function mount(int $offerId, Conversions $conversions, OnboardingDeliveries $deliveries): void
     {
         $this->requirePermission('recruitment-applicants.convert-hires');
         $this->offerId = $offerId;
@@ -66,6 +71,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
         Gate::authorize('convert', $conversion);
 
         $this->employee = $conversions->prefill($conversion);
+        $this->electronics = $deliveries->electronicsItems()->pluck('id')->map(fn ($id): string => (string) $id)->all();
 
         // A member of staff who signed in to apply is that employee: linking
         // is preselected. No other match is ever preselected.
@@ -107,7 +113,31 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
             'blockers' => $converted ? [] : $conversions->blockers($conversion),
             'matches' => $converted ? collect() : $conversions->matches($conversion, $this->employee['nationalNumber'] ?? null),
             'needsSessionDuration' => (int) $conversion->jobOfferVersion?->salary_per === SalaryPer::Session->value,
+            'canCreateLoginAccount' => $converted && $conversion->employee !== null && $conversion->employee->account === null && Gate::allows('update', $conversion->employee),
+            // A new employee's onboarding asks IT for the ones ticked (OnboardingDeliveries).
+            'electronicsItems' => $converted ? collect() : app(OnboardingDeliveries::class)->electronicsItems(),
         ];
+    }
+
+    /**
+     * The guided account step: HR creates the hire's login (work email from the username), the
+     * same one a contract would make.
+     */
+    public function createLoginAccount(ActivateEmployeeForContract $activation): void
+    {
+        $conversion = $this->resolveConversion()->load('employee');
+        abort_unless($conversion->isConverted() && $conversion->employee !== null, 404);
+        Gate::authorize('update', $conversion->employee);
+
+        $result = $activation->ensureAccount($conversion->employee);
+
+        unset($this->conversion, $this->state);
+
+        $this->toast(match ($result) {
+            ActivateEmployeeForContract::ACCOUNT_CREATED => __('hr_journeys.onboarding.account_created'),
+            ActivateEmployeeForContract::EMAIL_TAKEN => __('hr_journeys.onboarding.account_email_taken'),
+            default => __('hr_journeys.nothing_changed'),
+        }, $result !== ActivateEmployeeForContract::EMAIL_TAKEN);
     }
 
     /**
@@ -150,6 +180,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                 'employee' => $this->employee,
                 'confirmNotDuplicate' => $this->confirmNotDuplicate,
                 'sessionDuration' => $this->sessionDuration,
+                // Linking asks for every item: whether a journey starts at
+                // all depends on the contracts the employee already has.
+                ...($this->mode === Conversions::MODE_CREATE ? ['electronics' => $this->electronics] : []),
             ]);
         } catch (ValidationException $exception) {
             foreach ($exception->errors() as $field => $messages) {
@@ -374,6 +407,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                                 @endforeach
                             </x-ui.form-select>
                             <x-ui.form-input wire:model="employee.dob" :label="__('hr_employees.fields.dob')" type="date" />
+                            <x-ui.form-input wire:model="employee.pobEn" :label="__('hr_employees.fields.pob_en')" dir="ltr" />
+                            <x-ui.form-input wire:model="employee.pobAr" :label="__('hr_employees.fields.pob_ar')" dir="rtl" />
+                            <x-ui.form-input wire:model="employee.addressEn" :label="__('hr_employees.fields.address_en')" dir="ltr" />
+                            <x-ui.form-input wire:model="employee.addressAr" :label="__('hr_employees.fields.address_ar')" dir="rtl" />
                             <x-ui.form-input wire:model="employee.username" :label="__('hr_employees.fields.username')" :help="__('hr_recruitment.applicant_ui.conversions.username_hint')" dir="ltr" required />
                             <x-ui.form-input wire:model="employee.personalPhone" :label="__('hr_employees.fields.personal_phone')" type="tel" dir="ltr" />
                             <x-ui.form-input wire:model="employee.personalEmail" :label="__('hr_employees.fields.personal_email')" type="email" dir="ltr" />
@@ -399,6 +436,20 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                                 <option value="{{ $value }}">{{ $label }}</option>
                             @endforeach
                         </x-ui.form-select>
+                    </div>
+                </x-ui.panel>
+            @endif
+
+            {{-- What IT will be asked to hand over (the onboarding journey's electronics step): all ticked, HR unticks what this person does not need. --}}
+            @if ($mode === Conversions::MODE_CREATE && $state['electronicsItems']->isNotEmpty())
+                <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.electronics_title')" data-test="convert-electronics">
+                    <div class="space-y-3 p-4">
+                        <div class="flex flex-wrap gap-x-4 gap-y-2">
+                            @foreach ($state['electronicsItems'] as $item)
+                                <flux:checkbox wire:model="electronics" value="{{ $item->id }}" :label="$item->name" />
+                            @endforeach
+                        </div>
+                        <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.conversions.electronics_hint') }}</p>
                     </div>
                 </x-ui.panel>
             @endif

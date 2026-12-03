@@ -6,24 +6,25 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ProjectStatus;
-use Modules\Tracking\Models\Project;
 
 beforeEach(function () {
     Storage::fake('local');
     $this->ownerEmployee = insertHrEmployee();
     $this->owner = userWithRole('Team Member', $this->ownerEmployee);
-    $this->project = Project::factory()->create(['user_id' => $this->ownerEmployee]);
-    $this->show = fn (User $user) => Livewire::actingAs($user)->test('tracking::projects.show', ['project' => $this->project]);
+    $this->project = projectWithRow(['user_id' => $this->ownerEmployee]);
+    $this->show = fn (User $user) => Livewire::actingAs($user)->test('tracking::projects.show', ['project' => rowFor($this->project)->slug]);
     $this->index = fn (User $user) => Livewire::actingAs($user)->test('tracking::projects.index');
+    // Y-16 (D-93): the directory's actions name the location row.
+    $this->rowId = rowFor($this->project)->id;
 });
 
 test('a Team Member cannot edit someone else\'s project or file on it', function () {
-    ($this->index)(userWithRole('Team Member'))->call('openEditModal', $this->project->id)->assertForbidden();
+    ($this->index)(userWithRole('Team Member'))->call('openEditModal', $this->rowId)->assertForbidden();
     ($this->show)(userWithRole('Team Member'))->call('openCreateFileModal')->assertForbidden();
 });
 
 test('the owner edits their project and uploads a file, but cannot archive it', function () {
-    ($this->index)($this->owner)->call('openEditModal', $this->project->id)->assertOk();
+    ($this->index)($this->owner)->call('openEditModal', $this->rowId)->assertOk();
 
     ($this->show)($this->owner)
         ->call('openCreateFileModal')
@@ -33,32 +34,38 @@ test('the owner edits their project and uploads a file, but cannot archive it', 
         ->call('saveFile')
         ->assertHasNoErrors();
 
-    ($this->index)($this->owner)->call('confirmArchive', $this->project->id)->assertForbidden();
+    ($this->index)($this->owner)->call('confirmArchive', $this->rowId)->assertForbidden();
 });
 
-test('an owner\'s edit keeps the project\'s program and owner', function () {
-    $otherProgram = Program::factory()->create();
-
-    ($this->index)($this->owner)
-        ->call('openEditModal', $this->project->id)
-        ->set('name', 'Renamed by owner')
-        ->set('programId', (string) $otherProgram->id)
-        ->set('userId', (string) insertHrEmployee())
+test('an owner\'s edit offers no program or owner field, so it cannot move the place', function () {
+    // Y-17: the place, its program and its responsible come from the proposal
+    // (D-93), so the delivery form has no field for any of them — the owner
+    // edits what delivery owns and nothing else.
+    $page = ($this->index)($this->owner)
+        ->call('openEditModal', $this->rowId)
+        ->assertDontSeeHtml('wire:model="programId"')
+        ->assertDontSeeHtml('wire:model="userId"')
+        ->assertDontSeeHtml('wire:model="name"')
+        ->set('description', 'Rewritten by the owner')
         ->call('saveProject')
         ->assertHasNoErrors();
 
-    expect($this->project->fresh())
-        ->name->toBe('Renamed by owner')
+    expect(property_exists($page->instance(), 'name'))->toBeFalse()
+        ->and(property_exists($page->instance(), 'programId'))->toBeFalse()
+        ->and(property_exists($page->instance(), 'userId'))->toBeFalse();
+
+    expect(rowFor($this->project)->fresh())
+        ->description->toBe('Rewritten by the owner')
         ->program_id->toBe($this->project->program_id)
-        ->user_id->toBe($this->ownerEmployee);
+        ->responsible_employee_id->toBe($this->ownerEmployee);
 });
 
 test('an owner cannot archive a project', function () {
     ($this->index)($this->owner)
-        ->call('confirmArchive', $this->project->id)
+        ->call('confirmArchive', $this->rowId)
         ->assertForbidden();
 
-    expect($this->project->fresh()->status)->not->toBe(ProjectStatus::Archived);
+    expect(rowFor($this->project)->fresh()->status)->not->toBe(ProjectStatus::Archived);
 });
 
 test('a program manager edits any project in their program', function () {
@@ -66,15 +73,17 @@ test('a program manager edits any project in their program', function () {
     $programManager = userWithRole('Team Member', $managerEmployee);
     Program::query()->whereKey($this->project->program_id)->update(['manager_id' => $managerEmployee]);
 
-    ($this->index)($programManager)->call('openEditModal', $this->project->id)->assertOk();
+    ($this->index)($programManager)->call('openEditModal', $this->rowId)->assertOk();
 });
 
-test('managers archive and restore projects', function () {
+test('managers archive and restore places', function () {
     $manager = userWithRole('Managers');
+    // Y-17: archiving writes the location row, not the project.
+    $row = rowFor($this->project);
 
-    ($this->index)($manager)->call('confirmArchive', $this->project->id)->call('archiveProject');
-    expect($this->project->fresh()->status)->toBe(ProjectStatus::Archived);
+    ($this->index)($manager)->call('confirmArchive', $this->rowId)->call('archiveProject');
+    expect($row->fresh()->status)->toBe(ProjectStatus::Archived);
 
-    ($this->index)($manager)->call('restoreProject', $this->project->id);
-    expect($this->project->fresh()->status)->not->toBe(ProjectStatus::Archived);
+    ($this->index)($manager)->call('restoreProject', $this->rowId);
+    expect($row->fresh()->status)->not->toBe(ProjectStatus::Archived);
 });

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\Program as HrProgram;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 use Symfony\Component\HttpFoundation\Response;
 
 test('syncing mirrors every hr program under its hr id, inactive ones included', function () {
@@ -61,13 +61,13 @@ test('syncing refreshes a renamed program but keeps its strategy and manager', f
 
 test('a program removed from hr keeps its mirror and the delivery under it', function () {
     $program = Program::factory()->create();
-    Project::factory()->create(['program_id' => $program->id]);
+    placeRow(['program_id' => $program->id]);
     DB::table('programs')->where('id', $program->id)->delete();
 
     Program::syncFromHr();
 
     expect(Program::query()->find($program->id))->not->toBeNull()
-        ->and(Project::query()->where('program_id', $program->id)->count())->toBe(1);
+        ->and(ProposalLocation::query()->where('program_id', $program->id)->count())->toBe(1);
 })->skip('Obsolete since one database (A2): Program::syncFromHr and the SyncProgramsFromHr middleware are gone; programs are Core rows loaded by hub:import-hr.');
 
 test('syncing never writes to hr', function () {

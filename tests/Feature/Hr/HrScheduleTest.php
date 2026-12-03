@@ -83,3 +83,19 @@ test('the mail-list starters queue runs every morning, after the attendance remi
         ->and($events['mail-lists:queue-starters']->withoutOverlapping)->toBeTrue()
         ->and($events['mail-lists:queue-starters']->onOneServer)->toBeTrue();
 });
+
+test('the weekly seat check runs on Sunday morning without writing', function () {
+    $check = collect(hrScheduledEvents())->first(fn (Event $event, string $command): bool => str_starts_with($command, 'positions:recount-seats') && str_contains($command, '--check'));
+
+    expect($check)->not->toBeNull()
+        ->and($check->expression)->toBe('5 6 * * 0')
+        ->and($check->onOneServer)->toBeTrue();
+});
+
+test('the employee integrity guard runs every night after the contract runs', function () {
+    $check = collect(hrScheduledEvents())->first(fn (Event $event, string $command): bool => str_starts_with($command, 'employees:integrity-check') && str_contains($command, '--check'));
+
+    expect($check)->not->toBeNull()
+        ->and($check->expression)->toBe('0 22 * * *')
+        ->and($check->onOneServer)->toBeTrue();
+});

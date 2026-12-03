@@ -10,6 +10,7 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Strategy;
 
@@ -32,8 +33,8 @@ test('projects can be filtered by search city program owner and status', functio
     $water = Program::factory()->create(['name' => 'Water Security']);
     $shelter = Program::factory()->create(['name' => 'Safe Shelter']);
 
-    Project::factory()->active()->create(['name' => 'Aleppo Wells', 'city_id' => $aleppo, 'program_id' => $water->id, 'user_id' => $firstOwner]);
-    Project::factory()->closed()->create(['name' => 'Homs Shelter', 'city_id' => $homs, 'program_id' => $shelter->id, 'user_id' => $secondOwner]);
+    rowFor(Project::factory()->active()->create(['name' => 'Aleppo Wells', 'city_id' => $aleppo, 'program_id' => $water->id, 'user_id' => $firstOwner]));
+    rowFor(Project::factory()->closed()->create(['name' => 'Homs Shelter', 'city_id' => $homs, 'program_id' => $shelter->id, 'user_id' => $secondOwner]));
 
     Livewire::actingAs($user)
         ->test('tracking::projects.index')
@@ -56,8 +57,8 @@ test('projects can be filtered by strategy across every one of its programs', fu
     $water = Program::factory()->create(['name' => 'Water Security', 'strategy_id' => $waterStrategy->id]);
     $shelter = Program::factory()->create(['name' => 'Safe Shelter', 'strategy_id' => $otherStrategy->id]);
 
-    Project::factory()->create(['name' => 'Aleppo Wells', 'program_id' => $water->id]);
-    Project::factory()->create(['name' => 'Homs Shelter', 'program_id' => $shelter->id]);
+    projectWithRow(['name' => 'Aleppo Wells', 'program_id' => $water->id]);
+    projectWithRow(['name' => 'Homs Shelter', 'program_id' => $shelter->id]);
 
     $this->actingAs($user)
         ->get(route('projects.index', ['strategy' => $waterStrategy->id]))
@@ -68,8 +69,8 @@ test('projects can be filtered by strategy across every one of its programs', fu
 
 test('the status URL filter selects projects by lifecycle state', function () {
     $user = User::factory()->role('General Manager')->create();
-    Project::factory()->active()->create(['name' => 'Active Water Network']);
-    Project::factory()->closed()->create(['name' => 'Closed Shelter Project']);
+    rowFor(Project::factory()->active()->create(['name' => 'Active Water Network']));
+    rowFor(Project::factory()->closed()->create(['name' => 'Closed Shelter Project']));
 
     $this->actingAs($user)
         ->get(route('projects.index', ['status' => ProjectStatus::Active->value]))
@@ -87,9 +88,9 @@ test('the stage URL filter selects the projects the Desk puts on that stage, and
     $this->travelTo('2026-11-06 09:00:00');
     $user = User::factory()->role('General Manager')->create();
     $running = Project::factory()->status(ProjectStatus::Active)->create(['name' => 'Running Water Network', 'end_date' => '2027-06-30']);
-    $running->proposals()->attach(Proposal::factory()->create(['status' => ProposalStatus::Approved]));
+    rowFor($running, Proposal::factory()->create(['name' => 'Running Water Network', 'status' => ProposalStatus::Approved]));
     $fundraising = Project::factory()->create(['name' => 'Draft Shelter Project']);
-    $fundraising->proposals()->attach(Proposal::factory()->create(['status' => ProposalStatus::ProposalDraft]));
+    rowFor($fundraising, Proposal::factory()->create(['name' => 'Draft Shelter Project', 'status' => ProposalStatus::ProposalDraft]));
 
     $this->actingAs($user)
         ->get(route('projects.index', ['stage' => 5]))
@@ -105,134 +106,22 @@ test('the stage URL filter selects the projects the Desk puts on that stage, and
         ->assertSeeHtml('href="'.route('projects.index', ['stage' => 5]).'"');
 });
 
-test('a project is created as a dateless draft with independent beneficiary targets', function () {
+/*
+| Y-17: the four cases that drove the create form are gone with it — §8 of
+| the [contract] drops `projects.create`, so nothing creates a place by hand
+| (a place exists because a proposal has it, D-84/D-87). They are named in
+| the Y-17 handoff: creating a dateless draft with independent targets,
+| normalising nullable details, the create form's required fields, and a
+| centre HR does not know.
+*/
+
+test('the edit form loads what the place delivers and saves it, keeping its status', function () {
+    // Y-17: the form changes the description, the five targets and the
+    // sectors. The name, the placement, the owner and the dates are not
+    // offered — a place is named by where it is, placed by its proposal and
+    // dated by the grant.
     $user = User::factory()->role('General Manager')->create();
-    $city = insertHrCity();
-    $owner = insertHrEmployee();
-    $program = Program::factory()->create(['manager_id' => $owner]);
-
-    Livewire::actingAs($user)
-        ->test('tracking::projects.index')
-        ->call('openCreateModal')
-        ->set('sectorIds', newProjectSectorIds())
-        ->set('name', '  Idlib Water Network  ')
-        ->set('description', '  Restores reliable household water access.  ')
-        ->set('targetBeneficiaries', '1000')
-        ->set('targetMen', '180')
-        ->set('targetWomen', '220')
-        ->set('targetBoys', '140')
-        ->set('targetGirls', '160')
-        ->set('centerId', (string) insertHrCenter($city))
-        ->set('programId', (string) $program->id)
-        ->set('userId', (string) $owner)
-        ->call('saveProject')
-        ->assertHasNoErrors()
-        ->assertSet('showProjectModal', false);
-
-    $project = Project::query()->where('name', 'Idlib Water Network')->sole();
-
-    expect($project->description)->toBe('Restores reliable household water access.')
-        ->and($project->status)->toBe(ProjectStatus::Draft)
-        ->and($project->start_date)->toBeNull()
-        ->and($project->end_date)->toBeNull()
-        ->and($project->target_beneficiaries)->toBe(1000)
-        ->and($project->targetDemographicTotal())->toBe(700)
-        ->and($project->city_id)->toBe($city)
-        ->and($project->program_id)->toBe($program->id)
-        ->and($project->user_id)->toBe($owner);
-});
-
-test('nullable project details are normalized before saving', function () {
-    $user = User::factory()->role('General Manager')->create();
-    $city = insertHrCity();
-    $owner = insertHrEmployee();
-    $program = Program::factory()->create(['manager_id' => $owner]);
-
-    Livewire::actingAs($user)
-        ->test('tracking::projects.index')
-        ->call('openCreateModal')
-        ->set('sectorIds', newProjectSectorIds())
-        ->set('name', 'Project without targets')
-        ->set('description', '   ')
-        ->set('centerId', (string) insertHrCenter($city))
-        ->set('programId', (string) $program->id)
-        ->set('userId', (string) $owner)
-        ->call('saveProject')
-        ->assertHasNoErrors();
-
-    $project = Project::query()->where('name', 'Project without targets')->sole();
-
-    expect($project->description)->toBeNull()
-        ->and($project->start_date)->toBeNull()
-        ->and($project->end_date)->toBeNull()
-        ->and($project->target_beneficiaries)->toBeNull()
-        ->and($project->targetDemographicTotal())->toBeNull();
-});
-
-test('creating a project requires a name a center a program and an owner', function () {
-    $user = User::factory()->role('General Manager')->create();
-
-    Livewire::actingAs($user)
-        ->test('tracking::projects.index')
-        ->call('openCreateModal')
-        ->set('sectorIds', newProjectSectorIds())
-        ->set('name', '')
-        ->set('centerId', '')
-        ->set('programId', '')
-        ->set('userId', '')
-        ->call('saveProject')
-        ->assertHasErrors(['name', 'centerId', 'programId', 'userId']);
-
-    expect(Project::query()->count())->toBe(0);
-});
-
-test('a project cannot be placed at a center that does not exist in hr', function () {
-    $user = User::factory()->role('General Manager')->create();
-
-    Livewire::actingAs($user)
-        ->test('tracking::projects.index')
-        ->call('openCreateModal')
-        ->set('sectorIds', newProjectSectorIds())
-        ->set('name', 'Ghost Center Project')
-        ->set('centerId', '999999')
-        ->set('programId', (string) Program::factory()->create()->id)
-        ->set('userId', (string) $user->id)
-        ->call('saveProject')
-        ->assertHasErrors(['centerId']);
-
-    expect(Project::query()->count())->toBe(0);
-});
-
-test('project lifecycle dates and targets reject invalid values', function () {
-    $user = User::factory()->role('General Manager')->create();
-    $city = insertHrCity();
-    $owner = insertHrEmployee();
-    $program = Program::factory()->create(['manager_id' => $owner]);
-
-    Livewire::actingAs($user)
-        ->test('tracking::projects.index')
-        ->call('openCreateModal')
-        ->set('sectorIds', newProjectSectorIds())
-        ->set('name', 'Invalid Project')
-        ->set('centerId', (string) insertHrCenter($city))
-        ->set('programId', (string) $program->id)
-        ->set('userId', (string) $owner)
-        ->set('startDate', '2026-09-10')
-        ->set('endDate', '2026-09-09')
-        ->set('targetBeneficiaries', '-1')
-        ->set('targetMen', '1.5')
-        ->set('targetWomen', '-2')
-        ->set('targetBoys', 'not-a-number')
-        ->set('targetGirls', '-3')
-        ->call('saveProject')
-        ->assertHasErrors(['endDate', 'targetBeneficiaries', 'targetMen', 'targetWomen', 'targetBoys', 'targetGirls']);
-
-    expect(Project::query()->count())->toBe(0);
-});
-
-test('a project can be renamed and moved to another center while keeping its status', function () {
-    $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create([
+    $row = rowFor(projectWithRow([
         'name' => 'Old Name',
         'description' => 'Original scope',
         'status' => ProjectStatus::Approved,
@@ -243,49 +132,35 @@ test('a project can be renamed and moved to another center while keeping its sta
         'target_women' => 120,
         'target_boys' => 80,
         'target_girls' => 90,
-    ]);
-    $newCity = insertHrCity('Hama');
+    ]));
 
     Livewire::actingAs($user)
         ->test('tracking::projects.index')
-        ->call('openEditModal', $project->id)
-        ->assertSet('name', 'Old Name')
+        ->call('openEditModal', $row->id)
         ->assertSet('description', 'Original scope')
-        ->assertSet('startDate', '2026-01-01')
-        ->assertSet('endDate', '2026-12-31')
         ->assertSet('targetBeneficiaries', '500')
         ->assertSet('targetMen', '100')
         ->assertSet('targetWomen', '120')
         ->assertSet('targetBoys', '80')
         ->assertSet('targetGirls', '90')
-        ->set('name', 'New Name')
-        ->set('description', '  Updated scope  ')
-        ->set('startDate', '2026-02-01')
-        ->set('endDate', '2027-01-31')
-        ->set('centerId', (string) insertHrCenter($newCity))
-        ->set('targetBeneficiaries', '450')
-        ->set('targetMen', '100')
-        ->set('targetWomen', '120')
-        ->set('targetBoys', '80')
-        ->set('targetGirls', '90')
+        ->assertDontSeeHtml('wire:model.live.debounce.400ms="name"')
+        ->assertDontSeeHtml('wire:model.live="cityId"')
+        ->assertDontSeeHtml('wire:model="userId"')
+        ->set('description', 'Revised scope')
+        ->set('targetMen', '110')
         ->call('saveProject')
         ->assertHasNoErrors();
 
-    $project->refresh();
-
-    expect($project->name)->toBe('New Name')
-        ->and($project->description)->toBe('Updated scope')
-        ->and($project->status)->toBe(ProjectStatus::Approved)
-        ->and($project->start_date?->toDateString())->toBe('2026-02-01')
-        ->and($project->end_date?->toDateString())->toBe('2027-01-31')
-        ->and($project->city_id)->toBe($newCity)
-        ->and($project->target_beneficiaries)->toBe(450)
-        ->and($project->targetDemographicTotal())->toBe(390);
+    expect($row->fresh())
+        ->description->toBe('Revised scope')
+        ->target_men->toBe(110)
+        ->status->toBe(ProjectStatus::Approved)
+        ->start_date->toDateString()->toBe('2026-01-01');
 });
 
 test('the project directory offers no delete action', function () {
     $user = User::factory()->role('General Manager')->create();
-    Project::factory()->create();
+    projectWithRow();
 
     Livewire::actingAs($user)
         ->test('tracking::projects.index')
@@ -300,26 +175,26 @@ test('the project directory renders with no projects', function () {
 });
 
 /**
- * One project per triage lens, each tripping exactly one of them.
+ * One location row per triage lens, each tripping exactly one of them.
  *
- * @return array<string, Project>
+ * @return array<string, ProposalLocation>
  */
 function projectsForEachLens(): array
 {
-    $fund = function (Project $project): Project {
-        $proposal = Proposal::factory()->create();
-        DonorProposal::factory()->create(['proposal_id' => $proposal->id, 'budget' => '1000.00']);
-        $project->proposals()->attach($proposal);
+    // Y-16 (D-93): every row has a proposal, so "unfunded" is a row whose
+    // proposal carries no donor agreement.
+    $fund = function (ProposalLocation $row): ProposalLocation {
+        DonorProposal::factory()->create(['proposal_id' => $row->proposal_id, 'budget' => '1000.00']);
 
-        return $project;
+        return $row;
     };
 
-    $unfunded = Project::factory()->active()->create(['name' => 'Unfunded Wells', 'end_date' => today()->addYear()]);
+    $unfunded = rowFor(Project::factory()->active()->create(['name' => 'Unfunded Wells', 'end_date' => today()->addYear()]));
 
-    $overdue = $fund(Project::factory()->active()->create(['name' => 'Overdue Clinic', 'start_date' => today()->subYears(2), 'end_date' => today()->subDay()]));
+    $overdue = $fund(rowFor(Project::factory()->active()->create(['name' => 'Overdue Clinic', 'start_date' => today()->subYears(2), 'end_date' => today()->subDay()])));
 
-    $risky = $fund(Project::factory()->active()->create(['name' => 'Risky Bakery', 'end_date' => today()->addYear()]));
-    Risk::factory()->happened()->create(['project_id' => $risky->id]);
+    $risky = $fund(rowFor(Project::factory()->active()->create(['name' => 'Risky Bakery', 'end_date' => today()->addYear()])));
+    Risk::factory()->happened()->create(['project_id' => $risky->project_id, 'proposal_location_id' => $risky->id]);
 
     return ['unfunded' => $unfunded, 'overdue' => $overdue, 'risks' => $risky];
 }
@@ -330,7 +205,7 @@ test('each triage lens selects only the projects that trip it', function (string
 
     $component = Livewire::actingAs($user)->test('tracking::projects.index')->set('lens', $lens);
 
-    expect($component->instance()->projects->getCollection()->pluck('name')->all())->toBe([$expected]);
+    expect($component->instance()->projects->getCollection()->map(fn (ProposalLocation $row): string => $row->headline())->all())->toBe([$expected]);
 })->with([
     ['unfunded', 'Unfunded Wells'],
     ['overdue', 'Overdue Clinic'],
@@ -384,9 +259,9 @@ test('lifecycle counts ignore the status filter but respect every other filter',
     $aleppo = insertHrCity('Aleppo');
     $homs = insertHrCity('Homs');
 
-    Project::factory()->active()->create(['city_id' => $aleppo]);
-    Project::factory()->closed()->create(['city_id' => $aleppo]);
-    Project::factory()->active()->create(['city_id' => $homs]);
+    rowFor(Project::factory()->active()->create(['city_id' => $aleppo]));
+    rowFor(Project::factory()->closed()->create(['city_id' => $aleppo]));
+    rowFor(Project::factory()->active()->create(['city_id' => $homs]));
 
     $component = Livewire::actingAs($user)->test('tracking::projects.index');
 
@@ -401,13 +276,13 @@ test('lifecycle counts ignore the status filter but respect every other filter',
     expect($component->instance()->statusCounts)->toBe(['active' => 1, 'closed' => 1]);
 });
 
-test('committed funding counts a proposal shared by two projects once', function () {
+test('committed funding counts a proposal shared by two places once', function () {
     $user = User::factory()->role('General Manager')->create();
     $proposal = Proposal::factory()->create();
     DonorProposal::factory()->create(['proposal_id' => $proposal->id, 'budget' => '1000.00']);
 
     foreach (Project::factory()->count(2)->create() as $project) {
-        $project->proposals()->attach($proposal);
+        rowFor($project, $proposal);
     }
 
     $component = Livewire::actingAs($user)->test('tracking::projects.index');
@@ -417,12 +292,11 @@ test('committed funding counts a proposal shared by two projects once', function
 
 test('committed funding reports one line per currency and never adds them together', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
-
+    // One agreement per proposal, and one proposal per row (D-93), so two
+    // currencies mean two places.
     foreach ([Currency::Usd, Currency::Eur] as $currency) {
-        $proposal = Proposal::factory()->create();
-        DonorProposal::factory()->create(['proposal_id' => $proposal->id, 'budget' => '2500.00', 'currency' => $currency]);
-        $project->proposals()->attach($proposal);
+        $row = rowFor(Project::factory()->create());
+        DonorProposal::factory()->create(['proposal_id' => $row->proposal_id, 'budget' => '2500.00', 'currency' => $currency]);
     }
 
     $funding = Livewire::actingAs($user)->test('tracking::projects.index')->instance()->committedFunding;
@@ -434,8 +308,8 @@ test('committed funding reports one line per currency and never adds them togeth
 
 test('every view renders the same filtered project set and an unknown view falls back to the list', function () {
     $user = User::factory()->role('General Manager')->create();
-    Project::factory()->active()->create(['name' => 'Aleppo Wells']);
-    Project::factory()->closed()->create(['name' => 'Homs Shelter']);
+    rowFor(Project::factory()->active()->create(['name' => 'Aleppo Wells']));
+    rowFor(Project::factory()->closed()->create(['name' => 'Homs Shelter']));
 
     $component = Livewire::actingAs($user)->test('tracking::projects.index');
 
@@ -452,13 +326,13 @@ test('every view renders the same filtered project set and an unknown view falls
 
 test('projects can be sorted by name dates and recency with undated projects last', function () {
     $user = User::factory()->role('General Manager')->create();
-    Project::factory()->create(['name' => 'Beta', 'start_date' => '2026-03-01', 'end_date' => '2026-12-31', 'updated_at' => '2026-01-01 00:00:00']);
-    Project::factory()->create(['name' => 'Alpha', 'start_date' => '2026-06-01', 'end_date' => '2026-07-31', 'updated_at' => '2026-02-01 00:00:00']);
-    Project::factory()->create(['name' => 'Gamma', 'start_date' => null, 'end_date' => null, 'updated_at' => '2026-03-01 00:00:00']);
+    projectWithRow(['name' => 'Beta', 'start_date' => '2026-03-01', 'end_date' => '2026-12-31', 'updated_at' => '2026-01-01 00:00:00']);
+    projectWithRow(['name' => 'Alpha', 'start_date' => '2026-06-01', 'end_date' => '2026-07-31', 'updated_at' => '2026-02-01 00:00:00']);
+    projectWithRow(['name' => 'Gamma', 'start_date' => null, 'end_date' => null, 'updated_at' => '2026-03-01 00:00:00']);
 
     $component = Livewire::actingAs($user)->test('tracking::projects.index')->set('view', 'list');
 
-    $order = fn (): array => $component->instance()->projects->getCollection()->pluck('name')->all();
+    $order = fn (): array => $component->instance()->projects->getCollection()->map(fn (ProposalLocation $row): string => $row->headline())->all();
 
     $component->set('sort', 'name');
     expect($order())->toBe(['Alpha', 'Beta', 'Gamma']);
@@ -479,7 +353,7 @@ test('projects can be sorted by name dates and recency with undated projects las
 
 test('the list pages projects in twenties and the timeline in fifteens', function () {
     $user = User::factory()->role('General Manager')->create();
-    Project::factory()->count(25)->create();
+    Project::factory()->count(25)->create()->each(fn (Project $project) => rowFor($project));
 
     $component = Livewire::actingAs($user)->test('tracking::projects.index');
 
@@ -502,7 +376,7 @@ test('an old board or table link opens the list', function (string $oldView) {
 
 test('the project directory renders within its query budget', function () {
     $user = User::factory()->role('General Manager')->create();
-    Project::factory()->count(5)->create();
+    Project::factory()->count(5)->create()->each(fn (Project $project) => rowFor($project));
 
     $queries = 0;
     DB::listen(function () use (&$queries): void {
@@ -512,52 +386,57 @@ test('the project directory renders within its query budget', function () {
     Livewire::actingAs($user)->test('tracking::projects.index');
 
     // 17 + one query that loads every owner assignment for the Rejected badge
+    // + one load of the rows' centers, which label() names (Y-16: the project
+    //   carried a single center_id column and needed no join)
     // + one count of the projects without a center (shown to managers)
     // + the two HR queries of EmployeeProfile behind the owner chips' positions
     // + the sector filter's options and the list preview's sector eager load (T34).
     // + one read of the HR centers lookup for the «Center inactive» badge (W-02), flat however many rows.
     // + one load of the linked proposals' statuses for the funding badge (T08).
-    expect($queries)->toBeLessThanOrEqual(25);
+    expect($queries)->toBeLessThanOrEqual(26);
 });
 
 test('a list preview names only the relations a project has and flags a materialised risk', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
-    Risk::factory()->count(2)->create(['project_id' => $project->id, 'happened' => false]);
+    $row = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
+    Risk::factory()->count(2)->create(['project_id' => $row->project_id, 'proposal_location_id' => $row->id, 'happened' => false]);
 
     Livewire::actingAs($user)->test('tracking::projects.index')
         ->assertSeeText(trans_choice('programs.timeline_open_risks', 2, ['count' => 2]))
         ->assertDontSeeHtml('dk-pjl-link dk-bad');
 
-    Risk::factory()->create(['project_id' => $project->id, 'happened' => true]);
+    Risk::factory()->create(['project_id' => $row->project_id, 'proposal_location_id' => $row->id, 'happened' => true]);
 
     Livewire::actingAs($user)->test('tracking::projects.index')
         ->assertSeeHtml('dk-pjl-link dk-bad');
 });
 
-test('a list preview with no relations at all says so instead of rendering empty chips', function () {
+test('a list preview names the one proposal a bare row carries and no empty chips', function () {
     $user = User::factory()->role('General Manager')->create();
-    Project::factory()->active()->create(['name' => 'Bare Project']);
+    rowFor(Project::factory()->active()->create(['name' => 'Bare Project']));
 
+    // Y-16 (D-84, D-87): a row exists only under a proposal, so the preview
+    // always has that one relation to name and never reads as "nothing".
     Livewire::actingAs($user)->test('tracking::projects.index')
-        ->assertSeeText('Nothing linked yet')
+        ->assertSeeText(trans_choice('projects.count_proposal', 1, ['count' => 1]))
+        ->assertDontSeeText('Nothing linked yet')
         ->assertDontSeeHtml('aria-hidden="true">0</span>');
 });
 
 test('a list row opens the project through an eye action, not a clickable name', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
+    $row = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
 
     Livewire::actingAs($user)->test('tracking::projects.index')
         ->assertSeeHtml('aria-label="Open Wells Of Hope"')
-        ->assertSeeHtml('href="'.route('projects.show', $project).'"')
+        ->assertSeeHtml('href="'.route('projects.show', $row).'"')
         // The name is plain text; nothing stretches a link across the card.
         ->assertDontSeeHtml('after:absolute after:inset-0');
 });
 
 test('a list row never prints the progress bar accessibility label as visible copy', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
+    rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
     $rendered = Livewire::actingAs($user)->test('tracking::projects.index');
 
     // The name still reaches assistive tech through aria-label, but is not drawn.
@@ -567,11 +446,11 @@ test('a list row never prints the progress bar accessibility label as visible co
 
 test('a list row rates an overdue project critical', function () {
     $user = User::factory()->role('General Manager')->create();
-    $overdue = Project::factory()->active()->create([
+    rowFor(Project::factory()->active()->create([
         'name' => 'Overdue Project',
         'start_date' => now()->subYear(),
         'end_date' => now()->subMonth(),
-    ]);
+    ]));
 
     Livewire::actingAs($user)->test('tracking::projects.index')
         ->assertSeeHtml('dk-pjl-row dk-pjl-alert')
@@ -581,8 +460,8 @@ test('a list row rates an overdue project critical', function () {
 
 test('every view opens a project through the same eye action instead of a clickable name', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
-    $showUrl = route('projects.show', $project);
+    $row = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
+    $showUrl = route('projects.show', $row);
 
     foreach (['list', 'timeline'] as $view) {
         Livewire::actingAs($user)->test('tracking::projects.index')
@@ -594,49 +473,50 @@ test('every view opens a project through the same eye action instead of a clicka
     }
 });
 
-test('a project is archived rather than deleted, keeping every record it carries', function () {
+test('a place is archived rather than deleted, keeping every record it carries', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
-    Risk::factory()->create(['project_id' => $project->id]);
+    $row = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
+    Risk::factory()->create(['project_id' => $row->project_id, 'proposal_location_id' => $row->id]);
 
     Livewire::actingAs($user)->test('tracking::projects.index')
-        ->call('confirmArchive', $project->id)
+        ->call('confirmArchive', $row->id)
         // The dialog only opens from the boolean, so both must be set.
-        ->assertSet('archivingProjectId', $project->id)
+        ->assertSet('archivingProjectId', $row->id)
         ->assertSet('showArchiveModal', true)
         ->call('archiveProject')
         ->assertSet('archivingProjectId', null)
         ->assertSet('showArchiveModal', false);
 
-    expect($project->fresh()->status)->toBe(ProjectStatus::Archived)
+    expect($row->fresh()->status)->toBe(ProjectStatus::Archived)
         // Archiving destroys nothing.
-        ->and(Risk::query()->where('project_id', $project->id)->count())->toBe(1);
+        ->and(Risk::query()->where('proposal_location_id', $row->id)->count())->toBe(1);
 });
 
-test('an archived project can be restored back into the portfolio as a draft', function () {
+test('an archived place can be restored back into the portfolio as a draft', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create(['name' => 'Wells Of Hope', 'status' => ProjectStatus::Archived]);
+    $row = rowFor(Project::factory()->create(['name' => 'Wells Of Hope', 'status' => ProjectStatus::Archived]));
 
-    Livewire::actingAs($user)->test('tracking::projects.index')->call('restoreProject', $project->id);
+    Livewire::actingAs($user)->test('tracking::projects.index')->call('restoreProject', $row->id);
 
-    expect($project->fresh()->status)->toBe(ProjectStatus::Draft);
+    expect($row->fresh()->status)->toBe(ProjectStatus::Draft);
 });
 
-test('restoring only applies to archived projects', function () {
+test('restoring only applies to archived places', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
+    $row = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
 
-    Livewire::actingAs($user)->test('tracking::projects.index')->call('restoreProject', $project->id);
+    Livewire::actingAs($user)->test('tracking::projects.index')->call('restoreProject', $row->id);
 
-    expect($project->fresh()->status)->toBe(ProjectStatus::Active);
+    expect($row->fresh()->status)->toBe(ProjectStatus::Active);
 });
 
 test('cancelling the archive confirmation leaves the project where it was', function () {
     $user = User::factory()->role('General Manager')->create();
     $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
+    $row = rowFor($project);
 
     Livewire::actingAs($user)->test('tracking::projects.index')
-        ->call('confirmArchive', $project->id)
+        ->call('confirmArchive', $row->id)
         ->call('cancelArchive')
         ->assertSet('archivingProjectId', null)
         ->assertSet('showArchiveModal', false);
@@ -646,14 +526,14 @@ test('cancelling the archive confirmation leaves the project where it was', func
 
 test('the archive confirmation names the work the project keeps', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
-    Risk::factory()->count(3)->create(['project_id' => $project->id]);
+    $row = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
+    Risk::factory()->count(3)->create(['project_id' => $row->project_id, 'proposal_location_id' => $row->id]);
 
-    $component = Livewire::actingAs($user)->test('tracking::projects.index')->call('confirmArchive', $project->id);
+    $component = Livewire::actingAs($user)->test('tracking::projects.index')->call('confirmArchive', $row->id);
     $pending = $component->instance()->archivingProject;
 
-    // Nothing with a zero count is listed.
-    expect($pending['carries'])->toBe(['Risks' => 3]);
+    // A row is of exactly one proposal (D-93), so it always carries that one.
+    expect($pending['carries'])->toBe(['Risks' => 3, 'Proposals' => 1]);
 
     $component->assertSeeText('Archive this project?')
         ->assertSeeText('3 Risks');
@@ -661,11 +541,11 @@ test('the archive confirmation names the work the project keeps', function () {
 
 test('archiving a project that vanished mid-confirmation closes cleanly instead of erroring', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
+    $row = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
 
-    $component = Livewire::actingAs($user)->test('tracking::projects.index')->call('confirmArchive', $project->id);
+    $component = Livewire::actingAs($user)->test('tracking::projects.index')->call('confirmArchive', $row->id);
 
-    Project::query()->whereKey($project->id)->delete();
+    ProposalLocation::query()->whereKey($row->id)->update(['project_id' => null]);
 
     $component->call('archiveProject')
         ->assertSet('archivingProjectId', null)
@@ -675,8 +555,8 @@ test('archiving a project that vanished mid-confirmation closes cleanly instead 
 
 test('every view offers archive for a live project and restore for an archived one', function () {
     $user = User::factory()->role('General Manager')->create();
-    $live = Project::factory()->active()->create(['name' => 'Wells Of Hope']);
-    $archived = Project::factory()->create(['name' => 'Retired Project', 'status' => ProjectStatus::Archived]);
+    $live = rowFor(Project::factory()->active()->create(['name' => 'Wells Of Hope']));
+    $archived = rowFor(Project::factory()->create(['name' => 'Retired Project', 'status' => ProjectStatus::Archived]));
 
     foreach (['list', 'timeline'] as $view) {
         Livewire::actingAs($user)->test('tracking::projects.index')
@@ -688,10 +568,15 @@ test('every view offers archive for a live project and restore for an archived o
     }
 });
 
-test('the project form lays its fields along a three-section rail with no native selects', function () {
+test('the place form lays its fields along a rail with no pickers and no native selects', function () {
+    // Y-17: the form offers the description, the sectors and the five
+    // targets. The placement pickers (centre, city, host centre, programme,
+    // owner) are gone with the create path, so the only `data-form-select`
+    // left is none at all.
     $user = User::factory()->role('General Manager')->create();
+    $row = rowFor(projectWithRow());
 
-    $html = Livewire::actingAs($user)->test('tracking::projects.index')->call('openCreateModal')->html();
+    $html = Livewire::actingAs($user)->test('tracking::projects.index')->call('openEditModal', $row->id)->html();
 
     $document = new DOMDocument;
     @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
@@ -706,82 +591,86 @@ test('the project form lays its fields along a three-section rail with no native
         ->and($headings)->toBe(['Details', 'Placement', 'Beneficiaries'])
         ->and($xpath->query($dialog.'//section[@data-optional]//*[contains(@class, "form-section-title")]')->item(0)?->textContent)->toBe('Beneficiaries')
         ->and($xpath->query($dialog.'//select')->length)->toBe(0)
-        // Center, city and host center (the last two only while no center is chosen, W-01), program, owner.
-        ->and($xpath->query($dialog.'//*[@data-form-select]')->length)->toBe(5)
+        ->and($xpath->query($dialog.'//*[@data-form-select]')->length)->toBe(0)
         ->and($xpath->query($dialog.'[@*[name()="wire:close"]="closeProjectModal"]')->length)->toBe(1)
         ->and($xpath->query($dialog.'//form[@*[name()="wire:submit"]="saveProject"]')->length)->toBe(1);
 });
 
-test('a failed project save points at the rail sections that hold the problems', function () {
+test('a negative or fractional target is refused and the place is left alone', function () {
     $user = User::factory()->role('General Manager')->create();
+    $row = rowFor(projectWithRow(['target_beneficiaries' => 500]));
 
     Livewire::actingAs($user)
         ->test('tracking::projects.index')
-        ->call('openCreateModal')
-        ->set('sectorIds', newProjectSectorIds())
+        ->call('openEditModal', $row->id)
+        ->set('targetBeneficiaries', '-1')
+        ->set('targetMen', '1.5')
+        ->set('targetWomen', '-2')
+        ->set('targetBoys', 'not-a-number')
+        ->set('targetGirls', '-3')
         ->call('saveProject')
-        ->assertHasErrors(['name', 'centerId', 'programId', 'userId'])
-        ->assertSeeText('1 field needs attention')
-        ->assertSeeText('3 fields need attention')
-        ->assertSeeHtml('aria-invalid="true"');
+        ->assertHasErrors(['targetBeneficiaries', 'targetMen', 'targetWomen', 'targetBoys', 'targetGirls']);
+
+    expect($row->fresh()->target_beneficiaries)->toBe(500);
 });
 
-test('editing a project shows its saved choices in the form pickers', function () {
+test('editing a place shows where it is, read-only', function () {
     $user = User::factory()->role('General Manager')->create();
     $city = insertHrCity('Idlib', 'إدلب');
-    $owner = insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Haddad', firstNameAr: 'لينا', lastNameAr: 'حداد');
-    $program = Program::factory()->create();
-    $project = Project::factory()->create([
+    $row = rowFor(Project::factory()->create([
         'status' => ProjectStatus::Active,
         'city_id' => $city,
         'center_id' => insertHrCenter($city, 'Hope Center Idlib', 'مركز الأمل إدلب'),
-        'program_id' => $program->id,
-        'user_id' => $owner,
-    ]);
+        'program_id' => Program::factory()->create()->id,
+        'user_id' => insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Haddad', firstNameAr: 'لينا', lastNameAr: 'حداد'),
+    ]));
 
-    $html = Livewire::actingAs($user)->test('tracking::projects.index')->call('openEditModal', $project->id)->html();
-
-    $document = new DOMDocument;
-    @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
-    $xpath = new DOMXPath($document);
-    $triggerLabel = fn (string $model): string => trim($xpath->query('//*[@data-form-select="'.$model.'"]//*[@data-trigger-label]')->item(0)->textContent);
-
-    expect($triggerLabel('centerId'))->toBe('Hope Center Idlib')
-        ->and($triggerLabel('programId'))->toBe($program->name)
-        ->and($triggerLabel('userId'))->toBe('Lina Haddad · لينا حداد');
+    Livewire::actingAs($user)->test('tracking::projects.index')
+        ->call('openEditModal', $row->id)
+        ->assertSet('editingPlaceLabel', $row->label())
+        ->assertSeeText($row->label())
+        // The grant sets the period; the dialog says so rather than offering it.
+        ->assertSeeText('Project dates come from the approved grant')
+        ->assertDontSeeHtml('data-form-select="centerId"')
+        ->assertDontSeeHtml('data-form-select="userId"');
 });
 
-test('the project form is rendered only while its modal is open', function () {
+test('the place form is rendered only while its modal is open', function () {
     $user = User::factory()->role('General Manager')->create();
+    $row = rowFor(projectWithRow());
 
     Livewire::actingAs($user)
         ->test('tracking::projects.index')
         ->assertDontSeeHtml('wire:model="targetBeneficiaries"')
-        ->call('openCreateModal')
-        ->set('sectorIds', newProjectSectorIds())
+        ->call('openEditModal', $row->id)
         ->assertSeeHtml('wire:model="targetBeneficiaries"');
 });
 
-test('a hosted project says which center hosts it and a centered one does not', function () {
+/*
+| Y-16 (D-88): a row has no host center. A place with no center of its own is
+| field work across the city, which the row says itself, so the directory
+| names the place and never "hosted by".
+*/
+
+test('a city-wide row reads as field work and is not counted as unplaced', function () {
     $user = User::factory()->role('General Manager')->create();
     $idleb = insertHrCity('Idleb', 'إدلب');
     $aleppo = insertHrCity('Aleppo', 'حلب');
-    $host = insertHrCenter($aleppo, 'Head Office Aleppo', 'المكتب الرئيسي حلب');
-    Project::factory()->hostedBy($host)->create(['name' => 'Wells Idleb', 'city_id' => $idleb]);
-    Project::factory()->create(['name' => 'Aleppo Clinics', 'city_id' => $aleppo, 'center_id' => $host]);
+    $center = insertHrCenter($aleppo, 'Head Office Aleppo', 'المكتب الرئيسي حلب');
+    $field = rowFor(Project::factory()->create(['name' => 'Wells Idleb', 'city_id' => $idleb]));
+    $field->update(['city_wide' => true]);
+    rowFor(Project::factory()->create(['name' => 'Aleppo Clinics', 'city_id' => $aleppo, 'center_id' => $center]));
 
-    $page = Livewire::actingAs($user)->test('tracking::projects.index')
-        ->assertSeeText('Hosted by Head Office Aleppo')
-        ->assertSeeHtml('data-test="hosted-by-badge"')
+    Livewire::actingAs($user)->test('tracking::projects.index')
+        ->assertSeeText('Field work')
+        ->assertSeeText('Head Office Aleppo')
         ->assertDontSeeText('Projects without a center');
-
-    expect(substr_count($page->html(), 'data-test="hosted-by-badge"'))->toBe(1);
 });
 
-test('hosted projects add no query per row to the directory', function () {
+test('places add no query per row to the directory', function () {
     $user = User::factory()->role('General Manager')->create();
-    $host = insertHrCenter(insertHrCity('Aleppo', 'حلب'), 'Head Office Aleppo');
-    Project::factory()->hostedBy($host)->create();
+    $center = insertHrCenter(insertHrCity('Aleppo', 'حلب'), 'Head Office Aleppo');
+    rowFor(Project::factory()->create(['center_id' => $center]));
 
     $countQueries = function () use ($user): int {
         $queries = 0;
@@ -794,7 +683,7 @@ test('hosted projects add no query per row to the directory', function () {
     };
 
     $withOne = $countQueries();
-    Project::factory()->count(4)->hostedBy($host)->create();
+    Project::factory()->count(4)->create(['center_id' => $center])->each(fn (Project $project) => rowFor($project));
 
     expect($countQueries())->toBeLessThanOrEqual($withOne);
 });

@@ -68,6 +68,8 @@ $durationMonths = (int) round($contract->duration);
     <x-hr::contract-legal.dual 
         :en="'End date: <strong>' . $esc($endStr) . '</strong>'" 
         :ar="$Glyphs('وتنتهي إلى تاريخ:') . ' <strong>' . $wrapLtr($esc($endStrAr)) . '</strong>'" />
+
+    <x-hr::contract-legal.offer-terms :contract="$contract" />
 </div> 
 
 

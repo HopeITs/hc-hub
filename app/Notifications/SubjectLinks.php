@@ -14,11 +14,12 @@ use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Strategy;
 use Modules\Tracking\Models\Task;
+use Modules\Tracking\Support\Locations\ProjectSuccessor;
 
 /**
  * Where a notification or activity row leads. Returns null when the record
@@ -62,7 +63,12 @@ final class SubjectLinks
     {
         return match ($type) {
             'task' => $this->showRoute('tasks.show', Task::class, $id),
-            'project' => $this->showRoute('projects.show', Project::class, $id),
+            // Y-16 (D-93): the page is the row's. A notification stored before
+            // the backfill still names the project, which ProjectSuccessor
+            // answers with the row that took it over (D-94); Y-18 freezes
+            // those in `project_redirects`.
+            'proposal_location' => $this->showRoute('projects.show', ProposalLocation::class, $id),
+            'project' => $this->successorRoute($id),
             'program' => $this->showRoute('programs.show', Program::class, $id),
             'annual_plan' => $this->showRoute('annual-plans.show', AnnualPlan::class, $id),
             'strategy' => $this->showRoute('strategies.show', Strategy::class, $id),
@@ -131,5 +137,16 @@ final class SubjectLinks
         $record = $modelClass::query()->find($id);
 
         return $record === null ? null : route($routeName, $record);
+    }
+
+    /**
+     * The page of the row that took a project over (Y-16, D-94), for a
+     * notification or activity stored before the backfill re-pointed it.
+     */
+    private function successorRoute(int $projectId): ?string
+    {
+        $row = app(ProjectSuccessor::class)->rowFor($projectId);
+
+        return $row === null ? null : route('projects.show', $row);
     }
 }

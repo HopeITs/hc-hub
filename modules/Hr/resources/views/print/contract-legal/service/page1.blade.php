@@ -7,6 +7,13 @@
 
     $loc = $locale ?? app()->getLocale();
     $emp = $contract->employee;
+
+    // The salutation follows the employee's gender; unknown keeps both.
+    $salutationEn = match ((int) ($emp?->gender ?? 0)) {
+        \Modules\Hr\Enums\Gender::Male->value => 'Mr.',
+        \Modules\Hr\Enums\Gender::Female->value => 'Ms./Mrs.',
+        default => 'Mr./Ms.',
+    };
     $position = $contract->position;
     $program = $position?->program;
 
@@ -93,7 +100,7 @@
 <div class="avoid-break mt-1">
     <x-hr::contract-legal.dual rowClass="mt-1 fw-bold" :en="'And'" :ar="$Glyphs('و')" />
     <x-hr::contract-legal.dual rowClass="mt-1" :en="$L('Second Party:')" :ar="$L($Glyphs('الفريق الثاني:'))" />
-    <x-hr::contract-legal.dual :en="'Ms./Mrs.: <strong>' . $esc($nameEn) . '</strong>'" :ar="$Glyphs('الاسم الثلاثي:').
+    <x-hr::contract-legal.dual :en="$salutationEn . ': <strong>' . $esc($nameEn) . '</strong>'" :ar="$Glyphs('الاسم الثلاثي:').
     ' <strong>'.$escAr($nameAr).
     '</strong>'" />
 

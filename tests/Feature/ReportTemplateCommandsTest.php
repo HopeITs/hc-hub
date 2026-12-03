@@ -9,7 +9,7 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReportTemplateLineStatus;
 use Modules\Tracking\Enums\ReportTemplateStatus;
 use Modules\Tracking\Enums\ResultType;
-use Modules\Tracking\Events\ProjectActivated;
+use Modules\Tracking\Events\LocationActivated;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
@@ -152,7 +152,7 @@ describe('report-templates:prefill-active', function () {
     });
 
     test('creates a pending template with the bank questions and pending lines for active projects only, without activating anything', function () {
-        Event::fake([ProjectActivated::class]);
+        Event::fake([LocationActivated::class]);
         NarrativeQuestion::factory()->monthly()->create();
         $questions = NarrativeQuestion::query()->active()->count();
         $proposalStatus = $this->proposal->status;
@@ -174,7 +174,7 @@ describe('report-templates:prefill-active', function () {
             ->and($this->closed->fresh()->status)->toBe(ProjectStatus::Closed)
             ->and($this->proposal->fresh()->status)->toBe($proposalStatus);
 
-        Event::assertNotDispatched(ProjectActivated::class);
+        Event::assertNotDispatched(LocationActivated::class);
     });
 
     test('a second run creates nothing and counts the lines already there', function () {

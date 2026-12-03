@@ -5,15 +5,16 @@
 
 <x-ui.data-table :caption="$current?->name ?? $title">
     <x-slot:head>
-        <th>{{ __('hr_employees.archives.folder_name') }}</th>
-        <th class="w-40!">{{ __('hr_employees.archives.shared_with') }}</th>
-        <th class="w-40!">{{ __('hr_employees.archives.updated') }}</th>
-        <th class="w-40!"><span class="sr-only">{{ __('common.actions') }}</span></th>
+        <th scope="col">{{ __('hr_employees.archives.folder_name') }}</th>
+        <th scope="col" class="w-40!">{{ __('hr_employees.archives.shared_with') }}</th>
+        <th scope="col" class="w-40!">{{ __('hr_employees.archives.updated') }}</th>
+        <th scope="col" class="w-40!"><span class="sr-only">{{ __('common.actions') }}</span></th>
     </x-slot:head>
 
     @foreach ($this->folders as $folder)
         @php
             $manage = $this->canManage($folder);
+            $canDeleteFolder = ! $folder->is_policy_library && $this->canDelete($folder);
         @endphp
         <tr wire:key="folder-{{ $folder->id }}" data-folder="{{ $folder->id }}">
             <td>
@@ -22,7 +23,7 @@
                     <span dir="auto">{{ $folder->name }}</span>
                 </a>
             </td>
-            <td class="tabular-nums">{{ (int) $folder->users_count }}</td>
+            <td class="tabular-nums">{{ $folder->is_policy_library ? __('hr_employees.archives.everyone') : (int) $folder->users_count + $folder->groupShares->count() }}</td>
             <td class="{{ $muted }}">{{ $folder->updated_at?->translatedFormat(__('formats.date')) }}</td>
             <td>
                 <span class="flex items-center justify-end gap-1">
@@ -31,7 +32,11 @@
                         @can('share', $folder)
                             <x-ui.button tone="ghost" size="sm" icon="user-plus" wire:click="openShare({{ $folder->id }})" :aria-label="__('hr_employees.archives.share')" />
                         @endcan
-                        <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openRename('folder', {{ $folder->id }})" :aria-label="__('hr_employees.archives.rename')" />
+                        @unless ($folder->is_policy_library)
+                            <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openRename('folder', {{ $folder->id }})" :aria-label="__('hr_employees.archives.rename')" />
+                        @endunless
+                    @endif
+                    @if ($canDeleteFolder)
                         <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirmDelete('folder', {{ $folder->id }})" :aria-label="__('common.delete_name', ['name' => $folder->name])" />
                     @endif
                 </span>
@@ -64,6 +69,8 @@
                     @endcan
                     @if ($canManageHere)
                         <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openRename('file', {{ $file->id }})" :aria-label="__('hr_employees.archives.rename')" />
+                    @endif
+                    @if ($canDeleteHere)
                         <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirmDelete('file', {{ $file->id }})" :aria-label="__('common.delete_name', ['name' => $file->name])" />
                     @endif
                 </span>

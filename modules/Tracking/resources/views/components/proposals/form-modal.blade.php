@@ -17,8 +17,7 @@
     shows a Narrative section after Donor and leaves out Locations, the starting stage and the renewal
     preset; its attachment is filed on the proposal's Documents tab. On edit the kind is a locked chip.
 
-    Below the rows, create shows the project it was opened from (New Concept Note) and edit the linked
-    projects, each with its beneficiaries input: links change on the proposal page's Projects tab. The budget is rendered only for a
+    Below the rows, edit shows the linked projects, each with its beneficiaries input. The budget is rendered only for a
     money holder; for anyone else the whole section is absent, not hidden.
 --}}
 @use('Modules\Tracking\Enums\Currency')
@@ -38,7 +37,6 @@
     'centersByCity' => [],
     'canCreateProgram' => false,
     'canCreateCenter' => false,
-    'chosenProjects' => [],
     'linkedProjects' => [],
     'showsMoney' => false,
     'lockedDonorName' => null,
@@ -58,7 +56,7 @@
     $mutedText = 'text-secondary-medium dark:text-ink-muted';
     $isPayroll = $kind === ProposalKind::Payroll->value;
     $isRenewal = $renewal !== null && ! $isPayroll;
-    $projectRows = $editing ? $linkedProjects : ($isRenewal ? $renewal['projects'] : $chosenProjects);
+    $projectRows = $editing ? $linkedProjects : ($isRenewal ? $renewal['projects'] : []);
     $projectsError = $errors->first('projectIds') ?: $errors->first('beneficiaries');
     $locationsError = $errors->first('locations');
 
@@ -306,7 +304,10 @@
                     <ol class="grid gap-3" data-proposal-locations>
                         @foreach ($locations as $index => $location)
                             @php
-                                $isLinked = $location['project'] !== null;
+                                // Y-17: a row is locked by its own state — an
+                                // approved place is being delivered at — not by
+                                // a linked project.
+                                $isLinked = $location['locked'] ?? false;
                                 $cityCenters = $location['city_id'] === '' ? [] : ($centersByCity[(int) $location['city_id']] ?? []);
                                 $isNewProgram = $location['program_id'] === 'new';
                                 $isCityWide = $location['city_wide'] ?? false;
@@ -315,22 +316,19 @@
                                 <div class="flex items-center justify-between gap-2 @2xl/modal:col-span-2">
                                     <p class="min-w-0 truncate text-sm font-semibold text-secondary-dark dark:text-ink">
                                         {{ __('proposals.location_row_title', ['number' => $index + 1]) }}
-                                        @if ($isLinked)
-                                            <span class="ms-1 text-xs font-normal {{ $mutedText }}" dir="auto" data-test="location-linked-project">{{ __('proposals.location_linked_project', ['name' => $location['project']]) }}</span>
-                                        @endif
                                     </p>
                                     @unless ($isLinked)
                                         <x-ui.button type="button" tone="ghost" size="icon" icon="x-mark" class="shrink-0" wire:click="removeLocationRow({{ $index }})" :aria-label="__('proposals.remove_location', ['number' => $index + 1])" data-test="remove-location" />
                                     @endunless
                                 </div>
 
-                                <x-ui.form-select wire:model.live="locations.{{ $index }}.city_id" :label="__('proposals.location_city')" :placeholder="__('proposals.location_select_city')" required :disabled="$isLinked" :locked-reason="$isLinked ? __('proposals.location_linked_place_locked') : null">
+                                <x-ui.form-select wire:model.live="locations.{{ $index }}.city_id" :label="__('proposals.location_city')" :placeholder="__('proposals.location_select_city')" required :disabled="$isLinked" :locked-reason="$isLinked ? __('proposals.location_approved_place_locked') : null">
                                     @foreach ($cities as $cityId => $cityName)
                                         <option value="{{ $cityId }}">{{ $cityName }}</option>
                                     @endforeach
                                 </x-ui.form-select>
 
-                                <x-ui.form-select wire:model.live="locations.{{ $index }}.program_id" :label="__('proposals.location_program')" :placeholder="__('proposals.location_select_program')" required :disabled="$isLinked" :locked-reason="$isLinked ? __('proposals.location_linked_place_locked') : null">
+                                <x-ui.form-select wire:model.live="locations.{{ $index }}.program_id" :label="__('proposals.location_program')" :placeholder="__('proposals.location_select_program')" required :disabled="$isLinked" :locked-reason="$isLinked ? __('proposals.location_approved_place_locked') : null">
                                     @foreach ($programs as $program)
                                         <option value="{{ $program->id }}">{{ $program->name }}</option>
                                     @endforeach
@@ -390,9 +388,6 @@
                                 </div>
                                 @unless ($isRenewal)
                                     <x-ui.form-input wire:model="beneficiaries.{{ $row['id'] }}" :label="__('proposals.target_beneficiaries')" type="number" min="1" step="1" inputmode="numeric" dir="ltr" class="w-36" />
-                                @endunless
-                                @unless ($editing || $isRenewal)
-                                    <x-ui.button type="button" tone="ghost" size="sm" icon="x-mark" class="size-10! shrink-0" wire:click="removeChosenProject({{ $row['id'] }})" :aria-label="__('proposals.remove_project_name', ['name' => $row['name']])" />
                                 @endunless
                             </li>
                         @endforeach

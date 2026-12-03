@@ -29,6 +29,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_form')] cl
             $application = $this->resolveApplication($applicationId);
             Gate::authorize('create', [RecruitmentJobOffer::class, $application]);
             $this->applicationId = $application->getKey();
+            $this->startFromApprovedRequest($application);
 
             return;
         }
@@ -66,5 +67,5 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_form')] cl
 
     <x-ui.unsaved-guard :watch="['contractTypeId', 'salary', 'currency', 'salaryPer', 'startDate', 'endDate', 'weeklyHours', 'probationDays', 'employmentType', 'place', 'notes', 'reason']" />
 
-    <x-hr::recruitment.offer-form :options="$this->options" :mode="$mode" />
+    <x-hr::recruitment.offer-form :options="$this->options" :mode="$mode" :differs="$this->differsFromApproved()" />
 </div>

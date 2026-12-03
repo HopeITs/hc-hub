@@ -43,3 +43,21 @@ test('the counter is set to the active non-draft contracts, max_emp is untouched
         ->doesntExpectOutputToContain("Position #{$this->position->id}:")
         ->assertSuccessful();
 });
+
+test('the weekly check writes nothing and fails on a counter off or a position over capacity', function () {
+    $this->artisan(RecountPositionSeatsCommand::class, ['--check' => true])
+        ->expectsOutputToContain("Position #{$this->position->id}: exist_emp 5 -> 1 (max_emp 3)")
+        ->assertFailed();
+
+    expect($this->position->refresh()->exist_emp)->toBe(5);
+
+    $this->artisan(RecountPositionSeatsCommand::class)->assertSuccessful();
+    $this->artisan(RecountPositionSeatsCommand::class, ['--check' => true])->assertSuccessful();
+
+    $full = Position::factory()->create(['max_emp' => 1, 'exist_emp' => 2]);
+    Contract::factory()->count(2)->create(['position_id' => $full->id, 'type' => ContractTypeEnum::FullTime->value, 'is_active' => true]);
+
+    $this->artisan(RecountPositionSeatsCommand::class, ['--check' => true])
+        ->expectsOutputToContain("Position #{$full->id}: 2 people hold it, max_emp 1 (over capacity)")
+        ->assertFailed();
+});

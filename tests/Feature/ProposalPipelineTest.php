@@ -11,7 +11,6 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
@@ -69,7 +68,7 @@ test('a proposal can be created with a trimmed name', function () {
         ->test('tracking::proposals.index')
         ->call('openCreateModal')
         ->set('name', '  Rapid Response Fund  ')
-        ->set('donorId', (string) insertDonor())->set('projectIds', [(string) Project::factory()->create()->id])->set('internalProjectNumber', 'HC-2026-041')
+        ->set('donorId', (string) insertDonor())->set('locations.0', proposalPlaceRow())->set('internalProjectNumber', 'HC-2026-041')
         ->set('plannedDateBegin', '2026-01-01')
         ->set('plannedDateEnd', '2026-12-31')
         ->call('saveProposal')
@@ -88,7 +87,7 @@ test('a proposal end date cannot fall before its begin date', function () {
         ->test('tracking::proposals.index')
         ->call('openCreateModal')
         ->set('name', 'Backwards Proposal')
-        ->set('donorId', (string) insertDonor())->set('projectIds', [(string) Project::factory()->create()->id])->set('internalProjectNumber', 'HC-2026-042')
+        ->set('donorId', (string) insertDonor())->set('locations.0', proposalPlaceRow())->set('internalProjectNumber', 'HC-2026-042')
         ->set('plannedDateBegin', '2026-12-31')
         ->set('plannedDateEnd', '2026-01-01')
         ->call('saveProposal')
@@ -301,15 +300,15 @@ test('the funding flow draws one graph per currency and lists unfunded proposals
     $donor = Donor::factory()->create(['name' => 'ECHO']);
     $funded = Proposal::factory()->create(['name' => 'Funded Proposal']);
     $unfunded = Proposal::factory()->create(['name' => 'Unfunded Proposal']);
-    $project = Project::factory()->create(['name' => 'Water Network Expansion']);
-    $funded->projects()->attach($project);
+    // Y-16 (D-93): the graph's third column is the places the proposal pays for.
+    $row = placeRowFrom([], proposal: $funded);
     Proposal::query()->whereKey($funded->id)->update(['donor_id' => $donor->id]);
     DonorProposal::factory()->create(['donor_id' => $donor->id, 'proposal_id' => $funded->id, 'budget' => 1250, 'currency' => 'USD']);
 
     $flow = Livewire::actingAs($user)
         ->test('tracking::proposals.index')
         ->set('view', 'overview')
-        ->assertSee('Water Network Expansion')
+        ->assertSee($row->fresh()->load(['city', 'program', 'centers'])->label())
         ->instance()
         ->flow;
 
@@ -318,7 +317,7 @@ test('the funding flow draws one graph per currency and lists unfunded proposals
             ['from' => 'd'.$donor->id, 'to' => 'p'.$funded->id, 'amount' => 1250.0],
         ])
         ->and($flow['currencies'][0]['graph']['links'])->toBe([
-            ['from' => 'p'.$funded->id, 'to' => 'j'.$project->id],
+            ['from' => 'p'.$funded->id, 'to' => 'j'.$row->id],
         ])
         ->and($flow['unfunded'])->toBe([['id' => $unfunded->id, 'name' => 'Unfunded Proposal']]);
 });
@@ -364,7 +363,7 @@ test('a new proposal gets a generated number whatever internal number the form s
         ->test('tracking::proposals.index')
         ->call('openCreateModal')
         ->set('name', 'Rapid Response Fund')
-        ->set('donorId', (string) insertDonor())->set('projectIds', [(string) Project::factory()->create()->id])->set('internalProjectNumber', $typed)
+        ->set('donorId', (string) insertDonor())->set('locations.0', proposalPlaceRow())->set('internalProjectNumber', $typed)
         ->set('plannedDateBegin', '2026-01-01')
         ->set('plannedDateEnd', '2026-12-31')
         ->call('saveProposal')
@@ -429,7 +428,7 @@ test('a duplicate that slips past the number sequence shows the duplicate error 
         ->test('tracking::proposals.index')
         ->call('openCreateModal')
         ->set('name', 'Rapid Response Fund')
-        ->set('donorId', (string) insertDonor())->set('projectIds', [(string) Project::factory()->create()->id])
+        ->set('donorId', (string) insertDonor())->set('locations.0', proposalPlaceRow())
         ->set('plannedDateBegin', '2026-01-01')
         ->set('plannedDateEnd', '2026-12-31')
         ->call('saveProposal')

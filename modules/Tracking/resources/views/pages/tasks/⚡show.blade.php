@@ -10,7 +10,6 @@ use Modules\Tracking\Livewire\Concerns\Tasks\ManagesTaskDelivery;
 use Modules\Tracking\Livewire\Concerns\Tasks\MovesTask;
 use Modules\Hr\Models\Employee;
 use Modules\Core\Models\Program;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TaskAttachment;
@@ -30,6 +29,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Modules\Tracking\Models\ProposalLocation;
 
 new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
 {
@@ -75,7 +75,7 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
     #[Computed]
     public function pausedProjectIds(): array
     {
-        return Project::pausedIds();
+        return ProposalLocation::pausedIds();
     }
 
     /**
@@ -174,11 +174,12 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
             ->with([
                 'source' => fn (MorphTo $source) => $source
                     ->morphWith([
-                        Proposal::class => ['donor:id,name', 'projects:id,slug,name'],
-                        Project::class => ['program', 'user', 'city', 'proposals:id,slug,name,donor_id', 'proposals.donor:id,name'],
+                        Proposal::class => ['donor:id,name', 'locations:id,proposal_id,slug,city_id,city_wide,program_id'],
+                        // Y-16 (D-93): a task's place, with what the header names.
+                        ProposalLocation::class => ['program', 'responsible', 'city', 'centers', 'proposal:id,slug,name,donor_id', 'proposal.donor:id,name'],
                         Program::class => ['manager', 'strategy:id,name'],
                     ])
-                    ->morphWithCount([Program::class => ['projects']]),
+                    ->morphWithCount([Program::class => ['locations']]),
                 'planMilestone:id,activity_plan_id,title',
                 'planMilestone.plan:id,slug',
                 'taskAssignees.employee:id,first_name_en,last_name_en,first_name_ar,last_name_ar',

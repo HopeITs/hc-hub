@@ -12,7 +12,7 @@
             <th>{{ __('annual_plans.up.with_disability') }}</th>
         </x-slot:head>
         <tr>
-            <x-ui.data-table.cell :label="__('annual_plans.up.col_centre')"><span class="font-semibold" dir="auto">{{ $this->project->name }}</span></x-ui.data-table.cell>
+            <x-ui.data-table.cell :label="__('annual_plans.up.col_centre')"><span class="font-semibold" dir="auto">{{ $this->location->label() }}</span></x-ui.data-table.cell>
             @foreach (['males' => 'male', 'females' => 'female'] as $field => $word)
                 <x-ui.data-table.cell :label="__('annual_plans.up.'.$word)">
                     <x-ui.form-input type="number" min="0" wire:model.live.debounce.400ms="draft.{{ $field }}" :label="__('annual_plans.up.'.$word)" :disabled="$readOnly" :class="'w-24 '.($this->isMissing($field) ? $missingRing : '')" compact hide-label />

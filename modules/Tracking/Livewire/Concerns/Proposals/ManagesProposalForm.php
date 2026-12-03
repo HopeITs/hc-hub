@@ -29,6 +29,7 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\Task;
 
@@ -38,8 +39,8 @@ use Modules\Tracking\Models\Task;
  * beneficiaries. Every save goes through SaveProposal, so the form writes no
  * status and no links of its own: a new proposal starts at the concept note
  * (or skips it with a reason), and an edit leaves links to the proposal
- * page's Projects tab. The one project a create may carry is the one the
- * project page opened it from (New Concept Note).
+ * page's Projects tab. A create opened from a place (New Concept Note)
+ * starts with a row taken from that place; nothing is linked (Y-17).
  *
  * The property names are SaveProposal's `$data` keys, so a refusal from the
  * action lands under the field that caused it.
@@ -68,14 +69,6 @@ trait ManagesProposalForm
     public string $internalProjectNumber = '';
 
     public string $donorId = '';
-
-    /**
-     * The project a create was opened from (New Concept Note on the project
-     * page), linked on save. There is no picker any more: places are rows.
-     *
-     * @var list<string>
-     */
-    public array $projectIds = [];
 
     /** @var array<int|string, int|string|null> */
     public array $beneficiaries = [];
@@ -192,21 +185,6 @@ trait ManagesProposalForm
     }
 
     /**
-     * The project a create was opened from, with its beneficiaries input.
-     *
-     * @return list<array{id: int, name: string, place: string, hosted: ?string, centerInactive: bool}>
-     */
-    #[Computed]
-    public function proposalChosenProjects(): array
-    {
-        if (! $this->showProposalModal || $this->editingProposalId !== null) {
-            return [];
-        }
-
-        return $this->projectRows($this->chosenProjects());
-    }
-
-    /**
      * The projects already linked to the proposal being edited, each with its
      * beneficiaries input. Links themselves change on the proposal page.
      *
@@ -219,15 +197,14 @@ trait ManagesProposalForm
             return [];
         }
 
-        $projects = Project::query()
-            ->select(['projects.id', 'projects.name', 'projects.center_id', 'projects.host_center_id', 'projects.program_id', 'projects.city_id'])
-            ->whereHas('proposals', fn (Builder $query) => $query->whereKey($this->editingProposalId))
-            ->with('city:id,name_en,name_ar')
-            ->orderBy('projects.name')
-            ->orderBy('projects.id')
+        $rows = ProposalLocation::query()
+            ->where('proposal_id', $this->editingProposalId)
+            ->with(['city:id,name_en,name_ar', 'program', 'centers'])
+            ->orderBy('sort')
+            ->orderBy('id')
             ->get();
 
-        return $this->projectRows($projects);
+        return $this->projectRows($rows);
     }
 
     /**
@@ -292,14 +269,14 @@ trait ManagesProposalForm
             return null;
         }
 
-        $projects = $previous->projects()
-            ->select(['projects.id', 'projects.name', 'projects.center_id', 'projects.host_center_id', 'projects.program_id', 'projects.city_id'])
-            ->with('city:id,name_en,name_ar')
-            ->orderBy('projects.id')
+        $rows = $previous->locations()
+            ->with(['city:id,name_en,name_ar', 'program', 'centers'])
+            ->orderBy('sort')
+            ->orderBy('id')
             ->get();
 
         return [
-            'projects' => $this->projectRows($projects),
+            'projects' => $this->projectRows($rows),
             'results' => Result::query()->where('proposal_id', $previous->id)->count(),
             'tasks' => Task::query()->withoutGlobalScopes()->where('source_type', 'proposal')->where('source_id', $previous->id)->count(),
             'existingDraft' => CloneProposalForRenewal::existingDraftFor($previous)?->internal_project_number,
@@ -352,18 +329,24 @@ trait ManagesProposalForm
     }
 
     /**
-     * Open an empty create form. A project id (New Concept Note on the
-     * project page) is pre-selected only when it may take a proposal; the
-     * save checks it again.
+     * Open an empty create form. A place id (New Concept Note on the Projects
+     * screen) seeds the first location row with that place, so the new
+     * proposal starts where the last one delivered (Y-17: a place is a
+     * location row, and the new proposal gets a row of its own, D-93 — it
+     * does not link anything).
      */
-    public function openCreateModal(?int $projectId = null): void
+    public function openCreateModal(?int $placeId = null): void
     {
         Gate::authorize('create', Proposal::class);
 
         $this->resetProposalForm();
 
-        if ($projectId !== null && $this->proposalActor()->can('projects.view') && $this->linkableProjectQuery()->whereKey($projectId)->exists()) {
-            $this->projectIds = [(string) $projectId];
+        $place = $placeId !== null && $this->proposalActor()->can('projects.view')
+            ? ProposalLocation::query()->with('centers')->find($placeId)
+            : null;
+
+        if ($place !== null) {
+            $this->seedLocationRowFromPlace($place);
         } else {
             $this->addLocationRow();
         }
@@ -408,27 +391,16 @@ trait ManagesProposalForm
             $this->loadLocationRows($proposal->id);
         }
 
-        foreach ($proposal->projects()->select(['projects.id'])->get() as $project) {
-            /** @var int|string|null $stored */
-            $stored = $project->getRelation('pivot')->getAttribute('target_beneficiaries');
-            $this->beneficiaries[$project->id] = $stored === null ? '' : (string) $stored;
+        // Y-17: the figure lives on the row.
+        foreach ($proposal->locations()->orderBy('sort')->orderBy('id')->get(['id', 'target_beneficiaries']) as $row) {
+            $this->beneficiaries[$row->id] = $row->target_beneficiaries === null ? '' : (string) $row->target_beneficiaries;
         }
 
         $this->showProposalModal = true;
     }
 
     /**
-     * Keep the chosen ids distinct and drop the beneficiaries of a project
-     * that was unticked, so the save never sends a stale key.
-     */
-    public function updatedProjectIds(): void
-    {
-        $this->projectIds = array_values(array_unique(array_map('strval', array_filter($this->projectIds, 'is_scalar'))));
-        $this->beneficiaries = array_intersect_key($this->beneficiaries, array_flip($this->projectIds));
-    }
-
-    /**
-     * Choosing payroll on create drops the projects, rows, beneficiaries,
+     * Choosing payroll on create drops the rows, beneficiaries,
      * renewal and skip choices a project proposal had: payroll takes none of
      * them. Choosing project again starts with one empty row.
      * An edit never changes the kind, so the stored one is put back.
@@ -448,13 +420,12 @@ trait ManagesProposalForm
         $this->resetValidation();
 
         if ($this->kind === ProposalKind::Payroll->value) {
-            $this->projectIds = [];
             $this->beneficiaries = [];
             $this->previousProposalId = '';
             $this->startingStage = ProposalStatus::ConceptNote->value;
             $this->skipReason = '';
             $this->resetLocationRows();
-        } elseif ($this->locations === [] && $this->projectIds === []) {
+        } elseif ($this->locations === []) {
             $this->addLocationRow();
         }
     }
@@ -465,12 +436,6 @@ trait ManagesProposalForm
     public function isPayrollForm(): bool
     {
         return $this->kind === ProposalKind::Payroll->value;
-    }
-
-    public function removeChosenProject(int $projectId): void
-    {
-        $this->projectIds = array_values(array_filter($this->projectIds, fn (string $id): bool => $id !== (string) $projectId));
-        unset($this->beneficiaries[$projectId]);
     }
 
     /**
@@ -627,7 +592,6 @@ trait ManagesProposalForm
         $this->name = '';
         $this->internalProjectNumber = '';
         $this->donorId = '';
-        $this->projectIds = [];
         $this->resetLocationRows();
         $this->beneficiaries = [];
         $this->beneficiariesReason = '';
@@ -646,21 +610,19 @@ trait ManagesProposalForm
     }
 
     /**
-     * The form as SaveProposal's `$data`. Create sends the location rows, the
-     * project it was opened from with its beneficiaries, and the starting
-     * stage; edit sends the rows (once the proposal has any) and the linked
-     * projects' beneficiaries. The budget is sent only by a money holder.
+     * The form as SaveProposal's `$data`. Create sends the location rows and the
+     * starting stage; edit sends the rows (once the proposal has any) and its
+     * rows' beneficiaries. The budget is sent only by a money holder.
      *
      * A payroll proposal (W-32) sends its narrative and, on create, its kind;
-     * it never sends projects, beneficiaries or a starting stage.
+     * it never sends places, beneficiaries or a starting stage.
      *
-     * @return array{name: string, internalProjectNumber: string, donorId: string|null, beneficiaries: array<int|string, int|string|null>, beneficiariesReason: string|null, plannedDateBegin: string|null, plannedDateEnd: string|null, notes: string, conceptNote: string|null, narrative?: string|null, kind?: string, projectIds?: list<string>, locations?: list<array{city_id: string, program_id: string|null, responsible_employee_id: string|null, center_ids: list<string>, city_wide: bool, is_new: bool, new_program_name_en: string, new_program_name_ar: string, new_center_name_en: string, new_center_name_ar: string}>, startingStage?: string, skipReason?: string|null, requestedBudget?: string|null, requestedCurrency?: string|null}
+     * @return array{name: string, internalProjectNumber: string, donorId: string|null, beneficiaries: array<int|string, int|string|null>, beneficiariesReason: string|null, plannedDateBegin: string|null, plannedDateEnd: string|null, notes: string, conceptNote: string|null, narrative?: string|null, kind?: string, locations?: list<array{city_id: string, program_id: string|null, responsible_employee_id: string|null, center_ids: list<string>, city_wide: bool, is_new: bool, new_program_name_en: string, new_program_name_ar: string, new_center_name_en: string, new_center_name_ar: string}>, startingStage?: string, skipReason?: string|null, requestedBudget?: string|null, requestedCurrency?: string|null}
      */
     private function proposalFormData(bool $isCreate): array
     {
-        $beneficiaries = $isCreate
-            ? array_intersect_key($this->beneficiaries, array_flip($this->projectIds))
-            : $this->beneficiaries;
+        // A new proposal's rows do not exist yet, so there is no row to key a figure by (Y-17).
+        $beneficiaries = $isCreate ? [] : $this->beneficiaries;
 
         $data = [
             'name' => $this->name,
@@ -687,14 +649,8 @@ trait ManagesProposalForm
         }
 
         if ($isCreate && ! $isPayroll) {
-            if ($this->projectIds !== []) {
-                $data['projectIds'] = $this->projectIds;
-            }
-
-            // Rows are sent even when empty without a project, so the refusal names the missing place.
-            if ($this->hasLocationRows() || $this->projectIds === []) {
-                $data['locations'] = $this->locationPayload();
-            }
+            // Rows are sent even when empty, so the refusal names the missing place.
+            $data['locations'] = $this->locationPayload();
 
             $data['startingStage'] = $this->startingStage;
             $data['skipReason'] = $this->startingStage === ProposalStatus::ProposalDraft->value ? $this->skipReason : null;
@@ -713,64 +669,32 @@ trait ManagesProposalForm
     }
 
     /**
-     * Projects a proposal may be linked to (Project::linkableToProposals()),
-     * with only what the picker shows.
-     *
-     * @return Builder<Project>
-     */
-    private function linkableProjectQuery(): Builder
-    {
-        return Project::query()
-            ->linkableToProposals()
-            ->select(['id', 'name', 'center_id', 'host_center_id', 'program_id', 'city_id'])
-            ->with('city:id,name_en,name_ar')
-            ->orderBy('name')
-            ->orderBy('id');
-    }
-
-    /**
-     * The chosen projects that are still linkable. One that is no longer
-     * linkable drops out of the list; the save refuses it by name.
-     *
-     * @return Collection<int, Project>
-     */
-    private function chosenProjects(): Collection
-    {
-        $ids = array_map('intval', array_filter($this->projectIds, 'ctype_digit'));
-
-        if ($ids === [] || ! $this->proposalActor()->can('projects.view')) {
-            return new Collection;
-        }
-
-        return $this->linkableProjectQuery()->whereKey($ids)->get();
-    }
-
-    /**
      * Each project as a picker row: its name and where it runs, the HR
      * center, the program and the city. A center or program HR cannot answer
      * for shows its id.
      *
-     * @param  iterable<Project>  $projects
+     * Y-17: these are the proposal's **location rows**. A row has no name of
+     * its own and no host center — it is named by where it is, and a place
+     * with no center is field work across the city (D-88) — so `name` is the
+     * row's own label and `hosted` is always null.
+     *
+     * @param  iterable<ProposalLocation>  $locationRows
      * @return list<array{id: int, name: string, place: string, hosted: ?string, centerInactive: bool}>
      */
-    private function projectRows(iterable $projects): array
+    private function projectRows(iterable $locationRows): array
     {
         $rows = [];
 
-        foreach ($projects as $project) {
-            // A hosted project (W-01) carries its host as a badge instead of a center in the place line.
-            $isHosted = $project->host_center_id !== null;
-
+        foreach ($locationRows as $row) {
             $rows[] = [
-                'id' => $project->id,
-                'name' => $project->name,
+                'id' => $row->id,
+                'name' => $row->label(),
                 'place' => implode(' · ', array_values(array_filter([
-                    $isHosted ? null : $this->centerName($project->center_id),
-                    $this->programName($project->program_id),
-                    $project->city->name ?? __('common.unknown_city'),
+                    $this->programName($row->program_id),
+                    $row->city->name ?? __('common.unknown_city'),
                 ], fn (?string $part): bool => $part !== null))),
-                'hosted' => $isHosted ? $this->centerName($project->host_center_id) : null,
-                'centerInactive' => $project->hasInactiveCenter(),
+                'hosted' => null,
+                'centerInactive' => $row->hasInactiveCenter(),
             ];
         }
 
@@ -790,8 +714,16 @@ trait ManagesProposalForm
         }
     }
 
-    private function programName(int $programId): string
+    /**
+     * Y-17: a row still being filled in has no program yet, and the place then
+     * reads as its city alone.
+     */
+    private function programName(?int $programId): ?string
     {
+        if ($programId === null) {
+            return null;
+        }
+
         try {
             $name = Program::nameOf($programId);
         } catch (QueryException) {

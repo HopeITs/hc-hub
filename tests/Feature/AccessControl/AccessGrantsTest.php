@@ -61,7 +61,7 @@ test('a grant counts only between its dates', function (string $at, bool $allowe
 
 test('an ended grant stops a real edit on the projects page', function () {
     ($this->grant)(['ends_at' => now()->addDay()]);
-    $edit = fn () => Livewire::actingAs($this->member)->test('tracking::projects.index')->call('openEditModal', $this->project->id);
+    $edit = fn () => Livewire::actingAs($this->member)->test('tracking::projects.index')->call('openEditModal', rowFor($this->project)->id);
 
     $edit()->assertOk();
 

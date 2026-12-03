@@ -18,7 +18,6 @@ use Modules\Tracking\Actions\AnnualPlans\SubmitActivityPlan;
 use Modules\Tracking\Enums\ActivityPlanStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivityPlan;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Support\ActivityPlanScope;
@@ -35,9 +34,9 @@ beforeEach(function () {
     $this->aleppo = insertHrCity('Aleppo', 'حلب');
     $this->homs = insertHrCity('Homs', 'حمص');
 
+    // The plan's centres are the proposal's location rows of its program, one per city (Y-15).
     foreach ([$this->aleppo, $this->homs] as $cityId) {
-        $project = Project::factory()->create(['program_id' => $this->program->id, 'city_id' => $cityId]);
-        DB::table('project_proposal')->insert(['project_id' => $project->id, 'proposal_id' => $this->proposal->id]);
+        $this->proposal->locations()->create(['city_id' => $cityId, 'program_id' => $this->program->id]);
     }
 
     $outcome = Result::factory()->type(ResultType::Outcome)->create(['proposal_id' => $this->proposal->id, 'program_id' => $this->program->id, 'statement' => 'Children find an academic path']);

@@ -8,13 +8,14 @@ use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
- * Unblocking a project its owner rejected, from the directory: the dialog's
+ * Unblocking a place its owner rejected, from the directory: the dialog's
  * state and the unblock action the top level opens from a Blocked badge.
  *
- * Used by projects/index only.
+ * Used by projects/index only. Y-16 (D-93): the assignment is read from the
+ * **location row** the directory lists.
  */
 trait UnblocksProjects
 {
@@ -26,14 +27,14 @@ trait UnblocksProjects
 
     public string $unblockNote = '';
 
-    public function openUnblockModal(int $projectId): void
+    public function openUnblockModal(int $locationId): void
     {
-        $assignment = Project::query()->findOrFail($projectId)->ownerAssignment;
+        $assignment = ProposalLocation::query()->findOrFail($locationId)->currentOwnerAssignment();
         abort_if($assignment === null, 404);
         Gate::authorize('unblock', $assignment);
 
         $this->resetValidation();
-        $this->unblockingProjectId = $projectId;
+        $this->unblockingProjectId = $locationId;
         $this->unblockNote = '';
         $this->showUnblockModal = true;
     }
@@ -54,12 +55,15 @@ trait UnblocksProjects
     {
         abort_if($this->unblockingProjectId === null, 404);
 
-        $assignment = Project::query()->findOrFail($this->unblockingProjectId)->ownerAssignment;
+        $row = ProposalLocation::query()->findOrFail($this->unblockingProjectId);
+        $assignment = $row->currentOwnerAssignment();
         abort_if($assignment === null, 404);
         Gate::authorize('unblock', $assignment);
 
         $validated = $this->validate(['unblockNote' => ['nullable', 'string', 'max:1000']]);
 
+        // Y-17: the place answers for itself. The block is lifted on the
+        // row's own appointment, which is where it was raised.
         $assignment->unblock(Auth::user(), $validated['unblockNote']);
 
         $this->closeUnblockModal();

@@ -11,7 +11,7 @@ use Modules\Tracking\Actions\ReportTemplates\ConfirmReportTemplate;
 use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\ProposalStatus;
-use Modules\Tracking\Events\ProjectPeriodChanged;
+use Modules\Tracking\Events\LocationPeriodChanged;
 use Modules\Tracking\Events\ReportTemplateConfirmed;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
@@ -383,8 +383,11 @@ test('a period change adds the new months only and keeps every existing report',
     Activity::withoutRecording(fn () => $first->forceFill(['status' => MonthlyReportStatus::Submitted, 'submitted_at' => now()])->save());
     $template->proposals()->sole()->forceFill(['actual_date_end' => '2027-06-30'])->saveQuietly();
 
-    ProjectPeriodChanged::dispatch(
-        $project->id,
+    // Y-17: the event carries the location row whose period grew, and the
+    // months come from the templates at THAT row's place
+    // (PlaceBridge::templateIdsOfRow) - so it is the template's own row.
+    LocationPeriodChanged::dispatch(
+        $template->proposals()->sole()->locations()->sole(),
         CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2027-04-30'),
         CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2027-06-30'),
     );

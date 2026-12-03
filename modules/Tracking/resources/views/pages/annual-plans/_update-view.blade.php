@@ -14,9 +14,9 @@
         PlanUpdateStatus::Seen => 3,
         default => -1,
     };
-    $officerName = \Modules\Hr\Models\Employee::query()->whereKey(\Modules\Tracking\Support\MealCoverage::officersForLegacyProject($project->id))->get()->pluck('name')->implode(', ') ?: null;
+    $officerName = \Modules\Hr\Models\Employee::query()->whereKey(\Modules\Tracking\Support\MealCoverage::responsibleForLocation($location))->get()->pluck('name')->implode(', ') ?: null;
     $chain = [
-        [__('annual_plans.up.role_project_manager'), $record?->sender?->name ?? \Modules\Hr\Models\Employee::query()->whereKey($project->owner_employee_id)->first()?->name, __('annual_plans.up.chain_fills'), $record?->sent_at],
+        [__('annual_plans.up.role_project_manager'), $record?->sender?->name ?? \Modules\Hr\Models\Employee::query()->whereKey($location->responsible_employee_id)->first()?->name, __('annual_plans.up.chain_fills'), $record?->sent_at],
         [__('annual_plans.up.role_officer'), $record?->officer?->name ?? $officerName, __('annual_plans.up.chain_officer'), $record?->officer_approved_at],
         [__('annual_plans.up.role_meal_manager'), $record?->reviewer?->name ?? \Modules\Hr\Models\Employee::query()->whereKey(\Modules\Tracking\Support\MealCoverage::mealManagerEmployeeId())->first()?->name, __('annual_plans.up.chain_meal'), $record?->reviewed_at],
         [__('annual_plans.up.role_program_manager'), $record?->seer?->name ?? $plan->program?->manager?->name, __('annual_plans.up.chain_pm'), $record?->seen_at],
@@ -82,8 +82,8 @@
                 </div>
             @endif
             <div class="flex flex-wrap items-center gap-2.5">
-                <x-ui.button tone="neutral" size="sm" :href="route('plan-updates.export', [$plan, $project, $this->month, 'format' => 'pdf'])" target="_blank" rel="noopener">{{ __('annual_plans.up.export_pdf') }}</x-ui.button>
-                <x-ui.button tone="neutral" size="sm" :href="route('plan-updates.export', [$plan, $project, $this->month, 'format' => 'xlsx'])">{{ __('annual_plans.up.export_excel') }}</x-ui.button>
+                <x-ui.button tone="neutral" size="sm" :href="route('plan-updates.export', [$plan, $location, $this->month, 'format' => 'pdf'])" target="_blank" rel="noopener">{{ __('annual_plans.up.export_pdf') }}</x-ui.button>
+                <x-ui.button tone="neutral" size="sm" :href="route('plan-updates.export', [$plan, $location, $this->month, 'format' => 'xlsx'])">{{ __('annual_plans.up.export_excel') }}</x-ui.button>
             </div>
         </div>
     </x-ui.panel>

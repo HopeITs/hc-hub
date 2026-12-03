@@ -8,8 +8,8 @@ use App\Support\EmployeeLookup;
 use App\Support\Modules\Contracts\MetricSource;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Tracking\Enums\ProjectStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * The organisational numbers Tracking owns (roadmap 4.12), read through
@@ -69,13 +69,15 @@ final class TrackingMetrics implements MetricSource
 
     /**
      * Projects being delivered now: status Active, whatever their dates. In
-     * given governorates, the projects that run there (projects.city_id).
+     * given governorates, the ones that run there. One project is one
+     * location row of a proposal (Y-16, D-93), which is what the Projects
+     * register lists, so the rows are what is counted.
      *
      * @param  list<int>|null  $cities
      */
     private function runningProjects(?array $cities): int
     {
-        return Project::query()
+        return ProposalLocation::query()
             ->where('status', ProjectStatus::Active)
             ->when($cities !== null, fn (Builder $query) => $query->whereIn('city_id', $cities))
             ->count();

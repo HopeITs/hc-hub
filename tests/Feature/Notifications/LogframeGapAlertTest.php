@@ -11,15 +11,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
-use Modules\Tracking\Actions\Projects\SaveProject;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Result;
-use Modules\Tracking\Models\Sector;
 use Modules\Tracking\Notifications\Alerts\DataGapScanner;
 use Modules\Tracking\Notifications\Alerts\LogframeGapAlert;
 use Spatie\Permission\Models\Role;
@@ -50,64 +46,13 @@ beforeEach(function () {
     $this->program = Activity::withoutRecording(fn (): Program => Program::factory()->create());
 });
 
-describe('SaveProject', function () {
-    beforeEach(function () {
-        $this->actor = userWithRole('General Manager');
-        $this->owner = $this->program->manager_id;
-        $this->centerId = insertHrCenter(insertHrCity('Idlib', 'إدلب'), 'Hope Center Idlib', 'مركز الأمل إدلب');
-        $this->sector = Sector::factory()->create();
-        $this->form = fn (array $fields = []): array => [
-            'name' => 'Idlib Micro',
-            'centerId' => (string) $this->centerId,
-            'programId' => (string) $this->program->id,
-            'userId' => (string) $this->owner,
-            'sectorIds' => [$this->sector->id],
-            ...$fields,
-        ];
-    });
-
-    test('a project created under a program without a framework alerts MEAL once, after commit', function () {
-        $this->actingAs($this->actor);
-
-        app(SaveProject::class)->handle(null, ($this->form)(), $this->actor);
-
-        expect(logframeAlertsFor($this->meal))->toHaveCount(1)
-            ->and(logframeAlertsFor($this->manager))->toHaveCount(1)
-            ->and(logframeAlertsFor($this->meal)->first())
-            ->priority->value->toBe('important')
-            ->module->toBe('results')
-            ->subject_type->toBe('program')
-            ->subject_id->toBe($this->program->id);
-    });
-
-    test('a program that has a framework raises nothing', function () {
-        programFrameworkRoot($this->program);
-        $this->actingAs($this->actor);
-
-        app(SaveProject::class)->handle(null, ($this->form)(), $this->actor);
-
-        expect(logframeAlertsFor($this->meal))->toHaveCount(0);
-    });
-
-    test('a project moved to a program without a framework alerts', function () {
-        programFrameworkRoot($this->program);
-        $this->actingAs($this->actor);
-        $project = app(SaveProject::class)->handle(null, ($this->form)(), $this->actor);
-        $bare = Activity::withoutRecording(fn (): Program => Program::factory()->create(['manager_id' => $this->owner]));
-
-        app(SaveProject::class)->handle($project, ($this->form)(['programId' => (string) $bare->id]), $this->actor);
-
-        expect(logframeAlertsFor($this->meal)->pluck('subject_id')->all())->toBe([$bare->id]);
-    });
-
-    test('a refused save sends nothing', function () {
-        $this->actingAs($this->actor);
-
-        expect(fn () => app(SaveProject::class)->handle(null, ($this->form)(['sectorIds' => []]), $this->actor))->toThrow(ValidationException::class);
-
-        expect(logframeAlertsFor($this->meal))->toHaveCount(0);
-    });
-});
+/*
+| Y-17: the four cases that created or moved a project through SaveProject
+| went with that action (the [contract] drops `projects.create`: nothing
+| creates a project by hand). A program's missing framework is still alerted
+| by the daily scanner below and by CheckProgramLogframe on a new HR program;
+| the deleted cases are named in the Y-17 handoff.
+*/
 
 test('the same gap is never alerted twice, and re-arms once a framework comes and goes', function () {
     $alert = app(LogframeGapAlert::class);
@@ -168,12 +113,12 @@ test('a single alert names the program and opens its pre-filled create form', fu
 
 describe('the daily rule', function () {
     test('flags programs with open projects and no framework, once', function () {
-        Activity::withoutRecording(fn () => Project::factory()->status(ProjectStatus::Active)->create(['program_id' => $this->program->id]));
+        Activity::withoutRecording(fn () => placeRowFrom(['program_id' => $this->program->id], 'active'));
         $framed = Activity::withoutRecording(fn (): Program => Program::factory()->create());
         programFrameworkRoot($framed);
-        Activity::withoutRecording(fn () => Project::factory()->status(ProjectStatus::Draft)->create(['program_id' => $framed->id]));
+        Activity::withoutRecording(fn () => placeRowFrom(['program_id' => $framed->id]));
         $closed = Activity::withoutRecording(fn (): Program => Program::factory()->create());
-        Activity::withoutRecording(fn () => Project::factory()->status(ProjectStatus::Closed)->create(['program_id' => $closed->id]));
+        Activity::withoutRecording(fn () => placeRowFrom(['program_id' => $closed->id], 'closed'));
         $monday = CarbonImmutable::parse('2026-09-21 06:00');
 
         app(DataGapScanner::class)->scan($monday);
@@ -183,7 +128,7 @@ describe('the daily rule', function () {
     });
 
     test('sends nothing on a non-working day', function () {
-        Activity::withoutRecording(fn () => Project::factory()->status(ProjectStatus::Active)->create(['program_id' => $this->program->id]));
+        Activity::withoutRecording(fn () => placeRowFrom(['program_id' => $this->program->id], 'active'));
 
         app(DataGapScanner::class)->scan(CarbonImmutable::parse('2026-09-20 06:00')); // Sunday
 

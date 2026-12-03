@@ -12,7 +12,6 @@ use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\StatusNoteKind;
 use Modules\Tracking\Models\Donor;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 
@@ -32,8 +31,8 @@ test('the fundraiser moves a proposal from review to submitted (PR-01)', functio
         'requested_budget' => '120000.00',
         'requested_currency' => Currency::Usd,
     ]);
-    $proposal->projects()->attach(Project::factory()->create()->id, ['target_beneficiaries' => 400]);
-    ProposalLocation::factory()->for($proposal)->complete()->create();
+    // Y-17: the beneficiary figure the transitions require is the row's.
+    ProposalLocation::factory()->for($proposal)->complete()->create(['target_beneficiaries' => 100]);
 
     $this->actingAs($this->fundraiser);
     app(TransitionProposal::class)->handle($proposal, ProposalStatus::Submitted, ProposalStatus::ProposalReview, ['effective_date' => '2026-10-13']);

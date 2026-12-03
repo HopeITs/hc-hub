@@ -1,7 +1,7 @@
 {{--
     The Overview tab of an employee profile: who they are, where they work and
     how to reach them. Included by ⚡show.blade.php; reads $employee,
-    $currentContract, $position and the page's access flags.
+    $currentContract, $upcomingContract, $position and the page's access flags.
 --}}
 @use('Modules\Core\Models\Center')
 @use('Modules\Core\Models\City')
@@ -67,14 +67,28 @@
                 <x-hr::employees.fact :label="__('common.city')" :value="City::nameOf($employee->city_id)" />
                 <x-hr::employees.fact :label="__('hr_employees.fields.direct_manager')" :value="$manager?->name" />
                 <x-hr::employees.fact :label="__('hr_employees.fields.joined_at')" :value="$date($employee->joined_at)" />
+                @if ($upcomingContract !== null)
+                    {{-- A hire before their first day: the position above is the one they start on. --}}
+                    <x-hr::employees.fact :label="__('hr_employees.fields.contract_starts')" :value="__('hr_employees.profile.contract_starts_on', ['date' => $date($upcomingContract->start_date)])" data-test="upcoming-contract" />
+                @endif
                 @if ($canViewRecords)
                     <x-hr::employees.fact :label="__('hr_employees.fields.years_of_service')" :value="trans_choice('hr_employees.count_years', $serviceYears, ['count' => $serviceYears])" />
                 @endif
             </dl>
         </x-ui.panel>
 
+        {{-- The current contract's work days & hours: its readers, the person, their direct or technical manager. --}}
+        @can('viewWorkDays', $employee)
+            <livewire:hr::contracts.work-days :contract-id="$employee->latestActiveContract()->id" variant="profile" :key="'employee-work-days-'.$employee->id" />
+        @endcan
+
         @if ($canViewPrivate)
             <x-ui.panel :title="__('hr_employees.profile.personal')">
+                <x-slot:toolbar>
+                    @if ($this->canEditSection('family-status'))
+                        <x-ui.button size="sm" icon="pencil-square" wire:click="openSection('family-status')" data-test="edit-family-status">{{ __('common.edit_name', ['name' => __('hr_employees.profile.sections.family_status')]) }}</x-ui.button>
+                    @endif
+                </x-slot:toolbar>
                 <dl class="grid gap-4 p-4 @2xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
                     <x-hr::employees.fact :label="__('hr_employees.fields.full_name_ar')" :value="trim($employee->first_name_ar.' '.$employee->father_name_ar.' '.$employee->last_name_ar)" />
                     <x-hr::employees.fact :label="__('hr_employees.fields.full_name_en')" :value="trim($employee->first_name_en.' '.$employee->father_name_en.' '.$employee->last_name_en)" />

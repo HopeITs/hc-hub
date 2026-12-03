@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
@@ -15,8 +14,8 @@ use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivityPlan;
 use Modules\Tracking\Models\ActivityPlanItem;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Support\ActivityPlanScope;
 
@@ -25,8 +24,8 @@ beforeEach(function () {
     $this->pm = userWithRole('Managers', $manager);
     $this->program = Program::factory()->create(['manager_id' => $manager]);
     $this->proposal = Proposal::factory()->create(['planned_date_begin' => '2027-01-01', 'planned_date_end' => '2027-12-31']);
-    $project = Project::factory()->create(['program_id' => $this->program->id, 'city_id' => insertHrCity('Aleppo', 'حلب')]);
-    DB::table('project_proposal')->insert(['project_id' => $project->id, 'proposal_id' => $this->proposal->id]);
+    // The plan's centre is the proposal's location row of its program (Y-15).
+    $this->proposal->locations()->create(['city_id' => insertHrCity('Aleppo', 'حلب'), 'program_id' => $this->program->id]);
     $this->outcome = Result::factory()->type(ResultType::Outcome)->create(['proposal_id' => $this->proposal->id, 'program_id' => $this->program->id, 'checkout_period' => 'monthly']);
     $this->plan = app(CreateActivityPlan::class)->handle($this->pm, $this->proposal->id, $this->program->id);
 });
@@ -130,14 +129,14 @@ test('opening an activity drops a governorate the plan no longer has, and says s
 });
 
 test('a centre without a known governorate is named with a way to fix it', function () {
+    // A location row whose city HR no longer knows; the fix is on the proposal, where locations live (Y-15).
     $broken = Schema::withoutForeignKeyConstraints(
-        fn (): Project => Project::factory()->create(['program_id' => $this->program->id, 'city_id' => 999999, 'center_id' => null, 'name' => 'Al-Wadi Training Center']),
+        fn (): ProposalLocation => $this->proposal->locations()->create(['city_id' => 999999, 'program_id' => $this->program->id]),
     );
-    DB::table('project_proposal')->insert(['project_id' => $broken->id, 'proposal_id' => $this->proposal->id]);
     [$plan, $item] = Schema::withoutForeignKeyConstraints(fn (): array => planWithOneActivity());
 
     openPlanItem($plan, $item)
         ->assertSeeHtml('data-centre-without-governorate')
-        ->assertSee(__('annual_plans.wf.centre_no_governorate', ['centre' => 'Al-Wadi Training Center']))
-        ->assertSeeHtml('href="'.route('projects.show', $broken).'"');
+        ->assertSee(__('annual_plans.wf.centre_no_governorate', ['centre' => $broken->fresh(['city', 'program', 'centers'])->label()]))
+        ->assertSeeHtml('href="'.route('proposals.show', $this->proposal).'"');
 });

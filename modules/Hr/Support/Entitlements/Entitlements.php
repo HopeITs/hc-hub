@@ -62,8 +62,10 @@ final class Entitlements
             ->whereKeyNot($contract->id)
             ->where('is_active', true)
             ->where('type', '!=', ContractTypeEnum::Draft->value)
-            ->whereNull('terminated_at')
-            ->whereNull('termination_reason_id')
+            // A termination dated later leaves the contract running until then (R2-3b).
+            ->where(fn (Builder $q) => $q
+                ->where(fn (Builder $none) => $none->whereNull('terminated_at')->whereNull('termination_reason_id'))
+                ->orWhereDate('terminated_at', '>', today()->toDateString()))
             ->get(['id', 'position_id', 'start_date', 'end_date']);
 
         // Running alongside this one (not a contract this one replaces).
@@ -320,7 +322,7 @@ final class Entitlements
     {
         return (int) $contract->type !== ContractTypeEnum::Draft->value
             && ($contract->is_active === null || (bool) $contract->is_active)
-            && ! $contract->isTerminated();
+            && ! $contract->hasEndedByTermination();
     }
 
     private function authorize(User $actor, Employee $employee): void
