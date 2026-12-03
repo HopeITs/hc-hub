@@ -37,7 +37,7 @@
             $key = $catalog->serviceKey($svc);
         @endphp
 
-        <div class="flex flex-col gap-3" x-show="svc === '{{ $svc }}'" x-cloak wire:key="service-types-{{ $svc }}">
+        <div class="wizard-in flex flex-col gap-3" x-show="svc === '{{ $svc }}'" x-cloak wire:key="service-types-{{ $svc }}">
             <p class="text-sm text-secondary-medium dark:text-ink-muted">{{ __('media_requests.service_hints.'.$key) }}</p>
 
             <div class="grid gap-3 @2xl/form:grid-cols-2">

@@ -2226,6 +2226,17 @@
         .option-card[data-layout="tile"] { min-block-size: 88px; }
         .option-card[data-layout="tile"] .option-card-title { font-size: 0.875rem; }
     }
+    /* Wizard motion, as in the old media app: a step and a revealed list ease in, the step strip and the cards change softly. */
+    @media (prefers-reduced-motion: no-preference) {
+        .wizard-in { animation: wizard-in 0.25s ease-out both; }
+        .step-indicator-button, .step-indicator-num { transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease; }
+        .option-card { transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s, scale 0.12s ease-out; }
+        .option-card:active { scale: 0.98; }
+        .option-card-icon { transition: background-color 0.15s, color 0.15s; }
+    }
+    @keyframes wizard-in {
+        from { opacity: 0; transform: translateY(6px); }
+    }
     @media (prefers-reduced-motion: reduce) {
         .option-card { transition: none; }
     }

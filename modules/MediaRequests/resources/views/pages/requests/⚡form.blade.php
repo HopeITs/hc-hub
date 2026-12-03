@@ -354,7 +354,7 @@ new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class 
         </div>
 
         <form wire:submit="save" novalidate>
-            <div class="wizard-card-body flex flex-col gap-5">
+            <div class="wizard-card-body wizard-in flex flex-col gap-5" wire:key="wizard-step-{{ $step }}">
                 @if ($step === 1)
                     @include('media-requests::pages.requests._form-service', ['catalog' => $catalog])
                 @elseif ($step === 2)
