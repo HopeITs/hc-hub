@@ -71,14 +71,13 @@ final class MediaRequestNotices
     }
 
     /**
-     * Where a notice opens: the request's own page once it exists (M08),
-     * the list until then.
+     * Where a notice opens: the request's own page.
      *
      * @return array{route: string, parameters: array<string, mixed>}
      */
     public function link(MediaRequest $request): array
     {
-        return ['route' => 'media-requests.index', 'parameters' => []];
+        return ['route' => 'media-requests.show', 'parameters' => ['mediaRequest' => $request->getKey()]];
     }
 
     /**
