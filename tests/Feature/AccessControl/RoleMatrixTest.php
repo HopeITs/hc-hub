@@ -101,15 +101,25 @@ test('only Super Admin and General Manager may open the activity log by default'
     expect($holders)->toEqualCanonicalizing(['Super Admin', 'General Manager']);
 });
 
+/**
+ * What every role holds in Media Requests: ask for media work and follow its own requests.
+ */
+const MEDIA_REQUESTER = ['media-requests.view-own', 'media-requests.create'];
+
 test('each role holds every view permission plus exactly its approved write permissions', function (string $roleName, array $writes) {
     $granted = Role::findByName($roleName, 'web')->permissions->pluck('name')->all();
 
     expect($granted)->toEqualCanonicalizing([...everyViewPermission(), ...$writes]);
 })->with([
-    'Team Member' => ['Team Member', []],
-    'Media Team' => ['Media Team', ['tasks.create', 'tasks.update', 'reports.create', 'reports.update']],
-    'Public Relations' => ['Public Relations', [...FUNDRAISING_VIEWS, 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'ai.draft']],
+    'Team Member' => ['Team Member', [...MEDIA_REQUESTER]],
+    'Media Team' => ['Media Team', ['tasks.create', 'tasks.update', 'reports.create', 'reports.update', ...MEDIA_REQUESTER, 'media-requests.work']],
+    'Media Manager' => ['Media Manager', [
+        'tasks.create', 'tasks.update', 'reports.create', 'reports.update',
+        ...MEDIA_REQUESTER, 'media-requests.work', 'media-requests.manage', 'media-requests.view-log', 'media-requests.export',
+    ]],
+    'Public Relations' => ['Public Relations', [...MEDIA_REQUESTER, ...FUNDRAISING_VIEWS, 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'ai.draft']],
     'Public Relations Manager' => ['Public Relations Manager', [
+        ...MEDIA_REQUESTER,
         ...FUNDRAISING_VIEWS,
         'tasks.create', 'tasks.update', 'reports.create', 'reports.update',
         'donors.create', 'donors.update', 'proposals.create', 'proposals.update',
@@ -120,6 +130,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'ai.draft',
     ]],
     'MEAL' => ['MEAL', [
+        ...MEDIA_REQUESTER,
         'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'reports.approve', 'reports.mark-seen',
         'indicators.create', 'indicators.update', 'indicators.delete', 'indicators.record',
         'results.create', 'results.update', 'results.delete',
@@ -131,6 +142,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'ai.draft',
     ]],
     'Financial' => ['Financial', [
+        ...MEDIA_REQUESTER,
         ...FINANCE_VIEWS, ...FUNDRAISING_VIEWS,
         'tasks.create', 'tasks.update',
         'donors.create', 'donors.update', 'donors.delete',
@@ -140,6 +152,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'accounts.create', 'accounts.update', 'accounts.delete',
     ]],
     'Managers' => ['Managers', [
+        ...MEDIA_REQUESTER, 'media-requests.approve',
         'tasks.create', 'tasks.update', 'tasks.delete', 'reports.create', 'reports.update',
         'strategies.create', 'strategies.update', 'strategies.delete',
         'programs.create', 'programs.update', 'centers.create',
@@ -166,6 +179,7 @@ test('the General Manager holds everything except role and permission management
             'annual-plans.review',
             'attendance.manage', 'mail-lists.manage', 'mail-lists.confirm', 'message-templates.manage', 'message-templates.use',
             'meal-coverage.stand-in', 'reports.reopen-stand-in',
+            'media-requests.work',
             ...config('access-control.hr_permissions'),
         ])
         ->pluck('name')

@@ -175,8 +175,13 @@ new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class 
 
         try {
             if ($this->requestId !== null) {
-                $request = $workflow->update(MediaRequest::query()->findOrFail($this->requestId), $user, $data);
+                $existing = MediaRequest::query()->findOrFail($this->requestId);
+                Gate::authorize('update', $existing);
+
+                $request = $workflow->update($existing, $user, $data);
             } else {
+                Gate::authorize('create', MediaRequest::class);
+
                 $request = $workflow->submit($user, $data + [
                     'service' => $this->service,
                     'type' => $this->type,

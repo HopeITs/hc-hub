@@ -87,6 +87,11 @@ use Modules\Hr\Models\RecruitmentWorkflowStep;
 use Modules\Hr\Models\Relative;
 use Modules\Hr\Models\RenewalJourney;
 use Modules\Hr\Models\UserRoleSuspension;
+use Modules\MediaRequests\Models\MediaAssistantLesson;
+use Modules\MediaRequests\Models\MediaAssistantLog;
+use Modules\MediaRequests\Models\MediaPackFile;
+use Modules\MediaRequests\Models\MediaProofread;
+use Modules\MediaRequests\Models\MediaRequestComment;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\ActivityPlanBatch;
 use Modules\Tracking\Models\ActivityPlanFollowUp;
@@ -233,6 +238,11 @@ function modelsGuardedWithoutPolicy(): array
         Indicator::class => ['indicators', 'indicators.* permissions on the indicators page.'],
         IndicatorProgress::class => ['indicators', 'Readings are recorded under indicators.* permissions.'],
         KnownDevice::class => [null, 'The signed-in user\'s own sign-in devices only.'],
+        MediaAssistantLesson::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
+        MediaAssistantLog::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
+        MediaPackFile::class => ['media-requests', 'HC_PACK files: written only by HcPackManager, which refuses anyone without media-requests.manage; downloads go through PackFileDownloadController.'],
+        MediaProofread::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
+        MediaRequestComment::class => ['media-requests', 'Part of its media request: written only by MediaRequestWorkflow::comment() under MediaRequestPolicy.'],
         Media::class => [null, 'Files follow their owner\'s policy (project, proposal) and the download controllers check it.'],
         MonthlyReportActivityEntry::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportActivities.'],
         MonthlyReportAnswer::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportAnswers.'],
