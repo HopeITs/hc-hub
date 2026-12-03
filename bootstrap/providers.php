@@ -4,6 +4,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
 use Modules\Core\CoreServiceProvider;
 use Modules\Hr\HrServiceProvider;
+use Modules\MediaRequests\MediaRequestsServiceProvider;
 use Modules\Tracking\TrackingServiceProvider;
 
 return [
@@ -12,4 +13,5 @@ return [
     CoreServiceProvider::class,
     TrackingServiceProvider::class,
     HrServiceProvider::class,
+    MediaRequestsServiceProvider::class,
 ];

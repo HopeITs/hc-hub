@@ -91,6 +91,25 @@ return [
             'Modules\Tracking\Support\SupervisionMap',
         ],
     ],
+    // Media Requests depends on Core and app/ only. Clean from the start: no exceptions.
+    'Modules\MediaRequests must not use Modules\Hr' => [
+        'source' => 'Modules\MediaRequests',
+        'forbidden' => 'Modules\Hr',
+        'max' => 0,
+        'allowed' => [],
+    ],
+    'Modules\MediaRequests must not use Modules\Tracking' => [
+        'source' => 'Modules\MediaRequests',
+        'forbidden' => 'Modules\Tracking',
+        'max' => 0,
+        'allowed' => [],
+    ],
+    'Modules\Core must not use Modules\MediaRequests' => [
+        'source' => 'Modules\Core',
+        'forbidden' => 'Modules\MediaRequests',
+        'max' => 0,
+        'allowed' => [],
+    ],
     // The platform reaches modules through contracts (D10 registry).
     'App must not use Modules\Hr' => [
         'source' => 'App',

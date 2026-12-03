@@ -45,6 +45,7 @@ return [
         'entitlements' => 'Permissions Library',
         'mail-lists' => 'Mail lists',
         'message-templates' => 'Message templates',
+        'media-requests' => 'Media requests',
         'statistics' => 'Statistics',
         'employees' => 'Employees',
         'contracts' => 'Contracts',

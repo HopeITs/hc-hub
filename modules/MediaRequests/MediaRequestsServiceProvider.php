@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\MediaRequests;
+
+use App\Http\Middleware\EnsureTwoFactorIsEnabled;
+use App\Support\Modules\ModuleRegistry;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\MediaRequests\Support\Desk\MediaRequestsDestinations;
+
+/**
+ * The Media Requests module: staff ask the media team for design, photo,
+ * video, LinkedIn posts and HC_PACK files, and a request is tracked from
+ * approval to delivery. It depends on Modules\Core and app/ only.
+ *
+ * Pages are Livewire SFCs in the `media-requests::` namespace. Every file in
+ * routes/ is one area and is loaded inside the auth + 2FA group.
+ */
+class MediaRequestsServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        $this->registerResources();
+        $this->registerDesk();
+
+        if (! $this->app->routesAreCached()) {
+            $this->loadAreaRoutes();
+        }
+    }
+
+    /**
+     * Migrations, the view namespace and the Livewire page namespace.
+     */
+    private function registerResources(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        $this->loadViewsFrom(__DIR__.'/resources/views', 'media-requests');
+        Livewire::addNamespace('media-requests', viewPath: __DIR__.'/resources/views/pages');
+    }
+
+    /**
+     * The module's sidebar pages, read by App\Support\Desk\Destinations through the module registry.
+     */
+    private function registerDesk(): void
+    {
+        $this->app->make(ModuleRegistry::class)->addDestinations(MediaRequestsDestinations::class);
+    }
+
+    /**
+     * Each routes/*.php file holds one area's pages.
+     */
+    private function loadAreaRoutes(): void
+    {
+        $files = glob(__DIR__.'/routes/*.php') ?: [];
+
+        Route::middleware(['web', 'auth', EnsureTwoFactorIsEnabled::class])->group(function () use ($files): void {
+            foreach ($files as $file) {
+                require $file;
+            }
+        });
+    }
+}

@@ -50,6 +50,8 @@ $groups = [
     'attendance' => ['view-own', 'view', 'manage'],
     'mail-lists' => ['manage', 'confirm'],
     'message-templates' => ['manage', 'use'],
+    // Media Requests (module scaffold M01); M02 completes the group and the role baselines.
+    'media-requests' => ['view-own'],
 ];
 
 /*
