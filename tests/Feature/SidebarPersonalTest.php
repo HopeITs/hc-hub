@@ -63,10 +63,18 @@ test('opening a project counts as a use of it, kept once however often it is ope
     expect(collect(RemembersRecentRecord::mostUsed($user->fresh()->nav_recent))->map(fn (array $entry): array => [$entry['label'], $entry['n']])->all())
         ->toBe([[rowFor($first)->label(), 2], [rowFor($second)->label(), 1]]);
 
+});
+
+test('the sidebar does not list the most used records', function () {
+    $user = User::factory()->role('Super Admin')->create();
+    $project = Project::factory()->create();
+
+    $this->actingAs($user)->get(route('projects.show', rowFor($project)))->assertOk();
+
     $this->actingAs($user)->get(route('dashboard'))
-        ->assertSee('data-side-recent', false)
-        // The sidebar names the place of the row (Y-16), not the project.
-        ->assertSee(rowFor($first)->label());
+        ->assertOk()
+        ->assertSee('data-side-personal', false)
+        ->assertDontSee('data-side-recent', false);
 });
 
 test('the most used list puts the record opened most often ahead of a newer one-off', function () {

@@ -118,16 +118,11 @@
     .dk-side-pin svg.dk-pin-ic { width: 14px; height: 14px; stroke-width: 2; }
     .dk-side-pin.dk-pinned svg.dk-pin-ic { fill: color-mix(in srgb, currentColor 30%, transparent); }
 
-    /* Personal zone: Pinned + Recent */
+    /* Personal zone: Pinned */
     .dk-side-me ul { display: grid; gap: 1px; }
     .dk-side-me .dk-side-gh, .dk-side-fly .dk-side-gh { display: block; height: auto; margin: 4px 0 0; padding: 4px 10px; background: none; color: var(--ink-3); }
     .dk-side-star { display: none; }
     .dk-side-empty { margin: 0; padding: 6px 10px; font-size: 12.5px; color: var(--ink-3); }
-    .dk-side-rec { height: 42px; }
-    .dk-side-rec .dk-side-l { display: grid; min-width: 0; line-height: 1.2; }
-    /* A long record name ends in an ellipsis inside the list (and the rail's fly-out), never past its edge. */
-    .dk-side-rec :is(.dk-side-rt, small) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dk-side-rec small { font-size: var(--text-caption); font-weight: 600; color: var(--ink-3); }
 
     /* Project context mode */
     .dk-side-ctx { display: flex; flex-direction: column; gap: 2px; }
@@ -182,9 +177,7 @@
 
     /* Fly-out rows keep their labels even while the rail hides every other label */
     .dk-side-fly .dk-side-a { width: 100% !important; height: 38px !important; gap: 10px !important; padding-inline: 10px 34px !important; justify-content: flex-start !important; margin: 0 !important; border-radius: var(--radius-control) !important; }
-    .dk-side-fly .dk-side-rec { height: 42px !important; }
     .dk-side-fly .dk-side-l { display: block !important; }
-    .dk-side-fly .dk-side-rec .dk-side-l { display: grid !important; flex: 1 1 auto !important; min-width: 0 !important; }
     .dk-side-fly .dk-side-a.dk-on::before { display: none !important; }
     /* In the fly-out a count reads as a quiet numbered pill right after the label, never a blank blob */
     .dk-side-fly .dk-side-l { flex: 0 1 auto !important; }

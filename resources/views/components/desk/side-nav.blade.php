@@ -23,15 +23,6 @@
     ])->all();
     $pins = collect($user->nav_pins ?? [])->filter(fn (mixed $pin): bool => is_string($pin) && $pages->has($pin))->values()->all();
 
-    /* The records this person works in most, by use (RemembersRecentRecord::mostUsed). */
-    $recent = collect(\App\Http\Middleware\RemembersRecentRecord::mostUsed($user->nav_recent))
-        ->filter(fn (array $entry): bool => Route::has($entry['route']))
-        ->map(fn (array $entry): array => [
-            'href' => route($entry['route'], $entry['key']),
-            'label' => $entry['label'],
-            'kind' => __('navigation.kinds.'.$entry['kind']),
-        ])->values()->all();
-
     /* Inside a project, the sidebar leads with that row's own sections. Y-16
        (D-93): projects.show carries a slug, not a bound model, because an old
        project slug must redirect to its row (D-94) rather than 404. */
@@ -200,17 +191,17 @@
                 {{-- After the main links: the viewer's pinned pages and recent records. --}}
                 @if ($group['group'] === 'overview')
                     <section class="dk-side-g dk-side-me" data-side-personal>
-                        <button type="button" class="dk-side-a dk-side-gb dk-side-star" data-fly="personal" x-on:click="toggle()" data-label="{{ __('navigation.pinned_and_recent') }}" aria-label="{{ __('navigation.pinned_and_recent') }}">
+                        <button type="button" class="dk-side-a dk-side-gb dk-side-star" data-fly="personal" x-on:click="toggle()" data-label="{{ __('navigation.pinned') }}" aria-label="{{ __('navigation.pinned') }}">
                             <span class="dk-side-icw"><flux:icon name="nav-pin" variant="outline" class="dk-side-ic" /></span>
                         </button>
                         <div class="dk-side-me-list">
                             <p class="dk-side-gh">{{ __('navigation.pinned') }}</p>
-                            @include('components.desk.side-personal', ['recent' => $recent])
+                            @include('components.desk.side-personal')
                         </div>
                     </section>
-                    <div class="dk-side-fly" x-show="fly === 'personal'" x-transition:enter="dk-menu-in" x-transition:enter-start="dk-side-fly-from" x-cloak x-bind:style="flyStyle" x-on:mouseenter="keepFly()" x-on:mouseleave="leave()" role="menu" aria-label="{{ __('navigation.pinned_and_recent') }}" data-side-fly="personal">
+                    <div class="dk-side-fly" x-show="fly === 'personal'" x-transition:enter="dk-menu-in" x-transition:enter-start="dk-side-fly-from" x-cloak x-bind:style="flyStyle" x-on:mouseenter="keepFly()" x-on:mouseleave="leave()" role="menu" aria-label="{{ __('navigation.pinned') }}" data-side-fly="personal">
                         <p class="dk-side-fly-h">{{ __('navigation.pinned') }}</p>
-                        @include('components.desk.side-personal', ['recent' => $recent])
+                        @include('components.desk.side-personal')
                     </div>
                 @endif
             @endforeach
