@@ -6,7 +6,7 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Spatie\Permission\Models\Permission;
 
-dataset('desk roles', ['General Manager', 'Public Relations Manager', 'Public Relations', 'MEAL', 'Financial', 'Managers', 'Media Team', 'Team Member', 'HR-SYR', 'HR-ALP', 'HR-HMS', 'HR-DMS', 'HR-LAT', 'HR-TAR', 'general-manager', 'manager', 'employee']);
+dataset('desk roles', ['General Manager', 'Public Relations Manager', 'Public Relations', 'MEAL', 'Financial', 'Managers', 'Media Team', 'Media Manager', 'Team Member', 'HR-SYR', 'HR-ALP', 'HR-HMS', 'HR-DMS', 'HR-LAT', 'HR-TAR', 'general-manager', 'manager', 'employee']);
 
 /**
  * @return list<string>

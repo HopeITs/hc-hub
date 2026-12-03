@@ -45,11 +45,14 @@ test('the media team is the active work holders, without administrators', functi
 });
 
 test('the media manager is the manage holder', function () {
+    $mediaManager = userWithRole('Media Manager');
     $generalManager = userWithRole('General Manager');
     $member = userWithRole('Media Team');
     userWithRole('Super Admin');
 
-    expect(mediaTeam()->managers()->modelKeys())->toBe([$generalManager->id])
+    expect(mediaTeam()->managers()->modelKeys())->toEqualCanonicalizing([$mediaManager->id, $generalManager->id])
+        ->and(mediaTeam()->canManage($mediaManager))->toBeTrue()
+        ->and(mediaTeam()->isMember($mediaManager))->toBeTrue()
         ->and(mediaTeam()->canManage($generalManager))->toBeTrue()
         ->and(mediaTeam()->canManage($member))->toBeFalse();
 });

@@ -45,11 +45,12 @@ test('each role holds exactly its media-requests baseline', function (string $ro
     'Financial' => ['Financial', ['view-own', 'create']],
     'Managers' => ['Managers', ['view-own', 'create', 'approve']],
     'Media Team' => ['Media Team', ['view-own', 'create', 'work']],
+    'Media Manager' => ['Media Manager', ['view-own', 'create', 'work', 'manage', 'view-log', 'export']],
     'General Manager' => ['General Manager', ['view-own', 'create', 'approve', 'manage', 'view-log', 'export']],
     'Super Admin' => ['Super Admin', MEDIA_ACTIONS],
 ]);
 
-test('only Managers, the General Manager and Super Admin approve; only Media Team and Super Admin work', function () {
+test('only Managers, the General Manager and Super Admin approve; only the media roles and Super Admin work', function () {
     Artisan::call('permissions:sync');
 
     $holders = fn (string $action): array => Role::query()
@@ -58,6 +59,6 @@ test('only Managers, the General Manager and Super Admin approve; only Media Tea
         ->all();
 
     expect($holders('approve'))->toEqualCanonicalizing(['Managers', 'General Manager', 'Super Admin'])
-        ->and($holders('work'))->toEqualCanonicalizing(['Media Team', 'Super Admin'])
-        ->and($holders('manage'))->toEqualCanonicalizing(['General Manager', 'Super Admin']);
+        ->and($holders('work'))->toEqualCanonicalizing(['Media Team', 'Media Manager', 'Super Admin'])
+        ->and($holders('manage'))->toEqualCanonicalizing(['Media Manager', 'General Manager', 'Super Admin']);
 });

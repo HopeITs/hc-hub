@@ -166,11 +166,14 @@ $mealStandIn = ['meal-coverage.stand-in'];
 $reopenStandIn = ['reports.reopen-stand-in'];
 
 // Media Requests: every role asks for media work and follows its own requests;
-// Managers approve their program's requests; Media Team does the work. There is
-// no media-manager role yet, so managing, the log and exports stay with Super
-// Admin and the General Manager (everything below), who is kept off `work`.
+// Managers approve their program's requests; Media Team does the work; the
+// Media Manager leads that team (works with it, approves the media side,
+// assigns, reads the log, exports). Super Admin and the General Manager
+// (everything below) stand in for the manager; the General Manager is kept
+// off `work`.
 $mediaRequester = ['media-requests.view-own', 'media-requests.create'];
 $mediaWorker = ['media-requests.work'];
+$mediaManager = ['media-requests.manage', 'media-requests.view-log', 'media-requests.export'];
 
 return [
 
@@ -382,13 +385,14 @@ return [
     | which never takes one away. Every role views every module except the
     | activity log and the money pages; each list adds the money views that
     | role needs and what it may change. "Super Admin" is handled in code.
-    | These nine names are the built-in roles: they cannot be renamed or
+    | These ten names are the built-in roles: they cannot be renamed or
     | deleted (App\Policies\UserPolicy), but their permissions stay editable
     | from the Admin > Users roles tab.
     */
     'role_baselines' => [
         'Team Member' => [...$viewEverything, ...$mediaRequester],
         'Media Team' => [...$viewEverything, ...$taskWriter, ...$reportWriter, ...$mediaRequester, ...$mediaWorker],
+        'Media Manager' => [...$viewEverything, ...$taskWriter, ...$reportWriter, ...$mediaRequester, ...$mediaWorker, ...$mediaManager],
         // The fundraising officer works the proposals (user story §1). The donor list
         // is read-only for them: only the PR Manager records a donor, and the
         // General Manager approves it.

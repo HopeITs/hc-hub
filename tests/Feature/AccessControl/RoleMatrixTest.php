@@ -45,7 +45,7 @@ test('the money pages are open only to the finance-facing roles', function (stri
  * The eight business roles: every role except Super Admin, which holds
  * everything technically but appears in no business list (D-20a).
  */
-const BUSINESS_ROLES = ['General Manager', 'Managers', 'MEAL', 'Financial', 'Media Team', 'Public Relations', 'Public Relations Manager', 'Team Member'];
+const BUSINESS_ROLES = ['General Manager', 'Managers', 'MEAL', 'Financial', 'Media Team', 'Media Manager', 'Public Relations', 'Public Relations Manager', 'Team Member'];
 
 test('holders of each lifecycle permission are exactly the contract roles', function (string $permission, array $roles) {
     $holders = Role::query()

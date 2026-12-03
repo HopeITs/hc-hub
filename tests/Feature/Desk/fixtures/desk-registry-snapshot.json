@@ -5713,6 +5713,2134 @@
                 }
             }
         },
+        "Media Manager": {
+            "sidebar": [
+                {
+                    "group": "overview",
+                    "label": "Home",
+                    "icon": "nav-layout-dashboard",
+                    "items": [
+                        {
+                            "route": "dashboard",
+                            "label": "Your desk",
+                            "icon": "grid",
+                            "hero": "nav-layout-dashboard",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "waiting.index",
+                            "label": "Waiting on me",
+                            "icon": "flag",
+                            "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
+                        }
+                    ]
+                },
+                {
+                    "group": "workspace",
+                    "label": "My Work",
+                    "icon": "nav-list-checks",
+                    "items": [
+                        {
+                            "route": "tasks.index",
+                            "label": "Tasks",
+                            "icon": "check",
+                            "hero": "nav-square-check-big",
+                            "group": "workspace",
+                            "module": "tasks"
+                        },
+                        {
+                            "route": "calendar.index",
+                            "label": "Calendar",
+                            "icon": "cal",
+                            "hero": "nav-calendar",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.attendance.timesheets",
+                            "label": "Timesheets",
+                            "icon": "cal",
+                            "hero": "nav-calendar-check",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.mail-lists.index",
+                            "label": "Mail lists",
+                            "icon": "users",
+                            "hero": "nav-inbox",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.assistant",
+                            "label": "HR assistant",
+                            "icon": "info",
+                            "hero": "nav-lightbulb",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.feedback.index",
+                            "label": "Feedback",
+                            "icon": "info",
+                            "hero": "nav-message-circle-question-mark",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.index",
+                            "label": "Media requests",
+                            "icon": "file",
+                            "hero": "nav-file-plus",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.approvals",
+                            "label": "Waiting on you",
+                            "icon": "check",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.board",
+                            "label": "Team board",
+                            "icon": "grid",
+                            "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.pack",
+                            "label": "HC_PACK",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.stats",
+                            "label": "Media statistics",
+                            "icon": "chart",
+                            "hero": "nav-chart-line",
+                            "group": "workspace",
+                            "module": null
+                        }
+                    ]
+                },
+                {
+                    "group": "strategy_planning",
+                    "label": "Strategy & Planning",
+                    "icon": "nav-target",
+                    "items": [
+                        {
+                            "route": "strategies.index",
+                            "label": "Strategies",
+                            "icon": "chart",
+                            "hero": "nav-lightbulb",
+                            "group": "strategy_planning",
+                            "module": "strategies"
+                        },
+                        {
+                            "route": "programs.index",
+                            "label": "Programs",
+                            "icon": "folder",
+                            "hero": "nav-layers",
+                            "group": "strategy_planning",
+                            "module": "programs"
+                        },
+                        {
+                            "route": "annual-plans.index",
+                            "label": "Annual Plans",
+                            "icon": "cal",
+                            "hero": "nav-calendar-range",
+                            "group": "strategy_planning",
+                            "module": "annual-plans"
+                        }
+                    ]
+                },
+                {
+                    "group": "projects_delivery",
+                    "label": "Projects & Delivery",
+                    "icon": "nav-folder-kanban",
+                    "items": [
+                        {
+                            "route": "projects.index",
+                            "label": "Projects",
+                            "icon": "folder",
+                            "hero": "nav-folder-open",
+                            "group": "projects_delivery",
+                            "module": "projects"
+                        }
+                    ]
+                },
+                {
+                    "group": "monitoring_evaluation",
+                    "label": "Monitoring & Evaluation",
+                    "icon": "nav-chart-line",
+                    "items": [
+                        {
+                            "route": "results.index",
+                            "label": "Results Framework",
+                            "icon": "chart",
+                            "hero": "nav-network",
+                            "group": "monitoring_evaluation",
+                            "module": "results"
+                        },
+                        {
+                            "route": "indicator-library.index",
+                            "label": "Indicator Library",
+                            "icon": "chart",
+                            "hero": "nav-library-big",
+                            "group": "monitoring_evaluation",
+                            "module": "indicator-library"
+                        },
+                        {
+                            "route": "indicators.index",
+                            "label": "Indicators",
+                            "icon": "chart",
+                            "hero": "nav-gauge",
+                            "group": "monitoring_evaluation",
+                            "module": "indicators"
+                        },
+                        {
+                            "route": "targets.index",
+                            "label": "Targets",
+                            "icon": "dot",
+                            "hero": "nav-crosshair",
+                            "group": "monitoring_evaluation",
+                            "module": "targets"
+                        },
+                        {
+                            "route": "reports.index",
+                            "label": "Reports",
+                            "icon": "file",
+                            "hero": "nav-file-chart-column",
+                            "group": "monitoring_evaluation",
+                            "module": "reports"
+                        },
+                        {
+                            "route": "reports.monthly-matrix",
+                            "label": "Monthly Matrix",
+                            "icon": "table",
+                            "hero": "nav-table",
+                            "group": "monitoring_evaluation",
+                            "module": null
+                        },
+                        {
+                            "route": "monthly-reports.index",
+                            "label": "Monthly Reports",
+                            "icon": "cal",
+                            "hero": "nav-calendar-check",
+                            "group": "monitoring_evaluation",
+                            "module": "monthly-reports"
+                        }
+                    ]
+                },
+                {
+                    "group": "administration",
+                    "label": "Administration",
+                    "icon": "nav-settings",
+                    "items": [
+                        {
+                            "route": "admin.cities.index",
+                            "label": "Cities",
+                            "icon": "map",
+                            "hero": "nav-map-pin",
+                            "group": "administration",
+                            "module": null
+                        },
+                        {
+                            "route": "admin.sectors.index",
+                            "label": "Sectors",
+                            "icon": "grid",
+                            "hero": "nav-tags",
+                            "group": "administration",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.log",
+                            "label": "Media requests log",
+                            "icon": "list",
+                            "hero": "nav-file-clock",
+                            "group": "administration",
+                            "module": null
+                        }
+                    ]
+                },
+                {
+                    "group": "you",
+                    "label": "My Account",
+                    "icon": "nav-circle-user",
+                    "items": [
+                        {
+                            "route": "security.edit",
+                            "label": "Security",
+                            "icon": "lock",
+                            "hero": "nav-shield-check",
+                            "group": "you",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.employees.me",
+                            "label": "My profile",
+                            "icon": "users",
+                            "hero": "nav-circle-user",
+                            "group": "you",
+                            "module": null
+                        }
+                    ]
+                }
+            ],
+            "destinations": [
+                {
+                    "route": "dashboard",
+                    "label": "Your desk",
+                    "icon": "grid",
+                    "hero": "nav-layout-dashboard",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "waiting.index",
+                    "label": "Waiting on me",
+                    "icon": "flag",
+                    "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "strategies.index",
+                    "label": "Strategies",
+                    "icon": "chart",
+                    "hero": "nav-lightbulb",
+                    "group": "strategy_planning",
+                    "module": "strategies"
+                },
+                {
+                    "route": "programs.index",
+                    "label": "Programs",
+                    "icon": "folder",
+                    "hero": "nav-layers",
+                    "group": "strategy_planning",
+                    "module": "programs"
+                },
+                {
+                    "route": "annual-plans.index",
+                    "label": "Annual Plans",
+                    "icon": "cal",
+                    "hero": "nav-calendar-range",
+                    "group": "strategy_planning",
+                    "module": "annual-plans"
+                },
+                {
+                    "route": "projects.index",
+                    "label": "Projects",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "projects_delivery",
+                    "module": "projects"
+                },
+                {
+                    "route": "results.index",
+                    "label": "Results Framework",
+                    "icon": "chart",
+                    "hero": "nav-network",
+                    "group": "monitoring_evaluation",
+                    "module": "results"
+                },
+                {
+                    "route": "indicator-library.index",
+                    "label": "Indicator Library",
+                    "icon": "chart",
+                    "hero": "nav-library-big",
+                    "group": "monitoring_evaluation",
+                    "module": "indicator-library"
+                },
+                {
+                    "route": "indicators.index",
+                    "label": "Indicators",
+                    "icon": "chart",
+                    "hero": "nav-gauge",
+                    "group": "monitoring_evaluation",
+                    "module": "indicators"
+                },
+                {
+                    "route": "targets.index",
+                    "label": "Targets",
+                    "icon": "dot",
+                    "hero": "nav-crosshair",
+                    "group": "monitoring_evaluation",
+                    "module": "targets"
+                },
+                {
+                    "route": "reports.index",
+                    "label": "Reports",
+                    "icon": "file",
+                    "hero": "nav-file-chart-column",
+                    "group": "monitoring_evaluation",
+                    "module": "reports"
+                },
+                {
+                    "route": "reports.monthly-matrix",
+                    "label": "Monthly Matrix",
+                    "icon": "table",
+                    "hero": "nav-table",
+                    "group": "monitoring_evaluation",
+                    "module": null
+                },
+                {
+                    "route": "monthly-reports.index",
+                    "label": "Monthly Reports",
+                    "icon": "cal",
+                    "hero": "nav-calendar-check",
+                    "group": "monitoring_evaluation",
+                    "module": "monthly-reports"
+                },
+                {
+                    "route": "tasks.index",
+                    "label": "Tasks",
+                    "icon": "check",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": "tasks"
+                },
+                {
+                    "route": "calendar.index",
+                    "label": "Calendar",
+                    "icon": "cal",
+                    "hero": "nav-calendar",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "notifications.index",
+                    "label": "Notifications",
+                    "icon": "bell",
+                    "hero": "nav-bell",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "admin.cities.index",
+                    "label": "Cities",
+                    "icon": "map",
+                    "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "admin.sectors.index",
+                    "label": "Sectors",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "security.edit",
+                    "label": "Security",
+                    "icon": "lock",
+                    "hero": "nav-shield-check",
+                    "group": "you",
+                    "module": null
+                },
+                {
+                    "route": "notification-settings.edit",
+                    "label": "My notifications",
+                    "icon": "bell",
+                    "hero": "nav-bell-ring",
+                    "group": "you",
+                    "module": null
+                },
+                {
+                    "route": "hr.attendance.timesheets",
+                    "label": "Timesheets",
+                    "icon": "cal",
+                    "hero": "nav-calendar-check",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "hr.mail-lists.index",
+                    "label": "Mail lists",
+                    "icon": "users",
+                    "hero": "nav-inbox",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "hr.assistant",
+                    "label": "HR assistant",
+                    "icon": "info",
+                    "hero": "nav-lightbulb",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "hr.feedback.index",
+                    "label": "Feedback",
+                    "icon": "info",
+                    "hero": "nav-message-circle-question-mark",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "hr.employees.me",
+                    "label": "My profile",
+                    "icon": "users",
+                    "hero": "nav-circle-user",
+                    "group": "you",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.index",
+                    "label": "Media requests",
+                    "icon": "file",
+                    "hero": "nav-file-plus",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.approvals",
+                    "label": "Waiting on you",
+                    "icon": "check",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.board",
+                    "label": "Team board",
+                    "icon": "grid",
+                    "hero": "nav-folder-kanban",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.pack",
+                    "label": "HC_PACK",
+                    "icon": "folder",
+                    "hero": "nav-folder-open",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.stats",
+                    "label": "Media statistics",
+                    "icon": "chart",
+                    "hero": "nav-chart-line",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
+                    "route": "media-requests.log",
+                    "label": "Media requests log",
+                    "icon": "list",
+                    "hero": "nav-file-clock",
+                    "group": "administration",
+                    "module": null
+                }
+            ],
+            "allows": [
+                "dashboard",
+                "waiting.index",
+                "strategies.index",
+                "programs.index",
+                "annual-plans.index",
+                "projects.index",
+                "results.index",
+                "indicator-library.index",
+                "indicators.index",
+                "targets.index",
+                "reports.index",
+                "reports.monthly-matrix",
+                "monthly-reports.index",
+                "tasks.index",
+                "calendar.index",
+                "notifications.index",
+                "admin.cities.index",
+                "admin.sectors.index",
+                "security.edit",
+                "notification-settings.edit",
+                "hr.attendance.timesheets",
+                "hr.mail-lists.index",
+                "hr.assistant",
+                "hr.feedback.index",
+                "hr.employees.me",
+                "media-requests.index",
+                "media-requests.approvals",
+                "media-requests.board",
+                "media-requests.pack",
+                "media-requests.stats",
+                "media-requests.log"
+            ],
+            "panels": {
+                "available": {
+                    "glance": {
+                        "id": "glance",
+                        "title": "At a glance",
+                        "description": "Are we OK this month? Six figures, what each means, how it moved since last month — click one to open it.",
+                        "icon": "chart",
+                        "size": "XL",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "flow": {
+                        "id": "flow",
+                        "title": "Project flow",
+                        "description": "Every project on one strip, from proposal to closing, so you see where work piles up and what moves next.",
+                        "icon": "chart",
+                        "size": "XL",
+                        "register": "projects.index",
+                        "kind": "panel"
+                    },
+                    "todo": {
+                        "id": "todo",
+                        "title": "My to-do",
+                        "description": "A short private list: add what you must do, tick it off, drag to reorder. Only you can see it.",
+                        "icon": "check",
+                        "size": "S",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "overdue": {
+                        "id": "overdue",
+                        "title": "Past the deadline",
+                        "description": "Tasks and reports of yours that missed their date, oldest first, so nothing late hides.",
+                        "icon": "flag",
+                        "size": "L",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "needs": {
+                        "id": "needs",
+                        "title": "Needs you",
+                        "description": "Decisions waiting on you: reviews, validations, approvals and acceptances, with who is waiting.",
+                        "icon": "flag",
+                        "size": "L",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "waiting": {
+                        "id": "waiting",
+                        "title": "Waiting on others",
+                        "description": "Work stuck with someone else, with a nudge button.",
+                        "icon": "users",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "coming": {
+                        "id": "coming",
+                        "title": "My agenda",
+                        "description": "Every dated thing that involves you — your tasks, report deadlines, tranches — by day, with a 14-day load strip.",
+                        "icon": "cal",
+                        "size": "M",
+                        "register": "calendar.index",
+                        "kind": "panel"
+                    },
+                    "projects": {
+                        "id": "projects",
+                        "title": "Every project",
+                        "description": "One line per project through its seven stages, with five lenses.",
+                        "icon": "folder",
+                        "size": "XL",
+                        "register": "projects.index",
+                        "kind": "panel"
+                    },
+                    "matrix": {
+                        "id": "matrix",
+                        "title": "Monthly reports",
+                        "description": "Which project has not submitted or not had validated which month. Click a legend state to see only it.",
+                        "icon": "table",
+                        "size": "XL",
+                        "register": "reports.monthly-matrix",
+                        "kind": "panel"
+                    },
+                    "tasks": {
+                        "id": "tasks",
+                        "title": "Tasks",
+                        "description": "Tasks assigned to you or created by you, phase by phase. Approve or send back what was sent for your review.",
+                        "icon": "check",
+                        "size": "L",
+                        "register": "tasks.index",
+                        "kind": "panel"
+                    },
+                    "myteam": {
+                        "id": "myteam",
+                        "title": "My team",
+                        "description": "Your reports, project teams and department, with what is overdue for each. Poke anyone with a short note.",
+                        "icon": "users",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "targets": {
+                        "id": "targets",
+                        "title": "Targets behind",
+                        "description": "Indicators below where they should be by now.",
+                        "icon": "chart",
+                        "size": "L",
+                        "register": "targets.index",
+                        "kind": "panel"
+                    },
+                    "hr-news": {
+                        "id": "hr-news",
+                        "title": "News",
+                        "description": "The latest news and announcements for you.",
+                        "icon": "bell",
+                        "size": "L",
+                        "register": "hr.news.index",
+                        "kind": "panel"
+                    },
+                    "hr-events": {
+                        "id": "hr-events",
+                        "title": "Events",
+                        "description": "Today’s events and the ones in the next 30 days.",
+                        "icon": "cal",
+                        "size": "M",
+                        "register": "hr.news.index",
+                        "kind": "panel"
+                    },
+                    "hr-calendar": {
+                        "id": "hr-calendar",
+                        "title": "Calendar",
+                        "description": "Holidays, events and your leaves, with the leaves, birthdays and ending contracts of your team, over the next 30 days.",
+                        "icon": "cal",
+                        "size": "L",
+                        "register": "hr.leave.team-calendar",
+                        "kind": "panel"
+                    },
+                    "hr-clock": {
+                        "id": "hr-clock",
+                        "title": "My working day",
+                        "description": "Today’s working hours and who is online.",
+                        "icon": "dot",
+                        "size": "S",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "hr-attention": {
+                        "id": "hr-attention",
+                        "title": "Needs your attention",
+                        "description": "Your contract ending soon and your leave requests left waiting.",
+                        "icon": "flag",
+                        "size": "S",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "hr-next-holiday": {
+                        "id": "hr-next-holiday",
+                        "title": "Next holiday",
+                        "description": "The holidays that reach you in the next 60 days.",
+                        "icon": "cal",
+                        "size": "S",
+                        "register": "hr.leave.holidays",
+                        "kind": "panel"
+                    },
+                    "hr-who-is-out": {
+                        "id": "hr-who-is-out",
+                        "title": "Who is out",
+                        "description": "People of your team on leave today.",
+                        "icon": "users",
+                        "size": "M",
+                        "register": "hr.leave.team-calendar",
+                        "kind": "panel"
+                    },
+                    "hr-upcoming-leaves": {
+                        "id": "hr-upcoming-leaves",
+                        "title": "Upcoming leaves",
+                        "description": "Accepted leaves in your team over the next two months.",
+                        "icon": "cal",
+                        "size": "M",
+                        "register": "hr.leave.team-calendar",
+                        "kind": "panel"
+                    },
+                    "hr-birthdays": {
+                        "id": "hr-birthdays",
+                        "title": "Birthdays",
+                        "description": "Birthdays in your team over the next seven days.",
+                        "icon": "users",
+                        "size": "S",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "hr-team": {
+                        "id": "hr-team",
+                        "title": "My manager and team",
+                        "description": "Your manager and the people of your team, with their positions.",
+                        "icon": "users",
+                        "size": "L",
+                        "register": "hr.leave.team-calendar",
+                        "kind": "panel"
+                    },
+                    "hr-badges": {
+                        "id": "hr-badges",
+                        "title": "My badges",
+                        "description": "Rewards and warnings on your record.",
+                        "icon": "flag",
+                        "size": "S",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "hr-notes": {
+                        "id": "hr-notes",
+                        "title": "My notes",
+                        "description": "Your private notes.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "media-waiting": {
+                        "id": "media-waiting",
+                        "title": "Media requests waiting on you",
+                        "description": "Media requests that need your approval, review or answer.",
+                        "icon": "check",
+                        "size": "M",
+                        "register": "media-requests.approvals",
+                        "kind": "panel"
+                    },
+                    "media-mine": {
+                        "id": "media-mine",
+                        "title": "My media requests",
+                        "description": "Your open requests to the media team.",
+                        "icon": "file",
+                        "size": "M",
+                        "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "media-workload": {
+                        "id": "media-workload",
+                        "title": "Media team workload",
+                        "description": "Who in the media team is working on how many requests.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "media-requests.board",
+                        "kind": "panel"
+                    },
+                    "p-strategies": {
+                        "id": "p-strategies",
+                        "title": "Strategies",
+                        "description": "The strategy in force, the ones around it and how many programs each carries.",
+                        "icon": "chart",
+                        "size": "L",
+                        "register": "strategies.index",
+                        "kind": "card"
+                    },
+                    "p-programs": {
+                        "id": "p-programs",
+                        "title": "Programs",
+                        "description": "Every program with its strategy and projects, and whether this year’s plan is in.",
+                        "icon": "folder",
+                        "size": "L",
+                        "register": "programs.index",
+                        "kind": "card"
+                    },
+                    "p-annual-plans": {
+                        "id": "p-annual-plans",
+                        "title": "Annual Plans",
+                        "description": "This year’s plans first, and which programs still have none.",
+                        "icon": "cal",
+                        "size": "L",
+                        "register": "annual-plans.index",
+                        "kind": "card"
+                    },
+                    "p-results": {
+                        "id": "p-results",
+                        "title": "Results Framework",
+                        "description": "The programs’ results by level, with the newest statements.",
+                        "icon": "chart",
+                        "size": "L",
+                        "register": "results.index",
+                        "kind": "card"
+                    },
+                    "p-indicator-library": {
+                        "id": "p-indicator-library",
+                        "title": "Indicator Library",
+                        "description": "The ready-made indicators by how they measure, listed by code.",
+                        "icon": "file",
+                        "size": "L",
+                        "register": "indicator-library.index",
+                        "kind": "card"
+                    },
+                    "p-indicators": {
+                        "id": "p-indicators",
+                        "title": "Indicators",
+                        "description": "Indicators by how they measure; each opens its inspector.",
+                        "icon": "chart",
+                        "size": "L",
+                        "register": "indicators.index",
+                        "kind": "card"
+                    },
+                    "p-reports": {
+                        "id": "p-reports",
+                        "title": "Reports",
+                        "description": "Late readings, drafts waiting and the newest readings.",
+                        "icon": "file",
+                        "size": "L",
+                        "register": "reports.index",
+                        "kind": "card"
+                    },
+                    "p-admin-cities": {
+                        "id": "p-admin-cities",
+                        "title": "Cities",
+                        "description": "Where the work happens, busiest city first.",
+                        "icon": "map",
+                        "size": "L",
+                        "register": "admin.cities.index",
+                        "kind": "card"
+                    },
+                    "p-admin-sectors": {
+                        "id": "p-admin-sectors",
+                        "title": "Sectors",
+                        "description": "The sectors on offer and the projects each tags.",
+                        "icon": "grid",
+                        "size": "L",
+                        "register": "admin.sectors.index",
+                        "kind": "card"
+                    },
+                    "a-task": {
+                        "id": "a-task",
+                        "title": "New task",
+                        "description": "A button that opens the form for “New task”.",
+                        "icon": "clipboard-document-check",
+                        "size": "S",
+                        "register": "tasks.index",
+                        "kind": "action"
+                    },
+                    "a-report": {
+                        "id": "a-report",
+                        "title": "Record a report",
+                        "description": "A button that opens the form for “Record a report”.",
+                        "icon": "document-chart-bar",
+                        "size": "S",
+                        "register": "reports.index",
+                        "kind": "action"
+                    },
+                    "g-waiting": {
+                        "id": "g-waiting",
+                        "title": "Waiting on me",
+                        "description": "A button that opens Waiting on me.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-strategies": {
+                        "id": "g-strategies",
+                        "title": "Strategies",
+                        "description": "A button that opens Strategies.",
+                        "icon": "nav-lightbulb",
+                        "size": "S",
+                        "register": "strategies.index",
+                        "kind": "page"
+                    },
+                    "g-programs": {
+                        "id": "g-programs",
+                        "title": "Programs",
+                        "description": "A button that opens Programs.",
+                        "icon": "nav-layers",
+                        "size": "S",
+                        "register": "programs.index",
+                        "kind": "page"
+                    },
+                    "g-annual-plans": {
+                        "id": "g-annual-plans",
+                        "title": "Annual Plans",
+                        "description": "A button that opens Annual Plans.",
+                        "icon": "nav-calendar-range",
+                        "size": "S",
+                        "register": "annual-plans.index",
+                        "kind": "page"
+                    },
+                    "g-projects": {
+                        "id": "g-projects",
+                        "title": "Projects",
+                        "description": "A button that opens Projects.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "projects.index",
+                        "kind": "page"
+                    },
+                    "g-results": {
+                        "id": "g-results",
+                        "title": "Results Framework",
+                        "description": "A button that opens Results Framework.",
+                        "icon": "nav-network",
+                        "size": "S",
+                        "register": "results.index",
+                        "kind": "page"
+                    },
+                    "g-indicator-library": {
+                        "id": "g-indicator-library",
+                        "title": "Indicator Library",
+                        "description": "A button that opens Indicator Library.",
+                        "icon": "nav-library-big",
+                        "size": "S",
+                        "register": "indicator-library.index",
+                        "kind": "page"
+                    },
+                    "g-indicators": {
+                        "id": "g-indicators",
+                        "title": "Indicators",
+                        "description": "A button that opens Indicators.",
+                        "icon": "nav-gauge",
+                        "size": "S",
+                        "register": "indicators.index",
+                        "kind": "page"
+                    },
+                    "g-targets": {
+                        "id": "g-targets",
+                        "title": "Targets",
+                        "description": "A button that opens Targets.",
+                        "icon": "nav-crosshair",
+                        "size": "S",
+                        "register": "targets.index",
+                        "kind": "page"
+                    },
+                    "g-reports": {
+                        "id": "g-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "reports.index",
+                        "kind": "page"
+                    },
+                    "g-reports-monthly-matrix": {
+                        "id": "g-reports-monthly-matrix",
+                        "title": "Monthly Matrix",
+                        "description": "A button that opens Monthly Matrix.",
+                        "icon": "nav-table",
+                        "size": "S",
+                        "register": "reports.monthly-matrix",
+                        "kind": "page"
+                    },
+                    "g-monthly-reports": {
+                        "id": "g-monthly-reports",
+                        "title": "Monthly Reports",
+                        "description": "A button that opens Monthly Reports.",
+                        "icon": "nav-calendar-check",
+                        "size": "S",
+                        "register": "monthly-reports.index",
+                        "kind": "page"
+                    },
+                    "g-tasks": {
+                        "id": "g-tasks",
+                        "title": "Tasks",
+                        "description": "A button that opens Tasks.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "tasks.index",
+                        "kind": "page"
+                    },
+                    "g-calendar": {
+                        "id": "g-calendar",
+                        "title": "Calendar",
+                        "description": "A button that opens Calendar.",
+                        "icon": "nav-calendar",
+                        "size": "S",
+                        "register": "calendar.index",
+                        "kind": "page"
+                    },
+                    "g-notifications": {
+                        "id": "g-notifications",
+                        "title": "Notifications",
+                        "description": "A button that opens Notifications.",
+                        "icon": "nav-bell",
+                        "size": "S",
+                        "register": "notifications.index",
+                        "kind": "page"
+                    },
+                    "g-admin-cities": {
+                        "id": "g-admin-cities",
+                        "title": "Cities",
+                        "description": "A button that opens Cities.",
+                        "icon": "nav-map-pin",
+                        "size": "S",
+                        "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-admin-sectors": {
+                        "id": "g-admin-sectors",
+                        "title": "Sectors",
+                        "description": "A button that opens Sectors.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "admin.sectors.index",
+                        "kind": "page"
+                    },
+                    "g-security-edit": {
+                        "id": "g-security-edit",
+                        "title": "Security",
+                        "description": "A button that opens Security.",
+                        "icon": "nav-shield-check",
+                        "size": "S",
+                        "register": "security.edit",
+                        "kind": "page"
+                    },
+                    "g-notification-settings-edit": {
+                        "id": "g-notification-settings-edit",
+                        "title": "My notifications",
+                        "description": "A button that opens My notifications.",
+                        "icon": "nav-bell-ring",
+                        "size": "S",
+                        "register": "notification-settings.edit",
+                        "kind": "page"
+                    },
+                    "g-hr-attendance-timesheets": {
+                        "id": "g-hr-attendance-timesheets",
+                        "title": "Timesheets",
+                        "description": "A button that opens Timesheets.",
+                        "icon": "nav-calendar-check",
+                        "size": "S",
+                        "register": "hr.attendance.timesheets",
+                        "kind": "page"
+                    },
+                    "g-hr-mail-lists": {
+                        "id": "g-hr-mail-lists",
+                        "title": "Mail lists",
+                        "description": "A button that opens Mail lists.",
+                        "icon": "nav-inbox",
+                        "size": "S",
+                        "register": "hr.mail-lists.index",
+                        "kind": "page"
+                    },
+                    "g-hr-assistant": {
+                        "id": "g-hr-assistant",
+                        "title": "HR assistant",
+                        "description": "A button that opens HR assistant.",
+                        "icon": "nav-lightbulb",
+                        "size": "S",
+                        "register": "hr.assistant",
+                        "kind": "page"
+                    },
+                    "g-hr-feedback": {
+                        "id": "g-hr-feedback",
+                        "title": "Feedback",
+                        "description": "A button that opens Feedback.",
+                        "icon": "nav-message-circle-question-mark",
+                        "size": "S",
+                        "register": "hr.feedback.index",
+                        "kind": "page"
+                    },
+                    "g-hr-employees-me": {
+                        "id": "g-hr-employees-me",
+                        "title": "My profile",
+                        "description": "A button that opens My profile.",
+                        "icon": "nav-circle-user",
+                        "size": "S",
+                        "register": "hr.employees.me",
+                        "kind": "page"
+                    },
+                    "g-media-requests": {
+                        "id": "g-media-requests",
+                        "title": "Media requests",
+                        "description": "A button that opens Media requests.",
+                        "icon": "nav-file-plus",
+                        "size": "S",
+                        "register": "media-requests.index",
+                        "kind": "page"
+                    },
+                    "g-media-requests-approvals": {
+                        "id": "g-media-requests-approvals",
+                        "title": "Waiting on you",
+                        "description": "A button that opens Waiting on you.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "media-requests.approvals",
+                        "kind": "page"
+                    },
+                    "g-media-requests-board": {
+                        "id": "g-media-requests-board",
+                        "title": "Team board",
+                        "description": "A button that opens Team board.",
+                        "icon": "nav-folder-kanban",
+                        "size": "S",
+                        "register": "media-requests.board",
+                        "kind": "page"
+                    },
+                    "g-media-requests-pack": {
+                        "id": "g-media-requests-pack",
+                        "title": "HC_PACK",
+                        "description": "A button that opens HC_PACK.",
+                        "icon": "nav-folder-open",
+                        "size": "S",
+                        "register": "media-requests.pack",
+                        "kind": "page"
+                    },
+                    "g-media-requests-stats": {
+                        "id": "g-media-requests-stats",
+                        "title": "Media statistics",
+                        "description": "A button that opens Media statistics.",
+                        "icon": "nav-chart-line",
+                        "size": "S",
+                        "register": "media-requests.stats",
+                        "kind": "page"
+                    },
+                    "g-media-requests-log": {
+                        "id": "g-media-requests-log",
+                        "title": "Media requests log",
+                        "description": "A button that opens Media requests log.",
+                        "icon": "nav-file-clock",
+                        "size": "S",
+                        "register": "media-requests.log",
+                        "kind": "page"
+                    }
+                },
+                "locked": {
+                    "pipeline": {
+                        "id": "pipeline",
+                        "title": "Proposal pipeline",
+                        "reason": "Proposals are visible only to the roles that raise funds."
+                    },
+                    "money": {
+                        "id": "money",
+                        "title": "Funding position",
+                        "reason": "Money is visible only to people who see both funding agreements and transfers."
+                    },
+                    "transfers": {
+                        "id": "transfers",
+                        "title": "Transfers",
+                        "reason": "Transfers are visible only to the roles that handle money."
+                    },
+                    "validate": {
+                        "id": "validate",
+                        "title": "To validate",
+                        "reason": "Only MEAL validates monthly reports."
+                    },
+                    "templates": {
+                        "id": "templates",
+                        "title": "Report templates status",
+                        "reason": "Only MEAL sets up report templates."
+                    },
+                    "reviews": {
+                        "id": "reviews",
+                        "title": "My reviews",
+                        "reason": "Nobody has named you as a reviewer yet."
+                    },
+                    "plan-milestones": {
+                        "id": "plan-milestones",
+                        "title": "Plan milestones",
+                        "reason": "Available to program and project managers."
+                    },
+                    "deliverables": {
+                        "id": "deliverables",
+                        "title": "Department deliverables",
+                        "reason": "Your role does not open tasks."
+                    },
+                    "duties": {
+                        "id": "duties",
+                        "title": "Donor reporting",
+                        "reason": "Donor reports are built by the people who aggregate reports or manage agreements, or who are responsible for one."
+                    },
+                    "donors": {
+                        "id": "donors",
+                        "title": "Donors",
+                        "reason": "Donors are visible only to the roles that raise funds."
+                    },
+                    "hr-decisions": {
+                        "id": "hr-decisions",
+                        "title": "Decisions",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-late": {
+                        "id": "hr-late",
+                        "title": "Late",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-leave-balance": {
+                        "id": "hr-leave-balance",
+                        "title": "My leave balance",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-my-leaves": {
+                        "id": "hr-my-leaves",
+                        "title": "My leaves",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-pending-requests": {
+                        "id": "hr-pending-requests",
+                        "title": "Items to deliver",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-checklist": {
+                        "id": "hr-checklist",
+                        "title": "My items",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-ending-contracts": {
+                        "id": "hr-ending-contracts",
+                        "title": "Contracts ending soon",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-departments": {
+                        "id": "hr-departments",
+                        "title": "Employees by department",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-job-levels": {
+                        "id": "hr-job-levels",
+                        "title": "Employees by job level",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-contract-types": {
+                        "id": "hr-contract-types",
+                        "title": "Contracts by type",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-no-leaves": {
+                        "id": "hr-no-leaves",
+                        "title": "No leave taken",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-board-meeting": {
+                        "id": "hr-board-meeting",
+                        "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    }
+                },
+                "default": [
+                    {
+                        "panel": "needs",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "overdue",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "hr-attention",
+                        "size": "W"
+                    },
+                    {
+                        "panel": "hr-clock",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "hr-late",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "flow",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "deliverables",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "coming",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "tasks",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "projects",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-leave-balance",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "hr-news",
+                        "size": "L"
+                    }
+                ],
+                "starting": [
+                    {
+                        "panel": "needs",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "overdue",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-attention",
+                        "size": "W",
+                        "cols": 8,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-clock",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "flow",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 2
+                    },
+                    {
+                        "panel": "coming",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "tasks",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "projects",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-news",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    }
+                ],
+                "layout": [
+                    {
+                        "panel": "needs",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "overdue",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-attention",
+                        "size": "W",
+                        "cols": 8,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-clock",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "flow",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 2
+                    },
+                    {
+                        "panel": "coming",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "tasks",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "projects",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-news",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    }
+                ],
+                "items_for_routes": {
+                    "waiting.index": "g-waiting",
+                    "strategies.index": "p-strategies",
+                    "programs.index": "p-programs",
+                    "annual-plans.index": "p-annual-plans",
+                    "projects.index": "projects",
+                    "results.index": "p-results",
+                    "indicator-library.index": "p-indicator-library",
+                    "indicators.index": "p-indicators",
+                    "targets.index": "targets",
+                    "reports.index": "p-reports",
+                    "reports.monthly-matrix": "matrix",
+                    "monthly-reports.index": "g-monthly-reports",
+                    "tasks.index": "tasks",
+                    "calendar.index": "coming",
+                    "notifications.index": "g-notifications",
+                    "admin.cities.index": "p-admin-cities",
+                    "admin.sectors.index": "p-admin-sectors",
+                    "security.edit": "g-security-edit",
+                    "notification-settings.edit": "g-notification-settings-edit",
+                    "hr.attendance.timesheets": "g-hr-attendance-timesheets",
+                    "hr.mail-lists.index": "g-hr-mail-lists",
+                    "hr.assistant": "g-hr-assistant",
+                    "hr.feedback.index": "g-hr-feedback",
+                    "hr.employees.me": "g-hr-employees-me",
+                    "media-requests.index": "media-mine",
+                    "media-requests.approvals": "media-waiting",
+                    "media-requests.board": "media-workload",
+                    "media-requests.pack": "g-media-requests-pack",
+                    "media-requests.stats": "g-media-requests-stats",
+                    "media-requests.log": "g-media-requests-log"
+                },
+                "ready": [
+                    {
+                        "key": "mine",
+                        "title": "My space",
+                        "purpose": "Your work, your leave and what was handed to you",
+                        "core": "needs",
+                        "entries": [
+                            {
+                                "panel": "needs",
+                                "size": "L",
+                                "cols": 7,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "coming",
+                                "size": "M",
+                                "cols": 5,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "tasks",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "hr-attention",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 4
+                            }
+                        ]
+                    },
+                    {
+                        "key": "organisation",
+                        "title": "Organisation view",
+                        "purpose": "News, holidays, who is out and the organisation in figures",
+                        "core": "hr-news",
+                        "entries": [
+                            {
+                                "panel": "hr-news",
+                                "size": "L",
+                                "cols": 7,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "hr-calendar",
+                                "size": "M",
+                                "cols": 5,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "hr-next-holiday",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 3
+                            },
+                            {
+                                "panel": "hr-who-is-out",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 3
+                            },
+                            {
+                                "panel": "hr-birthdays",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 3
+                            },
+                            {
+                                "panel": "glance",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 2
+                            },
+                            {
+                                "panel": "flow",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 2
+                            }
+                        ]
+                    },
+                    {
+                        "key": "management",
+                        "title": "Management view",
+                        "purpose": "Decisions waiting, late work and how your team is doing",
+                        "core": "myteam",
+                        "entries": [
+                            {
+                                "panel": "myteam",
+                                "size": "L",
+                                "cols": 7,
+                                "rows": 5
+                            },
+                            {
+                                "panel": "hr-who-is-out",
+                                "size": "M",
+                                "cols": 5,
+                                "rows": 5
+                            },
+                            {
+                                "panel": "overdue",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "waiting",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "matrix",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 4
+                            }
+                        ]
+                    },
+                    {
+                        "key": "today",
+                        "title": "My day",
+                        "purpose": "What waits for you, what is coming and what slipped",
+                        "core": "needs",
+                        "entries": [
+                            {
+                                "panel": "needs",
+                                "size": "L",
+                                "cols": 7,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "coming",
+                                "size": "M",
+                                "cols": 5,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "tasks",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "overdue",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 3
+                            },
+                            {
+                                "panel": "waiting",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 3
+                            }
+                        ]
+                    },
+                    {
+                        "key": "tasks",
+                        "title": "Tasks tracking",
+                        "purpose": "Your tasks, who you wait on, what your team carries",
+                        "core": "tasks",
+                        "entries": [
+                            {
+                                "panel": "tasks",
+                                "size": "W",
+                                "cols": 8,
+                                "rows": 6
+                            },
+                            {
+                                "panel": "coming",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 6
+                            },
+                            {
+                                "panel": "waiting",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 4
+                            }
+                        ]
+                    },
+                    {
+                        "key": "delivery",
+                        "title": "Project delivery",
+                        "purpose": "Projects by stage, with tasks and targets",
+                        "core": "projects",
+                        "entries": [
+                            {
+                                "panel": "flow",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 2
+                            },
+                            {
+                                "panel": "projects",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 5
+                            },
+                            {
+                                "panel": "tasks",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "targets",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "p-annual-plans",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 3
+                            },
+                            {
+                                "panel": "p-programs",
+                                "size": "L",
+                                "cols": 6,
+                                "rows": 3
+                            }
+                        ]
+                    },
+                    {
+                        "key": "impact",
+                        "title": "Results and MEAL",
+                        "purpose": "Targets behind, reports to validate, what is missing",
+                        "core": "targets",
+                        "entries": [
+                            {
+                                "panel": "targets",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 5
+                            },
+                            {
+                                "panel": "matrix",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "p-indicators",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 3
+                            },
+                            {
+                                "panel": "p-results",
+                                "size": "W",
+                                "cols": 8,
+                                "rows": 3
+                            }
+                        ]
+                    },
+                    {
+                        "key": "team",
+                        "title": "Team lead",
+                        "purpose": "Who is overloaded, who is stuck, what needs you",
+                        "core": "myteam",
+                        "entries": [
+                            {
+                                "panel": "myteam",
+                                "size": "L",
+                                "cols": 7,
+                                "rows": 5
+                            },
+                            {
+                                "panel": "waiting",
+                                "size": "M",
+                                "cols": 5,
+                                "rows": 5
+                            },
+                            {
+                                "panel": "tasks",
+                                "size": "W",
+                                "cols": 8,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "needs",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "coming",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 3
+                            }
+                        ]
+                    },
+                    {
+                        "key": "overview",
+                        "title": "Leadership overview",
+                        "purpose": "The month in figures, every stage and the money",
+                        "core": "glance",
+                        "entries": [
+                            {
+                                "panel": "glance",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 2
+                            },
+                            {
+                                "panel": "needs",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "flow",
+                                "size": "W",
+                                "cols": 8,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "projects",
+                                "size": "XL",
+                                "cols": 12,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "matrix",
+                                "size": "W",
+                                "cols": 8,
+                                "rows": 4
+                            },
+                            {
+                                "panel": "targets",
+                                "size": "M",
+                                "cols": 4,
+                                "rows": 4
+                            }
+                        ]
+                    }
+                ]
+            },
+            "shortcuts": {
+                "a-task": {
+                    "id": "a-task",
+                    "key": "task",
+                    "kind": "action",
+                    "label": "New task",
+                    "icon": "clipboard-document-check",
+                    "route": "tasks.index",
+                    "href": "http://hc-hub.test/tasks?quick=create"
+                },
+                "a-report": {
+                    "id": "a-report",
+                    "key": "report",
+                    "kind": "action",
+                    "label": "Record a report",
+                    "icon": "document-chart-bar",
+                    "route": "reports.index",
+                    "href": "http://hc-hub.test/reports?quick=create"
+                },
+                "g-waiting": {
+                    "id": "g-waiting",
+                    "key": "waiting",
+                    "kind": "page",
+                    "label": "Waiting on me",
+                    "icon": "nav-inbox",
+                    "route": "waiting.index",
+                    "href": "http://hc-hub.test/waiting-on-me"
+                },
+                "g-strategies": {
+                    "id": "g-strategies",
+                    "key": "strategies",
+                    "kind": "page",
+                    "label": "Strategies",
+                    "icon": "nav-lightbulb",
+                    "route": "strategies.index",
+                    "href": "http://hc-hub.test/strategies"
+                },
+                "g-programs": {
+                    "id": "g-programs",
+                    "key": "programs",
+                    "kind": "page",
+                    "label": "Programs",
+                    "icon": "nav-layers",
+                    "route": "programs.index",
+                    "href": "http://hc-hub.test/programs"
+                },
+                "g-annual-plans": {
+                    "id": "g-annual-plans",
+                    "key": "annual-plans",
+                    "kind": "page",
+                    "label": "Annual Plans",
+                    "icon": "nav-calendar-range",
+                    "route": "annual-plans.index",
+                    "href": "http://hc-hub.test/annual-plans"
+                },
+                "g-projects": {
+                    "id": "g-projects",
+                    "key": "projects",
+                    "kind": "page",
+                    "label": "Projects",
+                    "icon": "nav-folder-open",
+                    "route": "projects.index",
+                    "href": "http://hc-hub.test/projects"
+                },
+                "g-results": {
+                    "id": "g-results",
+                    "key": "results",
+                    "kind": "page",
+                    "label": "Results Framework",
+                    "icon": "nav-network",
+                    "route": "results.index",
+                    "href": "http://hc-hub.test/results"
+                },
+                "g-indicator-library": {
+                    "id": "g-indicator-library",
+                    "key": "indicator-library",
+                    "kind": "page",
+                    "label": "Indicator Library",
+                    "icon": "nav-library-big",
+                    "route": "indicator-library.index",
+                    "href": "http://hc-hub.test/indicator-library"
+                },
+                "g-indicators": {
+                    "id": "g-indicators",
+                    "key": "indicators",
+                    "kind": "page",
+                    "label": "Indicators",
+                    "icon": "nav-gauge",
+                    "route": "indicators.index",
+                    "href": "http://hc-hub.test/indicators"
+                },
+                "g-targets": {
+                    "id": "g-targets",
+                    "key": "targets",
+                    "kind": "page",
+                    "label": "Targets",
+                    "icon": "nav-crosshair",
+                    "route": "targets.index",
+                    "href": "http://hc-hub.test/targets"
+                },
+                "g-reports": {
+                    "id": "g-reports",
+                    "key": "reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "reports.index",
+                    "href": "http://hc-hub.test/reports"
+                },
+                "g-reports-monthly-matrix": {
+                    "id": "g-reports-monthly-matrix",
+                    "key": "reports-monthly-matrix",
+                    "kind": "page",
+                    "label": "Monthly Matrix",
+                    "icon": "nav-table",
+                    "route": "reports.monthly-matrix",
+                    "href": "http://hc-hub.test/reports/monthly-matrix"
+                },
+                "g-monthly-reports": {
+                    "id": "g-monthly-reports",
+                    "key": "monthly-reports",
+                    "kind": "page",
+                    "label": "Monthly Reports",
+                    "icon": "nav-calendar-check",
+                    "route": "monthly-reports.index",
+                    "href": "http://hc-hub.test/monthly-reports"
+                },
+                "g-tasks": {
+                    "id": "g-tasks",
+                    "key": "tasks",
+                    "kind": "page",
+                    "label": "Tasks",
+                    "icon": "nav-square-check-big",
+                    "route": "tasks.index",
+                    "href": "http://hc-hub.test/tasks"
+                },
+                "g-calendar": {
+                    "id": "g-calendar",
+                    "key": "calendar",
+                    "kind": "page",
+                    "label": "Calendar",
+                    "icon": "nav-calendar",
+                    "route": "calendar.index",
+                    "href": "http://hc-hub.test/calendar"
+                },
+                "g-notifications": {
+                    "id": "g-notifications",
+                    "key": "notifications",
+                    "kind": "page",
+                    "label": "Notifications",
+                    "icon": "nav-bell",
+                    "route": "notifications.index",
+                    "href": "http://hc-hub.test/notifications"
+                },
+                "g-admin-cities": {
+                    "id": "g-admin-cities",
+                    "key": "admin-cities",
+                    "kind": "page",
+                    "label": "Cities",
+                    "icon": "nav-map-pin",
+                    "route": "admin.cities.index",
+                    "href": "http://hc-hub.test/admin/cities"
+                },
+                "g-admin-sectors": {
+                    "id": "g-admin-sectors",
+                    "key": "admin-sectors",
+                    "kind": "page",
+                    "label": "Sectors",
+                    "icon": "nav-tags",
+                    "route": "admin.sectors.index",
+                    "href": "http://hc-hub.test/admin/sectors"
+                },
+                "g-security-edit": {
+                    "id": "g-security-edit",
+                    "key": "security-edit",
+                    "kind": "page",
+                    "label": "Security",
+                    "icon": "nav-shield-check",
+                    "route": "security.edit",
+                    "href": "http://hc-hub.test/settings/security"
+                },
+                "g-notification-settings-edit": {
+                    "id": "g-notification-settings-edit",
+                    "key": "notification-settings-edit",
+                    "kind": "page",
+                    "label": "My notifications",
+                    "icon": "nav-bell-ring",
+                    "route": "notification-settings.edit",
+                    "href": "http://hc-hub.test/notifications-settings"
+                },
+                "g-hr-attendance-timesheets": {
+                    "id": "g-hr-attendance-timesheets",
+                    "key": "hr-attendance-timesheets",
+                    "kind": "page",
+                    "label": "Timesheets",
+                    "icon": "nav-calendar-check",
+                    "route": "hr.attendance.timesheets",
+                    "href": "http://hc-hub.test/hr/attendance"
+                },
+                "g-hr-mail-lists": {
+                    "id": "g-hr-mail-lists",
+                    "key": "hr-mail-lists",
+                    "kind": "page",
+                    "label": "Mail lists",
+                    "icon": "nav-inbox",
+                    "route": "hr.mail-lists.index",
+                    "href": "http://hc-hub.test/hr/mail-lists"
+                },
+                "g-hr-assistant": {
+                    "id": "g-hr-assistant",
+                    "key": "hr-assistant",
+                    "kind": "page",
+                    "label": "HR assistant",
+                    "icon": "nav-lightbulb",
+                    "route": "hr.assistant",
+                    "href": "http://hc-hub.test/hr/assistant"
+                },
+                "g-hr-feedback": {
+                    "id": "g-hr-feedback",
+                    "key": "hr-feedback",
+                    "kind": "page",
+                    "label": "Feedback",
+                    "icon": "nav-message-circle-question-mark",
+                    "route": "hr.feedback.index",
+                    "href": "http://hc-hub.test/hr/feedback"
+                },
+                "g-hr-employees-me": {
+                    "id": "g-hr-employees-me",
+                    "key": "hr-employees-me",
+                    "kind": "page",
+                    "label": "My profile",
+                    "icon": "nav-circle-user",
+                    "route": "hr.employees.me",
+                    "href": "http://hc-hub.test/hr/my-profile"
+                },
+                "g-media-requests": {
+                    "id": "g-media-requests",
+                    "key": "media-requests",
+                    "kind": "page",
+                    "label": "Media requests",
+                    "icon": "nav-file-plus",
+                    "route": "media-requests.index",
+                    "href": "http://hc-hub.test/media-requests"
+                },
+                "g-media-requests-approvals": {
+                    "id": "g-media-requests-approvals",
+                    "key": "media-requests-approvals",
+                    "kind": "page",
+                    "label": "Waiting on you",
+                    "icon": "nav-list-checks",
+                    "route": "media-requests.approvals",
+                    "href": "http://hc-hub.test/media-requests/approvals"
+                },
+                "g-media-requests-board": {
+                    "id": "g-media-requests-board",
+                    "key": "media-requests-board",
+                    "kind": "page",
+                    "label": "Team board",
+                    "icon": "nav-folder-kanban",
+                    "route": "media-requests.board",
+                    "href": "http://hc-hub.test/media-requests/board"
+                },
+                "g-media-requests-pack": {
+                    "id": "g-media-requests-pack",
+                    "key": "media-requests-pack",
+                    "kind": "page",
+                    "label": "HC_PACK",
+                    "icon": "nav-folder-open",
+                    "route": "media-requests.pack",
+                    "href": "http://hc-hub.test/media-requests/pack"
+                },
+                "g-media-requests-stats": {
+                    "id": "g-media-requests-stats",
+                    "key": "media-requests-stats",
+                    "kind": "page",
+                    "label": "Media statistics",
+                    "icon": "nav-chart-line",
+                    "route": "media-requests.stats",
+                    "href": "http://hc-hub.test/media-requests/stats"
+                },
+                "g-media-requests-log": {
+                    "id": "g-media-requests-log",
+                    "key": "media-requests-log",
+                    "kind": "page",
+                    "label": "Media requests log",
+                    "icon": "nav-file-clock",
+                    "route": "media-requests.log",
+                    "href": "http://hc-hub.test/media-requests/log"
+                }
+            }
+        },
         "Public Relations": {
             "sidebar": [
                 {

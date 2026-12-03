@@ -270,6 +270,7 @@ final class Panels
         'MEAL' => 'impact',
         'Financial' => 'money',
         'Managers' => 'team',
+        'Media Manager' => 'tasks',
         'Media Team' => 'tasks',
         'Team Member' => 'today',
     ];

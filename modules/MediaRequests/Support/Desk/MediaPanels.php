@@ -103,9 +103,14 @@ final class MediaPanels implements DeskPanelSource
         return self::RoutePanels;
     }
 
+    /**
+     * The Media Manager starts from the Media Team's desk.
+     */
     public function roleLayouts(): array
     {
-        return [];
+        return [
+            'Media Manager' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['flow', 'XL'], ['deliverables', 'L'], ['coming', 'L'], ['tasks', 'XL'], ['projects', 'XL'], ['hr-leave-balance', 'L'], ['hr-news', 'L']],
+        ];
     }
 
     /**
