@@ -326,42 +326,54 @@ new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class 
         :title="$heading"
     />
 
-    <ol class="flex flex-wrap gap-2" aria-label="{{ __('media_requests.form.steps_label') }}" data-test="form-steps">
-        @foreach ($steps as $number => $key)
-            @continue($editing && $number === 1)
-            <li>
-                <button type="button" wire:click="goTo({{ $number }})" @disabled($number >= $step) @if ($number === $step) aria-current="step" @endif data-test="form-step-{{ $number }}">
-                    <x-ui.chip :tone="$number < $step ? 'good' : ($number === $step ? 'active' : 'neutral')" :icon="$number < $step ? 'check' : null">
-                        {{ $editing ? $number - 1 : $number }} · {{ __('media_requests.form.steps.'.$key) }}
-                    </x-ui.chip>
-                </button>
-            </li>
-        @endforeach
-    </ol>
+    <div class="wizard-card">
+        <div class="wizard-card-steps">
+            @php
+                $stepItems = [];
+                foreach ($steps as $number => $key) {
+                    if ($editing && $number === 1) {
+                        continue;
+                    }
 
-    <form wire:submit="save" novalidate class="flex flex-col gap-5">
-        @if ($step === 1)
-            @include('media-requests::pages.requests._form-service', ['catalog' => $catalog])
-        @elseif ($step === 2)
-            @include('media-requests::pages.requests._form-details', ['catalog' => $catalog])
-        @elseif ($step === 3)
-            @include('media-requests::pages.requests._form-when', ['catalog' => $catalog, 'team' => $team, 'earliest' => $earliest, 'rush' => $rush, 'leadTime' => $leadTime, 'editing' => $editing])
-        @else
-            @include('media-requests::pages.requests._form-extras', ['catalog' => $catalog])
-        @endif
+                    $stepItems[] = [
+                        'number' => $editing ? $number - 1 : $number,
+                        'label' => __('media_requests.form.steps.'.$key),
+                        'state' => $number < $step ? 'done' : ($number === $step ? 'current' : 'todo'),
+                        'action' => 'goTo('.$number.')',
+                        'test' => 'form-step-'.$number,
+                    ];
+                }
+            @endphp
 
-        <x-ui.save-bar :watch="['service', 'type', 'answers', 'programId', 'cityId', 'requestName', 'description', 'neededBy', 'rushReason', 'deliveryChannel', 'deliveryContact']">
-            <x-ui.button :href="$back" wire:navigate>{{ __('common.cancel') }}</x-ui.button>
-            @if ($step > ($editing ? 2 : 1))
-                <x-ui.button type="button" wire:click="back" icon="arrow-left" data-test="form-back">{{ __('common.back') }}</x-ui.button>
-            @endif
-            @if ($step > 1 || $editing)
-                @if ($step < 4)
-                    <x-ui.button type="submit" tone="primary" icon-trailing="arrow-right" wire:loading.attr="disabled" wire:target="save" data-test="form-next">{{ __('common.next') }}</x-ui.button>
+            <x-ui.step-indicator :label="__('media_requests.form.steps_label')" :steps="$stepItems" data-test="form-steps" />
+        </div>
+
+        <form wire:submit="save" novalidate>
+            <div class="wizard-card-body flex flex-col gap-5">
+                @if ($step === 1)
+                    @include('media-requests::pages.requests._form-service', ['catalog' => $catalog])
+                @elseif ($step === 2)
+                    @include('media-requests::pages.requests._form-details', ['catalog' => $catalog])
+                @elseif ($step === 3)
+                    @include('media-requests::pages.requests._form-when', ['catalog' => $catalog, 'team' => $team, 'earliest' => $earliest, 'rush' => $rush, 'leadTime' => $leadTime, 'editing' => $editing])
                 @else
-                    <x-ui.button type="submit" tone="primary" icon="check" wire:loading.attr="disabled" wire:target="save,uploads" data-test="form-save">{{ __($editing ? 'media_requests.form.save' : 'media_requests.form.send') }}</x-ui.button>
+                    @include('media-requests::pages.requests._form-extras', ['catalog' => $catalog])
                 @endif
-            @endif
-        </x-ui.save-bar>
-    </form>
+            </div>
+
+            <x-ui.save-bar :watch="['service', 'type', 'answers', 'programId', 'cityId', 'requestName', 'description', 'neededBy', 'rushReason', 'deliveryChannel', 'deliveryContact']">
+                <x-ui.button :href="$back" wire:navigate>{{ __('common.cancel') }}</x-ui.button>
+                @if ($step > ($editing ? 2 : 1))
+                    <x-ui.button type="button" wire:click="back" icon="arrow-left" class="[&_svg]:rtl:-scale-x-100" data-test="form-back">{{ __('common.back') }}</x-ui.button>
+                @endif
+                @if ($step > 1 || $editing)
+                    @if ($step < 4)
+                        <x-ui.button type="submit" tone="primary" icon-trailing="arrow-right" class="ms-auto min-w-44 [&_svg]:rtl:-scale-x-100" wire:loading.attr="disabled" wire:target="save" data-test="form-next">{{ __('common.next') }}</x-ui.button>
+                    @else
+                        <x-ui.button type="submit" tone="primary" icon="check" class="ms-auto min-w-44" wire:loading.attr="disabled" wire:target="save,uploads" data-test="form-save">{{ __($editing ? 'media_requests.form.save' : 'media_requests.form.send') }}</x-ui.button>
+                    @endif
+                @endif
+            </x-ui.save-bar>
+        </form>
+    </div>
 </section>
