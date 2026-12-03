@@ -1105,3 +1105,33 @@ test('the detail header title is the page heading', function () {
 
     expect($html)->toMatch('/<h1[^>]*>\s*Water Security\s*<\/h1>/');
 });
+
+test('the step indicator marks the current step and disables steps that are not done', function () {
+    $html = Blade::render('<x-ui.step-indicator label="Steps" :steps="$steps" />', ['steps' => [
+        ['number' => 1, 'label' => 'Service', 'state' => 'done', 'action' => 'goTo(1)', 'test' => 'step-1'],
+        ['number' => 2, 'label' => 'Details', 'state' => 'current'],
+        ['number' => 3, 'label' => 'Review', 'state' => 'todo'],
+    ]]);
+
+    expect($html)->toContain('aria-label="Steps"')
+        ->and(substr_count($html, 'aria-current="step"'))->toBe(1)
+        ->and(substr_count($html, 'disabled'))->toBe(2)
+        ->and($html)->toContain('wire:click="goTo(1)"')
+        ->and($html)->toContain('data-test="step-1"')
+        ->and($html)->toContain('data-state="current"');
+});
+
+test('the option card sets aria-pressed only when selected is given and rejects unknown layouts', function () {
+    $plain = Blade::render('<x-ui.option-card icon="camera" title="Photo" />');
+    $on = Blade::render('<x-ui.option-card icon="camera" title="Photo" description="Shoot" :selected="true" layout="tile" />');
+
+    expect($plain)->not->toContain('aria-pressed')
+        ->and($plain)->toContain('option-card-check')
+        ->and($on)->toContain('aria-pressed="true"')
+        ->and($on)->toContain('data-layout="tile"')
+        ->and($on)->toContain('Shoot')
+        ->and($on)->not->toContain('option-card-check');
+
+    expect(fn () => Blade::render('<x-ui.option-card icon="camera" title="Photo" layout="grid" />'))
+        ->toThrow(Exception::class);
+});
