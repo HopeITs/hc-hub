@@ -14,6 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\MediaRequests\Exceptions\InvalidMediaRequestTransition;
+use Modules\MediaRequests\Livewire\Concerns\ProofreadsText;
 use Modules\MediaRequests\Models\MediaRequest;
 use Modules\MediaRequests\Support\MediaLeadTime;
 use Modules\MediaRequests\Support\MediaNaming;
@@ -31,6 +32,7 @@ use Modules\MediaRequests\Support\MediaTeam;
  * message and a refresh, never an error page.
  */
 new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends Component {
+    use ProofreadsText;
     use WithFileUploads;
 
     /** The policy ability each workflow step needs. */
@@ -97,6 +99,19 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
     public array $files = [];
 
     public string $body = '';
+
+    /**
+     * @return array<int, string>
+     */
+    protected function proofreadableFields(): array
+    {
+        return ['postText'];
+    }
+
+    protected function mayProofread(): bool
+    {
+        return $this->step === 'approveText' && Gate::allows('reviewText', $this->record);
+    }
 
     public function mount(MediaRequest $mediaRequest): void
     {

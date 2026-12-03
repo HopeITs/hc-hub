@@ -343,4 +343,13 @@ return [
         ],
     ],
 
+    /*
+    | The proofreader. It runs on the hub's AI gateway (config/ai.php: provider,
+    | key and model), so there is no key here; without a configured provider it
+    | is hidden. This is only the per-person limit of AI checks a day.
+    */
+    'assistant' => [
+        'daily_limit' => (int) env('MEDIA_ASSISTANT_DAILY_LIMIT', 40),
+    ],
+
 ];

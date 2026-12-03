@@ -14,6 +14,7 @@ use Livewire\WithFileUploads;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\MediaRequests\Exceptions\InvalidMediaRequestTransition;
+use Modules\MediaRequests\Livewire\Concerns\ProofreadsText;
 use Modules\MediaRequests\Models\MediaRequest;
 use Modules\MediaRequests\Support\MediaCatalog;
 use Modules\MediaRequests\Support\MediaLeadTime;
@@ -35,6 +36,7 @@ use Modules\MediaRequests\Support\MediaTeam;
  * save, so skipping steps in the browser gets nowhere.
  */
 new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class extends Component {
+    use ProofreadsText;
     use WithFileUploads;
 
     #[Locked]
@@ -70,6 +72,14 @@ new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class 
 
     /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $uploads = [];
+
+    /**
+     * @return array<int, string>
+     */
+    protected function proofreadableFields(): array
+    {
+        return ['description'];
+    }
 
     public function mount(?MediaRequest $mediaRequest = null): void
     {
