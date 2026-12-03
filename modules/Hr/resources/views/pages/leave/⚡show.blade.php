@@ -290,14 +290,16 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
             @if ($canEdit)
                 <x-ui.button tone="secondary" icon="pencil-square" wire:click="openEditForm({{ $leaveRequest->id }})" data-test="edit-leave">{{ __('hr_leave.ui.edit') }}</x-ui.button>
             @endif
-            @if ($canCancel)
-                <x-ui.button tone="secondary" icon="no-symbol" wire:click="confirmCancel" data-test="cancel-leave">{{ __('hr_leave.cancel.action') }}</x-ui.button>
-            @endif
         </x-slot:actions>
 
-        @if ($canDelete)
+        @if ($canCancel || $canDelete)
             <x-slot:menuDanger>
-                <flux:menu.item variant="danger" icon="trash" wire:click="confirmDelete" data-test="delete-leave">{{ $isMine && $isPending ? __('hr_leave.ui.withdraw') : __('common.delete') }}</flux:menu.item>
+                @if ($canCancel)
+                    <flux:menu.item variant="danger" icon="no-symbol" wire:click="confirmCancel" data-test="cancel-leave">{{ __('hr_leave.cancel.action') }}</flux:menu.item>
+                @endif
+                @if ($canDelete)
+                    <flux:menu.item variant="danger" icon="trash" wire:click="confirmDelete" data-test="delete-leave">{{ $isMine && $isPending ? __('hr_leave.ui.withdraw') : __('common.delete') }}</flux:menu.item>
+                @endif
             </x-slot:menuDanger>
         @endif
     </x-ui.detail-header>
