@@ -34,7 +34,7 @@ test('the page reads in Arabic', function () {
     $this->actingAs(mediaRequestsUser())
         ->get(route('media-requests.index'))
         ->assertOk()
-        ->assertSee('طلبات الإعلام');
+        ->assertSee('طلبات الميديا');
 });
 
 test('a user without the permission gets 403', function () {

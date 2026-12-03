@@ -45,7 +45,7 @@ return [
         'entitlements' => 'مكتبة الصلاحيات',
         'mail-lists' => 'القوائم البريدية',
         'message-templates' => 'قوالب الرسائل',
-        'media-requests' => 'طلبات الإعلام',
+        'media-requests' => 'طلبات الميديا',
         'statistics' => 'الإحصاءات',
         'employees' => 'الموظفون',
         'contracts' => 'العقود',

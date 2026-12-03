@@ -131,7 +131,7 @@ return [
         'assignee_id' => 'المكلَّف',
         'planned_for' => 'موعد التنفيذ المخطط',
         'program_approver_id' => 'معتمد البرنامج',
-        'media_approver_id' => 'معتمد الإعلام',
+        'media_approver_id' => 'معتمد الميديا',
         'archive_link' => 'رابط الأرشيف',
         'result_link' => 'رابط النتيجة',
         'draft_link' => 'رابط المسودة',

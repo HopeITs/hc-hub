@@ -63,7 +63,7 @@ test('a requester opens the form and an outsider is refused', function () {
 test('the form reads in Arabic', function () {
     app()->setLocale('ar');
 
-    $this->actingAs($this->requester)->get(route('media-requests.create'))->assertOk()->assertSee('طلب إعلامي جديد');
+    $this->actingAs($this->requester)->get(route('media-requests.create'))->assertOk()->assertSee('طلب ميديا جديد');
 });
 
 test('a design request is filed through the workflow with its item code and answers', function () {

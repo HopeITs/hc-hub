@@ -94,9 +94,9 @@ return [
         'credential' => 'شهادة',
         'archive_file' => 'ملف أرشيف',
         'news_image' => 'صورة خبر',
-        'media_request_brief' => 'مرفق طلب إعلامي',
-        'media_request_draft' => 'مسودة طلب إعلامي',
-        'media_request_result' => 'نتيجة طلب إعلامي',
+        'media_request_brief' => 'مرفق طلب ميديا',
+        'media_request_draft' => 'مسودة طلب ميديا',
+        'media_request_result' => 'نتيجة طلب ميديا',
     ],
     'reporting_period' => [
         'monthly' => 'شهري',
