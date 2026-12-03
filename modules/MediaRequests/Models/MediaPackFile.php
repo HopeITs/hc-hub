@@ -49,4 +49,21 @@ class MediaPackFile extends Model
     {
         return $this->belongsToEmployee('employee_id');
     }
+
+    /**
+     * The disk path of the uploaded file. `stored` is "keyid|path" for a
+     * file encrypted at rest, or the bare path of a legacy plaintext one.
+     */
+    public function storedPath(): ?string
+    {
+        return $this->stored === null ? null : (str_contains($this->stored, '|') ? explode('|', $this->stored, 2)[1] : $this->stored);
+    }
+
+    /**
+     * The key the uploaded file was encrypted with; null for a plaintext file.
+     */
+    public function storedKeyId(): ?string
+    {
+        return $this->stored !== null && str_contains($this->stored, '|') ? explode('|', $this->stored, 2)[0] : null;
+    }
 }

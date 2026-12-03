@@ -1,9 +1,14 @@
 <?php
 
 use App\Models\Activity;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Modules\MediaRequests\Enums\MediaRequestStatus as S;
+use Modules\MediaRequests\Models\MediaPackFile;
 use Modules\MediaRequests\Models\MediaRequest;
+use Modules\MediaRequests\Support\HcPack;
+use Modules\MediaRequests\Support\HcPackManager;
+use Modules\MediaRequests\Support\MediaTeam;
 
 /*
 | The HC_PACK page (M10): who may open it, browsing and searching the pack
@@ -21,7 +26,11 @@ beforeEach(function () {
     ]));
     config(['media-requests.pack_index' => $path]);
 
+    Storage::fake('local');
     $this->requester = userWithRole('Team Member', insertHrEmployee());
+    $this->manager = userWithRole('General Manager', insertHrEmployee());
+    $this->member = userWithRole('Media Team', insertHrEmployee());
+    app(MediaTeam::class)->flush();
 });
 
 test('anyone who can file a request opens the page, a person without an employee record does not', function () {
@@ -79,4 +88,115 @@ test('a file that is no longer in the pack is not requested', function () {
         ->assertHasErrors('selected');
 
     expect(MediaRequest::query()->count())->toBe(0);
+});
+
+const CERT = '004 Template/009 Certificate/';
+
+test('the media manager adds a file to a group, kept encrypted and offered in the pack', function () {
+    $upload = validUpload('Badge.png');
+
+    Livewire::actingAs($this->manager)->test(PACK)
+        ->set('newGroup', 'cert')
+        ->set('newFolder', '001 HC')
+        ->set('newFile', $upload)
+        ->call('addFile')
+        ->assertHasNoErrors();
+
+    $row = MediaPackFile::query()->where('path', CERT.'001 HC/Badge.png')->sole();
+
+    expect($row->employee_id)->toBe($this->manager->employee_id)
+        ->and($row->storedKeyId())->not->toBeNull()
+        ->and($row->size)->toBeGreaterThan(0)
+        ->and(Storage::disk('local')->get($row->storedPath()))->not->toBe(file_get_contents($upload->getRealPath()))
+        ->and(app(HcPack::class)->all()->pluck('path')->all())->toContain(CERT.'001 HC/Badge.png');
+});
+
+test('adding is refused for a name already in that place and for anyone but the media manager', function () {
+    Livewire::actingAs($this->manager)->test(PACK)
+        ->set('newGroup', 'cert')
+        ->set('newFile', validUpload('Cert Template.pdf'))
+        ->call('addFile')
+        ->assertHasErrors('newFile');
+
+    Livewire::actingAs($this->member)->test(PACK)
+        ->set('newGroup', 'cert')
+        ->set('newFile', validUpload('Other.pdf'))
+        ->call('addFile')
+        ->assertForbidden();
+
+    expect(MediaPackFile::query()->count())->toBe(0);
+});
+
+test('a replacement of the same kind keeps the place, another kind takes the name and retires the old file', function () {
+    Livewire::actingAs($this->manager)->test(PACK)
+        ->call('startReplace', CERT.'Cert Template.pdf')
+        ->set('replacement', validUpload('new.pdf'))
+        ->call('replaceFile')
+        ->assertHasNoErrors()
+        ->assertSet('replacing', '');
+
+    $same = MediaPackFile::query()->where('path', CERT.'Cert Template.pdf')->sole();
+    expect($same->removed)->toBeFalse()->and($same->stored)->not->toBeNull();
+
+    Livewire::actingAs($this->manager)->test(PACK)
+        ->call('startReplace', CERT.'Cert Other.pdf')
+        ->set('replacement', validUpload('new.png'))
+        ->call('replaceFile')
+        ->assertHasNoErrors();
+
+    expect(MediaPackFile::query()->where('path', CERT.'Cert Other.pdf')->sole()->removed)->toBeTrue()
+        ->and(MediaPackFile::query()->where('path', CERT.'Cert Other.png')->sole()->removed)->toBeFalse();
+});
+
+test('removing takes a file out of the pack but a request that named it still finds it', function () {
+    Livewire::actingAs($this->manager)->test(PACK)->call('removeFile', CERT.'Cert Template.pdf');
+
+    $pack = app(HcPack::class);
+
+    expect($pack->all()->pluck('path')->all())->not->toContain(CERT.'Cert Template.pdf')
+        ->and($pack->find([CERT.'Cert Template.pdf']))->toHaveCount(1);
+
+    Livewire::actingAs($this->member)->test(PACK)->call('removeFile', CERT.'Cert Other.pdf')->assertForbidden();
+});
+
+test('only the media manager sees the management tools', function () {
+    Livewire::actingAs($this->manager)->test(PACK)->assertSeeHtml('data-test="pack-add"');
+    Livewire::actingAs($this->member)->test(PACK)->assertDontSeeHtml('data-test="pack-add"');
+});
+
+/**
+ * A stored pack file, decrypted by the download route.
+ */
+function storedPackFile(object $test): MediaPackFile
+{
+    return app(HcPackManager::class)->add($test->manager, validUpload('Badge.pdf'), 'cert');
+}
+
+test('the team and the media manager download a stored file, decrypted', function (string $who) {
+    $row = storedPackFile($this);
+
+    $response = $this->actingAs($this->{$who})->get(route('media-requests.pack.file', $row))->assertOk();
+
+    expect($response->streamedContent())->toStartWith('%PDF-');
+})->with(['manager', 'member']);
+
+test('a requester downloads only through a delivered pack request that names the file', function () {
+    $row = storedPackFile($this);
+    $request = MediaRequest::factory()->create([
+        'requester_id' => $this->requester->employee_id, 'service' => '000', 'type' => 'pack',
+        'status' => S::Delivered, 'pack_files' => [$row->path],
+    ]);
+
+    $this->actingAs($this->requester)->get(route('media-requests.pack.file', $row))->assertForbidden();
+    $this->actingAs($this->requester)->get(route('media-requests.pack.file', [$row, 'r' => $request->id]))->assertOk();
+
+    $other = userWithRole('Team Member', insertHrEmployee());
+    $this->actingAs($other)->get(route('media-requests.pack.file', [$row, 'r' => $request->id]))->assertForbidden();
+});
+
+test('a removed file cannot be downloaded', function () {
+    $row = storedPackFile($this);
+    app(HcPackManager::class)->remove($this->manager, $row->path);
+
+    $this->actingAs($this->manager)->get(route('media-requests.pack.file', $row))->assertNotFound();
 });
