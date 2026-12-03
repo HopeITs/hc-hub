@@ -91,7 +91,7 @@ function printedCount(string $html, string $marker): int
 test('HR, Tracking and the platform each register one place where work waits', function () {
     $keys = array_map(fn (WorkItemSource $source): string => $source->key(), app(ModuleRegistry::class)->workItemSources());
 
-    expect($keys)->toContain('hr-inbox', 'needs', 'reviews')->toHaveCount(3);
+    expect($keys)->toContain('hr-inbox', 'needs', 'reviews', 'media-requests')->toHaveCount(4);
 });
 
 test('the page lists the items of HR, Needs you and My reviews with the count each of them reports', function () {

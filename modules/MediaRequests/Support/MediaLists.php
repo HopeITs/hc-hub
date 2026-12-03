@@ -99,6 +99,14 @@ final class MediaLists
     }
 
     /**
+     * How many requests wait on the user (the approvals page's total).
+     */
+    public function waitingCount(User $user): int
+    {
+        return array_sum(array_map(fn (Collection $requests): int => $requests->count(), $this->waitingOn($user)));
+    }
+
+    /**
      * Whether the user can ever have something waiting: a manager, an
      * approver of a program, or a person who files requests.
      */

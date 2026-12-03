@@ -3,6 +3,7 @@
 return [
     'sources' => [
         'hr-inbox' => 'الموارد البشرية',
+        'media-requests' => 'طلبات الإعلام',
     ],
     'source' => 'من',
     'all_sources' => 'الكل',

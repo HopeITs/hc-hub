@@ -17,6 +17,7 @@ Route::prefix('media-requests')->name('media-requests.')->group(function (): voi
         ->name('approvals');
 
     Route::livewire('board', 'media-requests::requests.board')
+        ->can('viewTeam', MediaRequest::class)
         ->name('board');
 
     Route::livewire('create', 'media-requests::requests.form')

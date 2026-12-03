@@ -6,12 +6,11 @@ use Modules\MediaRequests\Models\MediaRequest;
 
 /*
 | Statistics, the activity log and HC_PACK. Loaded by MediaRequestsServiceProvider
-| inside the auth + 2FA group. Statistics are checked by the page itself (the
-| team or the media manager); the log and the pack use the policy.
+| inside the auth + 2FA group. Statistics are for the team or the media manager (viewTeam); the log and the pack use the policy.
 */
 Route::prefix('media-requests')->name('media-requests.')->group(function (): void {
     Route::livewire('stats', 'media-requests::reports.stats')
-        ->can('viewAny', MediaRequest::class)
+        ->can('viewTeam', MediaRequest::class)
         ->name('stats');
 
     Route::livewire('log', 'media-requests::reports.log')

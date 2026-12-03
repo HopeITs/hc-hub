@@ -3,6 +3,7 @@
 return [
     'sources' => [
         'hr-inbox' => 'HR',
+        'media-requests' => 'Media requests',
     ],
     'source' => 'From',
     'all_sources' => 'Everything',
