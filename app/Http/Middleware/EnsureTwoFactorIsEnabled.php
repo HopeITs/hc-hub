@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Access\ViewAsRole as ViewAs;
 use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -88,12 +89,15 @@ class EnsureTwoFactorIsEnabled
     /**
      * Whether the user's role must use two-factor authentication, however it
      * is provided: an emailed code needs no Fortify feature.
+     *
+     * Asked of the roles the user really holds, so "View as role" never lifts
+     * the rule.
      */
     public static function roleRequiresTwoFactor(?Authenticatable $user): bool
     {
         return config('access-control.two_factor.enforced')
             && $user instanceof User
-            && $user->hasAnyRole(config('access-control.two_factor.required_roles', []));
+            && ViewAs::realRoles($user)->pluck('name')->intersect(config('access-control.two_factor.required_roles', []))->isNotEmpty();
     }
 
     /**

@@ -139,4 +139,10 @@ return [
     'grants' => [
         'administrators_only' => 'Only an administrator may grant a right over users, roles or permissions.',
     ],
+    'view-as' => [
+        'label' => 'View as',
+        'all' => 'All my roles',
+        'banner' => 'You are viewing as :role',
+        'back' => 'Back to all my roles',
+    ],
 ];
