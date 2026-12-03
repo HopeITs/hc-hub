@@ -50,8 +50,8 @@ $groups = [
     'attendance' => ['view-own', 'view', 'manage'],
     'mail-lists' => ['manage', 'confirm'],
     'message-templates' => ['manage', 'use'],
-    // Media Requests (module scaffold M01); M02 completes the group and the role baselines.
-    'media-requests' => ['view-own'],
+    // Media Requests: staff ask the media team for design, photo, video and posts.
+    'media-requests' => ['view-own', 'create', 'approve', 'work', 'manage', 'view-log', 'export'],
 ];
 
 /*
@@ -164,6 +164,13 @@ $aiDrafter = ['ai.draft'];
 // the strategic plan of a program that has no manager (through "everything").
 $mealStandIn = ['meal-coverage.stand-in'];
 $reopenStandIn = ['reports.reopen-stand-in'];
+
+// Media Requests: every role asks for media work and follows its own requests;
+// Managers approve their program's requests; Media Team does the work. There is
+// no media-manager role yet, so managing, the log and exports stay with Super
+// Admin and the General Manager (everything below), who is kept off `work`.
+$mediaRequester = ['media-requests.view-own', 'media-requests.create'];
+$mediaWorker = ['media-requests.work'];
 
 return [
 
@@ -380,14 +387,15 @@ return [
     | from the Admin > Users roles tab.
     */
     'role_baselines' => [
-        'Team Member' => $viewEverything,
-        'Media Team' => [...$viewEverything, ...$taskWriter, ...$reportWriter],
+        'Team Member' => [...$viewEverything, ...$mediaRequester],
+        'Media Team' => [...$viewEverything, ...$taskWriter, ...$reportWriter, ...$mediaRequester, ...$mediaWorker],
         // The fundraising officer works the proposals (user story §1). The donor list
         // is read-only for them: only the PR Manager records a donor, and the
         // General Manager approves it.
         'Public Relations' => [
             ...$viewEverything, ...$fundraisingViews, ...$taskWriter, ...$reportWriter,
             'proposals.create', 'proposals.update',
+            ...$mediaRequester,
             ...$aiDrafter,
         ],
         'Public Relations Manager' => [
@@ -399,6 +407,7 @@ return [
             'projects.create',
             'funding-agreements.view', 'funding-agreements.create', 'funding-agreements.update',
             'reports.reopen', 'reports.aggregate', ...$reopenStandIn,
+            ...$mediaRequester,
             ...$aiDrafter,
         ],
         'MEAL' => [
@@ -409,6 +418,7 @@ return [
             'indicator-library.create', 'indicator-library.update', 'indicator-library.delete',
             'reports.reopen', 'reports.aggregate',
             ...$mealOnly, ...$mealStandIn, 'sectors.manage', 'risk-library.manage',
+            ...$mediaRequester,
             ...$aiDrafter,
         ],
         'Financial' => [
@@ -418,6 +428,7 @@ return [
             'funding-agreements.create', 'funding-agreements.update', 'funding-agreements.delete',
             'transfers.create', 'transfers.update', 'transfers.delete',
             'accounts.create', 'accounts.update', 'accounts.delete',
+            ...$mediaRequester,
         ],
         'Managers' => [
             ...$viewEverything, ...$taskWriter, 'tasks.delete', ...$reportWriter,
@@ -433,6 +444,7 @@ return [
             'attendance.view',
             // Their direct reports' Permissions Library items (Entitlements::canAssign).
             'entitlements.assign',
+            ...$mediaRequester, 'media-requests.approve',
             ...$aiDrafter,
         ],
         'General Manager' => array_values(array_diff($allPermissions, [
@@ -449,6 +461,7 @@ return [
             ...$reopenStandIn,
             ...$targetWriter,
             ...$aiDrafter,
+            ...$mediaWorker,
             ...$hrOnly,
             ...$hrPermissions,
         ])),
