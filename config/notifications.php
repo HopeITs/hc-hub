@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Notifications\Alerts\OversightDigestScanner;
 use App\Notifications\Recipients\UserRecipients;
 use Modules\Hr\Support\Notifications\NoticeRecipients;
+use Modules\MediaRequests\Notifications\Recipients\MediaRequestRecipients;
 use Modules\Tracking\Notifications\Alerts\DataGapScanner;
 use Modules\Tracking\Notifications\Alerts\DueSoonScanner;
 use Modules\Tracking\Notifications\Alerts\EscalationScanner;
@@ -68,6 +69,7 @@ return [
         'donor-reports' => DonorReportRecipients::class,
         'leaves' => NoticeRecipients::class,
         'recruitment' => NoticeRecipients::class,
+        'media-requests' => MediaRequestRecipients::class,
     ],
 
     /*
@@ -80,7 +82,7 @@ return [
     | approver). No view permission gates them, so RecipientFilter only
     | applies the mute, and everyone is offered the mute switch.
     */
-    'open_modules' => ['leaves', 'recruitment'],
+    'open_modules' => ['leaves', 'recruitment', 'media-requests'],
 
     /*
     |--------------------------------------------------------------------------
@@ -174,6 +176,7 @@ return [
         'donor-reports' => 'inbox-stack',
         'leaves' => 'sun',
         'recruitment' => 'user-plus',
+        'media-requests' => 'camera',
         'system' => 'bell',
     ],
 

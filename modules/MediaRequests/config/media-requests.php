@@ -22,6 +22,17 @@ return [
     // Hours between two nudges of the same request.
     'nudge_every_hours' => 24,
 
+    // A result waiting this many working minutes for the media manager's check is late, and they are told (half a day).
+    'review_alert_minutes' => 240,
+
+    // When the team works: the reminders count only these days (ISO weekdays) and hours.
+    'work' => [
+        'timezone' => 'Asia/Damascus',
+        'days' => [1, 2, 3, 4, 5],
+        'from' => '09:00',
+        'to' => '17:00',
+    ],
+
     'priorities' => ['high', 'normal', 'low'],
 
     /*

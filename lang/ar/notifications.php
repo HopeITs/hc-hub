@@ -1003,6 +1003,10 @@ return [
             'cancelled' => 'ألغى :actor «:subject»',
             'nudged' => 'أرسل :actor تذكيرًا بشأن «:subject»',
             'commented' => 'علّق :actor على «:subject»',
+            'due_soon' => 'موعد «:subject» هو :date، أي يوم العمل التالي',
+            'due_today' => 'موعد «:subject» اليوم (:date)',
+            'overdue' => 'تجاوز «:subject» موعده :date وما زال مفتوحًا',
+            'review_waiting' => 'نتيجة «:subject» تنتظر مراجعتك',
         ],
         'contract' => [
             'created' => ['title' => 'إضافة عقد', 'body' => 'أضاف :actor عقدًا لـ :subject'],
