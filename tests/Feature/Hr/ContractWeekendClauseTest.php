@@ -160,3 +160,15 @@ test('an amendment recorded before the clause existed still matches its contract
     expect($amendment->matchesContract($contract))->toBeTrue()
         ->and($amendment->changedFields())->toBe(['weekly_hours']);
 });
+
+test('the contract form never prints the raw :days placeholder', function () {
+    $hr = User::factory()->role('HR-SYR')->create();
+    $hr->givePermissionTo(...array_map(fn (string $name) => Permission::findOrCreate($name, 'web'), ['contracts.view', 'contracts.create', 'contracts.update']));
+
+    foreach ([$this->studyZone, $this->other] as $program) {
+        $contract = ($this->contract)(($this->position)($program), false);
+
+        Livewire::actingAs($hr->fresh())->test('hr::contracts.form', ['contract' => $contract])
+            ->assertDontSee(':days', false);
+    }
+});

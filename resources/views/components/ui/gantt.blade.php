@@ -130,6 +130,7 @@
     $linkTypes = collect(\Modules\Tracking\Enums\DependencyType::cases())->mapWithKeys(fn ($type) => [$type->value => $type->code().' · '.$type->label()]);
     $labels = [
         'confirmDeleteBaseline' => __('gantt.confirm_delete_baseline'),
+        'dayShort' => __('gantt.day_short'),
         'kinds' => [
             'group' => __('gantt.kinds.group'),
             'proposal' => __('gantt.kinds.proposal'),
@@ -725,7 +726,7 @@
                                     <span x-show="!isEditing(item.row, 'progress')" x-text="item.row.kind === 'group' ? '' : item.row.progress"></span>
                                 </span>
                                 <span x-show="shown.predecessors" class="truncate tabular-nums text-secondary-medium dark:text-ink-muted" x-text="item.row.predecessors ?? ''" x-bind:title="item.row.predecessors ?? ''"></span>
-                                <span x-show="shown.float" class="text-end tabular-nums" x-bind:class="item.row.float !== null && item.row.float <= 0 ? 'font-semibold text-status-critical-text' : 'text-secondary-medium dark:text-ink-muted'" x-text="item.row.float === null || item.row.float === undefined ? '' : item.row.float + 'd'"></span>
+                                <span x-show="shown.float" class="text-end tabular-nums" x-bind:class="item.row.float !== null && item.row.float <= 0 ? 'font-semibold text-status-critical-text' : 'text-secondary-medium dark:text-ink-muted'" x-text="item.row.float === null || item.row.float === undefined ? '' : item.row.float + labels.dayShort"></span>
                                 <span
                                     x-show="hasBaseline"
                                     class="text-end tabular-nums font-semibold"
@@ -819,7 +820,7 @@
 
                                 {{-- Label beside the bar, after any slip --}}
                                 <span class="pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center whitespace-nowrap text-xs leading-4" x-bind:style="labelStyle(item.row)">
-                                    <span x-show="isSlipping(item.row)" class="me-1.5 rounded bg-status-critical-soft px-1 font-bold tabular-nums text-status-critical-text" x-text="'+' + daysLate(item.row) + 'd'"></span>
+                                    <span x-show="isSlipping(item.row)" class="me-1.5 rounded bg-status-critical-soft px-1 font-bold tabular-nums text-status-critical-text" x-text="'+' + daysLate(item.row) + labels.dayShort"></span>
                                     <span dir="auto" x-bind:class="item.row.summary ? 'font-semibold text-secondary-dark dark:text-ink' : 'text-secondary-medium dark:text-ink-muted'" x-text="barLabel(item.row)"></span>
                                 </span>
                             </div>

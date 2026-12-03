@@ -42,6 +42,7 @@ return [
         'progress' => 'نسبة الإنجاز',
         'status' => 'الحالة',
     ],
+    'day_short' => 'ي',
     'days' => 'يوم',
     'delete_baseline' => 'حذف خط الأساس',
     'delete_link' => 'حذف الربط',

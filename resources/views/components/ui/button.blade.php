@@ -37,16 +37,20 @@
 
     $fluxVariant = $tone === 'primary' ? 'primary' : 'filled';
     $fluxSize = $size === 'sm' ? 'sm' : null;
+
+    // A plain-text label sits in <bdi> so a Latin run in an Arabic label ("تصدير CSV") keeps its own direction.
+    $slotText = trim((string) $slot);
+    $content = $slotText !== '' && ! str_contains($slotText, '<') ? new Illuminate\Support\HtmlString('<bdi>'.$slotText.'</bdi>') : $slot;
 @endphp
 
 @if ($tooltipText !== null)
     <x-ui.tooltip :content="$tooltipText">
         <flux:button :variant="$fluxVariant" :size="$fluxSize" data-ui-button :data-tone="$tone" :data-size="$size" :aria-label="$ariaLabel" {{ $attributes->except('aria-label')->class($toneClasses) }}>
-            {{ $slot }}
+            {{ $content }}
         </flux:button>
     </x-ui.tooltip>
 @else
     <flux:button :variant="$fluxVariant" :size="$fluxSize" data-ui-button :data-tone="$tone" :data-size="$size" :aria-label="$ariaLabel" {{ $attributes->except('aria-label')->class($toneClasses) }}>
-        {{ $slot }}
+        {{ $content }}
     </flux:button>
 @endif

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Bidi;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -618,6 +619,10 @@ test('a received tranche with no net recorded counts as nothing landed on both p
         'unrecordedCount' => 1,
         'percent' => 19,
     ])->and(array_column($show->instance()->attention, 'key'))->toContain('net-missing');
+
+    // The amount and currency inside the sentence are isolated, so an Arabic page keeps them in LTR order.
+    $text = collect($show->instance()->attention)->firstWhere('key', 'net-missing')['text'];
+    expect($text)->toContain(Bidi::isolate('300.00'));
 });
 
 test('a tranche cannot be marked received without the net amount and the date it landed', function () {
@@ -850,8 +855,8 @@ test('agreement detail shows the gross amount received beside what landed', func
     Livewire::actingAs($user)
         ->test('tracking::funding-agreements.show', ['donorProposal' => $agreement])
         ->set('view', 'overview')
-        ->assertSeeText('gross 990.00')
-        ->assertSeeText('985.00 USD landed');
+        ->assertSeeText('gross '.Bidi::isolate('990.00'))
+        ->assertSeeText(Bidi::isolate('985.00').' '.Bidi::isolate('USD').' landed');
 });
 
 test('the agreement picker names each proposal with its internal number', function () {

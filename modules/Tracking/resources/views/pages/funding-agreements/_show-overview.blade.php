@@ -100,7 +100,7 @@
             @if ($money['foreignLandings'] !== [] || $money['foreignCount'] > 0)
                 <div class="mt-5 flex flex-col gap-1 text-xs {{ $mutedText }}" data-foreign>
                     @foreach ($money['foreignLandings'] as $foreignCode => $foreignTotal)
-                        <p class="font-semibold tabular-nums text-funding">{{ __('funding_agreements.also_landed_in', ['amount' => $amount($foreignTotal), 'currency' => $foreignCode]) }}</p>
+                        <p class="font-semibold tabular-nums text-funding">{{ __('funding_agreements.also_landed_in', ['amount' => \App\Support\Bidi::isolate($amount($foreignTotal)), 'currency' => \App\Support\Bidi::isolate($foreignCode)]) }}</p>
                     @endforeach
                     @if ($money['foreignCount'] > 0)
                         <p>{{ trans_choice('funding_agreements.count_tranches_sent_in_another_currency', $money['foreignCount'], ['count' => $money['foreignCount']]) }}</p>
@@ -246,7 +246,7 @@
                                     <span>{{ __('funding_agreements.sent') }} <span class="font-semibold {{ $inkText }}">{{ $amount((float) $transfer->payment_amount) }}</span></span>
                                     @if ($feesShown)
                                         <span aria-hidden="true">−</span>
-                                        <span>{{ __('funding_agreements.fees_amount', ['amount' => $amount((float) $transfer->fees), 'currency' => $transfer->fees_currency->value]) }}</span>
+                                        <span>{{ __('funding_agreements.fees_amount', ['amount' => \App\Support\Bidi::isolate($amount((float) $transfer->fees)), 'currency' => \App\Support\Bidi::isolate($transfer->fees_currency->value)]) }}</span>
                                     @endif
                                     @if ($rate !== '1')
                                         <span aria-hidden="true">×</span>
@@ -254,9 +254,9 @@
                                     @endif
                                     <span aria-hidden="true">=</span>
                                     @if ($isReceived && $transfer->net_amount_received !== null)
-                                        <span class="font-bold text-funding">{{ __('funding_agreements.net_amount_landed', ['amount' => $amount((float) $transfer->net_amount_received), 'currency' => $transfer->amount_received_currency->value]) }}</span>
+                                        <span class="font-bold text-funding">{{ __('funding_agreements.net_amount_landed', ['amount' => \App\Support\Bidi::isolate($amount((float) $transfer->net_amount_received)), 'currency' => \App\Support\Bidi::isolate($transfer->amount_received_currency->value)]) }}</span>
                                         @if ($transfer->amount_received !== null)
-                                            <span data-gross>({{ __('funding_agreements.gross_amount', ['amount' => $amount((float) $transfer->amount_received)]) }})</span>
+                                            <span data-gross>({{ __('funding_agreements.gross_amount', ['amount' => \App\Support\Bidi::isolate($amount((float) $transfer->amount_received))]) }})</span>
                                         @endif
                                     @elseif ($transfer->isMissingNetAmount())
                                         <span class="font-semibold text-status-warn" data-net-missing>{{ __('funding_agreements.net_not_recorded') }}</span>

@@ -271,7 +271,7 @@ trait ManagesContractForm
             ->orderBy('title_en')
             ->limit(300)
             ->get()
-            ->mapWithKeys(fn (Position $position): array => [$position->id => $position->title.' ('.(int) $position->exist_emp.'/'.(int) $position->max_emp.')'])
+            ->mapWithKeys(fn (Position $position): array => [$position->id => $position->title." (\u{2066}".(int) $position->exist_emp.'/'.(int) $position->max_emp."\u{2069})"])
             ->all();
     }
 

@@ -991,7 +991,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         linkCode(link) {
-            const lag = link.lag ? ` ${link.lag > 0 ? '+' : ''}${link.lag}d` : '';
+            const lag = link.lag ? ` ${link.lag > 0 ? '+' : ''}${link.lag}${this.labels.dayShort ?? 'd'}` : '';
 
             return `${String(link.type).toUpperCase()}${lag}`;
         },
@@ -1131,7 +1131,7 @@ document.addEventListener('alpine:init', () => {
                         marker = `gantt-arrow-critical-${markerScope}`;
                     }
 
-                    const lag = link.lag ? ` ${link.lag > 0 ? '+' : ''}${link.lag}d` : '';
+                    const lag = link.lag ? ` ${link.lag > 0 ? '+' : ''}${link.lag}${this.labels.dayShort ?? 'd'}` : '';
                     const title = `${this.rowName(link.from)} → ${this.rowName(link.to)} · ${link.label}${lag}`;
                     const hitClass = this.editable ? 'cursor-pointer' : '';
                     const faded = link.faded ? ' opacity="0.16"' : '';

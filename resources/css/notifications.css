@@ -740,7 +740,7 @@
     }
 
     .rules-switch input:focus-visible + .rules-switch-track {
-        box-shadow: 0 0 0 3px var(--color-focus-ring);
+        box-shadow: 0 0 0 2px var(--color-focus-ring);
     }
 
     .rules-switch-label {
@@ -790,7 +790,7 @@
     }
 
     .rules-segment input:focus-visible + span {
-        box-shadow: 0 0 0 3px var(--color-focus-ring);
+        box-shadow: 0 0 0 2px var(--color-focus-ring);
     }
 
     .rules-event-roles {

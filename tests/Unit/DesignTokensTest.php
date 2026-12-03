@@ -347,15 +347,15 @@ test('one global focus ring: an ink token in both themes, never red, and no styl
     [$light, $dark] = explode('.dark {', $tokens, 2);
 
     expect($light)->toMatch('/^\s*--color-focus:\s*var\(--color-heading\);$/m')
-        ->and($light)->toMatch('/^\s*--color-focus-ring:\s*color-mix\(in srgb, var\(--color-focus\) 12%, transparent\);$/m')
+        ->and($light)->toMatch('/^\s*--color-focus-ring:\s*var\(--color-focus\);$/m')
         ->and($dark)->toMatch('/^\s*--color-focus:\s*var\(--color-ink\);$/m')
-        ->and($dark)->toMatch('/^\s*--color-focus-ring:\s*color-mix\(in srgb, var\(--color-focus\) 12%, transparent\);$/m')
+        ->and($dark)->toMatch('/^\s*--color-focus-ring:\s*var\(--color-focus\);$/m')
         ->and($tokens)->not->toMatch('/--color-focus(-ring)?:[^;]*(primary|brand|#be1f24)/i');
 
     $base = file_get_contents($css.'base.css');
 
     expect($base)->toMatch('/^:focus-visible \{\s*outline: 2px solid var\(--color-focus\);\s*outline-offset: 2px;\s*\}/m')
-        ->and($base)->toMatch('/textarea, select\):focus-visible \{\s*outline: none;\s*border-color: var\(--color-focus\);\s*box-shadow: 0 0 0 3px var\(--color-focus-ring\);/');
+        ->and($base)->toMatch('/textarea, select\):focus-visible \{\s*outline: none;\s*border-color: var\(--color-focus\);\s*box-shadow: 0 0 0 2px var\(--color-focus-ring\);/');
 
     // Allowed `outline: none`: the two field rules in base.css (ink border and ring in the same rule, or left to the
     // field box), the page's <main tabindex="-1"> the skip link moves focus to, and two dialog containers that only

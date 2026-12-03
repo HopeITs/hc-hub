@@ -42,6 +42,7 @@ return [
         'progress' => '% complete',
         'status' => 'Status',
     ],
+    'day_short' => 'd',
     'days' => 'days',
     'delete_baseline' => 'Delete baseline',
     'delete_link' => 'Delete link',

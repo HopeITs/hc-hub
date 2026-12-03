@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Livewire\Concerns\FundingAgreements;
 
+use App\Support\Bidi;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
@@ -58,8 +59,8 @@ trait ReadsAgreementAttention
                 $items[] = [
                     'key' => 'late-'.$transfer->id,
                     'text' => __('funding_agreements.attention_late', [
-                        'amount' => number_format((float) $transfer->payment_amount, 2),
-                        'currency' => $transfer->amount_transfered_currency->value,
+                        'amount' => Bidi::isolate(number_format((float) $transfer->payment_amount, 2)),
+                        'currency' => Bidi::isolate($transfer->amount_transfered_currency->value),
                         'date' => $transfer->scheduled_date->translatedFormat(__('formats.date')),
                         'late' => $journey['timing'],
                     ]),
@@ -71,8 +72,8 @@ trait ReadsAgreementAttention
                 $items[] = [
                     'key' => 'failed-'.$transfer->id,
                     'text' => __('funding_agreements.attention_failed', [
-                        'amount' => number_format((float) $transfer->payment_amount, 2),
-                        'currency' => $transfer->amount_transfered_currency->value,
+                        'amount' => Bidi::isolate(number_format((float) $transfer->payment_amount, 2)),
+                        'currency' => Bidi::isolate($transfer->amount_transfered_currency->value),
                     ]),
                     'critical' => true,
                 ];
@@ -82,8 +83,8 @@ trait ReadsAgreementAttention
                 $items[] = [
                     'key' => 'transit-'.$transfer->id,
                     'text' => __('funding_agreements.attention_in_transit', [
-                        'amount' => number_format((float) $transfer->payment_amount, 2),
-                        'currency' => $transfer->amount_transfered_currency->value,
+                        'amount' => Bidi::isolate(number_format((float) $transfer->payment_amount, 2)),
+                        'currency' => Bidi::isolate($transfer->amount_transfered_currency->value),
                         'date' => $transfer->transfer_date->translatedFormat(__('formats.date')),
                         'late' => $journey['timing'],
                     ]),
@@ -105,8 +106,8 @@ trait ReadsAgreementAttention
                 'key' => 'net-missing',
                 'text' => trans_choice('funding_agreements.attention_net_missing', $money['unrecordedCount'], [
                     'count' => $money['unrecordedCount'],
-                    'amount' => number_format($money['unrecorded'], 2),
-                    'currency' => $currency,
+                    'amount' => Bidi::isolate(number_format($money['unrecorded'], 2)),
+                    'currency' => Bidi::isolate($currency),
                 ]),
                 'critical' => false,
             ];
@@ -123,7 +124,7 @@ trait ReadsAgreementAttention
                 $items[] = [
                     'key' => 'report-'.$report->id,
                     'text' => trans_choice('funding_agreements.attention_report_overdue', -$daysToGo, [
-                        'title' => $report->title,
+                        'title' => Bidi::isolate($report->title),
                         'date' => $report->due_on->translatedFormat(__('formats.date')),
                         'count' => -$daysToGo,
                     ]),
@@ -133,7 +134,7 @@ trait ReadsAgreementAttention
                 $items[] = [
                     'key' => 'report-'.$report->id,
                     'text' => trans_choice('funding_agreements.attention_report_due', $daysToGo, [
-                        'title' => $report->title,
+                        'title' => Bidi::isolate($report->title),
                         'date' => $report->due_on->translatedFormat(__('formats.date')),
                         'count' => $daysToGo,
                     ]),
@@ -146,9 +147,9 @@ trait ReadsAgreementAttention
             $items[] = [
                 'key' => 'contact',
                 'text' => $donor->last_contacted_on === null
-                    ? __('funding_agreements.attention_never_contacted', ['donor' => $donor->name])
+                    ? __('funding_agreements.attention_never_contacted', ['donor' => Bidi::isolate($donor->name)])
                     : trans_choice('funding_agreements.attention_contact_stale', (int) $donor->last_contacted_on->diffInDays(CarbonImmutable::today()), [
-                        'donor' => $donor->name,
+                        'donor' => Bidi::isolate($donor->name),
                         'count' => (int) $donor->last_contacted_on->diffInDays(CarbonImmutable::today()),
                     ]),
                 'critical' => false,
@@ -159,7 +160,7 @@ trait ReadsAgreementAttention
             $items[] = [
                 'key' => 'follow-up',
                 'text' => __('funding_agreements.attention_follow_up', [
-                    'donor' => $donor->name,
+                    'donor' => Bidi::isolate($donor->name),
                     'date' => $donor->next_step_due_on->translatedFormat(__('formats.date')),
                 ]),
                 'critical' => true,
@@ -181,7 +182,7 @@ trait ReadsAgreementAttention
         if ($money['unscheduled'] > 0.0) {
             $items[] = [
                 'key' => 'unscheduled',
-                'text' => __('funding_agreements.attention_unscheduled', ['amount' => number_format($money['unscheduled'], 2), 'currency' => $currency]),
+                'text' => __('funding_agreements.attention_unscheduled', ['amount' => Bidi::isolate(number_format($money['unscheduled'], 2)), 'currency' => Bidi::isolate($currency)]),
                 'critical' => false,
             ];
         }
@@ -189,7 +190,7 @@ trait ReadsAgreementAttention
         if ($money['overScheduled'] > 0.0) {
             $items[] = [
                 'key' => 'over-scheduled',
-                'text' => __('funding_agreements.attention_over_scheduled', ['amount' => number_format($money['overScheduled'], 2), 'currency' => $currency]),
+                'text' => __('funding_agreements.attention_over_scheduled', ['amount' => Bidi::isolate(number_format($money['overScheduled'], 2)), 'currency' => Bidi::isolate($currency)]),
                 'critical' => false,
             ];
         }
@@ -202,13 +203,13 @@ trait ReadsAgreementAttention
             if ($daysLeft < 0) {
                 $items[] = [
                     'key' => 'term',
-                    'text' => __('funding_agreements.attention_term_ended', ['date' => $term['end']->translatedFormat(__('formats.date')), 'amount' => number_format($money['stillToCome'], 2), 'currency' => $currency]),
+                    'text' => __('funding_agreements.attention_term_ended', ['date' => $term['end']->translatedFormat(__('formats.date')), 'amount' => Bidi::isolate(number_format($money['stillToCome'], 2)), 'currency' => Bidi::isolate($currency)]),
                     'critical' => true,
                 ];
             } elseif ($daysLeft <= self::TERM_WARNING_DAYS) {
                 $items[] = [
                     'key' => 'term',
-                    'text' => __('funding_agreements.attention_term_ending', ['date' => $term['end']->translatedFormat(__('formats.date')), 'amount' => number_format($money['stillToCome'], 2), 'currency' => $currency]),
+                    'text' => __('funding_agreements.attention_term_ending', ['date' => $term['end']->translatedFormat(__('formats.date')), 'amount' => Bidi::isolate(number_format($money['stillToCome'], 2)), 'currency' => Bidi::isolate($currency)]),
                     'critical' => false,
                 ];
             }

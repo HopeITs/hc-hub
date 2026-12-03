@@ -40,12 +40,12 @@
                     </p>
 
                     @if ($donorAgreements->isNotEmpty())
-                        <p class="type-label mt-4 {{ $mutedText }}">{{ __('funding_agreements.also_from_donor', ['donor' => $donor->name]) }}</p>
+                        <p class="type-label mt-4 {{ $mutedText }}">{{ __('funding_agreements.also_from_donor', ['donor' => \App\Support\Bidi::isolate($donor->name)]) }}</p>
                         <ul class="mt-1.5 flex flex-col gap-1.5">
                             @foreach ($donorAgreements as $sibling)
                                 <li class="flex items-baseline justify-between gap-3 text-xs" wire:key="donor-agreement-{{ $sibling->id }}">
                                     <a href="{{ route('funding-agreements.show', $sibling) }}" wire:navigate class="min-w-0 truncate underline-offset-4 hover:underline {{ $inkText }}">{{ $sibling->proposal->name }}</a>
-                                    <span class="shrink-0 text-end tabular-nums {{ $mutedText }}">{{ __('funding_agreements.landed_of_budget', ['landed' => $amount((float) $sibling->landed), 'budget' => $amount((float) $sibling->budget), 'currency' => $sibling->currency->value]) }}</span>
+                                    <span class="shrink-0 text-end tabular-nums {{ $mutedText }}">{{ __('funding_agreements.landed_of_budget', ['landed' => \App\Support\Bidi::isolate($amount((float) $sibling->landed)), 'budget' => \App\Support\Bidi::isolate($amount((float) $sibling->budget)), 'currency' => \App\Support\Bidi::isolate($sibling->currency->value)]) }}</span>
                                 </li>
                             @endforeach
                         </ul>
@@ -90,7 +90,7 @@
                             @foreach ($coFunders as $coFunder)
                                 <li class="flex items-baseline justify-between gap-3 text-xs" wire:key="co-funder-{{ $coFunder->id }}">
                                     <a href="{{ route('funding-agreements.show', $coFunder) }}" wire:navigate class="min-w-0 truncate underline-offset-4 hover:underline {{ $inkText }}">{{ $coFunder->donor->name }}</a>
-                                    <span class="shrink-0 text-end tabular-nums {{ $mutedText }}">{{ __('funding_agreements.landed_of_budget', ['landed' => $amount((float) $coFunder->landed), 'budget' => $amount((float) $coFunder->budget), 'currency' => $coFunder->currency->value]) }}</span>
+                                    <span class="shrink-0 text-end tabular-nums {{ $mutedText }}">{{ __('funding_agreements.landed_of_budget', ['landed' => \App\Support\Bidi::isolate($amount((float) $coFunder->landed)), 'budget' => \App\Support\Bidi::isolate($amount((float) $coFunder->budget)), 'currency' => \App\Support\Bidi::isolate($coFunder->currency->value)]) }}</span>
                                 </li>
                             @endforeach
                         </ul>

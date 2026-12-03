@@ -255,7 +255,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
             <span aria-hidden="true">·</span>
             <x-ui.project-number :number="$agreement->external_project_number" kind="external" label class="{{ $inkText }}" />
             <span aria-hidden="true">·</span>
-            <span>{{ __('funding_agreements.signed_in_currency', ['currency' => $currency]) }}</span>
+            <span>{{ __('funding_agreements.signed_in_currency', ['currency' => \App\Support\Bidi::isolate($currency)]) }}</span>
             @if ($agreement->updated_at !== null)
                 <span aria-hidden="true">·</span>
                 <span>{{ __('common.updated_date', ['date' => $agreement->updated_at->translatedFormat(__('formats.date'))]) }}</span>
@@ -283,7 +283,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
 
         @if ($journeys !== [])
             <x-slot:menu>
-                <flux:menu.item icon="arrow-down-tray" wire:click="exportTranchesCsv" data-test="export-csv">{{ __('finance_tables.export_csv') }}</flux:menu.item>
+                <flux:menu.item icon="arrow-down-tray" wire:click="exportTranchesCsv" data-test="export-csv"><bdi>{{ __('finance_tables.export_csv') }}</bdi></flux:menu.item>
                 <flux:menu.item icon="arrow-top-right-on-square" :href="route('transfers.index', ['agreement' => $agreement->id])" wire:navigate data-transfers-ledger-link>{{ __('funding_agreements.open_in_transfers_ledger') }}</flux:menu.item>
             </x-slot:menu>
         @endif
@@ -309,7 +309,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
                     ['key' => 'outstanding', 'label' => __('finance_tables.outstanding'), 'value' => $money['stillToCome']],
                 ])),
                 'notes' => array_values(array_filter([
-                    ...collect($money['foreignLandings'])->map(fn (float $foreignTotal, string $foreignCode): string => __('funding_agreements.also_landed_in', ['amount' => $amount($foreignTotal), 'currency' => $foreignCode]))->values()->all(),
+                    ...collect($money['foreignLandings'])->map(fn (float $foreignTotal, string $foreignCode): string => __('funding_agreements.also_landed_in', ['amount' => \App\Support\Bidi::isolate($amount($foreignTotal)), 'currency' => \App\Support\Bidi::isolate($foreignCode)]))->values()->all(),
                     $money['foreignCount'] > 0 ? trans_choice('funding_agreements.count_tranches_sent_in_another_currency', $money['foreignCount'], ['count' => $money['foreignCount']]) : null,
                 ])),
             ]];

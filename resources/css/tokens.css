@@ -233,9 +233,9 @@
     --text-caption--letter-spacing: 0.01em;
     --color-heading: var(--color-grey-ink);
 
-    /* Keyboard focus: one ink ring everywhere, never brand red (base.css). The ring token is the field halo at 12% ink. */
+    /* Keyboard focus: one ink ring everywhere, never brand red (base.css). The ring token is the field ring, solid ink (>=3:1 on both grounds). */
     --color-focus: var(--color-heading);
-    --color-focus-ring: color-mix(in srgb, var(--color-focus) 12%, transparent);
+    --color-focus-ring: var(--color-focus);
 
     /* Tracking Desk: figures stay in Somar Sans with tabular-nums (no mono face), per the approved font set. */
 
@@ -342,7 +342,7 @@
         --color-desk-ink: var(--color-graphite-ink);
         --color-heading: var(--color-desk-ink);
         --color-focus: var(--color-ink);
-        --color-focus-ring: color-mix(in srgb, var(--color-focus) 12%, transparent);
+        --color-focus-ring: var(--color-focus);
         --color-desk-ink-2: var(--color-graphite-ink);
         --color-desk-ink-3: var(--color-graphite-ink-muted);
         --color-desk-faint: var(--color-graphite-ink-faint);

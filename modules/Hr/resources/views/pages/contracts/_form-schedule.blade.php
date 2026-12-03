@@ -55,7 +55,6 @@
                     <flux:checkbox wire:model="form.show_hours_per_day" :label="__('hr_contracts.fields.show_hours_per_day')" />
                     <flux:checkbox wire:model="form.show_days_per_week" :label="__('hr_contracts.fields.show_days_per_week')" />
                     <flux:checkbox wire:model="form.show_day_range" :label="__('hr_contracts.fields.show_day_range')" />
-                    <flux:checkbox wire:model="form.show_weekend_clause" :label="__('hr_contracts.fields.show_weekend_clause')" />
                 </div>
             </div>
         @else
