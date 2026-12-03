@@ -94,6 +94,9 @@ return [
         'credential' => 'Certificate',
         'archive_file' => 'Archive file',
         'news_image' => 'News picture',
+        'media_request_brief' => 'Media request brief',
+        'media_request_draft' => 'Media request draft',
+        'media_request_result' => 'Media request result',
     ],
     'reporting_period' => [
         'monthly' => 'Monthly',

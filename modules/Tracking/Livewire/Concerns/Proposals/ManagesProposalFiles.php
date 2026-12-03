@@ -76,6 +76,7 @@ trait ManagesProposalFiles
             fn (MediaCollection $collection): string => $collection->value,
             array_filter(MediaCollection::cases(), fn (MediaCollection $collection): bool => $collection->isDonorReportOnly()
                 || $collection->isStaffRecordOnly()
+                || $collection->isMediaRequestOnly()
                 || (! $canViewAgreements && $collection->isFundingPaper())),
         ));
     }
