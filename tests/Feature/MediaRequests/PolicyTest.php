@@ -126,6 +126,8 @@ dataset('abilities by status', [
     'nudge: program approval' => ['nudge', S::ProgramApproval, ['requester']],
     'nudge: media approval' => ['nudge', S::MediaApproval, ['requester', 'approver']],
     'nudge: in progress' => ['nudge', S::InProgress, ['requester', 'approver']],
+    'nudge: text review' => ['nudge', S::TextReview, ['requester', 'approver']],
+    'nudge: publishing' => ['nudge', S::Publishing, ['requester', 'approver']],
     'nudge: needs info' => ['nudge', S::NeedsInfo, ['approver', 'manager']],
     'nudge: closed' => ['nudge', S::Delivered, []],
     // housekeeping

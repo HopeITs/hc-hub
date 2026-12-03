@@ -14,7 +14,7 @@ use Modules\MediaRequests\Models\MediaPackFile;
  * searches it first and offers the file instead of a new design job.
  *
  * The index is a plain list of [relative path, bytes] built from the folder
- * (php artisan media:pack-index). The files themselves stay on the shared
+ * (php artisan media-requests:pack-index). The files themselves stay on the shared
  * drive; the team sends them, and the request records who asked and when.
  * The media manager can also add, replace and take out files in the app
  * (media_pack_files); those changes sit over the index, and an added or

@@ -287,7 +287,7 @@ return [
     ],
 
     // HC_PACK index: one [path, bytes] pair per file, relative to the pack root.
-    // Rebuild with: php artisan media:pack-index "D:\000_HC_PACK_012025"
+    // Rebuild with: php artisan media-requests:pack-index "D:\000_HC_PACK_012025"
     'pack_index' => storage_path('app/media-requests/hc-pack.json'),
 
     /*

@@ -16,8 +16,10 @@ final class MediaRequestsSchedule implements ScheduleSource
 {
     public function schedule(Schedule $schedule): void
     {
-        $schedule->command(SendDeadlineRemindersCommand::class)->dailyAt('08:30')->timezone('Asia/Damascus')->withoutOverlapping()->onOneServer();
+        $timezone = (string) config('media-requests.work.timezone');
+
+        $schedule->command(SendDeadlineRemindersCommand::class)->dailyAt('08:30')->timezone($timezone)->withoutOverlapping()->onOneServer();
         $schedule->command(SendReviewAlertsCommand::class)->everyThirtyMinutes()->weekdays()->between('09:00', '17:30')
-            ->timezone('Asia/Damascus')->withoutOverlapping()->onOneServer();
+            ->timezone($timezone)->withoutOverlapping()->onOneServer();
     }
 }

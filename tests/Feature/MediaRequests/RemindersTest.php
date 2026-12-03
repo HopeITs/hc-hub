@@ -3,11 +3,13 @@
 use App\Models\UserNotification;
 use App\Notifications\AppNotification;
 use App\Notifications\NotificationPresenter;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Testing\Fakes\NotificationFake;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\MediaRequests\Console\MediaRequestsSchedule;
 use Modules\MediaRequests\Enums\MediaRequestStatus as Status;
 use Modules\MediaRequests\Models\MediaRequest;
 use Modules\MediaRequests\Support\MediaTeam;
@@ -244,4 +246,13 @@ test('only results waiting for the media manager are alerted', function () {
     $this->artisan('media-requests:review-alert')->assertSuccessful();
 
     expectReminded([], $people);
+});
+
+it('schedules the reminders in the timezone the module is configured for', function () {
+    config(['media-requests.work.timezone' => 'Europe/Berlin']);
+    $schedule = new Schedule;
+
+    (new MediaRequestsSchedule)->schedule($schedule);
+
+    expect(collect($schedule->events())->map(fn ($event) => (string) $event->timezone)->unique()->values()->all())->toBe(['Europe/Berlin']);
 });

@@ -199,11 +199,11 @@ it('builds the pack index from a folder', function (): void {
     $target = $root.'-out/index.json';
     config(['media-requests.pack_index' => $target]);
 
-    $this->artisan('media:pack-index', ['path' => $root])->assertSuccessful();
+    $this->artisan('media-requests:pack-index', ['path' => $root])->assertSuccessful();
 
     expect(json_decode((string) file_get_contents($target), true))->toBe([['001 Logos/001 Projects/001 HC/001_HC.svg', 6]]);
 
-    $this->artisan('media:pack-index', ['path' => $root.'-missing'])->assertFailed();
+    $this->artisan('media-requests:pack-index', ['path' => $root.'-missing'])->assertFailed();
 });
 
 it('offers only the newest version of a pack file and applies changes made in the app', function (): void {

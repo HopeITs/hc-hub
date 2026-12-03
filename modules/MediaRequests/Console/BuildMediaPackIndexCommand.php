@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\MediaRequests\Commands;
+namespace Modules\MediaRequests\Console;
 
 use Illuminate\Console\Command;
 use Symfony\Component\Finder\Finder;
@@ -14,7 +14,7 @@ use Symfony\Component\Finder\Finder;
  */
 class BuildMediaPackIndexCommand extends Command
 {
-    protected $signature = 'media:pack-index {path : The HC_PACK folder, e.g. "D:\000_HC_PACK_012025"}';
+    protected $signature = 'media-requests:pack-index {path : The HC_PACK folder, e.g. "D:\000_HC_PACK_012025"}';
 
     protected $description = 'Index the HC_PACK folder for media requests';
 

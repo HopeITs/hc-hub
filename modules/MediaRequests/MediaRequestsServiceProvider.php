@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
-use Modules\MediaRequests\Commands\BuildMediaPackIndexCommand;
+use Modules\MediaRequests\Console\BuildMediaPackIndexCommand;
 use Modules\MediaRequests\Console\ImportSheetCommand;
 use Modules\MediaRequests\Console\MediaRequestsSchedule;
 use Modules\MediaRequests\Console\SendDeadlineRemindersCommand;
@@ -50,7 +50,6 @@ class MediaRequestsServiceProvider extends ServiceProvider
     {
         $this->registerResources();
         $this->registerDesk();
-        $this->commands([BuildMediaPackIndexCommand::class]);
         $this->registerNotifications();
 
         if (! $this->app->routesAreCached()) {
@@ -89,7 +88,7 @@ class MediaRequestsServiceProvider extends ServiceProvider
     private function registerNotifications(): void
     {
         Event::listen(MediaRequestStepTaken::class, SendMediaRequestNotifications::class);
-        $this->commands([SendDeadlineRemindersCommand::class, SendReviewAlertsCommand::class, ImportSheetCommand::class]);
+        $this->commands([BuildMediaPackIndexCommand::class, SendDeadlineRemindersCommand::class, SendReviewAlertsCommand::class, ImportSheetCommand::class]);
         $this->app->make(ModuleRegistry::class)->addSchedule(MediaRequestsSchedule::class);
     }
 

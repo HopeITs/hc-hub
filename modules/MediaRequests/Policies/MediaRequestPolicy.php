@@ -280,7 +280,7 @@ final class MediaRequestPolicy
         $holdsIt = match ($request->owner()) {
             'requester' => $isRequester,
             'program_manager' => $isProgramApprover,
-            'media_manager' => $isManager,
+            'media_manager', 'pr', 'publisher' => $isManager,
             'assignee' => $this->isDoer($user, $request),
             default => false,
         };
@@ -289,7 +289,7 @@ final class MediaRequestPolicy
     }
 
     /**
-     * Read the assistant log.
+     * Read the module's activity log.
      */
     public function viewLog(User $user): bool
     {
