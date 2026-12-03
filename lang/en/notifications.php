@@ -1003,6 +1003,10 @@ return [
             'cancelled' => ':actor cancelled “:subject”',
             'nudged' => ':actor sent a reminder about “:subject”',
             'commented' => ':actor commented on “:subject”',
+            'due_soon' => '“:subject” is needed by :date, the next working day',
+            'due_today' => '“:subject” is needed today (:date)',
+            'overdue' => '“:subject” was needed by :date and is still open',
+            'review_waiting' => 'The result of “:subject” has been waiting for your check',
         ],
         'contract' => [
             'created' => ['title' => 'Contract added', 'body' => ':actor added a contract for :subject'],

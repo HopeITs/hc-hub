@@ -6,10 +6,16 @@ namespace Modules\MediaRequests;
 
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use App\Support\Modules\ModuleRegistry;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\MediaRequests\Commands\BuildMediaPackIndexCommand;
+use Modules\MediaRequests\Console\MediaRequestsSchedule;
+use Modules\MediaRequests\Console\SendDeadlineRemindersCommand;
+use Modules\MediaRequests\Console\SendReviewAlertsCommand;
+use Modules\MediaRequests\Events\MediaRequestStepTaken;
+use Modules\MediaRequests\Listeners\SendMediaRequestNotifications;
 use Modules\MediaRequests\Support\Desk\MediaRequestsDestinations;
 use Modules\MediaRequests\Support\HcPack;
 use Modules\MediaRequests\Support\MediaTeam;
@@ -40,6 +46,7 @@ class MediaRequestsServiceProvider extends ServiceProvider
         $this->registerResources();
         $this->registerDesk();
         $this->commands([BuildMediaPackIndexCommand::class]);
+        $this->registerNotifications();
 
         if (! $this->app->routesAreCached()) {
             $this->loadAreaRoutes();
@@ -62,6 +69,16 @@ class MediaRequestsServiceProvider extends ServiceProvider
     private function registerDesk(): void
     {
         $this->app->make(ModuleRegistry::class)->addDestinations(MediaRequestsDestinations::class);
+    }
+
+    /**
+     * Notices for every workflow step, and the scheduled reminders.
+     */
+    private function registerNotifications(): void
+    {
+        Event::listen(MediaRequestStepTaken::class, SendMediaRequestNotifications::class);
+        $this->commands([SendDeadlineRemindersCommand::class, SendReviewAlertsCommand::class]);
+        $this->app->make(ModuleRegistry::class)->addSchedule(MediaRequestsSchedule::class);
     }
 
     /**

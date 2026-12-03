@@ -5,6 +5,7 @@ use App\Support\Modules\ModuleRegistry;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Hr\Console\HrSchedule;
+use Modules\MediaRequests\Console\MediaRequestsSchedule;
 use Modules\Tracking\Console\TrackingSchedule;
 
 /*
@@ -52,6 +53,8 @@ test('the schedule is exactly these jobs at these times', function () {
         'leaves:review-digest | 10 8 * * 0 | no overlap | one server',
         'leaves:send-decision-reminders | 5 8 * * * | no overlap | one server',
         'mail-lists:queue-starters | 20 8 * * * | no overlap | one server',
+        'media-requests:remind | 30 8 * * * | no overlap | one server',
+        'media-requests:review-alert | */30 * * * 1-5 | no overlap | one server',
         'model:prune --model="App\Models\Activity" --model="App\Models\TrustedDevice" --model="App\Models\UserNotification" | 0 0 * * * | may overlap | every server',
         'monthly-reports:prepare | 0 5 * * * | no overlap | one server',
         'notifications:digests | * * * * * | no overlap | every server',
@@ -78,5 +81,5 @@ test('the schedule is exactly these jobs at these times', function () {
 test('the platform and each module register their jobs the same way', function () {
     $sources = array_map(fn (object $source): string => $source::class, app(ModuleRegistry::class)->scheduleSources());
 
-    expect($sources)->toEqualCanonicalizing([PlatformSchedule::class, HrSchedule::class, TrackingSchedule::class]);
+    expect($sources)->toEqualCanonicalizing([PlatformSchedule::class, HrSchedule::class, TrackingSchedule::class, MediaRequestsSchedule::class]);
 });
