@@ -5,7 +5,7 @@
     $links = array_filter([
         'draft_link' => $r->draft_link,
         'result_link' => $r->result_link,
-        'archive_link' => $r->archive_link,
+        'archive_link' => app(\Modules\MediaRequests\Support\MediaTeam::class)->seesArchive(auth()->user()) ? $r->archive_link : null,
     ]);
     $packFiles = $r->isPack() ? app(\Modules\MediaRequests\Support\HcPack::class)->find($r->pack_files ?? []) : collect();
 @endphp

@@ -58,6 +58,15 @@ final class MediaTeam
     }
 
     /**
+     * Whether the user sees a request's archive link: the team and whoever
+     * manages it, never the requester.
+     */
+    public function seesArchive(?User $user): bool
+    {
+        return $this->isMember($user) || $this->canManage($user);
+    }
+
+    /**
      * Whether the user acts as the media manager: approves the media side,
      * assigns, checks results. Super Admin stands in (setup, absences).
      */

@@ -33,6 +33,7 @@ final class MediaRequestsDestinations implements DestinationSource
             ['media-requests.index', 'media_requests.nav', 'file', 'nav-file-plus', 'workspace', $can('media-requests.view-own')],
             ['media-requests.approvals', 'media_requests_lists.approvals.title', 'check', 'nav-list-checks', 'workspace', fn (User $user): bool => app(MediaLists::class)->canHaveItems($user)],
             ['media-requests.board', 'media_requests_lists.board.title', 'grid', 'nav-folder-kanban', 'workspace', $policy('viewTeam')],
+            ['media-requests.drive', 'media_requests_drive.title', 'file', 'nav-paperclip', 'workspace', $can('media-requests.view-own')],
             ['media-requests.pack', 'media_requests_reports.pack.title', 'folder', 'nav-folder-open', 'workspace', $policy('create')],
             ['media-requests.stats', 'media_requests_reports.stats.title', 'chart', 'nav-chart-line', 'workspace', $policy('viewTeam')],
             ['media-requests.log', 'media_requests_reports.log.title', 'list', 'nav-file-clock', 'administration', $policy('viewLog')],

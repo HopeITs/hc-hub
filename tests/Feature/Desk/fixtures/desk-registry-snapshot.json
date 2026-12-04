@@ -633,6 +633,14 @@
             "module": null
         },
         {
+            "route": "media-requests.drive",
+            "label": "Request files",
+            "icon": "file",
+            "hero": "nav-paperclip",
+            "group": "workspace",
+            "module": null
+        },
+        {
             "route": "media-requests.pack",
             "label": "HC_PACK",
             "icon": "folder",
@@ -1625,6 +1633,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-media-requests-drive": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-media-requests-pack": {
             "kind": "buttons",
             "rows": 1,
@@ -1736,6 +1750,14 @@
                             "label": "Waiting on you",
                             "icon": "check",
                             "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -2123,6 +2145,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -2159,6 +2189,7 @@
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
+                "media-requests.drive",
                 "media-requests.pack"
             ],
             "panels": {
@@ -2712,6 +2743,15 @@
                         "register": "media-requests.approvals",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -3028,6 +3068,7 @@
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -3610,6 +3651,15 @@
                     "route": "media-requests.approvals",
                     "href": "http://hc-hub.test/media-requests/approvals"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -3720,6 +3770,14 @@
                             "label": "Team board",
                             "icon": "grid",
                             "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -4123,6 +4181,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -4168,6 +4234,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.board",
+                "media-requests.drive",
                 "media-requests.pack",
                 "media-requests.stats"
             ],
@@ -4758,6 +4825,15 @@
                         "register": "media-requests.board",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -5083,6 +5159,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats"
                 },
@@ -5693,6 +5770,15 @@
                     "route": "media-requests.board",
                     "href": "http://hc-hub.test/media-requests/board"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -5812,6 +5898,14 @@
                             "label": "Team board",
                             "icon": "grid",
                             "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -6223,6 +6317,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -6276,6 +6378,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.board",
+                "media-requests.drive",
                 "media-requests.pack",
                 "media-requests.stats",
                 "media-requests.log"
@@ -6867,6 +6970,15 @@
                         "register": "media-requests.board",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -7201,6 +7313,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "media-requests.log": "g-media-requests-log"
@@ -7812,6 +7925,15 @@
                     "route": "media-requests.board",
                     "href": "http://hc-hub.test/media-requests/board"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -7932,6 +8054,14 @@
                             "label": "Waiting on you",
                             "icon": "check",
                             "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -8358,6 +8488,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -8396,6 +8534,7 @@
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
+                "media-requests.drive",
                 "media-requests.pack"
             ],
             "panels": {
@@ -9012,6 +9151,15 @@
                         "register": "media-requests.approvals",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -9320,6 +9468,7 @@
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -9999,6 +10148,15 @@
                     "route": "media-requests.approvals",
                     "href": "http://hc-hub.test/media-requests/approvals"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -10101,6 +10259,14 @@
                             "label": "Waiting on you",
                             "icon": "check",
                             "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -10575,6 +10741,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -10616,6 +10790,7 @@
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
+                "media-requests.drive",
                 "media-requests.pack"
             ],
             "panels": {
@@ -11304,6 +11479,15 @@
                         "register": "media-requests.approvals",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -11642,6 +11826,7 @@
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -12384,6 +12569,15 @@
                     "route": "media-requests.approvals",
                     "href": "http://hc-hub.test/media-requests/approvals"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -12486,6 +12680,14 @@
                             "label": "Waiting on you",
                             "icon": "check",
                             "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -12953,6 +13155,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -12994,6 +13204,7 @@
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
+                "media-requests.drive",
                 "media-requests.pack"
             ],
             "panels": {
@@ -13691,6 +13902,15 @@
                         "register": "media-requests.approvals",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -14029,6 +14249,7 @@
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -14713,6 +14934,15 @@
                     "route": "media-requests.approvals",
                     "href": "http://hc-hub.test/media-requests/approvals"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -14815,6 +15045,14 @@
                             "label": "Waiting on you",
                             "icon": "check",
                             "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -15305,6 +15543,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -15347,6 +15593,7 @@
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
+                "media-requests.drive",
                 "media-requests.pack"
             ],
             "panels": {
@@ -16080,6 +16327,15 @@
                         "register": "media-requests.approvals",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -16397,6 +16653,7 @@
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -17207,6 +17464,15 @@
                     "route": "media-requests.approvals",
                     "href": "http://hc-hub.test/media-requests/approvals"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -17309,6 +17575,14 @@
                             "label": "Waiting on you",
                             "icon": "check",
                             "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -17696,6 +17970,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -17732,6 +18014,7 @@
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
+                "media-requests.drive",
                 "media-requests.pack"
             ],
             "panels": {
@@ -18330,6 +18613,15 @@
                         "register": "media-requests.approvals",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -18678,6 +18970,7 @@
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -19305,6 +19598,15 @@
                     "route": "media-requests.approvals",
                     "href": "http://hc-hub.test/media-requests/approvals"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -19415,6 +19717,14 @@
                             "label": "Team board",
                             "icon": "grid",
                             "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -19985,6 +20295,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -20048,6 +20366,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.board",
+                "media-requests.drive",
                 "media-requests.pack",
                 "media-requests.stats",
                 "media-requests.log"
@@ -20936,6 +21255,15 @@
                         "register": "media-requests.board",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -21251,6 +21579,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "media-requests.log": "g-media-requests-log"
@@ -22189,6 +22518,15 @@
                     "route": "media-requests.board",
                     "href": "http://hc-hub.test/media-requests/board"
                 },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -22365,6 +22703,14 @@
                             "label": "Team board",
                             "icon": "grid",
                             "hero": "nav-folder-kanban",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "media-requests.drive",
+                            "label": "Request files",
+                            "icon": "file",
+                            "hero": "nav-paperclip",
                             "group": "workspace",
                             "module": null
                         },
@@ -23429,6 +23775,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.drive",
+                    "label": "Request files",
+                    "icon": "file",
+                    "hero": "nav-paperclip",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -23530,6 +23884,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.board",
+                "media-requests.drive",
                 "media-requests.pack",
                 "media-requests.stats",
                 "media-requests.log"
@@ -24958,6 +25313,15 @@
                         "register": "media-requests.board",
                         "kind": "page"
                     },
+                    "g-media-requests-drive": {
+                        "id": "g-media-requests-drive",
+                        "title": "Request files",
+                        "description": "A button that opens Request files.",
+                        "icon": "nav-paperclip",
+                        "size": "S",
+                        "register": "media-requests.drive",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -25261,6 +25625,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
+                    "media-requests.drive": "g-media-requests-drive",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "media-requests.log": "g-media-requests-log"
@@ -26627,6 +26992,15 @@
                     "icon": "nav-folder-kanban",
                     "route": "media-requests.board",
                     "href": "http://hc-hub.test/media-requests/board"
+                },
+                "g-media-requests-drive": {
+                    "id": "g-media-requests-drive",
+                    "key": "media-requests-drive",
+                    "kind": "page",
+                    "label": "Request files",
+                    "icon": "nav-paperclip",
+                    "route": "media-requests.drive",
+                    "href": "http://hc-hub.test/media-requests/drive"
                 },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",

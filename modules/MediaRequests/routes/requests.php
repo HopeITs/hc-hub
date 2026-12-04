@@ -16,6 +16,10 @@ Route::prefix('media-requests')->name('media-requests.')->group(function (): voi
         ->can('media-requests.view-own')
         ->name('approvals');
 
+    Route::livewire('drive', 'media-requests::drive.index')
+        ->can('media-requests.view-own')
+        ->name('drive');
+
     Route::livewire('board', 'media-requests::requests.board')
         ->can('viewTeam', MediaRequest::class)
         ->name('board');
