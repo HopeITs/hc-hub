@@ -671,14 +671,6 @@
             "hero": "nav-chart-line",
             "group": "workspace",
             "module": null
-        },
-        {
-            "route": "media-requests.log",
-            "label": "Media requests log",
-            "icon": "list",
-            "hero": "nav-file-clock",
-            "group": "administration",
-            "module": null
         }
     ],
     "page_cards": [
@@ -1674,12 +1666,6 @@
             "icon": "grid"
         },
         "g-media-requests-stats": {
-            "kind": "buttons",
-            "rows": 1,
-            "min_rows": 1,
-            "icon": "grid"
-        },
-        "g-media-requests-log": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -6230,6 +6216,14 @@
                     "icon": "nav-settings",
                     "items": [
                         {
+                            "route": "activity.index",
+                            "label": "Activity Log",
+                            "icon": "undo",
+                            "hero": "nav-file-clock",
+                            "group": "administration",
+                            "module": null
+                        },
+                        {
                             "route": "admin.cities.index",
                             "label": "Cities",
                             "icon": "map",
@@ -6242,14 +6236,6 @@
                             "label": "Sectors",
                             "icon": "grid",
                             "hero": "nav-tags",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "media-requests.log",
-                            "label": "Media requests log",
-                            "icon": "list",
-                            "hero": "nav-file-clock",
                             "group": "administration",
                             "module": null
                         }
@@ -6417,6 +6403,14 @@
                     "module": null
                 },
                 {
+                    "route": "activity.index",
+                    "label": "Activity Log",
+                    "icon": "undo",
+                    "hero": "nav-file-clock",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.cities.index",
                     "label": "Cities",
                     "icon": "map",
@@ -6543,14 +6537,6 @@
                     "hero": "nav-chart-line",
                     "group": "workspace",
                     "module": null
-                },
-                {
-                    "route": "media-requests.log",
-                    "label": "Media requests log",
-                    "icon": "list",
-                    "hero": "nav-file-clock",
-                    "group": "administration",
-                    "module": null
                 }
             ],
             "allows": [
@@ -6571,6 +6557,7 @@
                 "tasks.index",
                 "calendar.index",
                 "notifications.index",
+                "activity.index",
                 "admin.cities.index",
                 "admin.sectors.index",
                 "security.edit",
@@ -6586,8 +6573,7 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "media-requests.stats",
-                "media-requests.log"
+                "media-requests.stats"
             ],
             "panels": {
                 "available": {
@@ -6897,6 +6883,15 @@
                         "register": "reports.index",
                         "kind": "card"
                     },
+                    "p-activity": {
+                        "id": "p-activity",
+                        "title": "Activity Log",
+                        "description": "What changed lately, newest first.",
+                        "icon": "undo",
+                        "size": "L",
+                        "register": "activity.index",
+                        "kind": "card"
+                    },
                     "p-admin-cities": {
                         "id": "p-admin-cities",
                         "title": "Cities",
@@ -7077,6 +7072,15 @@
                         "register": "notifications.index",
                         "kind": "page"
                     },
+                    "g-activity": {
+                        "id": "g-activity",
+                        "title": "Activity Log",
+                        "description": "A button that opens Activity Log.",
+                        "icon": "nav-file-clock",
+                        "size": "S",
+                        "register": "activity.index",
+                        "kind": "page"
+                    },
                     "g-admin-cities": {
                         "id": "g-admin-cities",
                         "title": "Cities",
@@ -7219,15 +7223,6 @@
                         "icon": "nav-chart-line",
                         "size": "S",
                         "register": "media-requests.stats",
-                        "kind": "page"
-                    },
-                    "g-media-requests-log": {
-                        "id": "g-media-requests-log",
-                        "title": "Media requests log",
-                        "description": "A button that opens Media requests log.",
-                        "icon": "nav-file-clock",
-                        "size": "S",
-                        "register": "media-requests.log",
                         "kind": "page"
                     }
                 },
@@ -7526,6 +7521,7 @@
                     "tasks.index": "tasks",
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
+                    "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
@@ -7541,8 +7537,7 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "media-requests.stats": "g-media-requests-stats",
-                    "media-requests.log": "g-media-requests-log"
+                    "media-requests.stats": "g-media-requests-stats"
                 },
                 "ready": [
                     {
@@ -8052,6 +8047,15 @@
                     "route": "notifications.index",
                     "href": "http://hc-hub.test/notifications"
                 },
+                "g-activity": {
+                    "id": "g-activity",
+                    "key": "activity",
+                    "kind": "page",
+                    "label": "Activity Log",
+                    "icon": "nav-file-clock",
+                    "route": "activity.index",
+                    "href": "http://hc-hub.test/activity"
+                },
                 "g-admin-cities": {
                     "id": "g-admin-cities",
                     "key": "admin-cities",
@@ -8195,15 +8199,6 @@
                     "icon": "nav-chart-line",
                     "route": "media-requests.stats",
                     "href": "http://hc-hub.test/media-requests/stats"
-                },
-                "g-media-requests-log": {
-                    "id": "g-media-requests-log",
-                    "key": "media-requests-log",
-                    "kind": "page",
-                    "label": "Media requests log",
-                    "icon": "nav-file-clock",
-                    "route": "media-requests.log",
-                    "href": "http://hc-hub.test/media-requests/log"
                 }
             }
         },
@@ -20574,14 +20569,6 @@
                             "hero": "nav-tags",
                             "group": "administration",
                             "module": null
-                        },
-                        {
-                            "route": "media-requests.log",
-                            "label": "Media requests log",
-                            "icon": "list",
-                            "hero": "nav-file-clock",
-                            "group": "administration",
-                            "module": null
                         }
                     ]
                 },
@@ -20953,14 +20940,6 @@
                     "hero": "nav-chart-line",
                     "group": "workspace",
                     "module": null
-                },
-                {
-                    "route": "media-requests.log",
-                    "label": "Media requests log",
-                    "icon": "list",
-                    "hero": "nav-file-clock",
-                    "group": "administration",
-                    "module": null
                 }
             ],
             "allows": [
@@ -21006,8 +20985,7 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "media-requests.stats",
-                "media-requests.log"
+                "media-requests.stats"
             ],
             "panels": {
                 "available": {
@@ -21937,15 +21915,6 @@
                         "size": "S",
                         "register": "media-requests.stats",
                         "kind": "page"
-                    },
-                    "g-media-requests-log": {
-                        "id": "g-media-requests-log",
-                        "title": "Media requests log",
-                        "description": "A button that opens Media requests log.",
-                        "icon": "nav-file-clock",
-                        "size": "S",
-                        "register": "media-requests.log",
-                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -22239,8 +22208,7 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "media-requests.stats": "g-media-requests-stats",
-                    "media-requests.log": "g-media-requests-log"
+                    "media-requests.stats": "g-media-requests-stats"
                 },
                 "ready": [
                     {
@@ -23220,15 +23188,6 @@
                     "icon": "nav-chart-line",
                     "route": "media-requests.stats",
                     "href": "http://hc-hub.test/media-requests/stats"
-                },
-                "g-media-requests-log": {
-                    "id": "g-media-requests-log",
-                    "key": "media-requests-log",
-                    "kind": "page",
-                    "label": "Media requests log",
-                    "icon": "nav-file-clock",
-                    "route": "media-requests.log",
-                    "href": "http://hc-hub.test/media-requests/log"
                 }
             }
         },
@@ -23820,14 +23779,6 @@
                             "label": "Permissions Library",
                             "icon": "check",
                             "hero": "nav-shield-check",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "media-requests.log",
-                            "label": "Media requests log",
-                            "icon": "list",
-                            "hero": "nav-file-clock",
                             "group": "administration",
                             "module": null
                         }
@@ -24505,14 +24456,6 @@
                     "hero": "nav-chart-line",
                     "group": "workspace",
                     "module": null
-                },
-                {
-                    "route": "media-requests.log",
-                    "label": "Media requests log",
-                    "icon": "list",
-                    "hero": "nav-file-clock",
-                    "group": "administration",
-                    "module": null
                 }
             ],
             "allows": [
@@ -24596,8 +24539,7 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "media-requests.stats",
-                "media-requests.log"
+                "media-requests.stats"
             ],
             "panels": {
                 "available": {
@@ -26067,15 +26009,6 @@
                         "size": "S",
                         "register": "media-requests.stats",
                         "kind": "page"
-                    },
-                    "g-media-requests-log": {
-                        "id": "g-media-requests-log",
-                        "title": "Media requests log",
-                        "description": "A button that opens Media requests log.",
-                        "icon": "nav-file-clock",
-                        "size": "S",
-                        "register": "media-requests.log",
-                        "kind": "page"
                     }
                 },
                 "locked": [],
@@ -26357,8 +26290,7 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "media-requests.stats": "g-media-requests-stats",
-                    "media-requests.log": "g-media-requests-log"
+                    "media-requests.stats": "g-media-requests-stats"
                 },
                 "ready": [
                     {
@@ -27767,15 +27699,6 @@
                     "icon": "nav-chart-line",
                     "route": "media-requests.stats",
                     "href": "http://hc-hub.test/media-requests/stats"
-                },
-                "g-media-requests-log": {
-                    "id": "g-media-requests-log",
-                    "key": "media-requests-log",
-                    "kind": "page",
-                    "label": "Media requests log",
-                    "icon": "nav-file-clock",
-                    "route": "media-requests.log",
-                    "href": "http://hc-hub.test/media-requests/log"
                 }
             }
         },

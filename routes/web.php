@@ -55,7 +55,7 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
     Route::redirect('admin/notification-settings', '/notifications-settings#organization-rules', 301);
 
     Route::livewire('activity', 'pages::activity.index')
-        ->can('activity-log.view')
+        ->can('open-activity-log')
         ->name('activity.index');
 
     Route::livewire('notifications-settings', 'pages::notifications.settings')

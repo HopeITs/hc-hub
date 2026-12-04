@@ -37,7 +37,6 @@ final class MediaRequestsDestinations implements DestinationSource
             ['media-requests.proofreader', 'media_requests_proofreader.title', 'check', 'nav-file-pen', 'workspace', $can('media-requests.view-own')],
             ['media-requests.pack', 'media_requests_reports.pack.title', 'folder', 'nav-folder-open', 'workspace', $policy('create')],
             ['media-requests.stats', 'media_requests_reports.stats.title', 'chart', 'nav-chart-line', 'workspace', $policy('viewTeam')],
-            ['media-requests.log', 'media_requests_reports.log.title', 'list', 'nav-file-clock', 'administration', $policy('viewLog')],
         ];
 
         $offered = [];

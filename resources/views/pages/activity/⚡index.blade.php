@@ -7,6 +7,7 @@ use App\Notifications\ActivityPresenter;
 use App\Notifications\NotificationPresenter;
 use App\Notifications\SubjectLinks;
 use App\Support\ActivityReport;
+use App\Support\ActivityScope;
 use App\Support\ActivitySearch;
 use App\Support\CsvExport;
 use App\Support\XlsxExport;
@@ -53,13 +54,43 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     #[Url(as: 'period', except: 30)]
     public int $reportDays = 30;
 
+    /**
+     * Runs on the first load and on every later request, so each action and
+     * each query below is checked again, not only the page opening.
+     */
+    public function boot(): void
+    {
+        abort_unless(ActivityScope::allows(auth()->user()), 403);
+    }
+
     public function mount(): void
     {
         $this->reportDays = ActivityReport::normaliseDays($this->reportDays);
     }
 
+    /**
+     * Null: every area. Otherwise only these, whatever the address says.
+     *
+     * @return list<string>|null
+     */
+    private function visibleModules(): ?array
+    {
+        return ActivityScope::modulesFor(auth()->user());
+    }
+
+    /**
+     * The usage report and its files cover the whole hub, so they are for
+     * people who read the whole log.
+     */
+    public function seesEverything(): bool
+    {
+        return $this->visibleModules() === null;
+    }
+
     public function toggleReport(): void
     {
+        abort_unless($this->seesEverything(), 403);
+
         $this->showReport = ! $this->showReport;
     }
 
@@ -74,6 +105,8 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     #[Computed]
     public function report(): array
     {
+        abort_unless($this->seesEverything(), 403);
+
         return (new ActivityReport($this->reportDays))->build();
     }
 
@@ -82,7 +115,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
      */
     public function exportReport(): StreamedResponse
     {
-        abort_unless(auth()->user()?->can('activity-log.view'), 403);
+        abort_unless($this->seesEverything(), 403);
 
         $report = (new ActivityReport($this->reportDays))->build(PHP_INT_MAX);
         $rows = [
@@ -119,7 +152,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
      */
     public function exportReportXlsx(): StreamedResponse
     {
-        abort_unless(auth()->user()?->can('activity-log.view'), 403);
+        abort_unless($this->seesEverything(), 403);
 
         $report = (new ActivityReport($this->reportDays))->build(PHP_INT_MAX);
         $name = __('activity.report.name');
@@ -232,7 +265,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
         $from = $withDates ? $this->parseDate($this->from) : null;
         $to = $withDates ? $this->parseDate($this->to) : null;
 
-        return Activity::query()
+        return ActivityScope::apply(Activity::query(), $this->visibleModules())
             ->when($this->module !== '', fn (Builder $query) => $query->where('module', $this->module))
             ->when($this->actor === 'system', fn (Builder $query) => $query->whereNull('actor_id'))
             ->when(ctype_digit($this->actor), fn (Builder $query) => $query->where('actor_id', (int) $this->actor))
@@ -355,9 +388,28 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     public function actorOptions(): Collection
     {
         return User::query()
-            ->whereIn('id', Activity::query()->select('actor_id')->whereNotNull('actor_id')->distinct())
+            ->whereIn('id', ActivityScope::apply(Activity::query(), $this->visibleModules())->select('actor_id')->whereNotNull('actor_id')->distinct())
             ->orderByName()
             ->get(['id', 'email']);
+    }
+
+    /**
+     * The areas the Area filter offers: every module that writes to the log
+     * (media requests is an open module for notifications but records its
+     * steps here), narrowed to the ones this reader may see.
+     *
+     * @return list<string>
+     */
+    #[Computed]
+    public function areaOptions(): array
+    {
+        $areas = [
+            ...array_diff(array_keys(config('notifications.modules')), config('notifications.open_modules', [])),
+            'media-requests', 'hr-employees', 'hr-leave', 'hr-contracts',
+        ];
+        $visible = $this->visibleModules();
+
+        return array_values($visible === null ? $areas : array_intersect($areas, $visible));
     }
 
     /**
@@ -423,7 +475,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     :count="$this->activities->total()"
 >
     {{-- The old HR app's log is the same idea kept apart: one sidebar link, reached from here. --}}
-    @if (Route::has('hr.activity.index'))
+    @if (Route::has('hr.activity.index') && $this->seesEverything())
         <x-slot:actions>
             <x-ui.button icon="archive-box" :href="route('hr.activity.index')" wire:navigate data-activity-hr-archive>{{ __('activity.hr_archive') }}</x-ui.button>
         </x-slot:actions>
@@ -434,12 +486,14 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     </x-slot:search>
     <x-slot:filters>
 
-            <x-ui.header-filter-select :label="__('activity.filters.module')" wire:model.live="module" :value="$module">
-                <option value="">{{ __('activity.filters.all_modules') }}</option>
-                @foreach ([...array_diff(array_keys(config('notifications.modules')), config('notifications.open_modules', [])), 'hr-employees', 'hr-leave', 'hr-contracts'] as $option)
-                    <option value="{{ $option }}">{{ $notificationPresenter->moduleLabel($option) }}</option>
-                @endforeach
-            </x-ui.header-filter-select>
+            @if (count($this->areaOptions) > 1)
+                <x-ui.header-filter-select :label="__('activity.filters.module')" wire:model.live="module" :value="$module">
+                    <option value="">{{ __('activity.filters.all_modules') }}</option>
+                    @foreach ($this->areaOptions as $option)
+                        <option value="{{ $option }}">{{ $notificationPresenter->moduleLabel($option) }}</option>
+                    @endforeach
+                </x-ui.header-filter-select>
+            @endif
 
             <div class="contents" x-data="{ open: @js($actor !== '' || $from !== '' || $to !== '') }">
                 <button type="button" class="dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
@@ -486,14 +540,16 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
         @endforeach
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2">
-        <x-ui.button size="sm" icon="chart-bar" wire:click="toggleReport" aria-expanded="{{ $showReport ? 'true' : 'false' }}" data-activity-report-toggle>
-            {{ $showReport ? __('activity.report.hide') : __('activity.report.show') }}
-        </x-ui.button>
-    </div>
+    @if ($this->seesEverything())
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <x-ui.button size="sm" icon="chart-bar" wire:click="toggleReport" aria-expanded="{{ $showReport ? 'true' : 'false' }}" data-activity-report-toggle>
+                {{ $showReport ? __('activity.report.hide') : __('activity.report.show') }}
+            </x-ui.button>
+        </div>
 
-    @if ($showReport)
-        @include('pages.activity._report', ['r' => $this->report])
+        @if ($showReport)
+            @include('pages.activity._report', ['r' => $this->report])
+        @endif
     @endif
 
     @if ($this->activities->isEmpty())

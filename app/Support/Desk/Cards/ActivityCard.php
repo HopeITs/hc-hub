@@ -8,14 +8,17 @@ use App\Models\Activity;
 use App\Notifications\ActivityPresenter;
 use App\Notifications\NotificationPresenter;
 use App\Notifications\SubjectLinks;
+use App\Support\ActivityScope;
 use App\Support\Desk\RelativeDay;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
 
 /**
  * The activity log in card form: what changed lately, newest first, each line
- * the same sentence the log writes and opening the record it is about.
+ * the same sentence the log writes and opening the record it is about. It
+ * reads only the areas the viewer may read on the log page (ActivityScope).
  */
 final class ActivityCard extends PageCard
 {
@@ -29,16 +32,16 @@ final class ActivityCard extends PageCard
         $today = CarbonImmutable::today();
 
         return [
-            $this->figure(__('desk-workspace.card.figure.today'), Activity::query()->where('created_at', '>=', $today)->count(), 'active'),
-            $this->figure(__('desk-workspace.card.figure.this_week'), Activity::query()->where('created_at', '>=', $today->subDays(6))->count()),
-            $this->figure(__('desk-workspace.card.figure.people'), Activity::query()->where('created_at', '>=', $today->subDays(6))->whereNotNull('actor_id')->distinct()->count('actor_id')),
+            $this->figure(__('desk-workspace.card.figure.today'), $this->visibleTo($user)->where('created_at', '>=', $today)->count(), 'active'),
+            $this->figure(__('desk-workspace.card.figure.this_week'), $this->visibleTo($user)->where('created_at', '>=', $today->subDays(6))->count()),
+            $this->figure(__('desk-workspace.card.figure.people'), $this->visibleTo($user)->where('created_at', '>=', $today->subDays(6))->whereNotNull('actor_id')->distinct()->count('actor_id')),
         ];
     }
 
     public function hero(User $user): ?array
     {
         $today = CarbonImmutable::today();
-        $counts = Activity::query()->where('created_at', '>=', $today->subDays(13))->toBase()
+        $counts = $this->visibleTo($user)->where('created_at', '>=', $today->subDays(13))->toBase()
             ->selectRaw('date(created_at) as day, count(*) as total')->groupBy('day')->pluck('total', 'day');
         $most = max(1, (int) $counts->max());
 
@@ -56,6 +59,14 @@ final class ActivityCard extends PageCard
         ];
     }
 
+    /**
+     * @return Builder<Activity>
+     */
+    private function visibleTo(User $user): Builder
+    {
+        return ActivityScope::apply(Activity::query(), ActivityScope::modulesFor($user));
+    }
+
     public function layout(): string
     {
         return 'feed';
@@ -67,7 +78,7 @@ final class ActivityCard extends PageCard
         $modules = app(NotificationPresenter::class);
         $links = app(SubjectLinks::class);
 
-        return Activity::query()->with('actor:id,email,employee_id')->latest('created_at')->latest('id')->limit(self::RowLimit)->get()
+        return $this->visibleTo($user)->with('actor:id,email,employee_id')->latest('created_at')->latest('id')->limit(self::RowLimit)->get()
             ->map(fn (Activity $activity): array => $this->shaped(
                 $this->row(
                     'ac-'.$activity->id,

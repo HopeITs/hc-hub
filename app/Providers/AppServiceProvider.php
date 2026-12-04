@@ -15,6 +15,7 @@ use App\Notifications\Delivery\PushClient;
 use App\Policies\UserPolicy;
 use App\Support\Access\AccessScope;
 use App\Support\Access\RoleAliases;
+use App\Support\ActivityScope;
 use App\Support\Blaze\NonFoldingBlazeManager;
 use App\Support\Desk\Destinations;
 use App\Support\Desk\PageCards;
@@ -560,11 +561,13 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * User moved to Modules\Core\Models, where Laravel's policy guess no
-     * longer finds App\Policies\UserPolicy.
+     * longer finds App\Policies\UserPolicy. The activity log opens to whoever
+     * may read at least one of its areas (ActivityScope).
      */
     protected function configurePolicies(): void
     {
         Gate::policy(User::class, UserPolicy::class);
+        Gate::define('open-activity-log', fn (User $user): bool => ActivityScope::allows($user));
     }
 
     /**

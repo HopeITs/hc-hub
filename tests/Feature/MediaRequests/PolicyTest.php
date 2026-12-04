@@ -210,9 +210,7 @@ it('gates the list, creation, log and export by permission', function () {
     expect(Gate::forUser($requester)->allows('viewAny', MediaRequest::class))->toBeTrue()
         ->and(Gate::forUser($requester)->allows('create', MediaRequest::class))->toBeTrue()
         ->and(Gate::forUser($withoutEmployee->refresh())->allows('create', MediaRequest::class))->toBeFalse()
-        ->and(Gate::forUser($requester)->allows('viewLog', MediaRequest::class))->toBeFalse()
         ->and(Gate::forUser($requester)->allows('export', MediaRequest::class))->toBeFalse()
-        ->and(Gate::forUser($manager)->allows('viewLog', MediaRequest::class))->toBeTrue()
         ->and(Gate::forUser($manager)->allows('export', MediaRequest::class))->toBeTrue();
 });
 

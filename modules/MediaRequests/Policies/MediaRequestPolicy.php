@@ -292,14 +292,6 @@ final class MediaRequestPolicy
     }
 
     /**
-     * Read the module's activity log.
-     */
-    public function viewLog(User $user): bool
-    {
-        return $user->can('media-requests.view-log');
-    }
-
-    /**
      * Export requests.
      */
     public function export(User $user): bool

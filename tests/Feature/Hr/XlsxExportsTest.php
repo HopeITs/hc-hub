@@ -213,7 +213,7 @@ test('the activity report downloads as a multi-sheet xlsx for whoever may view t
         ->and(array_keys($sheets))->toHaveCount(6)
         ->and($sheets[__('activity.report.title')][0])->toBe([__('activity.report.metric'), __('activity.report.value')]);
 
-    Livewire::actingAs(xlsxUser())->test('pages::activity.index')->call('exportReportXlsx')->assertForbidden();
+    Livewire::actingAs(xlsxUser())->test('pages::activity.index')->assertForbidden();
 });
 
 test('the old HR activity log downloads the filtered entries with full values for whoever may view the log', function () {

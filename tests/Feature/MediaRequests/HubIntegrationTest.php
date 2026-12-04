@@ -78,7 +78,7 @@ test('the sidebar offers each role only the media pages it may open', function (
     'requester' => ['requester', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.proofreader', 'media-requests.pack']],
     'program approver' => ['approver', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.proofreader', 'media-requests.pack']],
     'media member' => ['member', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.board', 'media-requests.proofreader', 'media-requests.pack', 'media-requests.stats']],
-    'media manager' => ['manager', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.board', 'media-requests.proofreader', 'media-requests.pack', 'media-requests.stats', 'media-requests.log']],
+    'media manager' => ['manager', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.board', 'media-requests.proofreader', 'media-requests.pack', 'media-requests.stats']],
     'no permissions' => ['nobody', []],
 ]);
 

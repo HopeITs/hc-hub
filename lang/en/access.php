@@ -86,7 +86,7 @@ return [
         'view-usage' => 'View usage',
         'record' => 'Log readings',
         'work' => 'Do the work',
-        'view-log' => 'View the log',
+        'view-log' => 'See media activity in the activity log',
         'view-own' => 'View own',
         'use' => 'Use',
         'confirm' => 'Confirm',
