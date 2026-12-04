@@ -325,6 +325,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Role display order
+    |--------------------------------------------------------------------------
+    |
+    | Highest first. The role shown beside a person's name when they have no
+    | active role (Modules\Core\Models\User::primaryRole()). Roles not listed
+    | come last, by name. Display only: it never narrows what a role may do.
+    */
+    'role_display_order' => ['Super Admin', 'General Manager', 'Managers', 'MEAL', 'Financial', 'Public Relations Manager', 'Public Relations', 'Media Manager', 'Media Team', 'Team Member'],
+
+    /*
+    |--------------------------------------------------------------------------
     | Required two-factor authentication
     |--------------------------------------------------------------------------
     |
