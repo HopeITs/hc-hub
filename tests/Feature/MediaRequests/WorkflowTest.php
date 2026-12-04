@@ -291,9 +291,42 @@ test('submitting waits for the program approver unless the requester is the appr
         && $event->from === null && $event->to === $status && $event->actorEmployeeId === $user->employee_id);
 })->with([
     'someone else in the program' => ['requester', true, Status::ProgramApproval, true],
-    'the program approver' => ['approver', true, Status::MediaApproval, false],
+    'the program approver' => ['approver', true, Status::ToClaim, false],
     'no program' => ['requester', false, Status::MediaApproval, false],
+    'a manager without a program on the request' => ['approver', false, Status::ToClaim, false],
 ]);
+
+test("a manager's own request skips the media manager and reaches the team at normal priority", function () {
+    $request = mediaWorkflow()->submit($this->people['approver'], [
+        'service' => '001', 'type' => 'new', 'item_code' => 'Poster', 'title' => 'Spring poster', 'program_id' => $this->program->id,
+    ]);
+
+    expect($request->fresh())->status->toBe(Status::ToClaim)->priority->toBe('normal')
+        ->assignee_id->toBeNull()->media_approver_id->toBeNull();
+});
+
+test("a manager filing for another manager's program waits for that manager only", function () {
+    $other = userWithRole('Managers');
+    Program::factory()->create(['manager_id' => $other->employee_id]);
+    app(MediaTeam::class)->flush();
+
+    $request = mediaWorkflow()->submit($other, [
+        'service' => '001', 'type' => 'new', 'item_code' => 'Poster', 'title' => 'Spring poster', 'program_id' => $this->program->id,
+    ]);
+    expect($request->fresh())->status->toBe(Status::ProgramApproval);
+
+    mediaWorkflow()->approveProgram($request, $this->people['approver']);
+
+    expect($request->fresh())->status->toBe(Status::ToClaim)->priority->toBe('normal');
+});
+
+test('someone with the Managers role who manages no program still waits for the media manager', function () {
+    $request = mediaWorkflow()->submit(userWithRole('Managers'), [
+        'service' => '001', 'type' => 'new', 'item_code' => 'Poster', 'title' => 'Spring poster',
+    ]);
+
+    expect($request->fresh())->status->toBe(Status::MediaApproval)->priority->toBeNull();
+});
 
 test('a pack request goes straight to delivery', function () {
     Event::fake([MediaRequestStepTaken::class]);

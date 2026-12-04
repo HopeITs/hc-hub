@@ -90,8 +90,8 @@ final class MediaRequestWorkflow
         return $this->file($actor, 'submitted', (string) $attributes['service'], [
             ...Arr::only($attributes, self::Filed),
             'requester_id' => $requesterId,
-            'status' => $needsProgram ? Status::ProgramApproval : Status::MediaApproval,
             'needs_program_approval' => $needsProgram,
+            ...$this->entry($requesterId, $needsProgram),
         ], array_filter([
             'service' => $attributes['service'],
             'type' => $attributes['type'],
@@ -145,7 +145,9 @@ final class MediaRequestWorkflow
                 'program_approver_id' => null,
                 'program_approved_at' => null,
             ]);
-            $this->move($r, $needsProgram ? Status::ProgramApproval : Status::MediaApproval);
+            $entry = $this->entry((int) $r->requester_id, $needsProgram);
+            $r->fill(Arr::except($entry, 'status'));
+            $this->move($r, $entry['status']);
         }
 
         return $this->commit($r, $actor, 'edited', $from);
@@ -161,7 +163,9 @@ final class MediaRequestWorkflow
 
         $from = $r->status;
         $r->fill(['program_approver_id' => $actor->employee_id, 'program_approved_at' => now()]);
-        $this->move($r, Status::MediaApproval);
+        $entry = $this->entry((int) $r->requester_id, false);
+        $r->fill(Arr::except($entry, 'status'));
+        $this->move($r, $entry['status']);
 
         return $this->commit($r, $actor, 'program_approved', $from, ['note' => $this->cleanNote($note)]);
     }
@@ -586,6 +590,29 @@ final class MediaRequestWorkflow
         $approver = $this->team->programApprover(Program::query()->find($programId));
 
         return $approver !== null && (int) $approver->employee_id !== $requesterEmployeeId;
+    }
+
+    /**
+     * A program or department manager's own request needs no word from the
+     * media manager: it goes straight to the team at normal priority.
+     */
+    public function skipsMediaApproval(int $requesterEmployeeId): bool
+    {
+        return $this->team->approvedProgramIds($this->team->userOf($requesterEmployeeId)) !== [];
+    }
+
+    /**
+     * Where a request stands once filed, or once its program step is done.
+     *
+     * @return array{status: Status, priority?: string}
+     */
+    private function entry(int $requesterEmployeeId, bool $needsProgram): array
+    {
+        return match (true) {
+            $needsProgram => ['status' => Status::ProgramApproval],
+            $this->skipsMediaApproval($requesterEmployeeId) => ['status' => Status::ToClaim, 'priority' => 'normal'],
+            default => ['status' => Status::MediaApproval],
+        };
     }
 
     /**
