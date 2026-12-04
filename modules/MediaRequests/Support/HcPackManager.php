@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\MediaRequests\Support;
 
-use App\Enums\FileType;
 use App\Support\StoredFiles;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +16,7 @@ use Modules\MediaRequests\Models\MediaPackFile;
 /**
  * The media manager's changes to HC_PACK: add a file, replace one with a newer
  * version, or take one out. An uploaded file is encrypted at rest on the private
- * disk (StoredFiles) and only the hub's own file types are accepted; the drive's
+ * disk (StoredFiles) and only the extensions in media-requests.pack_extensions are accepted; the drive's
  * files are never touched. media_pack_files has no key column, so `stored`
  * holds "keyid|path" (MediaPackFile::storedPath / storedKeyId).
  */
@@ -79,16 +78,16 @@ final class HcPackManager
 
     private function keep(User $user, string $path, UploadedFile $file): MediaPackFile
     {
-        $type = FileType::tryFrom(strtolower($file->getClientOriginalExtension()));
+        $extension = strtolower($file->getClientOriginalExtension());
 
-        if ($type === null) {
+        if (! in_array($extension, config('media-requests.pack_extensions'), true)) {
             throw ValidationException::withMessages(['newFile' => __('media_requests_reports.pack.manage.type')]);
         }
 
         $row = MediaPackFile::query()->firstOrNew(['path' => $path]);
         $this->forgetStored($row);
 
-        $disk = 'hc-pack/'.Str::uuid().'/'.Str::random(40).'.'.$type->value;
+        $disk = 'hc-pack/'.Str::uuid().'/'.Str::random(40).'.'.$extension;
         $keyId = StoredFiles::putEncrypted('local', $disk, (string) $file->get());
 
         $row->fill(['stored' => $keyId.'|'.$disk, 'size' => (int) $file->getSize(), 'removed' => false, 'employee_id' => $user->employee_id]);

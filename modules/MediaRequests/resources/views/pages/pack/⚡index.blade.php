@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\FileType;
 use App\Rules\SecureUpload;
 use Flux\Flux;
 use Illuminate\Support\Collection;
@@ -200,9 +199,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
      */
     private function uploadRules(): array
     {
-        $types = implode(',', FileType::values());
-
-        return ['required', 'file', 'max:'.(int) config('media-requests.files.max_kb', 51200), 'mimes:'.$types, 'extensions:'.$types, new SecureUpload];
+        return ['required', 'file', 'max:'.(int) config('media-requests.files.max_kb', 51200), 'extensions:'.implode(',', config('media-requests.pack_extensions')), new SecureUpload];
     }
 
     private function authorizeManager(): void
@@ -251,7 +248,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                 </x-ui.form-select>
                 <x-ui.form-input :label="__('media_requests_reports.pack.manage.folder')" :help="__('media_requests_reports.pack.manage.folder_help')" wire:model="newFolder" maxlength="120" dir="ltr" />
                 <div class="@3xl:col-span-2">
-                    <x-ui.form-file :label="__('media_requests_reports.pack.manage.file')" wire:model="newFile" required :types="strtoupper(implode(', ', \App\Enums\FileType::values()))" />
+                    <x-ui.form-file :label="__('media_requests_reports.pack.manage.file')" wire:model="newFile" required :types="strtoupper(implode(', ', config('media-requests.pack_extensions')))" />
                 </div>
                 <div class="flex justify-end gap-2 @3xl:col-span-2">
                     <x-ui.button type="button" tone="ghost" wire:click="$set('adding', false)">{{ __('common.cancel') }}</x-ui.button>
@@ -304,7 +301,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                         </div>
                         @if ($this->manages && $replacing === $file['path'])
                             <form wire:submit="replaceFile" class="grid gap-3 border-t border-panel-border bg-board-head p-4" data-test="pack-replace-form">
-                                <x-ui.form-file :label="__('media_requests_reports.pack.manage.replace_with')" wire:model="replacement" required :types="strtoupper(implode(', ', \App\Enums\FileType::values()))" />
+                                <x-ui.form-file :label="__('media_requests_reports.pack.manage.replace_with')" wire:model="replacement" required :types="strtoupper(implode(', ', config('media-requests.pack_extensions')))" />
                                 <div class="flex justify-end gap-2">
                                     <x-ui.button type="button" tone="ghost" wire:click="cancelReplace">{{ __('common.cancel') }}</x-ui.button>
                                     <x-ui.button type="submit" tone="primary" data-test="pack-replace-submit">{{ __('media_requests_reports.pack.manage.replace') }}</x-ui.button>

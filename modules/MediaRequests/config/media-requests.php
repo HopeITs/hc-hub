@@ -313,6 +313,10 @@ return [
     // Rebuild with: php artisan media-requests:pack-index "D:\000_HC_PACK_012025"
     'pack_index' => storage_path('app/media-requests/hc-pack.json'),
 
+    // The file types the media manager may keep in HC_PACK (design sources, fonts, video, office files).
+    // Wider than App\Enums\FileType: only pack files may be these; they download as attachments.
+    'pack_extensions' => ['svg', 'png', 'jpg', 'jpeg', 'webp', 'pdf', 'ai', 'eps', 'cdr', 'psd', 'idml', 'indd', 'docx', 'doc', 'xlsx', 'pptx', 'zip', 'ttf', 'otf', 'mp4'],
+
     /*
     | Archive naming, e.g. 002MP_ALP_Certificate_V3_03212026: the item code of a
     | request comes from its service, then (for design) its type and answers.

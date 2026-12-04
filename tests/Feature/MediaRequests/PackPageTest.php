@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\Activity;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Modules\MediaRequests\Enums\MediaRequestStatus as S;
+use Modules\MediaRequests\Http\Middleware\AllowPackUploadTypes;
 use Modules\MediaRequests\Models\MediaPackFile;
 use Modules\MediaRequests\Models\MediaRequest;
 use Modules\MediaRequests\Support\HcPack;
@@ -199,4 +202,56 @@ test('a removed file cannot be downloaded', function () {
     app(HcPackManager::class)->remove($this->manager, $row->path);
 
     $this->actingAs($this->manager)->get(route('media-requests.pack.file', $row))->assertNotFound();
+});
+
+test('the media manager adds a design source such as .ai or .svg, and an extension outside the list is refused', function () {
+    // A Livewire test skips the upload route, so apply what AllowPackUploadTypes sets there for the manager.
+    config(['livewire.temporary_file_upload.rules' => AllowPackUploadTypes::rules()]);
+
+    foreach (['Logo.ai', 'Mark.svg'] as $name) {
+        Livewire::actingAs($this->manager)->test(PACK)
+            ->set('newGroup', 'cert')
+            ->set('newFile', UploadedFile::fake()->createWithContent($name, '<svg xmlns="http://www.w3.org/2000/svg"/>'))
+            ->call('addFile')
+            ->assertHasNoErrors();
+
+        expect(MediaPackFile::query()->where('path', CERT.$name)->sole()->storedPath())->toEndWith('.'.pathinfo($name, PATHINFO_EXTENSION));
+    }
+
+    foreach (['run.exe', 'shell.php'] as $name) {
+        Livewire::actingAs($this->manager)->test(PACK)
+            ->set('newGroup', 'cert')
+            ->set('newFile', UploadedFile::fake()->createWithContent($name, 'x'))
+            ->call('addFile')
+            ->assertHasErrors('newFile');
+
+        expect(MediaPackFile::query()->where('path', CERT.$name)->exists())->toBeFalse();
+    }
+});
+
+test('a pack file that is not a hub file type downloads as an octet-stream attachment', function () {
+    $row = app(HcPackManager::class)->add($this->manager, UploadedFile::fake()->createWithContent('Mark.svg', '<svg onload="alert(1)"/>'), 'cert');
+
+    $response = $this->actingAs($this->member)->get(route('media-requests.pack.file', $row))->assertOk();
+
+    expect($response->headers->get('Content-Type'))->toBe('application/octet-stream')
+        ->and($response->headers->get('Content-Disposition'))->toStartWith('attachment')
+        ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff')
+        ->and($response->streamedContent())->toBe('<svg onload="alert(1)"/>');
+});
+
+test('the upload check takes the pack list for the media manager and stays as it is for everyone else', function () {
+    $hub = config('livewire.temporary_file_upload.rules');
+    $handle = function ($user): array {
+        config(['livewire.temporary_file_upload.rules' => test()->hubRules]);
+        app(AllowPackUploadTypes::class)->handle(Request::create('/livewire/upload-file', 'POST')->setUserResolver(fn () => $user), fn () => response('ok'));
+
+        return config('livewire.temporary_file_upload.rules');
+    };
+    $this->hubRules = $hub;
+
+    expect($handle($this->member))->toBe($hub)
+        ->and($handle(null))->toBe($hub)
+        ->and($handle($this->manager))->toBe(AllowPackUploadTypes::rules())
+        ->and(config('livewire.temporary_file_upload.middleware'))->toContain(AllowPackUploadTypes::class);
 });

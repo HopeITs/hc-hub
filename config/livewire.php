@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\FileType;
+use Modules\MediaRequests\Http\Middleware\AllowPackUploadTypes;
 
 return [
 
@@ -143,7 +144,10 @@ return [
         // 20 uploads a minute per user (several files picked together are
         // one upload). The default of 60 let one account write 300 MB a
         // minute into livewire-tmp.
-        'middleware' => 'throttle:20,1',
+        //
+        // AllowPackUploadTypes swaps the rules above for the HC_PACK list,
+        // for the media manager only.
+        'middleware' => ['throttle:20,1', AllowPackUploadTypes::class],
         // Only the image types an upload may be. SVG is excluded: served from
         // the app's own origin, an SVG can run script.
         'preview_mimes' => ['png', 'jpg', 'jpeg'],

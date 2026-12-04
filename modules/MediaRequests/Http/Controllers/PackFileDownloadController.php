@@ -44,14 +44,25 @@ final class PackFileDownloadController extends Controller
             Gate::authorize('view', $request);
         }
 
+        $headers = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store, max-age=0'];
+        $name = UploadName::clean(basename($file->path));
+        $type = FileType::tryFrom(strtolower(pathinfo($file->path, PATHINFO_EXTENSION)));
+
         try {
-            return StoredFiles::stream(
-                'local',
-                $path,
-                $file->storedKeyId(),
-                UploadName::clean(basename($file->path)),
-                FileType::tryFrom(strtolower(pathinfo($file->path, PATHINFO_EXTENSION))) ?? FileType::Pdf,
-                ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store, max-age=0'],
+            if ($type !== null) {
+                return StoredFiles::stream('local', $path, $file->storedKeyId(), $name, $type, $headers);
+            }
+
+            // Any other pack type (svg, ai, psd, zip...) is never shown in the browser: octet-stream, always a download.
+            $contents = StoredFiles::contents('local', $path, $file->storedKeyId());
+
+            return response()->streamDownload(
+                function () use ($contents): void {
+                    echo $contents;
+                },
+                $name,
+                ['Content-Type' => 'application/octet-stream', 'Content-Length' => (string) strlen($contents), ...$headers],
+                'attachment',
             );
         } catch (UnreadableStoredFile $exception) {
             throw $exception->forRow('media_pack_files', $file->id);
