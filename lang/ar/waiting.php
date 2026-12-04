@@ -2,9 +2,11 @@
 
 return [
     'sources' => [
+        'recruitment-evaluation' => 'تقييمات المقابلات',
         'hr-inbox' => 'الموارد البشرية',
         'media-requests' => 'طلبات الميديا',
     ],
+    'evaluation_needed' => 'مطلوب تقييمك',
     'source' => 'من',
     'all_sources' => 'الكل',
     'search' => 'ابحث فيما ينتظرك',

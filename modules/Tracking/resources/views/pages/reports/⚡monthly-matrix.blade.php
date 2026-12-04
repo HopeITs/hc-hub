@@ -5,6 +5,7 @@ use Modules\Tracking\Livewire\Concerns\Reports\BuildsMatrixBreakdowns;
 use Modules\Tracking\Livewire\Concerns\Reports\BuildsMonthlyMatrix;
 use Modules\Tracking\Livewire\Concerns\Reports\ExportsMonthlyMatrix;
 use Modules\Tracking\Livewire\Concerns\Reports\GroupsMonthlyMatrix;
+use Modules\Tracking\Livewire\Concerns\Reports\ReadsMatrixProgress;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -18,6 +19,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
     use BuildsMonthlyMatrix;
     use ExportsMonthlyMatrix;
     use GroupsMonthlyMatrix;
+    use ReadsMatrixProgress;
     use WithPagination;
 
     #[Url(except: '')]
@@ -131,7 +133,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         $this->resetPage();
     }
 
-    /** January of this year → this month. */
+    /** January → December of this year. */
     public function thisYear(): void
     {
         $this->setThisYearWindow();
@@ -162,7 +164,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
 
     public function clearFilters(): void
     {
-        $this->reset(['proposal', 'donor', 'center', 'city', 'program', 'indicator', 'pillar', 'year', 'mine', 'focus', 'filterOrder']);
+        $this->reset(['proposal', 'donor', 'center', 'city', 'program', 'indicator', 'pillar', 'year', 'mine', 'focus', 'filterOrder', 'search']);
         $this->setThisYearWindow();
         $this->checkWindow();
         $this->resetPage();
@@ -172,7 +174,6 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
 
 @php
     $onActivities = $this->resolvedTab === 'activities';
-    $isGrouped = $this->resolvedView === 'grouped';
     $board = $onActivities ? $this->activityBoard : null;
     $matrix = $onActivities ? null : $this->matrix;
     $paged = $onActivities ? null : $this->pagedRows;
@@ -199,12 +200,16 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         'window' => __('reports.matrix.window'),
         'mine' => __('reports.matrix.my_projects'),
     ];
-    $monthFieldClass = 'block h-9 w-full min-w-0 touch-manipulation rounded-[10px] border border-(--line-2) bg-(--paper) px-2.5 text-xs font-semibold text-(--ink) hover:border-(--ink-3) max-[720px]:h-11 aria-invalid:border-status-critical';
-    $monthLabelClass = 'mb-1.5 block text-xs font-semibold uppercase leading-4 tracking-[0.1em] text-secondary-medium dark:text-ink-muted';
 @endphp
 
 <x-desk.register class="@container/directory" heading-id="monthly-matrix-heading" :title="__('titles.monthly_matrix')" :count="$onActivities ? $board['count'] : $paged->total()"
     >
+        @unless ($onActivities)
+            <x-slot:search>
+                <x-desk.register-search wire:model.live.debounce.300ms="search" :label="__('reports.matrix.search_label')" :placeholder="__('reports.matrix.search_label')" data-test="matrix-search" />
+            </x-slot:search>
+        @endunless
+
         <x-slot:filters>
             <div class="contents" data-matrix-filters>
                 <x-ui.header-filter-select :label="__('reports.matrix.proposal')" wire:model.live="proposal" :value="(string) ($extraction->proposalId ?? '')">
@@ -235,25 +240,26 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
                     @endforeach
                 </x-ui.header-filter-select>
 
-                <div class="min-w-0" data-matrix-from>
-                    <label for="matrix-from" class="{{ $monthLabelClass }}">{{ __('reports.matrix.from') }}</label>
-                    <input id="matrix-from" type="month" wire:model.live="from" class="{{ $monthFieldClass }}" dir="ltr" @error('from') aria-invalid="true" aria-describedby="matrix-from-error" @enderror />
+                <div class="mm-period" data-matrix-from>
+                    <div @class(['mm-period-box', 'mm-period-invalid' => $errors->has('from')])>
+                        <flux:icon.calendar variant="micro" class="size-4 shrink-0" aria-hidden="true" />
+                        <label for="matrix-from" class="sr-only">{{ __('reports.matrix.from') }}</label>
+                        <input id="matrix-from" type="month" wire:model.live="from" dir="ltr" @error('from') aria-invalid="true" aria-describedby="matrix-from-error" @enderror />
+                        <span class="mm-period-sep" aria-hidden="true">→</span>
+                        <label for="matrix-to" class="sr-only">{{ __('reports.matrix.to') }}</label>
+                        <input id="matrix-to" type="month" wire:model.live="to" dir="ltr" data-matrix-to />
+                    </div>
                     @error('from')
-                        <p id="matrix-from-error" class="mt-1 flex items-center gap-1 text-xs text-status-critical" data-matrix-from-error>
+                        <p id="matrix-from-error" class="mm-period-error" data-matrix-from-error>
                             <flux:icon.exclamation-triangle variant="micro" class="size-4 shrink-0" aria-hidden="true" />
                             <span>{{ $message }}</span>
                         </p>
                     @enderror
                 </div>
 
-                <div class="min-w-0" data-matrix-to>
-                    <label for="matrix-to" class="{{ $monthLabelClass }}">{{ __('reports.matrix.to') }}</label>
-                    <input id="matrix-to" type="month" wire:model.live="to" class="{{ $monthFieldClass }}" dir="ltr" />
-                </div>
-
                 <div class="contents" x-data="{ open: @js($moreFiltersAreActive) }">
-                    <div class="flex items-end">
-                        <x-ui.button tone="action" icon="adjustments-horizontal" class="min-h-11 w-full touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="matrix-more-filters" data-test="more-filters-button">{{ __('reports.matrix.more_filters') }}</x-ui.button>
+                    <div class="mm-more">
+                        <x-ui.button tone="action" icon="adjustments-horizontal" class="touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="matrix-more-filters" data-test="more-filters-button">{{ __('reports.matrix.more_filters') }}</x-ui.button>
                     </div>
 
                     <div id="matrix-more-filters" class="contents" x-show="open" x-cloak data-matrix-more-filters data-test="matrix-more-filters">
@@ -280,8 +286,8 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
                             @endforeach
                         </x-ui.header-filter-select>
 
-                        <div class="flex items-end">
-                            <x-ui.button tone="secondary" icon="user" class="min-h-11 w-full touch-manipulation" wire:click="toggleMine" aria-pressed="{{ $mine ? 'true' : 'false' }}" data-test="matrix-mine">
+                        <div class="mm-more">
+                            <x-ui.button tone="secondary" icon="user" class="touch-manipulation" wire:click="toggleMine" aria-pressed="{{ $mine ? 'true' : 'false' }}" data-test="matrix-mine">
                                 @if ($mine)<flux:icon.check variant="micro" class="size-4" aria-hidden="true" />@endif
                                 {{ __('reports.matrix.my_projects') }}
                             </x-ui.button>
@@ -309,7 +315,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         </x-slot:actions>
 
 
-    <div class="flex flex-wrap items-end justify-between gap-3" data-matrix-modes>
+    <div class="mm-modes" data-matrix-modes>
         <x-ui.relation-tabs
             wire-target="tab"
             :active="$this->resolvedTab"
@@ -318,29 +324,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
                 ['key' => 'activities', 'label' => __('reports.matrix.tab_activities')],
             ]"
         />
-
-        @unless ($onActivities)
-            <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-1" role="group" aria-label="{{ __('reports.matrix.view_label') }}">
-                    <x-ui.button tone="secondary" :icon="$isGrouped ? null : 'check'" class="min-h-11 touch-manipulation" wire:click="$set('view', 'rows')" aria-pressed="{{ $isGrouped ? 'false' : 'true' }}" data-test="matrix-view-rows">
-                        {{ __('reports.matrix.view_rows') }}
-                    </x-ui.button>
-                    <x-ui.button tone="secondary" :icon="$isGrouped ? 'check' : null" class="min-h-11 touch-manipulation" wire:click="$set('view', 'grouped')" aria-pressed="{{ $isGrouped ? 'true' : 'false' }}" data-test="matrix-view-grouped">
-                        {{ __('reports.matrix.view_grouped') }}
-                    </x-ui.button>
-                </div>
-                <x-ui.button tone="secondary" :icon="$pwd ? 'check' : null" class="min-h-11 touch-manipulation" wire:click="$toggle('pwd')" aria-pressed="{{ $pwd ? 'true' : 'false' }}" data-test="matrix-pwd">
-                    {{ __('reports.matrix.show_pwd') }}
-                </x-ui.button>
-            </div>
-        @endunless
     </div>
-
-    @if ($windowMonths !== [])
-        <p class="text-sm text-secondary-medium dark:text-ink-muted" data-matrix-window>
-            {{ __('reports.matrix.window_shown', ['from' => $windowMonths[0]->translatedFormat($monthFormat), 'to' => $windowMonths[array_key_last($windowMonths)]->translatedFormat($monthFormat)]) }}
-        </p>
-    @endif
 
     @unless ($onActivities)
         @php
@@ -362,17 +346,18 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         </div>
     @endunless
 
-<div class="relative" wire:loading.delay.attr="aria-busy" wire:target="proposal,donor,center,city,program,indicator,pillar,from,to,year,mine,view,tab,pwd,focus,thisYear,wholeGrant,toggleMine,setFocus,clearFilters,gotoPage,nextPage,previousPage" data-loading-region>
+<div class="relative" wire:loading.delay.attr="aria-busy" wire:target="proposal,donor,center,city,program,indicator,pillar,from,to,year,mine,view,group,search,tab,pwd,focus,thisYear,wholeGrant,toggleMine,setFocus,groupBy,clearFilters,gotoPage,nextPage,previousPage" data-loading-region>
     @if ($onActivities)
         @include('tracking::pages.reports._monthly-matrix-activities')
-    @elseif ($paged->isEmpty())
+    @elseif ($this->matrix['rows'] === [])
+        @include('tracking::pages.reports._monthly-matrix-toolbar')
         @include('tracking::pages.reports._monthly-matrix-empty', ['emptyIcon' => 'table-cells', 'emptyHeading' => __('reports.matrix.no_matching_indicators')])
     @else
-        @include('tracking::pages.reports._monthly-matrix-legend')
-        @include('tracking::pages.reports._monthly-matrix-table')
+        @include('tracking::pages.reports._monthly-matrix-toolbar')
+        @include('tracking::pages.reports._monthly-matrix-cards')
     @endif
     {{-- Loading recipe (x-ui.skeleton): after the delay a skeleton covers the stale table. --}}
-    <div class="hidden" wire:loading.delay.class.remove="hidden" wire:target="proposal,donor,center,city,program,indicator,pillar,from,to,year,mine,view,tab,pwd,focus,thisYear,wholeGrant,toggleMine,setFocus,clearFilters,gotoPage,nextPage,previousPage">
+    <div class="hidden" wire:loading.delay.class.remove="hidden" wire:target="proposal,donor,center,city,program,indicator,pillar,from,to,year,mine,view,group,search,tab,pwd,focus,thisYear,wholeGrant,toggleMine,setFocus,groupBy,clearFilters,gotoPage,nextPage,previousPage">
         <x-ui.skeleton variant="row" :count="4" class="absolute inset-0 z-10 overflow-hidden rounded-xl bg-ground/90 p-4 dark:bg-surface-1/90" />
     </div>
 </div>

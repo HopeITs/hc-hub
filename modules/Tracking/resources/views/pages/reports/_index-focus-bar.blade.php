@@ -36,9 +36,6 @@
         </button>
     @endforeach
 
-    @if ($filtersAreActive && in_array($view, ['board', 'calendar'], true))
-        <x-ui.button tone="ghost" size="sm" class="self-center" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
-    @endif
 </div>
 
 @if ($focus !== '' && isset($focusCounts[$focus]))

@@ -16,6 +16,24 @@
 
 <x-ui.modal wire:model="showStatus" size="md" :title="__('hr_recruitment.applicant_ui.decisions.titles.'.$statusTarget)" :description="__('hr_recruitment.applicant_ui.statuses.'.$statusFrom).' → '.__('hr_recruitment.applicant_ui.statuses.'.$statusTarget)" submit="changeStatus">
     @if ($statusTarget !== '' && $statusFrom !== null)
+        @if (in_array($statusTarget, [Stage::Shortlisted, Stage::Selected], true) && $statusApplication !== null)
+            @php
+                $cvScans = $statusApplication->files
+                    ->where('file_type', \Modules\Hr\Models\RecruitmentApplicantFile::TYPE_CV)
+                    ->reject(fn ($file) => $file->isArchived())
+                    ->pluck('scan_status')->unique()->values();
+            @endphp
+            <div class="flex flex-wrap gap-2" data-decision-cv>
+                @forelse ($cvScans as $scan)
+                    <x-ui.tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_status', ['status' => __('hr_recruitment.applicant_ui.scan.'.$scan)]) }}</x-ui.tag>
+                @empty
+                    <x-ui.tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_missing') }}</x-ui.tag>
+                @endforelse
+            </div>
+            @if ($cvScans->isEmpty() || $cvScans->contains(fn ($scan) => $scan !== 'clean'))
+                <p role="status" class="rounded-control bg-soft p-3 text-small text-ink">{{ __('hr_recruitment.applicant_ui.decisions.cv_warning') }}</p>
+            @endif
+        @endif
         @if ($statusTarget === Stage::Rejected)
             <x-ui.form-select wire:model="statusReasonCode" :label="__('hr_recruitment.applicant_ui.decisions.reason_code')" placeholder="—" required>
                 @foreach ($profile['rejectionReasons'] as $code)

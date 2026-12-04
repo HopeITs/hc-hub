@@ -13,6 +13,7 @@ use Modules\Hr\Models\RecruitmentApplicationDecision;
 use Modules\Hr\Models\RecruitmentRejectionNotice;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
+use Modules\Hr\Support\Recruitment\Notifications\RecruitmentCandidateStageChanged;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 
 /**
@@ -285,6 +286,10 @@ class RecruitmentApplicationStatusService
 
         $this->notices->dispatch($notices);
 
+        if (in_array($to, RecruitmentCandidateStageChanged::STAGES, true)) {
+            DB::afterCommit(fn () => rescue(fn () => $this->notifyPositionRequester($application, $to)));
+        }
+
         return $decision;
     }
 
@@ -391,6 +396,30 @@ class RecruitmentApplicationStatusService
             'no_recipient' => count($outcome['no_recipient']),
             'queue_failed' => $queueFailed,
         ];
+    }
+
+    /**
+     * The manager who asked for the position hears a candidate was shortlisted,
+     * reached the final list or was selected, with a link to the applicant when
+     * he may open them, otherwise to his own request. A notice that cannot be
+     * written is logged; it never undoes the decision.
+     */
+    private function notifyPositionRequester(RecruitmentApplication $application, string $stage): void
+    {
+        $application->loadMissing('applicant', 'vacancy.createdFromRequest');
+        $request = $application->vacancy?->createdFromRequest;
+        $requesterId = $request?->actual_requester_user_id ?? $request?->requester_user_id;
+        $requester = $requesterId === null ? null : User::query()->find($requesterId);
+
+        if ($request === null || $requester === null) {
+            return;
+        }
+
+        $url = $application->applicant !== null && Gate::forUser($requester)->allows('view', $application->applicant)
+            ? route('hr.recruitment.applicants.show', ['applicantId' => $application->applicant_id])
+            : route('hr.recruitment.requests.show', ['requestId' => $request->getKey()]);
+
+        $requester->notify(new RecruitmentCandidateStageChanged($stage, $url));
     }
 
     /**

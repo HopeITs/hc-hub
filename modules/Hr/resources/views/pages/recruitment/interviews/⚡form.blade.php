@@ -129,7 +129,15 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
     $backUrl = $editing ? route('hr.recruitment.interviews.show', ['interviewId' => $interviewId]) : ($applicantUrl ?? route('hr.recruitment.interviews.index'));
     $required = array_map('intval', array_values($requiredParticipants));
     $candidates = array_diff_key($staff, array_flip(array_merge(array_map('intval', array_keys($participants)), $required)));
-    $timezone = app(\Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::class)->timezone();
+    $scheduling = app(\Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::class);
+    $timezone = $scheduling->timezone();
+    /* A move to a time less than this many hours away is flagged before saving. */
+    $shortNoticeHours = max(0, (int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.interviews.reschedule_warning_hours', 24));
+    $newTime = $editing && $expectedStartsAt !== null ? $scheduling->parseLocal($startsAt) : null;
+    $shortNoticeReschedule = $newTime !== null
+        && $startsAt !== \Illuminate\Support\Carbon::parse($expectedStartsAt)->setTimezone($timezone)->format('Y-m-d\TH:i')
+        && $newTime->isFuture()
+        && $newTime->lt(now()->addHours($shortNoticeHours));
 @endphp
 
 <div class="space-y-6">
@@ -159,7 +167,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                         <option value="{{ $value }}">{{ __($t.'types.'.$value) }}</option>
                     @endforeach
                 </x-ui.form-select>
-                <x-ui.form-input wire:model="startsAt" type="datetime-local" :label="__($t.'starts_at')" :help="__($t.'times_in', ['timezone' => $timezone])" required />
+                <x-ui.form-input wire:model.live.blur="startsAt" type="datetime-local" :label="__($t.'starts_at')" :help="__($t.'times_in', ['timezone' => $timezone])" required />
                 <x-ui.form-select wire:model="duration" :label="__($t.'duration')" required>
                     @foreach ([15, 30, 45, 60, 90, 120, 180, 240] as $minutes)
                         <option value="{{ $minutes }}">{{ __($t.'minutes', ['count' => $minutes]) }}</option>
@@ -252,10 +260,18 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
 
         <x-ui.panel>
             <div class="space-y-4 p-4">
+                @if ($shortNoticeReschedule)
+                    <p role="status" data-short-notice class="rounded-control border border-line bg-soft p-3 text-small text-ink">
+                        {{ __($t.'short_notice', ['hours' => $shortNoticeHours]) }}
+                        @if ($notifyCandidate)
+                            {{ __($t.'short_notice_email') }}
+                        @endif
+                    </p>
+                @endif
                 @if ($editing)
                     <x-ui.form-textarea wire:model="reason" :label="__($t.'reschedule_reason')" :help="__($t.'reschedule_reason_hint', ['min' => RecruitmentInterviewSchedulingService::MIN_REASON])" rows="3" dir="auto" />
                 @endif
-                <flux:checkbox wire:model="notifyCandidate" :label="$editing ? __($t.'notify_candidate_change') : __($t.'notify_candidate')" :description="__($t.'notify_candidate_hint')" />
+                <flux:checkbox wire:model.live="notifyCandidate" :label="$editing ? __($t.'notify_candidate_change') : __($t.'notify_candidate')" :description="__($t.'notify_candidate_hint')" />
                 <div class="flex justify-end gap-2">
                     <x-ui.button tone="ghost" :href="$backUrl" wire:navigate>{{ __('hr_recruitment.hub.cancel') }}</x-ui.button>
                     <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="save">{{ $editing ? __($t.'save_changes') : __($t.'schedule') }}</x-ui.button>

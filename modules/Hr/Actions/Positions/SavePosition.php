@@ -114,6 +114,8 @@ class SavePosition
             $names[$field] = __('hr_positions.fields.'.$field);
         }
 
+        $names['onboarding_electronics.*'] = $names['onboarding_electronics'] ?? __('hr_positions.fields.onboarding_electronics');
+
         return $names;
     }
 

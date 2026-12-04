@@ -18,6 +18,7 @@ use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\NarrativeQuestionFrequency;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReopenRequestStatus;
+use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivitySchedule;
 use Modules\Tracking\Models\Donor;
@@ -462,7 +463,9 @@ test('the header place says the center, field work or that the center is not set
     $template = $report->template;
     $center = insertHrCenter($this->city, 'Zone Center Aleppo');
 
-    mrsPage($report)->assertSeeText(__('monthly_reports.place_center_not_set'));
+    mrsPage($report)
+        ->assertSeeText(__('monthly_reports.place_center_not_set'))
+        ->assertSeeHtml('<dd dir="auto" class="mrp-head-unset">'.__('monthly_reports.head_not_set').'</dd>');
 
     Activity::withoutRecording(fn () => $template->forceFill(['center_id' => $center, 'city_wide' => false])->save());
     mrsPage($report)->assertSeeText('Zone Center Aleppo')->assertDontSeeText(__('monthly_reports.place_center_not_set'));
@@ -931,4 +934,36 @@ test('a target of one center shows no shared line', function () {
 
     mrsPage($report)->assertDontSeeHtml('data-shared-target="'.$line->id.'"')
         ->assertDontSeeText(__('monthly_reports.reached_together_none'));
+});
+
+test('a count line shows the month against its monthly share and the year so far with this month', function () {
+    $project = mrsProject();
+    $september = mrsReport($project, '2026-09-01', MonthlyReportStatus::Validated);
+    $report = mrsReport($project);
+    $line = mrsLine($report, ['measure' => IndicatorMeasure::Numeric]);
+    $target = $line->shares->first()->plan_indicator_id;
+
+    Activity::withoutRecording(function () use ($line, $september, $target): void {
+        $line->forceFill(['value' => 5])->save();
+        Report::factory()->create([
+            'plan_indicator_id' => $target,
+            'status' => ReportStatus::Approved,
+            'monthly_report_id' => $september->id,
+            'period_start' => '2026-09-01',
+            'period_end' => '2026-09-30',
+            'planned_date' => '2026-09-30',
+            'value' => 30,
+        ]);
+    });
+
+    $page = mrsPage($report);
+    $context = $page->instance()->lineContext[$line->id];
+
+    expect($context['share'])->toBe(10.0)
+        ->and($context['vsShare'])->toBe(50.0)
+        ->and($context['ytd'])->toBe(35.0)
+        ->and($context['behind'])->toBeTrue();
+
+    $page->assertSee(__('monthly_reports.below_monthly_share', ['percent' => 50]))
+        ->assertSeeHtml('data-year-so-far');
 });

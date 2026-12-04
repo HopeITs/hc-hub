@@ -9,6 +9,7 @@ use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportActiviti
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportLines;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ManagesMonthlyReportFiles;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ReadsMonthlyReport;
+use Modules\Tracking\Livewire\Concerns\MonthlyReports\ReadsMonthlyReportContext;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\RunsMonthlyReportWorkflow;
 
 /**
@@ -24,5 +25,6 @@ abstract class MonthlyReportShowPageHost extends Component
     use EditsMonthlyReportLines;
     use ManagesMonthlyReportFiles;
     use ReadsMonthlyReport;
+    use ReadsMonthlyReportContext;
     use RunsMonthlyReportWorkflow;
 }

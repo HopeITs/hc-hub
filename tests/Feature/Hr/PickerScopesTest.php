@@ -147,3 +147,26 @@ test('saving a position with a closed position as manager is refused', function 
 
     expect($position->fresh()->direct_manager_id)->toBeNull();
 });
+
+test('the position form names its fields in Arabic in the validation messages', function () {
+    app()->setLocale('ar');
+    $position = Position::factory()->create();
+
+    $errors = Livewire::actingAs(pickerScopeUser('positions.view', 'positions.update'))->test('hr::positions.index')
+        ->call('openPosition', $position->id)
+        ->set('form.responsibilities', '')
+        ->set('form.qualifications', '')
+        ->set('form.onboarding_electronics', ['abc'])
+        ->call('savePosition')
+        ->assertHasErrors(['form.responsibilities', 'form.qualifications', 'form.onboarding_electronics.0'])
+        ->errors();
+
+    $messages = implode(' ', [
+        ...$errors->get('form.responsibilities'),
+        ...$errors->get('form.qualifications'),
+        ...$errors->get('form.onboarding_electronics.0'),
+    ]);
+
+    expect($messages)->toContain('المسؤوليات')->toContain('المؤهلات')
+        ->not->toContain('responsibilities')->not->toContain('qualifications')->not->toContain('onboarding_electronics');
+});

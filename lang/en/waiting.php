@@ -2,9 +2,11 @@
 
 return [
     'sources' => [
+        'recruitment-evaluation' => 'Interview evaluations',
         'hr-inbox' => 'HR',
         'media-requests' => 'Media requests',
     ],
+    'evaluation_needed' => 'Evaluation needed',
     'source' => 'From',
     'all_sources' => 'Everything',
     'search' => 'Search what waits on you',

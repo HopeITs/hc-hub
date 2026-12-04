@@ -11,6 +11,7 @@ use Modules\Tracking\Livewire\Concerns\Reports\BuildsMatrixBreakdowns;
 use Modules\Tracking\Livewire\Concerns\Reports\BuildsMonthlyMatrix;
 use Modules\Tracking\Livewire\Concerns\Reports\ExportsMonthlyMatrix;
 use Modules\Tracking\Livewire\Concerns\Reports\GroupsMonthlyMatrix;
+use Modules\Tracking\Livewire\Concerns\Reports\ReadsMatrixProgress;
 
 /**
  * Stands in for reports/monthly-matrix, with every trait that page uses.
@@ -27,6 +28,7 @@ abstract class MonthlyMatrixPageHost extends Component
     use BuildsMonthlyMatrix;
     use ExportsMonthlyMatrix;
     use GroupsMonthlyMatrix;
+    use ReadsMatrixProgress;
     use WithPagination;
 
     public string $proposal = '';

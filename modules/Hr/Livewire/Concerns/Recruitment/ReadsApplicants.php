@@ -145,7 +145,7 @@ trait ReadsApplicants
      * The campaign lenses: votes, evaluations and finalists only mean
      * something inside one campaign.
      *
-     * @return array{endorsements: array<string, int>, evaluations: ?array<string, int>, finalists: int}|null
+     * @return array{endorsements: array<string, int>, evaluations: ?array<string, int>, finalists: int, finalistCvScans: list<string>}|null
      */
     #[Computed]
     public function campaignLens(): ?array
@@ -170,10 +170,19 @@ trait ReadsApplicants
             }
         }
 
+        $finalists = $base()->where('recruitment_applications.status', RecruitmentApplicationStatus::Finalist);
+        $finalistCount = (clone $finalists)->count();
+
+        // The one finalist who is about to get an offer: what their active CVs' scans say.
+        $finalistCvScans = $finalistCount === 1 && $this->may('recruitment-applicants.accept')
+            ? array_values(array_map('strval', $finalists->first()?->cvFiles()->whereNull('archived_at')->distinct()->pluck('scan_status')->all() ?? []))
+            : [];
+
         return [
             'endorsements' => $endorsements,
             'evaluations' => $evaluations,
-            'finalists' => $base()->where('recruitment_applications.status', RecruitmentApplicationStatus::Finalist)->count(),
+            'finalists' => $finalistCount,
+            'finalistCvScans' => $finalistCvScans,
         ];
     }
 

@@ -51,6 +51,7 @@ use Modules\Hr\Console\QueueMailListStartersCommand;
 use Modules\Hr\Console\RecountPositionSeatsCommand;
 use Modules\Hr\Console\RemindMissingLeavingReasonsCommand;
 use Modules\Hr\Console\ReportAccountGapsCommand;
+use Modules\Hr\Console\ReportIncompletePositionsCommand;
 use Modules\Hr\Console\ReportRecruitmentAccessCommand;
 use Modules\Hr\Console\SendAttendanceRemindersCommand;
 use Modules\Hr\Console\SendBoardMeetingRemindersCommand;
@@ -83,6 +84,7 @@ use Modules\Hr\Support\Employees\FolderAccess;
 use Modules\Hr\Support\Employees\HrEmployeeLookup;
 use Modules\Hr\Support\Entitlements\EntitlementHooks;
 use Modules\Hr\Support\Inbox\DeskAgenda;
+use Modules\Hr\Support\Inbox\EvaluationWorkItems;
 use Modules\Hr\Support\Inbox\HrSubjectLinks;
 use Modules\Hr\Support\Inbox\InboxWorkItems;
 use Modules\Hr\Support\Journeys\JourneyHooks;
@@ -190,7 +192,7 @@ class HrServiceProvider extends ServiceProvider
         ]);
 
         // Hub unification reports (read only).
-        $this->commands([ReportAccountGapsCommand::class, ReportRecruitmentAccessCommand::class]);
+        $this->commands([ReportAccountGapsCommand::class, ReportIncompletePositionsCommand::class, ReportRecruitmentAccessCommand::class]);
 
         // Accounts and HR roles: the nightly org-chart role sync and the missing-account repair.
         $this->commands([SyncOrgRolesCommand::class, CreateMissingAccountsCommand::class]);
@@ -326,6 +328,7 @@ class HrServiceProvider extends ServiceProvider
         $modules->addSearch(PolicySearchSource::class);
         $modules->addMetrics(HrMetrics::class);
         $modules->addWorkItems(InboxWorkItems::class);
+        $modules->addWorkItems(EvaluationWorkItems::class);
         $modules->addPickerScopes(HrPickerScopes::class);
     }
 

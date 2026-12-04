@@ -325,6 +325,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         </div>
                     </div>
                     @if ($lens['finalists'] === 1 && $this->may('recruitment-applicants.accept'))
+                        <div class="flex w-full flex-wrap items-center gap-2" data-finalist-cv>
+                            @forelse ($lens['finalistCvScans'] as $scan)
+                                <x-ui.tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_status', ['status' => __('hr_recruitment.applicant_ui.scan.'.$scan)]) }}</x-ui.tag>
+                            @empty
+                                <x-ui.tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_missing') }}</x-ui.tag>
+                            @endforelse
+                            @if ($lens['finalistCvScans'] === [] || array_diff($lens['finalistCvScans'], ['clean']) !== [])
+                                <p class="text-sm">{{ __('hr_recruitment.applicant_ui.decisions.cv_warning') }}</p>
+                            @endif
+                        </div>
                         <x-ui.button tone="primary" wire:click="finalizeSingleCandidate" wire:loading.attr="disabled" wire:target="finalizeSingleCandidate">{{ __('hr_recruitment.applicant_ui.finalists.proceed_offer') }}</x-ui.button>
                     @endif
                 </section>
