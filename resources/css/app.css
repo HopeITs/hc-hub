@@ -36,6 +36,8 @@
 /* StatusTone writes its badge/dot classes in PHP, so Tailwind must scan it too. */
 @source '../../app/Enums/StatusTone.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+/* Agent worktrees are whole copies of the project; scanning them stalls the build. */
+@source not '../../.claude';
 
 /*
  * Flux components the app never renders, directly or through another Flux
