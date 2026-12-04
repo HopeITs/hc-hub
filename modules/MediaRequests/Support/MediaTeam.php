@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\MediaRequests\Enums\MediaRequestStatus;
 use Modules\MediaRequests\Models\MediaRequest;
 
 /**
@@ -244,6 +245,46 @@ final class MediaTeam
                 $this->skillRank($user, $specialty),
             ])
             ->values();
+    }
+
+    /**
+     * Open requests in each member's hands (assigned up to delivery), keyed by
+     * HR employee id, counted in one query. Members with none are absent.
+     *
+     * @return array<int, int>
+     */
+    public function openLoad(): array
+    {
+        return $this->memo['open-load'] ??= MediaRequest::query()
+            ->whereNotNull('assignee_id')
+            ->whereIn('status', MediaRequestStatus::values([
+                MediaRequestStatus::Assigned, MediaRequestStatus::InProgress, MediaRequestStatus::InternalReview,
+                MediaRequestStatus::RequesterReview, MediaRequestStatus::Production, MediaRequestStatus::Delivery,
+            ]))
+            ->selectRaw('assignee_id, count(*) as open_count')
+            ->groupBy('assignee_id')
+            ->pluck('open_count', 'assignee_id')
+            ->map(fn (mixed $count): int => (int) $count)
+            ->all();
+    }
+
+    /**
+     * Who fits the request best: of the people whose field it is (for a shoot,
+     * the team of the place), the one with the least work in hand; on a tie the
+     * order of membersFor() decides. Media managers only when nobody else fits.
+     * Null when nobody fits.
+     */
+    public function suggestedAssignee(MediaRequest $request): ?User
+    {
+        $specialty = $this->specialty($request->service, $request->type);
+        $onSite = $this->onSite($request);
+        $fits = $this->membersFor($specialty, $request)->filter(
+            fn (User $user): bool => $onSite ? $this->coversArea($user, $request) : ($specialty === null || $this->skillRank($user, $specialty) === 0),
+        );
+        $fits = $fits->reject(fn (User $user): bool => $this->canManage($user))->whenEmpty(fn () => $fits);
+        $load = $this->openLoad();
+
+        return $fits->sortBy(fn (User $user): int => $load[(int) $user->employee_id] ?? 0)->first();
     }
 
     /**

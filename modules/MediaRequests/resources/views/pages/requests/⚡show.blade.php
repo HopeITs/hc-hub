@@ -190,9 +190,7 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
         $this->plannedFor = $this->suggestedDate($record);
 
         if ($step === 'approveMedia') {
-            $team = app(MediaTeam::class);
-            $fits = $team->onSite($record) ? $this->assignees->filter(fn ($member): bool => $team->coversArea($member, $record)) : $this->assignees;
-            $this->assigneeId = (string) ($fits->first()?->employee_id ?? '');
+            $this->assigneeId = (string) (app(MediaTeam::class)->suggestedAssignee($record)?->employee_id ?? '');
         }
 
         if ($step === 'deliver' && ! $record->isPack()) {

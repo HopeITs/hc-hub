@@ -51,6 +51,7 @@ return [
     ],
     'coverage' => [
         'other' => 'Exception: from another place',
+        'load' => '{0} nothing in hand|{1} :n in hand|[2,*] :n in hand',
         'note' => 'A shoot in :city is done by the :teams team.',
         'none' => 'No one on the media team covers :city yet (:teams). Send someone from another place as an exception.',
         'agreement' => ':city is covered through a service agreement. Arrange the shoot with the partner.',
