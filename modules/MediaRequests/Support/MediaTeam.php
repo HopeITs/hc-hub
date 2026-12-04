@@ -10,8 +10,10 @@ use App\Support\EmployeeProfile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\MediaRequests\Models\MediaRequest;
 
 /**
  * Who is who for media requests, read from hub data only:
@@ -227,15 +229,101 @@ final class MediaTeam
 
     /**
      * The team for a field: its specialists first, then those who do it on
-     * need, then everyone else, each group by name.
+     * need, then everyone else, each group by name. For a shoot, the team of
+     * the place comes first (see coverage).
      *
      * @return Collection<int, User>
      */
-    public function membersFor(?string $specialty): Collection
+    public function membersFor(?string $specialty, ?MediaRequest $request = null): Collection
     {
+        $area = $request !== null && $this->onSite($request) ? $this->areaTeams($request) : null;
+
         return $this->members()
-            ->sortBy(fn (User $user): int => $this->skillRank($user, $specialty))
+            ->sortBy(fn (User $user): array => [
+                $area === null ? 0 : $this->areaRank($user, $area),
+                $this->skillRank($user, $specialty),
+            ])
             ->values();
+    }
+
+    /**
+     * A photo or video shoot: someone has to be there, so the team of the
+     * place does it. Design and video editing are open to the whole team.
+     */
+    public function onSite(MediaRequest $request): bool
+    {
+        return in_array($request->type, config('media-requests.coverage.on_site.'.$request->service, []), true);
+    }
+
+    /**
+     * The governorates (upper-case city slugs) whose team covers the
+     * request's place, nearest first.
+     *
+     * @return list<string>
+     */
+    public function areaTeams(MediaRequest $request): array
+    {
+        $slug = $this->citySlug($request->city_id);
+
+        if ($slug === null) {
+            return [];
+        }
+
+        $servedBy = array_change_key_case(config('media-requests.coverage.served_by', []), CASE_UPPER);
+
+        return array_values(array_map(strtoupper(...), $servedBy[$slug] ?? [$slug]));
+    }
+
+    /**
+     * Covered through a service agreement (Al-Jazira), not by our own team.
+     */
+    public function underAgreement(MediaRequest $request): bool
+    {
+        $slug = $this->citySlug($request->city_id);
+
+        return $this->onSite($request)
+            && $slug !== null
+            && in_array($slug, array_map(strtoupper(...), config('media-requests.coverage.agreement', [])), true);
+    }
+
+    /**
+     * Whether the member's own team covers the request; anyone does for work
+     * that is not a shoot.
+     */
+    public function coversArea(?User $user, MediaRequest $request): bool
+    {
+        return ! $this->onSite($request)
+            || ($user !== null && $this->areaRank($user, $this->areaTeams($request)) < 99);
+    }
+
+    /**
+     * Position of the member's governorate among the covering ones (0 is
+     * nearest), 99 when it is not among them or they have no governorate.
+     *
+     * @param  list<string>  $area
+     */
+    private function areaRank(User $user, array $area): int
+    {
+        $slug = $this->citySlug($this->employeeOf($user)?->getAttribute('city_id'));
+        $index = $slug === null ? false : array_search($slug, $area, true);
+
+        return $index === false ? 99 : $index;
+    }
+
+    /**
+     * The upper-case slug of a city, read once for every city.
+     */
+    private function citySlug(mixed $cityId): ?string
+    {
+        if ($cityId === null) {
+            return null;
+        }
+
+        /** @var array<int, string> $slugs */
+        $slugs = $this->memo['city-slugs'] ??= City::query()->pluck('slug', 'id')
+            ->map(fn (mixed $slug): string => strtoupper(trim((string) $slug)))->all();
+
+        return $slugs[(int) $cityId] ?? null;
     }
 
     /**

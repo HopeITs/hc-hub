@@ -190,7 +190,9 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
         $this->plannedFor = $this->suggestedDate($record);
 
         if ($step === 'approveMedia') {
-            $this->assigneeId = (string) ($this->assignees->first()?->employee_id ?? '');
+            $team = app(MediaTeam::class);
+            $fits = $team->onSite($record) ? $this->assignees->filter(fn ($member): bool => $team->coversArea($member, $record)) : $this->assignees;
+            $this->assigneeId = (string) ($fits->first()?->employee_id ?? '');
         }
 
         if ($step === 'deliver' && ! $record->isPack()) {
@@ -228,7 +230,7 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
     public function assignees(): Collection
     {
         $team = app(MediaTeam::class);
-        $members = $team->membersFor($team->specialty($this->record->service, $this->record->type));
+        $members = $team->membersFor($team->specialty($this->record->service, $this->record->type), $this->record);
 
         return $members->reject(fn ($member): bool => $team->canManage($member))->whenEmpty(fn () => $members)->values();
     }
@@ -442,6 +444,23 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
             </x-slot:menuDanger>
         @endif
     </x-ui.detail-header>
+
+    @if ($team->onSite($r) && $r->city && $r->isOpen())
+        @php
+            $coverNames = \Modules\Core\Models\City::query()->whereIn('slug', $team->areaTeams($r))->get()
+                ->sortBy(fn ($city): int|false => array_search(strtoupper($city->slug), $team->areaTeams($r), true))
+                ->map(fn ($city): string => $city->name)->implode(' / ');
+            $canPlace = Gate::any(['assign', 'approveMedia'], $r);
+            $isRequester = $user->employee_id !== null && $user->employee_id === $r->requester_id;
+        @endphp
+        @if ($team->underAgreement($r))
+            <x-ui.alert tone="warning" data-test="coverage-agreement">{{ __('media_requests.coverage.agreement', ['city' => $r->city->name]) }}</x-ui.alert>
+        @elseif ($canPlace && $team->members()->doesntContain(fn ($member): bool => $team->coversArea($member, $r)))
+            <x-ui.alert tone="warning" data-test="coverage-none">{{ __('media_requests.coverage.none', ['city' => $r->city->name, 'teams' => $coverNames]) }}</x-ui.alert>
+        @elseif ($canPlace || $isRequester)
+            <x-ui.alert tone="info" data-test="coverage-note">{{ __('media_requests.coverage.note', ['city' => $r->city->name, 'teams' => $coverNames]) }}</x-ui.alert>
+        @endif
+    @endif
 
     <div class="grid gap-5 @4xl/record:grid-cols-3">
         <div class="flex min-w-0 flex-col gap-5 @4xl/record:col-span-2">

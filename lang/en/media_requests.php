@@ -49,6 +49,12 @@ return [
         'edit' => 'Edit',
         'send' => 'Send',
     ],
+    'coverage' => [
+        'other' => 'Exception: from another place',
+        'note' => 'A shoot in :city is done by the :teams team.',
+        'none' => 'No one on the media team covers :city yet (:teams). Send someone from another place as an exception.',
+        'agreement' => ':city is covered through a service agreement. Arrange the shoot with the partner.',
+    ],
     'owners' => [
         'program_manager' => 'Program manager',
         'media_manager' => 'Media manager',

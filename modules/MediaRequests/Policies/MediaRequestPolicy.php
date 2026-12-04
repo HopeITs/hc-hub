@@ -15,9 +15,9 @@ use Modules\MediaRequests\Support\MediaTeam;
  *
  * Checks read only hub permissions (media-requests.*) through the user and
  * MediaTeam, never role names. People columns hold HR employee ids, compared
- * with the account's employee_id. In the hub the old PR-reviewer, publisher and
- * area-coverage concepts fall to the media manager or the team, because the hub
- * has no such permission.
+ * with the account's employee_id. In the hub the old PR-reviewer and publisher
+ * concepts fall to the media manager or the team, because the hub has no such
+ * permission. Area coverage stays: see claim().
  */
 final class MediaRequestPolicy
 {
@@ -113,11 +113,14 @@ final class MediaRequestPolicy
     }
 
     /**
-     * A team member takes an unclaimed request.
+     * A team member takes an unclaimed request. A shoot is taken by the team
+     * of the place; someone else goes only when the media manager sends them.
      */
     public function claim(User $user, MediaRequest $request): bool
     {
-        return $request->status === Status::ToClaim && $this->team->isMember($user);
+        return $request->status === Status::ToClaim
+            && $this->team->isMember($user)
+            && $this->team->coversArea($user, $request);
     }
 
     /**

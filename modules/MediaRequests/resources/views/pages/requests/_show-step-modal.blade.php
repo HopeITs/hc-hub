@@ -11,6 +11,9 @@
         'cancel' => ['label' => 'note_optional', 'required' => false],
     ];
     $sharing = in_array($step, ['shareDraft', 'sendResult'], true);
+    $coverageTeam = app(\Modules\MediaRequests\Support\MediaTeam::class);
+    $onSite = in_array($step, ['approveMedia', 'assign'], true) && $coverageTeam->onSite($r);
+    $cityNames = $onSite ? \Modules\Core\Models\City::names() : [];
 @endphp
 
 <div class="flex flex-col gap-3" data-step-modal="{{ $step }}">
@@ -29,7 +32,7 @@
                 <option value="">{{ __('media_requests.steps.approveMedia.let_team_claim') }}</option>
             @endif
             @foreach ($this->assignees as $member)
-                <option value="{{ $member->employee_id }}">{{ $member->name }}</option>
+                <option value="{{ $member->employee_id }}">{{ $member->name }}@if ($onSite) · {{ $cityNames[$coverageTeam->employeeOf($member)?->getAttribute('city_id')] ?? '—' }}@unless ($coverageTeam->coversArea($member, $r)) · {{ __('media_requests.coverage.other') }}@endunless @endif</option>
             @endforeach
         </x-ui.form-select>
     @endif
