@@ -20,6 +20,10 @@ Route::prefix('media-requests')->name('media-requests.')->group(function (): voi
         ->can('media-requests.view-own')
         ->name('drive');
 
+    Route::livewire('proofreader', 'media-requests::proofreader.index')
+        ->can('media-requests.view-own')
+        ->name('proofreader');
+
     Route::livewire('board', 'media-requests::requests.board')
         ->can('viewTeam', MediaRequest::class)
         ->name('board');

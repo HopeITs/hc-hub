@@ -75,10 +75,10 @@ function hubCardTitles(User $user, string $card): array
 test('the sidebar offers each role only the media pages it may open', function (string $who, array $routes) {
     expect(hubSidebarRoutes($this->people[$who]))->toEqualCanonicalizing($routes);
 })->with([
-    'requester' => ['requester', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.pack']],
-    'program approver' => ['approver', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.pack']],
-    'media member' => ['member', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.board', 'media-requests.pack', 'media-requests.stats']],
-    'media manager' => ['manager', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.board', 'media-requests.pack', 'media-requests.stats', 'media-requests.log']],
+    'requester' => ['requester', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.proofreader', 'media-requests.pack']],
+    'program approver' => ['approver', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.proofreader', 'media-requests.pack']],
+    'media member' => ['member', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.board', 'media-requests.proofreader', 'media-requests.pack', 'media-requests.stats']],
+    'media manager' => ['manager', ['media-requests.index', 'media-requests.approvals', 'media-requests.drive', 'media-requests.board', 'media-requests.proofreader', 'media-requests.pack', 'media-requests.stats', 'media-requests.log']],
     'no permissions' => ['nobody', []],
 ]);
 

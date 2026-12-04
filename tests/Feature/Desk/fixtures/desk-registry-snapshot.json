@@ -89,6 +89,14 @@
             "module": "targets"
         },
         {
+            "route": "active-reports.index",
+            "label": "Active Reports",
+            "icon": "file",
+            "hero": "nav-file-check",
+            "group": "monitoring_evaluation",
+            "module": "active-reports"
+        },
+        {
             "route": "reports.index",
             "label": "Reports",
             "icon": "file",
@@ -637,6 +645,14 @@
             "label": "Request files",
             "icon": "file",
             "hero": "nav-paperclip",
+            "group": "workspace",
+            "module": null
+        },
+        {
+            "route": "media-requests.proofreader",
+            "label": "Proofreader",
+            "icon": "check",
+            "hero": "nav-file-pen",
             "group": "workspace",
             "module": null
         },
@@ -1243,6 +1259,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-active-reports": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-reports": {
             "kind": "buttons",
             "rows": 1,
@@ -1639,6 +1661,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-media-requests-proofreader": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-media-requests-pack": {
             "kind": "buttons",
             "rows": 1,
@@ -1762,6 +1790,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -1853,6 +1889,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -2009,6 +2053,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -2153,6 +2205,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -2172,6 +2232,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -2190,6 +2251,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack"
             ],
             "panels": {
@@ -2590,6 +2652,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -2750,6 +2821,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -3051,6 +3131,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -3069,6 +3150,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -3498,6 +3580,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -3660,6 +3751,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -3782,6 +3882,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -3881,6 +3989,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -4037,6 +4153,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -4189,6 +4313,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -4216,6 +4348,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -4235,6 +4368,7 @@
                 "media-requests.approvals",
                 "media-requests.board",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats"
             ],
@@ -4663,6 +4797,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -4832,6 +4975,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -5141,6 +5293,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -5160,6 +5313,7 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats"
                 },
@@ -5608,6 +5762,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -5779,6 +5942,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -5910,6 +6082,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -6009,6 +6189,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -6173,6 +6361,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -6325,6 +6521,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -6360,6 +6564,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -6379,6 +6584,7 @@
                 "media-requests.approvals",
                 "media-requests.board",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats",
                 "media-requests.log"
@@ -6808,6 +7014,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -6977,6 +7192,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -7295,6 +7519,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -7314,6 +7539,7 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "media-requests.log": "g-media-requests-log"
@@ -7763,6 +7989,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -7934,6 +8169,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -8066,6 +8310,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -8157,6 +8409,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -8336,6 +8596,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -8496,6 +8764,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -8515,6 +8791,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -8535,6 +8812,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack"
             ],
             "panels": {
@@ -8980,6 +9258,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -9158,6 +9445,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -9449,6 +9745,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -9469,6 +9766,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -9977,6 +10275,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -10157,6 +10464,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -10271,6 +10587,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -10362,6 +10686,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -10565,6 +10897,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -10749,6 +11089,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -10768,6 +11116,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -10791,6 +11140,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack"
             ],
             "panels": {
@@ -11281,6 +11631,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -11486,6 +11845,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -11804,6 +12172,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -11827,6 +12196,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -12371,6 +12741,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -12578,6 +12957,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -12692,6 +13080,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -12783,6 +13179,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -12979,6 +13383,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -13163,6 +13575,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -13182,6 +13602,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -13205,6 +13626,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack"
             ],
             "panels": {
@@ -13704,6 +14126,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -13909,6 +14340,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -14227,6 +14667,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "validate",
@@ -14250,6 +14691,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -14736,6 +15178,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -14943,6 +15394,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -15057,6 +15517,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -15148,6 +15616,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -15359,6 +15835,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -15551,6 +16035,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -15570,6 +16062,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -15594,6 +16087,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack"
             ],
             "panels": {
@@ -16120,6 +16614,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -16334,6 +16837,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -16630,6 +17142,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -16654,6 +17167,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -17257,6 +17771,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -17473,6 +17996,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -17587,6 +18119,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -17678,6 +18218,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -17834,6 +18382,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -17978,6 +18534,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -17997,6 +18561,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -18015,6 +18580,7 @@
                 "media-requests.index",
                 "media-requests.approvals",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack"
             ],
             "panels": {
@@ -18460,6 +19026,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -18620,6 +19195,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -18953,6 +19537,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -18971,6 +19556,7 @@
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack"
                 },
                 "ready": [
@@ -19445,6 +20031,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -19607,6 +20202,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -19729,6 +20333,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -19828,6 +20440,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -20071,6 +20691,14 @@
                     "module": "targets"
                 },
                 {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
+                },
+                {
                     "route": "reports.index",
                     "label": "Reports",
                     "icon": "file",
@@ -20303,6 +20931,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -20338,6 +20974,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -20367,6 +21004,7 @@
                 "media-requests.approvals",
                 "media-requests.board",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats",
                 "media-requests.log"
@@ -21003,6 +21641,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -21262,6 +21909,15 @@
                         "icon": "nav-paperclip",
                         "size": "S",
                         "register": "media-requests.drive",
+                        "kind": "page"
+                    },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
                         "kind": "page"
                     },
                     "g-media-requests-pack": {
@@ -21551,6 +22207,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "g-monthly-reports",
@@ -21580,6 +22237,7 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "media-requests.log": "g-media-requests-log"
@@ -22266,6 +22924,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -22527,6 +23194,15 @@
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
                 },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
+                },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",
                     "key": "media-requests-pack",
@@ -22715,6 +23391,14 @@
                             "module": null
                         },
                         {
+                            "route": "media-requests.proofreader",
+                            "label": "Proofreader",
+                            "icon": "check",
+                            "hero": "nav-file-pen",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "media-requests.pack",
                             "label": "HC_PACK",
                             "icon": "folder",
@@ -22814,6 +23498,14 @@
                             "hero": "nav-crosshair",
                             "group": "monitoring_evaluation",
                             "module": "targets"
+                        },
+                        {
+                            "route": "active-reports.index",
+                            "label": "Active Reports",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "monitoring_evaluation",
+                            "module": "active-reports"
                         },
                         {
                             "route": "reports.index",
@@ -23253,6 +23945,14 @@
                     "hero": "nav-crosshair",
                     "group": "monitoring_evaluation",
                     "module": "targets"
+                },
+                {
+                    "route": "active-reports.index",
+                    "label": "Active Reports",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "monitoring_evaluation",
+                    "module": "active-reports"
                 },
                 {
                     "route": "reports.index",
@@ -23783,6 +24483,14 @@
                     "module": null
                 },
                 {
+                    "route": "media-requests.proofreader",
+                    "label": "Proofreader",
+                    "icon": "check",
+                    "hero": "nav-file-pen",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "media-requests.pack",
                     "label": "HC_PACK",
                     "icon": "folder",
@@ -23819,6 +24527,7 @@
                 "indicator-library.index",
                 "indicators.index",
                 "targets.index",
+                "active-reports.index",
                 "reports.index",
                 "reports.monthly-matrix",
                 "monthly-reports.index",
@@ -23885,6 +24594,7 @@
                 "media-requests.approvals",
                 "media-requests.board",
                 "media-requests.drive",
+                "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats",
                 "media-requests.log"
@@ -24728,6 +25438,15 @@
                         "register": "targets.index",
                         "kind": "page"
                     },
+                    "g-active-reports": {
+                        "id": "g-active-reports",
+                        "title": "Active Reports",
+                        "description": "A button that opens Active Reports.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "active-reports.index",
+                        "kind": "page"
+                    },
                     "g-reports": {
                         "id": "g-reports",
                         "title": "Reports",
@@ -25322,6 +26041,15 @@
                         "register": "media-requests.drive",
                         "kind": "page"
                     },
+                    "g-media-requests-proofreader": {
+                        "id": "g-media-requests-proofreader",
+                        "title": "Proofreader",
+                        "description": "A button that opens Proofreader.",
+                        "icon": "nav-file-pen",
+                        "size": "S",
+                        "register": "media-requests.proofreader",
+                        "kind": "page"
+                    },
                     "g-media-requests-pack": {
                         "id": "g-media-requests-pack",
                         "title": "HC_PACK",
@@ -25560,6 +26288,7 @@
                     "indicator-library.index": "p-indicator-library",
                     "indicators.index": "p-indicators",
                     "targets.index": "targets",
+                    "active-reports.index": "g-active-reports",
                     "reports.index": "p-reports",
                     "reports.monthly-matrix": "matrix",
                     "monthly-reports.index": "validate",
@@ -25626,6 +26355,7 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.board": "media-workload",
                     "media-requests.drive": "g-media-requests-drive",
+                    "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "media-requests.log": "g-media-requests-log"
@@ -26408,6 +27138,15 @@
                     "route": "targets.index",
                     "href": "http://hc-hub.test/targets"
                 },
+                "g-active-reports": {
+                    "id": "g-active-reports",
+                    "key": "active-reports",
+                    "kind": "page",
+                    "label": "Active Reports",
+                    "icon": "nav-file-check",
+                    "route": "active-reports.index",
+                    "href": "http://hc-hub.test/active-reports"
+                },
                 "g-reports": {
                     "id": "g-reports",
                     "key": "reports",
@@ -27001,6 +27740,15 @@
                     "icon": "nav-paperclip",
                     "route": "media-requests.drive",
                     "href": "http://hc-hub.test/media-requests/drive"
+                },
+                "g-media-requests-proofreader": {
+                    "id": "g-media-requests-proofreader",
+                    "key": "media-requests-proofreader",
+                    "kind": "page",
+                    "label": "Proofreader",
+                    "icon": "nav-file-pen",
+                    "route": "media-requests.proofreader",
+                    "href": "http://hc-hub.test/media-requests/proofreader"
                 },
                 "g-media-requests-pack": {
                     "id": "g-media-requests-pack",

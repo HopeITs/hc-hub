@@ -27,6 +27,9 @@ use Modules\MediaRequests\Models\Concerns\BelongsToEmployees;
 #[Fillable(['employee_id', 'source', 'original', 'corrected', 'result'])]
 class MediaProofread extends Model
 {
+    /** How many checks each person keeps; older ones are dropped. */
+    public const int KEEP = 50;
+
     use BelongsToEmployees;
 
     /** @use HasFactory<MediaProofreadFactory> */
