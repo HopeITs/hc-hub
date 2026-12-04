@@ -1,16 +1,20 @@
 <?php
 
+use App\Enums\FileType;
 use App\Enums\MediaCollection;
 use App\Models\Activity;
 use App\Models\Media;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\MediaRequests\Enums\MediaRequestStatus as S;
+use Modules\MediaRequests\Http\Middleware\AllowPackUploadTypes;
 use Modules\MediaRequests\Models\MediaPackFile;
 use Modules\MediaRequests\Models\MediaRequest;
 use Modules\MediaRequests\Support\HcPack;
@@ -104,6 +108,76 @@ it('refuses a file type the hub does not store', function (): void {
         ->toThrow(ValidationException::class);
 
     expect(Media::query()->count())->toBe(0);
+});
+
+it('stores a design source the team attaches to a draft or result, and the requester downloads it as an attachment', function (string $group, string $name): void {
+    ['request' => $request, 'users' => $users] = filesScenario();
+
+    app(MediaRequestFiles::class)->attach($request, $users['member'], $group, [UploadedFile::fake()->createWithContent($name, '<script>alert(1)</script>')]);
+
+    $media = $request->filesIn($group)->sole();
+    $extension = pathinfo($name, PATHINFO_EXTENSION);
+
+    expect($media->type)->toBe(FileType::from($extension))
+        ->and($media->path)->toEndWith('.'.$extension)
+        ->and($media->encryption_key_id)->not->toBeNull();
+    Storage::disk('local')->assertExists($media->path);
+
+    $response = $this->actingAs($users['requester'])->get(route('media-requests.files.download', [$request, $media]).'?view=1')->assertOk();
+
+    expect($response->headers->get('Content-Type'))->toBe('application/octet-stream')
+        ->and($response->headers->get('Content-Disposition'))->toBe('attachment; filename='.$name)
+        ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff')
+        ->and($response->streamedContent())->toBe('<script>alert(1)</script>');
+})->with([
+    'psd draft' => ['draft', 'cover.psd'],
+    'ai result' => ['result', 'logo.ai'],
+]);
+
+it('keeps design sources out of the requester brief', function (): void {
+    ['request' => $request, 'users' => $users] = filesScenario();
+
+    expect(fn () => app(MediaRequestFiles::class)->attach($request, $users['requester'], 'brief', [UploadedFile::fake()->createWithContent('cover.psd', '8BPS')]))
+        ->toThrow(ValidationException::class);
+
+    expect(Media::query()->count())->toBe(0);
+});
+
+it('refuses programs and scripts in every group', function (string $group, string $persona, string $name): void {
+    ['request' => $request, 'users' => $users] = filesScenario();
+
+    expect(fn () => app(MediaRequestFiles::class)->attach($request, $users[$persona], $group, [UploadedFile::fake()->createWithContent($name, 'MZ')]))
+        ->toThrow(ValidationException::class);
+
+    expect(Media::query()->count())->toBe(0);
+})->with([
+    'brief exe' => ['brief', 'requester', 'run.exe'],
+    'brief php' => ['brief', 'requester', 'shell.php'],
+    'draft exe' => ['draft', 'member', 'run.exe'],
+    'draft php' => ['draft', 'member', 'shell.php'],
+    'result exe' => ['result', 'member', 'run.exe'],
+    'result php' => ['result', 'member', 'shell.php'],
+]);
+
+it('lets a team member temporarily upload a design source while the hub check still refuses it', function (): void {
+    ['users' => $users] = filesScenario();
+    $handle = function (User $user): array {
+        config(['livewire.temporary_file_upload.rules' => test()->hubRules]);
+        app(AllowPackUploadTypes::class)->handle(Request::create('/livewire/upload-file', 'POST')->setUserResolver(fn () => $user), fn () => response('ok'));
+
+        return config('livewire.temporary_file_upload.rules');
+    };
+    $this->hubRules = config('livewire.temporary_file_upload.rules');
+    $passes = fn (array $rules, string $name): bool => Validator::make(['file' => UploadedFile::fake()->createWithContent($name, '8BPS')], ['file' => $rules])->passes();
+
+    $memberRules = $handle($users['member']);
+    $requesterRules = $handle($users['requester']);
+
+    expect($memberRules)->toContain('max:'.config('media-requests.files.max_kb'))
+        ->and($passes($memberRules, 'cover.psd'))->toBeTrue()
+        ->and($passes($memberRules, 'run.exe'))->toBeFalse()
+        ->and($requesterRules)->toBe($this->hubRules)
+        ->and($passes($requesterRules, 'cover.psd'))->toBeFalse();
 });
 
 it('removes a file from the row and the disk, and only through its own request', function (): void {

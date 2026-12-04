@@ -300,14 +300,19 @@ return [
     /*
     | Request files. They are stored with App\Support\StoredFiles (encrypted,
     | private disk) under "root"/<program>/<city>/<reference>/. A draft or
-    | result may also be a link; only the types the hub stores (FileType) can
-    | be uploaded, so open source files (.ai, .psd) travel as a link.
+    | result may also be a link. The brief takes the hub upload types
+    | (FileType::values()); the team's drafts and results also take
+    | "open_files" below.
     */
     'files' => [
         'root' => 'media-requests',
         'max_per_upload' => 10,
         'max_kb' => 51200,
     ],
+
+    // Open (design source) files the team may attach to a draft or result. Every
+    // one must be an App\Enums\FileType case; they always download as attachments.
+    'open_files' => ['ai', 'psd', 'psb', 'eps', 'indd', 'idml', 'cdr', 'aep', 'prproj', 'drp', 'fig', 'sketch', 'xd', 'afdesign', 'afphoto'],
 
     // HC_PACK index: one [path, bytes] pair per file, relative to the pack root.
     // Rebuild with: php artisan media-requests:pack-index "D:\000_HC_PACK_012025"

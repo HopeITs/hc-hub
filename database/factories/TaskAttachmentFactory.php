@@ -21,7 +21,7 @@ class TaskAttachmentFactory extends Factory
      */
     public function definition(): array
     {
-        $type = fake()->randomElement(FileType::cases());
+        $type = fake()->randomElement(FileType::uploadTypes());
 
         return [
             'task_id' => Task::factory(),

@@ -41,7 +41,7 @@
     @if ($sharing)
         <x-ui.form-input wire:model="link" type="url" dir="ltr" :label="__('media_requests.fields.link')" :help="__('media_requests.steps.share_link_hint')" maxlength="500" />
 
-        <x-ui.form-field :label="__('media_requests.fields.files')" for="step-files" :help="__('media_requests.steps.share_files_hint')" :error="$errors->first('files') ?: $errors->first('files.*')">
+        <x-ui.form-field :label="__('media_requests.fields.files')" for="step-files" :help="__('media_requests.steps.share_files_hint', ['types' => strtoupper(implode(', ', \Modules\MediaRequests\Support\MediaRequestFiles::extensionsFor($step === 'shareDraft' ? 'draft' : 'result')))])" :error="$errors->first('files') ?: $errors->first('files.*')">
             <flux:input id="step-files" type="file" wire:model="files" multiple />
         </x-ui.form-field>
 

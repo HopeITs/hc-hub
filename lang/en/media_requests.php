@@ -183,7 +183,7 @@ return [
     ],
     'steps' => [
         'share_link_hint' => 'A link to the work, or upload files below, or both.',
-        'share_files_hint' => 'Images, PDF, video or design files. Images and PDFs show as previews.',
+        'share_files_hint' => 'Accepted: :types. Images and PDFs show as previews; design files download.',
         'approveProgram' => [
             'title' => 'Approve',
             'intro' => 'Approve to send it to the media manager. Work does not start before your approval.',

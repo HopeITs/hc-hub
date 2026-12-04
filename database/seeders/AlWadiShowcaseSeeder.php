@@ -423,13 +423,7 @@ class AlWadiShowcaseSeeder extends Seeder
                 [
                     'collection' => $collection,
                     'path' => 'media/showcase-'.$mediableType.'-'.$mediableId.'-'.$index.'.'.$type->value,
-                    'mime_type' => match ($type) {
-                        FileType::Pdf => 'application/pdf',
-                        FileType::Docx => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                        FileType::Xlsx => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                        FileType::Jpg => 'image/jpeg',
-                        FileType::Png => 'image/png',
-                    },
+                    'mime_type' => $type->mimeType(),
                     'size' => 240_000 + $index * 180_000,
                     'type' => $type,
                     'uploaded_by' => $this->user($index)->id,

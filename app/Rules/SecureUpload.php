@@ -36,7 +36,9 @@ class SecureUpload implements ValidationRule
         $type = FileType::tryFrom(strtolower($value->getClientOriginalExtension()));
         $path = $value->getRealPath();
 
-        if ($type === null) {
+        // Unknown types are left to the caller's extension list; a design
+        // source has no format check here and is only ever served as a download.
+        if ($type === null || $type->isDesignSource()) {
             return;
         }
 
@@ -44,6 +46,7 @@ class SecureUpload implements ValidationRule
             FileType::Pdf => $this->pdfProblem($path),
             FileType::Png, FileType::Jpg => $this->imageProblem($path, $type),
             FileType::Docx, FileType::Xlsx => $this->officeProblem($path, $type),
+            default => null,
         };
 
         if ($problem !== null) {

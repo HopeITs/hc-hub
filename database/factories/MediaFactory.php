@@ -28,9 +28,7 @@ class MediaFactory extends Factory
      */
     public function definition(): array
     {
-        // Indexed rather than fake()->randomElement(), which is typed mixed and
-        // would leave the mime match below unable to prove it is exhaustive.
-        $types = FileType::cases();
+        $types = FileType::uploadTypes();
         $type = $types[array_rand($types)];
         $name = fake()->slug(3).'.'.$type->value;
 
@@ -39,13 +37,7 @@ class MediaFactory extends Factory
             'mediable_id' => ProposalLocation::factory(),
             'path' => 'media/'.fake()->uuid().'.'.$type->value,
             'original_name' => $name,
-            'mime_type' => match ($type) {
-                FileType::Pdf => 'application/pdf',
-                FileType::Docx => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                FileType::Xlsx => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                FileType::Jpg => 'image/jpeg',
-                FileType::Png => 'image/png',
-            },
+            'mime_type' => $type->mimeType(),
             'size' => fake()->numberBetween(20_000, 8_000_000),
             'type' => $type,
             'uploaded_by' => User::factory(),

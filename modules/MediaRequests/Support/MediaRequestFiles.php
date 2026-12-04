@@ -13,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Modules\Core\Models\User;
 use Modules\MediaRequests\Models\MediaRequest;
 
@@ -23,7 +24,9 @@ use Modules\MediaRequests\Models\MediaRequest;
  * (needs `attach`), the team's drafts and results (need `work`). Files are
  * encrypted and stored by StoredFiles under MediaFolders; the stored names
  * are what MediaRequestWorkflow::shareDraft / sendResult take as $fileNames.
- * Only the types the hub stores (FileType) can be uploaded.
+ * The brief takes the hub upload types (FileType::values()); drafts and
+ * results also take the design sources in media-requests.open_files, which
+ * are only ever downloaded, never shown in the page.
  */
 final class MediaRequestFiles
 {
@@ -46,12 +49,21 @@ final class MediaRequestFiles
         Gate::forUser($actor)->authorize(self::ABILITIES[$group], $request);
 
         $uploads = array_values(array_filter($uploads, fn (mixed $file): bool => $file instanceof UploadedFile));
-        $types = implode(',', FileType::values());
+        $hubTypes = FileType::values();
+        $allowed = implode(',', self::extensionsFor($group));
+        $rules = ['files' => ['array', 'max:'.(int) config('media-requests.files.max_per_upload', 10)]];
 
-        Validator::make(['files' => $uploads], [
-            'files' => ['array', 'max:'.(int) config('media-requests.files.max_per_upload', 10)],
-            'files.*' => ['bail', 'file', 'max:'.(int) config('media-requests.files.max_kb', 51200), 'mimes:'.$types, 'extensions:'.$types, new SecureUpload],
-        ])->validate();
+        // `mimes` reads the content's type, which a design source does not have
+        // reliably, so it guards the hub types only; `extensions` bounds them all.
+        foreach ($uploads as $index => $upload) {
+            $rules['files.'.$index] = [
+                'bail', 'file', 'max:'.(int) config('media-requests.files.max_kb', 51200),
+                ...(in_array(Str::lower($upload->getClientOriginalExtension()), $hubTypes, true) ? ['mimes:'.implode(',', $hubTypes)] : []),
+                'extensions:'.$allowed, new SecureUpload,
+            ];
+        }
+
+        Validator::make(['files' => $uploads], $rules)->validate();
 
         $request->loadMissing(['program', 'city']);
         $directory = MediaFolders::directoryFor($request);
@@ -96,6 +108,35 @@ final class MediaRequestFiles
 
             DB::afterCommit(fn () => StoredFiles::forget($disk, $path, 'media request file', ['media_id' => $id]));
         });
+    }
+
+    /**
+     * The extensions a group accepts: the hub upload types, and for the
+     * team's groups also the open (design source) files.
+     *
+     * @param  'brief'|'draft'|'result'  $group
+     * @return list<string>
+     */
+    public static function extensionsFor(string $group): array
+    {
+        return self::ABILITIES[$group] === 'work'
+            ? [...FileType::values(), ...self::openFiles()]
+            : FileType::values();
+    }
+
+    /**
+     * The configured open files, kept to those FileType can store.
+     *
+     * @return list<string>
+     */
+    public static function openFiles(): array
+    {
+        $sources = array_map(
+            fn (FileType $type): string => $type->value,
+            array_filter(FileType::cases(), fn (FileType $type): bool => $type->isDesignSource()),
+        );
+
+        return array_values(array_intersect((array) config('media-requests.open_files', []), $sources));
     }
 
     public static function collectionFor(string $group): MediaCollection

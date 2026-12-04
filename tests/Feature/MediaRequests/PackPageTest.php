@@ -240,7 +240,7 @@ test('a pack file that is not a hub file type downloads as an octet-stream attac
         ->and($response->streamedContent())->toBe('<svg onload="alert(1)"/>');
 });
 
-test('the upload check takes the pack list for the media manager and stays as it is for everyone else', function () {
+test('the upload check takes the pack list for the media manager, the team list for a member, and stays as it is for everyone else', function () {
     $hub = config('livewire.temporary_file_upload.rules');
     $handle = function ($user): array {
         config(['livewire.temporary_file_upload.rules' => test()->hubRules]);
@@ -250,7 +250,8 @@ test('the upload check takes the pack list for the media manager and stays as it
     };
     $this->hubRules = $hub;
 
-    expect($handle($this->member))->toBe($hub)
+    expect($handle($this->member))->toBe(AllowPackUploadTypes::teamRules())
+        ->and($handle($this->requester))->toBe($hub)
         ->and($handle(null))->toBe($hub)
         ->and($handle($this->manager))->toBe(AllowPackUploadTypes::rules())
         ->and(config('livewire.temporary_file_upload.middleware'))->toContain(AllowPackUploadTypes::class);

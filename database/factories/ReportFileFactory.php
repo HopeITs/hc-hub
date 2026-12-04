@@ -21,7 +21,7 @@ class ReportFileFactory extends Factory
      */
     public function definition(): array
     {
-        $type = fake()->randomElement(FileType::cases());
+        $type = fake()->randomElement(FileType::uploadTypes());
 
         return [
             'report_id' => Report::factory(),

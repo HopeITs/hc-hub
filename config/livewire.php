@@ -145,8 +145,9 @@ return [
         // one upload). The default of 60 let one account write 300 MB a
         // minute into livewire-tmp.
         //
-        // AllowPackUploadTypes swaps the rules above for the HC_PACK list,
-        // for the media manager only.
+        // AllowPackUploadTypes swaps the rules above for the HC_PACK list
+        // for the media manager, and for the hub list plus design sources
+        // for a media team member.
         'middleware' => ['throttle:20,1', AllowPackUploadTypes::class],
         // Only the image types an upload may be. SVG is excluded: served from
         // the app's own origin, an SVG can run script.
