@@ -170,12 +170,17 @@ return [
         // accounts are created by an administrator with `php artisan user:create`.
         // Re-enabling it exposes /register to anyone on the internet.
         //
-        // Password reset is disabled too: passwords belong to the HR system and
-        // are changed there, so a tracking reset link could never change them.
+        // Password reset from the login page is on (owner decision, 2026-12-07,
+        // task 7.9). Its links go only to accounts that may sign in (see the
+        // active-accounts provider in config/auth.php) and every request gets
+        // the same answer (FortifyServiceProvider). Until launch,
+        // hub:import-hr still overwrites users.password, so a reset done here
+        // is lost on the next import.
         //
-        // Email verification is off as well: addresses come from HR, the User
-        // model never required it, and its resend endpoint only let a signed-in
-        // user trigger outgoing emails.
+        // Email verification is off: addresses come from HR, the User model
+        // never required it, and its resend endpoint only let a signed-in user
+        // trigger outgoing emails.
+        Features::resetPasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,

@@ -13,10 +13,10 @@ return [
     |
     */
 
-    'reset' => 'Your password has been reset.',
-    'sent' => 'We have emailed your password reset link.',
+    'reset' => 'Your password has been reset. Sign in with your new password.',
+    'sent' => 'If that email belongs to an account that can sign in, a link to choose a new password is on its way. Check your inbox and your spam folder.',
     'throttled' => 'Please wait before retrying.',
-    'token' => 'This password reset token is invalid.',
+    'token' => 'This reset link is invalid, has expired or does not match this email. Ask for a new link.',
     'user' => "We can't find a user with that email address.",
 
 ];

@@ -315,10 +315,13 @@ test('users can logout', function () {
     $this->assertGuest();
 });
 
-test('password reset is not offered because passwords live in hr', function () {
-    expect(Features::enabled(Features::resetPasswords()))->toBeFalse();
+test('the login page links to password reset', function () {
+    expect(Features::enabled(Features::resetPasswords()))->toBeTrue();
 
-    $this->get(route('login'))->assertDontSee('Forgot your password?');
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee(route('password.request'), false)
+        ->assertSee(__('authentication.forgot_password'));
 });
 
 test('an email changed in hr still logs in as the same user', function () {

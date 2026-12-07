@@ -8,7 +8,7 @@ paths:
 ## Registration is off; accounts come from user:create; roles are a backed enum
 `Features::registration()` is deliberately removed from config/fortify.php. This is an internal system holding donor budgets — re-enabling it exposes /register to anyone on the internet. tests/Feature/Auth/RegistrationDisabledTest.php fails if it comes back.
 
-TRAP: disabling it once broke the login page, which called route('register') unguarded and 500'd /login. The register and password-reset links, views and actions (CreateNewUser, ResetUserPassword) have since been deleted outright, so the login page links to neither. Guard any new link to an optional Fortify route with Route::has().
+TRAP: disabling it once broke the login page, which called route('register') unguarded and 500'd /login. The register link, view and action (CreateNewUser) have since been deleted outright. Password reset was restored by owner decision on 2026-12-07 (task 7.9), and the login page links to it behind Route::has(). Guard any new link to an optional Fortify route with Route::has().
 
 Accounts are created with `php artisan user:create` (interactive, or fully scripted with --name --email --role --password --no-interaction). It marks the address verified unless --unverified is passed, although the `verified` middleware and email verification were removed in 2026-09 (User is not MustVerifyEmail; emails come from HR).
 

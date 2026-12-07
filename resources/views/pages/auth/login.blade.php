@@ -92,8 +92,16 @@
             </x-ui.button>
         </form>
 
-        <p class="text-center text-sm text-secondary-medium dark:text-ink-muted" data-test="login-forgot-password">
-            {{ __('authentication.forgot_password_hint') }}
-        </p>
+        @if (Route::has('password.request'))
+            <p class="text-center">
+                <a
+                    href="{{ route('password.request') }}"
+                    class="inline-flex items-center gap-1 rounded-md type-meta font-semibold text-primary dark:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium"
+                    data-test="login-forgot-password"
+                >
+                    {{ __('authentication.forgot_password') }}
+                </a>
+            </p>
+        @endif
     </div>
 </x-layouts::auth>

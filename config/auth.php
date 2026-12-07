@@ -69,6 +69,14 @@ return [
             'model' => env('AUTH_MODEL', User::class),
         ],
 
+        // Password reset looks accounts up here: an account that may no
+        // longer sign in (User::hasLostAccess()) is treated as unknown, so it
+        // gets no reset link and cannot use one (FortifyServiceProvider).
+        'active_users' => [
+            'driver' => 'active-accounts',
+            'model' => env('AUTH_MODEL', User::class),
+        ],
+
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',
@@ -96,7 +104,7 @@ return [
 
     'passwords' => [
         'users' => [
-            'provider' => 'users',
+            'provider' => 'active_users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,

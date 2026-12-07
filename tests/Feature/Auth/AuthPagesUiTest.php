@@ -2,7 +2,7 @@
 
 use Modules\Core\Models\User;
 
-test('the login page uses the shared field, a language switch, a busy submit and the forgot-password hint', function () {
+test('the login page uses the shared field, a language switch, a busy submit and the forgot-password link', function () {
     $html = $this->get(route('login'))->assertOk()->getContent();
 
     expect($html)
@@ -28,6 +28,33 @@ test('the password confirmation page uses the shared field and a busy submit', f
         ->assertOk()
         ->assertSee('form-box-input', false)
         ->assertSee('x-bind:disabled="busy"', false);
+});
+
+test('the password reset pages use the shared field, a busy submit and a way back to sign in', function () {
+    $this->get(route('password.request'))
+        ->assertOk()
+        ->assertSee('form-box-input', false)
+        ->assertSee('x-bind:disabled="busy"', false)
+        ->assertSee('data-test="forgot-password-back"', false);
+
+    $html = $this->get(route('password.reset', ['token' => 'some-token', 'email' => 'person@example.com']))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('form-box-input')
+        ->toContain('name="token" value="some-token"')
+        ->toContain('value="person@example.com"')
+        ->toContain('autocomplete="new-password"')
+        ->toContain('data-test="toggle-password"')
+        ->toContain('data-test="reset-password-back"');
+});
+
+test('the password reset pages read right to left in arabic', function () {
+    $this->withSession(['locale' => 'ar']);
+
+    $this->get(route('password.request'))
+        ->assertOk()
+        ->assertSee('dir="rtl"', false)
+        ->assertSee(__('authentication.send_reset_link', [], 'ar'));
 });
 
 test('the login language buttons grow to the control height on touch and read in the dark muted ink', function () {
