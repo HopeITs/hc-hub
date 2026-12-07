@@ -32,6 +32,7 @@ return [
     'send_reset_link' => 'Email me a reset link',
     'sending_reset_link' => 'Sending...',
     'reset_link_throttle' => 'Too many reset requests. Please try again in :minutes minutes.',
+    'reset_password_throttle' => 'Too many attempts to set a new password. Please try again in :minutes minutes.',
     'back_to_sign_in' => 'Back to sign in',
     'reset_password_title' => 'Choose a new password',
     'reset_password_description' => 'Enter your email and a new password. You will sign in with it from now on.',

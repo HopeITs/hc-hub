@@ -7,6 +7,7 @@ use App\Actions\Fortify\AuthenticateUser;
 use App\Actions\Fortify\RedirectIfTwoFactorRequired;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\ThrottledPasswordResetLinkRequest;
+use App\Http\Controllers\ThrottledNewPasswordController;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\TwoFactorLoginResponse;
 use Illuminate\Auth\Events\Login;
@@ -25,6 +26,7 @@ use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse as SuccessfulPasswordResetLinkRequestResponseContract;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Controllers\NewPasswordController;
 use Laravel\Fortify\Http\Requests\SendPasswordResetLinkRequest;
 use Laravel\Fortify\Http\Responses\FailedPasswordResetResponse;
 use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
@@ -50,13 +52,15 @@ class FortifyServiceProvider extends ServiceProvider
      * the same message, status and redirect whether the email is unknown,
      * belongs to an account that lost access, or was sent a link a moment
      * ago. Only a refused request (the limits in
-     * ThrottledPasswordResetLinkRequest) answers differently, and those count
+     * ThrottledPasswordResetLinkRequest, and ThrottledNewPasswordController
+     * for setting the new password) answers differently, and those count
      * every email alike. A refused reset always says the link is invalid,
      * never that the email is unknown.
      */
     private function registerPasswordResetBindings(): void
     {
         $this->app->bind(SendPasswordResetLinkRequest::class, ThrottledPasswordResetLinkRequest::class);
+        $this->app->bind(NewPasswordController::class, ThrottledNewPasswordController::class);
 
         $this->app->bind(
             SuccessfulPasswordResetLinkRequestResponseContract::class,

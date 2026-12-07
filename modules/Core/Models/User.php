@@ -15,6 +15,7 @@ use App\Models\TrustedDevice;
 use App\Models\UserNotification;
 use App\Models\UserTodo;
 use App\Notifications\ActivityRecorder;
+use App\Notifications\QueuedResetPassword;
 use App\Notifications\TracksActivity;
 use App\Support\EmployeeLookup;
 use App\Support\EmployeeProfile;
@@ -203,6 +204,17 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser, 
     public function preferredLocale(): ?string
     {
         return $this->locale;
+    }
+
+    /**
+     * Send the password reset link by queued mail, so a known email does not
+     * answer slower than an unknown one.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new QueuedResetPassword($token));
     }
 
     /**

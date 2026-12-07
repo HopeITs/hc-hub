@@ -1,8 +1,10 @@
 <?php
 
 use App\Actions\Fortify\ThrottledPasswordResetLinkRequest;
+use App\Http\Controllers\ThrottledNewPasswordController;
+use App\Notifications\QueuedResetPassword;
 use Illuminate\Auth\Events\Lockout;
-use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -47,7 +49,7 @@ test('a reset link asked for from the login page sets a new password the person 
 
     $token = null;
     $resetUrl = null;
-    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user, &$token, &$resetUrl): bool {
+    Notification::assertSentTo($user, QueuedResetPassword::class, function (QueuedResetPassword $notification) use ($user, &$token, &$resetUrl): bool {
         $token = $notification->token;
         $resetUrl = $notification->toMail($user)->actionUrl;
 
@@ -83,8 +85,8 @@ test('an unknown email, or one just sent a link, gets the same answer as a known
             ->and($response->headers->get('Location'))->toBe($known->headers->get('Location'));
     }
 
-    Notification::assertSentToTimes($user, ResetPassword::class, 1);
-    Notification::assertSentTimes(ResetPassword::class, 1);
+    Notification::assertSentToTimes($user, QueuedResetPassword::class, 1);
+    Notification::assertSentTimes(QueuedResetPassword::class, 1);
 });
 
 test('an expired reset link cannot set a password', function () {
@@ -184,4 +186,48 @@ test('the reset email reads in the person\'s language', function () {
         ->and(html_entity_decode((string) $email->getHtmlBody()))
         ->toContain('dir="rtl"')
         ->toContain('تنتهي صلاحية هذا الرابط بعد 60 دقيقة.');
+});
+
+test('the reset email is queued, not sent while the request waits', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+
+    requestResetLink($user->email)->assertSessionHasNoErrors();
+
+    Notification::assertSentTo($user, QueuedResetPassword::class, fn (QueuedResetPassword $notification): bool => $notification instanceof ShouldQueue);
+});
+
+test('new password submissions are limited per email across ips', function () {
+    Event::fake([Lockout::class]);
+
+    foreach (range(1, ThrottledNewPasswordController::MaxAttemptsPerEmail) as $attempt) {
+        test()->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$attempt}"]);
+        submitNewPassword('wrong-token', 'target@example.com', 'a-new-secret-9')
+            ->assertSessionHasErrors(['email' => __('passwords.token')]);
+    }
+
+    test()->withServerVariables(['REMOTE_ADDR' => '10.0.1.1']);
+    submitNewPassword('wrong-token', 'Target@Example.com', 'a-new-secret-9')
+        ->assertSessionHasErrors(['email' => __('authentication.reset_password_throttle', ['minutes' => 60])]);
+
+    Event::assertDispatched(Lockout::class);
+
+    submitNewPassword('wrong-token', 'someone-else@example.com', 'a-new-secret-9')
+        ->assertSessionHasErrors(['email' => __('passwords.token')]);
+});
+
+test('new password submissions are limited per ip across emails', function () {
+    test()->withServerVariables(['REMOTE_ADDR' => '10.0.0.9']);
+
+    foreach (range(1, ThrottledNewPasswordController::MaxAttemptsPerIp) as $attempt) {
+        submitNewPassword('wrong-token', "person{$attempt}@example.com", 'a-new-secret-9')
+            ->assertSessionHasErrors(['email' => __('passwords.token')]);
+    }
+
+    submitNewPassword('wrong-token', 'one-more@example.com', 'a-new-secret-9')
+        ->assertSessionHasErrors(['email' => __('authentication.reset_password_throttle', ['minutes' => 60])]);
+
+    test()->withServerVariables(['REMOTE_ADDR' => '10.0.0.10']);
+    submitNewPassword('wrong-token', 'one-more@example.com', 'a-new-secret-9')
+        ->assertSessionHasErrors(['email' => __('passwords.token')]);
 });
