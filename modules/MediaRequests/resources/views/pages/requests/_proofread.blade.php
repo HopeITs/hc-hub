@@ -6,7 +6,7 @@
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <flux:button type="button" size="sm" variant="ghost" icon="check-circle" wire:click="proofread('{{ $field }}')" wire:loading.attr="disabled" wire:target="proofread">
                 <span wire:loading.remove wire:target="proofread">{{ __('media_requests_assistant.check') }}</span>
-                <span wire:loading wire:target="proofread">{{ __('media_requests_assistant.checking') }}<span class="mr-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+                <span wire:loading wire:target="proofread">{{ __('media_requests_assistant.checking') }}<span class="mreq-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
             </flux:button>
             <flux:text size="sm">{{ __('media_requests_assistant.privacy') }}</flux:text>
         </div>

@@ -4,33 +4,33 @@
 @layer components {
     @media (prefers-reduced-motion: no-preference) {
         /* An approval row slides in from the reading direction's end, as the old decision cards did. */
-        .mr-slide { animation: mr-slide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-        .mr-slide:dir(rtl) { animation-name: mr-slide-rtl; }
+        .mreq-slide { animation: mreq-slide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        .mreq-slide:dir(rtl) { animation-name: mreq-slide-rtl; }
 
         /* A request card on the board changes border and shadow softly on hover. */
-        .mr-card { transition: border-color 0.15s, box-shadow 0.15s; }
-        .mr-card:hover { box-shadow: var(--shadow-e1); }
+        .mreq-card { transition: border-color 0.15s, box-shadow 0.15s; }
+        .mreq-card:hover { box-shadow: var(--shadow-e1); }
 
         /* A late chip pulses a soft ring so overdue work is noticed without shouting. */
-        .mr-late { animation: mr-late-pulse 2.4s ease-in-out infinite; }
+        .mreq-late { animation: mreq-late-pulse 2.4s ease-in-out infinite; }
 
         /* Waiting for the proofreader: three dots blink in turn. */
-        .mr-dots { display: inline-flex; gap: 3px; margin-inline-start: 4px; vertical-align: middle; }
-        .mr-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: mr-blink 1.2s infinite; }
-        .mr-dots i:nth-child(2) { animation-delay: 0.2s; }
-        .mr-dots i:nth-child(3) { animation-delay: 0.4s; }
+        .mreq-dots { display: inline-flex; gap: 3px; margin-inline-start: 4px; vertical-align: middle; }
+        .mreq-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: mreq-blink 1.2s infinite; }
+        .mreq-dots i:nth-child(2) { animation-delay: 0.2s; }
+        .mreq-dots i:nth-child(3) { animation-delay: 0.4s; }
     }
-    @keyframes mr-slide {
+    @keyframes mreq-slide {
         from { opacity: 0.4; transform: translateX(12px); }
     }
-    @keyframes mr-slide-rtl {
+    @keyframes mreq-slide-rtl {
         from { opacity: 0.4; transform: translateX(-12px); }
     }
-    @keyframes mr-late-pulse {
+    @keyframes mreq-late-pulse {
         0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent); }
         50% { box-shadow: 0 0 0 5px transparent; }
     }
-    @keyframes mr-blink {
+    @keyframes mreq-blink {
         0%, 80%, 100% { opacity: 0.25; }
         40% { opacity: 1; }
     }

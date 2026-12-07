@@ -47,7 +47,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.approvals.title')] cl
                 <x-ui.panel :title="__('media_requests_lists.approvals.groups.'.$groupKey)" :count="$requests->count()" wire:key="approvals-{{ $groupKey }}" data-approval-group="{{ $groupKey }}">
                     <ul class="divide-y divide-panel-border">
                         @foreach ($requests as $request)
-                            <li class="mr-slide flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="approval-{{ $groupKey }}-{{ $request->id }}" data-media-request="{{ $request->id }}">
+                            <li class="mreq-slide flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="approval-{{ $groupKey }}-{{ $request->id }}" data-media-request="{{ $request->id }}">
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-semibold" dir="auto">{{ $request->title }}</p>
                                     <p class="text-xs {{ $muted }}">
@@ -65,7 +65,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.approvals.title')] cl
                                         <span class="text-xs {{ $muted }}">{{ __('media_requests.fields.needed_by') }}: {{ $date($request->needed_by) }}</span>
                                     @endif
                                     @if ($request->status_changed_at)
-                                        <x-ui.chip :tone="$lists->isLate($request) ? 'critical' : 'neutral'" icon="clock" :class="$lists->isLate($request) ? 'mr-late' : ''">{{ __('media_requests_lists.approvals.waiting_since', ['time' => $request->status_changed_at->diffForHumans(null, true)]) }}</x-ui.chip>
+                                        <x-ui.chip :tone="$lists->isLate($request) ? 'critical' : 'neutral'" icon="clock" :class="$lists->isLate($request) ? 'mreq-late' : ''">{{ __('media_requests_lists.approvals.waiting_since', ['time' => $request->status_changed_at->diffForHumans(null, true)]) }}</x-ui.chip>
                                     @endif
                                     <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('media-requests.show', $request)" wire:navigate :aria-label="__('common.view_name', ['name' => $request->title])" />
                                 </div>
