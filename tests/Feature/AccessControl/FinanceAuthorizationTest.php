@@ -5,6 +5,7 @@ use Livewire\Livewire;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\TransfersTracking;
 
 test('a viewer who holds only accounts.view sees accounts but cannot open, edit or close one', function () {
     $account = Account::factory()->create(['is_active' => true]);
@@ -74,3 +75,11 @@ test('the browser cannot point a preview, panel or baseline at another record', 
     'indicator inspect panel' => ['tracking::indicators.index', fn (): array => [], 'inspectingIndicatorId'],
     'expanded target' => ['tracking::targets.index', fn (): array => [], 'expandedTargetId'],
 ]);
+
+test('MEAL cannot create or edit transfers or create funding agreements (ME-06)', function () {
+    $attempt = fn (string $page) => Livewire::actingAs(userWithRole('MEAL'))->test($page);
+
+    $attempt('tracking::transfers.index')->call('openCreateModal')->assertForbidden();
+    $attempt('tracking::transfers.index')->call('openEditModal', TransfersTracking::factory()->create()->id)->assertForbidden();
+    $attempt('tracking::funding-agreements.index')->call('openCreateModal')->assertForbidden();
+});

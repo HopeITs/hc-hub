@@ -55,3 +55,14 @@ test('a create deep link does nothing for someone without the permission', funct
         ->assertOk()
         ->assertSet('showTargetModal', false);
 });
+
+test('Financial cannot create or update targets or edit the logframe (FI-05)', function () {
+    $target = PlanIndicator::factory()->create();
+    $indicator = Indicator::factory()->create();
+    $attempt = fn (string $page) => Livewire::actingAs(userWithRole('Financial'))->test($page);
+
+    $attempt('tracking::targets.index')->call('openCreateModal')->assertForbidden();
+    $attempt('tracking::targets.index')->call('openEditModal', $target->id)->assertForbidden();
+    $attempt('tracking::indicators.index')->call('openEditModal', $indicator->id)->assertForbidden();
+    $attempt('tracking::results.index')->call('openCreateModal')->assertForbidden();
+});
