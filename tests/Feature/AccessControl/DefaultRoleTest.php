@@ -43,3 +43,15 @@ test('a bypass role wins over a scoped role', function () {
 test('Team Member alone is department-scoped', function () {
     expect(userWithRole('Team Member')->isTaskDepartmentScoped())->toBeTrue();
 });
+
+test('a new HR-linked account gets the Team Member default role through user:create', function () {
+    $employeeId = insertHrEmployee(firstNameEn: 'Rana', lastNameEn: 'Saleh');
+    $userId = insertHrUser($employeeId, 'rana.saleh@example.org');
+
+    $this->artisan('user:create', ['--email' => 'rana.saleh@example.org', '--no-interaction' => true])->assertSuccessful();
+
+    $user = User::query()->findOrFail($userId);
+
+    expect($user->roles->pluck('name')->all())->toBe(['Team Member'])
+        ->and($user->employee_id)->toBe($employeeId);
+});

@@ -213,3 +213,20 @@ it('keeps a risk on the result until its removal is confirmed', function () {
     $page->call('confirmRemoveRisk', $risk->id)->call('removeConfirmedRisk');
     expect(Risk::query()->count())->toBe(0);
 });
+
+describe('library-only picking', function () {
+    it('refuses a free-text or unknown pick for the MEAL manager and attaches nothing', function () {
+        riskTab($this->editor, $this->proposal)
+            ->call('openRisks', $this->output->id)
+            ->set('riskPicks', ['Invented risk'])
+            ->call('attachRisks');
+
+        riskTab($this->editor, $this->proposal)
+            ->call('openRisks', $this->output->id)
+            ->set('riskPicks', [999999])
+            ->call('attachRisks')
+            ->assertHasErrors('riskPicks');
+
+        expect(Risk::query()->count())->toBe(0);
+    });
+});
