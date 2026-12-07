@@ -333,10 +333,10 @@ test('a user without proposals.create cannot create a proposal', function () {
     expect(DB::table('proposals')->count())->toBe(0);
 });
 
-test('a user without proposals.update cannot edit a proposal', function () {
+test('a user without proposals.update or proposals.edit-details cannot edit a proposal', function () {
     $proposal = linkedProposal();
 
-    expect(fn () => saveProposal(userWithRole('Media Team'), $proposal, proposalEditData($proposal, ['name' => 'Renamed'])))
+    expect(fn () => saveProposal(userWithRole('Team Member'), $proposal, proposalEditData($proposal, ['name' => 'Renamed'])))
         ->toThrow(AuthorizationException::class);
 
     expect(DB::table('proposals')->find($proposal->id)->name)->not->toBe('Renamed');

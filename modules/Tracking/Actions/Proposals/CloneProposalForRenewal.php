@@ -17,6 +17,7 @@ use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Enums\ProposalKind;
 use Modules\Tracking\Enums\ProposalStatus;
+use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
@@ -144,6 +145,7 @@ final class CloneProposalForRenewal
         $renewal = app(SaveProposal::class)->handle(null, [
             'name' => isset($data['name']) && $data['name'] !== '' ? (string) $data['name'] : $previous->name,
             'donorId' => $previous->donor_id,
+            ...$this->partnerPayload($previous),
             'locations' => $locations,
             // The renewal's rows do not exist yet, so the figures are copied
             // onto them below, by place (Y-17).
@@ -180,6 +182,26 @@ final class CloneProposalForRenewal
     }
 
     /**
+     * The renewal funds through the same route as the proposal it renews: its
+     * Main Partner and Partners. SaveProposal writes them only for a manager of
+     * partners, and a donor request still waiting for approval is left out so
+     * the renewal is never refused for it.
+     *
+     * @return array{mainPartnerId: int|null, partnerIds: list<int>}
+     */
+    private function partnerPayload(Proposal $previous): array
+    {
+        $ids = array_values(array_filter([$previous->main_partner_id, ...$previous->partners()->pluck('donors.id')->all()]));
+        $pending = $ids === [] ? [] : Donor::query()->pending()->whereKey($ids)->pluck('id')->all();
+        $mainId = $previous->main_partner_id !== null && ! in_array($previous->main_partner_id, $pending, true) ? $previous->main_partner_id : null;
+
+        return [
+            'mainPartnerId' => $mainId,
+            'partnerIds' => $mainId === null ? [] : array_values(array_diff($previous->partners()->pluck('donors.id')->map(fn (mixed $id): int => (int) $id)->all(), $pending)),
+        ];
+    }
+
+    /**
      * A payroll renewal (W-32) stays payroll: it carries the narrative, the
      * donor, the notes and the planned duration, and never a project, a
      * framework or a plan. SaveProposal starts it in `proposal draft`.
@@ -194,6 +216,7 @@ final class CloneProposalForRenewal
             'kind' => ProposalKind::Payroll->value,
             'name' => isset($data['name']) && $data['name'] !== '' ? (string) $data['name'] : $previous->name,
             'donorId' => $previous->donor_id,
+            ...$this->partnerPayload($previous),
             'narrative' => $previous->narrative,
             'plannedDateBegin' => $begin->toDateString(),
             'plannedDateEnd' => $end->toDateString(),

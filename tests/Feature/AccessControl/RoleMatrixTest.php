@@ -112,12 +112,12 @@ test('each role holds every view permission plus exactly its approved write perm
     expect($granted)->toEqualCanonicalizing([...everyViewPermission(), ...$writes]);
 })->with([
     'Team Member' => ['Team Member', [...MEDIA_REQUESTER]],
-    'Media Team' => ['Media Team', ['tasks.create', 'tasks.update', 'reports.create', 'reports.update', ...MEDIA_REQUESTER, 'media-requests.work']],
+    'Media Team' => ['Media Team', ['tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details', ...MEDIA_REQUESTER, 'media-requests.work']],
     'Media Manager' => ['Media Manager', [
-        'tasks.create', 'tasks.update', 'reports.create', 'reports.update',
+        'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details',
         ...MEDIA_REQUESTER, 'media-requests.work', 'media-requests.manage', 'media-requests.view-log', 'media-requests.export',
     ]],
-    'Public Relations' => ['Public Relations', [...MEDIA_REQUESTER, ...FUNDRAISING_VIEWS, 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'ai.draft']],
+    'Public Relations' => ['Public Relations', [...MEDIA_REQUESTER, ...FUNDRAISING_VIEWS, 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'proposals.manage-partners', 'ai.draft']],
     'Public Relations Manager' => ['Public Relations Manager', [
         ...MEDIA_REQUESTER,
         ...FUNDRAISING_VIEWS,
@@ -125,7 +125,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'donors.create', 'donors.update', 'proposals.create', 'proposals.update',
         'projects.create',
         'funding-agreements.view', 'funding-agreements.create', 'funding-agreements.update',
-        'proposals.manage-reviewers', 'proposals.correct-status', 'proposals.approve',
+        'proposals.manage-reviewers', 'proposals.correct-status', 'proposals.approve', 'proposals.manage-partners',
         'reports.reopen', 'reports.aggregate', 'reports.reopen-stand-in',
         'ai.draft',
     ]],
@@ -139,6 +139,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'reports.reopen', 'reports.aggregate',
         'meal-coverage.manage', 'meal-coverage.stand-in', 'sectors.manage', 'risk-library.manage',
         'report-templates.manage', 'evidence-types.manage', 'narrative-questions.manage',
+        'proposals.edit-details',
         'ai.draft',
     ]],
     'Financial' => ['Financial', [
@@ -160,6 +161,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'projects.update', 'projects.delete',
         'risks.create', 'risks.update', 'risks.delete',
         'indicators.record',
+        'proposals.edit-details',
         'attendance.view',
         'ai.draft',
         // Permissions Library: a manager assigns items to direct reports only (grant migration 2026_11_27_000002).
@@ -175,6 +177,7 @@ test('the General Manager holds everything except role and permission management
             'reports.reopen', 'meal-coverage.manage', 'report-templates.manage', 'evidence-types.manage', 'narrative-questions.manage',
             'targets.create', 'targets.update',
             'proposals.approve',
+            'proposals.manage-partners',
             'ai.draft',
             'annual-plans.review',
             'attendance.manage', 'mail-lists.manage', 'mail-lists.confirm', 'message-templates.manage', 'message-templates.use',

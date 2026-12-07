@@ -5,6 +5,7 @@
                 {{ __('funding_agreements.tranches') }}
                 <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ count($journeys) }}</span>
             </h2>
+            <x-tracking::proposals.partner-note :partner="$proposal->mainPartner" for="transfers" class="mt-1 block text-sm" />
 
             @if ($journeys === [])
                 <div class="mt-6">

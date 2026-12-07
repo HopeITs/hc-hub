@@ -13,7 +13,7 @@ test('the lifecycle modules carry exactly their contract actions', function (str
     expect(config("access-control.groups.{$module}"))->toBe($actions);
 })->with([
     'indicator-library' => ['indicator-library', ['view', 'create', 'update', 'delete']],
-    'proposals' => ['proposals', ['view', 'create', 'update', 'delete', 'manage-reviewers', 'correct-status', 'approve']],
+    'proposals' => ['proposals', ['view', 'create', 'update', 'delete', 'manage-reviewers', 'correct-status', 'approve', 'manage-partners', 'edit-details']],
     'reports' => ['reports', ['view', 'create', 'update', 'delete', 'approve', 'mark-seen', 'reopen', 'aggregate', 'reopen-stand-in']],
     'meal-coverage' => ['meal-coverage', ['manage', 'stand-in']],
     'supervisions' => ['supervisions', ['manage']],

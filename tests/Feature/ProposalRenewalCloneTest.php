@@ -11,6 +11,7 @@ use Modules\Tracking\Actions\Proposals\CloneProposalForRenewal;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ResultType;
+use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
@@ -412,4 +413,17 @@ test('a renewal copies the location rows that still stand, with their centers', 
         ->and($rows[1]->program_id)->toBe($homsProgram->id)
         ->and($rows[1]->responsible_employee_id)->toBeNull()
         ->and($rows[1]->centerIds())->toBe([$homsCenter]);
+});
+
+test('a renewal keeps the Main Partner and the Partners of the proposal it renews', function () {
+    ['previous' => $previous] = renewalSource();
+    $mainPartner = Donor::factory()->create();
+    $partner = Donor::factory()->create();
+    $previous->update(['main_partner_id' => $mainPartner->id]);
+    $previous->partners()->attach($partner->id);
+
+    $renewal = app(CloneProposalForRenewal::class)->handle($previous, renewalData(), renewalActor('Public Relations Manager'))['proposal'];
+
+    expect($renewal->main_partner_id)->toBe($mainPartner->id)
+        ->and($renewal->partners()->pluck('donors.id')->all())->toBe([$partner->id]);
 });

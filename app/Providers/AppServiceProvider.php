@@ -282,6 +282,7 @@ class AppServiceProvider extends ServiceProvider
     private const array BladeOnlyComponents = [
         'resources/views/components/desk/side-personal.blade.php',
         'modules/Hr/resources/views/components/recruitment/careers-layout.blade.php',
+        'modules/Hr/resources/views/components/recruitment/request-keywords.blade.php',
         'modules/Tracking/resources/views/components/proposals/_logframe-copy-modal.blade.php',
         'resources/views/components/ui/form-file.blade.php',
         'resources/views/components/ui/form-input.blade.php',
@@ -297,6 +298,7 @@ class AppServiceProvider extends ServiceProvider
         'modules/Tracking/resources/views/components/proposals/_framework-activity-editor.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-activity-row.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-blocks.blade.php',
+        'modules/Tracking/resources/views/components/proposals/_framework-blocks-foot.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-board.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-box.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-matrix.blade.php',
@@ -307,6 +309,8 @@ class AppServiceProvider extends ServiceProvider
         'modules/Tracking/resources/views/components/proposals/_framework-tabs.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-task.blade.php',
         'modules/Tracking/resources/views/components/proposals/_logframe-risks-drawer.blade.php',
+        'modules/Tracking/resources/views/components/proposals/partner-picker.blade.php',
+        'modules/Tracking/resources/views/components/admin/_supervision-card.blade.php',
         'modules/Tracking/resources/views/components/tasks/add-task-modal.blade.php',
         'modules/Tracking/resources/views/components/tasks/composer.blade.php',
     ];
