@@ -426,11 +426,15 @@ class PublicRecruitmentLinkService
     private function pagePayload(PublicRecruitmentLink $link): array
     {
         $campaign = $link->campaign;
+        $jobPost = $this->jobPosts->publicSnapshot($campaign, (int) $link->job_post_version_id);
 
         return [
-            'job_post' => $this->jobPosts->publicSnapshot($campaign, (int) $link->job_post_version_id),
+            'job_post' => $jobPost,
             'form' => $this->applicationForms->publicSchema($campaign, (int) $link->form_version_id),
-            'context' => $this->applicationForms->formContext($campaign),
+            'context' => [
+                ...$this->applicationForms->formContext($campaign),
+                'city_name' => $this->jobPosts->cityNames((string) $jobPost['city']),
+            ],
             'age_range' => [
                 'minimum' => $campaign->minimum_age,
                 'maximum' => $campaign->maximum_age,

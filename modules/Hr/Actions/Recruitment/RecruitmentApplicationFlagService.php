@@ -3,6 +3,7 @@
 namespace Modules\Hr\Actions\Recruitment;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\RecruitmentApplication;
@@ -11,32 +12,49 @@ use Modules\Hr\Support\Recruitment\ActivityLogger;
 
 class RecruitmentApplicationFlagService
 {
-    public function __construct(private readonly ActivityLogger $activity) {}
+    public function __construct(
+        private readonly ActivityLogger $activity,
+        private readonly RecruitmentEvaluationIndicators $indicators,
+    ) {}
 
-    public function create(User $actor, RecruitmentApplication $application, mixed $type, mixed $category, mixed $reason, mixed $note = null): RecruitmentApplicationFlag
+    /** HR's green or red mark on one evaluation indicator of the application (a red one needs its note). */
+    public function create(User $actor, RecruitmentApplication $application, string $type, string $key, string $note): RecruitmentApplicationFlag
     {
-        $type = $this->value($type, RecruitmentApplicationFlag::types(), 'type');
-        $reasons = RecruitmentApplicationFlag::reasons();
-        $category = $this->value($category, array_keys($reasons), 'category');
-        $reason = $this->value($reason, array_keys($reasons[$category]), 'reason');
-        $note = is_string($note) ? trim($note) : '';
+        Gate::forUser($actor)->authorize('tag', $application);
+
+        $indicator = $this->indicators->forApplication($application)->firstWhere('key', $key);
+        $note = trim($note);
+
+        if ($indicator === null || ! in_array($type, RecruitmentApplicationFlag::types(), true)) {
+            throw ValidationException::withMessages(['flagIndicator' => __('hr_recruitment.evaluation_indicators.invalid')]);
+        }
+
+        if ($type === RecruitmentApplicationFlag::TYPE_RED && $note === '') {
+            throw ValidationException::withMessages(['flagNote' => __('hr_recruitment.evaluation_indicators.red_note_required')]);
+        }
 
         if (mb_strlen($note) > 1000) {
             throw ValidationException::withMessages(['flagNote' => __('hr_recruitment.applicant_ui.flags.note_length')]);
         }
 
-        return DB::transaction(function () use ($actor, $application, $type, $category, $reason, $note): RecruitmentApplicationFlag {
+        return DB::transaction(function () use ($actor, $application, $type, $indicator, $note): RecruitmentApplicationFlag {
             $flag = RecruitmentApplicationFlag::query()->create([
                 'application_id' => $application->getKey(),
                 'type' => $type,
-                'category' => $category,
-                'reason' => $reason,
+                'category' => 'evaluation_indicator',
+                'reason' => 'evaluation_indicator',
+                'indicator_snapshot' => [
+                    'key' => $indicator->key,
+                    'label_en' => $indicator->label_en,
+                    'label_ar' => $indicator->label_ar,
+                    'scope' => $indicator->scope,
+                ],
                 'note' => $note !== '' ? $note : null,
                 'created_by_user_id' => $actor->getKey(),
             ]);
 
             $this->activity->log('recruitment_flag.created', subject: $application, causer: $actor, properties: [
-                'flag_id' => $flag->getKey(), 'type' => $type, 'category' => $category, 'reason' => $reason,
+                'flag_id' => $flag->getKey(), 'type' => $type, 'indicator' => $indicator->key,
             ], logName: 'recruitment-flags');
 
             return $flag;
@@ -45,20 +63,13 @@ class RecruitmentApplicationFlagService
 
     public function discard(User $actor, RecruitmentApplicationFlag $flag): void
     {
+        Gate::forUser($actor)->authorize('tag', $flag->application);
+
         DB::transaction(function () use ($actor, $flag): void {
             $flag->delete();
             $this->activity->log('recruitment_flag.discarded', subject: $flag->application, causer: $actor, properties: [
                 'flag_id' => $flag->getKey(), 'type' => $flag->type, 'category' => $flag->category, 'reason' => $flag->reason,
             ], logName: 'recruitment-flags');
         });
-    }
-
-    private function value(mixed $value, array $allowed, string $field): string
-    {
-        if (! is_string($value) || ! in_array($value, $allowed, true)) {
-            throw ValidationException::withMessages(['flag'.ucfirst($field) => __('hr_recruitment.applicant_ui.flags.invalid')]);
-        }
-
-        return $value;
     }
 }

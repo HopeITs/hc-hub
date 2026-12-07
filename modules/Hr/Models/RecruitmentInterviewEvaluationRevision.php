@@ -23,11 +23,12 @@ use Modules\Core\Models\User;
  * @property string|null $cons
  * @property string|null $notes
  * @property string $recommendation
+ * @property array<string, array{label_en: string, label_ar: string, scope: string, mark: string, note: string}>|null $indicator_answers
  * @property string|null $reason
  * @property int $changed_by_user_id
  * @property mixed $changed_at
  */
-#[Hidden(['pros', 'cons', 'notes', 'recommendation', 'reason'])]
+#[Hidden(['pros', 'cons', 'notes', 'recommendation', 'indicator_answers', 'reason'])]
 class RecruitmentInterviewEvaluationRevision extends Model
 {
     public $timestamps = false;
@@ -59,6 +60,7 @@ class RecruitmentInterviewEvaluationRevision extends Model
     protected function casts(): array
     {
         return [
+            'indicator_answers' => 'array',
             'changed_at' => 'datetime',
             'version' => 'integer',
         ];

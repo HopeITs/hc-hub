@@ -43,3 +43,6 @@ Route::get('hr/recruitment/applicant-files/{file}/download', [RecruitmentApplica
 // HR's editor for the matching-indicator rules; the page checks
 // recruitment-indicators.manage against the active role itself.
 Route::livewire('hr/recruitment/indicator-rules', 'hr::recruitment.indicators.rules')->name('hr.recruitment.indicator-rules');
+
+// The catalogue of candidate evaluation indicators, behind the same permission and reached from the matching rules page.
+Route::livewire('hr/recruitment/evaluation-indicators', 'hr::recruitment.indicators.evaluation-catalogue')->name('hr.recruitment.evaluation-indicators');

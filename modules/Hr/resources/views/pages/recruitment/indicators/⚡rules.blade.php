@@ -231,6 +231,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.indicator_rules'
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div class="max-w-3xl">
                 <flux:heading size="xl" level="1">{{ $t('title') }}</flux:heading>
+                <a href="{{ route('hr.recruitment.evaluation-indicators') }}" wire:navigate class="mt-1 inline-block text-small font-semibold underline-offset-4 hover:underline">{{ __('hr_recruitment.evaluation_indicators.catalogue') }}</a>
             </div>
             <dl class="flex flex-wrap items-center gap-2 text-small">
                 <dt class="sr-only">{{ $t('version_short') }}</dt>

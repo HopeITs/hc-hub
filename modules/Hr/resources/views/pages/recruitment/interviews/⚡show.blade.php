@@ -69,11 +69,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
     #[Locked]
     public ?int $expectedVersion = null;
 
-    public string $recommendation = '';
-
-    public string $pros = '';
-
-    public string $cons = '';
+    /** @var array<string, array{mark: string, note: string}> the viewer's marks, keyed by indicator */
+    public array $indicatorAnswers = [];
 
     public string $notes = '';
 
@@ -137,7 +134,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
             'closedReason' => $evaluations->closedReason($interview),
             'evaluationDue' => $canEvaluate && $evaluations->closedReason($interview) === null && $own === null,
             'canViewEvaluations' => $canViewEvaluations,
+            'indicators' => $canEvaluate ? $evaluations->applicableIndicators($interview) : collect(),
             'summary' => $canViewEvaluations ? $evaluations->summary($interview) : null,
+            'indicatorSummary' => $canViewEvaluations && $interview->application ? $evaluations->indicatorSummary($interview->application, $this->viewer()) : [],
             'evaluations' => $canViewEvaluations ? $interview->evaluations()
                 ->with([
                     'revisions' => fn ($revisions) => $revisions->latest('version'),
@@ -263,9 +262,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
 
         try {
             $evaluation = $evaluations->submit($this->viewer(), $interview, [
-                'recommendation' => $this->recommendation,
-                'pros' => $this->pros,
-                'cons' => $this->cons,
+                'indicatorAnswers' => $this->indicatorAnswers,
                 'notes' => $this->notes,
             ], $this->expectedVersion);
         } catch (ValidationException $exception) {
@@ -387,9 +384,19 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
         $own = Gate::allows('evaluate', $interview) ? $this->own() : null;
 
         $this->expectedVersion = $own?->version;
-        $this->recommendation = (string) $own?->recommendation;
-        $this->pros = (string) $own?->pros;
-        $this->cons = (string) $own?->cons;
+        $this->indicatorAnswers = [];
+
+        // An evaluation written before indicators is shown as it was and has no form.
+        if (Gate::allows('evaluate', $interview) && ($own === null || $own->indicator_answers !== null)) {
+            foreach (app(RecruitmentInterviewEvaluationService::class)->applicableIndicators($interview) as $indicator) {
+                $answer = $own?->indicator_answers[$indicator->key] ?? [];
+                $this->indicatorAnswers[$indicator->key] = [
+                    'mark' => $answer['mark'] ?? 'not_observed',
+                    'note' => $answer['note'] ?? '',
+                ];
+            }
+        }
+
         $this->notes = (string) $own?->notes;
     }
 

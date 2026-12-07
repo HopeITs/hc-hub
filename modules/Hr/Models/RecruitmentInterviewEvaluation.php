@@ -34,6 +34,7 @@ use Modules\Core\Models\User;
  * @property string|null $cons
  * @property string|null $notes
  * @property string $recommendation
+ * @property array<string, array{label_en: string, label_ar: string, scope: string, mark: string, note: string}>|null $indicator_answers
  * @property int $version
  * @property mixed $submitted_at
  * @property int|null $updated_by_user_id
@@ -43,7 +44,7 @@ use Modules\Core\Models\User;
  * @property int|null $withdrawn_by_user_id
  * @property string|null $withdrawal_reason
  */
-#[Hidden(['pros', 'cons', 'notes', 'recommendation', 'withdrawal_reason'])]
+#[Hidden(['pros', 'cons', 'notes', 'recommendation', 'indicator_answers', 'withdrawal_reason'])]
 class RecruitmentInterviewEvaluation extends Model
 {
     public const ACTION_CREATED = 'created';
@@ -155,6 +156,7 @@ class RecruitmentInterviewEvaluation extends Model
     protected function casts(): array
     {
         return [
+            'indicator_answers' => 'array',
             'submitted_at' => 'datetime',
             'withdrawn_at' => 'datetime',
             'version' => 'integer',

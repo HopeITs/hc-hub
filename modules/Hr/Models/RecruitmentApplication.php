@@ -31,6 +31,9 @@ use Modules\Hr\Actions\Recruitment\RecruitmentScopeResolver;
  * @property mixed|null $privacy_accepted_at
  * @property array<mixed>|null $consent_payload_json
  * @property mixed $submitted_at
+ * @property int|null $match_score
+ * @property string|null $match_score_version
+ * @property mixed $match_scored_at
  * @property string|null $ip_address
  * @property string|null $user_agent
  * @property CarbonImmutable|null $created_at
@@ -261,6 +264,8 @@ class RecruitmentApplication extends Model
             'consent_payload_json' => 'array',
             'privacy_accepted_at' => 'datetime',
             'submitted_at' => 'datetime',
+            'match_score' => 'integer',
+            'match_scored_at' => 'datetime',
         ];
     }
 

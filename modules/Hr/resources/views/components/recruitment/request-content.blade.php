@@ -10,7 +10,7 @@
     $eyebrow = 'text-xs font-semibold uppercase tracking-wide '.$muted;
     $slugLabels = ['recruitment_reason' => 'reason_', 'priority' => 'priority_', 'volunteer_type' => 'volunteer_type_'];
     $money = fn ($amount, $currency, $per): string => $amount.' '.(\Modules\Hr\Enums\Currency::getLocalizedName((int) $currency)[app()->getLocale()] ?? '').' / '.(\Modules\Hr\Enums\SalaryPer::getLocalizedName((int) $per)['value'] ?? '');
-    $long = ['main_duties', 'required_qualifications', 'detailed_explanation', 'reason', 'other_reason', 'qualifications', 'responsibilities'];
+    $long = ['main_duties', 'required_qualifications', 'required_skills', 'detailed_explanation', 'reason', 'other_reason', 'qualifications', 'responsibilities'];
     $isDraft = (int) $request->status === \Modules\Hr\Enums\RecruitmentRequestStatus::Draft->value;
     $versions = $request->versions;
     $switcher = 'inline-flex min-h-8 items-center rounded-md px-3 text-sm';
@@ -55,7 +55,7 @@
             'role' => ['role_title_en', 'role_title_ar'],
             'terms' => ['priority', 'salary_amount', 'weekly_hours', 'expected_start_date', 'volunteer_type', 'volunteer_period_start_date', 'volunteer_period_end_date'],
             'reason' => ['recruitment_reason', 'other_reason', 'reason', 'detailed_explanation'],
-            'description' => ['main_duties', 'required_qualifications'],
+            'description' => ['main_duties', 'required_qualifications', 'required_skills'],
         ];
         $current = $detail->current_headcount;
         $requested = $detail->requested_headcount;
@@ -102,7 +102,7 @@
                                     $isLong = in_array($field, $long, true);
                                 @endphp
                                 <div @class(['min-w-0', 'sm:col-span-2' => $isLong])>
-                                    <dt class="text-xs {{ $muted }}">{{ __('hr_recruitment.'.($field === 'expected_start_date' ? 'needed_by_date' : $field)) }}</dt>
+                                    <dt class="text-xs {{ $muted }}">{{ __('hr_recruitment.'.match ($field) { 'expected_start_date' => 'needed_by_date', 'required_skills' => 'skills', default => $field }) }}</dt>
                                     <dd @class(['mt-0.5 whitespace-pre-wrap break-words', 'max-w-prose leading-relaxed' => $isLong, 'font-medium' => ! $isLong]) dir="auto">{{ $value($field) }}</dd>
                                 </div>
                             @endforeach

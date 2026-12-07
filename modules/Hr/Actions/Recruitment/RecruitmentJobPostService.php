@@ -5,6 +5,7 @@ namespace Modules\Hr\Actions\Recruitment;
 use DomainException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Modules\Core\Models\City;
 use Modules\Core\Models\User;
 use Modules\Hr\Enums\RecruitmentEventType;
 use Modules\Hr\Enums\RecruitmentRequestStatus;
@@ -67,14 +68,13 @@ class RecruitmentJobPostService
         $titleEn = $detail?->role_title_en ?? $position?->title_en ?? '';
         $titleAr = $detail?->role_title_ar ?? $position?->title_ar ?? $titleEn;
 
+        // The ad carries "We Are Hiring", the city and the job title only:
+        // no program and no body.
         return $this->normalize([
             'city' => $city?->name_en ?? $position?->city?->name_en ?? $position?->center?->city?->name_en ?? '',
-            'program' => $detail?->program?->name ?? $position?->program?->name ?? 'Christian Hope Center',
             'job_title' => $titleEn,
             'title_en' => "We're Hiring — {$titleEn}",
             'title_ar' => "مطلوب متطوع — {$titleAr}",
-            'body_en' => $this->generatedBody($detail, 'en'),
-            'body_ar' => $this->generatedBody($detail, 'ar'),
         ]);
     }
 
@@ -184,6 +184,19 @@ class RecruitmentJobPostService
             'version' => $version->version_no,
             'published_at' => $version->published_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * The city of the ad in both languages (the ad shows the city and the job
+     * title only). Falls back to the stored text when no city matches.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public function cityNames(string $city): array
+    {
+        $match = City::query()->whereRaw('UPPER(TRIM(name_en)) = ?', [mb_strtoupper(trim($city))])->first();
+
+        return ['en' => $match?->name_en ?? $city, 'ar' => $match?->name_ar ?: $city];
     }
 
     public function fingerprint(JobPostVersion $version): string
@@ -315,35 +328,26 @@ class RecruitmentJobPostService
         return $this->valuesFromVersion($version) === $values;
     }
 
-    private function generatedBody(mixed $detail, string $locale): string
-    {
-        $labels = $locale === 'ar'
-            ? ['required_skills' => 'المهارات المطلوبة', 'experience' => 'الخبرة المطلوبة']
-            : ['required_skills' => 'Required skills', 'experience' => 'Required experience'];
-        $sections = [];
-        foreach (['required_skills'] as $field) {
-            if (filled($detail?->{$field})) {
-                $sections[] = $labels[$field]."\n".trim((string) $detail->{$field});
-            }
-        }
-        if ($detail?->required_experience_years !== null) {
-            $suffix = $locale === 'ar' ? ' سنوات' : ' years';
-            $sections[] = $labels['experience']."\n".$detail->required_experience_years.$suffix;
-        }
-
-        return implode("\n\n", $sections);
-    }
-
+    /**
+     * A draft whose body is still one the generator wrote (either format it
+     * ever used) loses it: the ad no longer carries a body. A body HR typed
+     * is left alone, and published versions are never touched.
+     */
     private function stripMovedRoleDetails(JobPostVersion $version, HiringCampaign $campaign): JobPostVersion
     {
-        if ($version->status !== 'draft') {
+        if ($version->status !== 'draft' || (trim((string) $version->body_en) === '' && trim((string) $version->body_ar) === '')) {
             return $version;
         }
 
         $detail = $campaign->vacancy?->createdFromRequest?->latestVersion?->positionDetail;
-        $legacyEnglish = $this->legacyGeneratedBody($detail, 'en');
-        $legacyArabic = $this->legacyGeneratedBody($detail, 'ar');
-        if (trim((string) $version->body_en) !== trim($legacyEnglish) || trim((string) $version->body_ar) !== trim($legacyArabic)) {
+        $generated = false;
+        foreach ([['main_duties', 'required_qualifications', 'required_skills'], ['required_skills']] as $fields) {
+            if (trim((string) $version->body_en) === trim($this->legacyGeneratedBody($detail, 'en', $fields))
+                && trim((string) $version->body_ar) === trim($this->legacyGeneratedBody($detail, 'ar', $fields))) {
+                $generated = true;
+            }
+        }
+        if (! $generated) {
             return $version;
         }
 
@@ -352,13 +356,14 @@ class RecruitmentJobPostService
         return $version->fresh();
     }
 
-    private function legacyGeneratedBody(mixed $detail, string $locale): string
+    /** @param list<string> $fields */
+    private function legacyGeneratedBody(mixed $detail, string $locale, array $fields): string
     {
         $labels = $locale === 'ar'
             ? ['main_duties' => 'المهام الرئيسية', 'required_qualifications' => 'المؤهلات المطلوبة', 'required_skills' => 'المهارات المطلوبة', 'experience' => 'الخبرة المطلوبة']
             : ['main_duties' => 'Main duties', 'required_qualifications' => 'Required qualifications', 'required_skills' => 'Required skills', 'experience' => 'Required experience'];
         $sections = [];
-        foreach (['main_duties', 'required_qualifications', 'required_skills'] as $field) {
+        foreach ($fields as $field) {
             if (filled($detail?->{$field})) {
                 $sections[] = $labels[$field]."\n".trim((string) $detail->{$field});
             }

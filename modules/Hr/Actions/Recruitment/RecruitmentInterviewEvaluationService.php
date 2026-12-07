@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Actions\Recruitment;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -9,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\User;
 use Modules\Hr\Enums\RecruitmentEvaluationRecommendation as Recommendation;
 use Modules\Hr\Enums\RecruitmentInterviewStatus as Status;
+use Modules\Hr\Models\RecruitmentApplication;
+use Modules\Hr\Models\RecruitmentEvaluationIndicator;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentInterviewEvaluation as Evaluation;
 use Modules\Hr\Models\RecruitmentInterviewEvaluationNote as EvaluationNote;
@@ -45,9 +48,10 @@ class RecruitmentInterviewEvaluationService
 {
     public const AUDIT_LOG = 'recruitment-interview-evaluation';
 
-    private const FIELDS = ['pros', 'cons', 'notes', 'recommendation'];
-
-    public function __construct(private readonly ActivityLogger $activity) {}
+    public function __construct(
+        private readonly ActivityLogger $activity,
+        private readonly RecruitmentEvaluationIndicators $indicators,
+    ) {}
 
     /**
      * Why this interview cannot be evaluated right now, or null if it can:
@@ -71,15 +75,14 @@ class RecruitmentInterviewEvaluationService
      * the next ones. $expectedVersion is the version the form was opened on
      * (null for a new evaluation).
      *
-     * @param  array{pros?: mixed, cons?: mixed, notes?: mixed, recommendation?: mixed}  $input
+     * @param  array{notes?: mixed, indicatorAnswers?: mixed}  $input
      */
     public function submit(User $reviewer, RecruitmentInterview $interview, array $input, ?int $expectedVersion): Evaluation
     {
         Gate::forUser($reviewer)->authorize('evaluate', $interview);
-        $content = $this->validateContent($input);
 
         try {
-            return DB::transaction(function () use ($reviewer, $interview, $content, $expectedVersion): Evaluation {
+            return DB::transaction(function () use ($reviewer, $interview, $input, $expectedVersion): Evaluation {
                 $locked = $this->lockInterview($interview);
 
                 // Re-asked under the lock: the reviewer may have been taken
@@ -92,6 +95,13 @@ class RecruitmentInterviewEvaluationService
                     ->where('reviewer_user_id', $reviewer->getKey())
                     ->lockForUpdate()
                     ->first();
+
+                // An evaluation written in the old recommendation format stays as it was.
+                if ($evaluation !== null && $evaluation->indicator_answers === null) {
+                    throw ValidationException::withMessages(['evaluation' => __('hr_recruitment.evaluation_indicators.legacy')]);
+                }
+
+                $content = $this->validateContent($input, $locked, $evaluation);
 
                 if ($evaluation === null) {
                     if ($expectedVersion !== null) {
@@ -225,41 +235,164 @@ class RecruitmentInterviewEvaluationService
             $ordered[$value] = (int) ($counts[$value] ?? 0);
         }
 
-        return ['total' => array_sum($ordered), 'counts' => $ordered];
+        return ['total' => array_sum($ordered) + (int) ($counts[''] ?? 0), 'counts' => $ordered];
+    }
+
+    /** @return array{green_count: int, red_count: int, red_in_general: bool} */
+    public function indicatorTotals(RecruitmentApplication $application): array
+    {
+        $summary = $this->indicatorSummary($application);
+
+        return [
+            'green_count' => array_sum(array_column($summary, 'green')),
+            'red_count' => array_sum(array_column($summary, 'red')),
+            'red_in_general' => collect($summary)->contains('red_in_general', true),
+        ];
+    }
+
+    /**
+     * Per indicator: how many green and red marks the active evaluations and
+     * HR's flags gave it, with their notes. A viewer sees only what the
+     * policies let them see.
+     *
+     * @return array<string, array{label_en: string, label_ar: string, green: int, red: int, red_in_general: bool, notes: list<string>}>
+     */
+    public function indicatorSummary(RecruitmentApplication $application, ?User $viewer = null): array
+    {
+        $interviews = $application->interviews();
+
+        if ($viewer !== null) {
+            $interviews->visibleTo($viewer);
+        }
+
+        $interviewIds = $interviews->get()->filter(
+            fn (RecruitmentInterview $interview): bool => $viewer === null || Gate::forUser($viewer)->allows('viewEvaluations', $interview),
+        )->modelKeys();
+
+        $rows = [];
+        $evaluations = Evaluation::query()->active()->whereIn('interview_id', $interviewIds)
+            ->whereNotNull('indicator_answers')->oldest('id')->get(['indicator_answers']);
+
+        foreach ($evaluations as $evaluation) {
+            foreach ($evaluation->indicator_answers as $key => $answer) {
+                $this->tallyIndicator($rows, (string) $key, $answer, $answer['mark'], $answer['note']);
+            }
+        }
+
+        if ($viewer === null || Gate::forUser($viewer)->allows('view', $application)) {
+            foreach ($application->flags()->whereNotNull('indicator_snapshot')->oldest('id')->get() as $flag) {
+                $snapshot = $flag->indicator_snapshot;
+                $this->tallyIndicator($rows, $snapshot['key'], $snapshot, $flag->type, $flag->note);
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<string, mixed>  $rows
+     * @param  array<string, mixed>  $snapshot
+     */
+    private function tallyIndicator(array &$rows, string $key, array $snapshot, string $mark, ?string $note): void
+    {
+        $rows[$key] ??= [
+            'label_en' => $snapshot['label_en'],
+            'label_ar' => $snapshot['label_ar'],
+            'green' => 0,
+            'red' => 0,
+            'red_in_general' => false,
+            'notes' => [],
+        ];
+
+        if (in_array($mark, ['green', 'red'], true)) {
+            $rows[$key][$mark]++;
+        }
+
+        if ($mark === 'red' && $snapshot['scope'] === 'general') {
+            $rows[$key]['red_in_general'] = true;
+        }
+
+        if ($note !== null && $note !== '') {
+            $rows[$key]['notes'][] = $note;
+        }
     }
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{pros: ?string, cons: ?string, notes: ?string, recommendation: string}
+     * @return array{notes: ?string, recommendation: string, indicator_answers: array<string, array<string, string>>}
      */
-    public function validateContent(array $input): array
+    private function validateContent(array $input, RecruitmentInterview $interview, ?Evaluation $evaluation): array
     {
         $max = (int) RecruitmentConfig::get('recruitment.evaluations.max_text_length', 5000);
         $errors = [];
-        $content = [];
+        $notes = is_string($input['notes'] ?? null) ? trim($input['notes']) : '';
+        $submitted = $input['indicatorAnswers'] ?? null;
 
-        foreach (['pros', 'cons', 'notes'] as $field) {
-            $value = $input[$field] ?? null;
-            $value = is_string($value) ? (trim($value) ?: null) : null;
+        if (mb_strlen($notes) > $max) {
+            $errors['notes'] = __('hr_recruitment.applicant_ui.evaluations.errors.too_long', ['max' => $max]);
+        }
 
-            if ($value !== null && mb_strlen($value) > $max) {
-                $errors[$field] = __('hr_recruitment.applicant_ui.evaluations.errors.too_long', ['max' => $max]);
+        if (! is_array($submitted)) {
+            throw ValidationException::withMessages(['indicatorAnswers' => __('hr_recruitment.evaluation_indicators.invalid')]);
+        }
+
+        $catalogue = $this->applicableIndicators($interview)->keyBy('key');
+        $previous = $evaluation?->indicator_answers ?? [];
+        $answers = $previous;
+
+        foreach ($submitted as $key => $answer) {
+            $indicator = $catalogue->get($key);
+            $field = 'indicatorAnswers.'.$key;
+            $mark = $answer['mark'] ?? 'not_observed';
+            $note = $answer['note'] ?? '';
+
+            if ($indicator === null || ! is_array($answer) || ! in_array($mark, ['green', 'red', 'not_observed'], true) || ! is_string($note)) {
+                $errors[$field.'.mark'] = __('hr_recruitment.evaluation_indicators.invalid');
+
+                continue;
             }
 
-            $content[$field] = $value;
+            $note = trim($note);
+
+            if ($mark === 'red' && $note === '') {
+                $errors[$field.'.note'] = __('hr_recruitment.evaluation_indicators.red_note_required');
+            } elseif (mb_strlen($note) > $max) {
+                $errors[$field.'.note'] = __('hr_recruitment.applicant_ui.evaluations.errors.too_long', ['max' => $max]);
+            }
+
+            $answers[$key] = [
+                'label_en' => $previous[$key]['label_en'] ?? $indicator->label_en,
+                'label_ar' => $previous[$key]['label_ar'] ?? $indicator->label_ar,
+                'scope' => $previous[$key]['scope'] ?? $indicator->scope,
+                'mark' => $mark,
+                'note' => $note,
+            ];
         }
 
-        $recommendation = $input['recommendation'] ?? null;
-        if (! in_array($recommendation, Recommendation::values(), true)) {
-            $errors['recommendation'] = __('hr_recruitment.applicant_ui.evaluations.errors.recommendation_required');
+        foreach ($catalogue as $key => $indicator) {
+            $answers[$key] ??= [
+                'label_en' => $indicator->label_en,
+                'label_ar' => $indicator->label_ar,
+                'scope' => $indicator->scope,
+                'mark' => 'not_observed',
+                'note' => '',
+            ];
         }
-        $content['recommendation'] = (string) $recommendation;
 
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
 
-        return $content;
+        return ['notes' => $notes !== '' ? $notes : null, 'recommendation' => '', 'indicator_answers' => $answers];
+    }
+
+    /** @return Collection<int, RecruitmentEvaluationIndicator> */
+    public function applicableIndicators(RecruitmentInterview $interview): Collection
+    {
+        $interview->loadMissing('application');
+        $application = $interview->application;
+
+        return $application === null ? new Collection : $this->indicators->forApplication($application);
     }
 
     /** Applies $content, bumps the version and records the revision. */
@@ -287,7 +420,7 @@ class RecruitmentInterviewEvaluationService
     private function changedFields(Evaluation $evaluation, array $content): array
     {
         return array_values(array_filter(
-            self::FIELDS,
+            array_keys($content),
             fn (string $field): bool => $evaluation->getAttribute($field) !== $content[$field],
         ));
     }
@@ -303,6 +436,7 @@ class RecruitmentInterviewEvaluationService
             'cons' => $evaluation->cons,
             'notes' => $evaluation->notes,
             'recommendation' => $evaluation->recommendation,
+            'indicator_answers' => $evaluation->indicator_answers,
             'reason' => $reason,
             'changed_by_user_id' => $actor->getKey(),
             'changed_at' => now(),

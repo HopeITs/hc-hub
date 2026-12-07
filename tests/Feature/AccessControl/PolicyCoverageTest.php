@@ -65,6 +65,7 @@ use Modules\Hr\Models\RecruitmentApplicationIndicatorSnapshot;
 use Modules\Hr\Models\RecruitmentApplicationParticipant;
 use Modules\Hr\Models\RecruitmentApplicationTag;
 use Modules\Hr\Models\RecruitmentCvAnalysis;
+use Modules\Hr\Models\RecruitmentEvaluationIndicator;
 use Modules\Hr\Models\RecruitmentIndicatorCriteriaVersion;
 use Modules\Hr\Models\RecruitmentIndicatorSetting;
 use Modules\Hr\Models\RecruitmentInterviewEvaluationNote;
@@ -212,6 +213,7 @@ function modelsGuardedWithoutPolicy(): array
         RecruitmentApplicationIndicatorSnapshot::class => ['recruitment-indicators', 'Part of its application (RecruitmentApplicationPolicy): written only by RecruitmentMatchingIndicators.'],
         RecruitmentApplicationParticipant::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentApplicationParticipantService under RecruitmentApplicationPolicy (manageReviewParticipants, bulkManageReviewParticipants).'],
         RecruitmentApplicationTag::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentTagService under RecruitmentApplicationPolicy (tag, bulkTag).'],
+        RecruitmentEvaluationIndicator::class => ['recruitment-indicators', 'The evaluation indicator catalogue: written only on the catalogue page, behind recruitment-indicators.manage; reviewers and HR flags only read it.'],
         RecruitmentCvAnalysis::class => ['recruitment-applicants', 'Part of its application (RecruitmentApplicationPolicy): written only by RecruitmentCvAnalysisService from the AnalyzeRecruitmentCv job.'],
         RecruitmentIndicatorCriteriaVersion::class => ['recruitment-indicators', 'Written only by RecruitmentMatchingIndicators.'],
         RecruitmentIndicatorSetting::class => ['recruitment-indicators', 'Written only by RecruitmentIndicatorRules from the rules page under recruitment-indicators.manage.'],

@@ -52,6 +52,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
     public string $cv = '';
 
     #[Url(except: '')]
+    public string $match = '';
+
+    #[Url(except: '')]
     public string $previous = '';
 
     #[Url(except: '')]
@@ -82,7 +85,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['status', 'campaign', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'previous', 'endorsement', 'evaluation', 'from', 'to', 'search'], true)) {
+        if (in_array($property, ['status', 'campaign', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'match', 'previous', 'endorsement', 'evaluation', 'from', 'to', 'search'], true)) {
             $this->resetPage();
             $this->selected = [];
         }
@@ -90,7 +93,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
 
     public function sortBy(string $column): void
     {
-        if (! in_array($column, ['submitted', 'name', 'status'], true)) {
+        if (! in_array($column, ['submitted', 'name', 'status', 'match'], true)) {
             return;
         }
 
@@ -101,7 +104,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
 
     public function clearFilters(): void
     {
-        $this->reset('status', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'previous', 'endorsement', 'evaluation', 'from', 'to', 'search');
+        $this->reset('status', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'match', 'previous', 'endorsement', 'evaluation', 'from', 'to', 'search');
         $this->resetPage();
         $this->selected = [];
     }
@@ -153,7 +156,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
     $mayExport = Access::hasExplicitPermission($this->viewer(), 'recruitment-applicants.export');
     $mayManageTags = Gate::allows('create', \Modules\Hr\Models\RecruitmentTag::class);
     $pipeline = [Stage::Submitted, Stage::Shortlisted, Stage::InterviewScheduled, Stage::Interviewed, Stage::Finalist, Stage::Selected];
-    $filtered = collect([$status, $city, $source, $tag, $flagType, $flagCategory, $cv, $previous, $endorsement, $evaluation, $from, $to, trim($search)])->contains(fn ($value) => $value !== '');
+    $filtered = collect([$status, $city, $source, $tag, $flagType, $flagCategory, $cv, $match, $previous, $endorsement, $evaluation, $from, $to, trim($search)])->contains(fn ($value) => $value !== '');
     $sortIcon = fn (string $column) => $sort === $column ? ($direction === 'asc' ? 'chevron-up' : 'chevron-down') : 'chevron-up-down';
     $ariaSort = fn (string $column) => $sort === $column ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none';
 @endphp
@@ -213,6 +216,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
         <x-ui.header-filter-select :label="__('hr_recruitment.applicant_ui.cv')" wire:model.live="cv" :value="$cv">
             <option value="">{{ __('hr_recruitment.applicant_ui.filters.all_cv') }}</option>
             @foreach ($options['cv'] as $value => $label)
+                <option value="{{ $value }}">{{ $label }}</option>
+            @endforeach
+        </x-ui.header-filter-select>
+        <x-ui.header-filter-select :label="__('hr_recruitment.applicant_ui.match.column')" wire:model.live="match" :value="$match">
+            <option value="">{{ __('hr_recruitment.applicant_ui.filters.all_match') }}</option>
+            @foreach ($options['matchScores'] as $value => $label)
                 <option value="{{ $value }}">{{ $label }}</option>
             @endforeach
         </x-ui.header-filter-select>
@@ -377,7 +386,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
         @if ($rows->isEmpty())
             <x-ui.empty-state icon="users" :heading="$filtered || $campaign !== '' ? __('hr_recruitment.hub.no_matching') : __('hr_recruitment.hub.none')" />
         @else
-            <x-ui.data-table :caption="__('hr_recruitment.hub.titles.applicants')" loading-target="search,campaign,status,city,source,cv,previous,tag,flagType,flagCategory,endorsement,evaluation,from,to,sortBy,gotoPage,nextPage,previousPage,clearFilters">
+            <x-ui.data-table :caption="__('hr_recruitment.hub.titles.applicants')" loading-target="search,campaign,status,city,source,cv,match,previous,tag,flagType,flagCategory,endorsement,evaluation,from,to,sortBy,gotoPage,nextPage,previousPage,clearFilters">
                 <x-slot:head>
                     @if ($maySelect)
                         <th class="w-10"><span class="sr-only">{{ __('hr_recruitment.hub.select') }}</span></th>
@@ -391,6 +400,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         <th>{{ __('hr_recruitment.applicant_ui.dashboard.evaluation_column') }}</th>
                     @endif
                     <th>{{ __('hr_recruitment.applicant_ui.cv') }}</th>
+                    <th aria-sort="{{ $ariaSort('match') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('match')" :icon:trailing="$sortIcon('match')">{{ __('hr_recruitment.applicant_ui.match.column') }}</x-ui.button></th>
                     <th>{{ __('hr_recruitment.applicant_ui.tags.title') }}</th>
                     <th>{{ __('hr_recruitment.applicant_ui.indicators.column') }}</th>
                     <th class="w-36"><span class="sr-only">{{ __('hr_recruitment.applicant_ui.next_action') }}</span></th>
@@ -439,7 +449,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                             <span @class(['whitespace-nowrap text-xs', 'font-semibold' => $group === 'preferred', $muted => $group === 'unvoted'])>{{ __('hr_recruitment.applicant_ui.endorsement.group_'.$group) }}</span>
                         </x-ui.data-table.cell>
                         @if ($mayEvaluations)
-                            @php $tally = $application->interviews->flatMap->evaluations->countBy('recommendation'); @endphp
+                            @php $tally = $application->interviews->flatMap->evaluations->countBy('recommendation')->except(['']); @endphp
                             <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.dashboard.evaluation_column')">
                                 @if ($tally->isEmpty())
                                     <span class="text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.dashboard.not_evaluated') }}</span>
@@ -456,6 +466,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         @endif
                         <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.cv')">
                             <span class="whitespace-nowrap text-xs">{{ __('hr_recruitment.applicant_ui.cv_availability.'.RecruitmentCvAvailability::of($application->cvFiles)) }}</span>
+                        </x-ui.data-table.cell>
+                        <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.match.column')">
+                            @if ($application->match_score === null)
+                                <span class="{{ $muted }}" title="{{ __('hr_recruitment.applicant_ui.match.unscored') }}">—</span><span class="sr-only">{{ __('hr_recruitment.applicant_ui.match.unscored') }}</span>
+                            @else
+                                <span class="whitespace-nowrap tabular-nums"><span class="font-semibold">{{ $application->match_score }}</span><span class="text-xs {{ $muted }}">/100</span></span>
+                            @endif
                         </x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.tags.title')">
                             <span class="flex flex-wrap gap-1">

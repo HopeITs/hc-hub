@@ -442,6 +442,32 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | M4: keywords and the match score
+    |--------------------------------------------------------------------------
+    |
+    | A vacancy names at most `max_keywords` keywords; each CV gets one match
+    | score out of 100 from its stored analysis (Cv\MatchScore), shown and
+    | sortable in the applicants list. It is a reading aid: it never moves an
+    | application by itself.
+    |
+    | Bump `score_version` whenever the weights or the formula change, so a
+    | stored score can be told apart from one computed under other rules.
+    |
+    */
+
+    'cv' => [
+        'max_keywords' => 10,
+        'keyword_max_length' => 60,
+        'score_version' => '1',
+        'score_weights' => [
+            'keywords' => 70,
+            'experience' => 15,
+            'education' => 15,
+        ],
+    ],
+
     'tags' => [
         'scope_key' => 'organization',
         'min_length' => 2,

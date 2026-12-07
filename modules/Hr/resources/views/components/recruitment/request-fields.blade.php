@@ -195,6 +195,10 @@
                     </div>
                 @endif
 
+                <div @class(['min-w-0 md:col-span-2', $askedRing => $asked('skills')])>
+                    <x-hr::recruitment.request-keywords :locked="$locked('skills')" />
+                </div>
+
                 <div @class(['min-w-0 md:col-span-2', $askedRing => $asked('detailed_explanation')])>
                     <x-ui.form-textarea wire:model="data.detailed_explanation" :label="__('hr_recruitment.detailed_explanation')" rows="5" required dir="auto" :placeholder="__('hr_recruitment.form_ui.justification_placeholder')" :help="__('hr_recruitment.detailed_explanation_help')" :disabled="$locked('detailed_explanation')" />
                 </div>

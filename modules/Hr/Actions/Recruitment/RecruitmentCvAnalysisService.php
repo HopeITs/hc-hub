@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Hr\Actions\Recruitment\Cv\CvAnalyzer;
 use Modules\Hr\Actions\Recruitment\Cv\CvTextExtractor;
+use Modules\Hr\Actions\Recruitment\Cv\MatchScore;
 use Modules\Hr\Enums\RecruitmentFileScanStatus;
 use Modules\Hr\Models\RecruitmentApplicantFile;
 use Modules\Hr\Models\RecruitmentCvAnalysis;
@@ -24,6 +25,7 @@ class RecruitmentCvAnalysisService
     public function __construct(
         private readonly CvTextExtractor $extractor,
         private readonly CvAnalyzer $analyzer,
+        private readonly MatchScore $score,
     ) {}
 
     public function analyze(RecruitmentApplicantFile $file): ?RecruitmentCvAnalysis
@@ -72,7 +74,7 @@ class RecruitmentCvAnalysisService
             );
         }
 
-        return RecruitmentCvAnalysis::query()->updateOrCreate(
+        $analysis = RecruitmentCvAnalysis::query()->updateOrCreate(
             ['file_id' => $file->getKey()],
             [
                 'application_id' => $file->application_id,
@@ -86,6 +88,13 @@ class RecruitmentCvAnalysisService
                 'analyzed_at' => now(),
             ],
         );
+
+        // M4: the application's match score follows its latest reading.
+        if ($file->application !== null) {
+            $this->score->refresh($file->application);
+        }
+
+        return $analysis;
     }
 
     private function temporaryCopy(Media $media, string $extension): ?string

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Core\Models\User;
@@ -16,10 +17,12 @@ use Modules\Core\Models\User;
  * @property string $category
  * @property string $reason
  * @property string|null $note
+ * @property array{key: string, label_en: string, label_ar: string, scope: string}|null $indicator_snapshot
  * @property int $created_by_user_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
+#[Hidden(['indicator_snapshot'])]
 class RecruitmentApplicationFlag extends Model
 {
     public const TYPE_GREEN = 'green';
@@ -27,6 +30,14 @@ class RecruitmentApplicationFlag extends Model
     public const TYPE_RED = 'red';
 
     protected $guarded = ['id'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['indicator_snapshot' => 'array'];
+    }
 
     /**
      * @return BelongsTo<RecruitmentApplication, $this>
@@ -74,11 +85,19 @@ class RecruitmentApplicationFlag extends Model
 
     public function categoryLabel(): string
     {
+        if ($this->indicator_snapshot !== null) {
+            return __('hr_recruitment.evaluation_indicators.title');
+        }
+
         return __('hr_recruitment.applicant_ui.flags.categories.'.$this->category);
     }
 
     public function reasonLabel(): string
     {
+        if ($this->indicator_snapshot !== null) {
+            return $this->indicator_snapshot[app()->getLocale() === 'ar' ? 'label_ar' : 'label_en'];
+        }
+
         return __('hr_recruitment.applicant_ui.flags.reasons.'.$this->reason);
     }
 }

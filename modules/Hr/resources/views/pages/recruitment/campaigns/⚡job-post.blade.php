@@ -6,7 +6,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Modules\Core\Models\City;
-use Modules\Core\Models\Program;
 use Modules\Hr\Actions\Recruitment\RecruitmentJobPostService;
 use Modules\Hr\Livewire\Concerns\Recruitment\AuthorizesRecruitment;
 use Modules\Hr\Models\HiringCampaign;
@@ -30,21 +29,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
 
     public string $city = '';
 
-    public string $program = '';
-
     public string $jobTitle = '';
 
     public string $titleAr = '';
 
-    public string $bodyEn = '';
-
-    public string $bodyAr = '';
-
     /** @var list<string> */
     public array $cityOptions = [];
-
-    /** @var list<string> */
-    public array $programOptions = [];
 
     #[Locked]
     public int $versionId;
@@ -85,7 +75,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
 
         $upper = fn ($names) => $names->map(fn ($name) => mb_strtoupper(trim((string) $name)))->filter()->unique()->values();
         $this->cityOptions = $upper(collect([$this->city])->merge(City::query()->where('is_active', true)->orderBy('name_en')->pluck('name_en')))->all();
-        $this->programOptions = $upper(collect([$this->program])->merge(Program::query()->where('is_active', true)->orderBy('name')->pluck('name')))->all();
     }
 
     public function campaign(): HiringCampaign
@@ -110,7 +99,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
 
     public function updating(string $name): void
     {
-        if (in_array($name, ['city', 'program', 'jobTitle'], true)) {
+        if (in_array($name, ['city', 'jobTitle'], true)) {
             $this->justPublished = false;
         }
     }
@@ -159,9 +148,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
             $version = $service->unpublish($jobPost, $this->viewer(), $this->publishedVersionId);
             $payload = (array) $version->public_payload_json;
             $this->fillValues([
-                'city' => (string) ($payload['city'] ?? ''), 'program' => (string) ($payload['program'] ?? ''),
+                'city' => (string) ($payload['city'] ?? ''),
                 'job_title' => (string) ($payload['job_title'] ?? ''), 'title_ar' => (string) $version->title_ar,
-                'body_en' => (string) $version->body_en, 'body_ar' => (string) $version->body_ar,
             ]);
             $this->syncVersion($version, $service);
             $this->toast(__('hr_recruitment.job_post.unpublished'));
@@ -206,21 +194,15 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
     {
         $validated = $this->validate([
             'city' => ['required', 'string', 'max:80'],
-            'program' => ['required', 'string', 'max:100'],
             'jobTitle' => ['required', 'string', 'max:120'],
-            'bodyEn' => ['nullable', 'string', 'max:10000'],
-            'bodyAr' => ['nullable', 'string', 'max:10000'],
         ]);
         $arabic = trim(preg_replace('/^مطلوب\s+متطوع\s+[—-]\s*/u', '', $this->titleAr) ?? '');
 
         return [
             'city' => $validated['city'],
-            'program' => $validated['program'],
             'job_title' => $validated['jobTitle'],
             'title_en' => "We're Hiring — {$validated['jobTitle']}",
             'title_ar' => 'مطلوب متطوع — '.($arabic !== '' ? $arabic : $validated['jobTitle']),
-            'body_en' => $validated['bodyEn'] ?? '',
-            'body_ar' => $validated['bodyAr'] ?? '',
         ];
     }
 
@@ -228,11 +210,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
     private function fillValues(array $values): void
     {
         $this->city = (string) ($values['city'] ?? '');
-        $this->program = (string) ($values['program'] ?? '');
         $this->jobTitle = (string) ($values['job_title'] ?? '');
         $this->titleAr = (string) ($values['title_ar'] ?? '');
-        $this->bodyEn = (string) ($values['body_en'] ?? '');
-        $this->bodyAr = (string) ($values['body_ar'] ?? '');
     }
 
     /** @param  array<string, mixed>  $state */
@@ -300,11 +279,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
                 <x-ui.form-select wire:model.live="city" :label="__('hr_recruitment.job_post.city')" required>
                     @foreach ($cityOptions as $option)<option value="{{ $option }}">{{ $option }}</option>@endforeach
                 </x-ui.form-select>
-                <x-ui.form-select wire:model.live="program" :label="__('hr_recruitment.job_post.project')" required>
-                    @foreach ($programOptions as $option)<option value="{{ $option }}">{{ $option }}</option>@endforeach
-                </x-ui.form-select>
                 <x-ui.form-input wire:model.live.debounce.300ms="jobTitle" :label="__('hr_recruitment.job_post.vacancy')" dir="ltr" required />
-                <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.job_post.role_details_moved') }}</p>
                 <x-ui.button size="sm" tone="ghost" icon="arrow-path" wire:click="resetFromApprovedRequest">{{ __('hr_recruitment.job_post.reset') }}</x-ui.button>
 
                 <div class="grid grid-cols-2 gap-1 rounded-md border border-panel-border p-1" role="group" aria-label="{{ __('hr_recruitment.job_post.preview') }}">
@@ -332,10 +307,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
         <x-ui.panel :title="__('hr_recruitment.job_post.preview')" :subtitle="__('hr_recruitment.job_post.exact_template')">
             <div class="flex min-h-[32rem] items-center justify-center bg-secondary-soft/40 p-4 dark:bg-surface-2">
                 <div x-show="format === 'story'" x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="flex w-full justify-center">
-                    <x-hr::recruitment.job-post-svg id="hc-story-svg" format="story" :city="$city" :program="$program" :job-title="$jobTitle" class="block max-h-[72vh] w-auto max-w-full shadow-raised" />
+                    <x-hr::recruitment.job-post-svg id="hc-story-svg" format="story" :city="$city" :job-title="$jobTitle" class="block max-h-[72vh] w-auto max-w-full shadow-raised" />
                 </div>
                 <div x-show="format === 'post'" x-cloak x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="flex w-full justify-center">
-                    <x-hr::recruitment.job-post-svg id="hc-post-svg" format="post" :city="$city" :program="$program" :job-title="$jobTitle" class="block max-h-[72vh] w-auto max-w-full shadow-raised" />
+                    <x-hr::recruitment.job-post-svg id="hc-post-svg" format="post" :city="$city" :job-title="$jobTitle" class="block max-h-[72vh] w-auto max-w-full shadow-raised" />
                 </div>
             </div>
         </x-ui.panel>

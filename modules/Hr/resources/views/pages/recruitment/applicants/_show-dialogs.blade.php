@@ -1,12 +1,17 @@
 {{-- The profile's dialogs: a decision, a CV archive, a flag, a note deletion, the reviewer's own review and the erasure request. --}}
 @php
     use Modules\Hr\Actions\Recruitment\RecruitmentCvArchiveService;
+    use Modules\Hr\Actions\Recruitment\RecruitmentEvaluationIndicators;
     use Modules\Hr\Enums\RecruitmentApplicationStatus as Stage;
     use Modules\Hr\Enums\RecruitmentEvaluationRecommendation;
     use Modules\Hr\Models\RecruitmentApplicationFlag;
     use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 
     $muted = 'text-secondary-medium dark:text-ink-muted';
+    // The indicators the flag may name are those of the position the candidate applied for.
+    $flagIndicators = $flagApplicationId
+        ? app(RecruitmentEvaluationIndicators::class)->forApplication($applications->firstWhere('id', $flagApplicationId) ?? $applications->first())
+        : collect();
     $statusApplication = $statusApplicationId ? $applications->firstWhere('id', $statusApplicationId) : null;
     $archiveFile = $archiveFileId ? $applications->flatMap->files->merge($profile['orphans'])->firstWhere('id', $archiveFileId) : null;
     $needsReason = $archiveFile !== null && app(RecruitmentCvArchiveService::class)->requiresReason($archiveFile);
@@ -69,22 +74,18 @@
 
 <x-ui.modal wire:model="showFlag" size="md" :title="__('hr_recruitment.applicant_ui.flags.add')" submit="createFlag">
     @if ($flagApplicationId)
-        <x-ui.form-select wire:model="flagType" :label="__('hr_recruitment.applicant_ui.flags.type')" required>
+        <x-ui.form-select wire:model.live="flagType" :label="__('hr_recruitment.applicant_ui.flags.type')" required>
             @foreach (RecruitmentApplicationFlag::types() as $option)
                 <option value="{{ $option }}">{{ __('hr_recruitment.applicant_ui.flags.types.'.$option) }}</option>
             @endforeach
         </x-ui.form-select>
-        <x-ui.form-select wire:model.live="flagCategory" :label="__('hr_recruitment.applicant_ui.flags.category')" required>
-            @foreach (array_keys(RecruitmentApplicationFlag::reasons()) as $option)
-                <option value="{{ $option }}">{{ __('hr_recruitment.applicant_ui.flags.categories.'.$option) }}</option>
+        <x-ui.form-select wire:model="flagIndicator" :label="__('hr_recruitment.evaluation_indicators.title')" required>
+            <option value="">{{ __('hr_recruitment.evaluation_indicators.select') }}</option>
+            @foreach ($flagIndicators as $indicator)
+                <option value="{{ $indicator->key }}">{{ $indicator->label() }}</option>
             @endforeach
         </x-ui.form-select>
-        <x-ui.form-select wire:model="flagReason" :label="__('hr_recruitment.applicant_ui.flags.reason')" required wire:key="flag-reasons-{{ $flagCategory }}">
-            @foreach (RecruitmentApplicationFlag::reasons()[$flagCategory] ?? [] as $option => $translationKey)
-                <option value="{{ $option }}">{{ __('hr_recruitment.applicant_ui.flags.reasons.'.$translationKey) }}</option>
-            @endforeach
-        </x-ui.form-select>
-        <x-ui.form-textarea wire:model="flagNote" :label="__('hr_recruitment.applicant_ui.flags.note')" rows="2" maxlength="1000" dir="auto" />
+        <x-ui.form-textarea wire:model="flagNote" :label="__('hr_recruitment.evaluation_indicators.note')" :required="$flagType === RecruitmentApplicationFlag::TYPE_RED" rows="2" maxlength="1000" dir="auto" />
     @endif
     <x-slot:actions>
         <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="createFlag">{{ __('hr_recruitment.applicant_ui.flags.add') }}</x-ui.button>

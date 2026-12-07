@@ -75,9 +75,7 @@ trait ManagesApplicantProfile
 
     public string $flagType = RecruitmentApplicationFlag::TYPE_RED;
 
-    public string $flagCategory = 'technical';
-
-    public string $flagReason = 'below_requirement';
+    public string $flagIndicator = '';
 
     public string $flagNote = '';
 
@@ -266,14 +264,9 @@ trait ManagesApplicantProfile
         Gate::authorize('tag', $application);
 
         $this->resetErrorBag();
-        $this->reset('flagType', 'flagCategory', 'flagReason', 'flagNote');
+        $this->reset('flagType', 'flagIndicator', 'flagNote');
         $this->flagApplicationId = $application->getKey();
         $this->showFlag = true;
-    }
-
-    public function updatedFlagCategory(): void
-    {
-        $this->flagReason = (string) (array_key_first(RecruitmentApplicationFlag::reasons()[$this->flagCategory] ?? []) ?? '');
     }
 
     public function createFlag(RecruitmentApplicationFlagService $flags): void
@@ -282,8 +275,8 @@ trait ManagesApplicantProfile
         $application = $this->scopedApplication($this->flagApplicationId);
         Gate::authorize('tag', $application);
 
-        if ($this->attempt(fn () => $flags->create($this->viewer(), $application, $this->flagType, $this->flagCategory, $this->flagReason, $this->flagNote))) {
-            $this->reset('flagApplicationId', 'flagNote', 'showFlag');
+        if ($this->attempt(fn () => $flags->create($this->viewer(), $application, $this->flagType, $this->flagIndicator, $this->flagNote))) {
+            $this->reset('flagApplicationId', 'flagIndicator', 'flagNote', 'showFlag');
             $this->forgetProfile();
         }
     }

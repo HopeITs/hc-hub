@@ -42,6 +42,7 @@ trait ReadsApplicants
             'flag_category' => $this->flagCategory,
             'source' => $this->source,
             'cv' => $this->cv,
+            'match' => $this->match,
             'previous' => $this->previous,
             'endorsement_group' => $this->endorsement,
             'evaluation' => $this->mayViewEvaluations() ? $this->evaluation : '',
@@ -67,7 +68,7 @@ trait ReadsApplicants
             ->select([
                 'recruitment_applications.id', 'recruitment_applications.applicant_id', 'recruitment_applications.campaign_id',
                 'recruitment_applications.vacancy_id', 'recruitment_applications.form_version_id', 'recruitment_applications.status',
-                'recruitment_applications.submitted_at', 'recruitment_applications.email_normalized',
+                'recruitment_applications.submitted_at', 'recruitment_applications.email_normalized', 'recruitment_applications.match_score',
             ])
             ->addSelect(['has_previous_application' => $filters->earlierApplication(RecruitmentApplication::query())])
             ->whereIn('recruitment_applications.id', $representatives)
@@ -79,7 +80,7 @@ trait ReadsApplicants
                 'cvFiles',
                 'endorsements:id,application_id,voter_role',
                 'tags',
-                'flags:id,application_id,type,category,reason',
+                'flags:id,application_id,type,category,reason,indicator_snapshot',
             ])
             ->when($this->mayViewEvaluations(), fn (Builder $query): Builder => $query->with([
                 'interviews:id,application_id',
@@ -88,6 +89,7 @@ trait ReadsApplicants
             ->orderBy(match ($this->sort) {
                 'name' => RecruitmentApplicant::query()->select('full_name')->whereColumn('recruitment_applicants.id', 'recruitment_applications.applicant_id'),
                 'status' => 'recruitment_applications.status',
+                'match' => 'recruitment_applications.match_score',
                 default => 'recruitment_applications.submitted_at',
             }, $this->direction === 'asc' ? 'asc' : 'desc')
             ->orderByDesc('recruitment_applications.id')
@@ -202,6 +204,7 @@ trait ReadsApplicants
             'flagTypes' => $filters->flagTypeOptions(),
             'flagCategories' => $filters->flagCategoryOptions(),
             'cv' => $filters->cvOptions(),
+            'matchScores' => $filters->matchScoreOptions(),
             'previous' => $filters->previousOptions(),
             'endorsements' => $filters->endorsementGroupOptions(),
             'evaluations' => $this->mayViewEvaluations() ? $filters->evaluationRecommendationOptions() : [],
@@ -228,6 +231,7 @@ trait ReadsApplicants
         $filters->flagCategory($query, $values['flag_category'] ?? null);
         $filters->source($query, $values['source'] ?? null);
         $filters->cv($query, $values['cv'] ?? null);
+        $filters->matchScore($query, $values['match'] ?? null);
         $filters->previousApplicant($query, $values['previous'] ?? null);
         $filters->endorsementGroup($query, $values['endorsement_group'] ?? null);
         $filters->evaluationRecommendation($query, $values['evaluation'] ?? null);

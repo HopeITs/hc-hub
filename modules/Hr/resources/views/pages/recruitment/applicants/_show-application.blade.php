@@ -321,7 +321,7 @@
                                     </a>
                                     <span class="flex flex-wrap items-center gap-2">
                                         @if ($tally && $tally['total'] > 0)
-                                            <span class="text-xs {{ $muted }}">{{ trans_choice('hr_recruitment.applicant_ui.evaluations.count', $tally['total'], ['count' => $tally['total']]) }}:
+                                            <span class="text-xs {{ $muted }}">{{ trans_choice('hr_recruitment.applicant_ui.evaluations.count', $tally['total'], ['count' => $tally['total']]) }}@if (array_sum($tally['counts']) > 0):@endif
                                                 @foreach ($tally['counts'] as $value => $count)
                                                     @if ($count > 0){{ __('hr_recruitment.applicant_ui.evaluations.recommendations.'.$value) }} {{ $count }} @endif
                                                 @endforeach
@@ -430,7 +430,7 @@
                             @foreach ($state['flags'] as $flag)
                                 <li wire:key="application-flag-{{ $flag->id }}" @class(['rounded-lg border px-3 py-2', 'border-primary dark:border-brand' => $flag->type === RecruitmentApplicationFlag::TYPE_RED, 'border-panel-border' => $flag->type !== RecruitmentApplicationFlag::TYPE_RED])>
                                     <p class="flex flex-wrap items-center justify-between gap-2">
-                                        <span><span @class(['font-semibold', 'text-primary dark:text-brand-text' => $flag->type === RecruitmentApplicationFlag::TYPE_RED])>{{ $flag->typeLabel() }}</span> · {{ $flag->categoryLabel() }}: {{ $flag->reasonLabel() }}</span>
+                                        <span><span @class(['font-semibold', 'text-primary dark:text-brand-text' => $flag->type === RecruitmentApplicationFlag::TYPE_RED])>{{ $flag->typeLabel() }}</span> · @if ($flag->indicator_snapshot){{ $flag->indicator_snapshot[app()->getLocale() === 'ar' ? 'label_ar' : 'label_en'] }}@else{{ $flag->categoryLabel() }}: {{ $flag->reasonLabel() }}@endif</span>
                                         @if ($state['mayTag'])
                                             <x-ui.confirm-action :title="__('hr_recruitment.applicant_ui.flags.discard_confirm')" confirm="discardFlag({{ $application->id }}, {{ $flag->id }})" :confirm-label="__('hr_recruitment.applicant_ui.flags.discard')" tone="danger">
                                                 <x-ui.button tone="ghost" size="sm">{{ __('hr_recruitment.applicant_ui.flags.discard') }}</x-ui.button>

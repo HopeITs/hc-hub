@@ -15,6 +15,12 @@
         Recommendation::No, Recommendation::StrongNo => \App\Enums\StatusTone::Critical,
         default => \App\Enums\StatusTone::Warn,
     };
+    $indicatorLocale = app()->getLocale() === 'ar' ? 'label_ar' : 'label_en';
+    $markTone = fn (string $mark) => match ($mark) {
+        'green' => \App\Enums\StatusTone::Good,
+        'red' => \App\Enums\StatusTone::Critical,
+        default => \App\Enums\StatusTone::Neutral,
+    };
 @endphp
 
 @if ($state['canEvaluate'])
@@ -40,13 +46,24 @@
                 @if ($own)
                     @include('hr::pages.recruitment.interviews._evaluation-content', ['evaluation' => $own])
                 @endif
+            @elseif ($own && $own->indicator_answers === null)
+                <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.evaluation_indicators.legacy') }}</p>
+                @include('hr::pages.recruitment.interviews._evaluation-content', ['evaluation' => $own])
             @else
                 <form wire:submit="saveEvaluation" class="space-y-4">
-                    <x-ui.form-segmented wire:model="recommendation" :label="__($e.'recommendation')" :options="array_map(fn (string $value): array => ['value' => $value, 'label' => __($e.'recommendations.'.$value)], Recommendation::values())" required />
+                    @error('indicatorAnswers')<p role="alert" class="text-sm text-status-critical">{{ $message }}</p>@enderror
+                    @foreach ($state['indicators'] as $indicator)
+                        <div wire:key="indicator-{{ $indicator->key }}" class="space-y-2 rounded-md border border-panel-border p-3">
+                            <x-ui.form-segmented
+                                wire:model="indicatorAnswers.{{ $indicator->key }}.mark"
+                                :label="$indicator->label()"
+                                :options="array_map(fn (string $mark): array => ['value' => $mark, 'label' => __('hr_recruitment.evaluation_indicators.'.$mark)], ['green', 'red', 'not_observed'])"
+                            />
+                            <x-ui.form-textarea wire:model="indicatorAnswers.{{ $indicator->key }}.note" :label="__('hr_recruitment.evaluation_indicators.note')" :required="($indicatorAnswers[$indicator->key]['mark'] ?? '') === 'red'" rows="2" maxlength="{{ $state['maxLength'] }}" dir="auto" />
+                        </div>
+                    @endforeach
                     <p class="text-xs {{ $muted }}">{{ __($e.'advisory') }}</p>
 
-                    <x-ui.form-textarea wire:model="pros" :label="__($e.'pros')" rows="3" maxlength="{{ $state['maxLength'] }}" dir="auto" />
-                    <x-ui.form-textarea wire:model="cons" :label="__($e.'cons')" rows="3" maxlength="{{ $state['maxLength'] }}" dir="auto" />
                     <x-ui.form-textarea wire:model="notes" :label="__($e.'notes')" rows="3" maxlength="{{ $state['maxLength'] }}" dir="auto" />
 
                     <div class="flex justify-end">
@@ -91,6 +108,43 @@
                 @endforeach
             </div>
             <p class="text-xs {{ $muted }}">{{ __($e.'advisory') }}</p>
+
+            @if ($state['indicatorSummary'] !== [])
+                <div class="overflow-x-auto">
+                    <table class="w-full text-start text-sm">
+                        <thead>
+                            <tr class="border-b border-panel-border">
+                                <th scope="col" class="p-2 text-start">{{ __('hr_recruitment.evaluation_indicators.title') }}</th>
+                                <th scope="col" class="p-2 text-start">{{ __('hr_recruitment.evaluation_indicators.green') }}</th>
+                                <th scope="col" class="p-2 text-start">{{ __('hr_recruitment.evaluation_indicators.red') }}</th>
+                                <th scope="col" class="p-2 text-start">{{ __($e.'notes') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($state['indicatorSummary'] as $key => $row)
+                                <tr wire:key="indicator-summary-{{ $key }}" class="border-b border-panel-border">
+                                    <th scope="row" class="p-2 text-start font-medium" dir="auto">{{ $row[$indicatorLocale] }}</th>
+                                    <td class="p-2">{{ $row['green'] }}</td>
+                                    <td class="p-2">{{ $row['red'] }}</td>
+                                    <td class="p-2">
+                                        @foreach ($row['notes'] as $indicatorNote)
+                                            <p class="whitespace-pre-line" dir="auto">{{ $indicatorNote }}</p>
+                                        @endforeach
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="font-semibold">
+                                <th scope="row" class="p-2 text-start">{{ __('hr_recruitment.evaluation_indicators.total') }}</th>
+                                <td class="p-2">{{ array_sum(array_column($state['indicatorSummary'], 'green')) }}</td>
+                                <td class="p-2">{{ array_sum(array_column($state['indicatorSummary'], 'red')) }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            @endif
 
             @if ($state['evaluations']->isEmpty())
                 <p class="text-sm {{ $muted }}">{{ $closedReason ? __($e.'errors.'.$closedReason) : __($e.'none_yet') }}</p>
