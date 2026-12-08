@@ -341,3 +341,23 @@ test('the lifecycle rail shows the latest entry into a step after a send-back', 
 
     expect($review['date']->toDateString())->toBe('2026-02-10');
 });
+
+test('the status modal asks for the missing beneficiaries and the move then goes through', function () {
+    $proposal = transitionableProposal(ProposalStatus::ProposalDraft);
+    $row = $proposal->locations()->sole();
+    $row->forceFill(['target_beneficiaries' => null])->save();
+
+    $component = Livewire::actingAs(userWithRole('Financial'))
+        ->test('tracking::proposals.show', ['proposal' => $proposal])
+        ->call('openStatusModal', $proposal->id)
+        ->set('newStatus', ProposalStatus::ProposalReview->value)
+        ->assertSeeHtml('data-test="status-beneficiaries-input"');
+
+    $component->call('changeStatus')->assertHasErrors(['statusBeneficiaries.'.$row->id]);
+    expect($proposal->fresh()->status)->toBe(ProposalStatus::ProposalDraft);
+
+    $component->set('statusBeneficiaries.'.$row->id, '250')->call('changeStatus')->assertHasNoErrors();
+
+    expect($proposal->fresh()->status)->toBe(ProposalStatus::ProposalReview)
+        ->and((int) $proposal->locations()->sole()->target_beneficiaries)->toBe(250);
+});
