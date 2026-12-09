@@ -115,8 +115,8 @@ test('MR-23: the deadline reminder and the review alert are scheduled', function
 });
 
 /*
-| DEFECT: the note of a side-path step is kept only on the activity row; the
-| request page shows no reason, question or change request to the requester.
+| The note of a side-path step is read from its activity row and shown to the
+| requester on the request page.
 */
 test('MR-07/08/12: the requester reads the reason on the request page', function (S $from, string $who, string $step, string $note) {
     $request = gapRequest($from, ['assignee_id' => $this->people['member']->employee_id]);
@@ -129,4 +129,4 @@ test('MR-07/08/12: the requester reads the reason on the request page', function
     'rejection' => [S::MediaApproval, 'manager', 'reject', 'Out of scope for this quarter'],
     'info request' => [S::MediaApproval, 'manager', 'askInfo', 'Which date is firm?'],
     'changes request' => [S::RequesterReview, 'requester', 'requestChanges', 'Make the logo bigger'],
-])->todo();
+]);

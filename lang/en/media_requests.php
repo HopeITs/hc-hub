@@ -162,6 +162,12 @@ return [
         'no_comments' => 'No messages yet.',
         'comment_hint' => 'The requester, the media team and the program manager can read these messages.',
         'former_member' => 'Former member',
+        'note' => [
+            'rejected' => 'Why this request was rejected',
+            'info_requested' => 'We need more information from you',
+            'changes_requested' => 'Changes asked for',
+            'by' => 'From :who',
+        ],
     ],
     'files' => [
         'brief' => 'Brief files',

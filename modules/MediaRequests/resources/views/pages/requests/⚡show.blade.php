@@ -1,10 +1,11 @@
 <?php
 
+use App\Models\Activity;
 use App\Support\BackUrl;
 use Flux\Flux;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -13,6 +14,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Modules\MediaRequests\Enums\MediaRequestStatus;
 use Modules\MediaRequests\Exceptions\InvalidMediaRequestTransition;
 use Modules\MediaRequests\Livewire\Concerns\ProofreadsText;
 use Modules\MediaRequests\Models\MediaRequest;
@@ -126,6 +128,46 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
         return MediaRequest::query()
             ->with(['requester', 'assignee', 'program', 'city', 'comments.author'])
             ->findOrFail($this->requestId);
+    }
+
+    /**
+     * The reason, question or change request that applies now, read from the
+     * latest matching activity: the rejection reason, the question a needs-info
+     * request waits on, or the changes asked for while the work is back in progress.
+     *
+     * @return array{kind: string, note: string, by: ?string}|null
+     */
+    #[Computed]
+    public function sideNote(): ?array
+    {
+        $record = $this->record;
+
+        [$kind, $events] = match ($record->status) {
+            MediaRequestStatus::Rejected => ['rejected', ['media_request.rejected']],
+            MediaRequestStatus::NeedsInfo => ['info_requested', ['media_request.info_requested']],
+            MediaRequestStatus::InProgress => ['changes_requested', ['media_request.changes_requested', 'media_request.result_sent']],
+            default => [null, []],
+        };
+
+        if ($kind === null) {
+            return null;
+        }
+
+        $activity = Activity::query()
+            ->with('actor')
+            ->where('subject_type', $record->getMorphClass())
+            ->where('subject_id', $record->id)
+            ->whereIn('event', $events)
+            ->latest('id')
+            ->first();
+
+        $note = trim((string) ($activity?->properties['note'] ?? ''));
+
+        if ($activity === null || $activity->event !== 'media_request.'.$kind || $note === '') {
+            return null;
+        }
+
+        return ['kind' => $kind, 'note' => $note, 'by' => $activity->actor?->name];
     }
 
     /**
@@ -458,6 +500,15 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
         @elseif ($canPlace || $isRequester)
             <x-ui.alert tone="info" data-test="coverage-note">{{ __('media_requests.coverage.note', ['city' => $r->city->name, 'teams' => $coverNames]) }}</x-ui.alert>
         @endif
+    @endif
+
+    @if ($this->sideNote)
+        <x-ui.alert :tone="$this->sideNote['kind'] === 'rejected' ? 'danger' : 'warning'" :title="__('media_requests.show.note.'.$this->sideNote['kind'])" data-test="side-note">
+            <p class="whitespace-pre-line">{{ $this->sideNote['note'] }}</p>
+            @if ($this->sideNote['by'])
+                <p class="mt-1 text-xs">{{ __('media_requests.show.note.by', ['who' => $this->sideNote['by']]) }}</p>
+            @endif
+        </x-ui.alert>
     @endif
 
     <div class="grid gap-5 @4xl/record:grid-cols-3">
