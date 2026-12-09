@@ -11,6 +11,7 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\ContractType;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Support\Settings\HrAccess;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -203,7 +204,9 @@ test('a new record shows the status checklist, locked sections and HR button ord
         ->assertSeeHtml('data-test="record-status"')
         ->assertSeeHtml('data-test="check-username"')
         ->assertSeeHtml('data-test="check-marital_status"')
-        ->assertSeeHtml('data-test="sections-locked"')
+        ->assertSeeHtmlInOrder(['data-test="section-information"', 'data-test="section-contact"', 'data-test="section-education"', 'data-test="section-contracts_history"'])
+        ->assertSeeHtml('aria-disabled="true"')
+        ->assertDontSeeHtml('data-test="section-badges"')
         ->assertSeeHtmlInOrder(['data-test="save-employee"', 'data-test="save-draft"', 'data-test="cancel"'])
         ->assertDontSeeHtml('data-test="offers-awaiting-conversion"');
 });
@@ -216,11 +219,36 @@ test('a checklist item jumps to the tab that holds it', function () {
         ->assertSet('activeTab', 'information');
 });
 
-test('a complete record links to its other sections and hides the checklist', function () {
-    Livewire::actingAs($this->hr)->test('hr::employees.form', ['employee' => completeEmployee($this->city)])
+test('a complete record opens its HR sections inside the form and hides the checklist', function () {
+    $this->hr->assignRole(Role::findOrCreate('general-manager', 'web'), Role::findOrCreate('HR-'.strtoupper($this->city->slug), 'web'));
+    HrAccess::flush();
+
+    Livewire::actingAs($this->hr->fresh())->test('hr::employees.form', ['employee' => completeEmployee($this->city)])
         ->assertDontSeeHtml('data-test="record-status"')
-        ->assertSeeHtml('data-test="section-records"')
-        ->assertSeeHtml('data-test="section-contracts"');
+        ->assertDontSeeHtml('aria-disabled="true"')
+        ->assertSeeHtml('data-test="section-contracts_history"')
+        ->assertDontSeeHtml('href="'.route('hr.employees.show', ['employee' => 'omar.k', 'tab' => 'records']).'"')
+        ->set('activeTab', 'education')
+        ->assertSet('activeTab', 'education')
+        ->assertSeeLivewire('hr::employees.form-records')
+        ->set('activeTab', 'contracts_history')
+        ->assertSeeLivewire('hr::employees.form-contracts');
+});
+
+test('a section the viewer may not see falls back to the profile', function () {
+    Livewire::actingAs($this->hr)->test('hr::employees.form', ['employee' => completeEmployee($this->city)])
+        ->set('activeTab', 'education')
+        ->assertDontSeeLivewire('hr::employees.form-records')
+        ->assertSeeHtml('data-tab-panel="information"');
+});
+
+test('an editor outside HR gets no record, family or contracts sections', function () {
+    Livewire::actingAs($this->hr)->test('hr::employees.form', ['employee' => completeEmployee($this->city)])
+        ->assertSeeHtml('data-test="section-contact"')
+        ->assertDontSeeHtml('data-test="section-relatives"')
+        ->assertDontSeeHtml('data-test="section-education"')
+        ->assertDontSeeHtml('data-test="section-contracts_history"')
+        ->assertDontSeeHtml('data-test="section-badges"');
 });
 
 test('the photo upload still refuses other files and large images', function (UploadedFile $file) {

@@ -49,7 +49,12 @@ trait ManagesEmployeeForm
         'telegram_work', 'facebook', 'instagram', 'linkedin',
     ];
 
-    public const TABS = ['information', 'contact'];
+    /**
+     * Profile and Contact are edited by this form; the rest embed their own
+     * component once the record is saved (HR's in-form tabs), and the view
+     * falls back to Profile when one is not visible to the viewer.
+     */
+    public const TABS = ['information', 'contact', 'education', 'courses', 'experience', 'relatives', 'badges', 'checklist', 'attachments', 'items', 'contracts_history', 'leave', 'card', 'entitlements', 'journeys'];
 
     private const DATE_FIELDS = ['dob', 'actual_dob', 'joined_at', 'board_member_started_at', 'board_member_end_at'];
 

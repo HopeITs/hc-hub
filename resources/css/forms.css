@@ -2240,4 +2240,46 @@
     @media (prefers-reduced-motion: reduce) {
         .option-card { transition: none; }
     }
+    /*
+     * HR's employee form look (hc-hr components.css: hc-field, hc-check, hc-err, hc-btn and the tab list), on hub tokens:
+     * HR line = line-strong, line-soft = line, card = board, soft/hover = ground, field = white (dark surface-2), error = status-critical-text.
+     */
+    .hr-tab-list { display: flex; flex-direction: column; gap: 8px; inline-size: 100%; flex: none; padding: 8px; border: 1px solid var(--color-line); border-radius: var(--radius-surface); background: var(--color-board); color: var(--color-ink-muted); font-size: var(--text-body); font-weight: 500; }
+    @media (min-width: 64rem) { .hr-tab-list { inline-size: 12rem; } }
+    .hr-tab-item { display: flex; inline-size: 100%; align-items: center; gap: 8px; padding: 12px; border-radius: var(--radius-control); background: var(--color-ground); color: inherit; text-align: start; }
+    .hr-tab-item:hover { background: var(--color-secondary-soft); }
+    .hr-tab-item[aria-current="true"] { background: var(--color-primary); color: var(--color-on-brand); }
+    .hr-tab-item[aria-disabled="true"] { cursor: not-allowed; color: var(--color-ink-faint); background: var(--color-ground); }
+    .hr-tab-container { flex: 1 1 0%; min-inline-size: 0; padding: 16px; border: 1px solid var(--color-line); border-radius: var(--radius-surface); background: var(--color-board); }
+    .hr-section { display: grid; gap: 12px 24px; padding-block-end: 32px; margin-block-end: 32px; border-block-end: 1px solid var(--color-line); }
+    .hr-heading { grid-column: 1 / -1; margin-block-end: 4px; font-size: var(--text-h4); font-weight: 600; color: var(--color-ink); }
+    .hr-label { display: block; margin-block-end: 6px; font-size: var(--text-body); font-weight: 700; color: var(--color-ink); }
+    .hr-hint { margin-block-start: 4px; font-size: var(--text-small); color: var(--color-ink-muted); }
+    .hr-field { inline-size: 100%; min-block-size: 46px; padding: 9px 12px; border: 1.5px solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-white); color: var(--color-ink); font-size: var(--text-body); }
+    .hr-field:hover { border-color: var(--color-ink-muted); }
+    .hr-field:disabled { background: var(--color-ground); color: var(--color-ink-muted); cursor: not-allowed; }
+    .hr-field::placeholder { color: var(--color-ink-faint); }
+    select.hr-field { padding-inline-end: 2.5rem; }
+    .hr-field[aria-invalid="true"] { border-width: 2px; border-color: var(--color-primary); }
+    .hr-affix { display: inline-flex; align-items: center; padding-inline: 12px; border: 1.5px solid var(--color-line-strong); border-inline-start: 0; border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); background: var(--color-ground); color: var(--color-ink-muted); }
+    .hr-field-group { display: flex; }
+    .hr-field-group .hr-field { border-start-end-radius: 0; border-end-end-radius: 0; }
+    .hr-check { inline-size: 1.25rem; block-size: 1.25rem; flex: none; border: 1.5px solid var(--color-line-strong); border-radius: var(--radius-inset); background: var(--color-white); accent-color: var(--color-ink); }
+    .hr-err { display: flex; align-items: center; gap: 6px; margin-block-start: 6px; color: var(--color-status-critical-text); font-size: var(--text-small); font-weight: 700; }
+    .hr-err:empty { display: none; }
+    .hr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 44px; padding: 0 18px; border: 1.5px solid transparent; border-radius: var(--radius-control); font-size: var(--text-body); font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .hr-btn:active { transform: scale(.98); }
+    .hr-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .hr-btn[data-variant="primary"] { background: var(--color-primary); color: var(--color-on-brand); }
+    .hr-btn[data-variant="primary"]:hover { opacity: .9; }
+    .hr-btn[data-variant="quiet"] { background: var(--color-secondary-soft); color: var(--color-ink); }
+    .hr-btn[data-variant="quiet"]:hover { background: var(--color-line); }
+    .hr-btn[data-variant="secondary"] { background: var(--color-board); border-color: var(--color-ink); color: var(--color-ink); }
+    .hr-btn[data-variant="secondary"]:hover { background: var(--color-ground); }
+    .dark .hr-tab-item:hover { background: var(--color-surface-2); }
+    .dark .hr-tab-item[aria-current="true"] { background: var(--color-brand); color: var(--color-ink); }
+    .dark .hr-field, .dark .hr-check { background: var(--color-surface-2); }
+    .dark .hr-field:disabled, .dark .hr-affix { background: var(--color-surface-1); }
+    .dark .hr-btn[data-variant="primary"] { background: var(--color-brand); color: var(--color-ink); }
+    .dark .hr-btn[data-variant="quiet"] { background: var(--color-surface-3); }
 }

@@ -222,21 +222,14 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
 
 @use('App\Support\BackUrl')
 @use('Modules\Hr\Actions\Employees\CreateEmployeeAccount')
-@use('Modules\Hr\Enums\Gender')
-@use('Modules\Hr\Enums\MaritalStatus')
-@use('Modules\Hr\Enums\Nationality')
-@use('Modules\Hr\Support\Employees\EnumLabel')
+@use('Modules\Hr\Models\Checklist')
+@use('Modules\Hr\Support\Entitlements\Entitlements')
 
 @php
     $editing = $employeeId !== null && ! $isNew;
     $saved = $employeeId !== null;
     $title = $editing ? __('hr_employees.form.edit_title') : __('hr_employees.form.create_title');
     $cities = $this->formCityOptions();
-    $grid = 'grid gap-x-4 gap-y-3 @2xl/form:grid-cols-2';
-    $tabs = [
-        ['key' => 'information', 'label' => __('hr_employees.form.tab_information')],
-        ['key' => 'contact', 'label' => __('hr_employees.form.tab_contact')],
-    ];
     $filled = fn (string ...$fields): bool => collect($fields)->every(fn (string $field): bool => trim((string) ($form[$field] ?? '')) !== '');
     $checklist = [
         'to_save_draft' => [
@@ -250,12 +243,49 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
             ['key' => 'marital_status', 'label' => __('hr_employees.fields.marital_status'), 'done' => $filled('marital_status'), 'tab' => 'information'],
         ],
     ];
-    $sections = ['records', 'family', 'badges', 'equipment', 'contracts'];
     $workEmail = trim((string) ($form['username'] ?? '')) === '' ? CreateEmployeeAccount::DOMAIN : strtolower(trim((string) $form['username'])).CreateEmployeeAccount::DOMAIN;
+
+    /*
+     * HR's section list. Profile and Contact are edited by this form; the
+     * other HR sections embed their own component once the record is saved
+     * (locked before that), each shown only to who may see it on the record.
+     * The hub's extra sections (leave, ID card, access, journeys) follow.
+     */
+    $linked = $editing && filled($form['username'] ?? null);
+    $record = $linked ? Employee::query()->select(['id', 'city_id', 'is_active'])->find($employeeId) : null;
+    $user = auth()->user();
+    $mayViewRecords = $record !== null && Gate::allows('viewRecords', $record);
+    $hrInScope = $record !== null && HrAccess::is($user, 'HR', 'super-admin') && HrAccess::canAccessCity($user, $record->city_id) && Gate::allows('update', $record);
+    $sections = collect([
+        ['key' => 'information', 'icon' => 'user'],
+        ['key' => 'contact', 'icon' => 'contact'],
+        ['key' => 'education', 'icon' => 'education', 'component' => 'records', 'kind' => 'education', 'visible' => ! $linked || ($mayViewRecords && $hrInScope)],
+        ['key' => 'courses', 'icon' => 'courses', 'component' => 'records', 'kind' => 'course', 'visible' => ! $linked || ($mayViewRecords && $hrInScope)],
+        ['key' => 'experience', 'icon' => 'experience', 'component' => 'records', 'kind' => 'experience', 'visible' => ! $linked || ($mayViewRecords && $hrInScope)],
+        ['key' => 'relatives', 'icon' => 'relatives', 'component' => 'family', 'kind' => 'relative', 'visible' => ! $linked || $hrInScope],
+        ['key' => 'badges', 'icon' => 'badges', 'component' => 'badges', 'visible' => $record !== null && Gate::allows('viewProfileBadges', $record)],
+        ['key' => 'checklist', 'icon' => 'checklist', 'component' => 'equipment', 'kind' => 'checklist', 'visible' => ! $linked || Gate::allows('manage', [Checklist::class, $record])],
+        ['key' => 'attachments', 'icon' => 'attachment', 'component' => 'family', 'kind' => 'attachment', 'visible' => ! $linked || $hrInScope],
+        ['key' => 'items', 'icon' => 'items', 'component' => 'equipment', 'kind' => 'items', 'visible' => ! $linked || Gate::allows('manage', [Checklist::class, $record])],
+        ['key' => 'contracts_history', 'icon' => 'contracts', 'component' => 'contracts', 'visible' => ! $linked || $mayViewRecords],
+        ['key' => 'leave', 'icon' => 'calendar-days', 'tab' => 'leave', 'visible' => $mayViewRecords],
+        ['key' => 'card', 'icon' => 'identification', 'tab' => 'card', 'visible' => $record !== null && Gate::allows('viewCard', $record)],
+        ['key' => 'entitlements', 'icon' => 'key', 'component' => 'entitlements', 'visible' => $record !== null && app(Entitlements::class)->canAssign($user, $record)],
+        ['key' => 'journeys', 'icon' => 'map', 'component' => 'journeys', 'visible' => $hrInScope],
+    ])
+        ->filter(fn (array $section): bool => $section['visible'] ?? true)
+        ->map(fn (array $section): array => $section + [
+            'title' => __('hr_employees.form.sections.'.$section['key']),
+            'href' => isset($section['tab']) && $linked ? route('hr.employees.show', ['employee' => $form['username'], 'tab' => $section['tab']]) : null,
+            'locked' => ! in_array($section['key'], ['information', 'contact'], true) && ! $linked,
+        ])
+        ->values();
+    $embedded = $linked ? $sections->first(fn (array $section): bool => $section['key'] === $activeTab && isset($section['component'])) : null;
+    $activeIndex = $sections->search(fn (array $section): bool => $section['key'] === $activeTab);
 @endphp
 
 <section
-    class="@container/form flex flex-col gap-5"
+    class="flex flex-col gap-5"
     data-employee-form
     x-data="{
         dirty: false,
@@ -303,171 +333,109 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
     @endunless
 
     @if ($isDraft)
-        <x-ui.panel :title="__('hr_employees.form.status_title')" data-test="record-status">
-            <div class="flex flex-col gap-3 p-4 @2xl/form:flex-row @2xl/form:items-start @2xl/form:gap-8">
-                @foreach ($checklist as $group => $items)
-                    <div class="flex flex-col gap-1.5">
-                        <p class="text-sm font-semibold text-secondary-dark dark:text-ink">{{ __('hr_employees.form.'.$group) }}</p>
-                        <ul class="flex flex-col gap-1 text-sm">
-                            @foreach ($items as $item)
-                                <li wire:key="check-{{ $item['key'] }}">
-                                    <button type="button" wire:click="$set('activeTab', '{{ $item['tab'] }}')" class="inline-flex items-center gap-1.5 hover:underline" data-test="check-{{ $item['key'] }}" data-done="{{ $item['done'] ? 'true' : 'false' }}">
-                                        <flux:icon :name="$item['done'] ? 'check-circle' : 'exclamation-circle'" variant="micro" @class(['size-4', 'text-status-good' => $item['done'], 'text-status-critical' => ! $item['done']]) />
-                                        <span class="text-secondary-dark dark:text-ink">{{ $item['label'] }}</span>
-                                    </button>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
-                @if ($editing)
-                    <x-ui.button type="button" tone="ghost" icon="trash" class="@2xl/form:ms-auto" wire:click="$set('showDiscardModal', true)" data-test="discard-draft">{{ __('hr_employees.actions.discard_draft') }}</x-ui.button>
-                @endif
-            </div>
-        </x-ui.panel>
+        <div class="flex flex-col gap-3 rounded-surface border border-line bg-board p-4 sm:flex-row sm:items-start sm:gap-8" data-test="record-status">
+            <h2 class="sr-only">{{ __('hr_employees.form.status_title') }}</h2>
+            @foreach ($checklist as $group => $items)
+                <div class="flex flex-col gap-1.5">
+                    <p class="text-body font-bold text-ink">{{ __('hr_employees.form.'.$group) }}</p>
+                    <ul class="flex flex-col gap-1 text-small">
+                        @foreach ($items as $item)
+                            <li wire:key="check-{{ $item['key'] }}">
+                                <button type="button" wire:click="$set('activeTab', '{{ $item['tab'] }}')" class="inline-flex items-center gap-1.5 hover:underline" data-test="check-{{ $item['key'] }}" data-done="{{ $item['done'] ? 'true' : 'false' }}">
+                                    <flux:icon :name="$item['done'] ? 'check-circle' : 'exclamation-circle'" variant="micro" @class(['size-4', 'text-status-good' => $item['done'], 'text-status-critical' => ! $item['done']]) />
+                                    <span class="text-ink">{{ $item['label'] }}</span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+            @if ($editing)
+                <x-hr::button variant="quiet" class="sm:ms-auto" wire:click="$set('showDiscardModal', true)" data-test="discard-draft">
+                    <flux:icon.trash variant="micro" class="size-4" />
+                    {{ __('hr_employees.actions.discard_draft') }}
+                </x-hr::button>
+            @endif
+        </div>
     @endif
 
-    <x-ui.relation-tabs :tabs="$tabs" :active="$activeTab" wire-target="activeTab" />
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8" data-test="form-sections">
+        <div class="flex flex-col gap-1.5 lg:hidden">
+            <label for="hr-section-picker" class="flex items-center justify-between text-small font-bold text-ink">
+                <span>{{ __('hr_employees.form.section_picker') }}</span>
+                <span class="font-medium text-ink-muted">{{ __('hr_employees.form.section_position', ['current' => $activeIndex === false ? 1 : $activeIndex + 1, 'total' => $sections->count()]) }}</span>
+            </label>
+            <select id="hr-section-picker" class="hr-field font-semibold" x-on:change.stop="$event.target.selectedOptions[0].dataset.href ? Livewire.navigate($event.target.selectedOptions[0].dataset.href) : $wire.set('activeTab', $event.target.value)">
+                @foreach ($sections as $section)
+                    <option value="{{ $section['key'] }}" @if ($section['href'] !== null) data-href="{{ $section['href'] }}" @endif @selected($section['key'] === $activeTab) @disabled($section['locked'])>{{ $section['title'] }}</option>
+                @endforeach
+            </select>
+        </div>
 
-    <form wire:submit="save" novalidate class="flex flex-col gap-5">
-        <div @class(['flex flex-col gap-5', 'hidden' => $activeTab !== 'information']) data-tab-panel="information">
-            <x-ui.panel :title="__('hr_employees.form.general_info')">
-                <div class="p-4 {{ $grid }}">
-                    <div class="flex items-center gap-4 @2xl/form:col-span-2">
-                        <x-ui.avatar :src="$photo?->isPreviewable() ? $photo->temporaryUrl() : ($saved ? Employee::photoUrl($employeeId) : null)" class="size-20 shrink-0 rounded-full" />
-                        <x-ui.form-file wire:model="photo" :label="__('hr_employees.fields.photo')" accept=".jpg,.jpeg,.png,.webp" types="JPG, PNG, WEBP" max-size="4 MB" class="min-w-0 flex-1" />
-                    </div>
-                    <x-ui.form-input wire:model="form.first_name_ar" :label="__('hr_employees.fields.first_name_ar')" maxlength="255" required dir="rtl" />
-                    <x-ui.form-input wire:model="form.first_name_en" :label="__('hr_employees.fields.first_name_en')" maxlength="255" required dir="ltr" />
-                    <x-ui.form-input wire:model="form.last_name_ar" :label="__('hr_employees.fields.last_name_ar')" maxlength="255" required dir="rtl" />
-                    <x-ui.form-input wire:model="form.last_name_en" :label="__('hr_employees.fields.last_name_en')" maxlength="255" required dir="ltr" />
-                    <x-ui.form-input wire:model="form.actual_dob" :label="__('hr_employees.fields.actual_dob')" :help="__('hr_employees.form.actual_dob_help')" type="date" />
-                    <x-ui.form-select wire:model="form.city_id" :label="__('common.city')" :placeholder="__('common.select')" required :disabled="count($cities) === 1">
-                        @foreach ($cities as $cityId => $cityName)
-                            <option value="{{ $cityId }}">{{ $cityName }}</option>
-                        @endforeach
-                    </x-ui.form-select>
-                    <x-ui.form-select wire:model="form.gender" :label="__('hr_employees.fields.gender')" :placeholder="__('common.select')" required>
-                        @foreach (EnumLabel::options(Gender::class) as $value => $label)
-                            <option value="{{ $value }}">{{ $label }}</option>
-                        @endforeach
-                    </x-ui.form-select>
-                    <x-ui.form-input wire:model="form.joined_at" :label="__('hr_employees.fields.joined_at')" type="date" />
-                    <x-ui.form-select wire:model="form.marital_status" :label="__('hr_employees.fields.marital_status')" :placeholder="__('common.select')" required>
-                        @foreach (EnumLabel::options(MaritalStatus::class) as $value => $label)
-                            <option value="{{ $value }}">{{ $label }}</option>
-                        @endforeach
-                    </x-ui.form-select>
-                    <x-ui.form-input wire:model="form.children" :label="__('hr_employees.fields.children')" type="number" min="0" step="1" />
-                    <x-ui.form-textarea wire:model="form.address_ar" :label="__('hr_employees.fields.address_ar')" rows="2" dir="rtl" />
-                    <x-ui.form-textarea wire:model="form.address_en" :label="__('hr_employees.fields.address_en')" rows="2" dir="ltr" />
-                </div>
-            </x-ui.panel>
+        <div class="hidden flex-none flex-col gap-2 lg:flex">
+            <x-hr::tab.list>
+                @foreach ($sections as $section)
+                    <x-hr::tab.item
+                        :title="$section['title']"
+                        :icon="$section['icon']"
+                        :active="$section['key'] === $activeTab"
+                        :disabled="$section['locked']"
+                        :href="$section['href']"
+                        :tab="$section['key']"
+                        data-test="section-{{ $section['key'] }}"
+                    />
+                @endforeach
+            </x-hr::tab.list>
+        </div>
 
-            <x-ui.panel :title="__('hr_employees.form.family_and_identity')">
-                <div class="p-4 {{ $grid }}">
-                    <x-ui.form-input wire:model="form.father_name_ar" :label="__('hr_employees.fields.father_name_ar')" maxlength="255" required dir="rtl" />
-                    <x-ui.form-input wire:model="form.father_name_en" :label="__('hr_employees.fields.father_name_en')" maxlength="255" required dir="ltr" />
-                    <x-ui.form-input wire:model="form.mother_name_ar" :label="__('hr_employees.fields.mother_name_ar')" maxlength="255" required dir="rtl" />
-                    <x-ui.form-input wire:model="form.mother_name_en" :label="__('hr_employees.fields.mother_name_en')" maxlength="255" required dir="ltr" />
-                    <x-ui.form-input wire:model="form.dob" :label="__('hr_employees.fields.dob')" type="date" />
-                    <x-ui.form-select wire:model.live="form.nationality" :label="__('hr_employees.fields.nationality')" :placeholder="__('common.select')">
-                        @foreach (EnumLabel::options(Nationality::class) as $value => $label)
-                            <option value="{{ $value }}">{{ $label }}</option>
-                        @endforeach
-                    </x-ui.form-select>
-                    <x-ui.form-input wire:model="form.national_number" :label="__('hr_employees.fields.national_number')" maxlength="255" required dir="ltr" inputmode="numeric" />
-                    <span class="hidden @2xl/form:block"></span>
-                    <x-ui.form-input wire:model="form.pob_ar" :label="__('hr_employees.fields.pob_ar')" maxlength="255" dir="rtl" />
-                    <x-ui.form-input wire:model="form.pob_en" :label="__('hr_employees.fields.pob_en')" maxlength="255" dir="ltr" />
-                    <x-ui.form-input wire:model="form.civil_registry_office" :label="__('hr_employees.fields.civil_registry_office')" maxlength="255" />
-                    <x-ui.form-input wire:model="form.civil_registry_number" :label="__('hr_employees.fields.civil_registry_number')" maxlength="255" dir="ltr" />
-                </div>
-            </x-ui.panel>
+        <x-hr::tab.container>
+            <form wire:submit="save" novalidate @class(['hidden' => $embedded !== null])>
+                @include('hr::pages.employees._form-information')
+                @include('hr::pages.employees._form-contact')
 
-            <x-ui.panel :title="__('hr_employees.form.membership')">
-                <div class="flex flex-col gap-3 p-4">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-secondary-dark dark:text-ink">
-                        <input type="checkbox" wire:model.live="isBoardMember" class="size-4 rounded border-secondary-light accent-primary" data-test="board-member">
-                        {{ __('hr_employees.fields.is_board_member') }}
-                    </label>
-                    @if ($isBoardMember)
-                        <div class="{{ $grid }}">
-                            <x-ui.form-input wire:model="form.board_member_started_at" :label="__('hr_employees.fields.board_member_started_at')" type="date" />
-                            <x-ui.form-input wire:model="form.board_member_end_at" :label="__('hr_employees.fields.board_member_end_at')" type="date" />
-                        </div>
+                <div class="flex flex-wrap items-center justify-end gap-2" data-test="form-buttons">
+                    @if ($errors->any())
+                        <p class="hr-err me-auto !mt-0" role="alert">{{ trans_choice('common.fields_need_attention', $errors->count(), ['count' => $errors->count()]) }}</p>
+                    @endif
+                    <x-hr::button type="submit" variant="primary" wire:loading.attr="disabled" data-test="save-employee">{{ match (true) { ! $isDraft => __('hr_employees.actions.save'), $editing => __('hr_employees.actions.complete_record'), default => __('hr_employees.actions.save_complete') } }}</x-hr::button>
+                    @if ($isDraft)
+                        <x-hr::button variant="quiet" wire:click="saveAsDraft" wire:loading.attr="disabled" data-test="save-draft">{{ __('hr_employees.actions.save_draft') }}</x-hr::button>
+                    @endif
+                    @if (! $editing)
+                        <x-hr::button variant="secondary" :href="BackUrl::for(route('hr.employees.index'))" wire:navigate data-test="cancel">{{ __('common.cancel') }}</x-hr::button>
                     @endif
                 </div>
-            </x-ui.panel>
+            </form>
 
-            <x-ui.panel :title="__('hr_employees.form.skills_and_interests')">
-                <div class="p-4 {{ $grid }}">
-                    <x-ui.form-input wire:model="form.skills" :label="__('hr_employees.fields.skills')" :help="__('hr_employees.profile.tags_help')" maxlength="255" />
-                    <x-ui.form-input wire:model="form.interests" :label="__('hr_employees.fields.interests')" :help="__('hr_employees.profile.tags_help')" maxlength="255" />
+            @if ($embedded !== null)
+                <div wire:key="employee-form-tab-{{ $embedded['key'] }}" data-tab-panel="{{ $embedded['key'] }}">
+                    @switch ($embedded['component'])
+                        @case ('records')
+                            <livewire:hr::employees.form-records :employee-id="$employeeId" :kind="$embedded['kind']" :key="'form-records-'.$embedded['kind'].'-'.$employeeId" />
+                            @break
+                        @case ('family')
+                            <livewire:hr::employees.form-family :employee-id="$employeeId" :kind="$embedded['kind']" :key="'form-family-'.$embedded['kind'].'-'.$employeeId" />
+                            @break
+                        @case ('equipment')
+                            <livewire:hr::employees.form-equipment :employee-id="$employeeId" :kind="$embedded['kind']" :key="'form-equipment-'.$embedded['kind'].'-'.$employeeId" />
+                            @break
+                        @case ('badges')
+                            <livewire:hr::employees.form-badges :employee-id="$employeeId" :key="'form-badges-'.$employeeId" />
+                            @break
+                        @case ('contracts')
+                            <livewire:hr::employees.form-contracts :employee-id="$employeeId" :key="'form-contracts-'.$employeeId" />
+                            @break
+                        @case ('entitlements')
+                            <livewire:hr::employees.entitlements :employee-id="$employeeId" :key="'form-entitlements-'.$employeeId" />
+                            @break
+                        @case ('journeys')
+                            <livewire:hr::employees.journeys :employee-id="$employeeId" :key="'form-journeys-'.$employeeId" lazy />
+                            @break
+                    @endswitch
                 </div>
-            </x-ui.panel>
-        </div>
-
-        <div @class(['flex flex-col gap-5', 'hidden' => $activeTab !== 'contact']) data-tab-panel="contact">
-            <x-ui.panel :title="__('hr_employees.form.employment_info')">
-                <div class="p-4 {{ $grid }}">
-                    <div class="flex flex-col gap-2">
-                        <x-ui.form-input wire:model.live.debounce.500ms="form.username" :label="__('hr_employees.fields.username')" :help="__('hr_employees.form.username_help')" maxlength="255" required dir="ltr" :suffix="$createAccount ? CreateEmployeeAccount::DOMAIN : null" />
-                        @if ($mayHaveAccount)
-                            <label class="flex items-center gap-2 text-sm font-semibold text-secondary-dark dark:text-ink">
-                                <input type="checkbox" wire:model.live="createAccount" class="size-4 rounded border-secondary-light accent-primary" data-test="create-account">
-                                {{ __('hr_employees.form.create_account') }}
-                            </label>
-                            <p class="text-xs text-secondary-medium dark:text-ink-muted" dir="auto">{{ __('hr_employees.form.create_account_help', ['email' => $workEmail]) }}</p>
-                            @error('createAccount')
-                                <p class="text-sm font-semibold text-status-critical" role="alert">{{ $message }}</p>
-                            @enderror
-                        @else
-                            <p class="text-xs text-secondary-medium dark:text-ink-muted" data-test="account-at-contract">{{ __('hr_employees.form.account_at_contract') }}</p>
-                        @endif
-                    </div>
-                    <x-ui.form-input wire:model="form.work_phone" :label="__('hr_employees.fields.work_phone')" :help="__('hr_employees.form.phone_help')" type="tel" maxlength="10" dir="ltr" />
-                </div>
-            </x-ui.panel>
-
-            <x-ui.panel :title="__('hr_employees.form.contact_info')">
-                <div class="p-4 {{ $grid }}">
-                    <x-ui.form-input wire:model="form.personal_phone" :label="__('hr_employees.fields.personal_phone')" :help="__('hr_employees.form.phone_help')" type="tel" maxlength="10" dir="ltr" />
-                    <x-ui.form-input wire:model="form.personal_email" :label="__('hr_employees.fields.personal_email')" type="email" maxlength="255" dir="ltr" />
-                    <x-ui.form-input wire:model="form.whatsapp_work" :label="__('hr_employees.fields.whatsapp_work')" maxlength="255" dir="ltr" />
-                    <x-ui.form-input wire:model="form.telegram_work" :label="__('hr_employees.fields.telegram_work')" maxlength="255" dir="ltr" />
-                    <x-ui.form-input wire:model="form.facebook" :label="__('hr_employees.fields.facebook')" type="url" maxlength="255" dir="ltr" />
-                    <x-ui.form-input wire:model="form.instagram" :label="__('hr_employees.fields.instagram')" type="url" maxlength="255" dir="ltr" />
-                    <x-ui.form-input wire:model="form.linkedin" :label="__('hr_employees.fields.linkedin')" type="url" maxlength="255" dir="ltr" />
-                </div>
-            </x-ui.panel>
-        </div>
-
-        <x-ui.panel :title="__('hr_employees.form.more_sections')" data-test="more-sections">
-            <div class="flex flex-wrap items-center gap-2 p-4">
-                @if ($editing && filled($form['username'] ?? null))
-                    @foreach ($sections as $section)
-                        <x-ui.button type="button" :href="route('hr.employees.show', ['employee' => $form['username'], 'tab' => $section])" wire:navigate data-test="section-{{ $section }}">{{ __('hr_employees.tabs.'.$section) }}</x-ui.button>
-                    @endforeach
-                @else
-                    <p class="text-sm text-secondary-medium dark:text-ink-muted" data-test="sections-locked">{{ __('hr_employees.form.sections_locked') }}</p>
-                @endif
-            </div>
-        </x-ui.panel>
-
-        <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-panel-border bg-ground py-3 dark:bg-surface-0" data-test="form-buttons">
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" data-test="save-employee">{{ match (true) { ! $isDraft => __('hr_employees.actions.save'), $editing => __('hr_employees.actions.complete_record'), default => __('hr_employees.actions.save_complete') } }}</x-ui.button>
-            @if ($isDraft)
-                <x-ui.button type="button" wire:click="saveAsDraft" wire:loading.attr="disabled" data-test="save-draft">{{ __('hr_employees.actions.save_draft') }}</x-ui.button>
             @endif
-            @if (! $editing)
-                <x-ui.button type="button" :href="BackUrl::for(route('hr.employees.index'))" wire:navigate data-test="cancel">{{ __('common.cancel') }}</x-ui.button>
-            @endif
-            @if ($errors->any())
-                <p class="ms-auto text-sm font-semibold text-status-critical" role="alert">{{ trans_choice('common.fields_need_attention', $errors->count(), ['count' => $errors->count()]) }}</p>
-            @endif
-        </div>
-    </form>
+        </x-hr::tab.container>
+    </div>
 
     <x-ui.confirm-modal
         wire:model="showDiscardModal"
