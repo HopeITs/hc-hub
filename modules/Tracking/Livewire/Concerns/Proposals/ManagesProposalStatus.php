@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tracking\Livewire\Concerns\Proposals;
 
 use Flux\Flux;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -16,8 +17,10 @@ use Modules\Tracking\Enums\ProposalKind;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReviewStage;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Support\ProposalTransitions;
+use Modules\Tracking\Support\TransitionResult;
 
 /**
  * The Change Status and Correct Status modals of the proposal pages.
@@ -34,6 +37,7 @@ use Modules\Tracking\Support\ProposalTransitions;
  * @property-read Proposal|null $statusSubject  #[Computed] statusSubject()
  * @property-read list<ProposalStatus> $statusTargets  #[Computed] statusTargets()
  * @property-read list<string> $statusFields  #[Computed] statusFields()
+ * @property-read list<array{id: int, name: string}> $statusMissingBeneficiaries  #[Computed] statusMissingBeneficiaries()
  * @property-read list<string> $unseenReviewerNames  #[Computed] unseenReviewerNames()
  * @property-read list<ProposalStatus> $correctionTargets  #[Computed] correctionTargets()
  */
@@ -56,6 +60,13 @@ trait ManagesProposalStatus
     public string $statusMeetingAt = '';
 
     public bool $statusStale = false;
+
+    /**
+     * Beneficiary counts typed in the modal, by location row id.
+     *
+     * @var array<int|string, string>
+     */
+    public array $statusBeneficiaries = [];
 
     public bool $showCorrectModal = false;
 
@@ -148,6 +159,69 @@ trait ManagesProposalStatus
     }
 
     /**
+     * The location rows still missing a beneficiary count, when the chosen
+     * target needs one. The modal asks for them in place so the move is never
+     * a dead end.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    #[Computed]
+    public function statusMissingBeneficiaries(): array
+    {
+        $to = ProposalStatus::tryFrom($this->newStatus);
+        $subject = $this->statusSubject;
+
+        if ($to === null || $subject === null || ! in_array($to, $this->statusTargets, true)) {
+            return [];
+        }
+
+        if (! in_array('target_beneficiaries', ProposalTransitions::requirements($subject->status, $to, $subject->kind) ?? [], true)) {
+            return [];
+        }
+
+        return array_values($subject->locations()
+            ->with(['city', 'program', 'centers'])
+            ->where(fn ($query) => $query->whereNull('target_beneficiaries')->orWhere('target_beneficiaries', '<', 1))
+            ->orderBy('sort')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ProposalLocation $row): array => ['id' => (int) $row->id, 'name' => $row->label()])
+            ->all());
+    }
+
+    /**
+     * Validate the counts typed for the places still missing one and return the
+     * writes to make, location row id => count. An empty count, or one that is not
+     * a whole number of at least 1, stops the move with a field error.
+     *
+     * @return array<int, int>
+     */
+    private function validatedMissingBeneficiaries(): array
+    {
+        $missing = $this->statusMissingBeneficiaries;
+
+        if ($missing === []) {
+            return [];
+        }
+
+        $rules = [];
+
+        foreach ($missing as $row) {
+            $rules['statusBeneficiaries.'.$row['id']] = ['required', 'integer', 'min:1', 'max:100000000'];
+        }
+
+        $this->validate($rules, [], collect($missing)->mapWithKeys(fn (array $row): array => ['statusBeneficiaries.'.$row['id'] => $row['name']])->all());
+
+        $counts = [];
+
+        foreach ($missing as $row) {
+            $counts[$row['id']] = (int) $this->statusBeneficiaries[$row['id']];
+        }
+
+        return $counts;
+    }
+
+    /**
      * D-15: when the chosen target sends the proposal to the donor, the
      * reviewers of that stage who have not seen it yet, by name. A warning
      * only; the move is never blocked.
@@ -203,14 +277,29 @@ trait ManagesProposalStatus
             'meeting_at' => in_array('meeting_at', $fields, true) && trim($this->statusMeetingAt) !== '' ? $this->statusMeetingAt : null,
         ], fn (?string $value): bool => $value !== null);
 
+        $counts = $this->validatedMissingBeneficiaries();
+
         try {
-            $result = app(TransitionProposal::class)->handle($proposal, $to, ProposalStatus::from($this->statusExpectedFrom), $input);
+            // The counts and the move commit together: a refused move keeps
+            // none of the counts typed for it.
+            $result = DB::transaction(function () use ($proposal, $to, $input, $counts): TransitionResult {
+                foreach ($counts as $rowId => $count) {
+                    ProposalLocation::query()
+                        ->where('proposal_id', $proposal->id)
+                        ->whereKey($rowId)
+                        ->update(['target_beneficiaries' => $count]);
+                }
+
+                return app(TransitionProposal::class)->handle($proposal, $to, ProposalStatus::from($this->statusExpectedFrom), $input);
+            });
         } catch (ValidationException $exception) {
+            unset($this->statusMissingBeneficiaries);
             $this->showStatusErrors($exception, ['status' => 'newStatus', 'reason' => 'statusContext', 'effective_date' => 'statusDate', 'meeting_at' => 'statusMeetingAt'], 'statusGate');
 
             return;
         }
 
+        unset($this->statusMissingBeneficiaries);
         $this->closeStatusModal();
         $this->forgetReadings();
 
@@ -340,8 +429,9 @@ trait ManagesProposalStatus
         $this->statusDate = '';
         $this->statusMeetingAt = '';
         $this->statusStale = false;
+        $this->statusBeneficiaries = [];
         $this->correctTarget = '';
         $this->correctReason = '';
-        unset($this->statusSubject, $this->statusTargets, $this->statusFields, $this->unseenReviewerNames, $this->correctionTargets);
+        unset($this->statusMissingBeneficiaries, $this->statusSubject, $this->statusTargets, $this->statusFields, $this->unseenReviewerNames, $this->correctionTargets);
     }
 }

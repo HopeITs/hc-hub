@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Enums\Locale;
 use App\Support\Concerns\RemembersTableLookup;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
@@ -239,7 +240,10 @@ final class EmployeeProfile
             $employeeId = (int) $row->employee_id;
 
             if (is_array($entries[$employeeId] ?? null)) {
-                Log::warning('HR employee has several active contracts; using the latest start date.', ['employee_id' => $employeeId]);
+                // Warn once a day per employee, not on every reload of the lookup.
+                if (Cache::add('hr-several-active-contracts:'.$employeeId, true, now()->addDay())) {
+                    Log::warning('HR employee has several active contracts; using the latest start date.', ['employee_id' => $employeeId]);
+                }
 
                 continue;
             }
