@@ -24,6 +24,12 @@
             "runtimeExecutable": "php",
             "runtimeArgs": ["-S", "127.0.0.1:8010", "-t", "storage/app"],
             "port": 8010
+        },
+        {
+            "name": "hc-hr-ref",
+            "runtimeExecutable": "php",
+            "runtimeArgs": ["../hc-hr-ref/artisan", "serve", "--host=127.0.0.1", "--port=8020"],
+            "port": 8020
         }
     ]
 }

@@ -1,0 +1,326 @@
+[
+ {
+  "path": "/",
+  "name": "dashboard"
+ },
+ {
+  "path": "/_ui",
+  "name": "ui-sheet"
+ },
+ {
+  "path": "/access-management",
+  "name": "access-management.index"
+ },
+ {
+  "path": "/activity-log",
+  "name": "activity-log.index"
+ },
+ {
+  "path": "/annual-leave-rules",
+  "name": "annual-leave-rules.index"
+ },
+ {
+  "path": "/assistant",
+  "name": "assistant"
+ },
+ {
+  "path": "/attendance/devices",
+  "name": "attendance.devices"
+ },
+ {
+  "path": "/attendance/timesheets",
+  "name": "attendance.timesheets"
+ },
+ {
+  "path": "/attendance/upload",
+  "name": "attendance.upload"
+ },
+ {
+  "path": "/badges",
+  "name": "badges.index"
+ },
+ {
+  "path": "/basic-settings",
+  "name": "basic-settings.index"
+ },
+ {
+  "path": "/board/meetings",
+  "name": "board.meetings.index"
+ },
+ {
+  "path": "/centers",
+  "name": "centers.index"
+ },
+ {
+  "path": "/centers/create",
+  "name": "centers.create"
+ },
+ {
+  "path": "/chat",
+  "name": "chat"
+ },
+ {
+  "path": "/checklist-items",
+  "name": "basic-checklist-items.index"
+ },
+ {
+  "path": "/checklist-items/all",
+  "name": "checklist-items.index"
+ },
+ {
+  "path": "/checklist-items/done-requests",
+  "name": "checklist-items.done-requests"
+ },
+ {
+  "path": "/checklist-items/pending-delivers",
+  "name": "checklist-items.pending-delivers"
+ },
+ {
+  "path": "/checklist-items/pending-returns",
+  "name": "checklist-items.pending-returns"
+ },
+ {
+  "path": "/cities",
+  "name": "cities.index"
+ },
+ {
+  "path": "/contract-types",
+  "name": "contract-types.index"
+ },
+ {
+  "path": "/contracts",
+  "name": "contracts.index"
+ },
+ {
+  "path": "/contracts/create",
+  "name": "contracts.create"
+ },
+ {
+  "path": "/course-categories",
+  "name": "course-categories.index"
+ },
+ {
+  "path": "/default-deliverables",
+  "name": "default-deliverables.index"
+ },
+ {
+  "path": "/departments",
+  "name": "departments.index"
+ },
+ {
+  "path": "/employees",
+  "name": "employees.index"
+ },
+ {
+  "path": "/employees/create",
+  "name": "employees.create"
+ },
+ {
+  "path": "/entitlements",
+  "name": "entitlements.index"
+ },
+ {
+  "path": "/feedback",
+  "name": "feedback.index"
+ },
+ {
+  "path": "/holidays",
+  "name": "holidays.index"
+ },
+ {
+  "path": "/inbox",
+  "name": "inbox"
+ },
+ {
+  "path": "/job-levels",
+  "name": "job-levels.index"
+ },
+ {
+  "path": "/leave-types",
+  "name": "leave-types.index"
+ },
+ {
+  "path": "/leaves",
+  "name": "leaves.index"
+ },
+ {
+  "path": "/leaves/all",
+  "name": "leaves.all"
+ },
+ {
+  "path": "/leaves/balance",
+  "name": "leaves.balance"
+ },
+ {
+  "path": "/mail-lists",
+  "name": "mail-lists.index"
+ },
+ {
+  "path": "/mail-lists/check",
+  "name": "mail-lists.check"
+ },
+ {
+  "path": "/message-templates",
+  "name": "message-templates.index"
+ },
+ {
+  "path": "/my-profile",
+  "name": "my-profile"
+ },
+ {
+  "path": "/news",
+  "name": "news.index"
+ },
+ {
+  "path": "/news/create",
+  "name": "news.create"
+ },
+ {
+  "path": "/notifications",
+  "name": "notifications.index"
+ },
+ {
+  "path": "/onboarding/my-first-days",
+  "name": "onboarding.my-first-days"
+ },
+ {
+  "path": "/onboarding/policies",
+  "name": "onboarding.policies"
+ },
+ {
+  "path": "/onboarding/required-policies",
+  "name": "onboarding.required-policies"
+ },
+ {
+  "path": "/org-chart",
+  "name": "org.chart"
+ },
+ {
+  "path": "/policies",
+  "name": "policies.index"
+ },
+ {
+  "path": "/policies/folder",
+  "name": "policies.folder"
+ },
+ {
+  "path": "/positions",
+  "name": "positions.index"
+ },
+ {
+  "path": "/positions/create",
+  "name": "positions.create"
+ },
+ {
+  "path": "/positions/critical",
+  "name": "positions.critical"
+ },
+ {
+  "path": "/programs",
+  "name": "programs.index"
+ },
+ {
+  "path": "/programs/create",
+  "name": "programs.create"
+ },
+ {
+  "path": "/recruitment/applicants",
+  "name": "recruitment.applicants.index"
+ },
+ {
+  "path": "/recruitment/approvals",
+  "name": "recruitment.approvals.pending"
+ },
+ {
+  "path": "/recruitment/campaigns",
+  "name": "recruitment.campaigns.index"
+ },
+ {
+  "path": "/recruitment/evaluation-indicators",
+  "name": "recruitment.evaluation-indicators"
+ },
+ {
+  "path": "/recruitment/indicator-rules",
+  "name": "recruitment.indicator-rules"
+ },
+ {
+  "path": "/recruitment/interviews",
+  "name": "recruitment.interviews.index"
+ },
+ {
+  "path": "/recruitment/offers",
+  "name": "recruitment.offers.index"
+ },
+ {
+  "path": "/recruitment/requests",
+  "name": "recruitment.requests.index"
+ },
+ {
+  "path": "/recruitment/requests/create",
+  "name": "recruitment.requests.create"
+ },
+ {
+  "path": "/recruitment/requests/direct-open",
+  "name": "recruitment.requests.direct-open"
+ },
+ {
+  "path": "/recruitment/requests/team",
+  "name": "recruitment.requests.team"
+ },
+ {
+  "path": "/reports",
+  "name": "reports.index"
+ },
+ {
+  "path": "/reports/leave",
+  "name": "reports.leave"
+ },
+ {
+  "path": "/reports/leaving-reasons",
+  "name": "reports.leaving-reasons"
+ },
+ {
+  "path": "/reports/profile-completeness",
+  "name": "reports.profile-completeness"
+ },
+ {
+  "path": "/reports/recruitment-funnel",
+  "name": "reports.recruitment-funnel"
+ },
+ {
+  "path": "/reports/training",
+  "name": "reports.training"
+ },
+ {
+  "path": "/reports/vacancies",
+  "name": "reports.vacancies"
+ },
+ {
+  "path": "/settings/app",
+  "name": "settings.app"
+ },
+ {
+  "path": "/settings/notifications",
+  "name": "settings.notifications"
+ },
+ {
+  "path": "/settings/password",
+  "name": "settings.password"
+ },
+ {
+  "path": "/statistics/contract",
+  "name": "statistics.contract"
+ },
+ {
+  "path": "/statistics/general",
+  "name": "statistics.general"
+ },
+ {
+  "path": "/team-calendar",
+  "name": "team.calendar"
+ },
+ {
+  "path": "/termination-reasons",
+  "name": "termination-reasons.index"
+ }
+]

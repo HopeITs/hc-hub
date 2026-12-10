@@ -1,0 +1,367 @@
+[
+ {
+  "path": "/home",
+  "name": "dashboard",
+  "hub": "dashboard"
+ },
+ {
+  "path": "/hr/activity",
+  "name": "activity-log.index",
+  "hub": "hr.activity.index"
+ },
+ {
+  "path": "/hr/settings/annual-leave-rules",
+  "name": "annual-leave-rules.index",
+  "hub": "hr.settings.annual-leave-rules"
+ },
+ {
+  "path": "/hr/assistant",
+  "name": "assistant",
+  "hub": "hr.assistant"
+ },
+ {
+  "path": "/hr/attendance/devices",
+  "name": "attendance.devices",
+  "hub": "hr.attendance.devices"
+ },
+ {
+  "path": "/hr/attendance",
+  "name": "attendance.timesheets",
+  "hub": "hr.attendance.timesheets"
+ },
+ {
+  "path": "/hr/attendance/upload",
+  "name": "attendance.upload",
+  "hub": "hr.attendance.upload"
+ },
+ {
+  "path": "/hr/badges",
+  "name": "badges.index",
+  "hub": "hr.badges.index"
+ },
+ {
+  "path": "/hr/settings",
+  "name": "basic-settings.index",
+  "hub": "hr.settings.index"
+ },
+ {
+  "path": "/hr/board/meetings",
+  "name": "board.meetings.index",
+  "hub": "hr.board.meetings.index"
+ },
+ {
+  "path": "/hr/centers",
+  "name": "centers.index",
+  "hub": "hr.settings.centers.index"
+ },
+ {
+  "path": "/hr/chat",
+  "name": "chat",
+  "hub": "hr.chat"
+ },
+ {
+  "path": "/hr/settings/checklist-items",
+  "name": "basic-checklist-items.index",
+  "hub": "hr.settings.checklist-items"
+ },
+ {
+  "path": "/hr/checklists",
+  "name": "checklist-items.index",
+  "hub": "hr.checklists.index"
+ },
+ {
+  "path": "/hr/checklists/done-requests",
+  "name": "checklist-items.done-requests",
+  "hub": "hr.checklists.done-requests"
+ },
+ {
+  "path": "/hr/checklists/pending-delivers",
+  "name": "checklist-items.pending-delivers",
+  "hub": "hr.checklists.pending-delivers"
+ },
+ {
+  "path": "/hr/checklists/pending-returns",
+  "name": "checklist-items.pending-returns",
+  "hub": "hr.checklists.pending-returns"
+ },
+ {
+  "path": "/hr/settings/cities",
+  "name": "cities.index",
+  "hub": "hr.settings.cities"
+ },
+ {
+  "path": "/hr/settings/contract-types",
+  "name": "contract-types.index",
+  "hub": "hr.settings.contract-types"
+ },
+ {
+  "path": "/hr/contracts",
+  "name": "contracts.index",
+  "hub": "hr.contracts.index"
+ },
+ {
+  "path": "/hr/contracts/create",
+  "name": "contracts.create",
+  "hub": "hr.contracts.create"
+ },
+ {
+  "path": "/hr/settings/course-categories",
+  "name": "course-categories.index",
+  "hub": "hr.settings.course-categories"
+ },
+ {
+  "path": "/hr/checklists/default-deliverables",
+  "name": "default-deliverables.index",
+  "hub": "hr.checklists.default-deliverables"
+ },
+ {
+  "path": "/hr/settings/departments",
+  "name": "departments.index",
+  "hub": "hr.settings.departments"
+ },
+ {
+  "path": "/hr/employees",
+  "name": "employees.index",
+  "hub": "hr.employees.index"
+ },
+ {
+  "path": "/hr/employees/create",
+  "name": "employees.create",
+  "hub": "hr.employees.create"
+ },
+ {
+  "path": "/hr/entitlements",
+  "name": "entitlements.index",
+  "hub": "hr.entitlements.index"
+ },
+ {
+  "path": "/hr/feedback",
+  "name": "feedback.index",
+  "hub": "hr.feedback.index"
+ },
+ {
+  "path": "/hr/holidays",
+  "name": "holidays.index",
+  "hub": "hr.leave.holidays"
+ },
+ {
+  "path": "/hr/inbox",
+  "name": "inbox",
+  "hub": "hr.inbox"
+ },
+ {
+  "path": "/hr/settings/job-levels",
+  "name": "job-levels.index",
+  "hub": "hr.settings.job-levels"
+ },
+ {
+  "path": "/hr/settings/leave-types",
+  "name": "leave-types.index",
+  "hub": "hr.settings.leave-types"
+ },
+ {
+  "path": "/hr/leaves",
+  "name": "leaves.index",
+  "hub": "hr.leave.index"
+ },
+ {
+  "path": "/hr/leaves/balances",
+  "name": "leaves.balance",
+  "hub": "hr.leave.balances"
+ },
+ {
+  "path": "/hr/mail-lists",
+  "name": "mail-lists.index",
+  "hub": "hr.mail-lists.index"
+ },
+ {
+  "path": "/hr/mail-lists/check",
+  "name": "mail-lists.check",
+  "hub": "hr.mail-lists.check"
+ },
+ {
+  "path": "/hr/message-templates",
+  "name": "message-templates.index",
+  "hub": "hr.message-templates.index"
+ },
+ {
+  "path": "/hr/my-profile",
+  "name": "my-profile",
+  "hub": "hr.employees.me"
+ },
+ {
+  "path": "/hr/news",
+  "name": "news.index",
+  "hub": "hr.news.index"
+ },
+ {
+  "path": "/hr/news/create",
+  "name": "news.create",
+  "hub": "hr.news.create"
+ },
+ {
+  "path": "/notifications",
+  "name": "notifications.index",
+  "hub": "notifications.index"
+ },
+ {
+  "path": "/hr/onboarding/my-first-days",
+  "name": "onboarding.my-first-days",
+  "hub": "hr.onboarding.my-first-days"
+ },
+ {
+  "path": "/hr/onboarding/policies",
+  "name": "onboarding.policies",
+  "hub": "hr.onboarding.policies"
+ },
+ {
+  "path": "/hr/onboarding/required-policies",
+  "name": "onboarding.required-policies",
+  "hub": "hr.onboarding.required-policies"
+ },
+ {
+  "path": "/hr/team",
+  "name": "org.chart",
+  "hub": "hr.positions.team"
+ },
+ {
+  "path": "/hr/policies",
+  "name": "policies.index",
+  "hub": "hr.policies.index"
+ },
+ {
+  "path": "/hr/positions",
+  "name": "positions.index",
+  "hub": "hr.positions.index"
+ },
+ {
+  "path": "/hr/positions/critical",
+  "name": "positions.critical",
+  "hub": "hr.positions.critical"
+ },
+ {
+  "path": "/programs",
+  "name": "programs.index",
+  "hub": "programs.index"
+ },
+ {
+  "path": "/hr/recruitment/applicants",
+  "name": "recruitment.applicants.index",
+  "hub": "hr.recruitment.applicants.index"
+ },
+ {
+  "path": "/hr/recruitment/approvals",
+  "name": "recruitment.approvals.pending",
+  "hub": "hr.recruitment.approvals.pending"
+ },
+ {
+  "path": "/hr/recruitment/campaigns",
+  "name": "recruitment.campaigns.index",
+  "hub": "hr.recruitment.campaigns.index"
+ },
+ {
+  "path": "/hr/recruitment/evaluation-indicators",
+  "name": "recruitment.evaluation-indicators",
+  "hub": "hr.recruitment.evaluation-indicators"
+ },
+ {
+  "path": "/hr/recruitment/indicator-rules",
+  "name": "recruitment.indicator-rules",
+  "hub": "hr.recruitment.indicator-rules"
+ },
+ {
+  "path": "/hr/recruitment/interviews",
+  "name": "recruitment.interviews.index",
+  "hub": "hr.recruitment.interviews.index"
+ },
+ {
+  "path": "/hr/recruitment/offers",
+  "name": "recruitment.offers.index",
+  "hub": "hr.recruitment.offers.index"
+ },
+ {
+  "path": "/hr/recruitment/requests",
+  "name": "recruitment.requests.index",
+  "hub": "hr.recruitment.requests.index"
+ },
+ {
+  "path": "/hr/recruitment/requests/create",
+  "name": "recruitment.requests.create",
+  "hub": "hr.recruitment.requests.create"
+ },
+ {
+  "path": "/hr/recruitment/requests/direct-open",
+  "name": "recruitment.requests.direct-open",
+  "hub": "hr.recruitment.requests.direct-open"
+ },
+ {
+  "path": "/hr/recruitment/requests/team",
+  "name": "recruitment.requests.team",
+  "hub": "hr.recruitment.requests.team"
+ },
+ {
+  "path": "/hr/reports",
+  "name": "reports.index",
+  "hub": "hr.reports.index"
+ },
+ {
+  "path": "/hr/reports/leave",
+  "name": "reports.leave",
+  "hub": "hr.reports.leave"
+ },
+ {
+  "path": "/hr/reports/leaving-reasons",
+  "name": "reports.leaving-reasons",
+  "hub": "hr.reports.leaving-reasons"
+ },
+ {
+  "path": "/hr/reports/profile-completeness",
+  "name": "reports.profile-completeness",
+  "hub": "hr.reports.profile-completeness"
+ },
+ {
+  "path": "/hr/reports/recruitment-funnel",
+  "name": "reports.recruitment-funnel",
+  "hub": "hr.reports.recruitment-funnel"
+ },
+ {
+  "path": "/hr/reports/training",
+  "name": "reports.training",
+  "hub": "hr.reports.training"
+ },
+ {
+  "path": "/hr/reports/vacancies",
+  "name": "reports.vacancies",
+  "hub": "hr.reports.vacancies"
+ },
+ {
+  "path": "/notifications-settings",
+  "name": "settings.notifications",
+  "hub": "notification-settings.edit"
+ },
+ {
+  "path": "/settings/security",
+  "name": "settings.password",
+  "hub": "security.edit"
+ },
+ {
+  "path": "/hr/statistics/contracts",
+  "name": "statistics.contract",
+  "hub": "hr.statistics.contracts"
+ },
+ {
+  "path": "/hr/statistics/general",
+  "name": "statistics.general",
+  "hub": "hr.statistics.general"
+ },
+ {
+  "path": "/hr/team-calendar",
+  "name": "team.calendar",
+  "hub": "hr.leave.team-calendar"
+ },
+ {
+  "path": "/hr/settings/termination-reasons",
+  "name": "termination-reasons.index",
+  "hub": "hr.settings.termination-reasons"
+ }
+]
