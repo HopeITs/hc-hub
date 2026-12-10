@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Modules\Tracking\Actions\Targets\AttachLibraryIndicatorToResult;
 use Modules\Tracking\Enums\CollectionFrequency;
 use Modules\Tracking\Enums\DenominatorBasis;
 use Modules\Tracking\Enums\IndicatorCollector;
@@ -17,6 +18,7 @@ use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\PlanIndicator;
+use Modules\Tracking\Models\Result;
 use Modules\Tracking\Support\IndicatorCode;
 
 /**
@@ -49,9 +51,45 @@ class SaveLibraryIndicator
             Gate::authorize('update', LibraryIndicator::query()->findOrFail($libraryIndicatorId));
         }
 
+        return $this->save($libraryIndicatorId, $input);
+    }
+
+    /**
+     * Add a new indicator to a result from its form: the library entry is
+     * written first, then attached to the result (optionally scoped to one
+     * location row), in one transaction. A refused entry leaves both the
+     * framework and the library unchanged.
+     *
+     * @param  array<string, mixed>  $input
+     *
+     * @throws ValidationException
+     */
+    public function createForResult(Result $result, array $input, ?int $locationId = null): Indicator
+    {
+        Gate::authorize('indicators.create');
+
+        return DB::transaction(function () use ($result, $input, $locationId): Indicator {
+            $entry = $this->save(null, $input);
+
+            $indicator = app(AttachLibraryIndicatorToResult::class)->forResult($result, $entry->id, $locationId);
+            $indicator->update(['unit' => $entry->unit]);
+
+            return $indicator;
+        }, 3);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     *
+     * @throws ValidationException
+     */
+    private function save(?int $libraryIndicatorId, array $input): LibraryIndicator
+    {
         $attributes = $this->attributesFrom($this->validate($input));
 
         return DB::transaction(function () use ($libraryIndicatorId, $attributes): LibraryIndicator {
+            $this->ensureNamesAreAvailable($libraryIndicatorId, $attributes['name_ar'], $attributes['name_en']);
+
             $entry = $libraryIndicatorId === null
                 ? new LibraryIndicator
                 : LibraryIndicator::query()->lockForUpdate()->findOrFail($libraryIndicatorId);
@@ -83,6 +121,42 @@ class SaveLibraryIndicator
 
             return $entry;
         }, 3);
+    }
+
+    /**
+     * Refuse a name another entry already carries, in either language,
+     * ignoring case and repeated whitespace. Read under lockForUpdate() so two
+     * saves of the same name cannot both pass.
+     *
+     * @throws ValidationException
+     */
+    private function ensureNamesAreAvailable(?int $libraryIndicatorId, string $arabicName, ?string $englishName): void
+    {
+        $entries = LibraryIndicator::query()->orderBy('id')->lockForUpdate()->get(['id', 'name_ar', 'name_en']);
+        $current = $entries->find($libraryIndicatorId);
+        $existingNames = [];
+
+        foreach ($entries->except($libraryIndicatorId === null ? [] : [$libraryIndicatorId]) as $entry) {
+            $existingNames[$this->normalizeName($entry->name_ar)] = true;
+            $existingNames[$this->normalizeName($entry->name_en)] = true;
+        }
+
+        foreach (['name_ar' => $arabicName, 'name_en' => $englishName] as $field => $value) {
+            $name = $this->normalizeName($value);
+
+            if ($name !== '' && $name !== $this->normalizeName($current?->{$field}) && isset($existingNames[$name])) {
+                throw ValidationException::withMessages([$field => __('indicator_library.name_already_exists')]);
+            }
+        }
+    }
+
+    /**
+     * The form a name is compared in: trimmed, inner whitespace collapsed,
+     * lower case.
+     */
+    public static function normalizeName(?string $name): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $name ?? '') ?? ''));
     }
 
     /**

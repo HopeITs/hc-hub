@@ -113,7 +113,6 @@ return [
         'reject' => 'Reject',
         'request-changes' => 'Request changes',
         'direct-open' => 'Open directly',
-        'approve-finance' => 'Approve (finance)',
         'submit-without-manager' => 'Submit without a manager',
         'download-cv' => 'Download CV',
         'add-notes' => 'Add notes',

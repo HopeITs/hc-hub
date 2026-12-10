@@ -15,6 +15,8 @@ use Modules\Tracking\Models\Result;
 use Modules\Tracking\Support\Locations\ProjectSuccessor;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -66,6 +68,33 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
     #[Url(except: '')]
     public string $focus = '';
 
+    #[Locked]
+    public ?int $initialIndicatorResultId = null;
+
+    #[Locked]
+    public ?int $initialIndicatorLocationId = null;
+
+    #[Locked]
+    public bool $openIndicatorEntryOnLoad = false;
+
+    /**
+     * A new indicator is added through the library entry dialog of the
+     * embedded quick-form, so it is written to the library and attached in
+     * one step.
+     */
+    public function openCreateModal(): void
+    {
+        Gate::authorize('indicators.create');
+
+        $this->dispatch('add-indicator')->to('indicators.quick-form');
+    }
+
+    #[On('indicator-saved')]
+    public function refreshAfterIndicatorSaved(): void
+    {
+        $this->forgetIndicators();
+        $this->resetPage();
+    }
 
     /**
      * Deep links from the rest of the chain.
@@ -88,11 +117,11 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
 
         if ($create > 0 && Gate::allows('indicators.create')) {
             if ($createForLocation !== null) {
-                $this->openCreateModal();
-                $this->indicatorLocationId = (string) $createForLocation;
+                $this->openIndicatorEntryOnLoad = true;
+                $this->initialIndicatorLocationId = $createForLocation;
             } elseif (Result::query()->whereKey($create)->exists()) {
-                $this->openCreateModal();
-                $this->indicatorResultId = (string) $create;
+                $this->openIndicatorEntryOnLoad = true;
+                $this->initialIndicatorResultId = $create;
             }
         }
 
@@ -313,6 +342,7 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
     @include('tracking::pages.indicators._index-inspect-modal')
 
     @include('tracking::pages.indicators._index-form-modal')
+    <livewire:indicators.quick-form :initial-result-id="$initialIndicatorResultId" :initial-location-id="$initialIndicatorLocationId" :open-on-load="$openIndicatorEntryOnLoad" />
 
     @include('tracking::pages.indicators._index-reading-modal')
 </x-desk.register>

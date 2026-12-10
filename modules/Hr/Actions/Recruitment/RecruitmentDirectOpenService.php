@@ -36,8 +36,8 @@ use Modules\Hr\Support\Recruitment\RecruitmentConfig;
  *
  *   The confirmations are recorded as external, never as approvals. The
  *   timeline must never show that somebody pressed a button they did not
- *   press. The applicable manager and finance steps say who confirmed them,
- *   by what means and when — or that they did not apply. The HR step is the
+ *   press. The manager step says who confirmed it, by what means and when —
+ *   or that it did not apply. The HR step is the
  *   direct-opening action and is never entered a second time.
  *
  *   Who opens it decides whether it still needs a decision. HR Syria's own
@@ -50,7 +50,6 @@ class RecruitmentDirectOpenService
     /** The decisions made outside the system before HR records the opening. */
     private const CONFIRMABLE = [
         WorkflowStepKey::ManagerApproval->value,
-        WorkflowStepKey::FinanceApproval->value,
     ];
 
     /** Requests that still reserve their position for a fill-vacancy decision. */
@@ -183,19 +182,13 @@ class RecruitmentDirectOpenService
     /**
      * The generated lines an opener is asked to fill in.
      *
-     * Manager and, for requests that spend money, finance, reflecting the
-     * decisions made before HR records the opening. Closing a position or an
-     * empty approved seat has no finance line because finance is not part of
-     * either flow.
+     * The manager's decision, made before HR records the opening. Financial
+     * approval left the workflow (M3), so every request type asks the same.
      *
      * @return array<int, int> step keys
      */
     public function confirmableSteps(?int $requestType = null): array
     {
-        if (in_array($requestType, [Type::ClosePosition->value, Type::CloseVacancy->value], true)) {
-            return [WorkflowStepKey::ManagerApproval->value];
-        }
-
         return self::CONFIRMABLE;
     }
 
@@ -203,7 +196,7 @@ class RecruitmentDirectOpenService
      * The external decisions that apply to this requester.
      *
      * A manager decision cannot exist when the requester's position has no
-     * direct manager. Finance remains applicable for request types that use it.
+     * direct manager.
      *
      * @return array<int, int> step keys
      */

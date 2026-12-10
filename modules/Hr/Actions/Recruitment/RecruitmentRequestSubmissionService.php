@@ -64,6 +64,9 @@ class RecruitmentRequestSubmissionService
             $submitted->workflowInstances()->latest('id')->first(),
         );
 
+        // M3: the city's accountants and HR Syria are told, once per version.
+        app(RecruitmentNotifiedParties::class)->inform($submitted, $actor);
+
         return $submitted;
     }
 

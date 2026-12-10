@@ -6,6 +6,7 @@ use App\Models\Role;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
@@ -321,12 +322,14 @@ test('the offer starts from the approved request, marks what HR changed, and tel
         'salary' => '100', 'currency' => Currency::USD->value, 'salaryPer' => SalaryPer::Month->value,
         'contractTypeId' => $this->trial->id, 'place' => ContractPlace::Onsite->value, 'weeklyHours' => 20,
         'startDate' => '2026-12-01', 'endDate' => '2027-02-28',
-    ])->not->toHaveKey('employmentType');
+        // What the request leaves out starts from the contract rules: 20 hours a week is part time.
+        'probationDays' => 90, 'employmentType' => EmploymentType::PartTime->value,
+    ]);
 
     $terms = [
         'contractTypeId' => $this->trial->id, 'salary' => '150.00', 'currency' => Currency::USD->value,
         'salaryPer' => SalaryPer::Month->value, 'startDate' => '2026-12-01', 'endDate' => '2027-02-28',
-        'probationDays' => 0, 'weeklyHours' => 20, 'employmentType' => EmploymentType::PartTime->value,
+        'probationDays' => 90, 'weeklyHours' => 20, 'employmentType' => EmploymentType::PartTime->value,
         'place' => ContractPlace::Onsite->value, 'notes' => 'None.',
     ];
     // Only the pay differs; an equal amount written differently does not.
@@ -343,6 +346,49 @@ test('the offer starts from the approved request, marks what HR changed, and tel
     // The one who acted is never told what he did.
     Notification::assertNotSentTo($this->hr, RecruitmentOfferUpdated::class);
     expect((new RecruitmentOfferUpdated($offer, RecruitmentOfferUpdated::SENT))->toArray($this->requester)['body']['en'])->not->toContain('150');
+});
+
+test('a new offer opens fully prefilled, and a changed default is marked as differing from the request', function () {
+    $vacancy = ($this->approvedVacancy)();
+    [$campaign, $formVersion, $link] = ($this->campaign)($vacancy);
+    $applicant = RecruitmentApplicant::query()->forceCreate([
+        'full_name' => 'Sara Ahmad', 'email_normalized' => 'sara@example.com', 'phone_normalized' => '0912345678',
+        'city_id' => $this->city->id, 'source' => 'public',
+    ]);
+    $application = RecruitmentApplication::query()->forceCreate([
+        'applicant_id' => $applicant->id, 'campaign_id' => $campaign->id, 'vacancy_id' => $vacancy->id,
+        'form_version_id' => $formVersion->id, 'public_link_id' => $link->id, 'email_normalized' => 'sara@example.com',
+        'status' => RecruitmentApplicationStatus::Selected, 'submitted_at' => now(),
+    ]);
+    $this->hr->givePermissionTo(Permission::findOrCreate('recruitment-applicants.manage-offers', 'web'));
+
+    Livewire::actingAs($this->hr)->test('hr::recruitment.offers.form', ['applicationId' => $application->id])
+        ->assertSet('probationDays', 90)
+        ->assertSet('employmentType', EmploymentType::PartTime->value)
+        ->assertSet('notes', '')
+        ->assertSeeHtml('data-testid="offer-from-request"')
+        ->assertDontSee(__('hr_recruitment.applicant_ui.offers.differs_from_request'))
+        ->set('probationDays', 30)
+        ->assertSee(__('hr_recruitment.applicant_ui.offers.differs_from_request'))
+        ->assertSee(__('hr_recruitment.applicant_ui.offers.probation_days'));
+});
+
+test('a direct opening starts from the contract rules alone', function () {
+    // A service contract: category "service" comes from id 5.
+    $service = ContractType::query()->find(5) ?? ContractType::factory()->create(['id' => 5]);
+    $service->forceFill(['name_en' => 'Specific Voluntary Service Contract'])->save();
+
+    expect(ApprovedRequestTerms::defaults())->toBe([
+        'weeklyHours' => 40, 'probationDays' => 90, 'place' => ContractPlace::Onsite->value,
+    ])
+        // A trial ends after the trial months; with a full week it is full time.
+        ->and(ApprovedRequestTerms::defaults(['contractTypeId' => $this->trial->id, 'startDate' => '2027-01-04']))
+        ->toMatchArray(['employmentType' => EmploymentType::FullTime->value, 'endDate' => '2027-04-04'])
+        // A service contract is freelance with no working week, and ends with the year.
+        ->and(ApprovedRequestTerms::defaults(['contractTypeId' => $service->id, 'startDate' => '2027-01-04']))
+        ->toMatchArray(['weeklyHours' => 0, 'employmentType' => EmploymentType::Freelance->value, 'endDate' => '2027-12-31'])
+        // A term already decided is never overwritten.
+        ->and(ApprovedRequestTerms::defaults(['weeklyHours' => 20, 'probationDays' => 30]))->not->toHaveKeys(['weeklyHours', 'probationDays']);
 });
 
 test('a submitted request is re-checked against the requester tree', function () {

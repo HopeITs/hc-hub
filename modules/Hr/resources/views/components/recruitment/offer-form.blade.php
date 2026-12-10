@@ -1,15 +1,19 @@
-@props(['options', 'mode' => 'create', 'differs' => []])
+@props(['options', 'mode' => 'create', 'differs' => [], 'prefilled' => false])
 
 {{-- The offer terms form shared by the create / edit page and the revise page (ManagesJobOfferForm). --}}
 @php
     $muted = 'text-secondary-medium dark:text-ink-muted';
-    $differLabels = ['salary' => 'salary', 'currency' => 'currency', 'salaryPer' => 'salary_per', 'contractTypeId' => 'contract_type', 'employmentType' => 'employment_type', 'place' => 'place', 'weeklyHours' => 'weekly_hours', 'startDate' => 'start_date', 'endDate' => 'end_date'];
+    $differLabels = ['salary' => 'salary', 'currency' => 'currency', 'salaryPer' => 'salary_per', 'contractTypeId' => 'contract_type', 'employmentType' => 'employment_type', 'place' => 'place', 'weeklyHours' => 'weekly_hours', 'startDate' => 'start_date', 'endDate' => 'end_date', 'probationDays' => 'probation_days'];
 @endphp
 
 <form wire:submit="save" class="space-y-6">
     @error('offer')
         <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-primary">{{ $message }}</p>
     @enderror
+
+    @if ($prefilled)
+        <p class="text-sm {{ $muted }}" data-testid="offer-from-request">{{ __('hr_recruitment.applicant_ui.offers.from_request_hint') }}</p>
+    @endif
 
     @if ($differs !== [])
         <p class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">

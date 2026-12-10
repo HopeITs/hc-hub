@@ -82,8 +82,7 @@ class RecruitmentScopeResolver
      */
     public function isOrganizationWide(User $user): bool
     {
-        return Access::activeRoleIs($user, ...RecruitmentConfig::get('recruitment.organization_wide_roles', []))
-            || $this->isFinanceApprover($user);
+        return Access::activeRoleIs($user, ...RecruitmentConfig::get('recruitment.organization_wide_roles', []));
     }
 
     /**
@@ -197,8 +196,20 @@ class RecruitmentScopeResolver
      * @param  Builder<RecruitmentRequest>  $query
      * @return Builder<RecruitmentRequest>
      */
-    public function scopeRequests(Builder $query, User $user): Builder
+    public function scopeRequests(Builder $query, User $user, bool $withNotifiedParties = false): Builder
     {
+        // M3: an accountant of a city also reads that city's submitted
+        // requests. Opt-in, for the request page only: canAccessRequest() and
+        // every scope built on it (vacancies, campaigns, applicants, the
+        // timeline) stay exactly as they were.
+        if ($withNotifiedParties && $this->scopeType($user) !== RecruitmentScopeType::Organization->value
+            && ($cities = app(RecruitmentNotifiedParties::class)->accountantCityIds($user)) !== []) {
+            return $query->where(fn (Builder $either): Builder => $this->scopeRequests($either, $user)
+                ->orWhere(fn (Builder $told): Builder => $told
+                    ->where($told->qualifyColumn('status'), '!=', RecruitmentRequestStatus::Draft->value)
+                    ->whereIn($told->qualifyColumn('scope_city_id'), $cities)));
+        }
+
         // The state-machine contract makes drafts private to their requester.
         $query->where(fn (Builder $drafts) => $drafts
             ->where($query->qualifyColumn('status'), '!=', RecruitmentRequestStatus::Draft->value)
@@ -863,62 +874,6 @@ class RecruitmentScopeResolver
     // --------------------------------------------
 
     /**
-     * Users who may decide the financial step.
-     *
-     * The financial approver is a person, not a role: today whoever holds the
-     * Senior Financial Manager position. A direct user grant remains the
-     * fallback for installations whose position data is not seeded yet; a role
-     * carrying it never turns all its holders into approvers.
-     *
-     * @return array<int, int>
-     */
-    /**
-     * Is this person the financial approver themselves?
-     *
-     * The organisation has one, and when they raise a request there is nobody
-     * else to ask. Sending it to their own step would either stall until they
-     * approved their own request or force a self-approval the module refuses
-     * on principle, so the step is skipped and recorded as skipped.
-     */
-    public function isFinanceApprover(User $user): bool
-    {
-        return in_array((int) $user->getKey(), array_map('intval', $this->financeApproverUserIds()), true);
-    }
-
-    /**
-     * @return array<int, int>
-     */
-    public function financeApproverUserIds(): array
-    {
-        $positionTitle = (string) RecruitmentConfig::get('recruitment.finance_approver_position_title', '');
-
-        if ($positionTitle !== '') {
-            $positionIds = Position::query()
-                ->where('is_active', true)
-                ->where('title_en', $positionTitle)
-                ->pluck('id');
-
-            $positionHolders = User::query()
-                ->whereHas('employee', fn (Builder $profile): Builder => $profile->where('is_active', true))
-                ->whereIn('employee_id', Contract::query()
-                    ->activeNow()
-                    ->whereIn('position_id', $positionIds)
-                    ->select('employee_id'))
-                ->pluck('id')
-                ->map(fn ($id): int => (int) $id)
-                ->all();
-
-            if ($positionHolders !== []) {
-                return array_values(array_unique($positionHolders));
-            }
-        }
-
-        return $this->userIdsWithDirectPermission(
-            RecruitmentConfig::get('recruitment.user_level_permissions.finance_approver'),
-        );
-    }
-
-    /**
      * The HR role that reviews requests for a governorate.
      *
      * The one rule everything else asks, so that who a request is routed to
@@ -1064,24 +1019,6 @@ class RecruitmentScopeResolver
         }
 
         return $user->permissions()->where('name', $permission)->exists();
-    }
-
-    /**
-     * @return array<int, int>
-     */
-    private function userIdsWithDirectPermission(?string $permission): array
-    {
-        if ($permission === null) {
-            return [];
-        }
-
-        return DB::table('model_has_permissions')
-            ->join('permissions', 'permissions.id', '=', 'model_has_permissions.permission_id')
-            ->where('permissions.name', $permission)
-            ->where('model_has_permissions.model_type', (new User)->getMorphClass())
-            ->pluck('model_has_permissions.model_id')
-            ->map(fn ($id): int => (int) $id)
-            ->all();
     }
 
     /**

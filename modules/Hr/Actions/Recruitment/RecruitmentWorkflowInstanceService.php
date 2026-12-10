@@ -104,13 +104,6 @@ class RecruitmentWorkflowInstanceService
             $skipManager = (int) $request->mode === RecruitmentRequestMode::Normal->value
                 && $this->scopes->mayRequestWithoutManagerApproval($requester);
 
-            // The organisation has one financial approver. When they are the
-            // one asking, there is nobody else to ask, so the step is skipped
-            // and said to be skipped rather than waiting on a self-approval
-            // the module refuses anyway.
-            $skipFinance = (int) $request->mode === RecruitmentRequestMode::Normal->value
-                && $this->scopes->isFinanceApprover($requester);
-
             if ((int) $request->mode === RecruitmentRequestMode::Normal->value
                 && ! $skipManager
                 && $this->scopes->approvingManagerPosition($requester) === null) {
@@ -119,10 +112,7 @@ class RecruitmentWorkflowInstanceService
                 ]);
             }
 
-            $skipped = array_values(array_filter([
-                $skipManager ? WorkflowStepKey::ManagerApproval->value : null,
-                $skipFinance ? WorkflowStepKey::FinanceApproval->value : null,
-            ], fn (?int $key): bool => $key !== null));
+            $skipped = $skipManager ? [WorkflowStepKey::ManagerApproval->value] : [];
 
             $currentOrder = (int) ($steps
                 ->first(fn (RecruitmentWorkflowStep $step): bool => ! in_array((int) $step->step_key, $skipped, true))
@@ -142,18 +132,14 @@ class RecruitmentWorkflowInstanceService
 
             foreach ($steps as $step) {
                 if (in_array((int) $step->step_key, $skipped, true)) {
-                    $isManager = (int) $step->step_key === WorkflowStepKey::ManagerApproval->value;
-                    $reason = $isManager
-                        ? WorkflowSkipReason::TopLevelRequester->value
-                        : WorkflowSkipReason::RequesterIsApprover->value;
+                    $reason = WorkflowSkipReason::TopLevelRequester->value;
 
-                    $this->createSkippedStep($instance, $step, $reason, $isManager ? 'manager' : 'finance-approver',
-                        $isManager ? RecruitmentScopeType::DirectReports->value : RecruitmentScopeType::Organization->value);
+                    $this->createSkippedStep($instance, $step, $reason, 'manager', RecruitmentScopeType::DirectReports->value);
                     $this->recordSkippedStepEvent($request, $requestVersion, $instance, $step, $reason);
 
                     $resolutionMeta[(string) $step->step_key] = [
                         'skipped' => true,
-                        'reason' => $isManager ? 'top_level_requester' : 'requester_is_approver',
+                        'reason' => 'top_level_requester',
                     ];
 
                     continue;

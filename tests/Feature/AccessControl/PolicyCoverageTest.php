@@ -79,6 +79,7 @@ use Modules\Hr\Models\RecruitmentPrivacyAudit;
 use Modules\Hr\Models\RecruitmentRejectionNotice;
 use Modules\Hr\Models\RecruitmentRequestComment;
 use Modules\Hr\Models\RecruitmentRequestExternalConfirmation;
+use Modules\Hr\Models\RecruitmentRequestNotifiedParty;
 use Modules\Hr\Models\RecruitmentRequestPositionDetail;
 use Modules\Hr\Models\RecruitmentRequestVersion;
 use Modules\Hr\Models\RecruitmentWorkflowDefinition;
@@ -228,6 +229,7 @@ function modelsGuardedWithoutPolicy(): array
         RecruitmentRejectionNotice::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentRejectionNoticeService after a rejection by RecruitmentApplicationStatusService, and by its job.'],
         RecruitmentRequestComment::class => ['recruitment-requests', 'Part of its recruitment request (RecruitmentRequestPolicy): copied in by hub:import-hr, never written here.'],
         RecruitmentRequestExternalConfirmation::class => ['recruitment-requests', 'Part of its recruitment request: written only by RecruitmentDirectOpenService under the directOpen ability.'],
+        RecruitmentRequestNotifiedParty::class => ['recruitment-requests', 'Part of its recruitment request: written only by RecruitmentNotifiedParties on submit, read through RecruitmentRequestPolicy::view.'],
         RecruitmentRequestPositionDetail::class => ['recruitment-requests', 'Part of its recruitment request: written only by RecruitmentRequestSubmissionService under RecruitmentRequestPolicy (submit, cancel).'],
         RecruitmentRequestVersion::class => ['recruitment-requests', 'A version of its recruitment request: written only by RecruitmentRequestSubmissionService under RecruitmentRequestPolicy (submit, cancel).'],
         RecruitmentWorkflowDefinition::class => ['recruitment-requests', 'The approval template: copied in by hub:import-hr and read by RecruitmentWorkflowInstanceService; never edited from a page.'],

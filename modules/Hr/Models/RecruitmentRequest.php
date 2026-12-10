@@ -148,6 +148,16 @@ class RecruitmentRequest extends Model
     }
 
     /**
+     * The accountants and HR Syria told of each submitted version (M3).
+     *
+     * @return HasMany<RecruitmentRequestNotifiedParty, $this>
+     */
+    public function notifiedParties(): HasMany
+    {
+        return $this->hasMany(RecruitmentRequestNotifiedParty::class, 'request_id');
+    }
+
+    /**
      * @return HasOne<Vacancy, $this>
      */
     public function vacancy(): HasOne
@@ -199,8 +209,8 @@ class RecruitmentRequest extends Model
      * @param  Builder<RecruitmentRequest>  $query
      * @return Builder<RecruitmentRequest>
      */
-    public function scopeVisibleTo(Builder $query, User $user): Builder
+    public function scopeVisibleTo(Builder $query, User $user, bool $withNotifiedParties = false): Builder
     {
-        return app(RecruitmentScopeResolver::class)->scopeRequests($query, $user);
+        return app(RecruitmentScopeResolver::class)->scopeRequests($query, $user, $withNotifiedParties);
     }
 }

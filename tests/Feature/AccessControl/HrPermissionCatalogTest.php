@@ -50,7 +50,7 @@ function permissionsBeforeTheCatalogHeldHr(): array
         'recruitment-applicants.view-offer-salary', 'recruitment-applicants.view-offers', 'recruitment-campaigns.manage', 'recruitment-campaigns.view',
         'recruitment-forms.manage', 'recruitment-forms.view', 'recruitment-indicators.manage', 'recruitment-job-posts.manage',
         'recruitment-job-posts.view', 'recruitment-links.manage', 'recruitment-links.view', 'recruitment-requests.approve',
-        'recruitment-requests.approve-finance', 'recruitment-requests.cancel', 'recruitment-requests.direct-open', 'recruitment-requests.export',
+        'recruitment-requests.cancel', 'recruitment-requests.direct-open', 'recruitment-requests.export',
         'recruitment-requests.manage', 'recruitment-requests.reject', 'recruitment-requests.request-changes', 'recruitment-requests.submit',
         'recruitment-requests.submit-without-manager', 'recruitment-requests.view', 'recruitment-vacancies.manage', 'recruitment-vacancies.view',
         'report-templates.manage', 'reports.aggregate', 'reports.approve', 'reports.create',
@@ -75,7 +75,7 @@ test('syncing an empty database creates every permission the hub held before HR 
 
     $created = Permission::query()->where('guard_name', 'web')->pluck('name')->all();
 
-    expect(permissionsBeforeTheCatalogHeldHr())->toHaveCount(190)
+    expect(permissionsBeforeTheCatalogHeldHr())->toHaveCount(189)
         ->and(array_values(array_diff(permissionsBeforeTheCatalogHeldHr(), $created)))->toBe([]);
 });
 

@@ -168,15 +168,13 @@ class RecruitmentApprovalTrack
     {
         $keys = (int) $request->mode === RecruitmentRequestMode::DirectHr->value
             ? [WorkflowStepKey::HrSyriaDirectOpenApproval->value]
-            : [WorkflowStepKey::ManagerApproval->value, WorkflowStepKey::FinanceApproval->value, WorkflowStepKey::GovernorateHrApproval->value];
+            : [WorkflowStepKey::ManagerApproval->value, WorkflowStepKey::GovernorateHrApproval->value];
 
-        $scopes = app(RecruitmentScopeResolver::class);
         $requester = $request->requester;
 
-        $skips = $requester === null ? [] : array_values(array_filter([
-            $scopes->mayRequestWithoutManagerApproval($requester) ? WorkflowStepKey::ManagerApproval->value : null,
-            $scopes->isFinanceApprover($requester) ? WorkflowStepKey::FinanceApproval->value : null,
-        ], fn (?int $key): bool => $key !== null));
+        $skips = $requester !== null && app(RecruitmentScopeResolver::class)->mayRequestWithoutManagerApproval($requester)
+            ? [WorkflowStepKey::ManagerApproval->value]
+            : [];
 
         return collect($keys)
             ->reject(fn (int $key): bool => in_array($key, $skips, true))
