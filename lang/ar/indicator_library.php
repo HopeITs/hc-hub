@@ -115,4 +115,7 @@ return [
     'reactivate' => 'تشغيل',
     'cannot_delete_in_use' => 'مستعمل، لذلك لا يمكن حذفه',
     'more_actions_for_name' => 'المزيد من الإجراءات لـ :name',
+    'existing_indicators' => 'ابحث في المؤشرات الموجودة',
+    'more_options' => 'خيارات إضافية',
+    'name_already_exists' => 'اسم المؤشر موجود بالفعل. اختره من المكتبة.',
 ];

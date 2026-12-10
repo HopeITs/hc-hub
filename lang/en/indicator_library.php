@@ -115,4 +115,7 @@ return [
     'reactivate' => 'Switch on',
     'cannot_delete_in_use' => 'In use, so it cannot be deleted',
     'more_actions_for_name' => 'More actions for :name',
+    'existing_indicators' => 'Search existing indicators',
+    'more_options' => 'More options',
+    'name_already_exists' => 'This indicator name already exists. Choose it from the library.',
 ];

@@ -57,7 +57,7 @@ it('gives two saves at the same program and level different codes', function () 
     $input = libraryIndicatorInput(['institutional' => false, 'program_id' => $programId, 'level_ref' => 'OP1.2']);
 
     $first = app(SaveLibraryIndicator::class)->handle(null, $input);
-    $second = app(SaveLibraryIndicator::class)->handle(null, $input);
+    $second = app(SaveLibraryIndicator::class)->handle(null, [...$input, 'name_en' => 'A second indicator', 'name_ar' => 'مؤشر ثان']);
 
     expect([$first->code, $second->code])->toBe(['002.OP1.2.1', '002.OP1.2.2']);
 });
