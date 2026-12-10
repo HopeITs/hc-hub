@@ -353,3 +353,12 @@ test('every page under a sidebar group carries its own icon, like hc-hr', functi
     expect($grouped)->toBeGreaterThan(0)
         ->and(substr_count($html, 'dk-side-sub-ic'))->toBe($grouped);
 });
+
+test('the sidebar says which role its menu belongs to, as hc-hr\'s "Acting as" line', function () {
+    $user = User::factory()->role('Team Member')->create();
+
+    $this->actingAs($user)->get(route('tasks.index'))
+        ->assertOk()
+        ->assertSee('data-side-role', false)
+        ->assertSeeText(__('navigation.acting_as').': '.$user->primaryRole()->label());
+});

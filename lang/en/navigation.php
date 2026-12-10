@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'acting_as' => 'Acting as',
     'activity_log' => 'Activity Log',
     'administration' => 'Administration',
     'application_navigation' => 'Application navigation',

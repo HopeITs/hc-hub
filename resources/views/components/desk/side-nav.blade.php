@@ -70,6 +70,11 @@
         </a>
     </div>
 
+    {{-- Which role the menu belongs to, as hc-hr's "Acting as" line under its logo. --}}
+    @if ($sideRole = $user->primaryRole())
+        <p class="dk-side-role" data-side-role>{{ __('navigation.acting_as') }}: <strong dir="auto">{{ $sideRole->label() }}</strong></p>
+    @endif
+
     <button type="button" class="dk-side-toggle" x-on:click="toggle()" x-bind:aria-expanded="expanded.toString()" x-bind:aria-label="expanded ? @js(__('navigation.collapse_sidebar')) : @js(__('navigation.expand_sidebar'))" data-side-nav-toggle>
         <flux:icon.chevron-right variant="micro" class="dk-side-chev size-4" />
     </button>
