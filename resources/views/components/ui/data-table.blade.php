@@ -10,7 +10,7 @@
         @if ($caption)
             <caption class="sr-only">{{ $caption }}</caption>
         @endif
-        <thead class="@max-3xl:hidden border-b border-board-line bg-ground">
+        <thead class="@max-3xl:hidden border-b border-board-line bg-ground" data-ui-table-head>
             <tr class="[&>th]:text-th [&>th]:font-bold [&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-secondary-medium [&>th]:dark:text-ink-faint">
                 {{ $head }}
             </tr>

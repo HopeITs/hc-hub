@@ -7,11 +7,11 @@
 {{-- The bordered card (W-29): radius and border from the panel tokens. clip=false keeps sticky children working (overflow-hidden would trap them). --}}
 <{{ $tag }} data-panel {{ $attributes->class(['rounded-panel border border-panel-border bg-white shadow-card dark:bg-surface-1 dark:shadow-raised', 'overflow-hidden' => $clip, 'relative' => $loadingTarget])->merge($loadingTarget ? ['wire:loading.delay.attr' => 'aria-busy', 'wire:target' => $loadingTarget] : []) }}>
     @if ($title !== null || isset($toolbar))
-        <div class="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-panel-border px-4 py-3">
+        <div class="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-panel-border px-4 py-3" data-panel-head>
             <div class="min-w-0">
                 @if ($title !== null)
                     <div class="flex items-center gap-2">
-                        <p class="truncate text-base font-bold text-secondary-dark dark:text-ink">{{ $title }}</p>
+                        <p class="truncate text-base font-bold text-secondary-dark dark:text-ink" data-panel-title>{{ $title }}</p>
                         @if ($count !== null)
                             <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-secondary-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-secondary-dark dark:bg-surface-2 dark:text-ink">{{ $count }}</span>
                         @endif

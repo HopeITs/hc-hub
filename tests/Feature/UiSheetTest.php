@@ -18,7 +18,7 @@ test('the component sheet shows every section to a signed-in person', function (
         ->assertOk()
         ->assertSee('data-testid="ui-sheet"', false)
         ->assertSee(['data-ui-section="status"', 'data-ui-section="buttons"', 'data-ui-section="forms"', 'data-ui-section="table"', 'data-ui-section="empty"'], false)
-        ->assertSee('data-invalid', false);
+        ->assertSee(['data-invalid', 'data-panel-head', 'data-panel-title', 'data-ui-empty-icon'], false);
 });
 
 test('the component sheet asks a guest to sign in', function () {

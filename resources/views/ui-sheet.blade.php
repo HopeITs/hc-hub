@@ -117,10 +117,20 @@
         <div class="grid gap-6 sm:grid-cols-2">
             <div class="flex flex-col gap-6">
                 {{-- Card --}}
-                <div data-ui-section="card">
-                    <h2 class="{{ $h2 }} mb-3">Card</h2>
+                <div class="flex flex-col gap-4" data-ui-section="card">
+                    <h2 class="{{ $h2 }}">Card</h2>
                     <x-ui.panel title="Leave balance">
                         <p class="p-5 text-body text-ink-muted">12 days left this year.</p>
+                    </x-ui.panel>
+                    <x-ui.panel title="Contracts" :count="2">
+                        <x-ui.data-table>
+                            <x-slot:head>
+                                <th>Contract</th>
+                                <th>Ends</th>
+                            </x-slot:head>
+                            <tr><x-ui.data-table.cell label="Contract">Full time</x-ui.data-table.cell><x-ui.data-table.cell label="Ends">2027-03-31</x-ui.data-table.cell></tr>
+                            <tr><x-ui.data-table.cell label="Contract">Consultancy</x-ui.data-table.cell><x-ui.data-table.cell label="Ends">2026-12-31</x-ui.data-table.cell></tr>
+                        </x-ui.data-table>
                     </x-ui.panel>
                 </div>
             </div>
@@ -128,12 +138,14 @@
             {{-- Empty state --}}
             <div data-ui-section="empty">
                 <h2 class="{{ $h2 }} mb-3">Empty state</h2>
-                <x-ui.panel>
-                    <x-ui.empty-state icon="users" heading="No requests yet" body="Requests you send appear here.">
-                        <x-slot:action>
-                            <x-ui.button tone="primary" size="icon" icon="plus" label="Add" />
-                        </x-slot:action>
-                    </x-ui.empty-state>
+                <x-ui.empty-state icon="users" heading="No requests yet" body="Requests you send appear here.">
+                    <x-slot:action>
+                        <x-ui.button tone="primary" size="icon" icon="plus" label="Add" />
+                    </x-slot:action>
+                </x-ui.empty-state>
+                <h2 class="{{ $h2 }} mb-3 mt-6">Empty state in a panel</h2>
+                <x-ui.panel title="Requests">
+                    <x-ui.empty-state icon="inbox" heading="Nothing here yet" body="New requests appear here." />
                 </x-ui.panel>
             </div>
         </div>

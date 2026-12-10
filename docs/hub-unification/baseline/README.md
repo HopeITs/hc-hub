@@ -19,6 +19,7 @@
 | `hc-hr-pages.json` / `hub-pages.json` | قوائم الصفحات التي يزورها السكربت |
 | `*-timings-*.json` | القياسات الخام |
 | `capture.mjs` · `inventory.py` · `compare.py` | الأدوات، لإعادة القياس بعد كل مرحلة |
+| [compare-ui.md](compare-ui.md) · `compare-ui.mjs` | معيار المرحلة 2: يقارن الحجم والحواف والألوان والخط لـ 26 زوجاً من المكوّنات بين صفحتي `/_ui`، فاتح وداكن (يحتاج المفتاح شغّالاً في الـ hub) |
 
 **الصور المرجعية:** 810 صورة في `storage/app/ui-baseline/hc-hr/<en|ar>/<حالة>/<صفحة>.png` (98 MB).
 الحالات: `light-open`، `light-closed`، `dark-open`، `dark-closed` (1440×900)، و `mobile` (390×844). 81 صفحة × 10.
