@@ -124,7 +124,8 @@ test('shape tokens define the four radii and the three ink-tinted elevations, an
 
 test('no stylesheet sets a literal border radius outside the documented exceptions', function () {
     // Exceptions: 0 / 50% / inherit, plus fixed shapes with no token (sheet top corners, the bell sheet, the gauge arcs).
-    $allowed = ['16px 16px 0 0', '1.5rem 1.5rem 0 0', '0 0 22px 22px', '76px 76px 0 0', '60px 60px 0 0'];
+    // The top bar's icon island copies hc-hr's header: an 18px track holding 14px buttons.
+    $allowed = ['16px 16px 0 0', '1.5rem 1.5rem 0 0', '0 0 22px 22px', '76px 76px 0 0', '60px 60px 0 0', '18px', '14px'];
     $tokenOrZero = '(?:var\(--(?:radius-(?:inset|control|surface|round|panel)|panel-r|prog-radius|qa-r)\)|0|50%|inherit)';
     $offenders = [];
 
@@ -386,7 +387,7 @@ test('readable text never uses the faint grey: it is for icons, borders and disa
     // The text roles (labels, meta, captions, headers, hints, empty states) of the Desk and the annual plan.
     $textRoles = [
         'desk.css' => ['.dk-eyebrow', '.dk-muted', '.dk-tl-legend'],
-        'desk-shell.css' => ['.dk-where-g span', '.dk-pal-in input::placeholder'],
+        'desk-shell.css' => ['.dk-pal-in input::placeholder'],
         'desk-story.css' => ['.dk-prog-stat-n.dk-muted', '.dk-ptk-card-n small'],
     ];
 
@@ -594,5 +595,5 @@ test('small controls reach 44px by hit area on a coarse pointer only, and the li
     }
 
     expect(file_get_contents($css.'flux-overrides.css'))->toContain(':root:not(.dark) [data-flux-pagination] .text-zinc-400:not(:hover) {')
-        ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-tools .dk-iconbtn.dk-seg-lang { color: var(--ink-2) !important; }');
+        ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-top-lang .dk-iconbtn { min-width: 36px; height: 36px;');
 });

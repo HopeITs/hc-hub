@@ -781,9 +781,8 @@ document.addEventListener('alpine:init', () => {
         },
 
         /**
-         * The sidebar and the top bar's "where am I" follow the tab in front: its page lights up
-         * (and its group in the icon rail), and the crumb reads "Your desk › page". Back on the
-         * Desk, both return to what the server drew. Only classes and text move: nothing reloads.
+         * The sidebar follows the tab in front: its page lights up (and its group in the icon rail).
+         * Back on the Desk, it returns to what the server drew. Only classes move: nothing reloads.
          */
         syncChrome() {
             const tab = this.active === 'desk' ? null : this.tabs.find((each) => each.id === this.active);
@@ -798,31 +797,7 @@ document.addEventListener('alpine:init', () => {
                 el.removeAttribute('data-tab-dimmed');
             });
 
-            const where = document.querySelector('[data-top-where]');
-            const group = where?.querySelector('.dk-where-g span');
-            const page = where?.querySelector('.dk-where-p a');
-
-            if (group && page && where.dataset.deskGroup === undefined) {
-                where.dataset.deskGroup = group.textContent;
-                where.dataset.deskPage = page.textContent;
-            }
-
-            if (! tab) {
-                if (group && page && where.dataset.deskGroup !== undefined) {
-                    group.textContent = where.dataset.deskGroup;
-                    page.textContent = where.dataset.deskPage;
-                    page.setAttribute('aria-current', 'page');
-                }
-
-                return;
-            }
-
-            if (group && page) {
-                group.textContent = where.dataset.deskPage;
-                page.textContent = tab.title;
-            }
-
-            if (! side) {
+            if (! tab || ! side) {
                 return;
             }
 

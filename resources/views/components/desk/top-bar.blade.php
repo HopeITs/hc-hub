@@ -7,8 +7,6 @@
     $current = \App\Enums\Locale::current();
     $other = $current === \App\Enums\Locale::Arabic ? \App\Enums\Locale::English : \App\Enums\Locale::Arabic;
     $otherName = $other === \App\Enums\Locale::Arabic ? 'العربية' : 'English';
-    $routeName = request()->route()?->getName() ?? '';
-    $where = $user ? app(\App\Support\Desk\Destinations::class)->currentFor($user, $routeName) : null;
     $guidelineUrl = 'https://docs.google.com/document/d/1-cQQQrmqRirFbkwU22RL9YkpIY1_D8n8/edit';
     $reportUrl = 'https://forms.gle/5QfGGarkeejAe3HS6';
     /* "View as role": offered only to someone who really holds two roles or more. */
@@ -17,9 +15,9 @@
 @endphp
 
 {{--
-    The top bar, in three zones: where you are (the page's sidebar group and link on a dot-thread),
-    the Ask bar (with the Panels button on My desk), then the bell, the Help menu (tour, guide, report
-    a problem, install), the language and theme pair, and the avatar menu. Below 560px the language
+    The top bar, as hc-hr's header: the menu button and logo mark (narrow screens only),
+    the Ask bar (with the Panels button on My desk), then the other language, hc-hr's icon island (chat, bell,
+    Help menu, theme) and the avatar menu. Below 560px the language
     and theme pair moves into the avatar menu. The bar gains a shadow once the page scrolls (top-bar.js).
 --}}
 <header class="dk-top dk-scope" data-desk-top-bar data-top-bar-actions>
@@ -33,17 +31,6 @@
                 <img src="{{ asset('logo-hub-icon.svg') }}" alt="" data-no-dim />
             </a>
 
-            @if ($where)
-                <nav class="dk-where" aria-label="{{ __('ui.breadcrumb') }}" data-top-where>
-                    <ol>
-                        <li class="dk-where-g"><i aria-hidden="true"></i><span>{{ $where['group_label'] }}</span></li>
-                        <li class="dk-where-p">
-                            <i aria-hidden="true"></i>
-                            <a href="{{ route($where['route']) }}" wire:navigate @if ($where['route'] === $routeName) aria-current="page" @endif>{{ $where['label'] }}</a>
-                        </li>
-                    </ol>
-                </nav>
-            @endif
         </div>
 
         <div class="dk-top-find">
@@ -64,6 +51,14 @@
         </div>
 
         <div class="dk-top-end">
+            {{-- The other language as text, before the icon island, as in hc-hr's header. --}}
+            <form method="POST" action="{{ route('locale.update') }}" class="dk-top-lang" data-locale-toggle>
+                @csrf
+                <button type="submit" name="locale" value="{{ $other->value }}" class="dk-iconbtn dk-tip dk-seg-lang" aria-label="{{ __('desk.switch_language_to', ['language' => $otherName]) }}" data-tip="{{ $otherName }}" lang="{{ $other->value }}">
+                    {{ $other === \App\Enums\Locale::Arabic ? 'ع' : 'EN' }}
+                </button>
+            </form>
+
             <div class="dk-tools" role="group" aria-label="{{ __('navigation.tools') }}" data-desk-tools>
                 @if ($showsInbox && config('chat.enabled'))
                     <livewire:hr.chat.header-button />
@@ -108,13 +103,6 @@
                 </div>
 
                 <div class="dk-seg" role="group" aria-label="{{ __('navigation.display') }}">
-                    <form method="POST" action="{{ route('locale.update') }}" class="contents" data-locale-toggle>
-                        @csrf
-                        <button type="submit" name="locale" value="{{ $other->value }}" class="dk-iconbtn dk-tip dk-seg-lang" aria-label="{{ __('desk.switch_language_to', ['language' => $otherName]) }}" data-tip="{{ $otherName }}" lang="{{ $other->value }}">
-                            {{ $other === \App\Enums\Locale::Arabic ? 'ع' : 'EN' }}
-                        </button>
-                    </form>
-
                     <button type="button" class="dk-iconbtn dk-tip dk-seg-theme" x-data x-on:click="hcToggleAppearance()" aria-label="{{ __('common.appearance') }}" data-tip="{{ __('common.appearance') }}" data-theme-toggle>
                         <flux:icon.sun variant="outline" class="size-[18px]" x-show="! $flux.dark" x-cloak />
                         <flux:icon.moon variant="outline" class="size-[18px]" x-show="$flux.dark" x-cloak />

@@ -268,17 +268,11 @@ test('the current page is the sidebar link it lights up, a register lighting up 
         ->and($destinations->currentFor($user, 'notifications.index'))->toBeNull();
 });
 
-test('the top bar says where you are: the sidebar group, then the current page', function () {
+test('the top bar carries no breadcrumb, as in hc-hr\'s header: the sidebar shows where you are', function () {
     $html = $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('projects.index'))->assertOk()->getContent();
     $xpath = new DOMXPath(tap(new DOMDocument, fn (DOMDocument $document) => $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING)));
 
-    $where = $xpath->query('//*[@data-desk-top-bar]//nav[@data-top-where]')->item(0);
-    $page = $xpath->query('.//a', $where)->item(0);
-
-    expect(trim($xpath->query('.//li[1]', $where)->item(0)->textContent))->toBe(__('navigation.group_projects_delivery'))
-        ->and(trim($page->textContent))->toBe(__('common.projects'))
-        ->and($page->getAttribute('href'))->toBe(route('projects.index'))
-        ->and($page->getAttribute('aria-current'))->toBe('page');
+    expect($xpath->query('//*[@data-desk-top-bar]//nav[@data-top-where]'))->toHaveCount(0);
 });
 
 test('the help menu holds the tour, the guideline and the bug report behind one button', function () {
