@@ -88,7 +88,9 @@ class BoardArchiveImporter
                 ]);
             });
         } catch (Throwable $exception) {
-            Storage::disk(self::DISK)->delete($path);
+            if ($path !== false) {
+                Storage::disk(self::DISK)->delete($path);
+            }
 
             throw $exception;
         }

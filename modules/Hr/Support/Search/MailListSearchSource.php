@@ -48,7 +48,7 @@ final class MailListSearchSource implements SearchSource
             return [];
         }
 
-        return MailList::query()
+        return array_values(MailList::query()
             ->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
                 ->where(Like::word('name', $word))
                 ->orWhere(Like::word('address', $word)), acrossLayouts: false))
@@ -61,6 +61,6 @@ final class MailListSearchSource implements SearchSource
                 'context' => $list->address,
                 'href' => route('hr.mail-lists.index'),
             ])
-            ->all();
+            ->all());
     }
 }

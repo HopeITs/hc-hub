@@ -72,7 +72,7 @@ final class FolderAccess
                 return self::OWNER;
             }
 
-            $best = $this->better($best, $current->users()->whereKey($user->id)->first()?->pivot?->role);
+            $best = $this->better($best, $current->users()->whereKey($user->id)->first()?->pivot?->getAttribute('role'));
 
             foreach ($current->loadMissing('groupShares')->groupShares as $share) {
                 if (in_array((int) $share->group_id, $groups[$share->group_type] ?? [], true)) {

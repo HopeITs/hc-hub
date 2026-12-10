@@ -171,7 +171,7 @@ class AttendanceImporter
      * Who each device number is: a hand-made link first, then the employee whose ID it is.
      *
      * @param  list<string>  $numbers
-     * @return array<string, Employee>
+     * @return array<int|string, Employee>
      */
     public function employeesFor(array $numbers): array
     {

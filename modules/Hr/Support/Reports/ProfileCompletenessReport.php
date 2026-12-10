@@ -74,9 +74,13 @@ class ProfileCompletenessReport
 
         $count = $people->count();
         $complete = $people->filter(fn (array $p): bool => $p['missing'] === []);
-        $listed = $people->reject(fn (array $p): bool => $p['missing'] === [])
-            ->when($this->missing && isset($labels[$this->missing]), fn (Collection $c) => $c->filter(fn (array $p): bool => in_array($this->missing, $p['missing'], true)))
-            ->sortBy([['percent', 'asc'], ['name', 'asc']])->values();
+        $listed = $people->reject(fn (array $p): bool => $p['missing'] === []);
+
+        if ($this->missing && isset($labels[$this->missing])) {
+            $listed = $listed->filter(fn (array $p): bool => in_array($this->missing, $p['missing'], true));
+        }
+
+        $listed = $listed->sortBy([['percent', 'asc'], ['name', 'asc']])->values();
 
         return [
             'people' => $count,

@@ -113,7 +113,9 @@ final class WorkPresence
         }
 
         foreach ($this->reasons($viewer, $offline, $now) as $employeeId => $reason) {
-            $result[$employeeId]['label'] = (string) __('hr_presence.'.$reason);
+            if (isset($result[$employeeId])) {
+                $result[$employeeId]['label'] = (string) __('hr_presence.'.$reason);
+            }
         }
 
         return $result;
@@ -165,7 +167,7 @@ final class WorkPresence
             return [];
         }
 
-        $visible = array_map('intval', $contracts->keys()->all());
+        $visible = array_values(array_map('intval', $contracts->keys()->all()));
         $onLeave = $this->onLeave($visible, $now);
         $local = $now->setTimezone(ClockCard::Timezone);
         $holidays = $this->holidaysOn($local);
@@ -273,7 +275,7 @@ final class WorkPresence
     {
         $position = $contract->position;
         $programId = (int) $position?->program_id;
-        $cityId = (int) ($position?->center?->city_id ?? $position?->city_id);
+        $cityId = (int) ($position?->center->city_id ?? $position?->city_id);
 
         return $holidays->contains(fn (Holiday $holiday): bool => $holiday->isNational()
             || ($programId > 0 && $cityId > 0 && $holiday->projects->contains(

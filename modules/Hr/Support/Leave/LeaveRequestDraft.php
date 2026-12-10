@@ -104,12 +104,12 @@ final class LeaveRequestDraft
         $rules = [
             'type' => ['required', Rule::in([LeaveWindow::DAY, LeaveWindow::HOUR])],
             'reason' => ['required', 'string', 'min:3', 'max:2000'],
-            'leave_balance_id' => array_values(array_filter([
+            'leave_balance_id' => array_filter([
                 'bail',
                 'required',
                 Rule::exists('leave_balances', 'id')->where('contract_id', $contractId ?? 0),
                 $eligibility,
-            ])),
+            ]),
             'alternative_employee' => ['nullable', Rule::in($alternativeIds)],
         ];
 
@@ -354,6 +354,8 @@ final class LeaveRequestDraft
     /**
      * The employee the request is about: the edited request's owner, else
      * the employee HR picked (inside its governorates), else the actor.
+     *
+     * @return Builder<Employee>
      */
     public static function employeeQuery(): Builder
     {

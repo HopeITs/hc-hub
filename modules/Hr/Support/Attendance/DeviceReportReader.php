@@ -67,7 +67,7 @@ class DeviceReportReader
         $head = (string) file_get_contents($path, false, null, 0, 8);
 
         // A raw Excel 5 stream starts with a BOF record (0x0809 / 0x0409 / 0x0209).
-        if (strlen($head) >= 4 && in_array(unpack('v', $head)[1], [0x0809, 0x0409, 0x0209], true)) {
+        if (strlen($head) >= 4 && in_array($this->unsignedShort($head), [0x0809, 0x0409, 0x0209], true)) {
             return $this->readRawLabels($path);
         }
 
@@ -126,6 +126,13 @@ class DeviceReportReader
         }
     }
 
+    private function unsignedShort(string $bytes): int
+    {
+        $unpacked = unpack('v', $bytes);
+
+        return $unpacked === false ? 0 : $unpacked[1];
+    }
+
     private function workbookCell(mixed $value): string
     {
         return $value instanceof DateTimeInterface ? $value->format('d/m/Y H:i') : trim((string) $value);
@@ -145,8 +152,8 @@ class DeviceReportReader
         $table = [];
 
         while ($pos + 4 <= $size) {
-            $id = unpack('v', substr($data, $pos, 2))[1];
-            $len = unpack('v', substr($data, $pos + 2, 2))[1];
+            $id = $this->unsignedShort(substr($data, $pos, 2));
+            $len = $this->unsignedShort(substr($data, $pos + 2, 2));
             $body = substr($data, $pos + 4, $len);
             $pos += 4 + $len;
 
@@ -154,8 +161,8 @@ class DeviceReportReader
                 continue;
             }
 
-            $row = unpack('v', substr($body, 0, 2))[1];
-            $col = unpack('v', substr($body, 2, 2))[1];
+            $row = $this->unsignedShort(substr($body, 0, 2));
+            $col = $this->unsignedShort(substr($body, 2, 2));
             $text = substr($body, 8, ord($body[7]));
 
             $table[$row][$col] = preg_match('/[\x80-\xFF]/', $text)

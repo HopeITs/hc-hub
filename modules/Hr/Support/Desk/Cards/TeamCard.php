@@ -26,7 +26,7 @@ final class TeamCard extends HrCard
         return $user->employee_id !== null;
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.leave.team-calendar';
     }
@@ -60,7 +60,7 @@ final class TeamCard extends HrCard
     }
 
     /**
-     * @return Collection<int, array{id: int, name: string, words: string, title: string, manager: bool}>
+     * @return Collection<int, array{id: int, name: string, words: string, title: string, grade: int, manager: bool}>
      */
     private function members(User $user): Collection
     {
@@ -80,10 +80,10 @@ final class TeamCard extends HrCard
 
             $row = fn (Contract $contract, bool $isManager): array => [
                 'id' => (int) $contract->employee_id,
-                'name' => (string) ($contract->employee?->name ?? '—'),
+                'name' => (string) ($contract->employee->name ?? '—'),
                 'words' => (string) $contract->employee?->secondary_name,
                 'title' => (string) ($contract->position?->{$title} ?: $contract->position?->title_en),
-                'grade' => (int) ($contract->position?->jobLevel?->grade ?? 999),
+                'grade' => (int) ($contract->position?->jobLevel->grade ?? 999),
                 'manager' => $isManager,
             ];
 

@@ -48,7 +48,7 @@ final class RecruitmentRequestSearchSource implements SearchSource
             return [];
         }
 
-        return RecruitmentRequest::query()
+        return array_values(RecruitmentRequest::query()
             ->visibleTo($user)
             ->where('request_number', 'like', Like::contains($term))
             ->orderByDesc('id')
@@ -59,6 +59,6 @@ final class RecruitmentRequestSearchSource implements SearchSource
                 'context' => (string) $request->created_at?->format('d/m/Y'),
                 'href' => route('hr.recruitment.requests.show', ['requestId' => $request->id]),
             ])
-            ->all();
+            ->all());
     }
 }

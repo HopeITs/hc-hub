@@ -31,7 +31,7 @@ final class EndingContractsCard extends HrCard
         return $user->can('contracts.view');
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.contracts.index';
     }
@@ -79,7 +79,7 @@ final class EndingContractsCard extends HrCard
             return $this->shaped(
                 $this->row(
                     'ec-'.$contract->id,
-                    (string) ($contract->employee?->name ?? '—'),
+                    (string) ($contract->employee->name ?? '—'),
                     trim(implode(' · ', array_filter([(string) ($position?->{$title} ?: $position?->title_en), $position?->department_id === null ? '' : Department::nameOf((int) $position->department_id), City::nameOf($contract->employee?->city_id === null ? null : (int) $contract->employee->city_id)]))),
                     ['label' => $this->away($contract->end_date), 'tone' => $tone],
                     $this->link('hr.contracts.show', $contract->id) ?: $this->link('hr.contracts.index'),

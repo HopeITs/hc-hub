@@ -113,7 +113,7 @@ final class DigitalId
     public static function cardContract(Employee $employee): ?Contract
     {
         $rank = fn (Contract $contract): array => [
-            $contract->position?->jobLevel?->grade ?? PHP_INT_MAX,
+            $contract->position?->jobLevel->grade ?? PHP_INT_MAX,
             $contract->isTrial() ? 1 : 0,
             -($contract->start_date?->getTimestamp() ?? 0),
             -(int) $contract->getKey(),

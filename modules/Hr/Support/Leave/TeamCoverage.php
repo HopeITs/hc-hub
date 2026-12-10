@@ -36,6 +36,9 @@ use Modules\Hr\Support\Settings\HrAccess;
  *
  * Projections are plain arrays: no model, no reason, no reject reason, no
  * balance, no pay field ever leaves this class (§4.4 "never" list).
+ *
+ * @phpstan-type Context array{positions: Collection<int, Position>, positionIds: list<int>, departmentIds: list<int>, centerIds: list<int>, managerPositionIds: list<int>, pmPositions: Collection<int, Position>, pmProgramIds: list<int>, pmCityIds: list<int>, hrCityIds: list<int>|null, orgLevel: int|null}
+ * @phpstan-type Member array{level: int, contract: Contract, is_self: bool}
  */
 final class TeamCoverage
 {
@@ -70,13 +73,13 @@ final class TeamCoverage
 
     public const SCOPES = ['colleagues', 'department', 'center', 'directManager', 'programManagers', 'serviceDepartments', 'reports', 'city', 'org'];
 
-    /** @var array<int, array<string, mixed>> per viewer id */
+    /** @var array<string, Context> per viewer id and role */
     private array $contexts = [];
 
     /** @var array<string, array{0: array<int, int>, 1: array<string, true>}> */
     private array $calendars = [];
 
-    /** @var array<string, array<int, array<string, mixed>>> */
+    /** @var array<string, array<int, Member>> */
     private array $memberSets = [];
 
     /** @var array<int, Contract|null> */
@@ -206,7 +209,7 @@ final class TeamCoverage
                 }
             });
 
-        return array_map(fn (array $people) => collect($people)->sortBy('name')->values()->all(), $byDate);
+        return array_map(fn (array $people) => array_values(collect($people)->sortBy('name')->all()), $byDate);
     }
 
     /**
@@ -230,7 +233,7 @@ final class TeamCoverage
         return $this->leavesOf(array_keys($members), $from, $to)
             ->map(fn (LeaveRequest $leave) => $this->project($viewer, $leave, $members[$leave->leaveBalance->contract->employee_id], $from, $to))
             ->concat($this->birthdayHolidays($viewer, $members, $from, $to))
-            ->filter()
+            ->filter(fn (?array $entry): bool => $entry !== null)
             ->filter(fn (array $entry) => $status === 'all' || $entry['status'] === $status
                 // A colleague-level entry has no status, and is always accepted.
                 || ($entry['status'] === null && $status === 'accepted'))
@@ -271,14 +274,21 @@ final class TeamCoverage
             $awayByCover[$coverId] = [...($awayByCover[$coverId] ?? []), ...$this->occupiedDates($leave, $from, $to)];
         }
 
-        return $entries->map(function (array $entry) use ($awayByCover): array {
-            $away = $awayByCover[$entry['substitute_id'] ?? 0] ?? [];
-            $gap = array_values(array_unique(array_intersect($entry['counted'], $away)));
-            sort($gap);
-            $entry['cover_gap_dates'] = $gap;
+        return $entries->map(fn (array $entry): array => $this->withGapDates($entry, $awayByCover[$entry['substitute_id'] ?? 0] ?? []));
+    }
 
-            return $entry;
-        });
+    /**
+     * @param  array<string, mixed>  $entry
+     * @param  list<string>  $away
+     * @return array<string, mixed>
+     */
+    private function withGapDates(array $entry, array $away): array
+    {
+        $gap = array_values(array_unique(array_intersect($entry['counted'], $away)));
+        sort($gap);
+        $entry['cover_gap_dates'] = $gap;
+
+        return $entry;
     }
 
     /**
@@ -513,6 +523,7 @@ final class TeamCoverage
             'reports' => $query->whereHas('position', fn (Builder $p) => $p->whereIn('direct_manager_id', $context['positionIds'] ?: [0])),
             'city' => $query->whereHas('employee', fn (Builder $e) => $e->whereIn('city_id', $context['hrCityIds'] ?: [0])),
             'org' => $cityId ? $query->whereHas('employee', fn (Builder $e) => $e->where('city_id', $cityId)) : $query,
+            default => throw new InvalidArgumentException("Unknown team calendar scope [{$scope}]."),
         };
 
         $members = [];
@@ -539,6 +550,9 @@ final class TeamCoverage
     }
 
     /** The level $viewer has over the holder of $contract, or null when none (§4.1). */
+    /**
+     * @param  Context  $context
+     */
     private function levelFor(User $viewer, array $context, Contract $contract): ?int
     {
         $employee = $contract->employee;
@@ -574,6 +588,9 @@ final class TeamCoverage
     }
 
     /** §3.1: same department (any governorate), same center, same direct manager or that manager, PM peers, service departments for a PM. */
+    /**
+     * @param  Context  $context
+     */
     private function isColleague(array $context, Position $position): bool
     {
         if ($context['positions']->isEmpty()) {
@@ -591,6 +608,11 @@ final class TeamCoverage
                 && self::has($this->governorate($position), $context['pmCityIds']));
     }
 
+    /**
+     * @param  Builder<Contract>  $query
+     * @param  Context  $context
+     * @return Builder<Contract>
+     */
     private function constrainToColleagues(Builder $query, array $context): Builder
     {
         if ($context['positions']->isEmpty()) {
@@ -610,12 +632,22 @@ final class TeamCoverage
         }));
     }
 
+    /**
+     * @param  Builder<Position>  $positions
+     * @param  Context  $context
+     * @return Builder<Position>
+     */
     private function projectManagers(Builder $positions, array $context): Builder
     {
         return $positions->whereIn('program_id', $context['pmProgramIds'] ?: [0])
             ->whereHas('jobLevel', fn (Builder $l) => $l->where('grade', self::PROJECT_MANAGER_GRADE));
     }
 
+    /**
+     * @param  Builder<Position>  $positions
+     * @param  Context  $context
+     * @return Builder<Position>
+     */
     private function serviceDepartments(Builder $positions, array $context): Builder
     {
         return $positions
@@ -627,7 +659,7 @@ final class TeamCoverage
      * The viewer's own footing, read once per request from the active role and
      * the positions they hold on active contracts.
      *
-     * @return array<string, mixed>
+     * @return Context
      */
     private function context(User $viewer): array
     {
@@ -680,7 +712,11 @@ final class TeamCoverage
             ->exists();
     }
 
-    /** Running contracts of active employees, with what the projection and the working days need. */
+    /**
+     * Running contracts of active employees, with what the projection and the working days need.
+     *
+     * @return Builder<Contract>
+     */
     private function activeContracts(): Builder
     {
         return Contract::query()->activeNow()
@@ -782,7 +818,10 @@ final class TeamCoverage
 
     // ── Leaves and dates ─────────────────────────────────────────────────
 
-    /** @return Collection<int, LeaveRequest> */
+    /**
+     * @param  array<int, int|string>  $employeeIds
+     * @return Collection<int, LeaveRequest>
+     */
     private function leavesOf(array $employeeIds, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
         return $this->overlapping(LeaveRequest::query(), $from, $to)
@@ -798,7 +837,12 @@ final class TeamCoverage
             ->get();
     }
 
-    /** §4.2: start_at < (to + 1 day) 00:00 and end_at >= from 00:00, sargable. */
+    /**
+     * §4.2: start_at < (to + 1 day) 00:00 and end_at >= from 00:00, sargable.
+     *
+     * @param  Builder<LeaveRequest>  $query
+     * @return Builder<LeaveRequest>
+     */
     private function overlapping(Builder $query, CarbonImmutable $from, CarbonImmutable $to): Builder
     {
         return $query
@@ -806,7 +850,10 @@ final class TeamCoverage
             ->where('end_at', '>=', $from->startOfDay()->toDateTimeString());
     }
 
-    /** @return array<string, mixed>|null */
+    /**
+     * @param  Member  $member
+     * @return array<string, mixed>|null
+     */
     private function project(User $viewer, LeaveRequest $leave, array $member, CarbonImmutable $from, CarbonImmutable $to): ?array
     {
         $level = $member['level'];
@@ -841,7 +888,7 @@ final class TeamCoverage
             'counted' => $counted,
             'partial' => $partial,
             'hours' => $manager && $partial ? $leave->start_at->format('H:i').'–'.$leave->end_at->format('H:i') : null,
-            'type' => $neutral ? __('hr_leave.calendar.on_leave') : (string) ($type?->name ?? __('hr_leave.calendar.on_leave')),
+            'type' => $neutral ? __('hr_leave.calendar.on_leave') : (string) ($type->name ?? __('hr_leave.calendar.on_leave')),
             'status' => $manager ? ($pending ? 'pending' : 'accepted') : null,
             'substitute' => $manager ? $leave->alternativeEmployee?->name : null,
             // Who covers: the id (manager level only), whether the viewer is the
@@ -901,6 +948,8 @@ final class TeamCoverage
      * Weekend and holidays from LeaveRequestPricing, read once per range for
      * everything they depend on (center, program, governorate, the holder's
      * city), so a team in one center costs the same as one person.
+     *
+     * @return array{0: array<int, int>, 1: array<string, true>}
      */
     private function calendarOf(Contract $contract, CarbonImmutable $from, CarbonImmutable $to): array
     {
@@ -959,24 +1008,26 @@ final class TeamCoverage
             ->first();
     }
 
-    private function governorate(Position $position): ?int
+    private function governorate(Position $position): int
     {
-        $cityId = $position->center?->city_id ?? $position->city_id;
-
-        return $cityId === null ? null : (int) $cityId;
+        return (int) ($position->center->city_id ?? $position->city_id);
     }
 
     /**
      * Ids as distinct positive ints, so comparisons do not depend on whether
      * the driver returned strings or ints.
      *
-     * @return array<int, int>
+     * @param  array<int|string, mixed>  $values
+     * @return list<int>
      */
     private static function ids(array $values): array
     {
         return array_values(array_unique(array_filter(array_map('intval', $values))));
     }
 
+    /**
+     * @param  array<int, int>  $ids
+     */
     private static function has(mixed $id, array $ids): bool
     {
         return $id !== null && in_array((int) $id, $ids, true);

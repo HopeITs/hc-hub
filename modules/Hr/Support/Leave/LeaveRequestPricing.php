@@ -236,7 +236,7 @@ class LeaveRequestPricing
         }
 
         // --- Type rules ---------------------------------------------------------
-        if (! $isAnnual && $countedDays > (int) ($balance->leaveType?->base_days ?? 0)) {
+        if (! $isAnnual && $countedDays > (int) ($balance->leaveType->base_days ?? 0)) {
             // Ported from LeaveRequestForm::validateMaxDuration (rule #5).
             $errors[] = LeaveQuote::EXCEEDS_TYPE_MAX;
         }
@@ -467,7 +467,7 @@ class LeaveRequestPricing
     public function officialHolidayDates(Contract $contract, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $position = $contract->position;
-        $cityId = $position?->center?->city_id ?? $position?->city_id;
+        $cityId = $position?->center->city_id ?? $position?->city_id;
 
         return array_map(
             fn () => true,
@@ -606,7 +606,7 @@ class LeaveRequestPricing
     // ---------------------------------------------------------------------------
 
     /**
-     * @param  array<int, array{date: string, reason: string}>  $excludedDates
+     * @param  array<int, array{date: string, reason: 'weekend'|'day_off'|'holiday'}>  $excludedDates
      * @param  array<int, array{key: string, params: array<string, int|float|string>}>  $explanation
      * @param  array<int, string>  $warnings
      * @param  array<int, string>  $errors
@@ -771,7 +771,7 @@ class LeaveRequestPricing
             return $request->start_at->floatDiffInRealHours($request->end_at);
         }
 
-        $weekends = array_map('intval', explode(',', $contract?->position?->center?->weekends ?? '0,6'));
+        $weekends = array_map('intval', explode(',', $contract?->position?->center->weekends ?? '0,6'));
 
         // Carbon's diffInWeekdays(): the end takes the start's time of day,
         // then dates are stepped from start up to (excluding) end.
@@ -792,7 +792,7 @@ class LeaveRequestPricing
 
         $days = ($inverse ? -$weekdays : $weekdays) + 1;
 
-        return $days * ((float) ($contract?->weekly_hours ?? 0) / 5);
+        return $days * ((float) ($contract->weekly_hours ?? 0) / 5);
     }
 
     /**
@@ -882,7 +882,7 @@ class LeaveRequestPricing
         }
 
         $most = max($counts);
-        $tied = array_values(array_map(fn (string $key): array => $sets[$key], array_keys(array_filter($counts, fn (int $n): bool => $n === $most))));
+        $tied = array_map(fn (string $key): array => $sets[$key], array_keys(array_filter($counts, fn (int $n): bool => $n === $most)));
         $shared = array_values(array_intersect(...$tied));
 
         return $shared === [] ? null : $shared;

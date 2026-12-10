@@ -33,6 +33,9 @@ class RecruitmentRequestApprovedForHr extends Notification
         public bool $alreadyApplied = false,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class, 'mail'];

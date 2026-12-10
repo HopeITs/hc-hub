@@ -26,7 +26,7 @@ final class MyLeavesCard extends HrCard
         return $user->employee_id !== null && $user->can('leaves.view-own');
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.leave.index';
     }
@@ -63,7 +63,7 @@ final class MyLeavesCard extends HrCard
             };
 
             return $this->shaped(
-                $this->row('ml-'.$leave->id, (string) ($leave->leaveBalance?->leaveType?->name ?? '—'), $leave->start_at === null ? '' : $this->span($leave->start_at, $leave->end_at), ['label' => (string) __('hr_desk.leave_status.'.$status->value), 'tone' => $tone], $this->link('hr.leave.show', ['leaveRequest' => $leave->id])),
+                $this->row('ml-'.$leave->id, (string) ($leave->leaveBalance?->leaveType->name ?? '—'), $leave->start_at === null ? '' : $this->span($leave->start_at, $leave->end_at), ['label' => (string) __('hr_desk.leave_status.'.$status->value), 'tone' => $tone], $this->link('hr.leave.show', ['leaveRequest' => $leave->id])),
                 lead: $leave->start_at === null ? null : $this->day($leave->start_at, $tone),
             );
         });

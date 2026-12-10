@@ -53,6 +53,12 @@ class ChatFileVault
         $this->ensureDirectory(dirname($target));
         $out = fopen($target, 'wb');
 
+        if ($out === false) {
+            fclose($in);
+
+            throw new RuntimeException('Cannot write the encrypted file.');
+        }
+
         try {
             $chunk = $this->chunkBytes();
             fwrite($out, self::MAGIC.chr(self::VERSION).pack('N', $chunk));
@@ -84,10 +90,19 @@ class ChatFileVault
         return ['path' => $path, 'size' => $size];
     }
 
-    /** Encrypt bytes already in memory (a thumbnail). */
+    /**
+     * Encrypt bytes already in memory (a thumbnail).
+     *
+     * @return array{path: string, size: int}
+     */
     public function storeContents(string $contents): array
     {
         $tmp = tempnam(sys_get_temp_dir(), 'hccf');
+
+        if ($tmp === false) {
+            throw new RuntimeException('Cannot create a temporary file to encrypt.');
+        }
+
         file_put_contents($tmp, $contents);
 
         try {
@@ -114,7 +129,7 @@ class ChatFileVault
         try {
             $header = fread($in, 9);
 
-            if (strlen($header) !== 9 || substr($header, 0, 4) !== self::MAGIC || ord($header[4]) !== self::VERSION) {
+            if ($header === false || strlen($header) !== 9 || substr($header, 0, 4) !== self::MAGIC || ord($header[4]) !== self::VERSION) {
                 throw new RuntimeException('Not an encrypted chat file.');
             }
 
@@ -125,15 +140,21 @@ class ChatFileVault
                 $nonce = fread($in, self::NONCE_BYTES);
                 $lengthBytes = fread($in, 4);
 
-                if (strlen($nonce) !== self::NONCE_BYTES || strlen($lengthBytes) !== 4) {
+                if ($nonce === false || $lengthBytes === false || strlen($nonce) !== self::NONCE_BYTES || strlen($lengthBytes) !== 4) {
                     throw new RuntimeException('Encrypted chat file is truncated.');
                 }
 
-                $length = unpack('N', $lengthBytes)[1];
+                $unpacked = unpack('N', $lengthBytes);
+
+                if ($unpacked === false) {
+                    throw new RuntimeException('Encrypted chat file is truncated.');
+                }
+
+                $length = $unpacked[1];
                 $ciphertext = $length > 0 ? fread($in, $length) : '';
                 $tag = fread($in, self::TAG_BYTES);
 
-                if (strlen($ciphertext) !== $length || strlen($tag) !== self::TAG_BYTES) {
+                if ($ciphertext === false || $tag === false || strlen($ciphertext) !== $length || strlen($tag) !== self::TAG_BYTES) {
                     throw new RuntimeException('Encrypted chat file is truncated.');
                 }
 
@@ -230,7 +251,7 @@ class ChatFileVault
         $buffer = '';
 
         while (strlen($buffer) < $bytes && ! feof($in)) {
-            $read = fread($in, $bytes - strlen($buffer));
+            $read = fread($in, max(1, $bytes - strlen($buffer)));
 
             if ($read === false || $read === '') {
                 break;

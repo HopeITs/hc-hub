@@ -234,15 +234,21 @@ final class LeaveDecisionAuthority
     /** @return Collection<int, Employee> */
     private function holdersOf(int $managerPositionId): Collection
     {
-        return Contract::query()
+        $holders = [];
+
+        $contracts = Contract::query()
             ->activeNow()
             ->where('position_id', $managerPositionId)
             ->with('employee:id,first_name_en,first_name_ar,last_name_en,last_name_ar,gender,is_active')
-            ->get(['id', 'employee_id', 'position_id'])
-            ->pluck('employee')
-            ->filter(fn (?Employee $employee) => $employee?->is_active)
-            ->unique('id')
-            ->values();
+            ->get(['id', 'employee_id', 'position_id']);
+
+        foreach ($contracts as $contract) {
+            if ($contract->employee !== null && $contract->employee->is_active) {
+                $holders[] = $contract->employee;
+            }
+        }
+
+        return collect($holders)->unique('id')->values();
     }
 
     private function askIsOnLeaveNow(Employee $employee): bool

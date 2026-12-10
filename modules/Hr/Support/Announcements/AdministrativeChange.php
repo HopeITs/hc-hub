@@ -49,7 +49,7 @@ class AdministrativeChange extends AnnouncementTemplate
         $female = $title !== 'السيد';
         $name = trim((string) ($values['name'] ?? ''));
         // The thanks names the person by first name, as the office writes it.
-        $firstName = $name !== '' ? preg_split('/\s+/u', $name)[0] : $this->value($values, 'name');
+        $firstName = $name !== '' ? (preg_split('/\s+/u', $name) ?: [$name])[0] : $this->value($values, 'name');
 
         $role = $this->value($values, 'position')
             .($this->filled($values, 'project') ? ' '.trim($values['project']) : '');

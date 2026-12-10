@@ -31,11 +31,17 @@ class RecruitmentRequestAwaitingExecution extends Notification
         public ?CarbonInterface $effectiveDate = null,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(object $notifiable): array
     {
         $number = $this->request->request_number;

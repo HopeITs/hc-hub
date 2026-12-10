@@ -41,7 +41,11 @@ class ChatDirectory
         return $items;
     }
 
-    /** One chat, as the list and the tab show it, or null if not the viewer's. */
+    /**
+     * One chat, as the list and the tab show it, or null if not the viewer's.
+     *
+     * @return array<string, mixed>|null
+     */
     public function conversation(User $viewer, int $conversationId): ?array
     {
         $conversation = $this->baseQuery($viewer)->whereKey($conversationId)->first();
@@ -54,14 +58,15 @@ class ChatDirectory
     {
         return $this->baseQuery($viewer)
             ->get()
-            ->filter(fn (ChatConversation $c) => $c->unread_count > 0
-                && ($c->viewer_muted_until === null || now()->gte($c->viewer_muted_until)))
+            ->filter(fn (ChatConversation $c) => $c->getAttribute('unread_count') > 0
+                && ($c->getAttribute('viewer_muted_until') === null || now()->gte($c->getAttribute('viewer_muted_until'))))
             ->count();
     }
 
     /**
      * Active colleagues to start a chat with, by name in either language.
      *
+     * @param  list<int>  $exceptUserIds
      * @return Collection<int, array{id: int, name: string, avatar: string}>
      */
     public function people(User $viewer, string $search = '', int $limit = 30, array $exceptUserIds = []): Collection
@@ -132,15 +137,20 @@ class ChatDirectory
     public function serviceText(ChatMessage $message): string
     {
         $meta = (array) $message->meta;
-        $actor = isset($meta['actor']) ? $this->nameOf(User::query()->with('employee')->find($meta['actor'])) : '';
-        $users = collect($meta['users'] ?? [])
-            ->map(fn ($id) => $this->nameOf(User::query()->with('employee')->find($id)))
+        $actor = isset($meta['actor']) ? $this->nameOf(User::query()->with('employee')->find((int) $meta['actor'])) : '';
+        $userIds = is_array($meta['users'] ?? null) ? $meta['users'] : [];
+        $users = collect($userIds)
+            ->map(fn (mixed $id) => $this->nameOf(User::query()->with('employee')->find((int) $id)))
             ->implode(__('hr_chat.ui.list_separator'));
 
         return __('hr_chat.service.'.($meta['event'] ?? 'unknown'), ['actor' => $actor, 'users' => $users]);
     }
 
-    /** The viewer's memberships, with what the list needs, in list order. */
+    /**
+     * The viewer's memberships, with what the list needs, in list order.
+     *
+     * @return Builder<ChatConversation>
+     */
     private function baseQuery(User $viewer): Builder
     {
         return ChatConversation::query()
@@ -150,8 +160,11 @@ class ChatDirectory
                 'unread_count' => ChatMessage::query()
                     ->selectRaw('count(*)')
                     ->whereColumn('messenger_messages.conversation_id', 'messenger_conversations.id')
-                    // Raw SQL: table names need the connection prefix by hand.
-                    ->whereRaw($this->table('messenger_messages').'.id > coalesce((select last_read_message_id from '.$this->table('messenger_participants').' where conversation_id = '.$this->table('messenger_conversations').'.id and user_id = ?), 0)', [$viewer->id])
+                    // Unread: the viewer has no read marker on this chat at or past the message.
+                    ->whereNotExists(fn ($read) => $read->from('messenger_participants')
+                        ->whereColumn('messenger_participants.conversation_id', 'messenger_conversations.id')
+                        ->where('messenger_participants.user_id', $viewer->id)
+                        ->whereColumn('messenger_participants.last_read_message_id', '>=', 'messenger_messages.id'))
                     ->where(fn ($q) => $q->whereNull('sender_id')->orWhere('sender_id', '!=', $viewer->id))
                     ->visibleTo($viewer),
                 'viewer_pinned_at' => ChatParticipant::query()
@@ -179,7 +192,7 @@ class ChatDirectory
             : null;
 
         $last = $conversation->lastMessage;
-        $muted = $conversation->viewer_muted_until !== null && now()->lt($conversation->viewer_muted_until);
+        $muted = $conversation->getAttribute('viewer_muted_until') !== null && now()->lt($conversation->getAttribute('viewer_muted_until'));
         $conversation->setAttribute('viewer_muted', $muted);
 
         return [
@@ -195,8 +208,8 @@ class ChatDirectory
             'last_preview' => $this->preview($last),
             'last_mine' => $last && $last->sender_id === $viewer->id,
             'last_at' => $conversation->last_message_at,
-            'unread' => (int) $conversation->unread_count,
-            'pinned' => $conversation->viewer_pinned_at !== null,
+            'unread' => (int) $conversation->getAttribute('unread_count'),
+            'pinned' => $conversation->getAttribute('viewer_pinned_at') !== null,
             'muted' => $muted,
             'search_text' => mb_strtolower($conversation->isGroup() ? (string) $conversation->title : $this->bothNames($other)),
         ];
@@ -210,10 +223,5 @@ class ChatDirectory
         return $e ? trim(implode(' ', array_filter([
             $e->first_name_en, $e->last_name_en, $e->first_name_ar, $e->last_name_ar,
         ]))) : '';
-    }
-
-    private function table(string $name): string
-    {
-        return ChatConversation::query()->getConnection()->getTablePrefix().$name;
     }
 }

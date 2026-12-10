@@ -20,7 +20,7 @@ class ChatNotifier
     public function changed(ChatConversation $conversation, ?int $messageId, string $kind, ?int $byUserId = null): void
     {
         DB::afterCommit(function () use ($conversation, $messageId, $kind, $byUserId) {
-            $userIds = $conversation->activeParticipants()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+            $userIds = array_values($conversation->activeParticipants()->pluck('user_id')->map(fn ($id) => (int) $id)->all());
 
             if ($userIds === []) {
                 return;

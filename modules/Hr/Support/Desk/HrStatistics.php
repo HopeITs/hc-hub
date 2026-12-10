@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Support\Desk;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Cache;
@@ -45,6 +46,36 @@ final class HrStatistics
      */
     private const string VersionKey = 'hr.stats.version';
 
+    /**
+     * One SUM per series and bucket, fixed text so no SQL is built from variables (six buckets at most).
+     */
+    private const array TrafficSums = [
+        'new' => [
+            'SUM(CASE WHEN contracts.is_active = 1 AND contracts.start_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as new_0',
+            'SUM(CASE WHEN contracts.is_active = 1 AND contracts.start_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as new_1',
+            'SUM(CASE WHEN contracts.is_active = 1 AND contracts.start_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as new_2',
+            'SUM(CASE WHEN contracts.is_active = 1 AND contracts.start_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as new_3',
+            'SUM(CASE WHEN contracts.is_active = 1 AND contracts.start_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as new_4',
+            'SUM(CASE WHEN contracts.is_active = 1 AND contracts.start_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as new_5',
+        ],
+        'ended' => [
+            'SUM(CASE WHEN contracts.end_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as ended_0',
+            'SUM(CASE WHEN contracts.end_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as ended_1',
+            'SUM(CASE WHEN contracts.end_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as ended_2',
+            'SUM(CASE WHEN contracts.end_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as ended_3',
+            'SUM(CASE WHEN contracts.end_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as ended_4',
+            'SUM(CASE WHEN contracts.end_date BETWEEN ? AND ? THEN 1 ELSE 0 END) as ended_5',
+        ],
+        'terminated' => [
+            'SUM(CASE WHEN contracts.terminated_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as terminated_0',
+            'SUM(CASE WHEN contracts.terminated_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as terminated_1',
+            'SUM(CASE WHEN contracts.terminated_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as terminated_2',
+            'SUM(CASE WHEN contracts.terminated_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as terminated_3',
+            'SUM(CASE WHEN contracts.terminated_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as terminated_4',
+            'SUM(CASE WHEN contracts.terminated_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as terminated_5',
+        ],
+    ];
+
     public const array TrafficModes = ['monthly', 'quarterly', 'yearly'];
 
     /** Salary periods charted, in display order; Unknown is left out as the old page did. */
@@ -79,7 +110,7 @@ final class HrStatistics
      */
     public function byDepartment(?array $cities): array
     {
-        return $this->remember('departments', $cities, fn (): array => $this->contracts($cities)
+        return $this->remember('departments', $cities, fn (): array => array_values($this->contracts($cities)
             ->latestPerEmployee()
             ->join('positions', 'positions.id', '=', 'contracts.position_id')
             ->join('departments', 'departments.id', '=', 'positions.department_id')
@@ -89,7 +120,7 @@ final class HrStatistics
             ->toBase()
             ->get()
             ->map(fn (object $row): array => ['label' => trim((string) ($row->label ?: $row->code)), 'count' => (int) $row->total])
-            ->all());
+            ->all()));
     }
 
     /**
@@ -107,9 +138,9 @@ final class HrStatistics
                 ->toBase()
                 ->pluck('total', 'level_id');
 
-            return JobLevel::query()->select(['id', 'name_en', 'name_ar', 'grade'])->orderBy('grade')->get()
+            return array_values(JobLevel::query()->select(['id', 'name_en', 'name_ar', 'grade'])->orderBy('grade')->get()
                 ->map(fn (JobLevel $level): array => ['label' => (string) $level->name, 'count' => (int) ($counts[$level->id] ?? 0)])
-                ->all();
+                ->all());
         });
     }
 
@@ -126,9 +157,9 @@ final class HrStatistics
                 ->toBase()
                 ->pluck('total', 'type_id');
 
-            return ContractType::query()->select(['id', 'name_en', 'name_ar'])->orderBy('id')->get()
+            return array_values(ContractType::query()->select(['id', 'name_en', 'name_ar'])->orderBy('id')->get()
                 ->map(fn (ContractType $type): array => ['label' => (string) $type->name, 'count' => (int) ($counts[$type->id] ?? 0)])
-                ->all();
+                ->all());
         });
     }
 
@@ -140,7 +171,7 @@ final class HrStatistics
      */
     public function withoutLeaves(?array $cities, int $limit = 60): array
     {
-        return $this->remember('no-leaves', $cities, fn (): array => $this->employees($cities)
+        return $this->remember('no-leaves', $cities, fn (): array => array_values($this->employees($cities)
             ->select([...Employee::NameColumns, 'username'])
             ->where('is_active', true)
             ->whereHas('contracts', fn (Builder $contract) => $contract->whereHas('leaveBalances', fn (Builder $balance) => $balance
@@ -150,7 +181,7 @@ final class HrStatistics
             ->limit($limit)
             ->get()
             ->map(fn (Employee $employee): array => ['id' => (int) $employee->id, 'name' => (string) $employee->name, 'words' => (string) $employee->secondary_name, 'username' => filled($employee->username) ? (string) $employee->username : null])
-            ->all());
+            ->all()));
     }
 
     /**
@@ -232,23 +263,17 @@ final class HrStatistics
                 $category = $categories[(int) $row->type_id] ?? null;
 
                 if ($category === 'service') {
-                    $slot = match ((int) $row->place) {
-                        ContractPlace::Online->value => 'online',
-                        ContractPlace::Onsite->value => 'onsite',
+                    match ((int) $row->place) {
+                        ContractPlace::Online->value => $cards[$id]['service']['online'] += $total,
+                        ContractPlace::Onsite->value => $cards[$id]['service']['onsite'] += $total,
                         default => null,
                     };
                 } elseif ($category === 'annual' || $category === 'trial') {
-                    $slot = match ((int) $row->kind) {
-                        ContractKind::FullTime->value => 'full',
-                        ContractKind::PartTime->value => 'part',
+                    match ((int) $row->kind) {
+                        ContractKind::FullTime->value => $cards[$id][$category]['full'] += $total,
+                        ContractKind::PartTime->value => $cards[$id][$category]['part'] += $total,
                         default => null,
                     };
-                } else {
-                    $slot = null;
-                }
-
-                if ($slot !== null) {
-                    $cards[$id][$category][$slot] += $total;
                 }
             }
 
@@ -269,36 +294,31 @@ final class HrStatistics
 
         return $this->remember('traffic.'.$mode, $cities, function () use ($cities, $mode): array {
             $buckets = $this->trafficBuckets($mode);
-            $sums = [];
-            $bindings = [];
-
-            foreach (['new' => 'start_date', 'ended' => 'end_date', 'terminated' => 'terminated_at'] as $series => $column) {
-                foreach ($buckets as $index => [, $from, $to]) {
-                    $active = $series === 'new' ? 'contracts.is_active = 1 AND ' : '';
-                    $sums[] = "SUM(CASE WHEN {$active}contracts.{$column} BETWEEN ? AND ? THEN 1 ELSE 0 END) as {$series}_{$index}";
-                    array_push($bindings, $from, $to);
-                }
-            }
-
             $first = $buckets[0][1];
             $last = $buckets[array_key_last($buckets)][2];
 
-            $row = $this->contracts($cities)
+            $query = $this->contracts($cities)
                 ->toBase()
                 ->where(fn ($query) => $query
                     ->whereBetween('contracts.start_date', [$first, $last])
                     ->orWhereBetween('contracts.end_date', [$first, $last])
-                    ->orWhereBetween('contracts.terminated_at', [$first, $last]))
-                ->selectRaw(implode(', ', $sums), $bindings)
-                ->first();
+                    ->orWhereBetween('contracts.terminated_at', [$first, $last]));
 
-            $read = fn (string $series): array => array_values(array_map(
-                fn (int $index): int => (int) ($row?->{$series.'_'.$index} ?? 0),
+            foreach (self::TrafficSums as $sums) {
+                foreach ($buckets as $index => [, $from, $to]) {
+                    $query->selectRaw($sums[$index], [$from, $to]);
+                }
+            }
+
+            $row = $query->first();
+
+            $read = fn (string $series): array => array_map(
+                fn (int $index): int => (int) ($row->{$series.'_'.$index} ?? 0),
                 array_keys($buckets),
-            ));
+            );
 
             return [
-                'labels' => array_values(array_map(fn (array $bucket): string => $bucket[0], $buckets)),
+                'labels' => array_map(fn (array $bucket): string => $bucket[0], $buckets),
                 'new' => $read('new'),
                 'ended' => $read('ended'),
                 'terminated' => $read('terminated'),
@@ -365,7 +385,7 @@ final class HrStatistics
     }
 
     /**
-     * @return list<array{0: string, 1: string, 2: string}> label, from, to
+     * @return non-empty-list<array{0: string, 1: string, 2: string}> label, from, to
      */
     private function trafficBuckets(string $mode): array
     {
@@ -376,7 +396,7 @@ final class HrStatistics
             'quarterly' => array_map(function (int $quarter) use ($today, $span): array {
                 $from = $today->setDate($today->year, ($quarter - 1) * 3 + 1, 1);
 
-                return [__('hr_statistics.traffic.quarter', ['number' => $quarter]), ...$span($from, $from->addMonths(2)->endOfMonth())];
+                return [(string) __('hr_statistics.traffic.quarter', ['number' => $quarter]), ...$span($from, $from->addMonths(2)->endOfMonth())];
             }, [1, 2, 3, 4]),
             'yearly' => array_map(function (int $year) use ($today, $span): array {
                 $from = $today->setDate($year, 1, 1);
@@ -386,7 +406,10 @@ final class HrStatistics
             default => array_map(function (int $back) use ($today, $span): array {
                 $from = $today->startOfMonth()->subMonthsNoOverflow($back);
 
-                return [$from->locale(app()->getLocale())->translatedFormat('M Y'), ...$span($from, $from->endOfMonth())];
+                $named = $from->copy();
+                $named->locale(app()->getLocale());
+
+                return [$named->translatedFormat('M Y'), ...$span($from, $from->endOfMonth())];
             }, [5, 4, 3, 2, 1, 0]),
         };
     }
@@ -429,10 +452,10 @@ final class HrStatistics
      * @template TValue
      *
      * @param  list<int>|null  $cities
-     * @param  callable(): TValue  $read
+     * @param  Closure(): TValue  $read
      * @return TValue
      */
-    private function remember(string $what, ?array $cities, callable $read): mixed
+    private function remember(string $what, ?array $cities, Closure $read): mixed
     {
         return Cache::remember('hr.stats.v'.self::version().'.'.$what.'.'.($cities === null ? 'all' : md5(implode(',', $cities))).'.'.app()->getLocale(), self::Seconds, $read);
     }

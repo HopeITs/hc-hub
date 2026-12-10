@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Recruitment\RecruitmentApproverEligibility;
 use Modules\Hr\Actions\Recruitment\RecruitmentPendingApprovalQuery;
+use Modules\Hr\Models\RecruitmentWorkflowInstanceStep;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\Labels;
 
@@ -73,19 +74,25 @@ final class DeskDecisions
             ->addSelect(['waiting_since' => $this->pending->waitingSince()])
             ->limit(WorkInbox::PerSource)
             ->get()
-            ->map(function ($step): array {
-                $request = $step->workflowInstance->request;
-
-                return [
-                    'key' => 'hr-recruitment-'.$step->id,
-                    'kind' => 'recruitment',
-                    'title' => (string) ($request->targetPosition?->title ?? $request->request_number),
-                    'context' => (string) __('desk.decision.recruitment', ['what' => Labels::enum('WorkflowStepKey', (int) $step->workflowStep?->step_key)]),
-                    'who' => (string) ($request->requester?->name ?? ''),
-                    'since' => $step->waiting_since ? CarbonImmutable::parse($step->waiting_since) : null,
-                    'href' => route('hr.recruitment.requests.show', ['requestId' => $request->id]),
-                ];
-            })
+            ->map(fn (RecruitmentWorkflowInstanceStep $step): array => $this->recruitmentRow($step))
             ->values();
+    }
+
+    /**
+     * @return array{key: string, kind: string, title: string, context: string, who: string, since: CarbonInterface|null, href: string}
+     */
+    private function recruitmentRow(RecruitmentWorkflowInstanceStep $step): array
+    {
+        $request = $step->workflowInstance->request;
+
+        return [
+            'key' => 'hr-recruitment-'.$step->id,
+            'kind' => 'recruitment',
+            'title' => (string) ($request->targetPosition->title ?? $request->request_number),
+            'context' => (string) __('desk.decision.recruitment', ['what' => Labels::enum('WorkflowStepKey', (int) $step->workflowStep?->step_key)]),
+            'who' => (string) ($request->requester->name ?? ''),
+            'since' => $step->getAttribute('waiting_since') ? CarbonImmutable::parse($step->getAttribute('waiting_since')) : null,
+            'href' => route('hr.recruitment.requests.show', ['requestId' => $request->id]),
+        ];
     }
 }

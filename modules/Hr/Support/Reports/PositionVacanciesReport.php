@@ -17,6 +17,8 @@ use Modules\Hr\Support\Recruitment\Access;
  * counter the contract observer keeps in step with the contracts; capacity is
  * positions.max_emp. City scoping goes through Position::scopeInCity, the
  * single source of truth for it. Inactive positions are left out.
+ *
+ * @phpstan-type Row array{id: int, title: string, city: string, department: string, program: string, capacity: int, filled: int, vacant: int, over: int, critical: bool}
  */
 class PositionVacanciesReport
 {
@@ -38,23 +40,7 @@ class PositionVacanciesReport
         $positions = $this->positions()->get();
         $state = $this->filters['state'] ?? 'all';
 
-        $rows = $positions->map(function (Position $p): array {
-            $capacity = (int) $p->max_emp;
-            $filled = (int) $p->exist_emp;
-
-            return [
-                'id' => $p->id,
-                'title' => $p->title ?: '-',
-                'city' => $this->cityName($p),
-                'department' => $p->department?->name ?: '-',
-                'program' => $p->program?->name ?: '-',
-                'capacity' => $capacity,
-                'filled' => $filled,
-                'vacant' => max(0, $capacity - $filled),
-                'over' => max(0, $filled - $capacity),
-                'critical' => (bool) $p->is_critical,
-            ];
-        });
+        $rows = $positions->map(fn (Position $p): array => $this->row($p));
 
         $listed = $rows->filter(fn (array $r): bool => match ($state) {
             'vacant' => $r['vacant'] > 0,
@@ -101,6 +87,28 @@ class PositionVacanciesReport
             ->with(['center.city', 'city', 'department', 'program']);
     }
 
+    /**
+     * @return Row
+     */
+    private function row(Position $p): array
+    {
+        $capacity = (int) $p->max_emp;
+        $filled = (int) $p->exist_emp;
+
+        return [
+            'id' => $p->id,
+            'title' => $p->title ?: '-',
+            'city' => $this->cityName($p),
+            'department' => $p->department?->name ?: '-',
+            'program' => $p->program?->name ?: '-',
+            'capacity' => $capacity,
+            'filled' => $filled,
+            'vacant' => max(0, $capacity - $filled),
+            'over' => max(0, $filled - $capacity),
+            'critical' => (bool) $p->is_critical,
+        ];
+    }
+
     private function cityName(Position $p): string
     {
         $city = $p->city ?? $p->center?->city;
@@ -109,20 +117,20 @@ class PositionVacanciesReport
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $rows
+     * @param  Collection<int, Row>  $rows
      * @return Collection<int, array{label: string, positions: int, capacity: int, filled: int, vacant: int, percent: float|null}>
      */
     private function group(Collection $rows, string $key): Collection
     {
         return $rows->groupBy($key)->map(function (Collection $g, string $label): array {
-            $capacity = $g->sum('capacity');
+            $capacity = (int) $g->sum('capacity');
 
             return [
                 'label' => $label,
                 'positions' => $g->count(),
                 'capacity' => $capacity,
-                'filled' => $g->sum('filled'),
-                'vacant' => $g->sum('vacant'),
+                'filled' => (int) $g->sum('filled'),
+                'vacant' => (int) $g->sum('vacant'),
                 'percent' => $capacity ? round(min($g->sum('filled'), $capacity) / $capacity * 100, 1) : null,
             ];
         })->sortByDesc('vacant')->values();

@@ -154,11 +154,9 @@ final class ClockCard extends HrCard
         return ['off' => ! $working || $holiday !== null, 'periods' => $periods, 'holiday' => $holiday === null ? null : (string) $holiday->name];
     }
 
-    private function scheduleMode(Contract $contract): mixed
+    private function scheduleMode(Contract $contract): ?ScheduleMode
     {
-        $mode = $contract->schedule_mode;
-
-        return $mode instanceof ScheduleMode ? $mode : ScheduleMode::tryFrom((int) $mode);
+        return ScheduleMode::tryFrom($contract->schedule_mode);
     }
 
     /**

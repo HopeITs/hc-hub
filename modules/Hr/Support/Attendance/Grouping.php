@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace Modules\Hr\Support\Attendance;
 
 use Illuminate\Support\Collection;
+use Modules\Hr\Models\Employee;
 
 /**
  * Timesheets laid out the way HR reads them: for each city, the people grouped by the project
  * they work on (program) or by department. Used by the timesheet page and the printout, so both
  * order and count the same way.
+ *
+ * @phpstan-import-type Sheet from Timesheet
+ *
+ * @phpstan-type Item array{employee: Employee, sheet: Sheet}
+ * @phpstan-type GroupTotals array{people: int, to_decide: int, overtime_hours: float, overtime_days: float}
+ * @phpstan-type Group array{key: string, id: ?int, name: ?string, items: Collection<int, Item>, totals: GroupTotals}
+ * @phpstan-type Block array{id: int, name: ?string, groups: Collection<int, Group>, totals: GroupTotals}
  */
 class Grouping
 {
@@ -17,6 +25,9 @@ class Grouping
 
     public const DEPARTMENT = 'department';
 
+    /**
+     * @return 'program'|'department'
+     */
     public static function normalize(?string $by): string
     {
         return $by === self::DEPARTMENT ? self::DEPARTMENT : self::PROJECT;
@@ -25,7 +36,8 @@ class Grouping
     /**
      * The group id a person belongs to (null = none set), as printed in the "group" parameter.
      *
-     * @param  array{sheet: array<string, mixed>}  $item
+     * @param  Item  $item
+     * @param  'program'|'department'  $by
      */
     public static function groupId(array $item, string $by): ?int
     {
@@ -33,8 +45,8 @@ class Grouping
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $items  each with 'employee' and 'sheet'
-     * @return Collection<int, array{id: int, name: ?string, groups: Collection<int, array<string, mixed>>, totals: array<string, int|float>}>
+     * @param  Collection<int, Item>  $items
+     * @return Collection<int, Block>
      */
     public function group(Collection $items, string $by): Collection
     {
@@ -72,8 +84,8 @@ class Grouping
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $items
-     * @return array{people: int, to_decide: int, overtime_hours: float, overtime_days: float}
+     * @param  Collection<int, Item>  $items
+     * @return GroupTotals
      */
     public function totals(Collection $items): array
     {

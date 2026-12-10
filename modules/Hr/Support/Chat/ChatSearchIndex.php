@@ -26,7 +26,11 @@ class ChatSearchIndex
 
     public function __construct(private readonly ChatKeys $keys) {}
 
-    /** Re-index one message from its current text (and attachment names). */
+    /**
+     * Re-index one message from its current text (and attachment names).
+     *
+     * @param  list<string>  $extraTexts
+     */
     public function index(ChatMessage $message, array $extraTexts = []): void
     {
         DB::table('messenger_search_tokens')->where('message_id', $message->id)->delete();
@@ -151,10 +155,10 @@ class ChatSearchIndex
 
         $key = $this->keys->for(ChatKeys::SEARCH);
 
-        return array_values(array_map(
+        return array_map(
             fn (string $piece) => substr(bin2hex(hash_hmac('sha256', $piece, $key, true)), 0, 32),
             array_keys($tokens),
-        ));
+        );
     }
 
     /** Normalised words joined by single spaces: the form both sides compare in. */
@@ -185,7 +189,7 @@ class ChatSearchIndex
 
         $words = preg_split('/[^\p{L}\p{N}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        return array_values(array_map(function (string $word): string {
+        return array_map(function (string $word): string {
             // The definite article, alone or after و / ب / ف / ك, when enough
             // of the word is left.
             foreach (['وال', 'بال', 'فال', 'كال'] as $prefix) {
@@ -199,6 +203,6 @@ class ChatSearchIndex
             }
 
             return $word;
-        }, $words));
+        }, $words);
     }
 }

@@ -9,6 +9,7 @@ use finfo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Stores one file for a record and writes its hr_media row.
@@ -81,6 +82,10 @@ final class HrMediaAdder
         ]);
 
         $stream = fopen($path, 'rb');
+
+        if ($stream === false) {
+            throw new RuntimeException('Cannot read the file to store.');
+        }
 
         try {
             $media->storage()->writeStream($media->getPathRelativeToRoot(), $stream);

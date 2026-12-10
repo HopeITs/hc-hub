@@ -13,6 +13,8 @@ use Modules\Hr\Models\Employee;
 /**
  * Which timesheets a print asks for: a month, optionally one city, one project or department, or
  * a few people, always within what the user may see (Roster), in the order the page shows them.
+ *
+ * @phpstan-import-type Item from Grouping
  */
 class PrintSelection
 {
@@ -23,7 +25,7 @@ class PrintSelection
     ) {}
 
     /**
-     * @return array{sheets: Collection<int, array{employee: Employee, sheet: array<string, mixed>}>, month: CarbonImmutable, draft: bool}
+     * @return array{sheets: Collection<int, Item>, month: CarbonImmutable, draft: bool}
      */
     public function fromRequest(Request $request): array
     {

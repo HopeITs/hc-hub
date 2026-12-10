@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Journeys;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Modules\Hr\Models\Checklist;
 use Modules\Hr\Models\ChecklistItem;
@@ -58,8 +59,8 @@ class OnboardingDeliveries
                 ->pluck('item_id')
                 ->flip();
 
-        $items = $entries->map(fn (array $entry): array => $entry + ['delivered' => $delivered->has($entry['id'])])->values();
-        $missing = $items->reject(fn (array $item): bool => $item['delivered'])->values();
+        $items = $entries->map(fn (array $entry): array => $this->withDelivered($entry, $delivered->has($entry['id'])))->values();
+        $missing = $items->where('delivered', false)->values();
 
         // Nothing asked for this person on purpose (their position needs no
         // electronics, or HR unticked every item): nothing to wait for.
@@ -249,6 +250,36 @@ class OnboardingDeliveries
         return array_values(array_filter($all, fn (int $id): bool => in_array($id, $wanted, true)));
     }
 
+    /**
+     * @param  array{id: int, name: string, deliverer: ?Employee}  $entry
+     * @return array{id: int, name: string, delivered: bool, deliverer: ?Employee}
+     */
+    private function withDelivered(array $entry, bool $delivered): array
+    {
+        return ['id' => $entry['id'], 'name' => $entry['name'], 'delivered' => $delivered, 'deliverer' => $entry['deliverer']];
+    }
+
+    /**
+     * What the volunteer's city's delivery list names for these items, by item.
+     *
+     * @param  Collection<int, ChecklistItem>  $items
+     * @return Collection<int|string, EloquentCollection<int, DefaultDeliverable>>
+     */
+    private function defaultsByItem(Employee $volunteer, Collection $items): Collection
+    {
+        if ($volunteer->city_id === null || $items->isEmpty()) {
+            return new Collection;
+        }
+
+        return DefaultDeliverable::query()
+            ->where('city_id', $volunteer->city_id)
+            ->whereIn('item_id', $items->pluck('id'))
+            ->with('employee.account')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('item_id');
+    }
+
     /** @return Collection<int, array{id: int, name: string, deliverer: ?Employee}> */
     private function electronicsEntries(Employee $volunteer): Collection
     {
@@ -258,23 +289,15 @@ class OnboardingDeliveries
         $items = $this->electronicsItems()
             ->when($chosenItems !== null, fn (Collection $items) => $items->whereIn('id', array_map('intval', $chosenItems))->values());
 
-        $defaults = $volunteer->city_id === null || $items->isEmpty()
-            ? collect()
-            : DefaultDeliverable::query()
-                ->where('city_id', $volunteer->city_id)
-                ->whereIn('item_id', $items->pluck('id'))
-                ->with('employee.account')
-                ->orderBy('id')
-                ->get()
-                ->groupBy('item_id');
+        $defaults = $this->defaultsByItem($volunteer, $items);
 
         $staff = $this->itStaff($volunteer);
         $chosenId = $volunteer->onboardingJourney?->electronics_deliverer_id;
-        $chosen = $chosenId !== null ? $this->electronicsCandidates($volunteer)->firstWhere('id', $chosenId) : null;
+        $chosen = $chosenId !== null ? $this->electronicsCandidates($volunteer)->first(fn (Employee $candidate): bool => (int) $candidate->id === (int) $chosenId) : null;
         $only = $staff->count() === 1 ? $staff->first() : null;
 
         return $items->map(function (ChecklistItem $item) use ($defaults, $chosen, $only, $volunteer): array {
-            $named = $defaults->get($item->id)?->pluck('employee')
+            $named = $defaults->get($item->id)?->map(fn (DefaultDeliverable $deliverable): ?Employee => $deliverable->employee)
                 ->first(fn (?Employee $employee): bool => $employee !== null && $employee->is_active && $employee->id !== $volunteer->id);
 
             return ['id' => (int) $item->id, 'name' => (string) $item->name, 'deliverer' => $chosen ?? $named ?? $only];
@@ -295,11 +318,22 @@ class OnboardingDeliveries
             ->orderBy('item_id')
             ->get()
             ->groupBy('item_id')
-            ->map(fn (Collection $perItem): array => [
-                'id' => (int) $perItem->first()->item_id,
-                'name' => (string) $perItem->first()->item->name,
-                'deliverer' => $perItem->first()->employee,
-            ])
+            ->map(fn (EloquentCollection $perItem): array => $this->defaultEntry($perItem))
             ->values();
+    }
+
+    /**
+     * @param  EloquentCollection<int, DefaultDeliverable>  $perItem  the people the city's list names for one item
+     * @return array{id: int, name: string, deliverer: ?Employee}
+     */
+    private function defaultEntry(EloquentCollection $perItem): array
+    {
+        $first = $perItem->first();
+
+        return [
+            'id' => (int) $first->item_id,
+            'name' => (string) $first->item->name,
+            'deliverer' => $first->employee,
+        ];
     }
 }

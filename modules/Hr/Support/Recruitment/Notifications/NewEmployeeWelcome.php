@@ -13,12 +13,18 @@ class NewEmployeeWelcome extends Notification implements ShouldQueue
 
     public function __construct(public Employee $employee) {}
 
-    public function via($notifiable): array
+    /**
+     * @return list<string>
+     */
+    public function via(object $notifiable): array
     {
         return [InboxChannel::class];
     }
 
-    public function toArray($notifiable): array
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
     {
         $emp = $this->employee;
 

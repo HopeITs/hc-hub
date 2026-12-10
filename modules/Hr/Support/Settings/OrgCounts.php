@@ -26,7 +26,7 @@ final class OrgCounts
      * @param  'program_id'|'center_id'|'city_id'  $groupBy
      * @param  list<int>|null  $cityIds
      * @param  array<string, int>  $where  position column => value
-     * @return Collection<int, object{positions: int, seats: int, cities: int, centers: int}>
+     * @return Collection<int|string, object{positions: int, seats: int, cities: int, centers: int}&\stdClass>
      */
     public static function positions(string $groupBy, ?array $cityIds = null, array $where = []): Collection
     {
@@ -83,7 +83,7 @@ final class OrgCounts
      * the distinct people on them now.
      *
      * @param  list<int>|null  $cityIds
-     * @return Collection<int, object{positions: int, seats: int, employees: int}>
+     * @return Collection<int, object{positions: int, seats: int, employees: int}&\stdClass>
      */
     public static function linkedCenters(int $programId, ?array $cityIds = null): Collection
     {

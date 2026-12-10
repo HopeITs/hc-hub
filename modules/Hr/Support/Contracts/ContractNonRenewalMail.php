@@ -89,14 +89,14 @@ final class ContractNonRenewalMail
         $name = (string) $employee->name;
         $position = (string) $contract->position?->title;
 
-        $subject = __('hr_journeys.dont_renew.subject', ['name' => $name, 'position' => $position]);
-        $body = __('hr_journeys.dont_renew.body', [
+        $subject = (string) __('hr_journeys.dont_renew.subject', ['name' => $name, 'position' => $position]);
+        $body = (string) __('hr_journeys.dont_renew.body', [
             'name' => $name,
             'position' => $position,
             'city' => City::nameOf($cityId === null ? null : (int) $cityId),
             'end' => $contract->end_date?->format('d-m-Y') ?? '',
             'number' => (string) $contract->id,
-            'sender' => (string) ($sender?->employee?->name ?? ''),
+            'sender' => (string) ($sender?->employee->name ?? ''),
         ]);
 
         // The addresses stay literal; everything after the ? is encoded.

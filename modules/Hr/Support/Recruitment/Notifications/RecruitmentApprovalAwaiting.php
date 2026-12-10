@@ -37,6 +37,9 @@ class RecruitmentApprovalAwaiting extends Notification implements NamesItsRecipi
         public ?string $stepName = null,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class, 'mail'];

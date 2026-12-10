@@ -72,6 +72,8 @@ class LeaveEligibility
      * Null when $employee may request $balance now, else one of the REASON_*
      * codes. A balance that is not on the employee's active contract is
      * always refused.
+     *
+     * @param  Collection<int, LeaveBalance>|null  $balances
      */
     public function reasonAgainst(Employee $employee, LeaveBalance $balance, ?Collection $balances = null): ?string
     {
@@ -142,6 +144,9 @@ class LeaveEligibility
             ->get() ?? collect();
     }
 
+    /**
+     * @param  Collection<int, LeaveBalance>  $balances
+     */
     private function hasRemaining(Collection $balances, int $typeId): bool
     {
         $balance = $balances->first(fn (LeaveBalance $b) => (int) $b->type_id === $typeId);

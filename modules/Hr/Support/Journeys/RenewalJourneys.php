@@ -94,7 +94,7 @@ class RenewalJourneys
      */
     public function dueContracts(CarbonInterface $today): Builder
     {
-        $trialTypeIds = collect(config('contracts.map_by_id', []))
+        $trialTypeIds = collect((array) config('contracts.map_by_id', []))
             ->filter(fn (string $category): bool => $category === 'trial')
             ->keys()
             ->all();
@@ -260,7 +260,7 @@ class RenewalJourneys
                 'decidedBy:id,email,employee_id',
             ])
             ->get()
-            ->sortByDesc(fn (RenewalJourney $j): int => $j->contract?->end_date?->timestamp ?? 0)
+            ->sortByDesc(fn (RenewalJourney $j): int => (int) ($j->contract?->end_date->timestamp ?? 0))
             ->values();
     }
 
@@ -417,7 +417,7 @@ class RenewalJourneys
 
     private function exempt(Contract $contract): bool
     {
-        return $contract->contract_type_id !== null && $this->leaveBalances->exemptFromLeave($contract);
+        return $this->leaveBalances->exemptFromLeave($contract);
     }
 
     /**

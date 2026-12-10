@@ -51,7 +51,7 @@ final class PositionSearchSource implements SearchSource
             return [];
         }
 
-        return Position::query()
+        return array_values(Position::query()
             ->visible()
             ->select(['id', 'title_en', 'title_ar', 'city_id', 'max_emp', 'exist_emp'])
             ->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
@@ -73,6 +73,6 @@ final class PositionSearchSource implements SearchSource
                     'href' => route('hr.positions.team'),
                 ];
             })
-            ->all();
+            ->all());
     }
 }

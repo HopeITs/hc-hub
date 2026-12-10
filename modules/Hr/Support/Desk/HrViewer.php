@@ -104,7 +104,7 @@ final class HrViewer
     public function cityId(): ?int
     {
         $position = $this->contract()?->position;
-        $cityId = $position?->center?->city_id ?? $position?->city_id;
+        $cityId = $position?->center->city_id ?? $position?->city_id;
 
         if ($cityId !== null) {
             return (int) $cityId;
@@ -232,8 +232,8 @@ final class HrViewer
             return [];
         }
 
-        return $this->positions ??= Contract::query()->activeNow()->where('employee_id', $this->employeeId())
-            ->pluck('position_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
+        return $this->positions ??= array_values(Contract::query()->activeNow()->where('employee_id', $this->employeeId())
+            ->pluck('position_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->values()->all());
     }
 
     /**
@@ -256,13 +256,13 @@ final class HrViewer
         $active = Employee::query()->where('is_active', true);
 
         if ($this->seesOrganisation()) {
-            return $active->pluck('id')->all();
+            return array_values($active->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
         }
 
         $cities = $this->hrCityIds();
 
         if ($cities !== null) {
-            return $active->whereIn('city_id', $cities)->pluck('id')->all();
+            return array_values($active->whereIn('city_id', $cities)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
         }
 
         $self = $this->employeeId();
@@ -282,6 +282,7 @@ final class HrViewer
             ->whereNotNull('positions.direct_manager_id')
             ->pluck('positions.direct_manager_id')
             ->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
+        $managers = array_values($managers);
 
         return array_values(array_unique([$self, ...($managers === [] ? [] : $this->employeesUnder($managers))]));
     }
@@ -292,7 +293,7 @@ final class HrViewer
      */
     private function employeesUnder(array $managerPositionIds): array
     {
-        return Contract::query()->activeNow()
+        return array_values(Contract::query()->activeNow()
             ->join('positions', 'positions.id', '=', 'contracts.position_id')
             ->join('employees', 'employees.id', '=', 'contracts.employee_id')
             ->whereIn('positions.direct_manager_id', $managerPositionIds)
@@ -300,6 +301,6 @@ final class HrViewer
             ->distinct()
             ->pluck('contracts.employee_id')
             ->map(fn (mixed $id): int => (int) $id)
-            ->all();
+            ->all());
     }
 }

@@ -50,7 +50,7 @@ final class LeaveRequestSearchSource implements SearchSource
             return [];
         }
 
-        return LeaveRequest::query()
+        return array_values(LeaveRequest::query()
             ->manageableBy($user)
             ->exceptFormerStaffPending()
             ->whereHas('leaveBalance.contract.employee', fn (Builder $employee) => $employee->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
@@ -76,6 +76,6 @@ final class LeaveRequestSearchSource implements SearchSource
                     'href' => route('hr.leave.show', ['leaveRequest' => $leave->id]),
                 ];
             })
-            ->all();
+            ->all());
     }
 }

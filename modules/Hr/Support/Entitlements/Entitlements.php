@@ -137,7 +137,7 @@ final class Entitlements
 
         $jobLevelIds = Position::query()->whereKey($positionIds)->whereNotNull('job_level_id')->pluck('job_level_id')->all();
 
-        return PositionEntitlement::query()
+        return array_values(PositionEntitlement::query()
             ->whereHas('entitlement', fn (Builder $query): Builder => $query->active())
             ->where(fn (Builder $query): Builder => $query->whereIn('position_id', $positionIds)
                 ->when($jobLevelIds !== [], fn (Builder $query): Builder => $query->orWhereIn('job_level_id', $jobLevelIds)))
@@ -145,7 +145,7 @@ final class Entitlements
             ->map(fn (mixed $id): int => (int) $id)
             ->unique()
             ->values()
-            ->all();
+            ->all());
     }
 
     // ── Who may act ───────────────────────────────────────────────────
@@ -321,7 +321,7 @@ final class Entitlements
     private function holdsSeat(Contract $contract): bool
     {
         return (int) $contract->type !== ContractTypeEnum::Draft->value
-            && ($contract->is_active === null || (bool) $contract->is_active)
+            && $contract->is_active
             && ! $contract->hasEndedByTermination();
     }
 

@@ -220,7 +220,7 @@ class OnboardingJourneys
     /** @return Collection<int, Employee> */
     public function managerEmployees(Employee $employee): Collection
     {
-        $contract = $employee->onboardingJourney?->contract
+        $contract = $employee->onboardingJourney->contract
             ?? $employee->realContracts()->oldest('start_date')->oldest('id')->first();
 
         return $contract ? app(ProbationReviews::class)->managerEmployees($contract) : collect();
@@ -349,7 +349,7 @@ class OnboardingJourneys
         }
 
         $isDraft = $employee->isDraft();
-        $contractId = $journey?->contract_id ?? $employee->realContracts()->orderBy('start_date')->orderBy('id')->value('id');
+        $contractId = $journey->contract_id ?? $employee->realContracts()->orderBy('start_date')->orderBy('id')->value('id');
         $hasContract = $contractId !== null;
         $hasAccount = $employee->account()->exists();
 

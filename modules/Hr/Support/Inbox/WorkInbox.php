@@ -49,6 +49,9 @@ use WeakMap;
  *
  * A former employee's pending leave is nobody's work and is left out. Each
  * row opens the page that owns the record; the decision itself is made there.
+ *
+ * @phpstan-type Row array{key: string, source: string, action: string, employee_id: int|null, name: string, words: string, what: string, city: string, since: CarbonInterface|null, urgent: bool, from: CarbonInterface|null, to: CarbonInterface|null, started: bool, exceptional: bool, stale: bool, href: string}
+ * @phpstan-type Counts array{all: int, decide: int, review: int, checklist: int, profile: int, journey: int}
  */
 final class WorkInbox
 {
@@ -68,14 +71,14 @@ final class WorkInbox
     public const int StaleReviewDays = 14;
 
     /**
-     * @var WeakMap<User, array{rows: Collection<int, array<string, mixed>>, counts: array<string, int>}>|null
+     * @var WeakMap<User, array{rows: Collection<int, Row>, counts: Counts}>|null
      */
     private static ?WeakMap $snapshots = null;
 
     /**
      * The viewer's inbox, read once per request.
      *
-     * @return array{rows: Collection<int, array<string, mixed>>, counts: array{all: int, decide: int, review: int, checklist: int, profile: int, journey: int}}
+     * @return array{rows: Collection<int, Row>, counts: Counts}
      */
     public function for(User $user): array
     {
@@ -107,7 +110,7 @@ final class WorkInbox
     }
 
     /**
-     * @return array{rows: Collection<int, array<string, mixed>>, counts: array{all: int, decide: int, review: int, checklist: int, profile: int, journey: int}}
+     * @return array{rows: Collection<int, Row>, counts: Counts}
      */
     private function snapshot(User $user): array
     {
@@ -135,7 +138,7 @@ final class WorkInbox
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, Row>
      */
     private function leaveDecisions(User $user, HrViewer $viewer): Collection
     {
@@ -170,7 +173,7 @@ final class WorkInbox
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, Row>
      */
     private function leaveReviews(User $user, HrViewer $viewer): Collection
     {
@@ -195,7 +198,7 @@ final class WorkInbox
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, Row>
      */
     private function checklistItems(User $user, HrViewer $viewer): Collection
     {
@@ -230,7 +233,7 @@ final class WorkInbox
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, Row>
      */
     private function profileChanges(User $user, HrViewer $viewer): Collection
     {
@@ -255,7 +258,7 @@ final class WorkInbox
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, Row>
      */
     private function journeys(User $user, HrViewer $viewer): Collection
     {
@@ -289,7 +292,7 @@ final class WorkInbox
      * position (ProbationReviews::pendingFor; HR standing in is notified, not
      * listed). The row opens the review page, which re-authorizes.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, Row>
      */
     private function probationRequests(User $user): Collection
     {
@@ -319,7 +322,7 @@ final class WorkInbox
      * and the volunteer's own policies and guideline. A row lists, it never
      * decides; a step past its deadline carries the urgent flag.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, Row>
      */
     private function onboardingOwnerRows(User $user): Collection
     {
@@ -438,7 +441,7 @@ final class WorkInbox
     }
 
     /**
-     * @return array<string, mixed>
+     * @return Row
      */
     private function leaveRow(LeaveRequest $leave, string $action): array
     {
@@ -447,7 +450,7 @@ final class WorkInbox
         return [
             ...$this->row(
                 "leave:{$leave->id}:{$action}", 'leave', $action, $leave->leaveBalance?->contract?->employee,
-                (string) ($leave->leaveBalance?->leaveType?->name ?? ''),
+                (string) ($leave->leaveBalance?->leaveType->name ?? ''),
                 $action === 'review' ? ($leave->approved_at ?? $leave->updated_at) : $leave->created_at,
                 $urgent, $this->link('hr.leave.show', ['leaveRequest' => $leave->id]),
             ),
@@ -460,15 +463,15 @@ final class WorkInbox
     }
 
     /**
-     * @return array<string, mixed>
+     * @return Row
      */
     private function checklistRow(Checklist $item, string $action, ?CarbonInterface $since): array
     {
-        return $this->row("checklist:{$item->id}:{$action}", 'checklist', $action, $item->employee, (string) ($item->item?->name ?? ''), $since, false, $this->link('hr.checklists.index'));
+        return $this->row("checklist:{$item->id}:{$action}", 'checklist', $action, $item->employee, (string) ($item->item->name ?? ''), $since, false, $this->link('hr.checklists.index'));
     }
 
     /**
-     * @return array{key: string, source: string, action: string, employee_id: int|null, name: string, words: string, what: string, city: string, since: CarbonInterface|null, urgent: bool, from: CarbonInterface|null, to: CarbonInterface|null, started: bool, exceptional: bool, stale: bool, href: string}
+     * @return Row
      */
     private function row(string $key, string $source, string $action, ?Employee $employee, string $what, ?CarbonInterface $since, bool $urgent, string $href): array
     {
@@ -477,7 +480,7 @@ final class WorkInbox
             'source' => $source,
             'action' => $action,
             'employee_id' => $employee === null ? null : (int) $employee->id,
-            'name' => (string) ($employee?->name ?? '—'),
+            'name' => (string) ($employee->name ?? '—'),
             'words' => (string) $employee?->secondary_name,
             'what' => $what,
             'city' => City::nameOf($employee?->city_id === null ? null : (int) $employee->city_id),

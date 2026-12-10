@@ -35,6 +35,9 @@ class RecruitmentRequestDecided extends Notification implements NamesItsRecipien
         public ?string $comment = null,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class, 'mail'];

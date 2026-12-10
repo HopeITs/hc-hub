@@ -4,6 +4,7 @@ namespace Modules\Hr\Support\Recruitment\Console;
 
 use Illuminate\Console\Command;
 use Modules\Hr\Actions\Recruitment\Scanning\RecruitmentFileScanner;
+use RuntimeException;
 
 /**
  * Proves the antivirus works end to end, the way salary:key:check does for
@@ -62,6 +63,11 @@ class CheckRecruitmentScanner extends Command
     private function stream(string $content)
     {
         $stream = fopen('php://memory', 'r+b');
+
+        if ($stream === false) {
+            throw new RuntimeException('Cannot open a memory stream.');
+        }
+
         fwrite($stream, $content);
         rewind($stream);
 

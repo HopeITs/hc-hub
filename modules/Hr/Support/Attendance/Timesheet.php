@@ -34,6 +34,12 @@ use Modules\Hr\Support\Leave\LeaveRequestPricing;
  *    (AttendanceDayDecision) and counts for no working day until then.
  *
  * Overtime is not paid; it is shown in hours and as free days (hours / daily hours).
+ *
+ * @phpstan-type Row array{date: CarbonImmutable, kind: string, leave_type: ?LeaveType, leave_hours: float, overtime_minutes: int, working_days: float, note: ?string, first: ?CarbonImmutable, last: ?CarbonImmutable, worked_minutes: ?int, punch_count: int, decidable: bool, decision: ?string, paid_off_day: bool, leave_pending?: bool}
+ * @phpstan-type Placement array{days_off: list<int>, days_off_from: ?string, program_id: ?int, program: ?string, department_id: ?int, department: ?string, center: ?string, position: ?string}
+ * @phpstan-type Totals array{leave_hours: float, overtime_hours: float, overtime_days: float, working_days: float, worked_days: int, to_decide: int, leave_pending: int}
+ * @phpstan-type Balance array{type: ?LeaveType, entitled_days: float, month_hours: float, month_days: float, remaining_hours: float, remaining_days: int, remaining_rest_hours: int, exceeded: bool}
+ * @phpstan-type Sheet array{month: CarbonImmutable, placement: Placement, daily_hours: float, rows: list<Row>, totals: Totals, balances: list<Balance>}
  */
 class Timesheet
 {
@@ -65,14 +71,7 @@ class Timesheet
     private ?LeaveRequestPricing $pricing = null;
 
     /**
-     * @return array{
-     *     month: CarbonImmutable,
-     *     placement: array{days_off: list<int>, days_off_from: ?string, program_id: ?int, program: ?string, department_id: ?int, department: ?string, center: ?string, position: ?string},
-     *     daily_hours: float,
-     *     rows: list<array<string, mixed>>,
-     *     totals: array{leave_hours: float, overtime_hours: float, overtime_days: float, working_days: float, worked_days: int, to_decide: int, leave_pending: int},
-     *     balances: list<array<string, mixed>>
-     * }
+     * @return Sheet
      */
     public function forEmployee(Employee $employee, CarbonImmutable $month): array
     {
@@ -85,7 +84,7 @@ class Timesheet
      * is exactly what forEmployee() returns for that person.
      *
      * @param  Collection<int, Employee>  $employees
-     * @return array<int, array<string, mixed>> the sheets, by employee id
+     * @return array<int, Sheet> the sheets, by employee id
      */
     public function forEmployees(Collection $employees, CarbonImmutable $month): array
     {
@@ -178,7 +177,7 @@ class Timesheet
      * @param  Collection<int, LeaveRequest>  $leaves
      * @param  array<string, mixed>  $holidayCache  shared by everyone on the page
      * @param  Collection<int, LeaveBalance>  $balanceRows
-     * @return array<string, mixed>
+     * @return Sheet
      */
     private function build(CarbonImmutable $first, CarbonImmutable $last, Collection $contracts, array $punches, Collection $decisions, Collection $leaves, ?LeaveType $unpaid, array &$holidayCache, Collection $balanceRows): array
     {
@@ -227,7 +226,7 @@ class Timesheet
             }
 
             $position = $contract->position;
-            $key = ($position?->program_id ?? 0).'-'.($position?->city_id ?? 0);
+            $key = ($position->program_id ?? 0).'-'.($position->city_id ?? 0);
             $holidayCache[$key] ??= $this->holidaysFor($position?->program_id, $position?->city_id, $first, $last);
 
             // The days off in force on this day: the same rule the calendar line and leave read.
@@ -341,8 +340,8 @@ class Timesheet
     }
 
     /**
-     * @param  list<array<string, mixed>>  $rows
-     * @return array{leave_hours: float, overtime_hours: float, overtime_days: float, working_days: float, worked_days: int, to_decide: int, leave_pending: int}
+     * @param  list<Row>  $rows
+     * @return Totals
      */
     private function totals(array $rows, float $dailyHours): array
     {
@@ -413,7 +412,7 @@ class Timesheet
      * Where the person works this month: the project (program), department and center of their
      * latest contract running in the month. Timesheets are grouped by it.
      *
-     * @return array{days_off: list<int>, days_off_from: ?string, program_id: ?int, program: ?string, department_id: ?int, department: ?string, center: ?string, position: ?string}
+     * @return Placement
      */
     private function placement(?Contract $contract, CarbonImmutable $last): array
     {
@@ -447,7 +446,7 @@ class Timesheet
     {
         if ($contract->workWeekdaysOn($on) !== null) {
             return [
-                'days' => ($this->pricing ??= app(LeaveRequestPricing::class))->weekendFor($contract, $on)[0],
+                'days' => array_values(($this->pricing ??= app(LeaveRequestPricing::class))->weekendFor($contract, $on)[0]),
                 'from' => 'contract',
             ];
         }
@@ -556,8 +555,8 @@ class Timesheet
      * entitled, what was used in the month, and what is left, as the leave module holds them.
      *
      * @param  Collection<int, LeaveBalance>  $balanceRows
-     * @param  list<array<string, mixed>>  $rows
-     * @return list<array<string, mixed>>
+     * @param  list<Row>  $rows
+     * @return list<Balance>
      */
     private function balances(?Contract $contract, Collection $balanceRows, array $rows, float $dailyHours): array
     {

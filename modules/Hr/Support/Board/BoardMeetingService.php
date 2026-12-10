@@ -468,7 +468,7 @@ class BoardMeetingService
         return [
             'starts_at' => $slot,
             'ends_at' => $slot->addMinutes((int) config('board.duration_minutes', 90)),
-            'location' => $last?->location ?? config('board.default_location'),
+            'location' => $last->location ?? config('board.default_location'),
             'room' => $last?->room,
         ];
     }

@@ -134,18 +134,28 @@ class RecruitmentFunnelReport
      */
     private function inChunks(array $ids, Closure $query): Collection
     {
-        return collect(array_chunk($ids, 1000))->flatMap(fn (array $chunk) => $query($chunk))->values();
+        $rows = new Collection;
+
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            foreach ($query($chunk) as $row) {
+                $rows->push($row);
+            }
+        }
+
+        return $rows;
     }
 
     /**
      * Mean days between two moments, over the rows where both exist; null when there are none.
+     *
+     * @param  Collection<int|string, mixed>  $rows
      */
     private function averageDays(Collection $rows, Closure $pair): ?float
     {
         $days = $rows->map(function ($row, $key) use ($pair): ?float {
             [$from, $to] = $pair($row, $key);
 
-            return $from && $to ? max(0, CarbonImmutable::parse($from)->floatDiffInDays(CarbonImmutable::parse($to))) : null;
+            return $from && $to ? max(0, CarbonImmutable::parse($from)->diffInDays(CarbonImmutable::parse($to))) : null;
         })->filter(fn (?float $d): bool => $d !== null);
 
         return $days->isEmpty() ? null : round($days->avg(), 1);
@@ -161,7 +171,7 @@ class RecruitmentFunnelReport
 
         return $applications->groupBy('status')
             ->map(fn (Collection $g, string $status): array => [
-                'label' => in_array($status, $known, true) ? __('hr_reports.funnel.application_status.'.$status) : $status,
+                'label' => in_array($status, $known, true) ? (string) __('hr_reports.funnel.application_status.'.$status) : $status,
                 'count' => $g->count(),
                 'percent' => $total ? round($g->count() / $total * 100, 1) : 0.0,
             ])->sortByDesc('count')->values();
@@ -171,6 +181,9 @@ class RecruitmentFunnelReport
      * Top positions by applications: how far their applicants got.
      *
      * @param  Collection<int, RecruitmentApplication>  $applications
+     * @param  Collection<int|string, mixed>  $interviews
+     * @param  Collection<int|string, mixed>  $firstSent
+     * @param  Collection<int|string, mixed>  $hiredAt
      * @return Collection<int, array{label: string, applications: int, interviewed: int, offers: int, hired: int}>
      */
     private function positions(Collection $applications, Collection $interviews, Collection $firstSent, Collection $hiredAt): Collection
@@ -192,10 +205,10 @@ class RecruitmentFunnelReport
             ->groupBy('label')
             ->map(fn (Collection $rows, string $label): array => [
                 'label' => $label,
-                'applications' => $rows->sum('applications'),
-                'interviewed' => $rows->sum('interviewed'),
-                'offers' => $rows->sum('offers'),
-                'hired' => $rows->sum('hired'),
+                'applications' => (int) $rows->sum('applications'),
+                'interviewed' => (int) $rows->sum('interviewed'),
+                'offers' => (int) $rows->sum('offers'),
+                'hired' => (int) $rows->sum('hired'),
             ])
             ->sortByDesc('applications')->take(15)->values();
     }

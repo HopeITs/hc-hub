@@ -138,7 +138,7 @@ class ChatService
         }
 
         $message->forceFill(['body' => $body, 'edited_at' => now()])->save();
-        $this->index->index($message, $message->attachments->map(fn ($a) => (string) $a->original_name)->all());
+        $this->index->index($message, array_values($message->attachments->map(fn ($a) => (string) $a->original_name)->all()));
         $this->notifier->changed($conversation, $message->id, ChatConversationUpdated::KIND_EDITED, $user->id);
 
         return $message;
@@ -399,7 +399,7 @@ class ChatService
         $maxBytes = (int) config('chat.max_file_kb', 51200) * 1024;
 
         foreach ($files as $file) {
-            if (! $file instanceof UploadedFile || ! $file->isValid()) {
+            if (! $file->isValid()) {
                 throw ValidationException::withMessages(['files' => __('hr_chat.errors.upload_failed')]);
             }
 

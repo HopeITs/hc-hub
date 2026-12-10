@@ -65,7 +65,7 @@ class LeaveReport
             $perDay = $this->hoursPerDay($b->contract);
 
             return [
-                'name' => $b->contract->employee?->name ?? '-',
+                'name' => $b->contract->employee->name ?? '-',
                 'username' => $b->contract->employee?->username,
                 'department' => $b->contract->position?->department?->name ?: '-',
                 'city' => $b->contract->employee?->city?->name ?: '-',
@@ -122,7 +122,7 @@ class LeaveReport
                 ])->sortByDesc('count')->values(),
             'byMonth' => $accepted->groupBy(fn (LeaveRequest $r): string => $r->start_at->format('Y-m'))
                 ->map(fn (Collection $g): float => round($g->sum($inDays), 1))->sortKeys(),
-            'daysToAnswer' => $decided->isEmpty() ? null : round($decided->avg(fn (LeaveRequest $r): float => max(0, $r->created_at->floatDiffInDays($r->approved_at))), 1),
+            'daysToAnswer' => $decided->isEmpty() ? null : round($decided->avg(fn (LeaveRequest $r): float => max(0, $r->created_at->diffInDays($r->approved_at))), 1),
             'pending' => $pending->count(),
             'pendingOverThree' => $pending->filter(fn (LeaveRequest $r): bool => $r->created_at->lte(now()->subDays(3)))->count(),
         ];

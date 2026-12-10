@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Support\Policies;
 
 use DOMDocument;
+use DOMNode;
 use DOMText;
 use DOMXPath;
 use Illuminate\Support\Str;
@@ -95,7 +96,9 @@ final class PolicyRenderer
 
         $xpath = new DOMXPath($dom);
 
-        foreach (iterator_to_array($xpath->query('//text()[not(ancestor::mark)]')) as $node) {
+        $textNodes = $xpath->query('//text()[not(ancestor::mark)]');
+
+        foreach ($textNodes === false ? [] : iterator_to_array($textNodes) as $node) {
             /** @var DOMText $node */
             $marked = Highlight::html($node->nodeValue, $terms);
 
@@ -108,8 +111,13 @@ final class PolicyRenderer
             $node->parentNode->replaceChild($fragment, $node);
         }
 
-        $root = $dom->getElementById('policy-root') ?? $xpath->query('//div[@id="policy-root"]')->item(0);
+        $found = $xpath->query('//div[@id="policy-root"]');
+        $root = $dom->getElementById('policy-root') ?? ($found === false ? null : $found->item(0));
         $out = '';
+
+        if (! $root instanceof DOMNode) {
+            return $html;
+        }
 
         foreach ($root->childNodes as $child) {
             $out .= $dom->saveHTML($child);
