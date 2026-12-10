@@ -102,7 +102,7 @@ trait ManagesLibraryEntryForm
         $this->editingEntryId = $entry->id;
         $this->editingCode = $entry->code;
         $this->entryIsInUse = $entry->indicators_count > 0;
-        $this->measureIsLocked = (bool) $entry->has_targets;
+        $this->measureIsLocked = (bool) $entry->getAttribute('has_targets');
         $this->entry = [
             'institutional' => $entry->program_id === null,
             'program_id' => $entry->program_id === null ? '' : (string) $entry->program_id,
@@ -214,7 +214,9 @@ trait ManagesLibraryEntryForm
         $entryId = $this->deletingEntryId;
         $this->cancelDelete();
 
-        $this->runEntryAction(fn (): mixed => app(DeleteLibraryIndicator::class)->handle($entryId), 'indicator_library.entry_deleted');
+        $this->runEntryAction(function () use ($entryId): void {
+            app(DeleteLibraryIndicator::class)->handle($entryId);
+        }, 'indicator_library.entry_deleted');
     }
 
     public function cancelDelete(): void

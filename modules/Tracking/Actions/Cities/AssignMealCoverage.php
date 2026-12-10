@@ -28,6 +28,8 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
 class AssignMealCoverage
 {
     /**
+     * @param  array<string, mixed>|int  $target
+     *
      * @throws ValidationException when the employee is not active in HR or the target does not exist
      */
     public function handle(MealCoverageScope $scope, array|int $target, int $employeeId): MealCoverageAssignment

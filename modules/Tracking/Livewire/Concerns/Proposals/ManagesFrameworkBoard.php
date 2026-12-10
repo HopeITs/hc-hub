@@ -32,6 +32,8 @@ use Modules\Tracking\Support\ProposalFramework;
  */
 trait ManagesFrameworkBoard
 {
+    abstract private function forgetBox(): void;
+
     public bool $boardUnfinished = false;
 
     /** @var list<int> */
@@ -100,8 +102,8 @@ trait ManagesFrameworkBoard
 
         $output = $outputId === 0 ? null : Result::query()->find($outputId, ['id', 'statement']);
         Flux::toast(variant: 'success', text: $output === null
-            ? __('proposals.board.unlinked', ['activity' => str($activity->statement)->limit(30)])
-            : __('proposals.board.linked', ['activity' => str($activity->statement)->limit(30), 'output' => str($output->statement)->limit(40)]));
+            ? __('proposals.board.unlinked', ['activity' => str($activity->statement)->limit(30)->toString()])
+            : __('proposals.board.linked', ['activity' => str($activity->statement)->limit(30)->toString(), 'output' => str($output->statement)->limit(40)->toString()]));
     }
 
     public function editActivity(int $activityId): void

@@ -32,7 +32,7 @@ final class AnnualPlansCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $year = now()->year;
         $years = range($year - 2, $year + 1);
@@ -72,7 +72,7 @@ final class AnnualPlansCard extends PageCard
                 };
 
                 return $this->shaped(
-                    $this->row('ap-'.$plan->id, (string) ($plan->program?->name ?? '—'), (string) __('desk-workspace.card.plan_for', ['year' => $plan->year]), $badge, route('annual-plans.show', $plan)),
+                    $this->row('ap-'.$plan->id, (string) ($plan->program->name ?? '—'), (string) __('desk-workspace.card.plan_for', ['year' => $plan->year]), $badge, route('annual-plans.show', $plan)),
                     lead: ['kind' => 'year', 'big' => (string) $plan->year, 'small' => (string) __('desk-workspace.card.plan_word'), 'tone' => $badge['tone']],
                 );
             });

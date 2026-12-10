@@ -31,7 +31,7 @@ final class EvidenceTypesCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $used = DB::table('monthly_report_files')->distinct()->pluck('evidence_type_id')->flip();
         $types = EvidenceType::query()->active()->ordered()->get(['id', 'name_en', 'name_ar']);
@@ -41,7 +41,7 @@ final class EvidenceTypesCard extends PageCard
             'big' => $this->number($types->filter(fn (EvidenceType $type): bool => $used->has($type->id))->count()).'/'.$this->number($types->count()),
             'caption' => (string) __('desk-workspace.card.figure.in_use'),
             'tone' => 'active',
-            'items' => $types->map(fn (EvidenceType $type): array => ['label' => $type->localizedName(), 'tone' => 'active', 'on' => $used->has($type->id)])->all(),
+            'items' => array_values($types->map(fn (EvidenceType $type): array => ['label' => $type->localizedName(), 'tone' => 'active', 'on' => $used->has($type->id)])->all()),
         ];
     }
 

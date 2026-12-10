@@ -71,7 +71,7 @@ trait HasSlug
     {
         // The source may need columns a narrow select left out, so the slug is
         // built from the whole row, not from this instance.
-        $slug = static::withoutGlobalScopes()->findOrFail($this->getKey())->generateUniqueSlug();
+        $slug = static::withoutGlobalScopes()->whereKey($this->getKey())->firstOrFail()->generateUniqueSlug();
 
         static::withoutGlobalScopes()
             ->whereKey($this->getKey())

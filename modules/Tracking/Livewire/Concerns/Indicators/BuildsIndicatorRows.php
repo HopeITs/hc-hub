@@ -35,6 +35,7 @@ use Modules\Tracking\Models\Strategy;
  * @property string $measure #[Url] filter on the page
  * @property string $level #[Url] filter on the page: a ResultType value, the level of the result measured
  * @property string $program #[Url] filter on the page
+ * @property string $donor a donor's name, from the page
  * @property string $rag #[Url] filter on the page
  * @property string $focus #[Url] filter on the page
  * @property-read Strategy|null $strategyFilter  #[Computed] FiltersByStrategy::strategyFilter()

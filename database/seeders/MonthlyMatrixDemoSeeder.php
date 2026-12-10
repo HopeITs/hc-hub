@@ -34,6 +34,7 @@ use Modules\Tracking\Support\IndicatorCode;
 use Modules\Tracking\Support\MonthlyReportGenerator;
 use Modules\Tracking\Support\MonthlyReportLineBuilder;
 use Modules\Tracking\Support\MonthlyReportMirrors;
+use stdClass;
 
 /**
  * Fills the Monthly Matrix with fake figures for January to November 2026.
@@ -156,7 +157,7 @@ class MonthlyMatrixDemoSeeder extends Seeder
     /**
      * The places that hold targets (city, program, no center).
      *
-     * @return Collection<int, object{city_id: int, program_id: int}>
+     * @return Collection<int, object{city_id: int, program_id: int}&stdClass>
      */
     private function places(): Collection
     {
@@ -169,11 +170,11 @@ class MonthlyMatrixDemoSeeder extends Seeder
             ->orderBy('city_id')
             ->orderBy('program_id')
             ->get(['city_id', 'program_id'])
-            ->map(fn (PlanIndicator $row): object => (object) ['city_id' => (int) $row->city_id, 'program_id' => (int) $row->program_id]);
+            ->map(fn (PlanIndicator $row): stdClass => (object) ['city_id' => (int) $row->city_id, 'program_id' => (int) $row->program_id]);
     }
 
     /**
-     * @param  object{city_id: int, program_id: int}  $place
+     * @param  stdClass  $place
      */
     private function templateAt(object $place, int $actorId): ReportTemplate
     {
@@ -204,7 +205,7 @@ class MonthlyMatrixDemoSeeder extends Seeder
     }
 
     /**
-     * @param  object{city_id: int, program_id: int}  $place
+     * @param  stdClass  $place
      * @return Collection<int, PlanIndicator>
      */
     private function targetsAt(object $place): Collection
@@ -219,7 +220,7 @@ class MonthlyMatrixDemoSeeder extends Seeder
     }
 
     /**
-     * @param  object{city_id: int, program_id: int}  $place
+     * @param  stdClass  $place
      */
     private function addTemplateLines(ReportTemplate $template, object $place, int $actorId): void
     {

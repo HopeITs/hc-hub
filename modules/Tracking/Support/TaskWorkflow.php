@@ -63,7 +63,7 @@ final class TaskWorkflow
         $approves = self::approves($user, $task);
 
         if ($to === TaskStatus::Done) {
-            return $approves ? self::doneBlocker($task) : __('tasks.workflow.only_approver_done');
+            return $approves ? self::doneBlocker($task) : (string) __('tasks.workflow.only_approver_done');
         }
 
         if ($approves && $task->status === TaskStatus::UnderReview && in_array($to, [TaskStatus::Todo, TaskStatus::InProgress], true) && ! self::isAssignee($user, $task) && trim((string) $note) === '') {

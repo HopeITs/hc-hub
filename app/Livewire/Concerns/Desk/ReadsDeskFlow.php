@@ -36,12 +36,8 @@ trait ReadsDeskFlow
     #[Computed]
     public function flow(): array
     {
-        $stages = [];
+        $stages = $this->emptyStages();
         $watch = 0;
-
-        foreach (range(0, 6) as $stage) {
-            $stages[$stage] = ['stage' => $stage, 'count' => 0, 'late' => 0, 'mine' => 0, 'top' => []];
-        }
 
         $employeeId = auth()->user()->employee_id ?? 0;
         $money = $this->canViewFundingPosition();
@@ -72,25 +68,36 @@ trait ReadsDeskFlow
             $signals = ProjectStage::signals($row);
             $late = $signals['late'] > 0;
             $watch += ! $late && $signals['soon'] > 0 ? 1 : 0;
-            $stages[$stage]['count']++;
-            $stages[$stage]['late'] += $late ? 1 : 0;
-            $stages[$stage]['mine'] += $late && $employeeId !== 0 && (int) $row->responsible_employee_id === (int) $employeeId ? 1 : 0;
-            $stages[$stage]['top'][] = ['name' => $row->label(), 'late' => $late];
+            $entry = $stages[$stage];
+            $entry['count']++;
+            $entry['late'] += $late ? 1 : 0;
+            $entry['mine'] += $late && $employeeId !== 0 && (int) $row->responsible_employee_id === (int) $employeeId ? 1 : 0;
+            $entry['top'][] = ['name' => $row->label(), 'late' => $late];
+            $stages[$stage] = $entry;
         }
 
         foreach ($stages as $stage => $row) {
             usort($row['top'], fn (array $a, array $b): int => [$b['late'], $a['name']] <=> [$a['late'], $b['name']]);
-            $stages[$stage]['top'] = array_slice($row['top'], 0, 3);
+            $row['top'] = array_slice($row['top'], 0, 3);
+            $stages[$stage] = $row;
         }
 
-        $list = array_values($stages);
-
         return [
-            'stages' => $list,
-            'total' => array_sum(array_column($list, 'count')),
-            'late' => array_sum(array_column($list, 'late')),
+            'stages' => $stages,
+            'total' => array_sum(array_column($stages, 'count')),
+            'late' => array_sum(array_column($stages, 'late')),
             'watch' => $watch,
-            'mine' => array_sum(array_column($list, 'mine')),
+            'mine' => array_sum(array_column($stages, 'mine')),
         ];
+    }
+
+    /**
+     * One empty entry for each of the seven stages, in order.
+     *
+     * @return list<array{stage: int, count: int, late: int, mine: int, top: list<array{name: string, late: bool}>}>
+     */
+    private function emptyStages(): array
+    {
+        return array_map(fn (int $stage): array => ['stage' => $stage, 'count' => 0, 'late' => 0, 'mine' => 0, 'top' => []], range(0, 6));
     }
 }

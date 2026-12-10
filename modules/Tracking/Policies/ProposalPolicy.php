@@ -212,7 +212,7 @@ class ProposalPolicy
         static $cache = [];
         $request = spl_object_id(request());
 
-        return $cache[$request][$proposalId] ??= array_values(Proposal::ownerEmployeeIdsFor([$proposalId])[$proposalId] ?? []);
+        return $cache[$request][$proposalId] ??= Proposal::ownerEmployeeIdsFor([$proposalId])[$proposalId] ?? [];
     }
 
     /**

@@ -29,7 +29,7 @@ trait BuildsProposalPlanGantt
 
         $dates = [
             ...$rows->flatMap(fn (array $row): array => [$row['start'], $row['end'], $row['actualStart'], $row['actualEnd']])
-                ->push($proposal->planned_date_begin?->toDateString(), $proposal->planned_date_end?->toDateString())
+                ->push($proposal->planned_date_begin->toDateString(), $proposal->planned_date_end->toDateString())
                 ->filter()
                 ->all(),
             CarbonImmutable::today()->toDateString(),

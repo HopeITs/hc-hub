@@ -39,12 +39,14 @@ use Modules\Tracking\Support\Reporting\ExtractionFilter;
  * rule, and an entry reaches its row through its report's template place
  * (Y-02) instead of `monthly_reports.project_id`.
  *
- * @property-read array{months: list<CarbonImmutable>, outputs: list<array<string, mixed>>, count: int} $activityBoard
+ * @phpstan-type ActivityBoard array{months: list<CarbonImmutable>, outputs: list<array{output_id: int, statement: mixed, activities: list<array{key: string, activity_id: int, statement: mixed, kind: ActivityKind, location_id: int, center: string, cells: array<string, array{kind: string, status: ?ActivityStatus, weeks: ?list<int>}>}>}>, count: int}
+ *
+ * @property-read ActivityBoard $activityBoard
  */
 trait BuildsMatrixActivities
 {
     /**
-     * @return array{months: list<CarbonImmutable>, outputs: list<array<string, mixed>>, count: int}
+     * @return ActivityBoard
      */
     #[Computed]
     public function activityBoard(): array
@@ -76,8 +78,8 @@ trait BuildsMatrixActivities
             return $empty;
         }
 
-        $locationIds = $links->pluck('id')->map(intval(...))->unique()->all();
-        $activityIds = $activities->pluck('id')->all();
+        $locationIds = array_values($links->pluck('id')->map(intval(...))->unique()->all());
+        $activityIds = array_values($activities->pluck('id')->map(intval(...))->all());
         $calendars = $this->activityCalendars($activityIds, $locationIds);
         $entries = $this->activityEntries($activityIds, $links, $end);
 
@@ -132,11 +134,11 @@ trait BuildsMatrixActivities
             return [];
         }
 
-        return MealCoverage::scopeCoveredBy(PlanIndicator::query()->whereNotNull('proposal_location_id'), (int) $employeeId)
+        return array_values(MealCoverage::scopeCoveredBy(PlanIndicator::query()->whereNotNull('proposal_location_id'), (int) $employeeId)
             ->distinct()
             ->pluck('proposal_location_id')
             ->map(intval(...))
-            ->all();
+            ->all());
     }
 
     /**

@@ -115,67 +115,84 @@ trait FoldsProposalSections
         $today = CarbonImmutable::today();
         $list = [];
 
+        $section = fn (string $key, string $icon, string $title, string $summary, ?string $flag): array => [
+            'key' => $key,
+            'tab' => self::SECTION_TABS[$key],
+            'icon' => $icon,
+            'title' => $title,
+            'summary' => $summary,
+            'flag' => $flag,
+        ];
+
         if ($this->canViewAgreements()) {
             $money = $this->moneyByCurrency;
-            $list[] = [
-                'key' => 'money', 'icon' => 'banknotes', 'title' => __('proposals.sections.money'),
-                'summary' => $money === []
-                    ? __('proposals.sections.money_none')
-                    : collect($money)->map(fn (array $line, string $currency): string => __('proposals.sections.money_line', ['received' => number_format($line['received'], 0), 'committed' => number_format($line['committed'], 0), 'currency' => $currency]))->implode(' · '),
-                'flag' => collect($money)->contains(fn (array $line): bool => $line['overdueCount'] > 0 || $line['failedCount'] > 0) ? __('proposals.sections.flag_money_late') : null,
-            ];
+            $list[] = $section(
+                'money',
+                'banknotes',
+                (string) __('proposals.sections.money'),
+                $money === []
+                    ? (string) __('proposals.sections.money_none')
+                    : collect($money)->map(fn (array $line, string $currency): string => (string) __('proposals.sections.money_line', ['received' => number_format($line['received'], 0), 'committed' => number_format($line['committed'], 0), 'currency' => $currency]))->implode(' · '),
+                collect($money)->contains(fn (array $line): bool => $line['overdueCount'] > 0 || $line['failedCount'] > 0) ? (string) __('proposals.sections.flag_money_late') : null,
+            );
         }
 
         $upcoming = array_values(array_filter($this->deadlines, fn (array $item): bool => $item['days'] >= 0));
-        $list[] = [
-            'key' => 'coming', 'icon' => 'calendar-days', 'title' => __('proposals.sections.coming'),
-            'summary' => $upcoming === []
-                ? __('proposals.sections.coming_none')
-                : __('proposals.sections.coming_next', ['item' => str($upcoming[0]['title'])->limit(40), 'date' => $upcoming[0]['date']->translatedFormat(__('formats.date_short'))])
+        $list[] = $section(
+            'coming',
+            'calendar-days',
+            (string) __('proposals.sections.coming'),
+            $upcoming === []
+                ? (string) __('proposals.sections.coming_none')
+                : (string) __('proposals.sections.coming_next', ['item' => str($upcoming[0]['title'])->limit(40)->toString(), 'date' => $upcoming[0]['date']->translatedFormat(__('formats.date_short'))])
                     .(count($upcoming) > 1 ? ' · '.trans_choice('proposals.sections.n_more', count($upcoming) - 1, ['count' => count($upcoming) - 1]) : ''),
-            'flag' => null,
-        ];
+            null,
+        );
 
         if (! $payroll) {
             $plan = $this->planTaskRows;
-            $list[] = [
-                'key' => 'plan', 'icon' => 'user-group', 'title' => __('proposals.sections.plan'),
-                'summary' => $plan->isEmpty()
-                    ? __('proposals.sections.plan_none')
-                    : __('proposals.sections.plan_line', ['tasks' => trans_choice('proposals.sections.n_tasks', $plan->count(), ['count' => $plan->count()]), 'done' => $plan->filter(fn ($task): bool => $task->status === TaskStatus::Done)->count()]),
-                'flag' => $plan->contains(fn ($task): bool => $task->status !== TaskStatus::Done && $task->due_date !== null && $task->due_date->lt($today)) ? __('proposals.sections.flag_late_tasks') : null,
-            ];
+            $list[] = $section(
+                'plan',
+                'user-group',
+                (string) __('proposals.sections.plan'),
+                $plan->isEmpty()
+                    ? (string) __('proposals.sections.plan_none')
+                    : (string) __('proposals.sections.plan_line', ['tasks' => trans_choice('proposals.sections.n_tasks', $plan->count(), ['count' => $plan->count()]), 'done' => $plan->filter(fn ($task): bool => $task->status === TaskStatus::Done)->count()]),
+                $plan->contains(fn ($task): bool => $task->status !== TaskStatus::Done && $task->due_date !== null && $task->due_date->lt($today)) ? (string) __('proposals.sections.flag_late_tasks') : null,
+            );
 
             $owed = collect($this->deadlines)->whereIn('kind', ['report', 'donor-report']);
             $late = $owed->where('state', 'overdue')->count();
             $total = $this->reports->count() + $this->donorReports->count();
-            $list[] = [
-                'key' => 'reports', 'icon' => 'document-text', 'title' => __('proposals.sections.reports'),
-                'summary' => $total === 0 ? __('proposals.sections.reports_none') : __('proposals.sections.reports_line', ['filed' => max(0, $total - $owed->count()), 'owed' => $owed->count()]),
-                'flag' => $late > 0 ? trans_choice('proposals.sections.flag_late', $late, ['count' => $late]) : null,
-            ];
+            $list[] = $section(
+                'reports',
+                'document-text',
+                (string) __('proposals.sections.reports'),
+                $total === 0 ? (string) __('proposals.sections.reports_none') : (string) __('proposals.sections.reports_line', ['filed' => max(0, $total - $owed->count()), 'owed' => $owed->count()]),
+                $late > 0 ? trans_choice('proposals.sections.flag_late', $late, ['count' => $late]) : null,
+            );
         }
 
         $files = $this->proposalFiles->count();
-        $list[] = [
-            'key' => 'docs', 'icon' => 'folder', 'title' => __('proposals.sections.docs'),
-            'summary' => $files === 0 ? __('proposals.sections.docs_none') : trans_choice('proposals.sections.n_files', $files, ['count' => $files]),
-            'flag' => null,
-        ];
+        $list[] = $section(
+            'docs',
+            'folder',
+            (string) __('proposals.sections.docs'),
+            $files === 0 ? (string) __('proposals.sections.docs_none') : trans_choice('proposals.sections.n_files', $files, ['count' => $files]),
+            null,
+        );
 
-        $latest = $this->statusNotes->first(fn ($note): bool => $note->status !== null);
+        $latest = $this->statusNotes->first();
         $myReview = collect($this->reviewStages)->contains(fn (array $stage): bool => collect($stage['rows'])->contains(fn (array $row): bool => $row['isMine'] && $row['seenAt'] === null));
         $noReviewers = ! $payroll && collect($this->reviewStages)->every(fn (array $stage): bool => $stage['rows'] === []);
-        $list[] = [
-            'key' => 'history', 'icon' => 'clock', 'title' => __('proposals.sections.history'),
-            'summary' => ($latest === null ? $proposal->statusLabel() : __('proposals.sections.history_line', ['status' => $proposal->statusLabel(), 'date' => $latest->date?->translatedFormat(__('formats.date'))]))
+        $list[] = $section(
+            'history',
+            'clock',
+            (string) __('proposals.sections.history'),
+            ($latest === null ? $proposal->statusLabel() : (string) __('proposals.sections.history_line', ['status' => $proposal->statusLabel(), 'date' => $latest->date->translatedFormat(__('formats.date'))]))
                 .($payroll ? '' : ' · '.trans_choice('proposals.sections.n_review_stages', count($this->reviewStages), ['count' => count($this->reviewStages)])),
-            'flag' => $myReview ? __('proposals.sections.flag_your_review') : ($noReviewers && in_array($proposal->status, [ProposalStatus::ConceptNoteReview, ProposalStatus::ProposalReview, ProposalStatus::ProposalDraft, ProposalStatus::ConceptNote], true) ? __('proposals.sections.flag_no_reviewers') : null),
-        ];
-
-        foreach ($list as $i => $section) {
-            $list[$i]['tab'] = self::SECTION_TABS[$section['key']];
-        }
+            $myReview ? (string) __('proposals.sections.flag_your_review') : ($noReviewers && in_array($proposal->status, [ProposalStatus::ConceptNoteReview, ProposalStatus::ProposalReview, ProposalStatus::ProposalDraft, ProposalStatus::ConceptNote], true) ? (string) __('proposals.sections.flag_no_reviewers') : null),
+        );
 
         return $list;
     }

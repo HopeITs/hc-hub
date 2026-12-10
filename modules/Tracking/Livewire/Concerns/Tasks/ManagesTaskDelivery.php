@@ -27,6 +27,8 @@ use Modules\Tracking\Models\Task;
  *
  * @property int $taskId
  * @property-read Task $task  #[Computed] task()
+ *
+ * @method void restoreProperty(string $field) tasks/show
  */
 trait ManagesTaskDelivery
 {

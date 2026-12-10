@@ -56,7 +56,15 @@ use Modules\Tracking\Support\ReportTemplateReader;
  * @property-read ReportTemplate|null $reportTemplate  #[Computed] reportTemplate()
  * @property-read bool $canViewReportTemplate  #[Computed] canViewReportTemplate()
  * @property-read bool $canManageReportTemplate  #[Computed] canManageReportTemplate()
- * @property-read array<string, mixed>|null $reportTemplateItems  #[Computed] reportTemplateItems()
+ * @property-read TemplateTabItems|null $reportTemplateItems  #[Computed] reportTemplateItems()
+ *
+ * @phpstan-type TemplateTabItems array{
+ *     template: array{id: int, status: ReportTemplateStatus, pendingCount: int, confirmableCount: int, lineCount: int, proposals: list<array{id: int, name: string, number: string|null}>},
+ *     groups: list<array{key: string, title: string, code: string|null, lines: list<array{id: int, name: string, code: string|null, target: string|null, status: ReportTemplateLineStatus, schedule: LineSchedule, scheduleLabel: string, scheduleMonths: list<int>, onceAfterMonths: int|null, enteredBy: IndicatorCollector, evidence: list<string>, evidenceTypeIds: list<int>, window: string, fixedDenominator: int|null, updatedAt: string, unlinked: bool, needsMonths: bool, missingFixedDenominator: bool, confirmable: bool}>, unlinkedTargets: list<array{id: int, name: string, code: string|null, target: string|null}>}>,
+ *     questions: list<array{id: int, text: string, textAr: string, textEn: string|null, frequency: NarrativeQuestionFrequency, isActive: bool, fromBank: bool, hasAnswers: bool, position: int, updatedAt: string}>
+ * }
+ *
+ * @property-read Collection<int, ReportTemplate> $reportTemplateOptions  #[Computed] reportTemplateOptions()
  * @property-read Collection<int, EvidenceType> $templateEvidenceTypeOptions  #[Computed] templateEvidenceTypeOptions()
  */
 trait ManagesReportTemplate
@@ -178,7 +186,7 @@ trait ManagesReportTemplate
      * The tab's grouped lines and questions; nothing for a viewer the policy
      * refuses, so a forced `?tab=template` reads nothing.
      *
-     * @return array<string, mixed>|null
+     * @return TemplateTabItems|null
      */
     #[Computed]
     public function reportTemplateItems(): ?array

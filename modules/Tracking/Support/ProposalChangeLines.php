@@ -14,6 +14,7 @@ use Modules\Core\Models\Program as HrProgram;
 use Modules\Core\Models\User;
 use Modules\Tracking\Actions\Proposals\SaveProposal;
 use Modules\Tracking\Models\Donor;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * The one reading of a change request's `changes` (contracts.md §7, Y-09):

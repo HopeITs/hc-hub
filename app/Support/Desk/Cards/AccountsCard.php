@@ -28,7 +28,7 @@ final class AccountsCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $byCurrency = Account::query()->active()->toBase()->selectRaw('currency, count(*) as total')->groupBy('currency')->orderByDesc('total')->pluck('total', 'currency');
 
@@ -37,7 +37,7 @@ final class AccountsCard extends PageCard
             'big' => $this->number((int) $byCurrency->sum()),
             'caption' => (string) __('desk-workspace.card.figure.open_accounts'),
             'tone' => 'good',
-            'items' => $byCurrency->map(fn (int|string $count, string $currency): array => ['label' => $currency, 'value' => $this->number((int) $count), 'tone' => 'active'])->values()->all(),
+            'items' => array_values($byCurrency->map(fn (int|string $count, string $currency): array => ['label' => $currency, 'value' => $this->number((int) $count), 'tone' => 'active'])->values()->all()),
         ];
     }
 

@@ -107,7 +107,7 @@ final class AskCommands
     }
 
     /**
-     * @return array{pages: list<array<string, mixed>>, actions: list<array<string, mixed>>, layouts: list<array<string, string>>, verbs: array<string, list<string>>, commands: array<string, string>, stop: list<string>}
+     * @return array{pages: list<array{route: string, label: string, group: string, icon: string, href: string, words: string, item: string|null, kind: string|null}>, actions: list<array{key: string, label: string, href: string, words: string, item: string, route: string}>, layouts: list<array{key: string, label: string, words: string}>, verbs: array<string, list<string>>, commands: array<string, string>, stop: list<string>}
      */
     private function build(User $user): array
     {

@@ -70,9 +70,7 @@ trait ExportsMonthlyMatrix
                     $this->exportIndicatorName($row),
                     $row['is_group'] ? __('reports.matrix.centers_count', ['count' => $row['centers_count']]) : $row['center'],
                     $row['city'],
-                    collect($row['sources'])
-                        ->map(fn (array $source): string => trim(($source['proposal'] ?? '').' — '.($source['donor'] ?? ''), ' —'))
-                        ->implode('; '),
+                    implode('; ', array_map(fn (array $source): string => trim(($source['proposal'] ?? '').' — '.($source['donor'] ?? ''), ' —'), $row['sources'])),
                     $row['measure']->label(),
                     '',
                     $this->matrixNumber($row['target']),

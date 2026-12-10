@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Arr;
 use Modules\Hr\Models\Entitlement;
 
 /**
@@ -17,7 +18,7 @@ class EntitlementFactory extends Factory
      */
     public function definition(): array
     {
-        $name = fake()->unique()->words(2, true);
+        $name = implode(' ', Arr::wrap(fake()->unique()->words(2, true)));
 
         return [
             'name_en' => ucfirst($name),

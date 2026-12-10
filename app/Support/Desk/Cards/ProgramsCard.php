@@ -32,7 +32,7 @@ final class ProgramsCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $programs = Program::query()->count();
         $planned = AnnualPlan::query()->where('year', now()->year)->distinct()->count('program_id');

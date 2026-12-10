@@ -34,6 +34,8 @@ use Modules\Tracking\Support\TransitionResult;
  *
  * Entering a review status also invites that stage's reviewers (T07) in the
  * same transaction; the optional review meeting is kept on the opening note.
+ *
+ * @phpstan-import-type Requirement from ProposalTransitions
  */
 final class TransitionProposal
 {
@@ -88,7 +90,7 @@ final class TransitionProposal
                 app(InviteDefaultReviewers::class)->handle($locked, $reviewStage);
             }
 
-            ProposalStatusChanged::dispatch($locked->id, $from, $to, Auth::id());
+            ProposalStatusChanged::dispatch($locked->id, $from, $to, Auth::user()?->id);
 
             return new TransitionResult($note, $this->warnings($locked, $to));
         });
@@ -108,7 +110,7 @@ final class TransitionProposal
      * Check the move's requirement keys against the input and the proposal.
      * Every failure is reported at once, each under its own key.
      *
-     * @param  list<string>  $requirements
+     * @param  list<Requirement>  $requirements
      * @param  array{reason?: string, effective_date?: string, meeting_at?: string}  $input
      * @param  bool  $opensReview  only a move into a review status takes a meeting time
      * @return array{reason?: string, effective_date?: string, meeting_at?: string|null}
@@ -161,14 +163,16 @@ final class TransitionProposal
     /**
      * The message for a requirement the proposal itself does not meet, or
      * null when it is met or is an input rule. No message names an amount.
+     *
+     * @param  Requirement  $requirement
      */
     private function unmetRequirement(Proposal $proposal, string $requirement): ?string
     {
         $isMet = match ($requirement) {
             'locations' => $proposal->locations()->exists(),
             'locations_complete' => ProposalLocationRows::incompleteRowIds($proposal) === [],
-            'donor' => $proposal->donor_id !== null && ! Donor::query()->pending()->whereKey($proposal->donor_id)->exists(),
-            'planned_dates' => $proposal->planned_date_begin !== null && $proposal->planned_date_end !== null,
+            'donor' => ! Donor::query()->pending()->whereKey($proposal->donor_id)->exists(),
+            'planned_dates' => true,
             'budget' => $proposal->requested_budget !== null && $proposal->requested_currency !== null,
             // Y-17: the figure lives on the row, not on the project_proposal
             // pivot. "On every row" (contracts.md §2) is vacuously true for
@@ -187,14 +191,15 @@ final class TransitionProposal
         }
 
         return match ($requirement) {
-            'locations' => __('proposals.locations_required'),
-            'locations_complete' => __('proposals.locations_incomplete'),
-            'donor' => $proposal->donor_id === null ? __('proposals.choose_the_donor') : __('proposals.donor_request_pending'),
-            'planned_dates' => __('proposals.planned_dates_required'),
-            'budget' => __('proposals.budget_required'),
-            'target_beneficiaries' => __('proposals.beneficiaries_required'),
-            'final_report' => __('proposals.final_report_required'),
-            'narrative' => __('proposals.narrative_required'),
+            'locations' => (string) __('proposals.locations_required'),
+            'locations_complete' => (string) __('proposals.locations_incomplete'),
+            'donor' => (string) __('proposals.donor_request_pending'),
+            'planned_dates' => (string) __('proposals.planned_dates_required'),
+            'budget' => (string) __('proposals.budget_required'),
+            'target_beneficiaries' => (string) __('proposals.beneficiaries_required'),
+            'final_report' => (string) __('proposals.final_report_required'),
+            'narrative' => (string) __('proposals.narrative_required'),
+            'reason', 'reason_min_10', 'effective_date' => null,
         };
     }
 

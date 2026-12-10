@@ -54,7 +54,7 @@ final class ChangeProposalStatusDate
 
             $other = self::latestNote($locked->id, $status === ProposalStatus::Submitted ? ProposalStatus::Approved : ProposalStatus::Submitted);
 
-            if ($other !== null && $other->date !== null) {
+            if ($other !== null) {
                 $sent = $status === ProposalStatus::Submitted ? $date : $other->date;
                 $approved = $status === ProposalStatus::Approved ? $date : $other->date;
 
@@ -63,7 +63,7 @@ final class ChangeProposalStatusDate
                 }
             }
 
-            $from = $note->date?->toDateString();
+            $from = $note->date->toDateString();
             $note->date = $date->startOfDay();
             $note->save();
 

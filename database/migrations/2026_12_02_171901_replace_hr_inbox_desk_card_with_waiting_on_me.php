@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 return new class extends Migration
 {
@@ -35,7 +36,7 @@ return new class extends Migration
      */
     public function down(): void {}
 
-    private function replaceOn(object $user): void
+    private function replaceOn(stdClass $user): void
     {
         $layout = json_decode((string) $user->desk_layout, true);
 

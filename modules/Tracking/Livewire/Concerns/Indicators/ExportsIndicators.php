@@ -24,6 +24,10 @@ trait ExportsIndicators
         return response()->streamDownload(function () use ($rows): void {
             $handle = fopen('php://output', 'w');
 
+            if ($handle === false) {
+                return;
+            }
+
             // The byte-order mark lets Excel read Arabic correctly.
             fwrite($handle, "\xEF\xBB\xBF");
 
@@ -52,7 +56,7 @@ trait ExportsIndicators
                 fputcsv($handle, array_map($this->safeCell(...), [
                     $indicator->name,
                     $indicator->result->statement,
-                    $indicator->result->program?->name ?? __('common.unassigned'),
+                    $indicator->result->program->name ?? __('common.unassigned'),
                     $indicator->measure->label(),
                     $row['baseline'],
                     $row['targetValue'],

@@ -24,7 +24,9 @@ use Modules\Tracking\Support\ResultsChain;
  * @property int $programId
  * @property-read Program $program  #[Computed] program()
  * @property-read Collection<int, AnnualPlan> $annualPlans  #[Computed] annualPlans()
- * @property-read array<string, mixed> $chain  #[Computed] chain()
+ * @property-read Chain $chain  #[Computed] chain()
+ *
+ * @phpstan-import-type Chain from ResultsChain
  *
  * @method array{indicator: string, center: string, donor: string} chainFilters() FiltersResultsChain
  */
@@ -128,7 +130,7 @@ trait ReadsProgramDelivery
      * proposal frameworks contributing to it, indicators, per-center targets,
      * achievement, gaps and the chain filters. A fixed number of queries.
      *
-     * @return array<string, mixed>
+     * @return Chain
      */
     #[Computed]
     public function chain(): array

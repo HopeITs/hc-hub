@@ -148,7 +148,7 @@ final class MaterialiseProposalLocations
 
         throw ValidationException::withMessages([
             'locations_complete' => __('proposals.location_owner_required', [
-                'city' => City::query()->find($row->city_id)?->name ?? '#'.$row->city_id,
+                'city' => City::query()->find($row->city_id)->name ?? '#'.$row->city_id,
             ]),
         ]);
     }

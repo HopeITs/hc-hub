@@ -155,7 +155,7 @@ trait FiltersTargets
         return PlanIndicator::query()
             // The indicator, the result it measures, or the proposal it was committed in.
             ->when($search !== '', function ($query) use ($search): void {
-                $query->where(Like::everyWord($search, fn ($query, string $word) => $query
+                $query->where(Like::everyWord($search, fn (Builder $query, string $word) => $query
                     ->whereHas('indicator', fn ($query) => $query
                         ->where(Like::word('name', $word))
                         ->orWhereHas('result', Like::word('statement', $word)))

@@ -54,6 +54,6 @@ final class WaitingOnMeCard extends MediaCard
      */
     private function waiting(User $user): Collection
     {
-        return collect($this->lists->waitingOn($user))->flatten(1)->unique('id')->sortBy('status_changed_at')->values();
+        return collect($this->lists->waitingOn($user))->flatMap(fn (Collection $group): array => $group->all())->unique('id')->sortBy('status_changed_at')->values();
     }
 }

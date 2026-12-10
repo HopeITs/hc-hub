@@ -28,7 +28,7 @@ final class RiskLibraryCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $categories = RiskLibrary::query()->active()->whereNotNull('category')->toBase()->selectRaw('category, count(*) as total')->groupBy('category')->orderByDesc('total')->limit(6)->pluck('total', 'category');
 
@@ -37,7 +37,7 @@ final class RiskLibraryCard extends PageCard
             'big' => $this->number(RiskLibrary::query()->active()->count()),
             'caption' => (string) __('desk-workspace.card.figure.offered'),
             'tone' => 'warn',
-            'items' => $categories->map(fn (int|string $count, string $category): array => ['label' => $category, 'value' => $this->number((int) $count), 'tone' => 'warn'])->values()->all(),
+            'items' => array_values($categories->map(fn (int|string $count, string $category): array => ['label' => $category, 'value' => $this->number((int) $count), 'tone' => 'warn'])->values()->all()),
         ];
     }
 

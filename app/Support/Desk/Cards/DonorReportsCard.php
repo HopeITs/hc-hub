@@ -50,7 +50,7 @@ final class DonorReportsCard extends PageCard
         ]);
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $today = CarbonImmutable::today();
         $counts = $this->counts($user);
@@ -86,7 +86,7 @@ final class DonorReportsCard extends PageCard
                     $this->row(
                         'dr-'.$report->id,
                         $report->title,
-                        (string) ($report->donorProposal?->donor?->name ?? ''),
+                        (string) ($report->donorProposal?->donor->name ?? ''),
                         $badge,
                         route('donor-reports.show', $report),
                     ),

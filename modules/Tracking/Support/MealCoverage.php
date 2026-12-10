@@ -111,11 +111,11 @@ final class MealCoverage
      */
     public static function officersForLegacyProject(int $projectId, ?int $proposalId = null): array
     {
-        return app(ProjectSuccessor::class)->rowsFor($projectId)
+        return array_values(app(ProjectSuccessor::class)->rowsFor($projectId)
             ->filter(fn (ProposalLocation $row): bool => $proposalId === null || $row->proposal_id === $proposalId)
             ->loadMissing('centers')
             ->flatMap(self::responsibleForLocation(...))
-            ->unique()->values()->all();
+            ->unique()->values()->all());
     }
 
     public static function covers(int $employeeId, ReportPlace $place): bool
@@ -126,6 +126,11 @@ final class MealCoverage
     /**
      * Select direct place assignments and governorate coverage only where
      * there is no explicit place assignment.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public static function scopeCoveredBy(Builder $query, int $employeeId, bool $includeUnassigned = false): Builder
     {
@@ -134,11 +139,14 @@ final class MealCoverage
         return $query;
     }
 
-    /** @param callable(string): string $column */
+    /**
+     * @param  Builder<*>|QueryBuilder  $query
+     * @param  callable(string): string  $column
+     */
     public static function constrainPlaceColumns(Builder|QueryBuilder $query, int $employeeId, callable $column, bool $includeUnassigned = false): void
     {
-        $active = self::activeEmployeeIds(MealCoverageAssignment::query()
-            ->whereIn('scope_type', ['city', 'place'])->distinct()->pluck('employee_id')->map(intval(...))->all());
+        $active = self::activeEmployeeIds(array_values(MealCoverageAssignment::query()
+            ->whereIn('scope_type', ['city', 'place'])->distinct()->pluck('employee_id')->map(intval(...))->all()));
         $manager = self::mealManagerEmployeeId();
         $allowUnassigned = $includeUnassigned && ($manager === null || self::activeEmployeeIds([$manager]) === []);
         $atPlace = static function (QueryBuilder $place) use ($column, $active): void {

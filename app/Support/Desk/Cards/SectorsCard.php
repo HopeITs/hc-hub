@@ -29,7 +29,7 @@ final class SectorsCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $sectors = Sector::query()->active()->withCount('projects')->orderByDesc('projects_count')->limit(6)->get();
         $most = max(1, (int) $sectors->max('projects_count'));
@@ -39,12 +39,12 @@ final class SectorsCard extends PageCard
             'big' => $this->number(Sector::query()->has('projects')->count()),
             'caption' => (string) __('desk-workspace.card.figure.tagged_projects'),
             'tone' => 'good',
-            'items' => $sectors->map(fn (Sector $sector): array => [
+            'items' => array_values($sectors->map(fn (Sector $sector): array => [
                 'label' => $sector->localizedName(),
                 'value' => $this->number((int) $sector->projects_count),
                 'share' => max(36.0, $this->share((int) $sector->projects_count, $most)),
                 'tone' => $sector->projects_count > 0 ? 'good' : 'neutral',
-            ])->all(),
+            ])->all()),
         ];
     }
 

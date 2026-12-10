@@ -203,6 +203,9 @@ final class ApproveProposal
         return $outcomes;
     }
 
+    /**
+     * @return self::Outcome*
+     */
     private function outcomeFor(ProposalLocation $row): string
     {
         if ($row->isOwnerRejected()) {

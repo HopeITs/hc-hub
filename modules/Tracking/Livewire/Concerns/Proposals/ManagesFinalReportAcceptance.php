@@ -88,7 +88,7 @@ trait ManagesFinalReportAcceptance
 
         return [
             'date' => $proposal->final_report_accepted_on->translatedFormat(__('formats.date')),
-            'name' => $acceptor?->name ?? '',
+            'name' => $acceptor->name ?? '',
         ];
     }
 

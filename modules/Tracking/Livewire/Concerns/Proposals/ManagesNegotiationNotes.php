@@ -7,6 +7,7 @@ namespace Modules\Tracking\Livewire\Concerns\Proposals;
 use Flux\Flux;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Modules\Tracking\Actions\Proposals\AddNegotiationNote;
 use Modules\Tracking\Models\Proposal;
 
@@ -23,6 +24,7 @@ trait ManagesNegotiationNotes
 
     public string $negotiationText = '';
 
+    /** @var TemporaryUploadedFile|null */
     public $negotiationFile = null;
 
     public function openNegotiationModal(): void

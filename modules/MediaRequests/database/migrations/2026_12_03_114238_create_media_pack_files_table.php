@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('stored', 500)->nullable()->comment('Where the uploaded file is kept; null when removed');
             $table->unsignedBigInteger('size')->default(0);
             $table->boolean('removed')->default(false);
-            $table->foreignId('employee_id')->nullable()->constrained('employees')->nullOnDelete()->comment('Who made the change');
+            $table->foreignId('employee_id')->nullable()->comment('Who made the change')->constrained('employees')->nullOnDelete();
             $table->timestamps();
         });
     }

@@ -78,7 +78,7 @@ final class PlanMilestoneScanner
                 params: ['milestone' => $milestone->title, 'date' => $milestone->due_date->toDateString()],
                 subjectType: 'activity_plan_milestone',
                 subjectId: $milestone->id,
-                link: ['route' => 'activity-plans.show', 'parameters' => [$milestone->plan->slug]],
+                link: ['route' => 'activity-plans.show', 'parameters' => ['activityPlan' => $milestone->plan->slug]],
             );
             $sent += DB::transaction(function () use ($milestone, $stage, $recipient, $payload): int {
                 $key = $stage.':'.$milestone->due_date->toDateString();

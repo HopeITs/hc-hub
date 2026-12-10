@@ -22,6 +22,11 @@ use Modules\Tracking\Support\ProposalChangeLines;
  *
  * Each list is read only for someone who may see it: a viewer with no slot,
  * or without proposals.approve, costs no query. Used by proposals/index only.
+ *
+ * @property-read list<string> $heldChangeSlots  #[Computed] heldChangeSlots()
+ * @property-read Collection<int, ProposalChangeRequest> $changesToReview  #[Computed] changesToReview()
+ * @property-read Collection<int, ProposalChangeRequest> $changesToApprove  #[Computed] changesToApprove()
+ * @property-read Collection<int, ProposalChangeRequest> $changeQueue  #[Computed] changeQueue()
  */
 trait ReadsProposalChangeQueue
 {
@@ -147,7 +152,13 @@ trait ReadsProposalChangeQueue
             auth()->user(),
         );
 
-        return array_map(fn (array $list): array => array_values(array_unique(array_column($list, 'label'))), $lines);
+        $fields = [];
+
+        foreach ($lines as $requestId => $list) {
+            $fields[(int) $requestId] = array_values(array_unique(array_column($list, 'label')));
+        }
+
+        return $fields;
     }
 
     /**

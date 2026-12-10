@@ -100,7 +100,7 @@ final class StoredSubjectBackfill
                                 'subject_id' => $row->id,
                             ]);
 
-                            $moved[$table]++;
+                            $moved[$table] = ($moved[$table] ?? 0) + 1;
                             $rows[$row->id] = ($rows[$row->id] ?? 0) + 1;
                         }
                     });

@@ -30,6 +30,7 @@ use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivityPlan;
 use Modules\Tracking\Models\ActivityPlanBatch;
 use Modules\Tracking\Models\ActivityPlanItem;
+use Modules\Tracking\Models\ActivityPlanMilestone;
 use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
@@ -49,6 +50,9 @@ use Modules\Tracking\Support\PlanExecution;
  *
  * @property-read ActivityPlan $plan
  * @property-read PlanCalendar $calendar
+ * @property-read PlanExecution $execution
+ * @property-read array<int, string> $cityNames
+ * @property-read string $mode
  */
 trait EditsActivityPlan
 {
@@ -119,6 +123,9 @@ trait EditsActivityPlan
     /** @var array{title: string, due_date: string, assignees: list<string>} */
     public array $milestoneTaskForm = ['title' => '', 'due_date' => '', 'assignees' => []];
 
+    /**
+     * @return Collection<int, ActivityPlanMilestone>
+     */
     #[Computed]
     public function milestones(): Collection
     {
@@ -127,6 +134,9 @@ trait EditsActivityPlan
         return $this->plan->milestones()->with(['target.indicator', 'target.reports', 'tasks:id,slug,activity_plan_milestone_id,title,status,due_date'])->get()->toBase();
     }
 
+    /**
+     * @return Collection<int, PlanIndicator>
+     */
     #[Computed]
     public function milestoneTargets(): Collection
     {
@@ -145,12 +155,12 @@ trait EditsActivityPlan
         $milestone = $id === null ? null : $this->plan->milestones()->findOrFail($id);
         $this->editingMilestoneId = $milestone?->id;
         $this->milestoneForm = [
-            'title' => $milestone?->title ?? '',
-            'description' => $milestone?->description ?? '',
+            'title' => $milestone->title ?? '',
+            'description' => $milestone->description ?? '',
             'due_date' => $milestone?->due_date?->toDateString() ?? '',
-            'measure' => $milestone?->measure ?? 'checkpoint',
-            'plan_indicator_id' => (string) ($milestone?->plan_indicator_id ?? ''),
-            'threshold' => (string) ($milestone?->threshold ?? ''),
+            'measure' => $milestone->measure ?? 'checkpoint',
+            'plan_indicator_id' => (string) ($milestone->plan_indicator_id ?? ''),
+            'threshold' => (string) ($milestone->threshold ?? ''),
         ];
         $this->resetErrorBag();
         $this->showMilestoneModal = true;
@@ -436,7 +446,7 @@ trait EditsActivityPlan
     #[Computed]
     public function activityParentOptions(): array
     {
-        return Result::query()
+        return array_values(Result::query()
             ->where('proposal_id', $this->plan->proposal_id)
             ->whereIn('type', [ResultType::Outcome->value, ResultType::Output->value])
             ->where(fn ($query) => $query->whereNull('program_id')->orWhere('program_id', $this->plan->program_id))
@@ -445,7 +455,7 @@ trait EditsActivityPlan
             ->map(fn (Result $result): array => [
                 'id' => (int) $result->id,
                 'label' => __('annual_plans.wf.parent_'.$result->type->value, ['name' => mb_strimwidth((string) $result->statement, 0, 120, '…')]),
-            ])->all();
+            ])->all());
     }
 
     public function addActivity(): void
@@ -537,7 +547,7 @@ trait EditsActivityPlan
         $batch = $this->form['batches'][$index] ?? null;
         $count = filter_var($weeks, FILTER_VALIDATE_INT);
 
-        if ($batch === null || blank($batch['start'] ?? null) || $count === false || $count < 1) {
+        if ($batch === null || blank($batch['start']) || $count === false || $count < 1) {
             return;
         }
 
@@ -718,12 +728,12 @@ trait EditsActivityPlan
         $bars = [];
 
         foreach ($batches as $index => $batch) {
-            if (blank($batch['start'] ?? null)) {
+            if (blank($batch['start'])) {
                 continue;
             }
 
             $start = CarbonImmutable::parse($batch['start']);
-            $end = $single || blank($batch['end'] ?? null) ? $start : CarbonImmutable::parse($batch['end']);
+            $end = $single || blank($batch['end']) ? $start : CarbonImmutable::parse($batch['end']);
             $from = $calendar->indexOf($start);
             $to = max($from, $calendar->indexOf($end));
             $bars[] = [
@@ -772,8 +782,8 @@ trait EditsActivityPlan
         $removed = array_values(array_diff($stored, $planCityIds));
         $removedNames = ActivityPlanScope::cityNames($removed);
         $this->removedCitiesNote = $removed === [] ? null : ($removedNames === []
-            ? __('annual_plans.wf.removed_city_unknown')
-            : __('annual_plans.wf.removed_cities', ['cities' => implode('، ', $removedNames)]));
+            ? (string) __('annual_plans.wf.removed_city_unknown')
+            : (string) __('annual_plans.wf.removed_cities', ['cities' => implode('، ', $removedNames)]));
 
         $this->openItemId = $item->id;
         $this->copyTargets = [];

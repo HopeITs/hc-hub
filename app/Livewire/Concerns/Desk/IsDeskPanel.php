@@ -114,7 +114,7 @@ trait IsDeskPanel
      * its first page. Only facets and the panel's own filter properties
      * (filterProperties) can be written this way.
      *
-     * @param  array<string, mixed>  $draft
+     * @param  array<array-key, mixed>  $draft
      */
     public function applyFilters(array $draft = []): void
     {
@@ -149,7 +149,7 @@ trait IsDeskPanel
             }
         }
 
-        $this->facets = array_filter($this->facets, fn (mixed $value): bool => is_string($value) && $value !== '');
+        $this->facets = array_filter($this->facets, fn (mixed $value): bool => $value !== '');
         $this->page = 0;
     }
 
@@ -344,7 +344,7 @@ trait IsDeskPanel
      */
     private function matchingFacets(Collection $items): Collection
     {
-        $chosen = array_filter($this->facets, fn (mixed $value): bool => is_string($value) && $value !== '');
+        $chosen = array_filter($this->facets, fn (mixed $value): bool => $value !== '');
 
         if ($chosen === []) {
             return $items;

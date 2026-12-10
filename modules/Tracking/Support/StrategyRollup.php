@@ -158,13 +158,13 @@ final class StrategyRollup
             ->whereIn('year', array_values(array_unique($yearByStrategy)))
             ->whereHas('planIndicators')
             ->get(['program_id', 'year'])
-            ->mapWithKeys(fn (AnnualPlan $plan): array => [$plan->program_id.':'.$plan->year => true]);
+            ->map(fn (AnnualPlan $plan): string => $plan->program_id.':'.$plan->year);
 
         $readiness = [];
 
         foreach ($yearByStrategy as $strategyId => $year) {
             $programIds = $programsByStrategy->get($strategyId, collect())->pluck('id');
-            $planned = $programIds->filter(fn (mixed $id): bool => $plannedKeys->has($id.':'.$year))->count();
+            $planned = $programIds->filter(fn (mixed $id): bool => $plannedKeys->contains($id.':'.$year))->count();
 
             $readiness[$strategyId] = ['planned' => $planned, 'programs' => $programIds->count(), 'missing' => $programIds->count() - $planned];
         }

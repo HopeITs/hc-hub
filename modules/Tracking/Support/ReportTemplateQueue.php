@@ -134,7 +134,7 @@ final class ReportTemplateQueue
 
         // Y-16 (D-93): Review opens the place the template is for. Resolved
         // for the whole queue in one query, so the page does not ask per line.
-        $reviewRows = app(ProjectSuccessor::class)->rowForMany($projects->keys()->map(intval(...))->all());
+        $reviewRows = app(ProjectSuccessor::class)->rowForMany(array_values($projects->keys()->map(intval(...))->all()));
 
         $rows = [];
 
@@ -162,7 +162,7 @@ final class ReportTemplateQueue
                     ->map(fn (Proposal $proposal): array => ['id' => $proposal->id, 'name' => $proposal->name, 'number' => $proposal->internal_project_number])
                     ->all()),
                 'cityId' => $cityId,
-                'cityName' => $cityId === null ? null : $cities->get($cityId)?->name,
+                'cityName' => $cities->get($cityId)?->name,
                 'centerName' => $template->center_id === null ? ($template->city_wide ? (string) __('report_templates.queue.field_work') : null) : Center::remembered($template->center_id)?->name,
             ];
         }

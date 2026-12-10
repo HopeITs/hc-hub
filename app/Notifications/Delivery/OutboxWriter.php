@@ -79,12 +79,13 @@ final class OutboxWriter
         ], $channels));
 
         if ($deliverAfter->lessThanOrEqualTo($now)) {
-            $dueIds = NotificationOutboxEntry::query()
+            $dueIds = array_values(NotificationOutboxEntry::query()
                 ->where('notification_id', $notificationId)
                 ->whereIn('channel', $channels)
                 ->whereNull('sent_at')
-                ->pluck('id')
-                ->all();
+                ->get(['id'])
+                ->map(fn (NotificationOutboxEntry $entry): int => $entry->id)
+                ->all());
 
             if ($dueIds !== []) {
                 DeliverNotificationOutbox::dispatch($dueIds)->afterCommit();

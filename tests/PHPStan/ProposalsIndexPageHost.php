@@ -14,6 +14,7 @@ use Modules\Tracking\Livewire\Concerns\Proposals\ExportsProposalRegister;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalForm;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesProposalStatus;
 use Modules\Tracking\Livewire\Concerns\Proposals\ReadsProposalBoard;
+use Modules\Tracking\Livewire\Concerns\Proposals\ReadsProposalChangeQueue;
 use Modules\Tracking\Livewire\Concerns\Proposals\ReadsProposalRegister;
 
 /**
@@ -34,6 +35,7 @@ abstract class ProposalsIndexPageHost extends Component
     use ManagesProposalForm;
     use ManagesProposalStatus;
     use ReadsProposalBoard;
+    use ReadsProposalChangeQueue;
     use ReadsProposalRegister;
     use WithPagination;
 

@@ -175,7 +175,7 @@ trait BuildsMatrixBreakdowns
      *
      * @param  array<string, array<string, array<string, float>>>|null  $bucket
      */
-    private function foldBreakdown(?array &$bucket, object $row): void
+    private function foldBreakdown(?array &$bucket, stdClass $row): void
     {
         $month = substr((string) $row->period, 0, 7);
 

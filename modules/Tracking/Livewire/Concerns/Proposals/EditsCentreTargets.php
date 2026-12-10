@@ -84,7 +84,7 @@ trait EditsCentreTargets
             }
         }
 
-        $this->centreTargetsPeriod = $saved->first()?->period?->value ?? $indicator->frequency?->value ?? Period::Monthly->value;
+        $this->centreTargetsPeriod = $saved->first()?->period->value ?? $indicator->frequency->value;
         $this->showCentreTargetsModal = true;
         unset($this->centreTargetIndicator);
     }
@@ -175,11 +175,10 @@ trait EditsCentreTargets
         $rows = $this->proposal->locations()->with('program')->orderBy('sort')->orderBy('id')->get();
         $labels = ProposalLocation::placeLabels($rows);
 
-        return $rows
+        return array_values($rows
             ->reject(fn (ProposalLocation $row): bool => SaveProposalTargetsGrid::isWaitingForProgram($row))
             ->map(fn (ProposalLocation $row): array => ['locationId' => (int) $row->id, 'label' => $labels[$row->id]])
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**

@@ -10,8 +10,8 @@ use Livewire\Attributes\Computed;
 use Modules\Tracking\Enums\ArStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
 
 /**
@@ -26,7 +26,7 @@ use Modules\Tracking\Models\ProposalStatusNote;
  * @property-read Collection<int, ProposalStatusNote> $statusNotes  #[Computed] statusNotes()
  * @property-read Collection<int, DonorProposal> $agreements  #[Computed] agreements()
  * @property-read array<string, array{committed: float, received: float, pending: float, unscheduled: float, percent: int, overdue: float, overdueCount: int, failedCount: int, nextDue: CarbonImmutable|null}> $moneyByCurrency  #[Computed] moneyByCurrency()
- * @property-read Collection<int, Project> $projects  #[Computed] projects()
+ * @property-read Collection<int, ProposalLocation> $projects  #[Computed] projects()
  * @property-read array{start: CarbonImmutable, end: CarbonImmutable, days: int, dayIn: int, percent: float, state: string, untilStart: int, overBy: int} $term  #[Computed] term()
  * @property-read array{start: CarbonImmutable, end: CarbonImmutable, todayPercent: float|null, termStart: float, termWidth: float, projects: array<int, array{id: int, name: string, start: float, width: float}>, money: array<int, array{key: string, at: float, date: CarbonImmutable, amount: float, currency: string, state: string}>, moves: array<int, array{at: float, date: CarbonImmutable, status: ProposalStatus}>} $chronology  #[Computed] chronology()
  */

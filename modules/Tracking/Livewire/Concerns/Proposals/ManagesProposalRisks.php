@@ -29,7 +29,7 @@ use Modules\Tracking\Models\RiskLibrary;
  *
  * Requires `proposal(): Proposal` and `$proposalId` from the host component.
  *
- * @property-read Collection<int, Collection<int, Risk>> $proposalRisks risks grouped by result id
+ * @property-read Collection<array-key, \Illuminate\Database\Eloquent\Collection<int, Risk>> $proposalRisks risks grouped by result id
  */
 trait ManagesProposalRisks
 {
@@ -47,7 +47,7 @@ trait ManagesProposalRisks
     /**
      * Every risk of the proposal, grouped by the result it sits on.
      *
-     * @return Collection<int, Collection<int, Risk>>
+     * @return Collection<array-key, \Illuminate\Database\Eloquent\Collection<int, Risk>>
      */
     #[Computed]
     public function proposalRisks(): Collection
@@ -57,13 +57,14 @@ trait ManagesProposalRisks
             ->where('proposal_id', $this->proposalId)
             ->orderBy('id')
             ->get()
-            ->groupBy('result_id');
+            ->groupBy('result_id')
+            ->toBase();
     }
 
     /**
      * How many risks each result carries, for the node badges.
      *
-     * @return array<int, int>
+     * @return array<array-key, int>
      */
     #[Computed]
     public function riskCounts(): array
@@ -74,7 +75,7 @@ trait ManagesProposalRisks
     /**
      * The active library entries the picker offers, by category.
      *
-     * @return Collection<string, Collection<int, RiskLibrary>>
+     * @return Collection<array-key, \Illuminate\Database\Eloquent\Collection<int, RiskLibrary>>
      */
     #[Computed]
     public function riskLibraryOptions(): Collection
@@ -84,7 +85,8 @@ trait ManagesProposalRisks
         }
 
         return RiskLibrary::query()->active()->ordered()->get()
-            ->groupBy(fn (RiskLibrary $entry): string => (string) $entry->category);
+            ->groupBy(fn (RiskLibrary $entry): string => (string) $entry->category)
+            ->toBase();
     }
 
     /**

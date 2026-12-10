@@ -109,15 +109,14 @@ final class Destinations
     {
         $offered = collect($this->for($user))->keyBy('route');
 
-        return collect(self::PhoneShortcuts)
+        return array_values(collect(self::PhoneShortcuts)
             ->map(fn (string $route): ?array => $offered->get($route))
             ->filter()
             ->take(4)
             ->map(fn (array $shortcut): array => isset(self::PhoneLabels[$shortcut['route']])
-                ? [...$shortcut, 'label' => __(self::PhoneLabels[$shortcut['route']])]
+                ? [...$shortcut, 'label' => (string) __(self::PhoneLabels[$shortcut['route']])]
                 : $shortcut)
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -204,7 +203,7 @@ final class Destinations
      * belongs to the MEAL Manager slot holder alone (D-61), and its route
      * answered an administrator 403 while the sidebar and Desk offered it.
      *
-     * @param  array{allows: Closure(User): bool, bindsAdministrators: bool}  $destination
+     * @param  array{route: string, allows: Closure(User): bool, bindsAdministrators: bool}  $destination
      */
     private function opens(User $user, array $destination): bool
     {

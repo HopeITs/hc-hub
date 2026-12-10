@@ -272,6 +272,13 @@ class ProposalLocation extends Model implements TracksActivity
     }
 
     /**
+     * The reports of this row's place once read; see monthlyReports().
+     *
+     * @var Collection<int, MonthlyReport>|null
+     */
+    protected ?Collection $monthlyReportsAtPlace = null;
+
+    /**
      * The monthly reports of this row's place, oldest first (Y-16).
      *
      * Not a relation: a monthly report belongs to a **template**, and a
@@ -285,13 +292,6 @@ class ProposalLocation extends Model implements TracksActivity
      *
      * @return Collection<int, MonthlyReport>
      */
-    /**
-     * The reports of this row's place once read; see monthlyReports().
-     *
-     * @var Collection<int, MonthlyReport>|null
-     */
-    protected ?Collection $monthlyReportsAtPlace = null;
-
     public function monthlyReports(): Collection
     {
         return $this->monthlyReportsAtPlace ??= app(MonthlyReportsAtRows::class)->forRow($this);
@@ -451,7 +451,7 @@ class ProposalLocation extends Model implements TracksActivity
      */
     public function headline(): string
     {
-        return $this->proposal?->name ?? $this->label();
+        return $this->proposal->name ?? $this->label();
     }
 
     /**
@@ -659,6 +659,9 @@ class ProposalLocation extends Model implements TracksActivity
         $query->whereDoesntHave('centers', fn (Builder $center) => $center->whereIn('center_id', $inactive));
     }
 
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function open(Builder $query): void
     {

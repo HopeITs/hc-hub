@@ -31,7 +31,7 @@ final class HcPackManager
     {
         $this->authorize($user);
 
-        $base = collect(HcPack::GROUPS)->firstWhere(0, $group)[1] ?? throw ValidationException::withMessages(['newGroup' => __('media_requests_reports.pack.manage.need_group')]);
+        $base = collect(HcPack::GROUPS)->first(fn (array $entry): bool => $entry[0] === $group)[1] ?? throw ValidationException::withMessages(['newGroup' => __('media_requests_reports.pack.manage.need_group')]);
         $folder = trim(collect(preg_split('#[\\\\/]+#', $folder) ?: [])->map(fn (string $part): string => $this->clean($part))->filter()->implode('/'), '/');
         $path = $base.'/'.($folder !== '' ? $folder.'/' : '').$this->clean($file->getClientOriginalName());
 

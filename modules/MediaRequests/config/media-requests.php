@@ -381,7 +381,7 @@ return [
     | is hidden. This is only the per-person limit of AI checks a day.
     */
     'assistant' => [
-        'daily_limit' => (int) env('MEDIA_ASSISTANT_DAILY_LIMIT', 40),
+        'daily_limit' => 40,
     ],
 
 ];

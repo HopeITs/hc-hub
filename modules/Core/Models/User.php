@@ -34,7 +34,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +70,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property array<mixed>|null $desk_panel_flags the removed Desk pin and fold, no longer read or written (an old value is ignored)
  * @property bool $notification_popups
  * @property CarbonImmutable|null $tour_seen_at
+ * @property CarbonImmutable|null $last_seen_at
  * @property CarbonImmutable|null $email_verified_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -481,7 +481,7 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser, 
     #[Scope]
     protected function whereNameOrEmailLike(Builder $query, string $search): void
     {
-        $query->where(Like::everyWord($search, fn (Builder|QueryBuilder $query, string $word) => $query
+        $query->where(Like::everyWord($search, fn (Builder $query, string $word) => $query
             ->where(Like::word('users.email', $word))
             ->orWhereIn('users.employee_id', app(EmployeeLookup::class)->idsNamedLike($word))));
     }

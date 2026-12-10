@@ -86,10 +86,15 @@ final class ActivityPlanScope
         }
 
         $arabic = app()->getLocale() === 'ar';
+        $position = [];
+
+        foreach ($cityIds as $index => $cityId) {
+            $position[$cityId] ??= $index;
+        }
 
         return City::query()->whereKey($cityIds)->get(['id', 'name_en', 'name_ar'])
             ->mapWithKeys(fn (City $city): array => [(int) $city->id => trim((string) ($arabic ? ($city->name_ar ?: $city->name_en) : ($city->name_en ?: $city->name_ar)))])
-            ->sortBy(fn (string $name, int $id): int => array_search($id, $cityIds, true))
+            ->sortBy(fn (string $name, int $id): int => $position[$id])
             ->all();
     }
 
@@ -125,8 +130,8 @@ final class ActivityPlanScope
                 $outcome ??= $node;
             }
 
-            $key = $outcome?->id ?? 0;
-            $groups[$key] ??= ['outcome' => (string) ($outcome?->statement ?? __('annual_plans.no_outcome')), 'activities' => []];
+            $key = $outcome->id ?? 0;
+            $groups[$key] ??= ['outcome' => (string) ($outcome->statement ?? __('annual_plans.no_outcome')), 'activities' => []];
             $groups[$key]['activities'][] = $activity;
         }
 

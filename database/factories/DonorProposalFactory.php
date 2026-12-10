@@ -29,7 +29,7 @@ class DonorProposalFactory extends Factory
         return [
             'proposal_id' => fn (array $attributes): int => Proposal::factory()
                 ->create(is_numeric($attributes['donor_id'] ?? null) ? ['donor_id' => $attributes['donor_id']] : [])->id,
-            'donor_id' => fn (array $attributes): int => Proposal::query()->findOrFail($attributes['proposal_id'])->donor_id,
+            'donor_id' => fn (array $attributes): int => Proposal::query()->findOrFail((int) $attributes['proposal_id'])->donor_id,
             'budget' => fake()->randomFloat(2, 50000, 2000000),
         ];
     }

@@ -175,7 +175,7 @@ trait ListsLibraryEntries
             ->groupBy(fn (LibraryIndicator $entry): string => $entry->program_id === null ? 'institutional' : (string) $entry->program_id)
             ->map(fn (BaseCollection $entries, string $key): array => [
                 'key' => $key,
-                'heading' => $key === 'institutional' ? __('indicator_library.institutional') : ($names[(int) $key] ?? __('indicator_library.program_not_in_hr')),
+                'heading' => $key === 'institutional' ? (string) __('indicator_library.institutional') : ($names[(int) $key] ?? (string) __('indicator_library.program_not_in_hr')),
                 'entries' => $entries->values(),
             ])
             ->values();

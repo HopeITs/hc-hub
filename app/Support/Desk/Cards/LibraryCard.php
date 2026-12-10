@@ -38,11 +38,11 @@ final class LibraryCard extends PageCard
         return $this->parts(array_map(fn (IndicatorMeasure $measure): array => [
             'label' => (string) $measure->label(),
             'count' => (int) ($counts[$measure->value] ?? 0),
-            'tone' => self::Tones[$measure->value] ?? 'neutral',
+            'tone' => self::Tones[$measure->value],
         ], IndicatorMeasure::cases()));
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $counts = LibraryIndicator::query()->active()->toBase()->selectRaw('measure, count(*) as total')->groupBy('measure')->pluck('total', 'measure');
 
@@ -54,7 +54,7 @@ final class LibraryCard extends PageCard
             'items' => array_map(fn (IndicatorMeasure $measure): array => [
                 'label' => (string) $measure->label(),
                 'value' => $this->number((int) ($counts[$measure->value] ?? 0)),
-                'tone' => self::Tones[$measure->value] ?? 'neutral',
+                'tone' => self::Tones[$measure->value],
             ], IndicatorMeasure::cases()),
         ];
     }

@@ -22,7 +22,7 @@ use Modules\Tracking\Support\ProposalFramework;
  * the copy. The picker offers only roots not yet copied into this proposal;
  * the action re-checks every id it receives.
  *
- * @property-read Collection<int, array{id: int, statement: string, program_id: ?int, type: ResultType, results: int, indicators: int}> $copySources
+ * @property-read Collection<int, array{id: int, statement: string, program_id: ?int, type: ResultType, results: int<1, max>, indicators: int}> $copySources
  */
 trait CopiesProgramFramework
 {
@@ -37,7 +37,7 @@ trait CopiesProgramFramework
      * three queries: the proposal's programs, the program-framework results
      * of those programs, and their indicator counts.
      *
-     * @return Collection<int, array{id: int, statement: string, program_id: ?int, type: ResultType, results: int, indicators: int}>
+     * @return Collection<int, array{id: int, statement: string, program_id: ?int, type: ResultType, results: int<1, max>, indicators: int}>
      */
     #[Computed]
     public function copySources(): Collection

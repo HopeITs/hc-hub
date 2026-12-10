@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Modules\Tracking\Enums\ResultType;
+use Modules\Tracking\Support\ResultsChain;
 
 /**
  * The program page's Results tab: filter cards over the chain's indicators,
@@ -18,7 +19,9 @@ use Modules\Tracking\Enums\ResultType;
  * and reshapes it in memory: it never adds a query, so the chain keeps its
  * flat query count however many results the program holds.
  *
- * @property-read array<string, mixed> $chain
+ * @phpstan-import-type Chain from ResultsChain
+ *
+ * @property-read Chain $chain
  */
 trait ManagesProgramResults
 {
@@ -60,7 +63,7 @@ trait ManagesProgramResults
 
     public function pickResultLevel(string $level): void
     {
-        $level = ResultType::tryFrom($level)?->value ?? '';
+        $level = ResultType::tryFrom($level)->value ?? '';
         $this->resultLevel = $this->resultLevel === $level ? '' : $level;
         $this->resultIndicatorLimits = [];
     }
@@ -72,7 +75,7 @@ trait ManagesProgramResults
 
     public function updatedResultLevel(): void
     {
-        $this->resultLevel = ResultType::tryFrom($this->resultLevel)?->value ?? '';
+        $this->resultLevel = ResultType::tryFrom($this->resultLevel)->value ?? '';
     }
 
     public function updatedResultSearch(): void
@@ -230,7 +233,7 @@ trait ManagesProgramResults
                 $flat[] = [...$card, 'children' => [], 'contributions' => []];
             }
 
-            array_push($flat, ...$this->flattenToLevel([...$card['children'], ...$card['contributions']], $level));
+            array_push($flat, ...$this->flattenToLevel(array_values([...$card['children'], ...$card['contributions']]), $level));
         }
 
         return $flat;

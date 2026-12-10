@@ -166,7 +166,7 @@ final class IndicatorRowBackfill
      * D-94 for an instance of the program framework: the row whose proposal
      * period covers the day it was recorded, else the most recent row.
      *
-     * @return array{0: ?ProposalLocation, 1: string}
+     * @return array{0: ?ProposalLocation, 1: 'date'|'most_recent'}
      */
     private function byDateRule(int $projectId, mixed $createdAt): array
     {

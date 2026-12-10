@@ -57,14 +57,13 @@ return new class extends Migration
     {
         $trackingRoles = ['Super Admin', 'Team Member', 'Media Team', 'Public Relations', 'Public Relations Manager', 'MEAL', 'Financial', 'Managers', 'General Manager'];
 
-        return Role::query()
+        return array_values(Role::query()
             ->whereIn('name', $trackingRoles)
             ->with('permissions:id')
             ->get()
             ->flatMap(fn (Role $role) => $role->permissions->pluck('id'))
             ->map(fn (mixed $id): int => (int) $id)
             ->unique()
-            ->values()
-            ->all();
+            ->all());
     }
 };

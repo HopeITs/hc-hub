@@ -19,6 +19,7 @@ use Modules\Tracking\Enums\DeliverableKind;
 use Modules\Tracking\Enums\ProposalPlanWindow;
 use Modules\Tracking\Enums\TaskKind;
 use Modules\Tracking\Enums\TaskStatus;
+use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Task;
 
 /**
@@ -29,6 +30,11 @@ use Modules\Tracking\Models\Task;
  * the fields.
  *
  * The page provides proposal(), tasks() and forgetReadings().
+ *
+ * @property-read Proposal $proposal  #[Computed] proposal()
+ * @property-read Collection<int, Task> $tasks  #[Computed] tasks()
+ * @property-read Collection<int, Task> $planTaskRows  #[Computed] planTaskRows()
+ * @property-read list<array{value: string, label: string}> $planTaskAssigneeOptions  #[Computed] planTaskAssigneeOptions()
  */
 trait ManagesProposalPlan
 {
@@ -156,7 +162,7 @@ trait ManagesProposalPlan
     public function openPlanTaskForm(?int $taskId = null, string $kind = 'general'): void
     {
         $this->resetPlanTaskForm();
-        $this->planTask['kind'] = TaskKind::tryFrom($kind)?->value ?? TaskKind::General->value;
+        $this->planTask['kind'] = TaskKind::tryFrom($kind)->value ?? TaskKind::General->value;
 
         if ($taskId !== null) {
             $task = $this->proposalDepartmentTask($taskId);
@@ -166,7 +172,7 @@ trait ManagesProposalPlan
                 'description' => (string) $task->description,
                 'department_id' => (string) $task->department_id,
                 'kind' => $task->kind->value,
-                'media_kinds' => $task->media_kinds?->map(fn (DeliverableKind $kind): string => $kind->value)->values()->all() ?? [],
+                'media_kinds' => array_values($task->media_kinds?->map(fn (DeliverableKind $kind): string => $kind->value)->all() ?? []),
                 'requested_on' => $task->requested_on?->toDateString() ?? '',
                 'start_date' => (string) $task->start_date?->toDateString(),
                 'due_date' => (string) $task->due_date?->toDateString(),

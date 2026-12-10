@@ -29,23 +29,18 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
  *
  * Used by admin/cities only. The page provides allCities() and mapCities().
  *
+ * @property-read Collection<string, ReportPlace> $coveragePlaces  #[Computed] coveragePlaces()
  * @property-read Collection<int, City> $allCities  #[Computed] allCities()
  * @property-read array<int, array<string, mixed>> $mapCities  #[Computed] mapCities()
  * @property-read bool $canManageMealCoverage  #[Computed] canManageMealCoverage()
  * @property-read Collection<int, MealCoverageAssignment> $mealCoverages  #[Computed] mealCoverages()
  * @property-read Collection<int, Employee> $mealOfficers  #[Computed] mealOfficers()
  * @property-read array<int, array{name: string, inactive: bool}> $cityOfficers  #[Computed] cityOfficers()
- * @property-read Collection<int, array{id: int, name: string, city: string|null, officer: array{name: string, inactive: bool}|null, inherited: bool, noGovernorate: bool}> $placeOfficers  #[Computed] placeOfficers()
+ * @property-read Collection<string, array{id: string, name: string, city: string|null, officer: array{name: string, inactive: bool}|null, inherited: bool, noGovernorate: bool}> $placeOfficers  #[Computed] placeOfficers()
  * @property-read array{name: string, inactiveCity: bool}|null $mealTarget  #[Computed] mealTarget()
  */
 trait ManagesMealCoverage
 {
-    /**
-     * How many projects the place officers section lists at once; the
-     * search narrows it down.
-     */
-    private const ProjectOfficerLimit = 12;
-
     public string $projectSearch = '';
 
     public bool $showMealModal = false;
@@ -158,7 +153,7 @@ trait ManagesMealCoverage
             $assignment = $direct->get('place:'.$place->key());
             $cityName = $cities->get($place->cityId)?->name;
             $fallback = $cityName === null ? null : $governorate->get($place->cityId);
-            $site = $place->cityWide ? __('cities.meal_field_work') : ($centers->get($place->centerId)?->name ?? '#'.$place->centerId);
+            $site = $place->cityWide ? __('cities.meal_field_work') : ($centers->get($place->centerId)->name ?? '#'.$place->centerId);
 
             return [
                 'id' => $place->key(),
@@ -186,7 +181,7 @@ trait ManagesMealCoverage
         }
 
         if ($this->mealScope === MealCoverageScope::Place->value) {
-            $place = $this->placeOfficers->get($this->mealTargetId);
+            $place = $this->placeOfficers->get((string) $this->mealTargetId);
 
             return $place === null ? null : ['name' => $place['name'], 'inactiveCity' => false];
         }
@@ -247,7 +242,7 @@ trait ManagesMealCoverage
         $scope = MealCoverageScope::from($this->mealScope);
         $target = (int) $this->mealTargetId;
         if ($scope === MealCoverageScope::Place) {
-            $place = $this->coveragePlaces->get($this->mealTargetId);
+            $place = $this->coveragePlaces->get((string) $this->mealTargetId);
             if ($place === null) {
                 throw ValidationException::withMessages(['mealTargetId' => __('cities.meal_place_invalid')]);
             }

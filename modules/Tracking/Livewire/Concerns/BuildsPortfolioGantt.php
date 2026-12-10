@@ -268,8 +268,8 @@ trait BuildsPortfolioGantt
     }
 
     /**
-     * @param  EloquentCollection<int, Project>  $projects
-     * @return list<array{id: string, name: string, projects: Collection<int, Project>}>
+     * @param  EloquentCollection<int, ProposalLocation>  $projects
+     * @return list<array{id: string, name: string, projects: Collection<int, ProposalLocation>}>
      */
     private function groupProjects(EloquentCollection $projects, string $groupBy): array
     {

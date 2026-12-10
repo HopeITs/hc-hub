@@ -7,7 +7,6 @@ namespace Modules\Tracking\Actions\AnnualPlans;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Modules\Tracking\Models\ActivityPlan;
-use Modules\Tracking\Models\ActivityPlanBatch;
 use Modules\Tracking\Models\ActivityPlanItem;
 use Modules\Tracking\Models\ActivitySchedule;
 use Modules\Tracking\Models\ProposalLocation;
@@ -80,7 +79,6 @@ final class SyncActivitySchedules
         $byMonth = [];
 
         foreach ($item->batches as $batch) {
-            /** @var ActivityPlanBatch $batch */
             foreach ($batch->mondays() as $monday) {
                 $byMonth[$monday->format('Y-m')][PlanCalendar::weekOfMonth($monday)] = true;
             }

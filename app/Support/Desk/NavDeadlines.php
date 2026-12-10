@@ -31,12 +31,9 @@ final class NavDeadlines
     {
         $userId = (int) $user->getKey();
 
-        return collect($this->items())
-            ->filter(fn (array $item): bool => in_array($userId, $item['users'], true))
-            ->pluck('module')
-            ->unique()
-            ->values()
-            ->all();
+        $modules = array_column(array_filter($this->items(), fn (array $item): bool => in_array($userId, $item['users'], true)), 'module');
+
+        return array_values(array_unique($modules));
     }
 
     /**
@@ -46,10 +43,9 @@ final class NavDeadlines
     {
         $today = CarbonImmutable::today();
 
-        return Cache::remember('nav-deadlines:'.$today->toDateString(), self::CacheSeconds, fn (): array => $this->catalog
+        return Cache::remember('nav-deadlines:'.$today->toDateString(), self::CacheSeconds, fn (): array => array_values($this->catalog
             ->items($today->addDays(self::DaysAhead))
-            ->map(fn (DeadlineItem $item): array => ['module' => $item->module, 'users' => array_values(array_map('intval', $item->directUserIds))])
-            ->values()
-            ->all());
+            ->map(fn (DeadlineItem $item): array => ['module' => $item->module, 'users' => array_map('intval', $item->directUserIds)])
+            ->all()));
     }
 }

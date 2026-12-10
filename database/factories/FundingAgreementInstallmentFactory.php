@@ -24,7 +24,7 @@ class FundingAgreementInstallmentFactory extends Factory
             'funding_agreement_id' => DonorProposal::factory(),
             'sequence' => 1,
             'amount' => fake()->randomFloat(2, 1000, 50000),
-            'currency' => fn (array $attributes) => DonorProposal::query()->findOrFail($attributes['funding_agreement_id'])->currency,
+            'currency' => fn (array $attributes) => DonorProposal::query()->findOrFail((int) $attributes['funding_agreement_id'])->currency,
             'scheduled_date' => fake()->dateTimeBetween('now', '+6 months')->format('Y-m-d'),
         ];
     }

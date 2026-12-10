@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\MediaRequests\Support;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
 use Modules\MediaRequests\Enums\MediaRequestStatus as Status;
@@ -123,12 +124,19 @@ final class MediaLists
     public function holderName(MediaRequest $request): ?string
     {
         return match ($request->owner()) {
-            'assignee' => $request->assignee?->name,
-            'requester' => $request->requester?->name,
-            'program_manager' => $this->team->programApprover($request->program)?->name ?? __('media_requests.owners.program_manager'),
-            'media_manager', 'team', 'pr', 'publisher' => __('media_requests.owners.'.$request->owner()),
+            'assignee' => $this->employeeName($request->assignee),
+            'requester' => $this->employeeName($request->requester),
+            'program_manager' => $this->team->programApprover($request->program)->name ?? (string) __('media_requests.owners.program_manager'),
+            'media_manager', 'team', 'pr', 'publisher' => (string) __('media_requests.owners.'.$request->owner()),
             default => null,
         };
+    }
+
+    private function employeeName(?Model $employee): ?string
+    {
+        $name = $employee?->getAttribute('name');
+
+        return is_string($name) ? $name : null;
     }
 
     /**

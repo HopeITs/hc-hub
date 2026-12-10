@@ -55,8 +55,8 @@ trait EditsProposalCard
         $this->editingField = $field;
         $this->fieldValue = match ($field) {
             'title' => $this->proposal->name,
-            'start' => (string) $this->proposal->planned_date_begin?->toDateString(),
-            'end' => (string) $this->proposal->planned_date_end?->toDateString(),
+            'start' => $this->proposal->planned_date_begin->toDateString(),
+            'end' => $this->proposal->planned_date_end->toDateString(),
             'sent' => (string) $this->cardDates['sent']?->toDateString(),
             'approved' => (string) $this->cardDates['approved']?->toDateString(),
             'donor' => (string) $this->proposal->donor_id,
@@ -122,18 +122,18 @@ trait EditsProposalCard
         $proposal = $this->proposal;
 
         if (auth()->user()?->can('update', $proposal) !== true) {
-            return __('proposals.page.lock_no_permission');
+            return (string) __('proposals.page.lock_no_permission');
         }
 
         return match ($field) {
-            'title', 'start', 'end' => $proposal->status->isApprovedByDonor() ? __('proposals.page.lock_use_change_request') : null,
+            'title', 'start', 'end' => $proposal->status->isApprovedByDonor() ? (string) __('proposals.page.lock_use_change_request') : null,
             // SaveProposal's rule: the donor changes only while the concept note is in the house.
             'donor' => in_array($proposal->status, [ProposalStatus::ConceptNote, ProposalStatus::ConceptNoteReview], true)
                 ? null
-                : __('proposals.the_donor_cannot_change_after_the_concept_note'),
-            'sent' => $this->cardDates['sent'] === null ? __('proposals.page.not_sent_yet') : null,
-            'approved' => $this->cardDates['approved'] === null ? __('proposals.page.not_approved_yet') : null,
-            default => __('proposals.page.lock_no_permission'),
+                : (string) __('proposals.the_donor_cannot_change_after_the_concept_note'),
+            'sent' => $this->cardDates['sent'] === null ? (string) __('proposals.page.not_sent_yet') : null,
+            'approved' => $this->cardDates['approved'] === null ? (string) __('proposals.page.not_approved_yet') : null,
+            default => (string) __('proposals.page.lock_no_permission'),
         };
     }
 
@@ -198,21 +198,31 @@ trait EditsProposalCard
         $data = [
             'name' => $proposal->name,
             'donorId' => $proposal->donor_id,
-            'plannedDateBegin' => $proposal->planned_date_begin?->toDateString(),
-            'plannedDateEnd' => $proposal->planned_date_end?->toDateString(),
+            'plannedDateBegin' => $proposal->planned_date_begin->toDateString(),
+            'plannedDateEnd' => $proposal->planned_date_end->toDateString(),
             'notes' => $proposal->notes,
             'narrative' => $proposal->narrative,
         ];
 
-        $key = ['title' => 'name', 'start' => 'plannedDateBegin', 'end' => 'plannedDateEnd', 'donor' => 'donorId'][$field];
+        $unchanged = match ($field) {
+            'title' => $data['name'] === $value,
+            'start' => $data['plannedDateBegin'] === $value,
+            'end' => $data['plannedDateEnd'] === $value,
+            default => (string) $data['donorId'] === $value,
+        };
 
-        if ((string) $data[$key] === $value) {
+        if ($unchanged) {
             return false;
         }
 
-        $data[$key] = $field === 'donor' ? (int) $value : $value;
+        match ($field) {
+            'title' => $data['name'] = $value,
+            'start' => $data['plannedDateBegin'] = $value,
+            'end' => $data['plannedDateEnd'] = $value,
+            default => $data['donorId'] = (int) $value,
+        };
 
-        if ($data['plannedDateBegin'] !== null && $data['plannedDateEnd'] !== null && $data['plannedDateEnd'] < $data['plannedDateBegin']) {
+        if ($data['plannedDateEnd'] < $data['plannedDateBegin']) {
             throw ValidationException::withMessages(['fieldValue' => __('proposals.page.end_before_start')]);
         }
 

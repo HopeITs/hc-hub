@@ -36,6 +36,9 @@ abstract class TransfersIndexPageHost extends Component
     use WithPagination;
 
     /** @var list<string> */
+    public const FOCUSES = ['attention', 'travelling', 'landed'];
+
+    /** @var list<string> */
     public const SORTS = ['attention', 'shortfall', 'date', 'amount'];
 
     /** @var list<string> */
@@ -51,6 +54,8 @@ abstract class TransfersIndexPageHost extends Component
     public const DATE_BASES = ['scheduled', 'sent', 'received'];
 
     public string $search = '';
+
+    public string $focus = '';
 
     public string $donor = '';
 

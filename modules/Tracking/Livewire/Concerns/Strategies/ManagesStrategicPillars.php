@@ -24,6 +24,8 @@ use Modules\Tracking\Models\StrategicPillar;
  * fields. Programs come from the page's unpaginated allPrograms()
  * (.ai/rules/strategies.md).
  *
+ * @property int $strategyId
+ * @property-read Collection<int, Program> $allPrograms
  * @property-read Collection<int, StrategicPillar> $pillars
  * @property-read array{pillars: list<array{pillar: StrategicPillar, programs: list<Program>}>, unassigned: list<Program>} $pillarGroups
  */
@@ -83,12 +85,13 @@ trait ManagesStrategicPillars
             ->sortBy(fn (Program $program): string => mb_strtolower($program->name))
             ->groupBy(fn (Program $program): int => (int) $program->strategic_pillar_id);
 
+        $programsOf = fn (int $pillarId): array => $byPillar->has($pillarId) ? array_values($byPillar->get($pillarId)->all()) : [];
+
         return [
-            'pillars' => $this->pillars
-                ->map(fn (StrategicPillar $pillar): array => ['pillar' => $pillar, 'programs' => $byPillar->get($pillar->id, collect())->values()->all()])
-                ->values()
-                ->all(),
-            'unassigned' => $byPillar->get(0, collect())->values()->all(),
+            'pillars' => array_values($this->pillars
+                ->map(fn (StrategicPillar $pillar): array => ['pillar' => $pillar, 'programs' => $programsOf($pillar->id)])
+                ->all()),
+            'unassigned' => $programsOf(0),
         ];
     }
 

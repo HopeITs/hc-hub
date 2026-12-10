@@ -95,11 +95,10 @@ class RemembersRecentRecord
     {
         $now ??= now()->getTimestamp();
 
-        return collect(self::entries($stored))
+        return array_values(collect(self::entries($stored))
             ->sortByDesc(fn (array $item): float => self::score($item, $now))
             ->take(self::Limit)
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**

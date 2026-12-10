@@ -54,7 +54,7 @@ trait ReadsDeskAgenda
             ->involving($user)
             ->whereBetween('due_date', $window)
             ->get()
-            ->map(fn (Task $task): array => [
+            ->flatMap(fn (Task $task): array => $task->due_date === null ? [] : [[
                 'key' => 'task-'.$task->id,
                 'kind' => 'task',
                 'date' => $task->due_date,
@@ -62,7 +62,7 @@ trait ReadsDeskAgenda
                 'context' => $this->taskParentName($task),
                 'project' => $this->taskParentName($task),
                 'href' => route('tasks.show', $task),
-            ]);
+            ]]);
 
         $monthlyReports = $this->visible(MonthlyReport::query(), 'reports')
             ->select(['id', 'slug', 'project_id', 'report_template_id', 'period', 'prepared_by', 'revised_due_on'])
@@ -78,7 +78,7 @@ trait ReadsDeskAgenda
                 'kind' => 'monthly-report',
                 'date' => MonthlyReportPeriods::fromLoaded($report->template, new EloquentCollection, $workingDays[$report->report_template_id] ?? null)->effectiveDueDate($report),
                 'title' => (string) __('desk.agenda_monthly_report', ['month' => $report->period->translatedFormat('F Y')]),
-                'context' => $report->project?->name ?? '—',
+                'context' => $report->project->name ?? '—',
                 'project' => $report->project?->name,
                 'href' => route('monthly-reports.show', $report),
             ])
@@ -108,7 +108,7 @@ trait ReadsDeskAgenda
             ->whereBetween('scheduled_date', $window)
             ->when($to->lt(CarbonImmutable::today()), fn (Builder $query) => $query->whereNull('transfer_date'))
             ->get()
-            ->map(fn (TransfersTracking $transfer): array => [
+            ->flatMap(fn (TransfersTracking $transfer): array => $transfer->scheduled_date === null ? [] : [[
                 'key' => 'transfer-'.$transfer->id,
                 'kind' => 'transfer',
                 'date' => $transfer->scheduled_date,
@@ -120,7 +120,7 @@ trait ReadsDeskAgenda
                 'context' => (string) __('dashboard.scheduled_transfer'),
                 'project' => null,
                 'href' => $this->transferHref($transfer),
-            ]);
+            ]]);
 
         $donorReports = $user->employee_id === null ? new Collection : DonorReport::query()
             ->select(['id', 'donor_proposal_id', 'title', 'due_on'])

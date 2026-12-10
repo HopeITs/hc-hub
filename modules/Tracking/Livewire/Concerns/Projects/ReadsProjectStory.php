@@ -46,6 +46,7 @@ use Modules\Tracking\Models\Task;
  *
  * @property int $locationId
  * @property-read Collection<int, Proposal> $attachedProposals  #[Computed] attachedProposals()
+ * @property-read list<int> $viewableProposalIds  #[Computed] viewableProposalIds()
  * @property-read int|null $embeddedProposalId  #[Computed] embeddedProposalId()
  * @property-read ProposalLocation $location  #[Computed] location()
  * @property-read bool $canStartConceptNote  #[Computed] canStartConceptNote()

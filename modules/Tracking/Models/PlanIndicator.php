@@ -501,9 +501,17 @@ class PlanIndicator extends Model implements TracksActivity
      */
     public static function pooledRatioSql(): Expression
     {
+        return new Expression(self::pooledRatioText());
+    }
+
+    /**
+     * @return literal-string&non-falsy-string
+     */
+    private static function pooledRatioText(): string
+    {
         $percentage = IndicatorMeasure::Percentage->value;
 
-        return new Expression("(sum(case when pooled_denominator > 0 then pooled_numerator end) / nullif(sum(case when pooled_denominator > 0 then pooled_denominator end), 0) * (case when max(pooled_measure) = '{$percentage}' then 100 else 1 end))");
+        return "(sum(case when pooled_denominator > 0 then pooled_numerator end) / nullif(sum(case when pooled_denominator > 0 then pooled_denominator end), 0) * (case when max(pooled_measure) = '{$percentage}' then 100 else 1 end))";
     }
 
     /**
@@ -514,7 +522,15 @@ class PlanIndicator extends Model implements TracksActivity
      */
     public static function pooledExcludedCountSql(): Expression
     {
-        return new Expression('coalesce(sum(case when pooled_denominator is null and pooled_approved = 1 then 1 else 0 end), 0)');
+        return new Expression(self::pooledExcludedCountText());
+    }
+
+    /**
+     * @return literal-string&non-falsy-string
+     */
+    private static function pooledExcludedCountText(): string
+    {
+        return 'coalesce(sum(case when pooled_denominator is null and pooled_approved = 1 then 1 else 0 end), 0)';
     }
 
     /**

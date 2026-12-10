@@ -48,12 +48,12 @@ class EndProjectMember
             }
 
             Validator::make(['ends_on' => $endsOn], [
-                'ends_on' => array_values(array_filter([
+                'ends_on' => array_filter([
                     'required',
                     'date_format:Y-m-d',
                     'before_or_equal:'.now()->toDateString(),
                     $row->starts_on === null ? null : 'after_or_equal:'.$row->starts_on->toDateString(),
-                ])),
+                ]),
             ], [], ['ends_on' => __('projects.team.ends_on')])->validate();
 
             $row->forceFill(['ends_on' => $endsOn, 'ended_by' => Auth::id()])->save();
