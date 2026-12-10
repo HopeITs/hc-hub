@@ -520,7 +520,7 @@ return [
         'position_unknown' => 'Position not available',
         'reason' => 'Why it is being opened directly',
         'confirmations' => 'External approvals',
-        'confirmations_hint' => 'Document the manager and financial decisions made outside the system. Your HR action is recorded automatically.',
+        'confirmations_hint' => 'Document the manager’s decision made outside the system. Your HR action is recorded automatically.',
         'confirmer_name' => 'Who confirmed it',
         'method' => 'How',
         'confirmed_at' => 'When',
@@ -2332,6 +2332,28 @@ return [
             ],
         ],
     ],
+    // M3: people told about a request without deciding it, and notes on a request.
+    'notes' => [
+        'notified' => 'Informed',
+        'notified_title' => 'Informed, no decision asked',
+        'parties' => [
+            'accountant' => 'Accounts',
+            'hr_syria' => 'HR Syria',
+        ],
+        'add_note' => 'Add a note',
+        'note_label' => 'Your note',
+        'note_hint' => 'A note is kept as written: it cannot be edited or removed.',
+        'note_submit' => 'Add note',
+        'note_added' => 'Note added.',
+        'mail' => [
+            'open' => 'Open the request',
+            'information_subject' => 'Recruitment request :number, for your information',
+            'information_line' => 'Recruitment request :number was submitted.',
+            'information_only' => 'Nothing waits on you. You may read it and add a note.',
+            'note_subject' => 'A note on recruitment request :number',
+            'note_line' => ':name added a note to recruitment request :number.',
+        ],
+    ],
     'workflow_ui' => [
         'pending_approvals' => 'Pending recruitment approvals',
         'pending_approvals_description' => 'Requests currently waiting for your decision.',
@@ -2358,6 +2380,7 @@ return [
         'missing_manager' => 'Your position has no direct manager. HR must correct the organization chart before this request can be submitted.',
         'top_level_manager_skipped' => 'Manager approval was skipped for an authorized top-level requester.',
         'requester_is_approver_skipped' => 'Financial review was skipped: the requester is the financial approver.',
+        'step_retired_skipped' => 'Financial approval was removed from the workflow, so the system skipped this step.',
         'self_approval_escalated' => 'Escalated: the approver was the requester.',
     ],
     'careers' => [

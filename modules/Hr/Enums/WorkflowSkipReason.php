@@ -20,6 +20,9 @@ enum WorkflowSkipReason: int
     /** The requester is the only person who could have decided this step. */
     case RequesterIsApprover = 3;
 
+    /** The step was removed from the workflow while the request waited on it (M3). */
+    case StepRetired = 4;
+
     /**
      * @return array<string, mixed>
      */
@@ -28,6 +31,7 @@ enum WorkflowSkipReason: int
         $val = match ($value) {
             self::SelfApprovalEscalated->value => ['text' => ['en' => "Escalated to the approver's manager", 'ar' => 'صُعِّدت لمدير الموافِق'], 'color' => 'secondary-medium'],
             self::TopLevelRequester->value => ['text' => ['en' => 'Requester is at the top of the org chart', 'ar' => 'المُقدِّم على رأس الهيكل'], 'color' => 'secondary-medium'],
+            self::StepRetired->value => ['text' => ['en' => 'The step was removed from the workflow', 'ar' => 'أُزيلت الخطوة من مسار الموافقات'], 'color' => 'secondary-medium'],
             default => ['text' => ['en' => 'Unknown', 'ar' => 'غير معروف'], 'color' => 'secondary-light'],
         };
 

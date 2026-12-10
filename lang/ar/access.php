@@ -113,7 +113,6 @@ return [
         'reject' => 'رفض',
         'request-changes' => 'طلب تعديلات',
         'direct-open' => 'فتح مباشر',
-        'approve-finance' => 'اعتماد مالي',
         'submit-without-manager' => 'إرسال بدون مدير',
         'download-cv' => 'تنزيل السيرة الذاتية',
         'add-notes' => 'إضافة ملاحظات',

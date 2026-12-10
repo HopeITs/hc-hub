@@ -1,4 +1,4 @@
-@props(['track' => []])
+@props(['track' => [], 'notified' => []])
 
 {{--
     The history of a request, one version at a time. The newest version is the
@@ -98,6 +98,23 @@
                         </li>
                     @endforeach
                 </ol>
+
+                {{-- M3: told about this version, not asked to decide it. --}}
+                @if ($latest && $notified !== [])
+                    <div class="mt-4 border-t border-panel-border pt-3" data-notified-parties>
+                        <p class="text-xs font-semibold {{ $muted }}">{{ __('hr_recruitment.notes.notified_title') }}</p>
+                        <ul class="mt-2 space-y-2" role="list">
+                            @foreach ($notified as $party)
+                                <li class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" wire:key="notified-{{ $loop->index }}">
+                                    <x-ui.enum-badge :case="\App\Enums\StatusTone::Neutral" :label="__('hr_recruitment.notes.notified')" :tone="\App\Enums\StatusTone::Neutral" />
+                                    <span class="font-semibold" dir="auto">{{ $party['name'] }}</span>
+                                    <span class="{{ $muted }}">· {{ __('hr_recruitment.notes.parties.'.$party['party']) }}</span>
+                                    @if ($party['at'])<span class="tabular-nums {{ $muted }}">· {{ $party['at'] }}</span>@endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             </div>
         </details>
     @endforeach

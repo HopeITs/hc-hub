@@ -85,7 +85,7 @@ $hrGroups = [
     // secretary keeps attendance and writes the minutes (write-minutes). Members need neither:
     // Modules\Hr\Support\Board\BoardAccess knows them by the employee's board flag.
     'board-meetings' => ['manage', 'write-minutes'],
-    'recruitment-requests' => ['view', 'manage', 'submit', 'cancel', 'approve', 'reject', 'request-changes', 'direct-open', 'export', 'approve-finance', 'submit-without-manager'],
+    'recruitment-requests' => ['view', 'manage', 'submit', 'cancel', 'approve', 'reject', 'request-changes', 'direct-open', 'export', 'submit-without-manager'],
     'recruitment-vacancies' => ['view', 'manage'],
     'recruitment-campaigns' => ['view', 'manage'],
     'recruitment-job-posts' => ['view', 'manage'],

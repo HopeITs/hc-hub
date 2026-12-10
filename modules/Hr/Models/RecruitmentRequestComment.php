@@ -14,6 +14,7 @@ use Modules\Core\Models\User;
  * @property int $request_id
  * @property int|null $request_version_id
  * @property int $user_id
+ * @property string|null $author_role
  * @property int $comment_type
  * @property string $body
  * @property CarbonImmutable $created_at

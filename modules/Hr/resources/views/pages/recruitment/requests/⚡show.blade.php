@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -10,11 +12,16 @@ use Livewire\Component;
 use Modules\Hr\Actions\Recruitment\RecruitmentApprovalService;
 use Modules\Hr\Actions\Recruitment\RecruitmentApprovalTrack;
 use Modules\Hr\Actions\Recruitment\RecruitmentEditableFields;
+use Modules\Hr\Actions\Recruitment\RecruitmentNotifiedParties;
 use Modules\Hr\Actions\Recruitment\RecruitmentPendingApprovalQuery;
 use Modules\Hr\Actions\Recruitment\RecruitmentRequestApplicationService;
 use Modules\Hr\Actions\Recruitment\RecruitmentRequestSubmissionService;
+use Modules\Hr\Actions\Recruitment\RecruitmentScopeResolver;
+use Modules\Hr\Actions\Recruitment\RecruitmentWorkflowInstanceService;
+use Modules\Hr\Enums\RecruitmentCommentType;
 use Modules\Hr\Enums\RecruitmentEventType;
 use Modules\Hr\Enums\RecruitmentRequestStatus;
+use Modules\Hr\Enums\RecruitmentScopeType;
 use Modules\Hr\Livewire\Concerns\Recruitment\AuthorizesRecruitment;
 use Modules\Hr\Livewire\Concerns\Recruitment\SubmitsRecruitmentRequests;
 use Modules\Core\Models\Center;
@@ -28,7 +35,10 @@ use Modules\Hr\Models\RecruitmentRequestVersion;
 use Modules\Hr\Models\RecruitmentWorkflowInstanceStep;
 use Modules\Hr\Models\Vacancy;
 use Modules\Core\Models\Program;
+use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\Labels;
+use Modules\Hr\Support\Recruitment\Notifications\RecruitmentNoteAdded;
+use Modules\Core\Models\User;
 
 new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class extends Component {
     use AuthorizesRecruitment;
@@ -53,9 +63,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
 
     public bool $showExecuteModal = false;
 
+    /** A note being written (M3). Notes are added, never edited or removed. */
+    public string $noteBody = '';
+
     public function mount(int $requestId): void
     {
-        $this->requirePermission('recruitment-requests.view');
+        // The page also opens to the accountants of a city (M3), who hold no
+        // recruitment permission; the view policy decides each request.
+        if (! $this->isAccountant()) {
+            $this->requirePermission('recruitment-requests.view');
+        }
         $this->requestId = $requestId;
         $this->resolve();
     }
@@ -63,9 +80,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
     #[Computed]
     public function request(): RecruitmentRequest
     {
-        Gate::authorize('viewAny', RecruitmentRequest::class);
+        if (! $this->isAccountant()) {
+            Gate::authorize('viewAny', RecruitmentRequest::class);
+        }
 
-        $request = RecruitmentRequest::query()->visibleTo($this->viewer())
+        $request = RecruitmentRequest::query()->visibleTo($this->viewer(), true)
             ->with([
                 'requester:id,email,employee_id',
                 'scopeCity:id,name_en,name_ar',
@@ -165,6 +184,68 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
     public function track(): array
     {
         return app(RecruitmentApprovalTrack::class)->for($this->request);
+    }
+
+    /**
+     * Who was told about the latest version without being asked to decide it (M3).
+     *
+     * @return list<array{name: string, party: string, at: ?string}>
+     */
+    #[Computed]
+    public function notified(): array
+    {
+        return app(RecruitmentNotifiedParties::class)->forTrack($this->request);
+    }
+
+    /**
+     * Add a note to the request (M3).
+     *
+     * Append-only: a note is written once, with the author's role at the
+     * time, and never edited or removed. The requester and whoever the request
+     * is waiting on are told once it has committed, never the author.
+     */
+    public function addComment(RecruitmentScopeResolver $scopes, RecruitmentWorkflowInstanceService $instances): void
+    {
+        $request = $this->resolve();
+        Gate::authorize('comment', $request);
+
+        $this->noteBody = trim($this->noteBody);
+        $this->validate(['noteBody' => ['required', 'string', 'max:2000']], attributes: [
+            'noteBody' => __('hr_recruitment.notes.note_label'),
+        ]);
+
+        $author = $this->viewer();
+        $body = $this->noteBody;
+
+        DB::transaction(function () use ($request, $author, $body, $scopes): void {
+            $versionId = $request->versions()->orderByDesc('version_no')->value('id');
+            $role = trim((string) Access::myRole($author));
+            $scopeType = $scopes->scopeType($author);
+
+            $request->comments()->create([
+                'request_version_id' => $versionId,
+                'user_id' => $author->getKey(),
+                'author_role' => $role !== '' ? $role : null,
+                'comment_type' => RecruitmentCommentType::General->value,
+                'body' => $body,
+            ]);
+
+            $request->events()->create([
+                'request_version_id' => $versionId,
+                'event_type' => RecruitmentEventType::CommentAdded->value,
+                'actor_user_id' => $author->getKey(),
+                'actor_role' => $role !== '' ? $role : 'system',
+                'scope_type' => $scopeType,
+                'scope_id' => $scopeType === RecruitmentScopeType::DirectReports->value
+                    ? $scopes->position($author)?->getKey() : null,
+            ]);
+        });
+
+        $this->noteBody = '';
+        $this->resetErrorBag('noteBody');
+        $this->notifyOfNote($request, $author, $instances);
+        $this->refreshRequest();
+        $this->toast(__('hr_recruitment.notes.note_added'));
     }
 
     /** @return array<int, string> */
@@ -282,12 +363,47 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
 
     private function refreshRequest(): void
     {
-        unset($this->request, $this->version, $this->pendingStep, $this->track, $this->selectableFields, $this->unlockedFields, $this->canCreateCampaign, $this->draftContext);
+        unset($this->request, $this->version, $this->pendingStep, $this->track, $this->notified, $this->selectableFields, $this->unlockedFields, $this->canCreateCampaign, $this->draftContext);
+    }
+
+    /** The requester and the current approver, never the author. Never blocking. */
+    private function notifyOfNote(RecruitmentRequest $request, User $author, RecruitmentWorkflowInstanceService $instances): void
+    {
+        $warn = fn (Throwable $exception) => Log::warning('A recruitment notification could not be sent.', [
+            'request_id' => $request->getKey(),
+            'exception' => $exception->getMessage(),
+        ]);
+
+        try {
+            $instance = $request->workflowInstances()->latest('id')->first();
+            $approver = $instance ? $instances->currentStep($instance)?->assignedUser : null;
+            $authorName = (string) $author->name;
+
+            collect([$request->requester, $approver])
+                ->filter()
+                ->unique(fn (User $user): int => (int) $user->getKey())
+                ->reject(fn (User $user): bool => (int) $user->getKey() === (int) $author->getKey())
+                ->each(function (User $user) use ($request, $authorName, $warn): void {
+                    try {
+                        $user->notify(new RecruitmentNoteAdded($request, $authorName));
+                    } catch (Throwable $exception) {
+                        $warn($exception);
+                    }
+                });
+        } catch (Throwable $exception) {
+            $warn($exception);
+        }
+    }
+
+    /** An accountant of some city reaches this page without a recruitment permission (M3). */
+    private function isAccountant(): bool
+    {
+        return app(RecruitmentNotifiedParties::class)->accountantCityIds($this->viewer()) !== [];
     }
 
     private function resolve(): RecruitmentRequest
     {
-        $request = RecruitmentRequest::query()->visibleTo($this->viewer())->findOrFail($this->requestId);
+        $request = RecruitmentRequest::query()->visibleTo($this->viewer(), true)->findOrFail($this->requestId);
         Gate::authorize('view', $request);
 
         return $request;
@@ -420,7 +536,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-6">
-            <x-hr::recruitment.approval-track :track="$this->track" />
+            <x-hr::recruitment.approval-track :track="$this->track" :notified="$this->notified" />
 
             <x-hr::recruitment.request-content :request="$request" :version="$version" :draft-context="$this->draftContext" />
 
@@ -428,12 +544,22 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                 <div class="space-y-3 p-4">
                     @forelse ($request->comments as $comment)
                         <article wire:key="comment-{{ $comment->id }}">
-                            <p class="text-sm"><span class="font-semibold" dir="auto">{{ $comment->user?->name ?? '—' }}</span> <span class="{{ $muted }}">· {{ $date($comment->created_at) }}</span></p>
+                            <p class="text-sm"><span class="font-semibold" dir="auto">{{ $comment->user?->name ?? '—' }}</span>@if (filled($comment->author_role)) <span class="{{ $muted }}">· {{ \Modules\Hr\Support\Recruitment\Text::roleLabel($comment->author_role) }}</span>@endif <span class="{{ $muted }}">· {{ $date($comment->created_at) }}</span></p>
                             <p class="mt-1 whitespace-pre-wrap rounded-md bg-secondary-soft/50 px-3 py-2 text-sm dark:bg-surface-2" dir="auto">{{ $comment->body }}</p>
                         </article>
                     @empty
                         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.no_comments') }}</p>
                     @endforelse
+
+                    {{-- M3: a note is added once and never edited or removed. --}}
+                    @can('comment', $request)
+                        <form wire:submit="addComment" class="space-y-3 border-t border-panel-border pt-4">
+                            <x-ui.form-textarea wire:model="noteBody" name="noteBody" :label="__('hr_recruitment.notes.add_note')" :help="__('hr_recruitment.notes.note_hint')" rows="3" maxlength="2000" required dir="auto" />
+                            <div class="flex justify-end">
+                                <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="addComment">{{ __('hr_recruitment.notes.note_submit') }}</x-ui.button>
+                            </div>
+                        </form>
+                    @endcan
                 </div>
             </x-ui.panel>
 

@@ -20,8 +20,6 @@ use Modules\Hr\Support\Recruitment\RecruitmentConfig;
  * - Manager step: the holder of the position directly above the requester.
  *   Only positions at a requester grade raise requests, so only their
  *   direct managers can receive this step.
- * - Finance step: the one person granted the finance-approver permission
- *   directly — the Senior Financial Manager. Never a role.
  * - Governorate HR / direct opening: HR roles.
  * - Anything already waiting for this user, whatever the structure says.
  *   A request escalated past a self-approving manager can reach someone the
@@ -33,7 +31,6 @@ use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 class RecruitmentApproverEligibility
 {
     public function __construct(
-        private readonly RecruitmentScopeResolver $scopes,
         private readonly RecruitmentPendingApprovalQuery $pending,
     ) {}
 
@@ -44,14 +41,8 @@ class RecruitmentApproverEligibility
         }
 
         return Access::activeRoleIs($user, 'HR')
-            || $this->isFinanceApprover($user)
             || $this->managesARequesterPosition($user)
             || $this->pending->forUser($user)->exists();
-    }
-
-    public function isFinanceApprover(User $user): bool
-    {
-        return in_array((int) $user->getKey(), $this->scopes->financeApproverUserIds(), true);
     }
 
     /**
