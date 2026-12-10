@@ -366,6 +366,12 @@ return [
     'panel_resize' => 'Drag to resize',
     'panel_removed' => ':panel was removed',
     'undo' => 'Undo',
+    'hello' => [
+        'groups' => 'Go to',
+        'clock' => 'Time in Damascus',
+        'late' => ':count thing waiting for your OK is late|:count things waiting for your OK are late',
+        'late_open' => 'Open the first',
+    ],
     'welcome' => [
         'title' => 'Welcome to your Desk',
         'lede' => 'These cards were picked for your role. Drag a card by its top to move it, pull its edges to resize it, or start from a ready layout.',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Desk\Destinations;
 use App\Support\Desk\Panels;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
@@ -9,6 +10,7 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
@@ -46,6 +48,32 @@ test('the greeting says where the viewer works, as on the hc-hr home, and nothin
     $this->actingAs(User::factory()->role('Team Member')->create())->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('data-desk-position', false);
+});
+
+test('the greeting carries the time and the sidebar groups as quick buttons, as on the hc-hr home', function () {
+    $user = User::factory()->role('General Manager')->create();
+    $groups = collect(app(Destinations::class)->sidebarFor($user))->reject(fn (array $group): bool => in_array($group['group'], ['overview', 'you'], true));
+
+    $this->actingAs($user)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-hello-clock', false)
+        ->assertSee('data-desk-group="'.$groups->first()['group'].'"', false)
+        ->assertDontSee('data-desk-group="you"', false)
+        ->assertSeeLivewire('desk.late-alert');
+});
+
+test('the late strip counts the decisions past their wait and stays away when none is late', function () {
+    $employeeId = insertHrEmployee(firstNameEn: 'Lina');
+    $reviewer = userWithRole('Team Member', $employeeId);
+    $review = ProposalReviewer::factory()->create(['employee_id' => $employeeId, 'proposal_id' => Proposal::factory()->create(['status' => ProposalStatus::ConceptNoteReview])->id]);
+
+    Livewire::actingAs($reviewer)->test('desk.late-alert')->assertDontSee('data-desk-late-alert', false);
+
+    $review->forceFill(['created_at' => now()->subDays(10)])->saveQuietly();
+
+    Livewire::actingAs($reviewer)->test('desk.late-alert')
+        ->assertSee('data-desk-late-alert="1"', false)
+        ->assertSee(trans_choice('desk.hello.late', 1, ['count' => 1]));
 });
 
 test('the add tile is gone once every panel the viewer may open is on the desk', function () {

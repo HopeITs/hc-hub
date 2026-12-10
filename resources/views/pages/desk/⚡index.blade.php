@@ -4,6 +4,7 @@ use App\Livewire\Concerns\Dashboard\ReadsDashboardAttention;
 use App\Livewire\Concerns\Dashboard\ReadsDashboardWork;
 use App\Livewire\Concerns\Dashboard\ReadsDeskDecisions;
 use App\Livewire\Concerns\Desk\ArrangesPanels;
+use App\Support\Desk\Destinations;
 use App\Support\Desk\Panels;
 use App\Support\Desk\ReadyLayoutSignals;
 use App\Support\Desk\Shortcuts;
@@ -44,6 +45,28 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     public function layout(): array
     {
         return app(Panels::class)->layoutFor(auth()->user());
+    }
+
+    /**
+     * The sidebar's groups as quick buttons under the greeting, as on hc-hr's
+     * home (its group row): each opens a menu of the group's pages. Overview and
+     * My Account are left out; they are the Desk itself and the avatar menu.
+     *
+     * @return list<array{group: string, label: string, icon: string, items: list<array{label: string, route: string, hero: string}>}>
+     */
+    #[Computed]
+    public function quickGroups(): array
+    {
+        return collect(app(Destinations::class)->sidebarFor(auth()->user()))
+            ->reject(fn (array $group): bool => in_array($group['group'], ['overview', 'you'], true) || $group['items'] === [])
+            ->map(fn (array $group): array => [
+                'group' => $group['group'],
+                'label' => $group['label'],
+                'icon' => $group['icon'],
+                'items' => array_map(fn (array $item): array => ['label' => $item['label'], 'route' => $item['route'], 'hero' => $item['hero']], $group['items']),
+            ])
+            ->values()
+            ->all();
     }
 
     /**
@@ -228,13 +251,43 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
 
     <section class="dk-hello" data-desk-hello>
         <div class="dk-hello-main">
-            <p class="dk-eyebrow">{{ now()->translatedFormat(__('formats.date_long')) }}</p>
             <h1 class="page-title">{{ rtrim($this->greeting(), '.!') }}</h1>
             @if ($this->position !== null)
                 <p class="dk-lede dk-hello-position" data-desk-position>{{ $this->position }}</p>
             @endif
         </div>
+
+        {{-- The time and the date, as hc-hr's clock: drawn by the server, then ticking in the browser only (never calls the server). Latin digits in both languages. --}}
+        <div class="dk-hello-clock" role="timer" aria-label="{{ __('desk.hello.clock') }}" data-hello-clock
+             x-data="{ time: @js(now()->format('H:i')), timer: null, tick() { this.time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: @js(config('app.timezone')) }).format(new Date()) }, init() { this.tick(); this.timer = setInterval(() => this.tick(), 15000) }, destroy() { clearInterval(this.timer) } }">
+            <span class="dk-hello-time" x-text="time" dir="ltr">{{ now()->format('H:i') }}</span>
+            <span class="dk-hello-date">{{ now()->translatedFormat(__('formats.date_long')) }}</span>
+        </div>
+
+        {{-- Quick buttons: the sidebar's groups, each opening its pages (hc-hr's group row). --}}
+        @if ($this->quickGroups !== [])
+            <nav class="dk-start" aria-label="{{ __('desk.hello.groups') }}" data-desk-groups>
+                <div class="dk-start-row">
+                    @foreach ($this->quickGroups as $group)
+                        <flux:dropdown position="bottom" align="start" wire:key="hello-group-{{ $group['group'] }}">
+                            <button type="button" class="dk-start-btn" data-desk-group="{{ $group['group'] }}">
+                                <flux:icon :name="$group['icon']" variant="outline" class="dk-start-ic" /><span>{{ $group['label'] }}</span>
+                                <flux:icon.chevron-down variant="micro" class="dk-start-chev" />
+                            </button>
+                            <flux:menu>
+                                @foreach ($group['items'] as $item)
+                                    <flux:menu.item :href="route($item['route'])" wire:navigate :icon="$item['hero']">{{ $item['label'] }}</flux:menu.item>
+                                @endforeach
+                            </flux:menu>
+                        </flux:dropdown>
+                    @endforeach
+                </div>
+            </nav>
+        @endif
     </section>
+
+    {{-- Late work, as hc-hr's late strip: loads after the Desk paints and shows only when something is late. --}}
+    <livewire:desk.late-alert defer />
 
     {{-- First visit (read from the account, so it shows once in any browser): what the Desk is and how to shape it. --}}
     @if ($this->firstRun)
