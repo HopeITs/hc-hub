@@ -13,8 +13,13 @@
 | look across every page (phase 2). On, the layouts put the `ui-hr` class on
 | <html>, and every phase 2 rule is scoped under it.
 |
+| shell: hc-hr's keyboard shortcuts and the rest of the page frame that is
+| not the sidebar, the header or the home page (phase 3; those three are
+| ported straight onto main, decided 2026-12-10).
+|
 */
 
 return [
     'foundation' => (bool) env('UI_SWITCH_FOUNDATION', false),
+    'shell' => (bool) env('UI_SWITCH_SHELL', false),
 ];

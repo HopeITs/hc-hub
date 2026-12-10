@@ -41,6 +41,7 @@
         <env name="TURNSTILE_SITE_KEY" value=""/>
         <env name="TURNSTILE_SECRET_KEY" value=""/>
         <env name="UI_SWITCH_FOUNDATION" value="false"/>
+        <env name="UI_SWITCH_SHELL" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>
 </phpunit>

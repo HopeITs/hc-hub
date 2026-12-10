@@ -70,4 +70,18 @@ return [
         'agreement' => 'Agreement',
     ],
     'due_soon' => 'Something here is due soon',
+
+    // The "?" list (x-ui.keyboard-shortcuts, App\Support\KeyboardShortcuts), as in hc-hr.
+    'shortcuts' => [
+        'title' => 'Keyboard shortcuts',
+        'close' => 'Close keyboard shortcuts',
+        'lead' => 'They work anywhere outside a text field.',
+        'anywhere' => 'Anywhere',
+        'go_to' => 'Go to a page',
+        'then' => 'then',
+        'sheet' => 'Show this list',
+        'escape' => 'Close a dialog or this list',
+        // Key caps as printed on the keyboard.
+        'keys' => ['ctrl' => 'Ctrl', 'esc' => 'Esc', 'k' => 'K', 'g' => 'g', 'question' => '?'],
+    ],
 ];

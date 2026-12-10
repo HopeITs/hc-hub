@@ -89,6 +89,11 @@
             <x-tour.overlay />
         @endunless
 
+        @if ($showsInbox && ! $inTab && config('ui-switch.shell'))
+            {{-- hc-hr's keyboard shortcuts: "?" lists them, "g" then a letter opens a page (UI unification phase 3). --}}
+            <x-ui.keyboard-shortcuts />
+        @endif
+
         @persist('toast')
             <flux:toast.group position="bottom center">
                 <flux:toast />
