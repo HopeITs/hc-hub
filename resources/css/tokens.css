@@ -255,6 +255,18 @@
     --color-scrim: color-mix(in srgb, var(--color-grey-ink) 46%, transparent);
     --color-header-bg: color-mix(in srgb, var(--color-ground) 88%, transparent);
     --shadow-overlay: var(--shadow-e3);
+    /* Home grid (home.css, ported from hc-hr's dashboard): hc-hr's semantic names, as aliases of the Graphite tokens.
+       hc-hr's --shadow / --shadow-sm are not aliased (they are Tailwind's own theme names): home.css uses --shadow-e3 / --shadow-e1. */
+    --color-ink-2: var(--color-ink-muted);
+    --color-ink-3: var(--color-ink-faint);
+    --color-card: var(--color-surface-1);
+    --color-line-soft: var(--color-line);
+    --color-hover: var(--color-surface-2);
+    --color-soft: var(--color-surface-2);
+    --color-base: var(--color-surface-1);
+    --color-surface: var(--color-sunk);
+    --color-on-ink: var(--color-surface-0);
+    --color-backdrop: var(--color-scrim);
 }
 
 /* On a touch screen the compact button grows to the full 44px, so no tap target is smaller than that. */
@@ -359,5 +371,16 @@
         --shadow-card: var(--shadow-e1);
         --shadow-card-hover: var(--shadow-e2);
         --shadow-overlay: var(--shadow-e3);
+        /* Home grid aliases (see the light block): re-stated so each resolves against the dark values. */
+        --color-ink-2: var(--color-ink-muted);
+        --color-ink-3: var(--color-ink-faint);
+        --color-card: var(--color-surface-1);
+        --color-line-soft: var(--color-line);
+        --color-hover: var(--color-surface-3);
+        --color-soft: var(--color-surface-2);
+        --color-base: var(--color-surface-1);
+        --color-surface: var(--color-surface-2);
+        --color-on-ink: var(--color-surface-0);
+        --color-backdrop: var(--color-scrim);
     }
 }
