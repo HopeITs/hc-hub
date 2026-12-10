@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Desk\AskCommands;
+use App\Support\Home\HomeLayout;
 use Modules\Core\Models\User;
 
 test('the instant index holds only the pages and actions the viewer may use', function () {
@@ -21,7 +22,10 @@ test('the instant index holds only the pages and actions the viewer may use', fu
 });
 
 test('each page carries what stands for it on the desk, and whether it is there', function () {
-    $user = User::factory()->role('MEAL')->create(['desk_layout' => [['panel' => 'p-admin-evidence-types', 'size' => 'L']]]);
+    $user = User::factory()->role('MEAL')->create();
+    $home = app(HomeLayout::class);
+    $home->store($user, array_map(fn (array $item): array => ['hidden' => $item['key'] !== 'p-admin-evidence-types'] + $item, $home->defaults($user)));
+    $home->place($user, 'p-admin-evidence-types');
     $index = app(AskCommands::class)->for($user);
     $evidence = collect($index['pages'])->firstWhere('route', 'admin.evidence-types.index');
 

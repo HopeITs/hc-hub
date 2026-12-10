@@ -7,11 +7,12 @@ namespace App\Livewire\Concerns\Desk;
 use App\Support\Desk\Panels;
 
 /**
- * Add, remove, resize and reorder a set of Desk panels. Shared by the Desk
- * (pages::desk.index, saved on users.desk_layout) and the top bar's Panels
- * popup (desk.page-panels, saved per page on users.page_panels). The panels'
- * own menus call these through $wire.$parent, and desk-grid.js calls
- * arrangePanels() after a drag or resize, so both hosts answer to the same names.
+ * Add, remove, resize and reorder a set of Desk panels: the top bar's Panels
+ * popup (desk.page-panels, saved per page on users.page_panels). The home
+ * screen no longer uses it (its tiles are App\Support\Home\HomeLayout, and
+ * every "add to desk" path lands there), so nothing here writes
+ * users.desk_layout. The panels' own menus call these through $wire.$parent,
+ * and desk-grid.js calls arrangePanels() after a drag or resize.
  *
  * @property-read list<array{panel: string, size: string, cols: int, rows: int}> $layout
  * @property-read array<string, array{id: string, title: string, description: string, icon: string, size: string, register: string|null}> $library

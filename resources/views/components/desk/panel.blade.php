@@ -34,6 +34,9 @@
     $empty = $empty && ! $filtered && $searchValue === '';
     /* The icon a folded tile shows: the panel's own in the library, else a neutral one. */
     $foldIcon = auth()->check() ? (app(\App\Support\Desk\Panels::class)->availableTo(auth()->user())[$id]['icon'] ?? 'grid') : 'grid';
+    /* Drawn inside a home-screen tile (IsDeskPanel::$inTile): the tile is the card, so no grid cell, frame, resize edges or Remove menu. */
+    $host = app('livewire')->current();
+    $inTile = $host !== null && property_exists($host, 'inTile') && $host->inTile === true;
 @endphp
 
 {{--
@@ -43,9 +46,9 @@
     panel (resources/js/desk-grid.js); the menu's actions call the Desk page
     (pages::desk.index) through $wire.$parent.
 --}}
-<section {{ $attributes->class('dk-panel') }} id="dk-panel-{{ $id }}" @if ($health !== null) data-health="{{ $health }}" @endif style="--span:{{ $span }};--rows:{{ $rows }};--i:{{ $index }};--narrow:var(--narrow-{{ $id }})" data-cols="{{ $span }}" data-rows="{{ $rows }}" data-panel="{{ $id }}" data-idx="{{ $index }}" @if ($empty) data-empty @endif aria-labelledby="dk-ph-{{ $id }}" x-data="deskPanel(@js($id))" @if ($search !== null) x-init="searching = @js($searchValue !== '')" @endif x-on:keydown.escape="menu = false">
+<section {{ $attributes->class(['dk-panel', 'dk-in-tile' => $inTile]) }} id="dk-panel-{{ $id }}" @if ($health !== null) data-health="{{ $health }}" @endif @unless ($inTile) style="--span:{{ $span }};--rows:{{ $rows }};--i:{{ $index }};--narrow:var(--narrow-{{ $id }})" data-cols="{{ $span }}" data-rows="{{ $rows }}" data-idx="{{ $index }}" @endunless data-panel="{{ $id }}" @if ($empty) {{ $inTile ? 'data-tile-empty' : 'data-empty' }} @endif aria-labelledby="dk-ph-{{ $id }}" x-data="deskPanel(@js($id))" @if ($search !== null) x-init="searching = @js($searchValue !== '')" @endif x-on:keydown.escape="menu = false">
     {{-- The whole header is the drag handle (desk-grid.js): press and move with a mouse, press and hold on touch. --}}
-    <header class="dk-ph" data-drag="{{ $id }}" title="{{ __('desk.panel_drag') }}" x-on:click="if ($event.target.closest('[data-panel-menu]')) { return } if ($root.dataset.folded === 'empty') { peek() }">
+    <header class="dk-ph" @unless ($inTile) data-drag="{{ $id }}" title="{{ __('desk.panel_drag') }}" @endunless x-on:click="if ($event.target.closest('[data-panel-menu]')) { return } if ($root.dataset.folded === 'empty') { peek() }">
         <span class="dk-fold-ic" aria-hidden="true"><x-desk.icon :name="$foldIcon" /></span>
         <span class="dk-grip" aria-hidden="true"><x-desk.icon name="grip" class="dk-grip-dots" /></span>
         <div class="dk-ph-t">
@@ -71,6 +74,7 @@
                 <x-desk.icon name="expand" />
             </a>
         @endif
+        @unless ($inTile)
         <span class="dk-pmenu" x-on:click.outside="menu = false" data-panel-menu>
             <button type="button" class="dk-iconbtn dk-sm" x-on:click="menu = ! menu" x-bind:aria-expanded="menu" aria-label="{{ __('desk.panel_options') }}">
                 <x-desk.icon name="more" />
@@ -80,6 +84,7 @@
                 <button type="button" role="menuitem" class="dk-danger" x-on:click="menu = false; $dispatch('dk-panel-removed', { panel: '{{ $id }}', title: @js($title), position: {{ $index }}, size: '{{ $size }}', cols: {{ $span }}, rows: {{ $rows }} }); $wire.$parent.removePanel('{{ $id }}')"><x-desk.icon name="x" />{{ __('desk.remove_panel') }}</button>
             </div>
         </span>
+        @endunless
         </span>
         @if ($count !== null && $count !== '')
             <span class="dk-pc dk-num" data-panel-count>{{ $count }}</span>
@@ -107,9 +112,11 @@
     @endisset
 
     {{-- Free cell resize (desk-grid.js), the only way to size a card: pull the side edges for width, top or bottom for height, the corner for both. --}}
-    @foreach (['end', 'start', 'top', 'bottom', 'corner'] as $edge)
-        <span class="dk-rz dk-rz-{{ $edge }}" data-resize="{{ $edge }}" title="{{ __('desk.panel_resize') }}" aria-hidden="true"></span>
-    @endforeach
+    @unless ($inTile)
+        @foreach (['end', 'start', 'top', 'bottom', 'corner'] as $edge)
+            <span class="dk-rz dk-rz-{{ $edge }}" data-resize="{{ $edge }}" title="{{ __('desk.panel_resize') }}" aria-hidden="true"></span>
+        @endforeach
+    @endunless
 
     {{-- The panel's filters as a small centered popup of dropdowns: choices read from its rows, plus the panel's own (filters slot). They are a draft until Done (resources/js/desk-filters.js). --}}
     @if ($filterable)

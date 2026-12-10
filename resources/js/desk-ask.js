@@ -169,7 +169,7 @@ document.addEventListener('alpine:init', () => {
                 texts: this.texts,
                 recent: recentFor(this.config.user),
                 tabs,
-                onDesk: Boolean(document.querySelector('[data-desk-grid]')),
+                onDesk: Boolean(document.querySelector('.hc-home-screen')),
                 canCustomize: Boolean(document.querySelector('[data-desk-customize]')),
                 dark: document.documentElement.classList.contains('dark'),
                 otherLanguage: this.config.otherLanguage,
@@ -330,14 +330,14 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        /** Put a panel, page card or button on My desk; on the Desk itself it lands with its Undo. */
+        /** Put a panel, page card or button on the home screen as a tile (desk-items.js placeItem). */
         async place(row) {
             const name = row.label.replace(/^.*?“(.*)”.*$/, '$1');
 
             if (this.config.index.placed.includes(row.item)) {
                 this.say(this.texts.already.replace('__P__', name));
                 window.hcDeskTabs?.desk();
-                document.getElementById(`dk-panel-${row.item}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                document.querySelector(`.hc-home-screen [data-key="${CSS.escape(row.item)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
                 return;
             }

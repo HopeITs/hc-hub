@@ -26,7 +26,6 @@ test('every page renders the sidebar and the top bar with its tools', function (
         ->assertSee('data-side-nav', false)
         ->assertSee('data-desk-top-bar', false)
         ->assertSee('data-desk-ask', false)
-        ->assertSee('data-panels-trigger', false)
         ->assertSee('data-notification-bell', false)
         ->assertSee('data-user-menu', false);
 });
@@ -48,9 +47,9 @@ test('the phone bottom bar offers up to four shortcuts the viewer may open aroun
     }
 });
 
-test('the panels button sits on My desk only', function () {
+test('the top bar has no panels button, as hc-hr\'s header: the home screen\'s Customise does that job', function () {
     $this->actingAs(User::factory()->role('General Manager')->create())
-        ->get(route('projects.index'))
+        ->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('data-panels-trigger', false);
 });
@@ -268,17 +267,11 @@ test('the current page is the sidebar link it lights up, a register lighting up 
         ->and($destinations->currentFor($user, 'notifications.index'))->toBeNull();
 });
 
-test('the top bar says where you are: the sidebar group, then the current page', function () {
+test('the top bar carries no breadcrumb, as in hc-hr\'s header: the sidebar shows where you are', function () {
     $html = $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('projects.index'))->assertOk()->getContent();
     $xpath = new DOMXPath(tap(new DOMDocument, fn (DOMDocument $document) => $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING)));
 
-    $where = $xpath->query('//*[@data-desk-top-bar]//nav[@data-top-where]')->item(0);
-    $page = $xpath->query('.//a', $where)->item(0);
-
-    expect(trim($xpath->query('.//li[1]', $where)->item(0)->textContent))->toBe(__('navigation.group_projects_delivery'))
-        ->and(trim($page->textContent))->toBe(__('common.projects'))
-        ->and($page->getAttribute('href'))->toBe(route('projects.index'))
-        ->and($page->getAttribute('aria-current'))->toBe('page');
+    expect($xpath->query('//*[@data-desk-top-bar]//nav[@data-top-where]'))->toHaveCount(0);
 });
 
 test('the help menu holds the tour, the guideline and the bug report behind one button', function () {

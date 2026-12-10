@@ -1,18 +1,40 @@
 /**
- * "Add to desk" (App\Http\Controllers\ToggleDeskItemController): put a page,
- * a page card, a button or a "New …" action on My desk from wherever the
- * person is, or take it off. window.hcDeskItems is the one way in:
+ * "Add to desk" (App\Http\Controllers\ToggleDeskItemController): show a page,
+ * a page card, a button or a "New …" action as a tile on the home screen
+ * (App\Support\Home\HomeLayout, the person's layout for their role) from
+ * wherever the person is, or take it off. window.hcDeskItems is the one way in:
  *  - toggle({ item | route | url, placed? }) asks the server, then tells the
- *    Desk to read itself again (on My desk directly; from a Desk tab through
- *    the Desk around it, resources/js/desk-tabs.js);
- *  - place(route) puts a page on the Desk from the sidebar's "+": on My desk
- *    through the Desk itself ($wire.addRoute), so it lands with its Undo;
+ *    home screen to read itself again (in this window directly; from a Desk
+ *    tab through the Desk around it, resources/js/desk-tabs.js);
+ *  - place(route) puts a page on the home screen from the sidebar's "+";
  *  - placeItem(id) does the same for one item by id (the Ask bar).
+ * On the home screen itself place and placeItem go through the grid
+ * (home-screen.js pinPage, event hc-home-pin), so the layout it keeps in the
+ * browser stays the one saved; anywhere else through the server.
  *
  * hcAddToDesk is the button in a page's header (x-desk.add-to-desk).
  */
 
-import { hostOf } from './desk-grid';
+/** What stands for each page on the home screen (route => tile key), shipped with it; empty elsewhere. */
+export function homeRoutes() {
+    try {
+        return JSON.parse(document.querySelector('[data-home-routes]')?.textContent ?? '{}');
+    } catch {
+        return {};
+    }
+}
+
+function onHomeScreen() {
+    return Boolean(document.querySelector('.hc-home-screen'));
+}
+
+/** On the home screen: the grid shows the tile itself, as a drop would. */
+function pinHere(item) {
+    window.dispatchEvent(new CustomEvent('hc-home-pin', { detail: { key: item } }));
+    window.dispatchEvent(new CustomEvent('dk-desk-changed', { detail: { item, placed: true, local: true } }));
+
+    return { item, placed: true };
+}
 
 async function send(payload) {
     const endpoint = document.querySelector('meta[name="desk-items-url"]')?.content;
@@ -51,29 +73,14 @@ async function send(payload) {
 }
 
 async function place(route) {
-    const grid = document.querySelector('[data-desk-grid]');
-    const host = grid ? hostOf(grid) : null;
+    const item = onHomeScreen() ? homeRoutes()[route] : null;
 
-    return host ? host.addRoute(route) : send({ route, placed: true });
+    return item ? pinHere(item) : send({ route, placed: true });
 }
 
-/** Put one item (panel, page card or button) on the Desk: on My desk through the Desk itself, elsewhere through the server. */
+/** Put one item (panel, page card or button) on the home screen: there through the grid, elsewhere through the server. */
 async function placeItem(item) {
-    const grid = document.querySelector('[data-desk-grid]');
-    const host = grid ? hostOf(grid) : null;
-
-    if (! host) {
-        return send({ item, placed: true });
-    }
-
-    const added = await host.addItem(item);
-
-    // The Desk drew itself again with the item (addItem); nothing else needs telling.
-    if (added === false) {
-        throw new Error('Not placed.');
-    }
-
-    return { item, placed: true };
+    return onHomeScreen() ? pinHere(item) : send({ item, placed: true });
 }
 
 window.hcDeskItems = { toggle: send, place, placeItem };

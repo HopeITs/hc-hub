@@ -53,7 +53,6 @@
         $step('logo', ['[data-side-nav]', '[data-side-nav-open]']),
         $step('ask', ['[data-desk-ask]']),
         $step('ask_answers', ['[data-desk-ask]']),
-        $step('panels', ['[data-panels-trigger]']),
         $step('tools', ['[data-desk-tools]']),
         $step('locale', ['[data-desk-top-bar] [data-locale-toggle]']),
         $step('profile', ['[data-tour="profile"]']),

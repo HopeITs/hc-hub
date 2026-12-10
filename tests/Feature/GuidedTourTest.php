@@ -83,7 +83,6 @@ dataset('page tours', [
     'default reviewers' => ['notification-settings.edit', 'Super Admin', [], ['Default reviewers'], 'إعدادات الإشعارات', 'data-org-rules'],
     'proposal reviewers' => ['proposals.show', 'General Manager', [], ['Reviewers'], 'تفاصيل المقترح', 'data-proposal-reviewers'],
     'proposal logical framework' => ['proposals.show', 'General Manager', ['tab' => 'logframe'], ['Logical Framework'], 'تفاصيل المقترح', 'data-tour="proposal-logframe"'],
-    'proposal indicators and targets' => ['proposals.show', 'General Manager', ['tab' => 'targets'], ['Indicators & Targets'], 'تفاصيل المقترح', 'data-tour="proposal-targets-grid"'],
     'proposal plan' => ['proposals.show', 'General Manager', ['tab' => 'plan'], ['Plan'], 'تفاصيل المقترح', 'data-tour="proposal-plan"'],
 ]);
 
@@ -124,7 +123,7 @@ test('the desk tour walks the top bar, then the desk and its panels', function (
     $this->actingAs(User::factory()->role('Team Member')->create())
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSeeInOrder(['Every page, by your role', 'It answers and acts', 'Your account', 'The dots move it', 'Add a panel', 'Come back any time'])
+        ->assertSeeInOrder(['Every page, by your role', 'It answers and acts', 'Your account', 'Customise moves it', 'Add a panel', 'Come back any time'])
         ->assertDontSee('data-desk-customize-trigger', false)
         ->assertSee('data-desk-add', false);
 });

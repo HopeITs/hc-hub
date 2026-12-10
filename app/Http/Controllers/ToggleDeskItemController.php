@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Support\Desk\Panels;
+use App\Support\Home\HomeLayout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -14,14 +15,16 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class ToggleDeskItemController extends Controller
 {
     /**
-     * "Add to desk" from anywhere (a page's header, a Desk tab, the Ask bar):
-     * put an item on the person's Desk, or take it off when it is there.
+     * "Add to desk" from anywhere (a page's header, a Desk tab, the Ask bar,
+     * the sidebar's "+"): show an item as a tile on the person's home screen
+     * (HomeLayout, their layout for the role they work under), or hide it
+     * when it is shown. Never placed twice.
      * The item is named by its id (a panel, page card or button), by a
      * page's route, or by a page's address (a Desk tab's), which resolve to
      * whatever stands for that page (Panels::itemForRoute); a record's page
      * stands in for its register. Only an item the person may see is accepted.
      */
-    public function __invoke(Request $request, Panels $panels): JsonResponse
+    public function __invoke(Request $request, Panels $panels, HomeLayout $home): JsonResponse
     {
         $user = $request->user();
         $validated = $request->validate([
@@ -39,17 +42,12 @@ class ToggleDeskItemController extends Controller
 
         abort_unless(is_string($item) && isset($available[$item]), 422);
 
-        $layout = $panels->layoutFor($user);
-        $isPlaced = in_array($item, array_column($layout, 'panel'), true);
+        $isPlaced = in_array($item, $home->shown($user), true);
         /* "placed" asks for a state rather than a flip, so a double click or a retry cannot undo itself. */
         $wanted = array_key_exists('placed', $validated) ? (bool) $validated['placed'] : ! $isPlaced;
 
         if ($wanted !== $isPlaced) {
-            $layout = $wanted
-                ? $panels->withItem($user, $layout, $item)
-                : $panels->flush(array_values(array_filter($layout, fn (array $entry): bool => $entry['panel'] !== $item)));
-
-            $user->forceFill(['desk_layout' => $layout])->save();
+            abort_unless($home->place($user, $item, $wanted), 422);
         }
 
         return response()->json([

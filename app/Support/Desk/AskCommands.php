@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Desk;
 
+use App\Support\Home\HomeLayout;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Modules\Core\Models\User;
@@ -77,6 +78,7 @@ final class AskCommands
         private readonly AskEngine $engine,
         private readonly Panels $panels,
         private readonly Shortcuts $shortcuts,
+        private readonly HomeLayout $home,
     ) {}
 
     /**
@@ -90,7 +92,7 @@ final class AskCommands
          * The index is the same on every page a person opens and took ~150ms to build, so it is kept
          * for ten minutes under a key made of exactly what it depends on: the pages they may open,
          * their roles and permissions, and the language. Any change of access gives a new key.
-         * What is on their Desk changes with every drop, so it is always read fresh.
+         * What is on their home screen (the tiles shown, HomeLayout) changes with every drop, so it is always read fresh.
          */
         $fingerprint = md5(json_encode([
             array_column($this->destinations->for($user), 'route'),
@@ -102,7 +104,7 @@ final class AskCommands
 
         return [
             ...Cache::remember($key, now()->addMinutes(10), fn (): array => $this->build($user)),
-            'placed' => array_column($this->panels->layoutFor($user), 'panel'),
+            'placed' => $this->home->shown($user),
         ];
     }
 

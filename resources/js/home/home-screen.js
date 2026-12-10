@@ -118,6 +118,11 @@ const navigateTo = (url, external = false) => {
     else window.location.assign(url);
 };
 
+// hc-hr's $confirm dialog where a page has one; the hub has none, so the browser's own confirm (as wire:confirm does).
+const ask = (component, options) => (typeof component.$confirm === 'function'
+    ? component.$confirm(options)
+    : Promise.resolve(window.confirm(options.message ? `${options.title}\n\n${options.message}` : options.title)));
+
 // ?customise=1 (the command palette) opened the page in edit mode; a reload should not.
 function dropCustomiseParam() {
     const url = new URL(location.href);
@@ -221,12 +226,14 @@ function homeScreen() {
             cleanup.push(() => window.removeEventListener('hc-hub-filter', onFilter));
 
             // A page from the menu, put on the dashboard: its sidebar link dragged onto the cards
-            // (single-item / nav-item set application/x-hc-page to the menu id).
+            // (the hub's desk-drop.js sets application/x-hc-page to the tile key that stands for it).
             // Taken anywhere on the page, not only over the cards; and the cards that show a page
             // (frames) let the drag through, since a frame keeps drag events to itself.
+            // Over the Desk tab bar the drop opens a tab instead (desk-drop.js), so it is left alone there.
             const root = this.$el;
             const html = document.documentElement;
-            const isPage = (e) => [...(e.dataTransfer?.types || [])].includes('application/x-hc-page');
+            const overTabs = (e) => e.target instanceof Element && e.target.closest('.dk-tabs-bar, [data-desk-tabframes]');
+            const isPage = (e) => [...(e.dataTransfer?.types || [])].includes('application/x-hc-page') && ! overTabs(e);
             const stop = () => {
                 html.classList.remove('hc-page-drag');
                 root.classList.remove('hc-drop');
@@ -247,7 +254,7 @@ function homeScreen() {
                 e.preventDefault();
                 stop();
                 const id = e.dataTransfer.getData('application/x-hc-page');
-                if (id && ! this.editing) this.pinPage('app.' + id);
+                if (id && ! this.editing) this.pinPage(id);
             };
             // Bubbling, not capture: the link's own dragstart has put the menu id in by then.
             document.addEventListener('dragstart', onStart);
@@ -261,6 +268,28 @@ function homeScreen() {
                 document.removeEventListener('drop', onDrop);
                 document.removeEventListener('dragend', stop);
             });
+
+            // The sidebar's "+" and the Ask bar's "add" on this page (desk-items.js): shown like a drop.
+            const onPin = (e) => {
+                if (e.detail?.key && ! this.editing) this.pinPage(e.detail.key);
+            };
+            window.addEventListener('hc-home-pin', onPin);
+            cleanup.push(() => window.removeEventListener('hc-home-pin', onPin));
+
+            // Changed on the server from elsewhere ("Add to desk" in a Desk tab, the Ask bar's remove):
+            // send what is waiting, then take the layout the server draws. A change made here (local) is already shown.
+            const onDeskChanged = (e) => {
+                if (e.detail?.local) return;
+                const it = e.detail?.item ? this.items.find((i) => i.key === e.detail.item) : null;
+                this.settle().then(() => {
+                    adopting = true;
+                    if (e.detail?.placed && it?.hidden) arriving = it.key;
+
+                    return rootWire.$refresh();
+                });
+            };
+            window.addEventListener('dk-desk-changed', onDeskChanged);
+            cleanup.push(() => window.removeEventListener('dk-desk-changed', onDeskChanged));
 
             // Leaving the page: send what is still waiting.
             const onNavigating = () => this.flushSave();
@@ -883,7 +912,7 @@ function homeScreen() {
             this.$nextTick(() => (this.addable().length ? this.$refs.add : this.$refs.done)?.focus({ preventScroll: true }));
         },
         async reset() {
-            const yes = await this.$confirm({
+            const yes = await ask(this, {
                 title: this.text.resetTitle,
                 message: this.text.resetMessage,
                 confirmLabel: this.text.resetConfirm,
@@ -1012,7 +1041,7 @@ function homeScreen() {
         },
         // A ready-made layout replaces the arrangement, so it asks first, like Reset.
         async applyPreset(id) {
-            const yes = await this.$confirm({
+            const yes = await ask(this, {
                 title: this.text.presetTitle,
                 message: this.text.presetMessage,
                 confirmLabel: this.text.presetConfirm,

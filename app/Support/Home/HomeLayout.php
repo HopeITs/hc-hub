@@ -146,6 +146,69 @@ final class HomeLayout
     }
 
     /**
+     * The tiles shown on this person's home screen, in order: what counts as
+     * "on the desk" for the sidebar's "+", the Ask bar and "Add to desk".
+     *
+     * @return list<string>
+     */
+    public function shown(User $user): array
+    {
+        return array_values(array_column(array_filter($this->clean($user, $this->stored($user)), fn (array $item): bool => ! $item['hidden']), 'key'));
+    }
+
+    /**
+     * Put one tile on the home screen, or take it off, from outside it (the
+     * sidebar "+" or drag, the Ask bar, "Add to desk"). Shown, it comes last,
+     * as the home screen's own Add puts it; taken off, it is hidden and stays
+     * in Add. The layout is saved only when something changes. False when the
+     * person may not have the tile (or it is past MAX_ITEMS).
+     */
+    public function place(User $user, string $key, bool $shown = true): bool
+    {
+        $layout = $this->clean($user, $this->stored($user));
+        $at = array_search($key, array_column($layout, 'key'), true);
+
+        if ($at === false) {
+            return false;
+        }
+
+        $item = $layout[$at];
+
+        if ($item['hidden'] === ! $shown) {
+            return true;
+        }
+
+        unset($item['min'], $item['at']);
+        $item['hidden'] = ! $shown;
+
+        if ($shown) {
+            array_splice($layout, $at, 1);
+            $layout[] = $item;
+        } else {
+            $layout[$at] = $item;
+        }
+
+        $this->store($user, $layout);
+
+        return true;
+    }
+
+    /**
+     * Save a layout as this person's own for their role, read through clean().
+     *
+     * @param  array<mixed>  $layout
+     */
+    public function store(User $user, array $layout): void
+    {
+        SavedHomeLayout::query()->updateOrCreate(
+            ['user_id' => $user->getKey(), 'role' => self::roleKey($user)],
+            ['layout' => $this->clean($user, array_values($layout))],
+        );
+
+        $this->forgetStored($user);
+    }
+
+    /**
      * After a write in this request, so the next read sees it.
      */
     public function forgetStored(User $user): void

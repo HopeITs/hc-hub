@@ -1,15 +1,37 @@
 <?php
 
+use App\Models\HomeLayout as SavedHomeLayout;
 use App\Support\Desk\Panels;
+use App\Support\Home\HomeLayout;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
 
 /**
+ * What is on the person's home screen: the tiles shown, in order (HomeLayout).
+ *
  * @return list<string>
  */
 function placedItems(User $user): array
 {
-    return array_column(app(Panels::class)->layoutFor($user->fresh()), 'panel');
+    $home = app(HomeLayout::class);
+    $home->forgetStored($user);
+
+    return $home->shown($user->fresh());
+}
+
+/**
+ * Save a home layout showing only these tiles, in order, as the home screen
+ * would: every other tile of the role's default is kept, hidden.
+ *
+ * @param  list<string>  $keys
+ */
+function homeWith(User $user, array $keys): void
+{
+    $home = app(HomeLayout::class);
+    $shown = array_map(fn (string $key): array => ['key' => $key, 'size' => '6x4', 'pinned' => false, 'hidden' => false], $keys);
+    $hidden = array_map(fn (array $item): array => ['hidden' => true, 'pinned' => false] + $item, array_filter($home->defaults($user), fn (array $item): bool => ! in_array($item['key'], $keys, true)));
+
+    $home->store($user, [...$shown, ...array_values($hidden)]);
 }
 
 test('every page lands on the desk as its own panel, else its page card, else a button', function () {
@@ -53,99 +75,72 @@ test('a button may be one row unit tall, anything else at least two, and a row t
         ->and(array_column($panels->flush([$panels->sized('a-task', 'S', 6, 1), $panels->sized('tasks', 'L', 6, 4)]), 'rows'))->toBe([4, 4]);
 });
 
-test('quick actions have their own group, first under the Buttons tab of the Customize sheet', function () {
-    $panels = app(Panels::class);
-
-    expect($panels->readyKindOf('a-transfer'))->toBe('actions')
-        ->and($panels->readyKindOf('g-security-edit'))->toBe('buttons')
-        ->and($panels->readyKindOf('p-programs'))->toBe('pages');
-
-    $html = $this->actingAs(User::factory()->role('Financial')->create())->get(route('dashboard'))->assertOk()->getContent();
-
-    expect($html)->toMatch('/data-customize-tab="panels".*?data-customize-tab="cards".*?data-customize-tab="buttons"/s')
-        ->and($html)->toMatch('/data-customize-group="money".*?data-customize-group="actions".*?data-customize-add="a-transfer".*?data-customize-group="buttons-/s');
-});
-
-test('a saved layout keeps the panels, cards and buttons the viewer may use', function () {
-    $user = User::factory()->role('Media Team')->create(['desk_layout' => [
-        ['panel' => 'a-task', 'size' => 'S', 'cols' => 3, 'rows' => 1],
-        ['panel' => 'p-admin-accounts', 'size' => 'L'],
-        ['panel' => 'a-transfer', 'size' => 'S', 'cols' => 3, 'rows' => 1],
-        ['panel' => 'g-security-edit', 'size' => 'S', 'cols' => 3, 'rows' => 1],
-        ['panel' => 'needs', 'size' => 'L'],
-    ]]);
+test('a saved home layout keeps the panels, cards and buttons the viewer may use', function () {
+    $user = User::factory()->role('Media Team')->create();
+    homeWith($user, ['a-task', 'p-admin-accounts', 'a-transfer', 'g-security-edit', 'needs']);
 
     expect(placedItems($user))->toBe(['a-task', 'g-security-edit', 'needs']);
 });
 
-test('a sidebar page dropped on the desk is saved where the drop showed it', function () {
-    $user = User::factory()->role('MEAL')->create(['desk_layout' => [
-        ['panel' => 'needs', 'size' => 'L', 'cols' => 6, 'rows' => 4],
-        ['panel' => 'overdue', 'size' => 'L', 'cols' => 6, 'rows' => 4],
-    ]]);
+test('the home screen ships what stands for each sidebar page, so a drag carries its tile and only an allowed one', function () {
+    $html = Livewire::actingAs(User::factory()->role('MEAL')->create())->test('pages::desk.index')->html();
+    preg_match('/<script type="application\/json" data-home-routes>(.*?)<\/script>/s', $html, $match);
+    $routes = json_decode($match[1], true);
 
-    Livewire::actingAs($user)->test('pages::desk.index')
-        ->call('dropItem', 'p-admin-evidence-types', [
-            ['panel' => 'needs', 'cols' => 4, 'rows' => 4],
-            ['panel' => 'p-admin-evidence-types', 'cols' => 4, 'rows' => 4],
-            ['panel' => 'overdue', 'cols' => 4, 'rows' => 4],
-        ])
-        ->assertDispatched('dk-item-placed', panel: 'p-admin-evidence-types');
-
-    expect(array_map(fn (array $entry): array => [$entry['panel'], $entry['cols'], $entry['rows']], app(Panels::class)->layoutFor($user->fresh())))
-        ->toBe([['needs', 4, 4], ['p-admin-evidence-types', 4, 4], ['overdue', 4, 4]]);
+    expect($routes)->toMatchArray(['admin.evidence-types.index' => 'p-admin-evidence-types', 'projects.index' => 'projects'])
+        ->and($routes)->not->toContain('p-admin-accounts');
 });
 
-test('a drop is ignored unless it adds exactly one new item the viewer may use', function () {
-    $user = User::factory()->role('Team Member')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);
-    $desk = Livewire::actingAs($user)->test('pages::desk.index');
+test('placing from outside the grid refuses what the viewer may not use and never stores a second copy', function () {
+    $user = User::factory()->role('Team Member')->create();
+    $home = app(HomeLayout::class);
 
-    // Forbidden for a team member, already placed, or carrying a second stowaway: nothing is saved.
-    $desk->call('dropItem', 'p-admin-accounts', [['panel' => 'needs', 'cols' => 6, 'rows' => 4], ['panel' => 'p-admin-accounts', 'cols' => 6, 'rows' => 4]]);
-    $desk->call('dropItem', 'needs', [['panel' => 'needs', 'cols' => 12, 'rows' => 4]]);
-    $desk->call('dropItem', 'a-task', [['panel' => 'needs', 'cols' => 6, 'rows' => 4], ['panel' => 'a-task', 'cols' => 3, 'rows' => 4], ['panel' => 'overdue', 'cols' => 3, 'rows' => 4]]);
+    expect($home->place($user, 'p-admin-accounts'))->toBeFalse()
+        ->and($home->place($user, 'nonsense'))->toBeFalse()
+        ->and(SavedHomeLayout::query()->count())->toBe(0);
 
-    expect(placedItems($user))->toBe(['needs']);
+    homeWith($user, ['needs']);
+
+    expect($home->place($user, 'needs'))->toBeTrue()
+        ->and(placedItems($user))->toBe(['needs'])
+        ->and(array_count_values(array_column(SavedHomeLayout::query()->sole()->layout, 'key'))['needs'])->toBe(1);
 });
 
-test('adding by route or by id puts the item on the desk once, a button included', function () {
-    $user = User::factory()->role('Super Admin')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);
-    $desk = Livewire::actingAs($user)->test('pages::desk.index');
+test('adding by route or by id puts the item on the home screen once, last, a button included', function () {
+    $user = User::factory()->role('Super Admin')->create();
+    homeWith($user, ['needs']);
 
-    $desk->call('addRoute', 'admin.sectors.index')->assertReturned('p-admin-sectors');
-    $desk->call('addRoute', 'admin.sectors.index')->assertReturned(null);
-    $desk->call('addItem', 'a-task', 0)->assertReturned(true)->assertDispatched('dk-item-placed', panel: 'a-task');
-    $desk->call('addItem', 'a-task')->assertReturned(false);
+    $this->actingAs($user)->postJson(route('desk.items.toggle'), ['route' => 'admin.sectors.index', 'placed' => true])->assertJson(['item' => 'p-admin-sectors', 'placed' => true]);
+    $this->actingAs($user)->postJson(route('desk.items.toggle'), ['route' => 'admin.sectors.index', 'placed' => true])->assertJson(['placed' => true]);
+    $this->actingAs($user)->postJson(route('desk.items.toggle'), ['item' => 'a-task', 'placed' => true])->assertJson(['item' => 'a-task', 'placed' => true]);
 
-    expect(placedItems($user))->toBe(['a-task', 'needs', 'p-admin-sectors']);
+    expect(placedItems($user))->toBe(['needs', 'p-admin-sectors', 'a-task'])
+        ->and(SavedHomeLayout::query()->sole()->role)->toBe(HomeLayout::roleKey($user))
+        ->and($user->fresh()->desk_layout)->toBeNull();
 });
 
-test('the desk draws its buttons as tiles beside its panels and page cards', function () {
-    $user = User::factory()->role('Super Admin')->create(['desk_layout' => [
-        ['panel' => 'a-task', 'size' => 'S', 'cols' => 6, 'rows' => 1],
-        ['panel' => 'g-security-edit', 'size' => 'S', 'cols' => 6, 'rows' => 1],
-        ['panel' => 'p-admin-evidence-types', 'size' => 'L', 'cols' => 6, 'rows' => 4],
-        ['panel' => 'needs', 'size' => 'L', 'cols' => 6, 'rows' => 4],
-    ]]);
+test('the home screen draws its buttons as app tiles beside its panels and page cards', function () {
+    $user = User::factory()->role('Super Admin')->create();
+    homeWith($user, ['a-task', 'g-security-edit', 'p-admin-evidence-types', 'needs']);
 
     Livewire::withoutLazyLoading();
 
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('data-panel="a-task"', false)
-        ->assertSee('data-tile="action"', false)
-        ->assertSee('data-panel="g-security-edit"', false)
-        ->assertSee('data-tile="page"', false)
+        ->assertSee('data-key="a-task"', false)
+        ->assertSee('data-key="g-security-edit"', false)
+        ->assertSee('class="hc-appcard"', false)
         ->assertSee(route('tasks.index', ['quick' => 'create']), false)
         ->assertDontSee('data-quick-access', false)
-        ->assertSee('data-panel="p-admin-evidence-types"', false)
+        ->assertSee('data-key="p-admin-evidence-types"', false)
         ->assertSee('data-card="admin.evidence-types.index"', false)
         ->assertSee('class="dk-tabs"', false)
-        ->assertSee('data-desk-routes', false);
+        ->assertSee('data-home-routes', false);
 });
 
 test('add to desk puts an item on and takes it off, and only items the viewer may use', function () {
-    $user = User::factory()->role('MEAL')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);
+    $user = User::factory()->role('MEAL')->create();
+    homeWith($user, ['needs']);
 
     $this->actingAs($user)->postJson(route('desk.items.toggle'), ['route' => 'admin.evidence-types.index'])
         ->assertOk()
@@ -157,7 +152,8 @@ test('add to desk puts an item on and takes it off, and only items the viewer ma
     expect(placedItems($user))->toContain('p-admin-evidence-types');
 
     $this->actingAs($user)->postJson(route('desk.items.toggle'), ['item' => 'p-admin-evidence-types'])->assertJson(['placed' => false]);
-    expect(placedItems($user))->not->toContain('p-admin-evidence-types');
+    expect(placedItems($user))->not->toContain('p-admin-evidence-types')
+        ->and(collect(SavedHomeLayout::query()->sole()->layout)->firstWhere('key', 'p-admin-evidence-types')['hidden'])->toBeTrue();
 
     $this->actingAs($user)->postJson(route('desk.items.toggle'), ['item' => 'p-admin-accounts'])->assertStatus(422);
     $this->actingAs($user)->postJson(route('desk.items.toggle'), ['item' => 'nonsense'])->assertStatus(422);
@@ -165,12 +161,15 @@ test('add to desk puts an item on and takes it off, and only items the viewer ma
 });
 
 test('a record page added from its tab puts its register on the desk', function () {
-    $user = User::factory()->role('Super Admin')->create(['desk_layout' => [['panel' => 'needs', 'size' => 'XL', 'cols' => 12, 'rows' => 4]]]);
+    $user = User::factory()->role('Super Admin')->create();
+    homeWith($user, ['needs']);
     $project = placeRow();
 
     $this->actingAs($user)->postJson(route('desk.items.toggle'), ['url' => route('projects.show', $project), 'placed' => true])
         ->assertOk()
         ->assertJson(['item' => 'projects', 'placed' => true]);
+
+    expect(placedItems($user))->toBe(['needs', 'projects']);
 });
 
 test('every register page offers "Add to desk" for what stands for it', function () {
