@@ -37,6 +37,14 @@ class RecruitmentInterviewMail extends Mailable
         return new Envelope(subject: __($key, [], 'ar').' | '.__($key, [], 'en'));
     }
 
+    private function localised(Carbon $date, string $locale, string $format): string
+    {
+        $copy = $date->copy();
+        $copy->locale($locale);
+
+        return $copy->translatedFormat($format);
+    }
+
     public function content(): Content
     {
         $interview = $this->notice->interview;
@@ -54,8 +62,8 @@ class RecruitmentInterviewMail extends Mailable
                 'positionAr' => $position?->title_ar,
                 'positionEn' => $position?->title_en,
                 'type' => $interview->interview_type,
-                'dateAr' => $starts->copy()->locale('ar')->translatedFormat('l j F Y'),
-                'dateEn' => $starts->copy()->locale('en')->translatedFormat('l, j F Y'),
+                'dateAr' => $this->localised($starts, 'ar', 'l j F Y'),
+                'dateEn' => $this->localised($starts, 'en', 'l, j F Y'),
                 'time' => $starts->format('H:i'),
                 'numeric' => $starts->format('Y-m-d H:i'),
                 'timezone' => $timezone.' (UTC'.$starts->format('P').')',

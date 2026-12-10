@@ -53,14 +53,14 @@ final class MessageTemplateRenderer
         return [
             'name' => (string) $employee->name,
             'first_name' => (string) $employee->first_name,
-            'position' => (string) ($position?->title ?? ''),
+            'position' => (string) ($position->title ?? ''),
             'city' => City::nameOf($cityId),
-            'manager_name' => (string) ($manager?->name ?? ''),
+            'manager_name' => (string) ($manager->name ?? ''),
             'contract_end_date' => $contract?->end_date?->format('d-m-Y') ?? '',
             'contract_number' => $contract === null ? '' : (string) $contract->id,
             'leave_days' => $contract === null ? '' : $this->annualLeaveDays($contract),
             'hr_phone' => (string) ($cityId === null ? '' : City::query()->whereKey($cityId)->value('hr_hotline')),
-            'sender_name' => (string) ($viewer?->employee?->name ?? ''),
+            'sender_name' => (string) ($viewer?->employee->name ?? ''),
             'today' => now()->format('d-m-Y'),
         ];
     }

@@ -25,6 +25,9 @@ class RecruitmentCandidateHired extends Notification implements NamesItsRecipien
         public Employee $employee,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class];

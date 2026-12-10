@@ -29,7 +29,7 @@ final class BoardMeetingCard extends HrCard
         return app(BoardAccess::class)->inMenu($user);
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.board.meetings.index';
     }

@@ -185,6 +185,7 @@ final class ProfileEditNotifier
             ->keys()
             ->map(fn (mixed $name): string => (string) $name)
             ->all();
+        $roles = array_values($roles);
 
         return $roles === [] ? ['HR-'.$slug] : $roles;
     }

@@ -38,7 +38,7 @@ class AnalyzeRecruitmentCvs extends Command
         $query->with('application.campaign.vacancy.createdFromRequest.latestVersion.positionDetail')
             ->chunkById(max(1, (int) $this->option('chunk')), function (Collection $files) use ($analyses, &$counts): void {
                 foreach ($files as $file) {
-                    $status = $analyses->analyze($file)?->status ?? 'skipped';
+                    $status = $analyses->analyze($file)->status ?? 'skipped';
                     $counts[$status] = ($counts[$status] ?? 0) + 1;
                 }
             });

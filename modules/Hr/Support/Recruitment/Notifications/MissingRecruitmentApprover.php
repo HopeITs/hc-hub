@@ -18,11 +18,17 @@ class MissingRecruitmentApprover extends Notification
         public array $steps,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(object $notifiable): array
     {
         $steps = implode(', ', $this->steps);

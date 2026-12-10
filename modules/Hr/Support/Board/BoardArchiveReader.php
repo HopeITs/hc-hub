@@ -27,7 +27,7 @@ class BoardArchiveReader
     public function read(string $path, string $extension, ?string $fileName = null): array
     {
         try {
-            $text = (string) ($this->extractor->extract($path, $extension)['text'] ?? '');
+            $text = (string) $this->extractor->extract($path, $extension)['text'];
         } catch (Throwable $exception) {
             report($exception);
             $text = '';
@@ -155,7 +155,7 @@ class BoardArchiveReader
             // A two-column PDF line: take the part that holds the label.
             foreach (preg_split('/\s{3,}/u', trim($line)) ?: [] as $part) {
                 if (preg_match($pattern, trim($part), $m)) {
-                    $value = trim(preg_split('/'.self::LABELS.'/u', $m[1], 2)[0], " :-\t");
+                    $value = trim((preg_split('/'.self::LABELS.'/u', $m[1], 2) ?: [$m[1]])[0], " :-\t");
 
                     return $value !== '' ? mb_substr($value, 0, 255) : null;
                 }

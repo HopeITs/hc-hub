@@ -55,7 +55,13 @@ class ChatThumbnails
 
             // A white backdrop, so transparent PNG/GIF areas don't turn black in JPEG.
             $preview = imagecreatetruecolor($w, $h);
-            imagefill($preview, 0, 0, imagecolorallocate($preview, 255, 255, 255));
+            $white = imagecolorallocate($preview, 255, 255, 255);
+
+            if ($white === false) {
+                return null;
+            }
+
+            imagefill($preview, 0, 0, $white);
             imagecopyresampled($preview, $source, 0, 0, 0, 0, $w, $h, $width, $height);
 
             ob_start();

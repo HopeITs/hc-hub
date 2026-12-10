@@ -25,7 +25,7 @@ final class ChecklistCard extends HrCard
         return $user->employee_id !== null && ($user->can('checklists.view-own') || $user->can('checklists.view-all'));
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.checklists.index';
     }
@@ -52,7 +52,7 @@ final class ChecklistCard extends HrCard
     {
         return $this->mine($user)->map(fn (Checklist $item): array => $this->row(
             'ck-'.$item->id,
-            (string) ($item->item?->name ?? '—'),
+            (string) ($item->item->name ?? '—'),
             trim(implode(' · ', array_filter([(string) $item->brand, (string) $item->model, (string) $item->serial]))),
             $item->delivered_at === null ? null : ['label' => $item->delivered_at->translatedFormat('j M Y'), 'tone' => 'neutral'],
             $this->link('hr.checklists.index'),

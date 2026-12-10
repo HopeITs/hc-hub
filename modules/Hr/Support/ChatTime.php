@@ -49,7 +49,8 @@ class ChatTime
             return __('hr_chat.ui.last_seen_long_ago');
         }
 
-        $at = Carbon::parse($at)->locale(app()->getLocale());
+        $at = Carbon::parse($at);
+        $at->locale(app()->getLocale());
         $minutes = (int) $at->diffInMinutes(now());
 
         return match (true) {

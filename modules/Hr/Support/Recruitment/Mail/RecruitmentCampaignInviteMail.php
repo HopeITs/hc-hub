@@ -4,6 +4,7 @@ namespace Modules\Hr\Support\Recruitment\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -50,6 +51,9 @@ class RecruitmentCampaignInviteMail extends Mailable
         );
     }
 
+    /**
+     * @return list<Attachment>
+     */
     public function attachments(): array
     {
         return [];

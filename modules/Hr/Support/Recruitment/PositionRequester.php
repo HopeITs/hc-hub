@@ -3,6 +3,7 @@
 namespace Modules\Hr\Support\Recruitment;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Models\User;
 
 /**
@@ -13,7 +14,14 @@ use Modules\Core\Models\User;
  */
 final class PositionRequester
 {
-    /** Narrows a recruitment_requests query to the requests this user asked for. */
+    /**
+     * Narrows a recruitment_requests query to the requests this user asked for.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $requests
+     * @return Builder<TModel>
+     */
     public static function constrain(Builder $requests, User $user): Builder
     {
         return $requests->where(fn (Builder $requester): Builder => $requester

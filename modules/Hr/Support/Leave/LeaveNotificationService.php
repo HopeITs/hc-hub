@@ -185,7 +185,7 @@ class LeaveNotificationService
         ];
         $key = $operation === 'sum' ? 'balance_added' : 'balance_taken';
         $requester = $contract->employee?->account;
-        $managers = collect($contract->position?->directManager?->activeContracts ?? [])
+        $managers = collect($contract->position?->directManager->activeContracts ?? [])
             ->map(fn (Contract $held) => $held->employee?->is_active ? $held->employee->account : null);
 
         $own = $this->unique(collect([$requester]), [$actor?->id]);
@@ -248,7 +248,7 @@ class LeaveNotificationService
     {
         $position = $leaveRequest->leaveBalance?->contract?->position;
 
-        return collect($position?->directManager?->activeContracts ?? [])
+        return collect($position?->directManager->activeContracts ?? [])
             ->map(fn (Contract $contract) => $contract->employee)
             ->filter(fn (?Employee $employee) => $employee?->is_active && $employee->account !== null)
             ->map(fn (Employee $employee) => $employee->account)
@@ -269,7 +269,7 @@ class LeaveNotificationService
             return collect();
         }
 
-        $roles = collect(config('access-control.hr_role_cities', []))
+        $roles = collect((array) config('access-control.hr_role_cities', []))
             ->filter(fn (mixed $slugs) => is_array($slugs) && in_array($slug, $slugs, true))
             ->keys()
             ->map(fn (mixed $name): string => (string) $name)
@@ -286,7 +286,9 @@ class LeaveNotificationService
     }
 
     /**
-     * @param  Collection<int, User|null>  $users
+     * @template TUser of User|null
+     *
+     * @param  Collection<int, TUser>  $users
      * @param  array<int, int|null>  $excludedIds
      * @return Collection<int, User>
      */

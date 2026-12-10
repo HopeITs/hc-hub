@@ -291,7 +291,11 @@ class ChatGroupService
         return $title;
     }
 
-    /** A service line in the chat ("Rana added George"), recorded as ids only. */
+    /**
+     * A service line in the chat ("Rana added George"), recorded as ids only.
+     *
+     * @param  array<string, mixed>  $meta
+     */
     private function service(ChatConversation $group, ?User $actor, string $event, array $meta = []): ChatMessage
     {
         $message = ChatMessage::query()->create([

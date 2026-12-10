@@ -26,7 +26,7 @@ final class PendingRequestsCard extends HrCard
         return $user->employee_id !== null && $user->can('deliver', Checklist::class);
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.checklists.index';
     }
@@ -57,10 +57,10 @@ final class PendingRequestsCard extends HrCard
     protected function records(User $user, string $search): Collection
     {
         return $this->pending($user)->map(function (Checklist $ask): array {
-            $name = (string) ($ask->employee?->name ?? '—');
+            $name = (string) ($ask->employee->name ?? '—');
 
             return $this->shaped(
-                $this->row('pr-'.$ask->id, (string) ($ask->item?->name ?? '—'), $name, $ask->created_at === null ? null : ['label' => $ask->created_at->translatedFormat('j M'), 'tone' => 'warn'], $this->link('hr.checklists.index'), (string) $ask->employee?->secondary_name),
+                $this->row('pr-'.$ask->id, (string) ($ask->item->name ?? '—'), $name, $ask->created_at === null ? null : ['label' => $ask->created_at->translatedFormat('j M'), 'tone' => 'warn'], $this->link('hr.checklists.index'), (string) $ask->employee?->secondary_name),
                 lead: $this->face((int) $ask->employee_id, $name),
             );
         });

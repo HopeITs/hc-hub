@@ -14,7 +14,7 @@ use Modules\Hr\Models\BoardMeetingAttendee;
 class BoardMinutesView
 {
     /**
-     * @return array{meeting: BoardMeeting, present: Collection<int, string>, online: Collection<int, string>, absent: Collection<int, string>, draft: bool, fileName: string}
+     * @return array{meeting: BoardMeeting, present: Collection<int, non-falsy-string>, online: Collection<int, non-falsy-string>, absent: Collection<int, non-falsy-string>, draft: bool, fileName: string}
      */
     public static function data(BoardMeeting $meeting): array
     {

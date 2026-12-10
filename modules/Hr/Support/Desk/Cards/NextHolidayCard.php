@@ -30,7 +30,7 @@ final class NextHolidayCard extends HrCard
         return $user->employee_id !== null;
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.leave.holidays';
     }

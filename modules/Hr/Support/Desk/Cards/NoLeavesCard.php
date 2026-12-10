@@ -24,7 +24,7 @@ final class NoLeavesCard extends HrCard
         return $user->can('statistics.view');
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.statistics.index';
     }

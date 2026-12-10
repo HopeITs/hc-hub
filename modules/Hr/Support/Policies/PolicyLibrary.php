@@ -136,7 +136,8 @@ final class PolicyLibrary
 
         arsort($ranked, SORT_NUMERIC);
 
-        $results = [];
+        $best = [];
+        $more = [];
         $seen = [];
 
         foreach (array_keys($ranked) as $p) {
@@ -145,30 +146,35 @@ final class PolicyLibrary
             if (isset($seen[$passage['document']])) {
                 $at = $seen[$passage['document']];
 
-                if (count($results[$at]['more']) < $perDocument - 1) {
-                    $results[$at]['more'][] = ['position' => $passage['position'], 'snippet' => $this->snippet($passage['text'], $words)];
+                if (count($more[$at] ?? []) < $perDocument - 1) {
+                    $more[$at][] = ['position' => $passage['position'], 'snippet' => $this->snippet($passage['text'], $words)];
                 }
 
                 continue;
             }
 
-            if (count($results) >= $limit) {
+            if (count($best) >= $limit) {
                 continue;
             }
 
-            $seen[$passage['document']] = count($results);
-            $results[] = [
-                'id' => (int) $index['documents'][$passage['document']]['id'],
+            $seen[$passage['document']] = count($best);
+            $best[] = [
+                'id' => $index['documents'][$passage['document']]['id'],
                 'title' => $index['documents'][$passage['document']]['title'],
                 'position' => $passage['position'],
                 'text' => $passage['text'],
                 'snippet' => $this->snippet($passage['text'], $words),
-                'more' => [],
             ];
 
-            if (count($results) >= $limit && $perDocument === 1) {
+            if (count($best) >= $limit && $perDocument === 1) {
                 break;
             }
+        }
+
+        $results = [];
+
+        foreach ($best as $at => $row) {
+            $results[] = [...$row, 'more' => $more[$at] ?? []];
         }
 
         return $results;
@@ -292,7 +298,7 @@ final class PolicyLibrary
     /**
      * The parsed policies, from the cache while none of them changed.
      *
-     * @return array{documents: list<array{title: string, heading: string, block: string, words: array<string, true>}>, whole_length: int, passages: list<array{document: int, position: int, text: string, words: array<string, true>, pairs: array<string, true>}>, frequency: array<string, int>}|null
+     * @return array{documents: list<array{id: int, title: string, heading: string, block: string, words: array<string, true>}>, whole_length: int, passages: list<array{document: int, position: int, text: string, norm: string, words: array<string, true>, pairs: array<string, true>}>, frequency: array<string, int>}|null
      */
     private function index(): ?array
     {
@@ -322,11 +328,14 @@ final class PolicyLibrary
 
     /**
      * @param  Collection<int, PolicyDocument>  $documents
-     * @return array{documents: list<array{title: string, heading: string, block: string, words: array<string, true>}>, whole_length: int, passages: list<array{document: int, position: int, text: string, words: array<string, true>, pairs: array<string, true>}>, frequency: array<string, int>}
+     * @return array{documents: list<array{id: int, title: string, heading: string, block: string, words: array<string, true>}>, whole_length: int, passages: list<array{document: int, position: int, text: string, norm: string, words: array<string, true>, pairs: array<string, true>}>, frequency: array<string, int>}
      */
     private function build(Collection $documents): array
     {
-        $index = ['documents' => [], 'whole_length' => 0, 'passages' => [], 'frequency' => []];
+        $indexed = [];
+        $wholeLength = 0;
+        $passages = [];
+        $frequency = [];
 
         foreach ($documents->values() as $d => $document) {
             $title = trim((string) $document->title);
@@ -334,8 +343,8 @@ final class PolicyLibrary
             $block = $heading."\n".trim((string) $document->content);
             $titleWords = $this->words($title);
 
-            $index['documents'][$d] = ['id' => $document->id, 'title' => $title, 'heading' => $heading, 'block' => $block, 'words' => $titleWords];
-            $index['whole_length'] += mb_strlen($block) + 2;
+            $indexed[] = ['id' => $document->id, 'title' => $title, 'heading' => $heading, 'block' => $block, 'words' => $titleWords];
+            $wholeLength += mb_strlen($block) + 2;
 
             foreach ($this->split((string) $document->content) as $position => $text) {
                 $tokens = $this->tokens($text);
@@ -343,10 +352,10 @@ final class PolicyLibrary
                 $words = array_fill_keys($tokens, true) + $titleWords;
 
                 foreach (array_keys($words) as $word) {
-                    $index['frequency'][$word] = ($index['frequency'][$word] ?? 0) + 1;
+                    $frequency[$word] = ($frequency[$word] ?? 0) + 1;
                 }
 
-                $index['passages'][] = [
+                $passages[] = [
                     'document' => $d,
                     'position' => $position,
                     'text' => $text,
@@ -357,7 +366,7 @@ final class PolicyLibrary
             }
         }
 
-        return $index;
+        return ['documents' => $indexed, 'whole_length' => $wholeLength, 'passages' => $passages, 'frequency' => $frequency];
     }
 
     /**

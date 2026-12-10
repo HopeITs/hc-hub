@@ -27,8 +27,9 @@ final class EnumLabel
             return $empty;
         }
 
-        $backing = (string) (new ReflectionEnum($enum))->getBackingType();
-        $name = $enum::getLocalizedName($backing === 'int' ? (int) $value : (string) $value);
+        $reflection = new ReflectionEnum($enum);
+        $backing = (string) $reflection->getBackingType();
+        $name = $reflection->getMethod('getLocalizedName')->invoke(null, $backing === 'int' ? (int) $value : (string) $value);
 
         if (is_array($name)) {
             $name = $name['value'] ?? $name[app()->getLocale()] ?? $name['en'] ?? '';

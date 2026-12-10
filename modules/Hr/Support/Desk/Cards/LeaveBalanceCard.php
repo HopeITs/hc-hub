@@ -26,7 +26,7 @@ final class LeaveBalanceCard extends HrCard
         return $user->employee_id !== null && $user->can('leaves.view-own');
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.leave.index';
     }
@@ -71,7 +71,7 @@ final class LeaveBalanceCard extends HrCard
                 $share = $balance->deserved > 0 ? $left / $balance->deserved * 100 : 0.0;
 
                 return $this->shaped(
-                    $this->row('lb-'.$balance->id, (string) ($balance->leaveType?->name ?? '—'), (string) __('hr_desk.cards.leave-balance.of_days', ['total' => $this->number(floor($balance->deserved / $hours))]), null, $this->link('hr.leave.index')),
+                    $this->row('lb-'.$balance->id, (string) ($balance->leaveType->name ?? '—'), (string) __('hr_desk.cards.leave-balance.of_days', ['total' => $this->number(floor($balance->deserved / $hours))]), null, $this->link('hr.leave.index')),
                     end: ['big' => $this->number(floor($left / $hours)), 'small' => (string) __('hr_desk.days_short')],
                     bar: ['to' => $share, 'tone' => $share < 20 ? 'warn' : 'good'],
                 );
@@ -98,7 +98,7 @@ final class LeaveBalanceCard extends HrCard
 
     private function hoursPerDay(User $user): float
     {
-        $hours = (float) ($this->viewer($user)->contract()?->work_hour_per_day ?? 0);
+        $hours = (float) ($this->viewer($user)->contract()->work_hour_per_day ?? 0);
 
         return $hours > 0 ? $hours : 8.0;
     }

@@ -42,7 +42,7 @@ class TrainingReport
      */
     public function build(): array
     {
-        $courses = $this->courses()->get();
+        $courses = $this->courses()->get()->toBase();
         $counted = $courses->whereIn('status', self::COUNTED);
         $total = $counted->count();
 

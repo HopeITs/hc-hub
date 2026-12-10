@@ -56,7 +56,7 @@ final class ContractSearchSource implements SearchSource
 
         $number = ctype_digit($term) ? (int) $term : null;
 
-        return Contract::query()
+        return array_values(Contract::query()
             ->visibleTo($user)
             ->where('contracts.type', '!=', ContractTypeEnum::Draft->value)
             ->where(function (Builder $match) use ($term, $number): void {
@@ -85,12 +85,12 @@ final class ContractSearchSource implements SearchSource
                         '#'.$contract->id,
                         $contract->position?->title,
                         $contract->end_date !== null
-                            ? __($ended ? 'hr_search.contracts.ended_on' : 'hr_search.contracts.ends_on', ['date' => $contract->end_date->format('d/m/Y')])
+                            ? (string) __($ended ? 'hr_search.contracts.ended_on' : 'hr_search.contracts.ends_on', ['date' => $contract->end_date->format('d/m/Y')])
                             : null,
                     ], fn (?string $part): bool => filled($part))),
                     'href' => route('hr.contracts.show', ['contract' => $contract->id]),
                 ];
             })
-            ->all();
+            ->all());
     }
 }

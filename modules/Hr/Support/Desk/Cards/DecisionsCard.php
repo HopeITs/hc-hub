@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Desk\Cards;
 
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
 use Modules\Hr\Support\Inbox\WorkInbox;
@@ -25,7 +26,7 @@ final class DecisionsCard extends HrCard
         return app(WorkInbox::class)->hasSources($user);
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'waiting.index';
     }
@@ -75,7 +76,7 @@ final class DecisionsCard extends HrCard
     protected function records(User $user, string $search): Collection
     {
         return app(WorkInbox::class)->for($user)['rows']->take(self::RowLimit)->map(function (array $row): array {
-            $waited = $row['since']?->diffForHumans(null, true) ?? '';
+            $waited = $row['since']?->diffForHumans(null, CarbonInterface::DIFF_ABSOLUTE) ?? '';
             $dates = $row['from'] === null ? '' : $this->span($row['from'], $row['to']);
 
             return $this->shaped(

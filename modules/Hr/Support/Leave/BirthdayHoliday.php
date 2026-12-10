@@ -58,14 +58,14 @@ final class BirthdayHoliday
     {
         $contract->loadMissing(['employee', 'position.center']);
         $employee = $contract->employee;
-        $dob = $employee?->actual_dob ?? $employee?->dob;
+        $dob = $employee->actual_dob ?? $employee?->dob;
 
         if (! $dob || $this->pricing->isServiceAgreement($contract) || $from->gt($to)) {
             return [];
         }
 
         $position = $contract->position;
-        $cityId = $position?->center?->city_id ?? $position?->city_id;
+        $cityId = $position?->center->city_id ?? $position?->city_id;
 
         $holidays = Holiday::query()
             ->where('kind', Holiday::KIND_BIRTHDAY)

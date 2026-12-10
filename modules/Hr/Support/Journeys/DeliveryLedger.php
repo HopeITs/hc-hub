@@ -110,7 +110,7 @@ class DeliveryLedger
     {
         $slug = strtoupper($slug);
 
-        $roles = collect(config('access-control.hr_role_cities', []))
+        $roles = collect((array) config('access-control.hr_role_cities', []))
             ->filter(fn (mixed $slugs): bool => is_array($slugs) && in_array($slug, $slugs, true))
             ->keys()
             ->map(fn (mixed $role): string => (string) $role)

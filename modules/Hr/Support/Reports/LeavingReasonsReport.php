@@ -52,7 +52,7 @@ class LeavingReasonsReport
         $from = $days > 0 ? now()->subDays($days)->startOfDay() : null;
         $until = now()->addDay()->startOfDay();
 
-        $rows = $this->leavers($from, $until)->get();
+        $rows = $this->leavers($from, $until)->get()->toBase();
         $total = $rows->count();
         $withReason = $rows->whereNotNull('termination_reason_id');
 
@@ -73,7 +73,7 @@ class LeavingReasonsReport
             'averageTenureMonths' => $rows->isEmpty() ? null : round($rows->avg(fn (Contract $c): float => $this->tenureMonths($c)), 1),
             'byReason' => $this->share($withReason->groupBy('termination_reason_id'), $total, fn ($id): string => ($reasons[$id] ?? null)?->title ?: '-'),
             'byCategory' => $this->categories($rows, $reasons, $total),
-            'byCity' => $this->share($rows->groupBy(fn (Contract $c) => $c->employee?->city_id), $total, fn ($id): string => ($cities[$id] ?? null)?->name ?: '-'),
+            'byCity' => $this->share($rows->groupBy(fn (Contract $c): int => (int) $c->employee?->city_id), $total, fn ($id): string => ($cities[$id] ?? null)?->name ?: '-'),
             'byTenure' => $this->tenureBands($rows, $total),
             'monthly' => $rows->groupBy(fn (Contract $c): string => $this->leftOn($c)->format('Y-m'))->map->count()->sortKeys(),
             'withoutReason' => $rows->whereNull('termination_reason_id')
@@ -81,7 +81,7 @@ class LeavingReasonsReport
                 ->values()
                 ->map(fn (Contract $c): array => [
                     'contract_id' => $c->id,
-                    'name' => $c->employee?->name ?? '-',
+                    'name' => $c->employee->name ?? '-',
                     'left_on' => $this->leftOn($c)->toDateString(),
                     'note' => $c->reason_of_termination,
                 ])
@@ -96,16 +96,27 @@ class LeavingReasonsReport
      */
     private function leavers(?CarbonInterface $from, CarbonInterface $until): Builder
     {
-        // Raw SQL does not get the table prefix; wrapping through the grammar does.
-        $grammar = Contract::query()->getQuery()->getGrammar();
-        $left = 'coalesce('.$grammar->wrap('contracts.terminated_at').', '.$grammar->wrap('contracts.end_date').')';
-
         return $this->scoped(Contract::query())
             ->latestPerEmployee()
             ->where(fn (Builder $q) => $q->whereNotNull('contracts.terminated_at')->orWhereNotNull('contracts.termination_reason_id'))
-            ->when($from, fn (Builder $q) => $q->whereRaw("$left >= ?", [$from->toDateTimeString()]))
-            ->whereRaw("$left < ?", [$until->toDateTimeString()])
+            ->when($from, fn (Builder $q) => $this->whereLeftOn($q, '>=', $from))
+            ->tap(fn (Builder $q) => $this->whereLeftOn($q, '<', $until))
             ->with('employee');
+    }
+
+    /**
+     * The day a contract ended, its termination else its end date, compared with a moment.
+     *
+     * @param  Builder<Contract>  $query
+     * @param  '>='|'<'  $operator
+     */
+    private function whereLeftOn(Builder $query, string $operator, CarbonInterface $moment): void
+    {
+        $at = $moment->toDateTimeString();
+
+        $query->where(fn (Builder $left) => $left
+            ->where(fn (Builder $terminated) => $terminated->whereNotNull('contracts.terminated_at')->where('contracts.terminated_at', $operator, $at))
+            ->orWhere(fn (Builder $running) => $running->whereNull('contracts.terminated_at')->where('contracts.end_date', $operator, $at)));
     }
 
     /**
@@ -159,7 +170,7 @@ class LeavingReasonsReport
     {
         $first = Contract::query()->where('employee_id', $contract->employee_id)->min('start_date') ?? $contract->start_date;
 
-        return max(0, CarbonImmutable::parse($first)->floatDiffInMonths($this->leftOn($contract)));
+        return max(0, CarbonImmutable::parse($first)->diffInMonths($this->leftOn($contract)));
     }
 
     /**
@@ -187,7 +198,7 @@ class LeavingReasonsReport
         $labels = ['under_3', '3_to_6', '6_to_12', 'year_or_more'];
 
         return collect($counts)->map(fn (int $n, int $i): array => [
-            'label' => __('hr_reports.leaving.tenure.'.$labels[$i]),
+            'label' => (string) __('hr_reports.leaving.tenure.'.$labels[$i]),
             'count' => $n,
             'percent' => $total ? round($n / $total * 100, 1) : 0.0,
         ])->values();
@@ -207,7 +218,7 @@ class LeavingReasonsReport
                 return 'missing';
             }
 
-            return ($reasons[$c->termination_reason_id] ?? null)?->category?->value ?? 'unclassified';
+            return ($reasons[$c->termination_reason_id] ?? null)?->category->value ?? 'unclassified';
         });
 
         $labels = LeavingCategory::options() + ['unclassified' => __('hr_reports.category.unclassified'), 'missing' => __('hr_reports.leaving.reason_missing')];
@@ -225,6 +236,7 @@ class LeavingReasonsReport
 
     /**
      * @param  Collection<int|string, Collection<int, Contract>>  $groups
+     * @param  Closure(int|string): string  $label
      * @return Collection<int, array{label: string, count: int, percent: float}>
      */
     private function share(Collection $groups, int $total, Closure $label): Collection

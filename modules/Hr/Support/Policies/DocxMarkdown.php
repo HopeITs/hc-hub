@@ -6,6 +6,7 @@ namespace Modules\Hr\Support\Policies;
 
 use DOMDocument;
 use DOMElement;
+use DOMNode;
 use DOMXPath;
 use RuntimeException;
 use ZipArchive;
@@ -55,7 +56,7 @@ final class DocxMarkdown
         $this->counters = [];
 
         $xpath = $this->xpath($document);
-        $body = $xpath->query('//w:body')->item(0);
+        $body = $this->first($xpath, '//w:body');
 
         if (! $body instanceof DOMElement) {
             return '';
@@ -72,23 +73,16 @@ final class DocxMarkdown
         $blocks = [];
         $list = [];
 
-        $flush = function () use (&$blocks, &$list): void {
-            if ($list !== []) {
-                $blocks[] = implode("\n", $list);
-                $list = [];
-            }
-        };
-
         foreach ($parent->childNodes as $node) {
             if (! $node instanceof DOMElement || $node->namespaceURI !== self::W) {
                 continue;
             }
 
             if ($node->localName === 'sdt') {
-                $content = $xpath->query('w:sdtContent', $node)->item(0);
+                $content = $this->first($xpath, 'w:sdtContent', $node);
 
                 if ($content instanceof DOMElement) {
-                    $flush();
+                    $this->flushList($blocks, $list);
                     array_push($blocks, ...$this->blocks($content, $xpath));
                 }
 
@@ -96,7 +90,7 @@ final class DocxMarkdown
             }
 
             if ($node->localName === 'tbl') {
-                $flush();
+                $this->flushList($blocks, $list);
                 $blocks[] = $this->table($node, $xpath);
 
                 continue;
@@ -110,20 +104,20 @@ final class DocxMarkdown
             $text = $this->lineBreaks($raw, false);
 
             if (trim($text) === '') {
-                $flush();
+                $this->flushList($blocks, $list);
 
                 continue;
             }
 
             if (($level = $this->headingLevel($node, $xpath)) !== null) {
-                $flush();
+                $this->flushList($blocks, $list);
                 $blocks[] = str_repeat('#', $level).' '.trim(str_replace('**', '', $text));
 
                 continue;
             }
 
-            $numId = $xpath->query('w:pPr/w:numPr/w:numId/@w:val', $node)->item(0)?->nodeValue;
-            $ilvl = (int) ($xpath->query('w:pPr/w:numPr/w:ilvl/@w:val', $node)->item(0)?->nodeValue ?? 0);
+            $numId = $this->first($xpath, 'w:pPr/w:numPr/w:numId/@w:val', $node)?->nodeValue;
+            $ilvl = (int) ($this->first($xpath, 'w:pPr/w:numPr/w:ilvl/@w:val', $node)->nodeValue ?? 0);
 
             if ($numId !== null && $numId !== '0') {
                 $ordered = $this->ordered[$numId][$ilvl] ?? true;
@@ -144,26 +138,67 @@ final class DocxMarkdown
                 continue;
             }
 
-            $flush();
+            $this->flushList($blocks, $list);
             $blocks[] = $this->escapeStart(trim($this->lineBreaks($raw, true)));
         }
 
-        $flush();
+        $this->flushList($blocks, $list);
 
         return $blocks;
+    }
+
+    /**
+     * @param  list<string>  $blocks
+     * @param  list<string>  $list
+     */
+    private function flushList(array &$blocks, array &$list): void
+    {
+        if ($list !== []) {
+            $blocks[] = implode("\n", $list);
+            $list = [];
+        }
+    }
+
+    /** The first node the expression selects, if any. */
+    private function first(DOMXPath $xpath, string $expression, ?DOMNode $context = null): ?DOMNode
+    {
+        $found = $xpath->query($expression, $context);
+
+        $node = $found === false ? null : $found->item(0);
+
+        return $node instanceof DOMNode ? $node : null;
+    }
+
+    /**
+     * The elements the expression selects, in document order.
+     *
+     * @return list<DOMElement>
+     */
+    private function elements(DOMXPath $xpath, string $expression, ?DOMNode $context = null): array
+    {
+        $found = $xpath->query($expression, $context);
+        $elements = [];
+
+        foreach ($found === false ? [] : $found as $node) {
+            if ($node instanceof DOMElement) {
+                $elements[] = $node;
+            }
+        }
+
+        return $elements;
     }
 
     private function table(DOMElement $table, DOMXPath $xpath): string
     {
         $rows = [];
 
-        foreach ($xpath->query('w:tr', $table) as $tr) {
+        foreach ($this->elements($xpath, 'w:tr', $table) as $tr) {
             $cells = [];
 
-            foreach ($xpath->query('w:tc', $tr) as $tc) {
+            foreach ($this->elements($xpath, 'w:tc', $tr) as $tc) {
                 $parts = [];
 
-                foreach ($xpath->query('.//w:p', $tc) as $p) {
+                foreach ($this->elements($xpath, './/w:p', $tc) as $p) {
                     $parts[] = trim($this->lineBreaks($this->runs($p, $xpath, false), false));
                 }
 
@@ -195,7 +230,7 @@ final class DocxMarkdown
     {
         $pieces = [];
 
-        foreach ($xpath->query('.//w:r', $paragraph) as $run) {
+        foreach ($this->elements($xpath, './/w:r', $paragraph) as $run) {
             $text = '';
 
             foreach ($run->childNodes as $child) {
@@ -232,8 +267,9 @@ final class DocxMarkdown
 
             if ($isBold && trim($text) !== '') {
                 // The spaces stay outside the markers, or Markdown does not see them.
-                preg_match('/^(\s*)(.*?)(\s*)$/su', $escaped, $m);
-                $out .= $m[1].'**'.$m[2].'**'.$m[3];
+                $out .= preg_match('/^(\s*)(.*?)(\s*)$/su', $escaped, $m) === 1
+                    ? $m[1].'**'.$m[2].'**'.$m[3]
+                    : $escaped;
             } else {
                 $out .= $escaped;
             }
@@ -257,7 +293,7 @@ final class DocxMarkdown
     private function isBold(DOMElement $run, DOMXPath $xpath): bool
     {
         foreach (['w:rPr/w:b', 'w:rPr/w:bCs'] as $path) {
-            $b = $xpath->query($path, $run)->item(0);
+            $b = $this->first($xpath, $path, $run);
 
             if ($b instanceof DOMElement) {
                 $val = $b->getAttributeNS(self::W, 'val');
@@ -271,13 +307,13 @@ final class DocxMarkdown
 
     private function headingLevel(DOMElement $paragraph, DOMXPath $xpath): ?int
     {
-        $style = $xpath->query('w:pPr/w:pStyle/@w:val', $paragraph)->item(0)?->nodeValue;
+        $style = $this->first($xpath, 'w:pPr/w:pStyle/@w:val', $paragraph)?->nodeValue;
 
         if ($style !== null && isset($this->headingStyles[$style])) {
             return $this->headingStyles[$style];
         }
 
-        $outline = $xpath->query('w:pPr/w:outlineLvl/@w:val', $paragraph)->item(0)?->nodeValue;
+        $outline = $this->first($xpath, 'w:pPr/w:outlineLvl/@w:val', $paragraph)?->nodeValue;
 
         return $outline !== null && (int) $outline < 6 ? min((int) $outline + 1, 4) : null;
     }
@@ -288,10 +324,10 @@ final class DocxMarkdown
         $xpath = $this->xpath($xml);
         $levels = [];
 
-        foreach ($xpath->query('//w:style[@w:type="paragraph"]') as $style) {
+        foreach ($this->elements($xpath, '//w:style[@w:type="paragraph"]') as $style) {
             $id = $style->getAttributeNS(self::W, 'styleId');
-            $name = strtolower((string) $xpath->query('w:name/@w:val', $style)->item(0)?->nodeValue);
-            $outline = $xpath->query('w:pPr/w:outlineLvl/@w:val', $style)->item(0)?->nodeValue;
+            $name = strtolower((string) $this->first($xpath, 'w:name/@w:val', $style)?->nodeValue);
+            $outline = $this->first($xpath, 'w:pPr/w:outlineLvl/@w:val', $style)?->nodeValue;
 
             if ($name === 'title') {
                 $levels[$id] = 1;
@@ -311,19 +347,19 @@ final class DocxMarkdown
         $xpath = $this->xpath($xml);
         $abstract = [];
 
-        foreach ($xpath->query('//w:abstractNum') as $node) {
+        foreach ($this->elements($xpath, '//w:abstractNum') as $node) {
             $id = $node->getAttributeNS(self::W, 'abstractNumId');
 
-            foreach ($xpath->query('w:lvl', $node) as $lvl) {
-                $format = (string) $xpath->query('w:numFmt/@w:val', $lvl)->item(0)?->nodeValue;
+            foreach ($this->elements($xpath, 'w:lvl', $node) as $lvl) {
+                $format = (string) $this->first($xpath, 'w:numFmt/@w:val', $lvl)?->nodeValue;
                 $abstract[$id][(int) $lvl->getAttributeNS(self::W, 'ilvl')] = ! in_array($format, ['bullet', 'none', ''], true);
             }
         }
 
         $map = [];
 
-        foreach ($xpath->query('//w:num') as $num) {
-            $abstractId = (string) $xpath->query('w:abstractNumId/@w:val', $num)->item(0)?->nodeValue;
+        foreach ($this->elements($xpath, '//w:num') as $num) {
+            $abstractId = (string) $this->first($xpath, 'w:abstractNumId/@w:val', $num)?->nodeValue;
             $map[$num->getAttributeNS(self::W, 'numId')] = $abstract[$abstractId] ?? [];
         }
 

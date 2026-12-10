@@ -107,7 +107,7 @@ class LeaveRequestNextStep
 
             return __($forRequester ? 'hr_leave.next-step.awaiting-hr-approval' : 'hr_leave.next-step.awaiting-hr-approval-other', [
                 'manager' => $this->isolate($this->managerApproverName($leaveRequest) ?? '—'),
-                'city' => $requester?->city?->name ?? '—',
+                'city' => $requester?->city->name ?? '—',
             ]);
         }
 
@@ -213,7 +213,7 @@ class LeaveRequestNextStep
 
     /**
      * @param  Collection<int, User>  $managers
-     * @return Collection<int, string>
+     * @return Collection<int, non-falsy-string>
      */
     private function decidingManagerNames(Collection $managers): Collection
     {
@@ -228,7 +228,7 @@ class LeaveRequestNextStep
      * "your manager A" / "your managers A or B" / "… A, B or C"; "the direct
      * manager A" when the reader is not the requester.
      *
-     * @param  Collection<int, string>  $names
+     * @param  Collection<int, non-falsy-string>  $names
      */
     private function managerPhrase(Collection $names, bool $forRequester = true, bool $female = false): string
     {
@@ -246,14 +246,22 @@ class LeaveRequestNextStep
         return trans_choice($key, $names->count(), ['names' => $joined]);
     }
 
-    /** One deciding manager, recorded as female: Arabic agrees with her (N-09). */
+    /**
+     * One deciding manager, recorded as female: Arabic agrees with her (N-09).
+     *
+     * @param  Collection<int, User>  $managers
+     */
     private function isOneFemale(Collection $managers): bool
     {
         return $managers->count() === 1
             && (int) $managers->first()->employee?->gender === Gender::Female->value;
     }
 
-    /** "him / her / them" after "a notification was sent to" (Arabic only; English needs none). */
+    /**
+     * "him / her / them" after "a notification was sent to" (Arabic only; English needs none).
+     *
+     * @param  Collection<int, non-falsy-string>  $names
+     */
     private function notifiedPronoun(Collection $names, bool $female): string
     {
         return __('hr_leave.next-step.notified-'.match (true) {

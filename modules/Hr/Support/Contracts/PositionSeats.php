@@ -60,14 +60,14 @@ final class PositionSeats
             return [];
         }
 
-        return Position::query()
+        return array_values(Position::query()
             ->whereIn('id', $held->keys())
             ->orderBy('id')
             ->get(['id', 'max_emp'])
             ->filter(fn (Position $position): bool => (int) $held[$position->id] > (int) $position->max_emp)
             ->map(fn (Position $position): array => ['position' => (int) $position->id, 'actual' => (int) $held[$position->id], 'max_emp' => (int) $position->max_emp])
             ->values()
-            ->all();
+            ->all());
     }
 
     /**

@@ -27,7 +27,7 @@ final class EventsCard extends HrCard
         return true;
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.news.index';
     }

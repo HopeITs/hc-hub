@@ -48,7 +48,7 @@ final class HrAssistant
     {
         $viewer = HrViewer::for($user);
         $contract = $viewer->contract();
-        $hours = (float) ($contract?->work_hour_per_day ?? 0) ?: 8.0;
+        $hours = (float) ($contract->work_hour_per_day ?? 0) ?: 8.0;
         $lines = ['Today: '.now()->toDateString()];
 
         if ($contract !== null) {
@@ -60,7 +60,7 @@ final class HrAssistant
 
             foreach ($balances as $balance) {
                 $lines[] = sprintf('Leave balance "%s": %s of %s days left (%s hours a day).',
-                    (string) ($balance->leaveType?->name_en ?? '—'),
+                    (string) ($balance->leaveType->name_en ?? '—'),
                     round(max(0.0, $balance->remainingHours()) / $hours, 1),
                     round($balance->deserved / $hours, 1),
                     $hours,

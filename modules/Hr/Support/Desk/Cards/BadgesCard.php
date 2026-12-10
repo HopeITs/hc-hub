@@ -66,7 +66,7 @@ final class BadgesCard extends HrCard
                 default => 'neutral',
             };
 
-            return $this->row('bd-'.$badge->id, BadgeType::getLocalizedName($type), trim((string) $badge->reason), ['label' => (string) ($badge->date?->translatedFormat('j M Y') ?? ''), 'tone' => $tone], '');
+            return $this->row('bd-'.$badge->id, BadgeType::getLocalizedName($type), trim((string) $badge->reason), ['label' => $badge->date->translatedFormat('j M Y'), 'tone' => $tone], '');
         });
     }
 

@@ -62,7 +62,7 @@ final class OnboardingChecklist
         foreach ($this->otherRunningContracts($employee, $conversion) as $other) {
             $steps[] = $this->step('previous', false, route('hr.contracts.show', ['contract' => $other->id]), params: [
                 'position' => (string) $other->position?->title,
-                'program' => (string) ($other->position?->program?->name ?? '—'),
+                'program' => (string) ($other->position?->program->name ?? '—'),
             ]);
         }
 
@@ -133,7 +133,7 @@ final class OnboardingChecklist
         $oldProgram = $previous?->position?->program;
 
         if ($url !== null && $newProgram !== null && $oldProgram !== null && ! $newProgram->is($oldProgram)) {
-            $note = __('hr_recruitment.applicant_ui.conversions.onboarding.card_changed', ['from' => (string) $oldProgram->name, 'to' => (string) $newProgram->name]);
+            $note = (string) __('hr_recruitment.applicant_ui.conversions.onboarding.card_changed', ['from' => (string) $oldProgram->name, 'to' => (string) $newProgram->name]);
         }
 
         return $this->step(
@@ -141,7 +141,7 @@ final class OnboardingChecklist
             // A changed program is a task: the old printed card stops working.
             $url !== null && $note === null,
             $url !== null ? ($note !== null && $profileUrl !== null ? $profileUrl : $url) : $editUrl,
-            $reason === null ? null : __($reason),
+            $reason === null ? null : (string) __($reason),
             note: $note,
         );
     }

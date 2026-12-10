@@ -32,7 +32,7 @@ final class LateCard extends HrCard
         return app(WorkInbox::class)->hasSources($user) || $this->seesEndedContracts($user);
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'waiting.index';
     }
@@ -107,7 +107,7 @@ final class LateCard extends HrCard
                         'key' => 'lt-contract-'.$contract->id,
                         'kind' => 'contract',
                         'id' => (int) $contract->employee_id,
-                        'name' => (string) ($contract->employee?->name ?? '—'),
+                        'name' => (string) ($contract->employee->name ?? '—'),
                         'words' => (string) $contract->employee?->secondary_name,
                         'since' => CarbonImmutable::instance($contract->end_date)->startOfDay()->addDay(),
                         'href' => $this->link('hr.contracts.index', ['view' => 'not-renewed']),

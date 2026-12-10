@@ -37,7 +37,7 @@ final class CalendarCard extends HrCard
         return $user->employee_id !== null;
     }
 
-    public function register(): ?string
+    public function register(): string
     {
         return 'hr.leave.team-calendar';
     }
@@ -111,7 +111,7 @@ final class CalendarCard extends HrCard
                 ->map(fn (LeaveRequest $leave): array => [
                     'key' => 'cl-l-'.$leave->id,
                     'kind' => 'leave',
-                    'title' => (string) ($leave->leaveBalance?->leaveType?->name ?? '—'),
+                    'title' => (string) ($leave->leaveBalance?->leaveType->name ?? '—'),
                     'meta' => $this->span($leave->start_at, $leave->end_at).' · '.__('hr_desk.leave_status.'.(int) $leave->status),
                     'tone' => 'warn',
                     'from' => CarbonImmutable::instance($leave->start_at),
@@ -126,8 +126,8 @@ final class CalendarCard extends HrCard
                     return [
                         'key' => 'cl-t-'.$leave->id,
                         'kind' => 'team-leave',
-                        'title' => (string) ($employee?->name ?? '—'),
-                        'meta' => $this->span($leave->start_at, $leave->end_at).' · '.($leave->leaveBalance?->leaveType?->name ?? ''),
+                        'title' => (string) ($employee->name ?? '—'),
+                        'meta' => $this->span($leave->start_at, $leave->end_at).' · '.($leave->leaveBalance?->leaveType->name ?? ''),
                         'tone' => 'neutral',
                         'from' => CarbonImmutable::instance($leave->start_at),
                         'href' => $this->link('hr.leave.team-calendar'),
@@ -148,7 +148,7 @@ final class CalendarCard extends HrCard
             $contracts = ! $endings->allows($user) ? collect() : $endings->contracts($user)->map(fn (Contract $contract): array => [
                 'key' => 'cl-c-'.$contract->id,
                 'kind' => 'contract',
-                'title' => (string) ($contract->employee?->name ?? '—'),
+                'title' => (string) ($contract->employee->name ?? '—'),
                 'meta' => $contract->end_date->translatedFormat('j M Y'),
                 'tone' => 'critical',
                 'from' => CarbonImmutable::instance($contract->end_date),

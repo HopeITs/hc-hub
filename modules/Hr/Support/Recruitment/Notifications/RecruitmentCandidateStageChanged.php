@@ -43,6 +43,9 @@ class RecruitmentCandidateStageChanged extends Notification implements NamesItsR
         private readonly string $url,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class];

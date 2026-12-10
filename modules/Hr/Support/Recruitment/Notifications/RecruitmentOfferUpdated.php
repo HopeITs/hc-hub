@@ -29,6 +29,9 @@ class RecruitmentOfferUpdated extends Notification implements NamesItsRecipient
         public string $event,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class];

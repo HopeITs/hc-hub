@@ -35,6 +35,7 @@ class HolidayClosure extends AnnouncementTemplate
     /**
      * Dates that do not hold together, worded for the composer.
      *
+     * @param  array<string, mixed>  $values
      * @return list<string>
      */
     public function problems(array $values): array

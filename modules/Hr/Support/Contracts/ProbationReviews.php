@@ -335,7 +335,7 @@ class ProbationReviews
     /** @return Builder<Contract> */
     private function trialsInForce(CarbonInterface $today): Builder
     {
-        $trialTypeIds = collect(config('contracts.map_by_id', []))
+        $trialTypeIds = collect((array) config('contracts.map_by_id', []))
             ->filter(fn (string $category): bool => $category === 'trial')
             ->keys()
             ->all();

@@ -37,6 +37,9 @@ class RecruitmentInterviewParticipantNotice extends Notification implements Name
         public string $kind,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class, 'mail'];

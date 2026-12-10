@@ -60,7 +60,7 @@ class OrgRoleSync
             return $changes;
         }
 
-        $before = $user->roles()->pluck('roles.name')->all();
+        $before = $this->roleNames($user);
 
         DB::transaction(function () use ($user, $before, &$changes): void {
             $running = $this->runningPositionIds((int) $user->employee_id);
@@ -118,7 +118,7 @@ class OrgRoleSync
             $this->repairActiveRole($user);
         }
 
-        $user->recordRoleChange($before, $user->roles()->pluck('roles.name')->all());
+        $user->recordRoleChange($before, $this->roleNames($user));
 
         if ($notify && ($changes['suspended'] !== [] || $changes['restored'] !== [])) {
             $this->notifyHrSyria($user, $changes['suspended'], $changes['restored']);
@@ -156,7 +156,7 @@ class OrgRoleSync
      */
     private function runningPositionIds(int $employeeId): array
     {
-        return Contract::query()
+        return array_values(Contract::query()
             ->activeNow()
             ->where('employee_id', $employeeId)
             ->where('type', '!=', ContractType::Draft->value)
@@ -165,7 +165,15 @@ class OrgRoleSync
             ->map(fn (mixed $id): int => (int) $id)
             ->unique()
             ->values()
-            ->all();
+            ->all());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function roleNames(User $user): array
+    {
+        return array_values($user->roles()->pluck('roles.name')->map(fn (mixed $name): string => (string) $name)->all());
     }
 
     /**
@@ -227,7 +235,7 @@ class OrgRoleSync
         $remaining = $user->roles()->orderBy('roles.id')->get(['roles.id', 'roles.name']);
         $next = $remaining->firstWhere('name', self::EMPLOYEE_ROLE) ?? $remaining->first();
 
-        $user->forceFill(['active_role_id' => $next?->id])->save();
+        $user->forceFill(['active_role_id' => $next?->getKey()])->save();
     }
 
     /**

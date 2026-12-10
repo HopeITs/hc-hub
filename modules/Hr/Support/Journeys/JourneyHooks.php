@@ -77,7 +77,7 @@ final class JourneyHooks
             return;
         }
 
-        $full = Contract::query()->find($contract->getKey());
+        $full = Contract::query()->find((int) $contract->getKey());
 
         if ($full === null) {
             return;

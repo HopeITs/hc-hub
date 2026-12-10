@@ -116,8 +116,10 @@ class LeaveAlternativeEmployees
      * dates whole (end date inclusive); an hourly one its own hours, so two
      * hourly windows on the same day clash only when their hours do.
      *
-     * @param  Builder<Model>  $leave
-     * @return Builder<Model>
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $leave
+     * @return Builder<TModel>
      */
     private function overlapping(Builder $leave, LeaveWindow $period): Builder
     {
@@ -185,6 +187,9 @@ class LeaveAlternativeEmployees
         return $period !== null && ! $period->isInverted() ? $period : null;
     }
 
+    /**
+     * @param  Builder<Employee>  $candidates
+     */
     private function applyRule(Builder $candidates, Position $position, int $cityId): void
     {
         $grade = $position->jobLevel?->grade;
@@ -214,11 +219,17 @@ class LeaveAlternativeEmployees
         }
     }
 
+    /**
+     * @param  Builder<Employee>  $candidates
+     */
     private function management(Builder $candidates, int $cityId): void
     {
         $this->holding($candidates, $cityId, fn (Builder $held) => $this->atGrades($held, self::MANAGEMENT_GRADES));
     }
 
+    /**
+     * @param  Builder<Employee>  $candidates
+     */
     private function programTeam(Builder $candidates, Position $position, int $cityId): void
     {
         $this->holding($candidates, $cityId, fn (Builder $held) => $this->atGrades($held, self::PROGRAM_TEAM_GRADES)
@@ -226,6 +237,9 @@ class LeaveAlternativeEmployees
             ->when($position->center_id, fn (Builder $held) => $held->where('center_id', $position->center_id)));
     }
 
+    /**
+     * @param  Builder<Employee>  $candidates
+     */
     private function projectStaff(Builder $candidates, Position $position, int $cityId): void
     {
         $this->holding($candidates, $cityId, fn (Builder $held) => $this->atGrades($held, self::PROJECT_STAFF_GRADES)
@@ -237,6 +251,9 @@ class LeaveAlternativeEmployees
         }
     }
 
+    /**
+     * @param  Builder<Employee>  $candidates
+     */
     private function ownManagers(Builder $candidates, Position $position): void
     {
         $candidates->orWhereHas('contracts', fn (Builder $contract) => $contract->whereIn(
@@ -245,11 +262,17 @@ class LeaveAlternativeEmployees
         ));
     }
 
+    /**
+     * @param  Builder<Employee>  $candidates
+     */
     private function department(Builder $candidates, Position $position, int $cityId): void
     {
         $this->holding($candidates, $cityId, fn (Builder $held) => $held->where('department_id', $position->department_id));
     }
 
+    /**
+     * @param  Builder<Employee>  $candidates
+     */
     private function departmentInProgram(Builder $candidates, Position $position, int $cityId): void
     {
         $this->holding($candidates, $cityId, fn (Builder $held) => $held
@@ -257,12 +280,21 @@ class LeaveAlternativeEmployees
             ->where('program_id', $position->program_id));
     }
 
-    /** Candidates holding an active contract on a position in the city that matches $scope. */
+    /**
+     * Candidates holding an active contract on a position in the city that matches $scope.
+     *
+     * @param  Builder<Employee>  $candidates
+     */
     private function holding(Builder $candidates, int $cityId, Closure $scope): void
     {
         $candidates->orWhereHas('contracts.position', fn (Builder $held) => $scope($held->inCity($cityId)));
     }
 
+    /**
+     * @param  Builder<Position>  $positions
+     * @param  list<int>  $grades
+     * @return Builder<Position>
+     */
     private function atGrades(Builder $positions, array $grades): Builder
     {
         return $positions->whereHas('jobLevel', fn (Builder $level) => $level->whereIn('grade', $grades));

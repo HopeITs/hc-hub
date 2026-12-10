@@ -70,7 +70,7 @@ final class HrPickerScopes implements PickerScopeSource
         }
 
         $rows = match ($scope) {
-            self::DefaultDeliverers => $this->employeeRows(Employee::query()->whereKey($ids)->get(ChecklistPeople::NAME_COLUMNS)->all()),
+            self::DefaultDeliverers => $this->employeeRows(array_values(Employee::query()->whereKey($ids)->get(ChecklistPeople::NAME_COLUMNS)->all())),
             self::ArchiveUsers => $this->userRows($ids),
             self::PositionManagers => Position::pickerOptions(),
             default => [],
@@ -92,10 +92,10 @@ final class HrPickerScopes implements PickerScopeSource
             return [];
         }
 
-        return $this->employeeRows(ChecklistPeople::defaultDeliverersIn($cityId)
+        return $this->employeeRows(array_values(ChecklistPeople::defaultDeliverersIn($cityId)
             ->orderBy(Employee::translatedColumn('first_name'))
             ->get(ChecklistPeople::NAME_COLUMNS)
-            ->all());
+            ->all()));
     }
 
     /**

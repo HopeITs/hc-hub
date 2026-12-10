@@ -12,6 +12,9 @@ use RuntimeException;
  */
 class UnsafeImageException extends RuntimeException
 {
+    /**
+     * @param  array<string, mixed>  $replace
+     */
     public static function make(string $key, array $replace = []): self
     {
         return new self(trans("validation.secure_image.{$key}", $replace));

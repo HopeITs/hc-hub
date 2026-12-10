@@ -7,7 +7,6 @@ namespace Modules\Hr\Support\Attendance;
 use App\Support\XlsxExport;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Modules\Hr\Models\Employee;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -15,11 +14,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * paper form (Arabic): an overview sheet with one row per person when more than one is chosen,
  * then a timesheet sheet and a summary sheet for each person. The figures are the ones the print
  * shows (already worked out by Timesheet), written as values.
+ *
+ * @phpstan-import-type Item from Grouping
  */
 class TimesheetXlsx
 {
     /**
-     * @param  Collection<int, array{employee: Employee, sheet: array<string, mixed>}>  $sheets
+     * @param  Collection<int, Item>  $sheets
      */
     public function download(Collection $sheets, CarbonImmutable $month, bool $draft): StreamedResponse
     {
@@ -37,13 +38,24 @@ class TimesheetXlsx
         return XlsxExport::sheets('timesheets-'.$month->format('Y-m').'.xlsx', $workbook);
     }
 
+    /**
+     * @param  array<string, int|string>  $replace
+     */
     private function t(string $key, array $replace = []): string
     {
         return (string) __('hr_attendance.form.'.$key, $replace, 'ar');
     }
 
+    private function monthName(CarbonImmutable $month): string
+    {
+        $arabic = $month->copy();
+        $arabic->locale('ar');
+
+        return $arabic->translatedFormat('F');
+    }
+
     /**
-     * @param  Collection<int, array{employee: Employee, sheet: array<string, mixed>}>  $sheets
+     * @param  Collection<int, Item>  $sheets
      * @return array{title: string, headings: list<string>, rows: list<array<int, mixed>>, preamble: list<list<string>>}
      */
     private function overview(Collection $sheets, CarbonImmutable $month, bool $draft): array
@@ -55,7 +67,7 @@ class TimesheetXlsx
                 $this->t('employee-id'), $this->t('volunteer'), $this->t('department'), $this->t('working-days'),
                 $this->t('overtime'), $this->t('free-days'), $this->t('total-leave-hours'), '?',
             ],
-            'rows' => $sheets->map(function (array $item): array {
+            'rows' => array_values($sheets->map(function (array $item): array {
                 $totals = $item['sheet']['totals'];
                 $placement = $item['sheet']['placement'];
 
@@ -69,12 +81,12 @@ class TimesheetXlsx
                     $totals['leave_hours'],
                     $totals['to_decide'],
                 ];
-            })->values()->all(),
+            })->all()),
         ];
     }
 
     /**
-     * @param  array{employee: Employee, sheet: array<string, mixed>}  $item
+     * @param  Item  $item
      * @return array{title: string, headings: list<string>, rows: list<array<int, mixed>>, preamble: list<list<string>>}
      */
     private function timesheet(array $item, CarbonImmutable $month, bool $draft): array
@@ -96,7 +108,7 @@ class TimesheetXlsx
             'preamble' => [
                 [$this->t('title').($draft ? ' · '.$this->t('draft') : '')],
                 [$this->t('volunteer'), $employee->nameForLocale('ar'), $this->t('employee-id'), (string) $employee->id],
-                [$this->t('month-year'), $month->locale('ar')->translatedFormat('F').' '.$month->year, $this->t('daily-hours'), (string) $sheet['daily_hours']],
+                [$this->t('month-year'), $this->monthName($month).' '.$month->year, $this->t('daily-hours'), (string) $sheet['daily_hours']],
                 [$this->t('position'), (string) $placement['position'], $this->t('department'), (string) ($placement['program'] ?? $placement['department'] ?? '')],
             ],
             'headings' => [
@@ -108,7 +120,7 @@ class TimesheetXlsx
     }
 
     /**
-     * @param  array{employee: Employee, sheet: array<string, mixed>}  $item
+     * @param  Item  $item
      * @return array{title: string, headings: list<string>, rows: list<array<int, mixed>>, preamble: list<list<string>>}
      */
     private function summary(array $item, CarbonImmutable $month, bool $draft): array
@@ -138,7 +150,7 @@ class TimesheetXlsx
             'preamble' => [
                 [$this->t('summary-title').($draft ? ' · '.$this->t('draft') : '')],
                 [$this->t('volunteer'), $employee->nameForLocale('ar'), $this->t('employee-id'), (string) $employee->id],
-                [$this->t('month-year'), $month->locale('ar')->translatedFormat('F').' '.$month->year],
+                [$this->t('month-year'), $this->monthName($month).' '.$month->year],
                 ...array_map(fn (array $row): array => [$row[0], (string) $row[1]], $rows),
                 [$this->t('balances')],
             ],

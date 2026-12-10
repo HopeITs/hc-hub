@@ -78,7 +78,7 @@ final class ChecklistWorkflow
 
             $from = $checklist->delivered_id;
             $checklist->update(['delivered_id' => $deliverer->id]);
-            $this->record($checklist, 'checklist_reassigned', 'delivered_id', $from === null ? null : (string) $from, (string) $deliverer->id);
+            $this->record($checklist, 'checklist_reassigned', 'delivered_id', (string) $from, (string) $deliverer->id);
 
             return $checklist;
         });

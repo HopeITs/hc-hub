@@ -4,6 +4,7 @@ namespace Modules\Hr\Support\Recruitment\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -40,9 +41,19 @@ class RecruitmentResponseReceiptMail extends Mailable
         );
     }
 
+    /**
+     * @return list<Attachment>
+     */
     public function attachments(): array
     {
         return [];
+    }
+
+    private function localised(Carbon $date, string $locale, string $format): string
+    {
+        $date->locale($locale);
+
+        return $date->translatedFormat($format);
     }
 
     private function preferredLocale(): string
@@ -67,7 +78,7 @@ class RecruitmentResponseReceiptMail extends Mailable
         $submittedAt = $this->application->submitted_at ?? $this->application->created_at;
 
         return $submittedAt instanceof Carbon
-            ? $submittedAt->copy()->setTimezone(config('app.timezone'))->locale($this->preferredLocale())->translatedFormat('d M Y, H:i')
+            ? $this->localised($submittedAt->copy()->setTimezone(config('app.timezone')), $this->preferredLocale(), 'd M Y, H:i')
             : (string) $submittedAt;
     }
 
@@ -76,7 +87,7 @@ class RecruitmentResponseReceiptMail extends Mailable
     {
         $locale = $this->preferredLocale();
         $fields = app(RecruitmentApplicationFormService::class)->normalizeFields(
-            (array) ($this->application->formVersion?->fields_json ?? []),
+            (array) ($this->application->formVersion->fields_json ?? []),
         );
         $answers = $this->application->answers->keyBy('field_key');
         $files = $this->application->files->groupBy('file_type');
@@ -114,7 +125,7 @@ class RecruitmentResponseReceiptMail extends Mailable
         }
 
         if (in_array($field['type'], ['select', 'radio'], true)) {
-            $option = collect($field['options'])->firstWhere('value', $value);
+            $option = collect((array) $field['options'])->firstWhere('value', $value);
 
             return (string) ($option['label'][$locale] ?? $option['label']['en'] ?? $value ?? '');
         }

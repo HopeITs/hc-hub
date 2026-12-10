@@ -125,7 +125,7 @@ final class InternalCandidateRanker implements CandidateSource
             }
         }
 
-        if ($target->department_id !== null && $held->department_id === $target->department_id) {
+        if ($held->department_id === $target->department_id) {
             $score += 10;
             $reasons[] = ['key' => 'hr_positions.critical.reasons.department', 'params' => ['points' => 10]];
         }

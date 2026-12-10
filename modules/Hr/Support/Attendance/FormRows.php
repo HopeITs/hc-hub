@@ -7,11 +7,13 @@ namespace Modules\Hr\Support\Attendance;
 /**
  * The days of a timesheet as the printed form words them (Arabic, as the paper form is), so the
  * page and the print never disagree.
+ *
+ * @phpstan-import-type Sheet from Timesheet
  */
 class FormRows
 {
     /**
-     * @param  array<string, mixed>  $sheet  from Timesheet::forEmployee()
+     * @param  Sheet  $sheet  from Timesheet::forEmployee()
      * @return list<array{day: string, date: string, type: string, leave_hours: float, overtime: float, working_days: ?float, note: string, off: bool, undecided: bool}>
      */
     public static function for(array $sheet): array

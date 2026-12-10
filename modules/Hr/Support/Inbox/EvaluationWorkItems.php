@@ -51,20 +51,20 @@ final class EvaluationWorkItems implements WorkItemSource
             return [];
         }
 
-        return $this->pending($user)
+        return array_values($this->pending($user)
             ->with('application.applicant')
             ->orderBy('recruitment_interviews.outcome_recorded_at')
             ->orderBy('recruitment_interviews.id')
             ->get()
             ->map(fn (RecruitmentInterview $interview): array => [
                 'ref' => "recruitment-evaluation:{$interview->getKey()}",
-                'title' => (string) ($interview->application?->applicant?->full_name ?? __('hr_recruitment.applicant_ui.evaluations.my_title')),
+                'title' => (string) ($interview->application?->applicant->full_name ?? __('hr_recruitment.applicant_ui.evaluations.my_title')),
                 'context' => (string) __('waiting.evaluation_needed'),
                 'href' => route('hr.recruitment.interviews.show', ['interviewId' => $interview->getKey()]).'#my-evaluation',
                 'since' => $interview->outcome_recorded_at ?? $interview->scheduled_at,
                 'urgent' => false,
             ])
-            ->all();
+            ->all());
     }
 
     /**

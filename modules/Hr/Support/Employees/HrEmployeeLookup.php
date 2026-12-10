@@ -51,12 +51,12 @@ final class HrEmployeeLookup implements EmployeeLookup
      */
     public function activeIds(array $employeeIds = []): array
     {
-        return Employee::query()
+        return array_values(Employee::query()
             ->where('is_active', true)
             ->when($employeeIds !== [], fn ($query) => $query->whereKey($employeeIds))
             ->pluck('id')
             ->map(fn (mixed $id): int => (int) $id)
-            ->all();
+            ->all());
     }
 
     public function activeIdsIn(?array $cityIds): Builder

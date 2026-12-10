@@ -73,7 +73,7 @@ class Roster
         }
 
         $with = AttendancePunch::query()
-            ->whereIn('employee_id', $employees->modelKeys())
+            ->whereIn('employee_id', $employees->pluck('id')->all())
             ->whereBetween('punched_at', [$month->startOfMonth()->startOfDay(), $month->endOfMonth()->endOfDay()])
             ->distinct()
             ->pluck('employee_id')
@@ -188,9 +188,11 @@ class Roster
      */
     public function overlapping(Builder|Relation $contract, CarbonImmutable $month): Builder|Relation
     {
-        return $contract
+        $contract
             ->where(fn (Builder $type): Builder => $type->whereNull('contracts.type')->orWhere('contracts.type', '!=', ContractType::Draft->value))
             ->whereDate('contracts.start_date', '<=', $month->endOfMonth()->toDateString())
             ->whereDate('contracts.end_date', '>=', $month->startOfMonth()->toDateString());
+
+        return $contract;
     }
 }

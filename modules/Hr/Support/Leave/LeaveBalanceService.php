@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Support\Leave;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Enums\Gender;
 use Modules\Hr\Enums\LeaveType as LeaveTypeEnum;
@@ -245,12 +246,12 @@ class LeaveBalanceService
      * contract's start when no joining date has been recorded. For someone who
      * has left it stops at the end of their last contract.
      */
-    private function getAnnualLeaveRule($employee): AnnualLeaveRule
+    private function getAnnualLeaveRule(Employee $employee): AnnualLeaveRule
     {
         return AnnualLeaveRule::where('years_of_volunteering', '<=', $employee->years_of_service)
             ->orderBy('days', 'desc')
             ->first()
-            ?? AnnualLeaveRule::first();
+            ?? AnnualLeaveRule::firstOrFail();
     }
 
     /**
@@ -263,8 +264,10 @@ class LeaveBalanceService
      * moves across whole and only the months past that end are priced again.
      * A trial followed by its annual contract carries its unused balance too.
      * Someone who left and came back later only brings what they earned.
+     *
+     * @return array{0: int|float, 1: int|float}
      */
-    private function annualCarryOver($employee, $contract, AnnualLeaveRule $rule): array
+    private function annualCarryOver(Employee $employee, Contract $contract, AnnualLeaveRule $rule): array
     {
         $months = $contract->duration;
 
@@ -333,7 +336,10 @@ class LeaveBalanceService
         return [$remainDays * $contract->work_hour_per_day, $months];
     }
 
-    private function calculateDeservedLeaves($duration, $annualMonths, $rule, $dailyWorkHours, $extra): array
+    /**
+     * @return array{0: int|float, 1: int|float, 2: int|float}
+     */
+    private function calculateDeservedLeaves(int|float $duration, int|float $annualMonths, AnnualLeaveRule $rule, int|float $dailyWorkHours, int|float $extra): array
     {
         $yearly = $annualMonths < 12
             ? (round($annualMonths * $rule->day_per_month) * $dailyWorkHours) + $extra
@@ -344,7 +350,7 @@ class LeaveBalanceService
         return [$yearly, $sick, $unpaid];
     }
 
-    private function createCommonLeaves($contract, $sick, $unpaid): void
+    private function createCommonLeaves(Contract $contract, int|float $sick, int|float $unpaid): void
     {
         foreach ([
             LeaveTypeCases::FullSick => $sick,
@@ -359,7 +365,7 @@ class LeaveBalanceService
         }
     }
 
-    private function updateCommonLeaves($contract, $sick, $unpaid): void
+    private function updateCommonLeaves(Contract $contract, int|float $sick, int|float $unpaid): void
     {
         $updates = [
             LeaveTypeCases::FullSick => $sick,
@@ -376,7 +382,10 @@ class LeaveBalanceService
         }
     }
 
-    private function createSpecificLeaves($employee, $contract, $leaveTypes, $dailyWorkHours): void
+    /**
+     * @param  Collection<int, LeaveType>  $leaveTypes
+     */
+    private function createSpecificLeaves(Employee $employee, Contract $contract, Collection $leaveTypes, int|float $dailyWorkHours): void
     {
         $allowedForAll = $leaveTypes->filter(fn ($t) => $t->allowed_gender === LeaveTypeEnum::GENDER_ANY &&
             $t->marital_status === LeaveTypeEnum::MARITAL_STATUS_ANY,
@@ -397,7 +406,10 @@ class LeaveBalanceService
         }
     }
 
-    private function updateSpecificLeaves($employee, $contract, $leaveTypes, $dailyWorkHours): void
+    /**
+     * @param  Collection<int, LeaveType>  $leaveTypes
+     */
+    private function updateSpecificLeaves(Employee $employee, Contract $contract, Collection $leaveTypes, int|float $dailyWorkHours): void
     {
         if ($employee->marital_status === MaritalStatus::Single->value) {
             $this->updateSingleLeaves($employee, $contract, $leaveTypes, $dailyWorkHours);
@@ -406,7 +418,10 @@ class LeaveBalanceService
         }
     }
 
-    private function createSingleLeaves($employee, $contract, $leaveTypes, $dailyWorkHours): void
+    /**
+     * @param  Collection<int, LeaveType>  $leaveTypes
+     */
+    private function createSingleLeaves(Employee $employee, Contract $contract, Collection $leaveTypes, int|float $dailyWorkHours): void
     {
         $types = $leaveTypes->filter(fn ($t) => $t->marital_status === LeaveTypeEnum::MARITAL_STATUS_SINGLE);
 
@@ -421,7 +436,10 @@ class LeaveBalanceService
         }
     }
 
-    private function updateSingleLeaves($employee, $contract, $leaveTypes, $dailyWorkHours): void
+    /**
+     * @param  Collection<int, LeaveType>  $leaveTypes
+     */
+    private function updateSingleLeaves(Employee $employee, Contract $contract, Collection $leaveTypes, int|float $dailyWorkHours): void
     {
         $types = $leaveTypes->filter(fn ($t) => $t->marital_status === LeaveTypeEnum::MARITAL_STATUS_SINGLE);
 
@@ -445,7 +463,10 @@ class LeaveBalanceService
         }
     }
 
-    private function createMarriedLeaves($employee, $contract, $leaveTypes, $dailyWorkHours): void
+    /**
+     * @param  Collection<int, LeaveType>  $leaveTypes
+     */
+    private function createMarriedLeaves(Employee $employee, Contract $contract, Collection $leaveTypes, int|float $dailyWorkHours): void
     {
         $types = $leaveTypes->filter(fn ($t) => $t->marital_status === LeaveTypeEnum::MARITAL_STATUS_MARRIED &&
             $t->allowed_gender === $employee->gender,
@@ -467,7 +488,10 @@ class LeaveBalanceService
         }
     }
 
-    private function updateMarriedLeaves($employee, $contract, $leaveTypes, $dailyWorkHours): void
+    /**
+     * @param  Collection<int, LeaveType>  $leaveTypes
+     */
+    private function updateMarriedLeaves(Employee $employee, Contract $contract, Collection $leaveTypes, int|float $dailyWorkHours): void
     {
         $contract->leaveBalances->where('type_id', LeaveTypeCases::Marriage)->first()?->delete();
 

@@ -281,7 +281,7 @@ final class Access
                 ->pluck('roles.name', 'roles.id');
 
             $countedIds = array_map(fn (mixed $id): int => (int) $id, $held->keys()->all());
-            $countedNames = array_map(fn (mixed $name): string => (string) $name, $held->values()->all());
+            $countedNames = array_values(array_map(fn (mixed $name): string => (string) $name, $held->values()->all()));
         }
 
         $viaRole = $countedIds === [] ? collect() : DB::table($tables['role_has_permissions'].' as grants')

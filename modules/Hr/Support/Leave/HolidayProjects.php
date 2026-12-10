@@ -187,7 +187,7 @@ final class HolidayProjects
     {
         return $positions
             ->map(function (Position $position): ?array {
-                $city = $position->center?->city ?? $position->city;
+                $city = $position->center->city ?? $position->city;
 
                 return $city === null ? null : [
                     'program_id' => (int) $position->program_id,

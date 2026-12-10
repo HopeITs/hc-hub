@@ -258,7 +258,7 @@ class SecurityMonitor
             'user_id' => $request->user()?->getKey(),
             'method' => $request->method(),
             // The route's pattern, never the URL: a careers URL carries the link token.
-            'route' => $route?->getName() ?? $route?->uri(),
+            'route' => $route->getName() ?? $route->uri(),
             'user_agent' => Str::limit((string) $request->userAgent(), 200, ''),
         ];
     }

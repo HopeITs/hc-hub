@@ -19,6 +19,9 @@ class RecruitmentApplicationReceived extends Notification implements NamesItsRec
 
     public function __construct(public int $applicantId) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class];

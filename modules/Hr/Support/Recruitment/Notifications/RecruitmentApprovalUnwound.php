@@ -30,6 +30,9 @@ class RecruitmentApprovalUnwound extends Notification implements NamesItsRecipie
         public ?string $askedBy = null,
     ) {}
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return [InboxChannel::class, 'mail'];
