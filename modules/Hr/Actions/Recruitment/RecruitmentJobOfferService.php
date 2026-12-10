@@ -390,7 +390,7 @@ class RecruitmentJobOfferService
         $expired = 0;
 
         foreach (Offer::query()->where('status', Status::Sent)->where('expires_at', '<=', now())->pluck('id') as $id) {
-            $expired += (int) $this->expireIfDue(Offer::query()->findOrFail($id));
+            $expired += (int) $this->expireIfDue(Offer::query()->findOrFail((int) $id));
         }
 
         return $expired;
@@ -588,6 +588,8 @@ class RecruitmentJobOfferService
     /**
      * Ends a live offer as expired or cancelled: its versions still in play
      * follow, and an application that was "offer sent" goes back to selected.
+     *
+     * @param  array<string, mixed>  $fields
      */
     private function close(?User $actor, RecruitmentApplication $application, Offer $locked, string $to, array $fields): void
     {
@@ -707,6 +709,8 @@ class RecruitmentJobOfferService
      * Term fields that differ between a version and new terms. The salary is
      * compared on its value, and reported by name only.
      *
+     *
+     * @param  array<string, mixed>  $terms
      * @return array<int, string>
      */
     private function changedTerms(Version $version, array $terms): array
@@ -740,7 +744,7 @@ class RecruitmentJobOfferService
     {
         DB::afterCommit(fn () => rescue(function () use ($actor, $offer, $event): void {
             $request = $offer->vacancy?->createdFromRequest;
-            $ids = collect([$request?->actual_requester_user_id ?? $request?->requester_user_id])
+            $ids = collect([$request->actual_requester_user_id ?? $request?->requester_user_id])
                 ->merge(User::query()
                     ->whereHas('roles', fn ($roles) => $roles->where('name', 'HR-SYR'))
                     ->whereHas('employee', fn ($employee) => $employee->where('is_active', true))
@@ -767,6 +771,9 @@ class RecruitmentJobOfferService
         return ApprovedRequestTerms::differences(ApprovedRequestTerms::forApplication($application), $input);
     }
 
+    /**
+     * @param  array<string, mixed>  $properties
+     */
     private function log(User $actor, Offer $offer, string $event, array $properties): void
     {
         $this->activity->log(
@@ -778,6 +785,9 @@ class RecruitmentJobOfferService
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $replace
+     */
     private function error(string $field, string $key, array $replace = []): ValidationException
     {
         return ValidationException::withMessages([$field => __('hr_recruitment.applicant_ui.offers.errors.'.$key, $replace)]);

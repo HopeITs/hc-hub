@@ -78,7 +78,7 @@ class RecruitmentMatchingIndicators
 
     public function criteriaVersion(): string
     {
-        return 'v'.self::SCHEMA.'-'.substr(hash('sha256', json_encode($this->criteriaDefinition())), 0, 12);
+        return 'v'.self::SCHEMA.'-'.substr(hash('sha256', json_encode($this->criteriaDefinition(), JSON_THROW_ON_ERROR)), 0, 12);
     }
 
     // --------------------------------------------
@@ -203,7 +203,7 @@ class RecruitmentMatchingIndicators
     private function experience(RecruitmentApplication $application): MatchingIndicator
     {
         $key = 'experience';
-        $required = $this->detail($application)?->required_experience_years
+        $required = $this->detail($application)->required_experience_years
             ?? $this->rules->get('default_required_experience_years');
 
         if ($required === null) {
@@ -378,7 +378,7 @@ class RecruitmentMatchingIndicators
     /** @return array<string, mixed>|null */
     private function formField(RecruitmentApplication $application, string $fieldKey): ?array
     {
-        foreach ((array) ($application->formVersion?->fields_json ?? []) as $field) {
+        foreach ((array) ($application->formVersion->fields_json ?? []) as $field) {
             if (is_array($field) && ($field['key'] ?? null) === $fieldKey) {
                 return $field;
             }
@@ -502,7 +502,11 @@ class RecruitmentMatchingIndicators
         return null;
     }
 
-    /** Governorates are a handful of rows; read them once per instance. */
+    /**
+     * Governorates are a handful of rows; read them once per instance.
+     *
+     * @return array<int, City>
+     */
     private function cities(): array
     {
         return $this->cities ??= City::query()->get()->keyBy('id')->all();

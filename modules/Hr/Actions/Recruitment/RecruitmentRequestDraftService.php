@@ -44,7 +44,11 @@ class RecruitmentRequestDraftService
         }
     }
 
-    /** Only normal draft creation; no HR master data or submitted version is written. */
+    /**
+     * Only normal draft creation; no HR master data or submitted version is written.
+     *
+     * @param  array<string, mixed>  $input
+     */
     public function create(User $actor, array $input): RecruitmentRequest
     {
         // Fresh identity/assignment prevents reuse of a memoized employee contract.
@@ -94,6 +98,8 @@ class RecruitmentRequestDraftService
      * target may be swapped for one the requester was never allowed to touch.
      * Ownership and status are re-read under a lock so an edit cannot land on a
      * request that has meanwhile been submitted or decided.
+     *
+     * @param  array<string, mixed>  $input
      */
     public function update(User $actor, RecruitmentRequest $request, array $input): RecruitmentRequest
     {
@@ -174,6 +180,9 @@ class RecruitmentRequestDraftService
      *
      * Public because the direct-open path needs exactly this and nothing else
      * around it: a direct opening may shorten the approvals, never the facts.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
      */
     public function validate(array $input): array
     {
@@ -344,6 +353,8 @@ class RecruitmentRequestDraftService
      * Shared by create and update because an edit can swap the target for one
      * the requester never had: the tree is re-checked every time, not once.
      *
+     *
+     * @param  array<string, mixed>  $data
      * @return array{0: Position, 1: int}
      */
     private function resolveTarget(User $actor, array &$data, ?int $mode = null): array
@@ -388,7 +399,7 @@ class RecruitmentRequestDraftService
             $this->assertWithinCreationScope($actor, $data);
 
             if (! empty($data['center_id'])) {
-                $center = Center::query()->findOrFail($data['center_id']);
+                $center = Center::query()->findOrFail((int) $data['center_id']);
                 if (! City::isNational((int) $cityId) && $center->city_id !== null && (int) $center->city_id !== (int) $cityId) {
                     throw ValidationException::withMessages(['data.center_id' => __('hr_recruitment.center_city_mismatch')]);
                 }
@@ -486,6 +497,8 @@ class RecruitmentRequestDraftService
      * Two cases have none to name: remote work, which sits in no centre at
      * all, and the programmes that run across many centres rather than out of
      * one, where pinning the position to a single centre would be a fiction.
+     *
+     * @param  array<string, mixed>  $input
      */
     private function centerRule(array $input): string
     {
@@ -539,6 +552,9 @@ class RecruitmentRequestDraftService
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
     private function recordEvent(RecruitmentRequest $request, User $actor, array $attributes): void
     {
         // A nested transaction/savepoint also keeps the outer transaction usable.
@@ -555,7 +571,11 @@ class RecruitmentRequestDraftService
         }
     }
 
-    /** Organizational consistency supplements, and never widens, the tree. */
+    /**
+     * Organizational consistency supplements, and never widens, the tree.
+     *
+     * @param  array<string, mixed>  $data
+     */
     private function assertWithinCreationScope(User $actor, array $data): void
     {
         $cityId = (int) $data['city_id'];
@@ -566,7 +586,7 @@ class RecruitmentRequestDraftService
                 ? ! $this->scopes->hasProgramCreationScope($actor)
                 : $this->scopes->scopeCreatablePrograms(Program::query(), $actor)->whereKey($programId)->exists(),
             'center_id' => empty($data['center_id']) || $this->scopes
-                ->scopeCreatableCenters(Center::query(), $actor, $cityId, $programId)
+                ->scopeCreatableCenters(Center::query(), $actor, $cityId)
                 ->whereKey($data['center_id'])->exists(),
         ];
         foreach ($checks as $field => $valid) {

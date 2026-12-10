@@ -77,7 +77,7 @@ class SecureImageUploadService
      * field-level validation message during the normal form pass, instead of
      * the user meeting an exception at save time.
      *
-     * @return array{0: int, 1: int, 2: int} type, width, height
+     * @return array{0: int, 1: int<1, max>, 2: int<1, max>} type, width, height
      *
      * @throws UnsafeImageException
      */
@@ -119,17 +119,21 @@ class SecureImageUploadService
      * Identify the file from its own content and confirm the container, the
      * magic bytes, and the allow-list all agree.
      *
-     * @return array{0: int, 1: int, 2: int} type, width, height
+     * @return array{0: int, 1: int<1, max>, 2: int<1, max>} type, width, height
      */
     private function inspect(string $path): array
     {
         $info = @getimagesize($path);
 
-        if ($info === false || ! isset($info[0], $info[1], $info[2])) {
+        if ($info === false) {
             throw UnsafeImageException::make('unsupported');
         }
 
         [$width, $height, $type] = $info;
+
+        if ($width < 1 || $height < 1) {
+            throw UnsafeImageException::make('unsupported');
+        }
 
         if (! isset(self::DECODERS[$type])) {
             // Everything that is not JPEG/PNG/WebP lands here: SVG, GIF, BMP,
@@ -151,13 +155,12 @@ class SecureImageUploadService
             throw UnsafeImageException::make('unsupported');
         }
 
-        if ($width < 1 || $height < 1) {
-            throw UnsafeImageException::make('unsupported');
-        }
-
         return [$type, $width, $height];
     }
 
+    /**
+     * @param  array<string, mixed>  $rules
+     */
     private function assertDimensions(int $width, int $height, array $rules): void
     {
         if ($width > $rules['max_width'] || $height > $rules['max_height']) {
@@ -183,6 +186,9 @@ class SecureImageUploadService
         }
     }
 
+    /**
+     * @param  callable-string  $decoder
+     */
     private function decode(string $decoder, string $path): GdImage
     {
         // Truncated and structurally malformed files reach the decoder as
@@ -202,6 +208,10 @@ class SecureImageUploadService
      * Nothing but pixel data crosses this boundary: no EXIF, no ICC profile, no
      * comment chunk, no bytes appended after the image trailer.
      */
+    /**
+     * @param  int<1, max>  $width
+     * @param  int<1, max>  $height
+     */
     private function repaint(GdImage $source, int $width, int $height, string $output): GdImage
     {
         $canvas = imagecreatetruecolor($width, $height);
@@ -214,24 +224,33 @@ class SecureImageUploadService
             // JPEG has no alpha channel. Compositing onto white first keeps
             // transparent source regions from decoding as black.
             $white = imagecolorallocate($canvas, 255, 255, 255);
+
+            if ($white === false) {
+                throw UnsafeImageException::make('unreadable');
+            }
+
             imagefilledrectangle($canvas, 0, 0, $width - 1, $height - 1, $white);
             imagealphablending($canvas, true);
         } else {
             imagealphablending($canvas, false);
             imagesavealpha($canvas, true);
             $transparent = imagecolorallocatealpha($canvas, 0, 0, 0, 127);
+
+            if ($transparent === false) {
+                throw UnsafeImageException::make('unreadable');
+            }
+
             imagefilledrectangle($canvas, 0, 0, $width - 1, $height - 1, $transparent);
         }
 
-        if (! imagecopy($canvas, $source, 0, 0, 0, 0, $width, $height)) {
-            imagedestroy($canvas);
-
-            throw UnsafeImageException::make('unreadable');
-        }
+        imagecopy($canvas, $source, 0, 0, 0, 0, $width, $height);
 
         return $canvas;
     }
 
+    /**
+     * @param  array<string, mixed>  $rules
+     */
     private function encode(GdImage $canvas, array $rules, string $mime, string $extension): ProcessedImage
     {
         if ($rules['output'] !== 'preserve') {
@@ -276,6 +295,9 @@ class SecureImageUploadService
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function profile(string $profile): array
     {
         $rules = RecruitmentConfig::get("uploads.images.{$profile}");

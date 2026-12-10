@@ -104,6 +104,10 @@ class Vacancy extends Model
         ];
     }
 
+    /**
+     * @param  Builder<Vacancy>  $query
+     * @return Builder<Vacancy>
+     */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return app(RecruitmentScopeResolver::class)->scopeVacancies($query, $user);

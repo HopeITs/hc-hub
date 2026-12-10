@@ -63,7 +63,7 @@ class RecruitmentRejectionNoticeService
         }
 
         $attributes = [
-            'decision_id' => $decision?->getKey() ?? $notice?->decision_id ?? $this->latestRejection($locked),
+            'decision_id' => $decision?->getKey() ?? $notice->decision_id ?? $this->latestRejection($locked),
             'recipient_email' => $email,
             'status' => RecruitmentRejectionNotice::STATUS_QUEUED,
             'requested_by_user_id' => $actor->getKey(),

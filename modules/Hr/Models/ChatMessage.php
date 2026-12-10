@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,20 @@ use Modules\Core\Models\User;
 
 /**
  * One message. The text is encrypted at rest; "body" reads back decrypted.
+ *
+ * @property int $id
+ * @property int $conversation_id
+ * @property int|null $sender_id
+ * @property string $type
+ * @property string|null $body
+ * @property array<string, mixed>|null $meta
+ * @property int|null $reply_to_id
+ * @property int|null $forwarded_from_user_id
+ * @property int|null $forwarded_from_message_id
+ * @property bool $forward_hidden
+ * @property CarbonImmutable|null $edited_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 class ChatMessage extends Model
 {
@@ -46,27 +61,43 @@ class ChatMessage extends Model
         'edited_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<ChatConversation, $this>
+     */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(ChatConversation::class, 'conversation_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id');
     }
 
+    /**
+     * @return BelongsTo<ChatMessage, $this>
+     */
     public function replyTo(): BelongsTo
     {
         return $this->belongsTo(self::class, 'reply_to_id');
     }
 
-    /** The original author shown as "Forwarded from", unless hidden. */
+    /**
+     * The original author shown as "Forwarded from", unless hidden.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function forwardedFrom(): BelongsTo
     {
         return $this->belongsTo(User::class, 'forwarded_from_user_id');
     }
 
+    /**
+     * @return HasMany<ChatAttachment, $this>
+     */
     public function attachments(): HasMany
     {
         return $this->hasMany(ChatAttachment::class, 'message_id');
@@ -82,7 +113,11 @@ class ChatMessage extends Model
         return $this->forwarded_from_user_id !== null;
     }
 
-    /** Messages this user has not deleted for themself. */
+    /**
+     * Messages this user has not deleted for themself.
+     *
+     * @param  Builder<ChatMessage>  $query
+     */
     public function scopeVisibleTo(Builder $query, User|int $user): void
     {
         $userId = $user instanceof User ? $user->id : $user;

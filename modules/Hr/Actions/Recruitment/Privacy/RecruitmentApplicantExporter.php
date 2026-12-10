@@ -12,6 +12,7 @@ use Modules\Hr\Models\RecruitmentPrivacyAudit;
 use Modules\Hr\Support\Recruitment\Exceptions\RecruitmentExportRefusedException;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 use Modules\Hr\Support\Recruitment\SecurityMonitor;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -106,6 +107,11 @@ class RecruitmentApplicantExporter
     public function write(User $user, PreparedExport $export): void
     {
         $out = fopen('php://output', 'w');
+
+        if ($out === false) {
+            throw new RuntimeException('The export stream could not be opened.');
+        }
+
         $governorates = City::query()->get()->mapWithKeys(fn (City $city): array => [$city->getKey() => $city->name ?? $city->slug]);
 
         // Excel opens a CSV as the local ANSI codepage unless it sees a BOM.
@@ -222,7 +228,10 @@ class RecruitmentApplicantExporter
         throw new RecruitmentExportRefusedException($reason, $status, $message);
     }
 
-    /** @param resource $out */
+    /**
+     * @param  resource  $out
+     * @param  array<int, mixed>  $row
+     */
     private function putRow($out, array $row): void
     {
         // The explicit empty escape character: PHP's default one corrupts a

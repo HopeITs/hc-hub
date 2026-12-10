@@ -12,7 +12,6 @@ use Modules\Hr\Enums\RecruitmentApplicationStatus;
 use Modules\Hr\Models\HiringCampaign;
 use Modules\Hr\Models\PublicRecruitmentLink;
 use Modules\Hr\Models\RecruitmentApplicant;
-use Modules\Hr\Models\RecruitmentApplicantFile;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentCampaignInvite;
 use Modules\Hr\Support\Recruitment\Access;
@@ -284,9 +283,7 @@ class PublicRecruitmentApplicationService
                     }
                 } catch (Throwable $exception) {
                     foreach ($storedFiles as $storedFile) {
-                        if ($storedFile instanceof RecruitmentApplicantFile) {
-                            $storedFile->delete();
-                        }
+                        $storedFile->delete();
                     }
 
                     throw $exception;
@@ -327,7 +324,7 @@ class PublicRecruitmentApplicationService
     private function notifyApplicationReceived(RecruitmentApplication $application): void
     {
         $request = $application->vacancy?->createdFromRequest;
-        $requesterId = $request?->actual_requester_user_id ?? $request?->requester_user_id;
+        $requesterId = $request->actual_requester_user_id ?? $request?->requester_user_id;
         $scopes = app(RecruitmentScopeResolver::class);
         $role = $scopes->governorateHrRole($request?->scope_city_id === null ? null : (int) $request->scope_city_id);
 
@@ -390,7 +387,7 @@ class PublicRecruitmentApplicationService
 
         try {
             $birthDate = CarbonImmutable::createFromFormat('Y-m-d', $dateOfBirth);
-            $age = $birthDate === false ? null : $birthDate->age;
+            $age = $birthDate?->age;
         } catch (Throwable) {
             throw PublicRecruitmentSubmissionException::because('age_not_eligible');
         }

@@ -41,7 +41,7 @@ class RemindMissingLeavingReasonsCommand extends Command
         /** @var array<int, array{user: User, count: int}> $perUser */
         $perUser = [];
 
-        foreach ($contracts->groupBy(fn (Contract $contract): ?int => $contract->employee?->city_id) as $cityId => $group) {
+        foreach ($contracts->groupBy(fn (Contract $contract): string => (string) $contract->employee?->city_id) as $cityId => $group) {
             /** @var Collection<int, User> $hrUsers */
             $hrUsers = $ledger->cityHr($cityId === '' ? null : (int) $cityId);
 

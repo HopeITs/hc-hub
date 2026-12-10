@@ -85,6 +85,7 @@ class CvAnalyzer
         return mb_strtolower($text);
     }
 
+    /** @return array<array-key, mixed> */
     private function rule(string $key): array
     {
         return $this->rules?->get($key, []) ?? RecruitmentConfig::get('recruitment.indicators.'.$key, []);
@@ -180,7 +181,11 @@ class CvAnalyzer
         return array_values(array_unique($ranges, SORT_REGULAR));
     }
 
-    /** Overlapping jobs are counted once. @param array<int, array{0: int, 1: int}> $ranges */
+    /**
+     * Overlapping jobs are counted once.
+     *
+     * @param  array<int, array{0: int, 1: int}>  $ranges
+     */
     private function unionYears(array $ranges): int
     {
         $total = 0;
@@ -203,7 +208,11 @@ class CvAnalyzer
     // Education, languages, skills
     // ------------------------------------------------------------------
 
-    /** The highest level the CV names, read with the same words the indicators use. */
+    /**
+     * The highest level the CV names, read with the same words the indicators use.
+     *
+     * @return array{level: string, keyword: string}|null
+     */
     private function highestEducation(string $text): ?array
     {
         $found = $this->levels($text);
@@ -256,7 +265,11 @@ class CvAnalyzer
         return $found;
     }
 
-    /** The first name of each dictionary skill the CV mentions. @return array<int, string> */
+    /**
+     * The first name of each dictionary skill the CV mentions.
+     *
+     * @return array<int, string>
+     */
     private function knownSkills(string $text): array
     {
         $found = [];
@@ -277,6 +290,7 @@ class CvAnalyzer
     // Comparison
     // ------------------------------------------------------------------
 
+    /** @return array{outcome: string, required?: int, found?: int|null} */
     private function compareExperience(?int $years, ?int $required): array
     {
         return match (true) {
@@ -288,6 +302,10 @@ class CvAnalyzer
         };
     }
 
+    /**
+     * @param  array{level: string, keyword: string}|null  $education
+     * @return array{outcome: string, requirement?: string, required?: string, found?: string}
+     */
     private function compareEducation(?array $education, ?string $requiredText): array
     {
         $requiredText = trim((string) $requiredText);
@@ -317,6 +335,8 @@ class CvAnalyzer
      * Each skill the request lists, and whether the CV mentions it — directly,
      * through a synonym in either language, or (for a phrase) through most of
      * its meaningful words.
+     *
+     * @return array{outcome: string, matched?: int, total?: int, items: list<array{term: string, matched: bool, evidence: string|null}>}
      */
     private function compareSkills(string $cv, ?string $requiredSkills): array
     {
@@ -362,7 +382,11 @@ class CvAnalyzer
         return ['matched' => false, 'evidence' => null];
     }
 
-    /** The term itself plus every synonym from a group it belongs to. @return array<int, string> */
+    /**
+     * The term itself plus every synonym from a group it belongs to.
+     *
+     * @return array<int, string>
+     */
     private function variants(string $term): array
     {
         $variants = [$term];

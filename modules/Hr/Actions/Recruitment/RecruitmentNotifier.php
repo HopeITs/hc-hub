@@ -126,7 +126,7 @@ class RecruitmentNotifier
                     $approver,
                     new RecruitmentApprovalUnwound(
                         $request,
-                        $decidedBy?->employee?->name ?? $decidedBy?->name,
+                        $decidedBy?->employee->name ?? $decidedBy?->name,
                     ),
                 ));
         } catch (Throwable $exception) {

@@ -201,11 +201,11 @@ class DraftContractAmendment
             'salary' => $fixedPay ? (string) $data['salary'] : null,
             'salary_per' => $fixedPay ? (int) $data['salary_per'] : SalaryPer::Unknown->value,
             'session_duration' => $fixedPay && (int) $data['salary_per'] === SalaryPer::Session->value ? (int) $data['session_duration'] : null,
-            'pay_tiers' => $fixedPay ? [] : array_values(array_map(fn (array $tier): array => [
+            'pay_tiers' => $fixedPay ? [] : array_map(fn (array $tier): array => [
                 'condition_en' => trim((string) ($tier['condition_en'] ?? '')),
                 'condition_ar' => trim((string) ($tier['condition_ar'] ?? '')),
                 'amount' => $tier['amount'] ?? null,
-            ], $tiers)),
+            ], $tiers),
         ];
     }
 

@@ -75,7 +75,10 @@ class RecruitmentApplicationReviewService
         }
     }
 
-    /** @param array<string, mixed> $input @return array{recommendation: string, pros: ?string, cons: ?string, notes: ?string} */
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{recommendation: string, pros: ?string, cons: ?string, notes: ?string}
+     */
     private function validateContent(array $input): array
     {
         $max = (int) RecruitmentConfig::get('recruitment.evaluations.max_text_length', 5000);

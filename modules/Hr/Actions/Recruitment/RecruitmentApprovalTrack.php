@@ -10,7 +10,10 @@ use Modules\Hr\Enums\WorkflowInstanceStatus;
 use Modules\Hr\Enums\WorkflowSkipReason;
 use Modules\Hr\Enums\WorkflowStepKey;
 use Modules\Hr\Models\RecruitmentRequest;
+use Modules\Hr\Models\RecruitmentRequestEvent;
 use Modules\Hr\Models\RecruitmentRequestVersion;
+use Modules\Hr\Models\RecruitmentWorkflowInstance;
+use Modules\Hr\Models\RecruitmentWorkflowInstanceStep;
 
 /**
  * A request's history, told one version at a time.
@@ -82,8 +85,8 @@ class RecruitmentApprovalTrack
 
         return [
             'version' => $version?->version_no,
-            'created' => ($version?->submitted_at ?? $version?->created_at)?->format('Y-m-d H:i'),
-            'author' => $request->requester?->employee?->name ?? $request->requester?->name,
+            'created' => ($version->submitted_at ?? $version?->created_at)?->format('Y-m-d H:i'),
+            'author' => $request->requester?->employee->name ?? $request->requester?->name,
             'stops' => $this->stops($request, $instance),
             'edits' => $version === null ? [] : $this->edits($request, $version),
             'outcome' => $this->outcome($request, $version, $instance),
@@ -95,7 +98,7 @@ class RecruitmentApprovalTrack
      *
      * @return array<int, array<string, mixed>>
      */
-    private function stops(RecruitmentRequest $request, $instance): array
+    private function stops(RecruitmentRequest $request, ?RecruitmentWorkflowInstance $instance): array
     {
         if ($instance === null) {
             return $this->expectedStops($request);
@@ -108,7 +111,7 @@ class RecruitmentApprovalTrack
         // workflow definition, so the same step id appears in every version's
         // run; without the version, every round would show the newest round's
         // decision.
-        $versionId = $instance->request_version_id === null ? null : (int) $instance->request_version_id;
+        $versionId = (int) $instance->request_version_id;
 
         return $instance->steps
             ->sortBy(fn ($step) => (int) $step->workflowStep?->step_order)
@@ -123,7 +126,7 @@ class RecruitmentApprovalTrack
                     'state' => $state,
                     'decision' => $decision,
                     'at' => $step->acted_at?->format('Y-m-d H:i'),
-                    'by' => $step->actedBy?->employee?->name ?? $step->actedBy?->name,
+                    'by' => $step->actedBy?->employee->name ?? $step->actedBy?->name,
                     // The role as it was recorded, never looked up from the
                     // person today: reading an old decision through this
                     // week's roles would misstate who made it.
@@ -143,7 +146,7 @@ class RecruitmentApprovalTrack
      * running. Once the run was cancelled or rejected, the steps it never
      * reached are simply steps it never reached.
      */
-    private function stepState($step, ?int $decision, int $order, int $current, bool $running): string
+    private function stepState(RecruitmentWorkflowInstanceStep $step, ?int $decision, int $order, int $current, bool $running): string
     {
         if ($decision === null && str_starts_with((string) $step->decision_reason, 'skip:')) {
             return self::SKIPPED;
@@ -245,7 +248,7 @@ class RecruitmentApprovalTrack
      *
      * @return array<string, mixed>
      */
-    private function outcome(RecruitmentRequest $request, ?RecruitmentRequestVersion $version, $instance): array
+    private function outcome(RecruitmentRequest $request, ?RecruitmentRequestVersion $version, ?RecruitmentWorkflowInstance $instance): array
     {
         $latest = (int) $request->versions->max('version_no');
         $isLatest = $version === null || (int) $version->version_no === $latest;
@@ -322,8 +325,8 @@ class RecruitmentApprovalTrack
         return [
             'label' => __('hr_recruitment.track.changes_requested'),
             'state' => self::DONE,
-            'at' => $event->created_at?->format('Y-m-d H:i'),
-            'by' => $event->actor?->employee?->name ?? $event->actor?->name,
+            'at' => $event->created_at->format('Y-m-d H:i'),
+            'by' => $event->actor?->employee->name ?? $event->actor?->name,
             'role' => $event->actor_role,
             'comment' => $event->comment,
             'fields' => is_array($fields) ? array_values($fields) : [],
@@ -336,7 +339,7 @@ class RecruitmentApprovalTrack
      * D57 keeps the reason in `decision_reason` as `skip:<n>` because there is
      * no column for it. A reader of the page should not have to know that.
      */
-    private function skipNote($step): string
+    private function skipNote(RecruitmentWorkflowInstanceStep $step): string
     {
         $reason = (int) str_replace('skip:', '', (string) $step->decision_reason);
 
@@ -355,7 +358,7 @@ class RecruitmentApprovalTrack
      * the time and which fields they opened. Both halves of a decision live in
      * different tables, so the one that carries the audit detail is read here.
      */
-    private function decisionEvent(RecruitmentRequest $request, $step, ?int $decision, ?int $versionId)
+    private function decisionEvent(RecruitmentRequest $request, RecruitmentWorkflowInstanceStep $step, ?int $decision, ?int $versionId): ?RecruitmentRequestEvent
     {
         if ($decision === null) {
             return null;
@@ -385,7 +388,7 @@ class RecruitmentApprovalTrack
      *
      * @return array<int, string>
      */
-    private function fieldsFrom($event, ?int $decision): array
+    private function fieldsFrom(?RecruitmentRequestEvent $event, ?int $decision): array
     {
         if ($decision !== ApprovalDecision::RequestChanges->value || $event === null) {
             return [];

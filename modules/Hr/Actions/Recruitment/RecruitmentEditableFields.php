@@ -92,7 +92,7 @@ class RecruitmentEditableFields
     public function selectable(RecruitmentRequest $request, ?int $stepKey = null): array
     {
         $payload = (array) ($request->draft_payload_json
-            ?? $request->versions()->orderByDesc('version_no')->first()?->snapshot_json
+            ?? $request->versions()->orderByDesc('version_no')->first()->snapshot_json
             ?? []);
 
         $fields = array_values(array_diff(array_keys($payload), ['request_type']));

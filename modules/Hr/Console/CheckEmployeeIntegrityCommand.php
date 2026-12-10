@@ -73,16 +73,27 @@ class CheckEmployeeIntegrityCommand extends Command
     }
 
     /**
+     * Contracts that are real (not drafts) and not yet terminated.
+     *
+     * @param  Builder<Contract>  $query
+     * @return Builder<Contract>
+     */
+    private function running(Builder $query, string $today): Builder
+    {
+        return $query
+            ->where('type', '!=', ContractTypeEnum::Draft->value)
+            ->where(fn (Builder $q) => $q->whereNull('terminated_at')->orWhereDate('terminated_at', '>', $today))
+            ->activeNow();
+    }
+
+    /**
      * @return array{ended: list<int>, inactive: list<int>, never_contracted: list<int>, last_contract_ended: list<int>, no_manager: list<int>}
      */
     public function findings(): array
     {
         $today = today()->toDateString();
 
-        $running = fn (Builder $query): Builder => $query
-            ->where('type', '!=', ContractTypeEnum::Draft->value)
-            ->where(fn (Builder $q) => $q->whereNull('terminated_at')->orWhereDate('terminated_at', '>', $today))
-            ->activeNow();
+        $running = fn ($query) => $this->running($query, $today);
 
         $ended = Contract::query()
             ->where('is_active', true)
@@ -119,8 +130,8 @@ class CheckEmployeeIntegrityCommand extends Command
         return [
             'ended' => $this->ints($ended),
             'inactive' => $this->ints($inactive),
-            'never_contracted' => $this->ints($withoutContract->reject(fn (Employee $employee): bool => (bool) $employee->has_real_contract)->pluck('id')),
-            'last_contract_ended' => $this->ints($withoutContract->filter(fn (Employee $employee): bool => (bool) $employee->has_real_contract)->pluck('id')),
+            'never_contracted' => $this->ints($withoutContract->reject(fn (Employee $employee): bool => (bool) $employee->getAttribute('has_real_contract'))->pluck('id')),
+            'last_contract_ended' => $this->ints($withoutContract->filter(fn (Employee $employee): bool => (bool) $employee->getAttribute('has_real_contract'))->pluck('id')),
             'no_manager' => $this->ints($noManager),
         ];
     }
@@ -181,6 +192,6 @@ class CheckEmployeeIntegrityCommand extends Command
      */
     private function ints(iterable $ids): array
     {
-        return collect($ids)->map(fn (mixed $id): int => (int) $id)->values()->all();
+        return array_values(collect($ids)->map(fn (mixed $id): int => (int) $id)->all());
     }
 }

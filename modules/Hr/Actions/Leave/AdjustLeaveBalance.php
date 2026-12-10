@@ -59,7 +59,7 @@ final class AdjustLeaveBalance
         }
 
         $amount = (float) $data['amount'];
-        $hours = $data['unit'] === 'day' ? $amount * ((float) ($balance->contract?->weekly_hours ?? 0) / 5) : $amount;
+        $hours = $data['unit'] === 'day' ? $amount * ((float) ($balance->contract->weekly_hours ?? 0) / 5) : $amount;
         $hours = $data['operation'] === 'sum' ? $hours : -$hours;
 
         DB::transaction(function () use ($balance, $hours, $addBadge, $data, $employee): void {

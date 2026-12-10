@@ -269,12 +269,21 @@ class RecruitmentApplication extends Model
         ];
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return app(RecruitmentScopeResolver::class)->scopeApplications($query, $user);
     }
 
-    /** Applicant-profile access: normal recruitment scope or a named assignment. */
+    /**
+     * Applicant-profile access: normal recruitment scope or a named assignment.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function scopeProfileVisibleTo(Builder $query, User $user): Builder
     {
         return $query->where(function (Builder $visible) use ($user): void {

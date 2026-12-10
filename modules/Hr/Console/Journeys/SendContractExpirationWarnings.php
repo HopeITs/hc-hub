@@ -72,7 +72,7 @@ class SendContractExpirationWarnings extends Command
      */
     private function expiringContracts(CarbonInterface $day): Collection
     {
-        $renewableTypeIds = collect(config('contracts.map_by_id', []))
+        $renewableTypeIds = collect(config()->array('contracts.map_by_id', []))
             ->filter(fn (string $category): bool => in_array($category, ['annual', 'service'], true))
             ->keys()
             ->all();

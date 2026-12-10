@@ -157,7 +157,12 @@ class RecruitmentRequestChangeClassifier
         return $changes;
     }
 
-    /** The severest category among a payload comparison, or NOTHING. */
+    /**
+     * The severest category among a payload comparison, or NOTHING.
+     *
+     * @param  array<string, mixed>  $after
+     * @param  array<string, mixed>  $before
+     */
     public function classifyPayload(array $before, array $after): int
     {
         return (int) max([self::NOTHING, ...array_column($this->payloadChanges($before, $after), 'category')]);
@@ -275,7 +280,7 @@ class RecruitmentRequestChangeClassifier
         return (string) $from === (string) $to;
     }
 
-    private function asDate(mixed $value): ?string
+    private function asDate(mixed $value): string
     {
         return $value instanceof DateTimeInterface ? $value->format('Y-m-d') : (string) $value;
     }

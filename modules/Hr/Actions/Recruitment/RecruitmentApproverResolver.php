@@ -77,7 +77,7 @@ class RecruitmentApproverResolver
             ])
             ->whereIn('id', $ids)
             ->get()
-            ->sortBy(fn (User $user): string => mb_strtolower((string) ($user->employee?->name ?? $user->email)))
+            ->sortBy(fn (User $user): string => mb_strtolower((string) ($user->employee->name ?? $user->email)))
             ->values();
     }
 

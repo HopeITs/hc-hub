@@ -118,7 +118,7 @@ class RecruitmentInterviewSchedulingService
     }
 
     /**
-     * @param  array{type?: mixed, startsAt?: mixed, duration?: mixed, locationType?: mixed, locationValue?: mixed, meetingUrl?: mixed, participants?: mixed}  $input
+     * @param  array{type?: mixed, startsAt?: mixed, duration?: mixed, locationType?: mixed, locationValue?: mixed, meetingUrl?: mixed, participants?: mixed, requiredParticipants?: mixed}  $input
      */
     public function schedule(User $actor, RecruitmentApplication $application, array $input, bool $notifyCandidate = true): RecruitmentInterview
     {
@@ -207,6 +207,8 @@ class RecruitmentInterviewSchedulingService
      *
      * $expectedStatus / $expectedStartsAt are what the user was looking at;
      * if someone else changed the interview since, this refuses.
+     *
+     * @param  array<string, mixed>  $input
      */
     public function update(
         User $actor,
@@ -586,7 +588,7 @@ class RecruitmentInterviewSchedulingService
             $errors['locationValue'] = __('hr_recruitment.applicant_ui.interviews.errors.too_long');
         }
 
-        if ($errors !== []) {
+        if ($errors !== [] || $duration === false) {
             throw ValidationException::withMessages($errors);
         }
 
@@ -636,7 +638,7 @@ class RecruitmentInterviewSchedulingService
 
             if (! self::isActiveUser($user) && ! in_array($userId, $currentIds, true)) {
                 throw ValidationException::withMessages(['participants' => __('hr_recruitment.applicant_ui.interviews.errors.participant_inactive', [
-                    'name' => $user->employee?->name ?? $user->email,
+                    'name' => $user->employee->name ?? $user->email,
                 ])]);
             }
         }
@@ -732,7 +734,7 @@ class RecruitmentInterviewSchedulingService
             if (! self::isActiveUser($attendee) && ! in_array($attendee->getKey(), $currentAttendees, true)) {
                 throw ValidationException::withMessages([
                     'requiredParticipants' => __('hr_recruitment.applicant_ui.interviews.errors.participant_inactive', [
-                        'name' => $attendee->employee?->name ?? $attendee->email,
+                        'name' => $attendee->employee->name ?? $attendee->email,
                     ]),
                 ]);
             }
@@ -754,8 +756,8 @@ class RecruitmentInterviewSchedulingService
         ]);
 
         $managerEmployee = $application->vacancy?->position?->directManager?->employee();
-        $manager = $managerEmployee?->account
-            ?? $application->vacancy?->createdFromRequest?->actualRequester
+        $manager = $managerEmployee->account
+            ?? $application->vacancy?->createdFromRequest->actualRequester
             ?? $application->vacancy?->createdFromRequest?->requester;
 
         return array_filter([
@@ -879,7 +881,11 @@ class RecruitmentInterviewSchedulingService
         }
     }
 
-    /** Ends an open interview: status, the given fields, and no email left waiting for it. */
+    /**
+     * Ends an open interview: status, the given fields, and no email left waiting for it.
+     *
+     * @param  array<string, mixed>  $fields
+     */
     private function close(RecruitmentInterview $locked, string $to, ?User $actor, array $fields): void
     {
         if (! Status::canMove($locked->status, $to)) {

@@ -68,7 +68,6 @@ class RecruitmentDirectOpenService
         private readonly RecruitmentRequestSubmissionService $submissions,
         private readonly RecruitmentRequestRevalidator $revalidator,
         private readonly RecruitmentWorkflowInstanceService $workflows,
-        private readonly RecruitmentRequestStateMachine $states,
         private readonly RecruitmentRequestApplicationService $applications,
         private readonly RecruitmentScopeResolver $scopes,
     ) {}
@@ -90,7 +89,7 @@ class RecruitmentDirectOpenService
         $data = $this->drafts->validate($payload);
         $documentation = $this->normaliseDocumentation($actor, $data, $documentation);
         $requester = isset($documentation['actual_requester_user_id'])
-            ? User::query()->find($documentation['actual_requester_user_id'])
+            ? User::query()->find((int) $documentation['actual_requester_user_id'])
             : null;
         $confirmationSteps = $this->confirmableStepsForRequester(
             $requester,
@@ -248,7 +247,7 @@ class RecruitmentDirectOpenService
                         ->when($cityIds !== [], function (Builder $positions) use ($cityIds): Builder {
                             return $positions->where(function (Builder $scoped) use ($cityIds): void {
                                 foreach ($cityIds as $cityId) {
-                                    $scoped->orWhere(fn (Builder $city): Builder => $city->inCity((int) $cityId));
+                                    $scoped->orWhere(fn ($city) => $city->inCity((int) $cityId));
                                 }
                             });
                         });
@@ -257,7 +256,7 @@ class RecruitmentDirectOpenService
             ->orderBy('email')
             ->get()
             ->filter(fn (User $user): bool => $this->scopes->position($user) !== null)
-            ->sortBy(fn (User $user): string => mb_strtolower((string) ($user->employee?->name ?? $user->email)))
+            ->sortBy(fn (User $user): string => mb_strtolower((string) ($user->employee->name ?? $user->email)))
             ->values();
     }
 
@@ -325,7 +324,7 @@ class RecruitmentDirectOpenService
         if ($cityId === null && $stepKey === WorkflowStepKey::GovernorateHrApproval->value) {
             $requesterPosition = $this->scopes->position($requester);
 
-            $cityId = $requesterPosition?->city_id
+            $cityId = $requesterPosition->city_id
                 ?? $requesterPosition?->center?->city_id;
         }
 
@@ -391,6 +390,9 @@ class RecruitmentDirectOpenService
         return $requests->exists();
     }
 
+    /**
+     * @param  Builder<RecruitmentRequest>  $requests
+     */
     private function constrainBlockingFillRequests(Builder $requests): void
     {
         $requests
@@ -401,7 +403,7 @@ class RecruitmentDirectOpenService
                     ->orWhere(function (Builder $applied): void {
                         $applied
                             ->where('status', Status::Applied->value)
-                            ->whereHas('targetVacancy', fn (Builder $vacancies): Builder => $vacancies->available());
+                            ->whereHas('targetVacancy', fn ($vacancies) => $vacancies->available());
                     });
             });
     }
@@ -425,6 +427,7 @@ class RecruitmentDirectOpenService
      * Every generated line is answered, and the reasons are given.
      *
      * @param  array<string, mixed>  $documentation
+     * @param  array<int, int>  $confirmationSteps
      */
     private function assertDocumented(array $documentation, array $confirmationSteps): void
     {
@@ -554,12 +557,12 @@ class RecruitmentDirectOpenService
         }
 
         $documentation['actual_requester_user_id'] = (int) $requester->getKey();
-        $documentation['actual_requester_name'] = $requester->employee?->name ?? $requester->email;
+        $documentation['actual_requester_name'] = $requester->employee->name ?? $requester->email;
         $documentation['actual_requester_position_id'] = $requesterPosition->getKey();
 
         $cityId = $data['request_type'] === Type::CreatePosition->value
             ? (int) ($data['city_id'] ?? 0)
-            : (int) ($target?->city_id ?? $target?->center?->city_id ?? 0);
+            : (int) ($target->city_id ?? $target?->center->city_id ?? 0);
 
         $errors = [];
 
@@ -583,7 +586,7 @@ class RecruitmentDirectOpenService
             }
 
             $documentation['confirmations'][$stepKey]['confirmer_user_id'] = (int) $confirmer->getKey();
-            $documentation['confirmations'][$stepKey]['confirmer_name'] = $confirmer->employee?->name ?? $confirmer->email;
+            $documentation['confirmations'][$stepKey]['confirmer_name'] = $confirmer->employee->name ?? $confirmer->email;
             $documentation['confirmations'][$stepKey]['confirmer_position_id'] = $this->scopes->position($confirmer)?->getKey();
         }
 
@@ -603,6 +606,7 @@ class RecruitmentDirectOpenService
      * timeline must be able to tell a phone call from a click.
      *
      * @param  array<int, array<string, mixed>>  $confirmations
+     * @param  array<int, int>  $confirmationSteps
      */
     private function recordConfirmations(
         User $actor,

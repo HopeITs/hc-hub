@@ -15,6 +15,8 @@ class RecruitmentPendingApprovalQuery
     /**
      * Only the current, undecided step assigned to this exact user is pending.
      * Authorization is checked again by policy when Task 8 adds decisions.
+     *
+     * @return Builder<RecruitmentWorkflowInstanceStep>
      */
     public function forUser(User $user): Builder
     {
@@ -59,6 +61,8 @@ class RecruitmentPendingApprovalQuery
      *
      * This starts from the exact pending-step query above so list filters and
      * the Pending approvals screen cannot disagree about what needs action.
+     *
+     * @return Builder<RecruitmentWorkflowInstanceStep>
      */
     public function requestIdsForUser(User $user): Builder
     {
@@ -75,16 +79,8 @@ class RecruitmentPendingApprovalQuery
      */
     public function waitingSince(): QueryBuilder
     {
-        // Wrapped by the grammar so a configured table prefix reaches the
-        // raw expression too, exactly as it does the rest of the query.
-        $grammar = DB::connection()->getQueryGrammar();
-
         return DB::table('recruitment_workflow_instance_steps as previous_steps')
-            ->selectRaw(sprintf(
-                'COALESCE(MAX(%s), %s)',
-                $grammar->wrap('previous_steps.acted_at'),
-                $grammar->wrap('pending_instances.started_at'),
-            ))
+            ->selectRaw('COALESCE(MAX(previous_steps.acted_at), pending_instances.started_at)')
             ->whereColumn('previous_steps.workflow_instance_id', 'pending_instances.id')
             ->whereNotNull('previous_steps.acted_at');
     }

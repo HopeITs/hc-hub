@@ -42,7 +42,7 @@ class RecruitmentCampaignInviteService
         $emailNormalized = $this->identity->normalizeEmail($email);
 
         return DB::transaction(function () use ($actor, $campaign, $fullName, $emailNormalized) {
-            $lockedCampaign = HiringCampaign::query()->lockForUpdate()->findOrFail($campaign->getKey());
+            $lockedCampaign = HiringCampaign::query()->lockForUpdate()->findOrFail($campaign->id);
 
             // An invite list on an open campaign restricts nobody and would
             // only mislead whoever reads it.

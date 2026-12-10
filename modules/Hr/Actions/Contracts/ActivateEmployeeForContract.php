@@ -63,7 +63,7 @@ class ActivateEmployeeForContract
     public function ensureAccount(Employee $employee): string
     {
         [$outcome, $email] = DB::transaction(function () use ($employee): array {
-            $locked = Employee::query()->lockForUpdate()->find($employee->getKey());
+            $locked = Employee::query()->lockForUpdate()->find($employee->id);
 
             if ($locked === null || $locked->isDraft()) {
                 return [self::NONE, null];

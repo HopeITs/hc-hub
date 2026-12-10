@@ -29,6 +29,9 @@ class RecruitmentApplicantFileService
      * unavailable for download until ScanRecruitmentApplicantFile (ClamAV)
      * clears it through markClean().
      *
+     *
+     * @param  array<string, mixed>  $fieldRules
+     *
      * @throws UnsafeRecruitmentFileException
      */
     public function store(
@@ -205,17 +208,26 @@ class RecruitmentApplicantFileService
         return $file->fresh();
     }
 
+    /**
+     * @param  array<string, mixed>  $scanMetadata
+     */
     public function markQuarantined(RecruitmentApplicantFile $file, array $scanMetadata = []): RecruitmentApplicantFile
     {
         return $this->setFailedScanState($file, RecruitmentFileScanStatus::Quarantined, $scanMetadata);
     }
 
+    /**
+     * @param  array<string, mixed>  $scanMetadata
+     */
     public function markScanFailed(RecruitmentApplicantFile $file, array $scanMetadata = []): RecruitmentApplicantFile
     {
         return $this->setFailedScanState($file, RecruitmentFileScanStatus::ScanFailed, $scanMetadata);
     }
 
-    /** @param array<string, mixed> $rules */
+    /**
+     * @param  array<string, mixed>  $rules
+     * @return array{extension: string, mime: string, is_image: bool}
+     */
     private function inspect(UploadedFile $upload, array $rules): array
     {
         if (! $upload->isValid()) {
@@ -257,7 +269,7 @@ class RecruitmentApplicantFileService
             false,
             null,
             0,
-            (int) RecruitmentConfig::get('recruitment-uploads.inspection_bytes'),
+            max(0, (int) RecruitmentConfig::get('recruitment-uploads.inspection_bytes')),
         );
         if (! is_string($head)) {
             throw UnsafeRecruitmentFileException::make('unreadable');
@@ -378,7 +390,7 @@ class RecruitmentApplicantFileService
             // PDF names may hex-escape any character (/J#61vaScript), so decode first.
             $decoded = preg_replace_callback(
                 '/#([0-9A-Fa-f]{2})/',
-                fn (array $match): string => chr((int) hexdec($match[1])),
+                fn (array $match): string => chr((int) hexdec($match[1]) & 0xFF),
                 $haystack,
             ) ?? $haystack;
 
@@ -458,9 +470,9 @@ class RecruitmentApplicantFileService
                     return false;
                 }
 
-                $name = str_replace('\\', '/', (string) ($entry['name'] ?? ''));
-                $size = (int) ($entry['size'] ?? 0);
-                $compressed = (int) ($entry['comp_size'] ?? 0);
+                $name = str_replace('\\', '/', (string) $entry['name']);
+                $size = $entry['size'];
+                $compressed = $entry['comp_size'];
                 $totalUncompressed += $size;
 
                 if ($name === ''
@@ -481,7 +493,10 @@ class RecruitmentApplicantFileService
         }
     }
 
-    /** @return array{extensions: array<int, string>, max_files: int} */
+    /**
+     * @param  array<string, mixed>  $fieldRules
+     * @return array{extensions: array<int, string>, max_files: int}
+     */
     private function rulesFor(string $fileType, ?array $fieldRules = null): array
     {
         $rules = $fieldRules ?? RecruitmentConfig::get("recruitment-uploads.types.{$fileType}");
@@ -489,12 +504,13 @@ class RecruitmentApplicantFileService
             throw UnsafeRecruitmentFileException::make('unsupported');
         }
 
-        $allowedExtensions = collect(RecruitmentConfig::get('recruitment-uploads.types', []))
+        $configuredTypes = RecruitmentConfig::get('recruitment-uploads.types', []);
+        $allowedExtensions = collect(is_array($configuredTypes) ? $configuredTypes : [])
             ->flatMap(fn (array $configured): array => $configured['extensions'] ?? [])
             ->map(fn (string $extension): string => Str::lower($extension))
             ->unique()
             ->all();
-        $extensions = collect($rules['extensions'] ?? [])
+        $extensions = collect(is_array($rules['extensions'] ?? null) ? $rules['extensions'] : [])
             ->map(fn ($extension): string => Str::lower(trim((string) $extension)))
             ->filter(fn (string $extension): bool => in_array($extension, $allowedExtensions, true))
             ->unique()
@@ -509,6 +525,9 @@ class RecruitmentApplicantFileService
         return ['extensions' => $extensions, 'max_files' => $maxFiles];
     }
 
+    /**
+     * @param  array<string, mixed>  $scanMetadata
+     */
     private function setFailedScanState(
         RecruitmentApplicantFile $file,
         string $status,

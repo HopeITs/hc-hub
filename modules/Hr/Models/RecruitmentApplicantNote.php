@@ -127,6 +127,10 @@ class RecruitmentApplicantNote extends Model
         ];
     }
 
+    /**
+     * @param  Builder<RecruitmentApplicantNote>  $query
+     * @return Builder<RecruitmentApplicantNote>
+     */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return app(RecruitmentScopeResolver::class)->scopeApplicantNotes($query, $user);

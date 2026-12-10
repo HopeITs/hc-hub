@@ -191,7 +191,7 @@ trait PresentsEmployee
                 'value' => (string) $employee->id,
                 'label' => $employee->name.' · '.$employee->secondary_name,
                 'detail' => static::positionSummary($employee->id) ?? (string) __('common.no_active_position'),
-                'photo' => static::pathOnly(static::avatarUrl($employee->id)),
+                'photo' => self::pathOnly(static::avatarUrl($employee->id)),
                 'inactive' => ! (EmployeeProfile::for($employee->id)['is_active'] ?? false),
             ])->all(),
         ));
@@ -205,10 +205,11 @@ trait PresentsEmployee
      */
     private static function pathOnly(string $url): string
     {
-        $path = parse_url($url, PHP_URL_PATH) ?? '/';
+        $parsedPath = parse_url($url, PHP_URL_PATH);
+        $path = is_string($parsedPath) ? $parsedPath : '/';
         $query = parse_url($url, PHP_URL_QUERY);
 
-        return $query === null ? $path : $path.'?'.$query;
+        return is_string($query) ? $path.'?'.$query : $path;
     }
 
     /**

@@ -30,8 +30,8 @@ class BoardMeetingReminderMail extends Mailable
     {
         return new Content(markdown: 'hr::mail.board.reminder', with: [
             'number' => $this->meeting->number,
-            'dateAr' => $this->meeting->starts_at->locale('ar')->translatedFormat('l j F Y'),
-            'dateEn' => $this->meeting->starts_at->locale('en')->translatedFormat('l, j F Y'),
+            'dateAr' => $this->startsAt('ar', 'l j F Y'),
+            'dateEn' => $this->startsAt('en', 'l, j F Y'),
             'time' => $this->meeting->starts_at->format('H:i'),
             'place' => trim(($this->meeting->location ?? '').($this->meeting->room ? ' - '.$this->meeting->room : '')),
             'url' => route('hr.board.meetings.show', ['meeting' => $this->meeting->id]),
@@ -47,5 +47,17 @@ class BoardMeetingReminderMail extends Mailable
             Attachment::fromData(fn (): string => BoardMeetingIcs::make($this->meeting), BoardMeetingIcs::fileName($this->meeting))
                 ->withMime('text/calendar'),
         ];
+    }
+
+    /**
+     * The meeting date in one language's day and month names; a copy is localized, so the
+     * model's own date keeps its locale.
+     */
+    private function startsAt(string $locale, string $format): string
+    {
+        $date = $this->meeting->starts_at->copy();
+        $date->locale($locale);
+
+        return $date->translatedFormat($format);
     }
 }

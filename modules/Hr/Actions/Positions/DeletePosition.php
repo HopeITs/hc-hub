@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Actions\Positions;
 
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Position;
@@ -27,7 +28,7 @@ class DeletePosition
         }
 
         try {
-            $position->delete();
+            DB::transaction(fn () => $position->delete());
         } catch (QueryException) {
             return false;
         }

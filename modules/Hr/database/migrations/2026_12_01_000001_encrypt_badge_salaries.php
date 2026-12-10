@@ -7,6 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Hr\Support\SalaryCipher;
+use stdClass;
 
 /**
  * Salary-increase badges carry the old and the new pay (current_salary,
@@ -50,7 +51,7 @@ return new class extends Migration
     {
         $cipher = app(SalaryCipher::class);
 
-        $this->eachRow(function (object $badge) use ($cipher): array {
+        $this->eachRow(function (stdClass $badge) use ($cipher): array {
             $changes = [];
 
             foreach (self::COLUMNS as $column) {
@@ -76,7 +77,7 @@ return new class extends Migration
     {
         $cipher = app(SalaryCipher::class);
 
-        $this->eachRow(function (object $badge) use ($cipher): array {
+        $this->eachRow(function (stdClass $badge) use ($cipher): array {
             $changes = [];
 
             foreach (self::COLUMNS as $column) {
@@ -100,7 +101,7 @@ return new class extends Migration
     }
 
     /**
-     * @param  Closure(object): array<string, string>  $convert
+     * @param  Closure(stdClass): array<string, string>  $convert
      */
     private function eachRow(Closure $convert): void
     {

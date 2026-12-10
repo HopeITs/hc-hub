@@ -3,6 +3,7 @@
 namespace Modules\Hr\Actions\Recruitment;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 use Modules\Hr\Enums\RecruitmentRequestStatus;
 use Modules\Hr\Enums\RecruitmentRequestType;
 use Modules\Hr\Models\Position;
@@ -71,23 +72,23 @@ class RecruitmentPositionActionService
                 && ! $vacancyRequestExists((int) $vacancy->getKey());
         });
 
-        $rootReason = __('hr_recruitment.team_staffing.root_not_targetable');
-        $pendingReason = __('hr_recruitment.team_staffing.request_pending');
+        $rootReason = Lang::string('hr_recruitment.team_staffing.root_not_targetable');
+        $pendingReason = Lang::string('hr_recruitment.team_staffing.request_pending');
 
         return [
             RecruitmentRequestType::FillVacancy->value => [
                 'available' => ! $isRoot && $position->is_active && $position->canAssign()
                     && $fillCanTargetSeat,
                 'reason' => $isRoot ? $rootReason
-                    : (! $position->is_active ? __('hr_recruitment.position_inactive')
-                        : (! $position->canAssign() ? __('hr_recruitment.no_headcount_room')
+                    : (! $position->is_active ? Lang::string('hr_recruitment.position_inactive')
+                        : (! $position->canAssign() ? Lang::string('hr_recruitment.no_headcount_room')
                             : ($fillCanTargetSeat ? null : $pendingReason))),
             ],
             RecruitmentRequestType::IncreaseHeadcount->value => [
                 'available' => ! $isRoot && $position->is_active
                     && ! $hasPositionRequest(RecruitmentRequestType::IncreaseHeadcount->value),
                 'reason' => $isRoot ? $rootReason
-                    : (! $position->is_active ? __('hr_recruitment.position_inactive')
+                    : (! $position->is_active ? Lang::string('hr_recruitment.position_inactive')
                         : ($hasPositionRequest(RecruitmentRequestType::IncreaseHeadcount->value) ? $pendingReason : null)),
             ],
             RecruitmentRequestType::ClosePosition->value => [
@@ -96,26 +97,26 @@ class RecruitmentPositionActionService
                     && (int) $position->exist_emp === 0
                     && ! $hasPositionRequest(RecruitmentRequestType::ClosePosition->value),
                 'reason' => $isRoot ? $rootReason
-                    : (! $position->is_active ? __('hr_recruitment.position_inactive')
+                    : (! $position->is_active ? Lang::string('hr_recruitment.position_inactive')
                         : ((int) $position->max_emp !== 1
-                            ? __('hr_recruitment.close_position_single_seat_only')
+                            ? Lang::string('hr_recruitment.close_position_single_seat_only')
                             : ((int) $position->exist_emp > 0
-                                ? __('hr_recruitment.position_has_contracts')
+                                ? Lang::string('hr_recruitment.position_has_contracts')
                                 : ($hasPositionRequest(RecruitmentRequestType::ClosePosition->value) ? $pendingReason : null)))),
             ],
             RecruitmentRequestType::CloseVacancy->value => [
                 'available' => ! $isRoot && $position->is_active
                     && (int) $position->max_emp > 1 && $closeVacancyCanTargetSeat,
                 'reason' => $isRoot ? $rootReason
-                    : (! $position->is_active ? __('hr_recruitment.position_inactive')
+                    : (! $position->is_active ? Lang::string('hr_recruitment.position_inactive')
                         : ((int) $position->max_emp <= 1
-                            ? __('hr_recruitment.close_vacancy_many_seats_only')
-                            : ($openVacancies->isEmpty() ? __('hr_recruitment.team_staffing.no_open_vacancy')
-                                : ($closeVacancyCanTargetSeat ? null : __('hr_recruitment.team_staffing.vacancy_action_blocked'))))),
+                            ? Lang::string('hr_recruitment.close_vacancy_many_seats_only')
+                            : ($openVacancies->isEmpty() ? Lang::string('hr_recruitment.team_staffing.no_open_vacancy')
+                                : ($closeVacancyCanTargetSeat ? null : Lang::string('hr_recruitment.team_staffing.vacancy_action_blocked'))))),
             ],
             'create_position' => [
                 'available' => $canCreatePosition,
-                'reason' => $canCreatePosition ? null : __('hr_recruitment.team_staffing.parent_not_eligible'),
+                'reason' => $canCreatePosition ? null : Lang::string('hr_recruitment.team_staffing.parent_not_eligible'),
             ],
         ];
     }

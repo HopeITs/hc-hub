@@ -68,6 +68,10 @@ class CheckContractAmendmentsCommand extends Command
         $all = $contract->amendments->sortBy('number')->values();
         $numbers = $all->pluck('number')->map(fn (mixed $n): int => (int) $n)->all();
 
+        if ($numbers === []) {
+            return $problems;
+        }
+
         foreach (range(1, max($numbers)) as $expected) {
             if (! in_array($expected, $numbers, true)) {
                 $problems[] = ['missing', "amendment {$expected} is gone"];

@@ -324,9 +324,10 @@ class RecruitmentApplicationStatusService
             'rejected' => [], 'already_rejected' => [], 'ineligible' => [],
             'queued' => [], 'already_notified' => [], 'no_recipient' => [],
         ];
+        $outOfScope = 0;
         $notices = [];
 
-        DB::transaction(function () use ($actor, $ids, $reasonCode, $reason, $notify, &$outcome, &$notices): void {
+        DB::transaction(function () use ($actor, $ids, $reasonCode, $reason, $notify, &$outcome, &$outOfScope, &$notices): void {
             $applications = RecruitmentApplication::query()
                 ->visibleTo($actor)
                 ->whereKey($ids)
@@ -362,7 +363,7 @@ class RecruitmentApplicationStatusService
                 }
             }
 
-            $outcome['out_of_scope'] = count($ids) - $applications->count();
+            $outOfScope = count($ids) - $applications->count();
 
             // One entry describing the whole batch, alongside the per-application
             // entries record() writes. Out-of-scope ids are counted, not listed.
@@ -377,7 +378,7 @@ class RecruitmentApplicationStatusService
                     'already_rejected_ids' => $outcome['already_rejected'],
                     'ineligible_ids' => $outcome['ineligible'],
                     'notice_queued_ids' => $outcome['queued'],
-                    'out_of_scope_count' => $outcome['out_of_scope'],
+                    'out_of_scope_count' => $outOfScope,
                     'role' => Access::myRole($actor),
                 ],
                 logName: self::AUDIT_LOG,
@@ -390,7 +391,7 @@ class RecruitmentApplicationStatusService
             'rejected' => count($outcome['rejected']),
             'already_rejected' => count($outcome['already_rejected']),
             'ineligible' => count($outcome['ineligible']),
-            'out_of_scope' => $outcome['out_of_scope'],
+            'out_of_scope' => $outOfScope,
             'queued' => count($outcome['queued']) - $queueFailed,
             'already_notified' => count($outcome['already_notified']),
             'no_recipient' => count($outcome['no_recipient']),
@@ -408,7 +409,7 @@ class RecruitmentApplicationStatusService
     {
         $application->loadMissing('applicant', 'vacancy.createdFromRequest');
         $request = $application->vacancy?->createdFromRequest;
-        $requesterId = $request?->actual_requester_user_id ?? $request?->requester_user_id;
+        $requesterId = $request->actual_requester_user_id ?? $request?->requester_user_id;
         $requester = $requesterId === null ? null : User::query()->find($requesterId);
 
         if ($request === null || $requester === null) {
@@ -460,6 +461,8 @@ class RecruitmentApplicationStatusService
     /**
      * The applicant (for anonymization) and any existing notice (locked), in
      * two queries for the whole batch instead of two per application.
+     *
+     * @param  EloquentCollection<int, RecruitmentApplication>  $applications
      */
     private function preloadForNotices(EloquentCollection $applications): void
     {

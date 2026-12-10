@@ -43,7 +43,6 @@ class RecruitmentApprovalService
         private readonly RecruitmentScopeResolver $scopes,
         private readonly RecruitmentRequestStateMachine $states,
         private readonly RecruitmentRequestRevalidator $revalidator,
-        private readonly RecruitmentWorkflowInstanceService $workflows,
         private readonly RecruitmentRequestApplicationService $applications,
         private readonly RecruitmentNotifier $notifier,
     ) {}
@@ -89,7 +88,7 @@ class RecruitmentApprovalService
             $actor, $step, $versionNo, ApprovalDecision::RequestChanges->value, $comment, 'requestChanges',
             array_values(array_unique(array_filter(
                 $fields,
-                fn ($field): bool => is_string($field) && trim($field) !== '',
+                fn (string $field): bool => trim($field) !== '',
             ))),
         );
     }
@@ -399,7 +398,11 @@ class RecruitmentApprovalService
         return (int) $request->mode === Mode::DirectHr->value ? 'direct_open_approved' : 'approve_final';
     }
 
-    /** D8: a failed audit write is reported and never rolls back the decision. */
+    /**
+     * D8: a failed audit write is reported and never rolls back the decision.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
     private function record(
         RecruitmentRequest $request,
         User $actor,

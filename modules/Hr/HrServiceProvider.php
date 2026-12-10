@@ -209,7 +209,7 @@ class HrServiceProvider extends ServiceProvider
         // A time-clock device calls about every 30 seconds and posts its log in bursts: generous per
         // device, and by address when it does not say who it is.
         RateLimiter::for('iclock', fn (Request $request): Limit => Limit::perMinute(300)
-            ->by((string) ($request->query('SN') ?? $request->query('sn') ?? $request->ip())));
+            ->by(self::deviceKey($request)));
 
         // The attendance agent calls every ten minutes, in a few batches. Per key (or per address when it sends none).
         RateLimiter::for('attendance-agent', fn (Request $request): Limit => Limit::perMinute(60)
@@ -345,6 +345,16 @@ class HrServiceProvider extends ServiceProvider
         Livewire::component('hr.chat.page', ChatPage::class);
 
         require __DIR__.'/routes/broadcast/chat-channels.php';
+    }
+
+    /**
+     * The device a time-clock request names (SN), or its address when it names none.
+     */
+    private static function deviceKey(Request $request): string
+    {
+        $device = $request->query('SN') ?? $request->query('sn');
+
+        return is_string($device) ? $device : (string) $request->ip();
     }
 
     /**

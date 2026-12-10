@@ -57,7 +57,7 @@ class ReportIncompletePositionsCommand extends Command
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, array{id: int, title_en: string, title_ar: string, city: string|null, department: string|null, active: 'no'|'yes', holders: int, missing: string}>
      */
     public function rows(): Collection
     {
@@ -75,7 +75,7 @@ class ReportIncompletePositionsCommand extends Command
                 'id' => $position->id,
                 'title_en' => $position->title_en,
                 'title_ar' => $position->title_ar,
-                'city' => $position->city?->slug ?? $position->center?->city?->slug,
+                'city' => $position->city->slug ?? $position->center?->city?->slug,
                 'department' => $position->department?->code,
                 'active' => $position->is_active ? 'yes' : 'no',
                 'holders' => (int) $position->exist_emp,
@@ -86,7 +86,7 @@ class ReportIncompletePositionsCommand extends Command
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $rows
+     * @param  Collection<int, array{id: int, title_en: string, title_ar: string, city: string|null, department: string|null, active: 'no'|'yes', holders: int, missing: string}>  $rows
      */
     private function export(Collection $rows, string $path): void
     {
