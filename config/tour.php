@@ -29,12 +29,12 @@ return [
     'pages' => [
         'dashboard' => [
             ['id' => 'hello', 'targets' => ['[data-desk-hello]']],
-            ['id' => 'grip', 'targets' => ['[data-desk-grid] [data-drag]']],
-            ['id' => 'count', 'targets' => ['[data-desk-grid] [data-panel-count]']],
-            ['id' => 'register', 'targets' => ['[data-desk-grid] [data-panel-register]']],
-            ['id' => 'menu', 'targets' => ['[data-desk-grid] [data-panel-menu]']],
-            ['id' => 'panel_tools', 'targets' => ['[data-desk-grid] [data-panel-tools]']],
-            ['id' => 'panel_foot', 'targets' => ['[data-desk-grid] [data-panel-foot]']],
+            ['id' => 'grip', 'targets' => ['[data-testid="dashboard-customise"]']],
+            ['id' => 'count', 'targets' => ['[data-testid="dashboard-grid"] [data-panel-count]']],
+            ['id' => 'register', 'targets' => ['[data-testid="dashboard-grid"] [data-panel-register]']],
+            ['id' => 'menu', 'targets' => ['[data-testid="dashboard-grid"] [data-panel-menu]']],
+            ['id' => 'panel_tools', 'targets' => ['[data-testid="dashboard-grid"] [data-panel-tools]']],
+            ['id' => 'panel_foot', 'targets' => ['[data-testid="dashboard-grid"] [data-panel-foot]']],
             ['id' => 'add', 'targets' => ['[data-desk-add]']],
         ],
         'programs.show' => [

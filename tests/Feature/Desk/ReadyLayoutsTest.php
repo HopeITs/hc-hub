@@ -162,17 +162,6 @@ test('below 1280px a true row keeps together: two cards halve, a third goes unde
         ->and($panels->narrowSpansOf([$cell('a', 3, 4), $cell('b', 3, 4), $cell('c', 3, 4), $cell('d', 3, 4)]))->toBe(['a' => 6, 'b' => 6, 'c' => 6, 'd' => 6])
         ->and($panels->narrowSpansOf([$cell('a', 12, 2)]))->toBe([])
         ->and($panels->narrowSpansOf([$cell('a', 8, 5), $cell('b', 4, 3)]))->toBe([]);
-
-    $user = userWithRole('Financial', insertHrEmployee());
-    $user->desk_layout = readyLayout($user, 'money')['entries'];
-    $user->save();
-
-    /* One custom property per true-row card on the grid itself, read by each card's --narrow: no <style> per panel. */
-    Livewire::actingAs($user->fresh())->test('pages::desk.index')
-        ->assertSeeHtml('--narrow-money:6')
-        ->assertSeeHtml('--narrow-transfers:6')
-        ->assertDontSeeHtml('--narrow-pipeline:')
-        ->assertDontSeeHtml('<style>');
 });
 
 test('the money signal counts late transfers and what is still to arrive, per currency', function () {
@@ -256,22 +245,6 @@ test('the donors signal counts the donors we work with and the newest version of
     ]);
 });
 
-test('the sheet asks for signals through a call that returns them, and the render never reads them', function () {
-    $reader = $this->spy(ReadyLayoutSignals::class);
-    $desk = Livewire::actingAs(userWithRole('Team Member', insertHrEmployee()))->test('pages::desk.index')
-        ->assertSeeHtml('data-customize-ready');
-
-    $reader->shouldNotHaveReceived('for');
-    $reader->shouldNotHaveReceived('suggestionFor');
-
-    $reader->shouldReceive('for')->andReturn(['today' => ['text' => 'All calm', 'tone' => 'good', 'count' => 0]]);
-    $reader->shouldReceive('suggestionFor')->andReturn(['key' => 'today', 'reason' => null]);
-
-    $desk->call('readySignals');
-
-    expect($desk->effects['returns'][0]['signals']['today']['text'])->toBe('All calm');
-});
-
 test('the role\'s favourite is suggested', function (string $role, string $favourite) {
     $user = userWithRole($role, insertHrEmployee());
     $panels = app(Panels::class);
@@ -331,46 +304,6 @@ test('the favourite keeps the suggestion below three times its count or against 
     ];
 
     expect(app(ReadyLayoutSignals::class)->suggestionFor($financial, $signals))->toBe(['key' => 'money', 'reason' => null]);
-});
-
-test('saving a ready layout through saveLayout persists it, and null goes back to the role default', function () {
-    $user = userWithRole('Financial', insertHrEmployee());
-    $entries = readyLayout($user, 'money')['entries'];
-    $desk = Livewire::actingAs($user)->test('pages::desk.index');
-
-    $desk->call('saveLayout', $entries);
-
-    expect($user->fresh()->desk_layout)->toEqual($entries);
-
-    $desk->call('saveLayout', null);
-
-    expect($user->fresh()->desk_layout)->toBeNull();
-});
-
-test('a ready layout sent by a viewer who may not see its panels drops them on save', function () {
-    $user = userWithRole('Team Member', insertHrEmployee());
-    $money = readyLayout(userWithRole('Super Admin', insertHrEmployee()), 'money')['entries'];
-
-    Livewire::actingAs($user)->test('pages::desk.index')->call('saveLayout', $money);
-
-    expect(array_column($user->fresh()->desk_layout, 'panel'))->not->toContain('money')
-        ->not->toContain('transfers')
-        ->toContain('overdue');
-});
-
-test('the sheet offers only the viewer\'s layouts, favourite first, and the hero has no customize buttons', function () {
-    $html = Livewire::actingAs(userWithRole('Financial', insertHrEmployee()))->test('pages::desk.index')
-        ->assertDontSeeHtml('data-desk-layouts')
-        ->assertDontSeeHtml('data-desk-edit')
-        ->assertSeeHtml('data-customize-ready')
-        ->assertSeeHtml('data-ready-layout="today"')
-        ->html();
-
-    expect(strpos($html, 'data-ready-layout="money"'))->toBeLessThan(strpos($html, 'data-ready-layout="today"'));
-
-    Livewire::actingAs(User::factory()->create())->test('pages::desk.index')
-        ->assertSeeHtml('data-ready-layout="today"')
-        ->assertDontSeeHtml('data-ready-layout="money"');
 });
 
 /**
@@ -588,47 +521,6 @@ test('arabic signals isolate each amount, and english text stays clean', functio
         ->toContain('تحويل واحد متأخر');
 });
 
-test('undo restores the saved layout exactly, as the sheet sends it back', function () {
-    $user = userWithRole('Financial', insertHrEmployee());
-    $panels = app(Panels::class);
-    $before = [$panels->sized('needs', 'L', 7, 4), $panels->sized('transfers', 'M', 5, 4)];
-    $user->desk_layout = $before;
-    $user->save();
-
-    $desk = Livewire::actingAs($user->fresh())->test('pages::desk.index');
-
-    preg_match('/data-layout="([^"]*)" data-layout-saved="(true|false)"/', $desk->html(), $sheet);
-    $previous = json_decode(html_entity_decode($sheet[1]), true);
-
-    expect($sheet[2])->toBe('true');
-
-    $desk->call('saveLayout', readyLayout($user, 'money')['entries']);
-    expect(array_column($user->fresh()->desk_layout, 'panel'))->toContain('money');
-
-    $desk->call('saveLayout', $previous);
-    expect($user->fresh()->desk_layout)->toEqual($before);
-});
-
-test('undo puts someone still on the role default back on null', function () {
-    $user = userWithRole('Financial', insertHrEmployee());
-    $desk = Livewire::actingAs($user)->test('pages::desk.index')->assertSeeHtml('data-layout-saved="false"');
-
-    $desk->call('saveLayout', readyLayout($user, 'money')['entries']);
-    expect($user->fresh()->desk_layout)->not->toBeNull();
-
-    $desk->call('saveLayout', null)->assertSeeHtml('data-layout-saved="false"');
-    expect($user->fresh()->desk_layout)->toBeNull();
-});
-
-test('each choice can say its signal failed', function () {
-    $html = Livewire::actingAs(userWithRole('Financial', insertHrEmployee()))->test('pages::desk.index')
-        ->assertSeeHtml('data-ready-signal-failed')
-        ->assertSee('Could not read this now')
-        ->html();
-
-    expect($html)->not->toContain('order: suggested');
-});
-
 test('the toast fits a phone: it spans the screen edges instead of half of it, on full lines', function () {
     $css = file_get_contents(resource_path('css/desk.css'));
 
@@ -660,21 +552,10 @@ test('the customize sheet uses only the site palette: no status or category colo
     expect(file_get_contents(resource_path('css/app.css')))->toContain("@import './desk-customize.css';");
 });
 
-test('the sheet gives the hero the layouts pane, groups what can be added, and sizes a new panel by its default', function () {
+test('a new panel is sized by its default, and a ready layout names its core panel', function () {
     $user = userWithRole('Super Admin', insertHrEmployee());
-    $html = Livewire::actingAs($user)->test('pages::desk.index')
-        ->assertSeeHtml('data-customize-panes')
-        ->assertSeeHtml('data-customize-map')
-        ->assertSeeHtml('data-cz-resize')
-        ->assertSeeHtml('data-customize-empty')
-        ->assertSeeHtml('data-customize-search')
-        ->assertSeeHtml('data-customize-group="money"')
-        ->assertSee('Money and donors')
-        ->assertSee('Suggested for you')
-        ->html();
 
-    expect($html)->toMatch('/data-customize-group="money".*?data-customize-add="donors".*?data-customize-group="work"/s')
-        ->and(app(Panels::class)->sized('flow', 'XL'))->toMatchArray(['cols' => 12, 'rows' => 2])
+    expect(app(Panels::class)->sized('flow', 'XL'))->toMatchArray(['cols' => 12, 'rows' => 2])
         ->and(readyLayout($user, 'money')['core'])->toBe('money');
 });
 

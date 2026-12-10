@@ -142,7 +142,10 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     ];
 @endphp
 
-<div data-desk x-on:dk-desk-changed.window="$wire.$refresh()">
+<div data-desk>
+    {{-- What stands for each page on the home screen (route => tile key): the sidebar's "+" and drags read it (desk-items.js, desk-drop.js). --}}
+    <script type="application/json" data-home-routes>@json(app(Panels::class)->itemsForRoutes($user))</script>
+
     @vite('resources/js/home/home-screen.js')
 
     {{-- Pages opened from the home screen load as tabs here, the home screen itself staying the first tab. --}}
@@ -169,7 +172,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
                             class="flex h-8 items-center gap-1.5 rounded-control px-3 text-small font-semibold text-ink hover:bg-hover">
                         <x-home.ic name="reset" class="size-4 text-ink-2" />{{ __('home.reset') }}
                     </button>
-                    <button type="button" x-ref="add" x-on:click="openGallery()" x-bind:disabled="addable().length === 0"
+                    <button type="button" x-ref="add" data-desk-add x-on:click="openGallery()" x-bind:disabled="addable().length === 0"
                             class="flex h-8 items-center gap-1.5 rounded-control border border-line bg-card px-3 text-small font-semibold text-ink hover:bg-hover disabled:opacity-50">
                         <x-home.ic name="layout" class="size-4 text-ink-2" />{{ __('home.add') }}
                     </button>

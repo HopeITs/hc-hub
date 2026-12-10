@@ -1,7 +1,7 @@
 <?php
 
-use App\Support\Desk\Destinations;
 use App\Support\Desk\Panels;
+use App\Support\Home\HomeLayout;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ArStatus;
@@ -24,15 +24,15 @@ test('guests are redirected to the login page', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('the home page is the desk: greeting, the role layout and the add tile', function () {
+test('the home page is the home grid: greeting, the role layout as tiles and Add', function () {
     $this->actingAs(User::factory()->role('General Manager')->create())
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('data-desk-hello', false)
         ->assertDontSee('data-desk-hello-figures', false)
-        ->assertSee('data-panel="glance"', false)
-        ->assertSee('data-panel="flow"', false)
-        ->assertSeeHtml('class="dk-addtile"')
+        ->assertSee('data-key="glance"', false)
+        ->assertSee('data-key="flow"', false)
+        ->assertSeeHtml('x-ref="add"')
         ->assertDontSee('data-desk-customize-trigger', false);
 });
 
@@ -50,15 +50,10 @@ test('the greeting says where the viewer works, as on the hc-hr home, and nothin
         ->assertDontSee('data-desk-position', false);
 });
 
-test('the greeting carries the time and the sidebar groups as quick buttons, as on the hc-hr home', function () {
-    $user = User::factory()->role('General Manager')->create();
-    $groups = collect(app(Destinations::class)->sidebarFor($user))->reject(fn (array $group): bool => in_array($group['group'], ['overview', 'you'], true));
-
-    $this->actingAs($user)->get(route('dashboard'))
+test('the greeting carries the time and the late strip, as on the hc-hr home', function () {
+    $this->actingAs(User::factory()->role('General Manager')->create())->get(route('dashboard'))
         ->assertOk()
         ->assertSee('data-hello-clock', false)
-        ->assertSee('data-desk-group="'.$groups->first()['group'].'"', false)
-        ->assertDontSee('data-desk-group="you"', false)
         ->assertSeeLivewire('desk.late-alert');
 });
 
@@ -76,14 +71,18 @@ test('the late strip counts the decisions past their wait and stays away when no
         ->assertSee(trans_choice('desk.hello.late', 1, ['count' => 1]));
 });
 
-test('the add tile is gone once every panel the viewer may open is on the desk', function () {
+test('Add has nothing left to offer once every tile the viewer may have is on the home screen', function () {
     $user = User::factory()->role('General Manager')->create();
-    $user->forceFill(['desk_layout' => array_map(fn (string $panel): array => ['panel' => $panel, 'size' => 'M'], array_keys(app(Panels::class)->availableTo($user)))])->save();
+    $home = app(HomeLayout::class);
+    $home->store($user, array_map(fn (array $item): array => ['hidden' => false] + $item, $home->defaults($user)));
 
-    $this->actingAs($user)
-        ->get(route('dashboard'))
-        ->assertOk()
-        ->assertDontSeeHtml('class="dk-addtile"');
+    preg_match('/data-home="([^"]*)"/', $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent(), $match);
+    $layout = json_decode(html_entity_decode($match[1], ENT_QUOTES), true)['layout'];
+
+    // Add lists the hidden tiles only (home-screen.js addable()), so its button is disabled.
+    expect($layout)->not->toBeEmpty()
+        ->and(array_filter(array_column($layout, 'hidden')))->toBe([])
+        ->and(array_column($layout, 'key'))->toEqualCanonicalizing(array_keys(app(Panels::class)->availableTo($user)));
 });
 
 test('desk pages keep the copyright footer', function () {

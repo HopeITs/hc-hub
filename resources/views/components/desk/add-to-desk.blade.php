@@ -14,7 +14,7 @@
         $pageButton => ['label' => __('desk-workspace.add.as_button'), 'hint' => __('desk-workspace.add.as_button_hint')],
         $action['id'] ?? null => ['label' => __('desk-workspace.add.as_action', ['action' => $action['label'] ?? '']), 'hint' => __('desk-workspace.add.as_action_hint')],
     ])->filter(fn (array $choice, string $id): bool => $id !== '' && isset($library[$id]))->all();
-    $placed = $choices === [] ? [] : array_values(array_intersect(array_keys($choices), array_column($deskPanels->layoutFor($deskUser), 'panel')));
+    $placed = $choices === [] ? [] : array_values(array_intersect(array_keys($choices), app(\App\Support\Home\HomeLayout::class)->shown($deskUser)));
     $texts = [
         'added' => __('desk-workspace.add.added', ['item' => '__I__']),
         'removed' => __('desk-workspace.add.removed', ['item' => '__I__']),
