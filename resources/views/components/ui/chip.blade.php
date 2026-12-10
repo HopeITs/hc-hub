@@ -20,9 +20,11 @@
      is an x-ui.tag. --}}
 @php
     $chipTone = $tone instanceof \App\Enums\StatusTone ? $tone : (\App\Enums\StatusTone::tryFrom((string) $tone) ?? \App\Enums\StatusTone::Neutral);
+    $chipIcon = $icon ?? $chipTone->icon();
 @endphp
 
-<span {{ $attributes->class('ui-chip '.$chipTone->badgeClasses()) }} data-tone="{{ $chipTone->value }}">
-    <flux:icon :icon="$icon ?? $chipTone->icon()" variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
+{{-- data-icon lets the hc-hr look (ui-hr.css) draw a refusal (x-circle) as stopped rather than late. --}}
+<span {{ $attributes->class('ui-chip '.$chipTone->badgeClasses()) }} data-tone="{{ $chipTone->value }}" data-icon="{{ $chipIcon }}">
+    <flux:icon :icon="$chipIcon" variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
     {{ $slot }}
 </span>

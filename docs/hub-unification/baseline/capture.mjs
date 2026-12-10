@@ -13,11 +13,11 @@
  *   node capture.mjs --base http://127.0.0.1:8020 --pages hc-hr-pages.json \
  *        --out ../../../storage/app/ui-baseline/hc-hr --email super-admin@hopehr.test \
  *        --puppeteer C:/xampp/htdocs/hc-hr-ref/node_modules/puppeteer \
- *        [--only employees.index,leaves.index] [--langs en,ar] [--runs 3] [--role super-admin] [--states light-open] [--chrome path/to/chrome.exe]
+ *        [--only employees.index,leaves.index] [--langs en,ar] [--runs 3] [--role super-admin] [--states light-open] [--tall 2600] [--chrome path/to/chrome.exe]
  * The password is read from the CAPTURE_PASSWORD environment variable.
  *
  * Locale: English has no URL prefix, Arabic is /ar/... (hc-hr, hideDefaultLocaleInURL).
- * Theme: localStorage "hopehr-theme". Sidebar: window.hcSidebarOpen before load.
+ * Theme: localStorage "hopehr-theme" (hc-hr) and "flux.appearance" (hub). Sidebar: window.hcSidebarOpen before load.
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -104,9 +104,10 @@ for (const lang of langs) {
         const context = await browser.createBrowserContext();
         await signIn(context, lang);
         const page = await context.newPage();
-        await page.setViewport({ width: state.width, height: state.height, isMobile: !!state.mobile, hasTouch: !!state.mobile });
+        // --tall: a page that scrolls inside its layout (the hub) only shows in full with a tall window.
+        await page.setViewport({ width: state.width, height: args.tall && !state.mobile ? Number(args.tall) : state.height, isMobile: !!state.mobile, hasTouch: !!state.mobile });
         await page.evaluateOnNewDocument((theme, sidebarOpen) => {
-            try { localStorage.setItem('hopehr-theme', theme); } catch (e) {}
+            try { localStorage.setItem('hopehr-theme', theme); localStorage.setItem('flux.appearance', theme); } catch (e) {}
             window.hcSidebarOpen = sidebarOpen;
         }, state.theme, state.sidebar);
         page.on('pageerror', (error) => errors.push({ lang, state: state.key, url: page.url(), error: String(error.message).slice(0, 300) }));

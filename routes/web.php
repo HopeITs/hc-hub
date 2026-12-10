@@ -11,6 +11,7 @@ use App\Http\Controllers\SwitchLocaleController;
 use App\Http\Controllers\SwitchViewAsRoleController;
 use App\Http\Controllers\ToggleDeskItemController;
 use App\Http\Controllers\ToggleNavPinController;
+use App\Http\Controllers\UiSheetController;
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,8 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
     Route::post('desk/items', ToggleDeskItemController::class)->middleware('throttle:desk')->name('desk.items.toggle');
 
     Route::livewire('home', 'pages::desk.index')->name('dashboard');
+
+    Route::get('_ui', UiSheetController::class)->name('ui-sheet');
 
     Route::livewire('waiting-on-me', 'pages::waiting.index')->name('waiting.index');
 

@@ -19,7 +19,7 @@
     $tagTone = $tone instanceof \App\Enums\StatusTone ? $tone : (\App\Enums\StatusTone::tryFrom((string) $tone) ?? \App\Enums\StatusTone::Neutral);
 @endphp
 
-<span {{ $attributes->class('ui-tag '.$tagTone->badgeClasses()) }} data-tone="{{ $tagTone->value }}">
+<span {{ $attributes->class('ui-tag '.$tagTone->badgeClasses()) }} data-tone="{{ $tagTone->value }}"@if ($icon !== null) data-icon="{{ $icon }}"@endif>
     @if ($icon !== null)
         <flux:icon :icon="$icon" variant="micro" class="size-3 shrink-0" aria-hidden="true" />
     @endif

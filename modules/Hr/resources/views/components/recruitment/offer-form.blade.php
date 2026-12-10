@@ -16,7 +16,7 @@
     @endif
 
     @if ($differs !== [])
-        <p class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+        <p class="rounded-md border border-line-strong bg-surface-2 p-3 text-sm text-ink">
             {{ __('hr_recruitment.applicant_ui.offers.differs_from_request') }}
             {{ collect($differs)->map(fn (string $field): string => __('hr_recruitment.applicant_ui.offers.'.($differLabels[$field] ?? $field)))->implode(', ') }}
         </p>

@@ -86,7 +86,7 @@ final class FluxMarkup
         [$shape, $iconSize] = $quiet ? ['ui-tag', 'size-3'] : ['ui-chip', 'size-3.5'];
 
         return new HtmlString(
-            '<span class="'.$shape.' '.$tone->badgeClasses().($extraClass === '' ? '' : ' '.e($extraClass)).'" data-tone="'.$tone->value.'">'
+            '<span class="'.$shape.' '.$tone->badgeClasses().($extraClass === '' ? '' : ' '.e($extraClass)).'" data-tone="'.$tone->value.'" data-icon="'.e($case->icon()).'">'
             .self::icon($case->icon(), 'micro', $iconSize.' shrink-0')
             .'<span class="truncate">'.e($case->label()).'</span></span>'
         );

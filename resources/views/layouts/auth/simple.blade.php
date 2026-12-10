@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Enums\Locale::current()->direction() }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Enums\Locale::current()->direction() }}"@if (config('ui-switch.foundation')) class="ui-hr"@endif>
     <head>
         @include('partials.head')
         {{-- A Desk tab whose session ran out lands here: sign in again on the whole window, not inside the tab. --}}
