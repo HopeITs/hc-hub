@@ -56,8 +56,6 @@ trait ManagesEmployeeForm
      */
     public const TABS = ['information', 'contact', 'education', 'courses', 'experience', 'relatives', 'badges', 'checklist', 'attachments', 'items', 'contracts_history', 'leave', 'card', 'entitlements', 'journeys'];
 
-    private const DATE_FIELDS = ['dob', 'actual_dob', 'joined_at', 'board_member_started_at', 'board_member_end_at'];
-
     #[Locked]
     public ?int $employeeId = null;
 
@@ -104,7 +102,7 @@ trait ManagesEmployeeForm
     protected function fillEmployeeForm(?Employee $employee): void
     {
         $this->employeeId = $employee?->id;
-        $this->isBoardMember = (bool) ($employee?->is_board_member ?? false);
+        $this->isBoardMember = (bool) $employee?->is_board_member;
 
         foreach (self::FIELDS as $field) {
             $value = $employee?->getAttribute($field);
@@ -248,7 +246,6 @@ trait ManagesEmployeeForm
      */
     protected function employeeRules(bool $complete): array
     {
-        $choice = fn (string $enum): array => [$complete ? 'required' : 'nullable', Rule::enum($enum)];
         $isSyrian = (int) ($this->form['nationality'] ?? 0) === Nationality::Syrian->value;
 
         return [
@@ -265,7 +262,7 @@ trait ManagesEmployeeForm
             'form.national_number' => ['required', 'string', $isSyrian ? 'digits:11' : 'max:255', $this->nationalNumberIsFree(...)],
             'form.nationality' => ['nullable', Rule::enum(Nationality::class)],
             'form.gender' => [$complete ? 'required' : 'nullable', Rule::in([Gender::Male->value, Gender::Female->value])],
-            'form.marital_status' => $choice(MaritalStatus::class),
+            'form.marital_status' => [$complete ? 'required' : 'nullable', Rule::enum(MaritalStatus::class)],
             'form.children' => ['nullable', 'integer', 'min:0'],
             'form.dob' => ['nullable', 'date'],
             'form.actual_dob' => ['nullable', 'date'],

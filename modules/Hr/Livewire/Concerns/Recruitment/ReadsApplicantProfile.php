@@ -39,6 +39,11 @@ use Modules\Hr\Support\Recruitment\StaffPicker;
  * constrained to this applicant: a record outside it is a 404, never a 403,
  * so guessing ids does not reveal which exist. The policies read relations,
  * so the ones they need are set on each record here instead of lazy-loading.
+ *
+ * @property int $applicantId page property
+ * @property-read RecruitmentApplicant $applicant  #[Computed] applicant()
+ * @property-read Collection<int, RecruitmentApplication> $applications  #[Computed] applications()
+ * @property-read array<string, mixed> $profile  #[Computed] profile()
  */
 trait ReadsApplicantProfile
 {
@@ -225,7 +230,11 @@ trait ReadsApplicantProfile
             ->get();
     }
 
-    /** The applications a note may be written about (normal scope only). @return Collection<int, RecruitmentApplication> */
+    /**
+     * The applications a note may be written about (normal scope only).
+     *
+     * @return Collection<int, RecruitmentApplication>
+     */
     #[Computed]
     public function noteApplications(): Collection
     {
@@ -326,6 +335,7 @@ trait ReadsApplicantProfile
     /**
      * Each file's stored document, in one query.
      *
+     * @param  \Illuminate\Support\Collection<int, RecruitmentApplicantFile>  $files
      * @return array<int, HrMedia> file id => media
      */
     private function documentMedia(\Illuminate\Support\Collection $files): array
@@ -362,7 +372,7 @@ trait ReadsApplicantProfile
         $none = __('hr_recruitment.applicant_ui.application_answers.no_answer');
         $sections = [];
 
-        foreach ($forms->normalizeFields((array) ($application->formVersion?->fields_json ?? [])) as $field) {
+        foreach ($forms->normalizeFields((array) ($application->formVersion->fields_json ?? [])) as $field) {
             if (in_array($field['key'], ['privacy_consent', 'response_copy'], true)) {
                 continue;
             }
@@ -375,7 +385,7 @@ trait ReadsApplicantProfile
             ];
 
             $value = $field['type'] === 'file'
-                ? $files->get($field['key'], collect())->map(fn (RecruitmentApplicantFile $file): string => (string) ($media[$file->getKey()]?->name ?? '') ?: __('hr_recruitment.applicant_ui.application_answers.file_uploaded'))->implode(__('hr_recruitment.applicant_ui.list_separator'))
+                ? $files->get($field['key'], collect())->map(fn (RecruitmentApplicantFile $file): string => (string) (($media[$file->getKey()] ?? null)?->name) ?: __('hr_recruitment.applicant_ui.application_answers.file_uploaded'))->implode(__('hr_recruitment.applicant_ui.list_separator'))
                 : $this->formatAnswer($field, $answers->get($field['key'])?->answer_json['value'] ?? null, $locale);
 
             $sections[$sectionKey]['answers'][] = [
@@ -412,7 +422,8 @@ trait ReadsApplicantProfile
     /** @param array<string, mixed> $field */
     private function formatOption(array $field, mixed $value, string $locale): string
     {
-        $option = collect($field['options'] ?? [])->firstWhere('value', $value);
+        $options = $field['options'] ?? [];
+        $option = collect(is_array($options) ? $options : [])->firstWhere('value', $value);
 
         return trim((string) ($option !== null ? $this->localized((array) ($option['label'] ?? []), $locale) : ($value ?? '')));
     }

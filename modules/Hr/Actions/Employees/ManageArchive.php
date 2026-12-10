@@ -150,7 +150,7 @@ class ManageArchive
             $ids = [...$ids, ...$frontier];
         }
 
-        HrMedia::for(HrMedia::FOLDER, $ids, self::COLLECTION)->each(function (object $media): void {
+        HrMedia::for(HrMedia::FOLDER, array_values($ids), self::COLLECTION)->each(function (object $media): void {
             $this->policySync->deleted((int) $media->id);
             HrMedia::delete((int) $media->id);
         });

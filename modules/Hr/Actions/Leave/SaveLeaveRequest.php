@@ -300,9 +300,9 @@ final class SaveLeaveRequest
     private function validate(LeaveRequestDraft $draft, Employee $employee, ?LeaveRequest $editing, bool $mayBackdate = false): Contract
     {
         $contract = LeaveContext::contractOf((int) $employee->id);
-        $alternatives = array_map(intval(...), app(LeaveAlternativeEmployees::class)
+        $alternatives = array_values(array_map(intval(...), app(LeaveAlternativeEmployees::class)
             ->choices($employee, $draft->window(), $editing?->alternative_employee_id === null ? null : (int) $editing->alternative_employee_id)
-            ->modelKeys());
+            ->modelKeys()));
 
         $eligibility = function (string $attribute, mixed $value, \Closure $fail) use ($employee, $editing, $contract): void {
             // An edit that keeps its stored balance is not asked again.

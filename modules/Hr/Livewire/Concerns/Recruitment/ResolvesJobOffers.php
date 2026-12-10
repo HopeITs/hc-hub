@@ -35,6 +35,6 @@ trait ResolvesJobOffers
     /** A person's name for the history lines; the hub's User::name falls back to the email. */
     protected static function personName(mixed $user): string
     {
-        return $user?->name ?? '—';
+        return $user->name ?? '—';
     }
 }

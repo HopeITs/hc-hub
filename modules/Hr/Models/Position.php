@@ -38,6 +38,7 @@ use Modules\Hr\Models\Concerns\HasTranslation;
  * @property int $exist_emp
  * @property bool $is_active
  * @property bool $is_critical
+ * @property array<int, mixed>|null $onboarding_electronics checklist item ids; null = every electronics item
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *

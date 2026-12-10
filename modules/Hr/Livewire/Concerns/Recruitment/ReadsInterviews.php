@@ -19,7 +19,11 @@ use Modules\Hr\Models\RecruitmentInterview;
  */
 trait ReadsInterviews
 {
-    /** The columns a list row, a board card and a calendar chip read. */
+    /**
+     * The columns a list row, a board card and a calendar chip read.
+     *
+     * @return list<string>
+     */
     protected function interviewColumns(): array
     {
         return [
@@ -76,10 +80,10 @@ trait ReadsInterviews
             return [];
         }
 
-        return User::query()->whereKey($userIds)
+        return array_fill_keys(User::query()->whereKey($userIds)
             ->whereHas('employee', fn (Builder $employee): Builder => $employee->where('is_active', true))
             ->pluck('id')
-            ->mapWithKeys(fn ($id): array => [(int) $id => true])
-            ->all();
+            ->map(fn ($id): int => (int) $id)
+            ->all(), true);
     }
 }

@@ -24,6 +24,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * employees, the count behind each view, and the CSV export.
  *
  * Contract columns are listed by hand everywhere: pay is never selected here.
+ *
+ * @property-read LengthAwarePaginator<int, Employee> $employees  #[Computed] employees()
+ * @property string $search page filter
+ * @property string $view page filter
+ * @property string $city page filter
+ * @property string $program page filter
+ * @property string $department page filter
  */
 trait ReadsEmployeeDirectory
 {
@@ -91,7 +98,7 @@ trait ReadsEmployeeDirectory
             return [];
         }
 
-        return app(WorkPresence::class)->for($viewer, $this->employees->modelKeys());
+        return app(WorkPresence::class)->for($viewer, $this->employees->items());
     }
 
     /**

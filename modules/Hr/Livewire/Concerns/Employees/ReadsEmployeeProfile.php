@@ -31,6 +31,13 @@ use Modules\Hr\Support\Employees\WorkPresence;
  * The access flags are worked out on the server on every request (they are
  * #[Locked] and recomputed in hydrate): self, HR in the employee's city, the
  * general manager, a direct manager, or simply a colleague.
+ *
+ * @property-read Employee $employee  #[Computed] employee()
+ * @property-read Collection<int, Contract> $contracts  #[Computed] contracts()
+ * @property-read Contract|null $currentContract  #[Computed] currentContract()
+ * @property-read Collection<int, Education> $educations  #[Computed] educations()
+ * @property-read Collection<int, Experience> $experiences  #[Computed] experiences()
+ * @property-read Collection<int, Course> $courses  #[Computed] courses()
  */
 trait ReadsEmployeeProfile
 {
@@ -289,7 +296,7 @@ trait ReadsEmployeeProfile
             'experience' => [HrMedia::EXPERIENCE, $this->experiences],
             'course' => [HrMedia::COURSE, $this->courses],
         ] as $kind => [$type, $rows]) {
-            foreach (HrMedia::for($type, $rows->modelKeys(), 'file') as $media) {
+            foreach (HrMedia::for($type, array_values(array_map('intval', $rows->modelKeys())), 'file') as $media) {
                 $files[$kind.':'.$media->model_id] = (int) $media->id;
             }
         }

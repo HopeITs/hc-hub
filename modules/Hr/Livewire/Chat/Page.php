@@ -75,7 +75,7 @@ class Page extends Component
         return view('hr::chat.page', [
             'chats' => $chats,
             'colleagues' => trim($this->search) !== ''
-                ? $directory->people($viewer, $this->search, 8, $chats->pluck('other_user_id')->filter()->all())
+                ? $directory->people($viewer, $this->search, 8, array_values($chats->map(fn (array $chat): ?int => $chat['other_user_id'])->filter()->all()))
                 : collect(),
         ])->title(__('hr_chat.ui.chats'));
     }

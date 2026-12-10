@@ -138,11 +138,11 @@ trait ManagesContractForm
             $this->form['type'] = (string) ContractTypeEnum::FullTime->value;
         }
 
-        $this->tiers = $this->payHidden ? [] : $contract->payTiers()
+        $this->tiers = $this->payHidden ? [] : array_values($contract->payTiers()
             ->orderBy('sort_order')
             ->get(['condition_en', 'condition_ar', 'amount'])
             ->map(fn ($tier): array => ['condition_en' => (string) $tier->condition_en, 'condition_ar' => (string) $tier->condition_ar, 'amount' => (string) $tier->amount])
-            ->all();
+            ->all());
     }
 
     protected function fillFromRenewal(Contract $source): void
@@ -243,8 +243,9 @@ trait ManagesContractForm
 
     public function removeTier(int $index): void
     {
-        unset($this->tiers[$index]);
-        $this->tiers = array_values($this->tiers);
+        $tiers = $this->tiers;
+        unset($tiers[$index]);
+        $this->tiers = array_values($tiers);
     }
 
     /**

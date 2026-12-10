@@ -14,6 +14,9 @@ use Modules\Hr\Support\Employees\HrAccess;
  * Who may open an HR statistics page and which governorates its figures
  * cover: statistics.view (administrators pass), narrowed to the cities a
  * regional HR role looks after, as on the Desk's statistics page.
+ *
+ * @property-read list<int>|null $scope  #[Computed] scope()
+ * @property-read array<int, string> $cityOptions  #[Computed] cityOptions()
  */
 trait ReadsStatisticsScope
 {

@@ -7,7 +7,6 @@ namespace Modules\Hr\Support\Search;
 use App\Support\Like;
 use App\Support\Modules\Contracts\SearchSource;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\MailList;
 
@@ -49,7 +48,7 @@ final class MailListSearchSource implements SearchSource
         }
 
         return array_values(MailList::query()
-            ->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
+            ->where(Like::everyWord($term, fn (Builder $fields, string $word) => $fields
                 ->where(Like::word('name', $word))
                 ->orWhere(Like::word('address', $word)), acrossLayouts: false))
             ->orderBy('position')

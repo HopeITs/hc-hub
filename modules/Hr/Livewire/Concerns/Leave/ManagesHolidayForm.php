@@ -21,6 +21,8 @@ use Modules\Hr\Support\Leave\HolidayProjects;
  * The add/edit holiday dialog, shared by the holidays page and the team
  * calendar (which opens it on a day). The project picker and the rules both
  * come from HolidayProjects; the write goes through SaveHoliday.
+ *
+ * @property-read bool $isNationalHr  #[Computed] isNationalHr()
  */
 trait ManagesHolidayForm
 {
@@ -107,7 +109,7 @@ trait ManagesHolidayForm
             'name_ar' => (string) $holiday->name_ar,
             'scope' => $holiday->scope,
             'kind' => $holiday->kind,
-            'projects' => $holiday->projects->map(fn (HolidayProject $link): string => $link->program_id.':'.$link->city_id)->values()->all(),
+            'projects' => array_values($holiday->projects->map(fn (HolidayProject $link): string => $link->program_id.':'.$link->city_id)->all()),
             'start_date' => (string) $holiday->start_date->toDateString(),
             'end_date' => (string) $holiday->end_date->toDateString(),
             'is_recurring' => $holiday->is_recurring,

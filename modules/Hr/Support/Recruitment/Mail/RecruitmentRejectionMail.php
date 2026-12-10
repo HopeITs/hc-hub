@@ -34,7 +34,7 @@ class RecruitmentRejectionMail extends Mailable
         $position = $this->application->campaign?->vacancy?->position;
 
         return new Content(
-            markdown: 'mail.recruitment.rejection',
+            markdown: 'hr::mail.recruitment.rejection',
             with: [
                 'name' => $this->application->applicant?->full_name,
                 'positionAr' => $position?->title_ar,

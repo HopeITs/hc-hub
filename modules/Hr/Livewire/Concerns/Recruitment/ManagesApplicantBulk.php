@@ -187,7 +187,11 @@ trait ManagesApplicantBulk
         $this->tagCall(fn () => $tags->restore($this->viewer(), $tag));
     }
 
-    /** The shared tags with how often each is used inside the viewer's scope (manage-tags only). */
+    /**
+     * The shared tags with how often each is used inside the viewer's scope (manage-tags only).
+     *
+     * @return Collection<int, RecruitmentTag>
+     */
     #[Computed]
     public function managedTags(): Collection
     {
@@ -224,12 +228,11 @@ trait ManagesApplicantBulk
     /** @return list<int> */
     private function selectedIds(): array
     {
-        return collect($this->selected)
-            ->filter(fn ($id): bool => is_scalar($id) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false)
+        return array_values(collect($this->selected)
+            ->filter(fn ($id): bool => filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false)
             ->map(fn ($id): int => (int) $id)
             ->unique()
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -260,10 +263,10 @@ trait ManagesApplicantBulk
         Gate::authorize('bulkReject', RecruitmentApplication::class);
 
         $result = $statuses->bulkReject($this->viewer(), $ids, $this->bulkReasonCode, $this->bulkReason, $this->bulkNotify);
-        $lines = [__('hr_recruitment.applicant_ui.decisions.bulk_done', ['count' => $result['rejected'] ?? 0])];
+        $lines = [__('hr_recruitment.applicant_ui.decisions.bulk_done', ['count' => $result['rejected']])];
 
         foreach (['already_rejected', 'ineligible', 'out_of_scope', 'queued', 'already_notified', 'no_recipient', 'queue_failed'] as $key) {
-            if (($result[$key] ?? 0) > 0) {
+            if ($result[$key] > 0) {
                 $lines[] = __('hr_recruitment.applicant_ui.decisions.bulk_outcome.'.$key, ['count' => $result[$key]]);
             }
         }

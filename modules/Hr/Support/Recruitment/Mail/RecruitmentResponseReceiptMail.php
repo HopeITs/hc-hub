@@ -30,7 +30,7 @@ class RecruitmentResponseReceiptMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'mail.recruitment.response-receipt',
+            markdown: 'hr::mail.recruitment.response-receipt',
             with: [
                 'locale' => $this->preferredLocale(),
                 'name' => $this->application->applicant?->full_name,

@@ -24,6 +24,8 @@ use Modules\Hr\Support\Employees\ProfileEditNotifier;
  * employee. The employee edits every section here directly, with no approval,
  * and HR of their city is told what changed (ProfileEditNotifier); identity,
  * contracts and pay are no section at all.
+ *
+ * @property-read Employee $employee  #[Computed] employee() in ReadsEmployeeProfile
  */
 trait ManagesEmployeeProfile
 {

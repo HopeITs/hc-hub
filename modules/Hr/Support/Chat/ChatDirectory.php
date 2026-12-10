@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Support\Chat;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -16,6 +17,8 @@ use Modules\Hr\Support\ChatTime;
  * What the chat screens show about conversations and people: names, photos,
  * the last message, unread counts. Read-only, and always for one viewer, so
  * it only ever looks at that viewer's own conversations.
+ *
+ * @phpstan-type ChatSummary array{id: int, type: string, title: string, avatar: string|null, other_user_id: int|null, other_active: bool, other_last_seen: string|null, members: int, last_preview: string, last_mine: bool, last_at: CarbonImmutable|null, unread: int, pinned: bool, muted: bool, search_text: string}
  */
 class ChatDirectory
 {
@@ -24,18 +27,19 @@ class ChatDirectory
     /**
      * The viewer's chats for the list: pinned first, then newest activity.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, ChatSummary>
      */
     public function conversations(User $viewer, string $search = '', int $limit = 50): Collection
     {
         $query = $this->baseQuery($viewer)->limit($limit);
-        $items = $query->get()->map(fn (ChatConversation $c) => $this->present($viewer, $c));
+        $items = $query->get()->map(fn (ChatConversation $c): array => $this->present($viewer, $c));
 
         $search = trim(mb_strtolower($search));
 
         if ($search !== '') {
             // A person's name in either language, whatever the page is in.
-            $items = $items->filter(fn (array $item) => str_contains($item['search_text'], $search))->values();
+            $matches = fn (string $text): bool => str_contains($text, $search);
+            $items = $items->filter(fn (array $item): bool => $matches($item['search_text']))->values();
         }
 
         return $items;
@@ -44,7 +48,7 @@ class ChatDirectory
     /**
      * One chat, as the list and the tab show it, or null if not the viewer's.
      *
-     * @return array<string, mixed>|null
+     * @return ChatSummary|null
      */
     public function conversation(User $viewer, int $conversationId): ?array
     {
@@ -184,7 +188,7 @@ class ChatDirectory
             ->orderByDesc('messenger_conversations.id');
     }
 
-    /** @return array<string, mixed> */
+    /** @return ChatSummary */
     private function present(User $viewer, ChatConversation $conversation): array
     {
         $other = $conversation->isPrivate()

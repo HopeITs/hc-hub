@@ -44,7 +44,10 @@ trait ManagesRecruitmentRequestForm
     #[Locked]
     public ?int $requestId = null;
 
-    /** @param  array<string, mixed>  $data */
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     protected function withInitializedRequestSelects(array $data): array
     {
         return array_replace([
@@ -230,6 +233,7 @@ trait ManagesRecruitmentRequestForm
         ];
     }
 
+    /** @return array<string, mixed> */
     #[Computed]
     public function formView(): array
     {

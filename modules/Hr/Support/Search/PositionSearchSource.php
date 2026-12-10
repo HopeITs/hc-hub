@@ -7,7 +7,6 @@ namespace Modules\Hr\Support\Search;
 use App\Support\Like;
 use App\Support\Modules\Contracts\SearchSource;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Gate;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
@@ -54,7 +53,7 @@ final class PositionSearchSource implements SearchSource
         return array_values(Position::query()
             ->visible()
             ->select(['id', 'title_en', 'title_ar', 'city_id', 'max_emp', 'exist_emp'])
-            ->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
+            ->where(Like::everyWord($term, fn (Builder $fields, string $word) => $fields
                 ->where(Like::word('title_en', $word))
                 ->orWhere(Like::word('title_ar', $word)), acrossLayouts: false))
             ->orderBy('title_en')
