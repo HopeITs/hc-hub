@@ -140,54 +140,32 @@
     .dk-scope [data-desk-register-actions] [data-flux-button][class*="size-"] { width: 36px !important; padding-inline: 0 !important; }
 
     /*
-     * The register's own content wears the Desk's surfaces (desk.js
-     * .tbl-wrap/.tbl, .bcol, .cday): paper on the Desk ground, hairline
-     * borders, 12px corners, no drop shadows, small uppercase headings.
-     * Scoped to [data-desk-register] so pages outside a register keep their
-     * look until their stage.
+     * The register's tables wear hc-hr's table look: a white card with a
+     * hairline border, 12px corners and the e1 shadow; a soft grey heading
+     * row in sentence case (text-th, bold, ink-2); rows hover in the same grey.
+     * Scoped to [data-desk-register] because the Desk otherwise repaints
+     * panels with its own paper tokens.
      */
     [data-desk-register] [data-panel],
     [data-desk-register] [data-data-table] {
         border: 1px solid var(--color-panel-border);
         border-radius: var(--radius-panel);
         background: var(--paper);
-        box-shadow: none;
     }
-
-    [data-desk-register] [data-data-table] thead { background: var(--paper); }
-    [data-desk-register] [data-data-table] thead th {
-        font-size: var(--text-caption);
-        font-weight: 800;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-        color: var(--ink-3);
-        border-bottom: 1px solid var(--line-2);
-    }
-    [lang="ar"] [data-desk-register] [data-data-table] thead th { letter-spacing: 0; font-size: 12px; }
-    [data-desk-register] [data-data-table] tbody > tr { border-color: var(--line); }
-    [data-desk-register] [data-data-table] tbody > tr:hover { background: var(--tint); }
+    [data-desk-register] [data-panel] { box-shadow: none; }
 
     [data-desk-register] .register {
         --register-ground: var(--paper);
         --register-ink: var(--ink);
-        --register-muted: var(--ink-3);
+        --register-muted: var(--color-secondary-medium);
         --color-board-line: var(--line);
-        --color-board-head: var(--tint);
         border: 1px solid var(--line);
         border-radius: var(--radius-surface);
+        box-shadow: var(--shadow-e1);
         /* clip, never hidden: a hidden box is a scroll container, so the heading row stuck 4rem down inside the table (over its first rows) instead of under the app bar. */
         overflow: clip;
     }
     [data-desk-register] .register-scroll { border-block: 0; }
-    [data-desk-register] .register thead th {
-        background: var(--paper);
-        font-size: var(--text-caption);
-        font-weight: 800;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-        border-bottom-color: var(--line-2);
-    }
-    [lang="ar"] [data-desk-register] .register thead th { letter-spacing: 0; font-size: 12px; }
 
     /* Figures read as type on the page, not as boxed tiles. */
     [data-desk-register] [data-stat-tile] {

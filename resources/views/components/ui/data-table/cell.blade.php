@@ -5,7 +5,7 @@
 
 <td
     {{ $attributes->class([
-        '@max-3xl:flex @max-3xl:items-center @max-3xl:justify-between @max-3xl:gap-3 align-middle px-3.5 py-2.5 text-secondary-dark dark:text-ink',
+        '@max-3xl:flex @max-3xl:items-center @max-3xl:justify-between @max-3xl:gap-3 align-middle px-3 py-3 text-table text-ink',
         '@3xl:text-end' => $numeric,
     ]) }}
     @if ($label) data-label="{{ $label }}" @endif

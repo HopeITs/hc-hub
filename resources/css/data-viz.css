@@ -568,6 +568,17 @@
  * pinned; under 48rem each row stacks as labelled pairs.
  */
 @layer components {
+    /* x-ui.data-table body cells get hc-hr's 12px cell padding by default.
+       :where() keeps it at zero specificity, so a page's own px-/py- on a
+       <td> (or x-ui.data-table.cell) still wins. Phones stack rows as cards
+       (the table's @max-3xl), which pad themselves. */
+    @container (width >= 48rem) {
+        :where([data-data-table] > table > tbody > tr > td) {
+            padding: 0.75rem;
+            vertical-align: middle;
+        }
+    }
+
     .register {
         container-type: inline-size;
         --register-ground: var(--color-white);
@@ -593,7 +604,7 @@
         width: 100%;
         border-collapse: separate;
         border-spacing: 0;
-        font-size: 0.875rem;
+        font-size: var(--text-table);
     }
 
     .register-sm table { min-width: 56rem; }
@@ -612,10 +623,10 @@
     }
 
     .register thead th {
-        background: var(--color-board-head);
+        background: var(--color-ground);
         color: var(--register-muted);
-        font-size: 0.75rem;
-        font-weight: 600;
+        font-size: var(--text-th);
+        font-weight: 700;
         white-space: nowrap;
         vertical-align: middle;
     }

@@ -5,13 +5,13 @@
 
 {{-- Row actions: at most 2 visible icon buttons (view, edit) plus <x-ui.action-menu icon-only> for the rest; delete is always last inside the menu (`danger` slot). Reference: modules/Hr employees/_index-table. --}}
 
-<div data-data-table {{ $attributes->class('@container overflow-x-auto rounded-xl border border-board-line bg-board shadow-card dark:shadow-raised dark:border-transparent') }}>
-    <table class="w-full border-collapse text-start text-sm">
+<div data-data-table {{ $attributes->class('@container overflow-x-auto rounded-surface border border-board-line bg-board shadow-card dark:shadow-raised dark:border-transparent') }}>
+    <table class="w-full border-collapse text-start text-table">
         @if ($caption)
             <caption class="sr-only">{{ $caption }}</caption>
         @endif
-        <thead class="@max-3xl:hidden bg-board-head">
-            <tr class="[&>th]:type-label [&>th]:px-3.5 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-secondary-medium [&>th]:dark:text-ink-faint">
+        <thead class="@max-3xl:hidden border-b border-board-line bg-ground">
+            <tr class="[&>th]:text-th [&>th]:font-bold [&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-secondary-medium [&>th]:dark:text-ink-faint">
                 {{ $head }}
             </tr>
         </thead>
