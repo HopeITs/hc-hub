@@ -32,6 +32,7 @@ use Modules\Hr\Enums\LeaveRequestStatus;
 use Modules\Hr\Models\Concerns\HasTranslation;
 use Modules\Hr\Models\Concerns\PresentsEmployee;
 use Modules\Hr\Observers\HrStatisticsObserver;
+use Modules\Hr\Support\AboutMe\InterestSync;
 
 /**
  * @property int $id
@@ -68,6 +69,11 @@ use Modules\Hr\Observers\HrStatisticsObserver;
  * @property string|null $address_ar
  * @property string|null $skills
  * @property string|null $interests
+ * @property string|null $about_me "About me": a few lines the person writes about themselves
+ * @property string|null $ask_me_about
+ * @property string|null $fun_fact
+ * @property bool $about_shared colleagues see "About me" only when this is on
+ * @property bool $about_notify_matches tell the person when a sharing colleague adds an interest they have
  * @property bool $is_active
  * @property CarbonImmutable|null $archived_at when the employee left and was archived instead of deleted
  * @property int|null $archived_by the login that archived them
@@ -111,6 +117,8 @@ class Employee extends Model implements TracksActivity
             'joined_at' => 'date',
             'welcomed_at' => 'datetime',
             'is_active' => 'boolean',
+            'about_shared' => 'boolean',
+            'about_notify_matches' => 'boolean',
             'archived_at' => 'datetime',
             'is_board_member' => 'boolean',
             'children' => 'integer',
@@ -795,6 +803,20 @@ class Employee extends Model implements TracksActivity
                 $employee->digital_id_token ??= Str::random(64);
             }
         });
+
+        // The older interests list was edited (HR's form, the skills card): the
+        // shared tags on "About me" follow it. About me itself writes both.
+        static::saved(function (Employee $employee): void {
+            if ($employee->wasChanged('interests')) {
+                app(InterestSync::class)->fromColumn($employee);
+            }
+        });
+    }
+
+    /** @return BelongsToMany<Interest, $this> the interests and hobbies shared on "About me" */
+    public function interestTags(): BelongsToMany
+    {
+        return $this->belongsToMany(Interest::class, 'employee_interest')->withTimestamps();
     }
 
     /**

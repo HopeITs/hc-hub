@@ -458,6 +458,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                             <dd class="font-medium tabular-nums">{{ $date($offer->expires_at) }}</dd></div>
                     @endif
                 </dl>
+                @if ($current?->sent_at)
+                    {{-- The sent terms as hc-hr's letter, printed and handed over; nothing is emailed. --}}
+                    <div class="border-t border-panel-border p-4">
+                        <x-ui.button size="sm" icon="printer" :href="route('hr.recruitment.offers.letter', ['offerId' => $offer->id])" target="_blank" data-test="offer-letter">{{ __('hr_recruitment.applicant_ui.offers.letter.open') }}</x-ui.button>
+                        <p class="mt-2 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.letter.open_hint') }}</p>
+                    </div>
+                @endif
             </x-ui.panel>
 
             {{-- The candidate's answer, as HR received it: private to HR who manage offers. --}}

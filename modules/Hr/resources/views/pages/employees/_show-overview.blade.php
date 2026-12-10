@@ -57,6 +57,11 @@
     </x-ui.panel>
 
     <div class="flex min-w-0 flex-col gap-5">
+        {{-- "About me": the person's own space, first in the main column; it decides itself who may see it. --}}
+        @unless ($employee->isDraft())
+            <livewire:hr::employees.about-me :employee-id="$employee->id" :key="'about-me-'.$employee->id" />
+        @endunless
+
         <x-ui.panel :title="__('hr_employees.profile.work')">
             <dl class="grid gap-4 p-4 @2xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
                 <x-hr::employees.fact :label="__('hr_employees.fields.position')" :value="$position?->title" />

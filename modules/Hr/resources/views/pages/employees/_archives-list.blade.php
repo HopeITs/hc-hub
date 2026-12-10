@@ -47,7 +47,7 @@
     @foreach ($this->files as $file)
         @php
             $extension = HrMedia::extension($file);
-            $previewable = in_array($extension, ['pdf', 'jpg', 'jpeg', 'png'], true);
+            $previewable = in_array($extension, ['pdf', 'jpg', 'jpeg', 'png', ...\Modules\Hr\Support\Employees\OfficePreview::EXTENSIONS], true);
         @endphp
         <tr wire:key="file-{{ $file->id }}" data-archive-file="{{ $file->id }}">
             <td>

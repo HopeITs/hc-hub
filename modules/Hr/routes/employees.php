@@ -30,6 +30,11 @@ Route::prefix('hr')->name('hr.')->group(function (): void {
     Route::livewire('my-profile', 'hr::employees.show')
         ->name('employees.me');
 
+    // Open to everyone signed in, like the directory: only colleagues who share their "About me" are listed.
+    Route::livewire('employees/interests/{interest?}', 'hr::employees.interests')
+        ->whereNumber('interest')
+        ->name('employees.interests');
+
     Route::get('employee-files/{media}/download', EmployeeFileController::class)
         ->whereNumber('media')
         ->name('employees.files.download');

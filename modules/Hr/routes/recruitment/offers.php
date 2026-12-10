@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Hr\Support\Recruitment\Http\RecruitmentJobOfferLetterController;
 use Modules\Hr\Support\Recruitment\Http\RecruitmentJobOfferResponseEvidenceController;
 
 /*
@@ -20,6 +21,7 @@ Route::prefix('hr/recruitment/offers')->name('hr.recruitment.offers.')->group(fu
     Route::livewire('/{offerId}/edit', 'hr::recruitment.offers.form')->whereNumber('offerId')->name('edit');
     Route::livewire('/{offerId}/revise', 'hr::recruitment.offers.revise')->whereNumber('offerId')->name('revise');
     Route::livewire('/{offerId}/convert', 'hr::recruitment.offers.convert')->whereNumber('offerId')->name('convert');
+    Route::get('/{offerId}/letter', RecruitmentJobOfferLetterController::class)->whereNumber('offerId')->name('letter');
 });
 
 Route::livewire('hr/recruitment/applications/{applicationId}/offer/create', 'hr::recruitment.offers.form')

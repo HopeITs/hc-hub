@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'About me',
+    'lead' => 'A few lines about you, and what you enjoy. Colleagues with the same interests can find each other.',
+    'saved' => 'Your space was saved.',
+    'add' => 'Add',
+    'remove' => 'Remove :tag',
+    'suggestions' => 'Pick from the list, or type your own above',
+    'empty_self' => 'Nothing here yet. Add a few lines about yourself and what you enjoy, and see who shares it.',
+    'empty_other' => 'Nothing shared here yet.',
+    'in_common' => '{1} You both enjoy :count thing.|[2,*] You both enjoy :count things.',
+    'fields' => [
+        'about' => 'A few lines about me',
+        'about_placeholder' => 'Where you are from, what you care about, what a good day looks like…',
+        'ask' => 'Ask me about',
+        'ask_placeholder' => 'Gardening, Excel tricks, how to learn a language…',
+        'fun' => 'A thing most people do not know about me',
+        'fun_placeholder' => 'I have run a marathon…',
+        'interests' => 'Interests and hobbies',
+        'interests_placeholder' => 'Type one and press Enter',
+        'shared' => 'Share this space with my colleagues',
+        'shared_hint' => 'Off by default. When it is off, only you and HR see it.',
+        'notify' => 'Tell me when a colleague shares an interest I have',
+        'notify_hint' => 'At most one notification a day, only about colleagues who share their space.',
+    ],
+    'sharing' => [
+        'label' => 'Sharing "About me" with colleagues',
+        'on' => 'Shared with your colleagues.',
+        'off' => 'Only you and HR see this. Edit it to share with colleagues.',
+        'hr_only' => 'This person has not shared this space with colleagues. You see it as HR.',
+    ],
+    'colleagues' => [
+        'title' => 'Colleagues who share your interests',
+        'none' => 'No colleague who shares their space has the same interests yet.',
+        'add_first' => 'Add an interest to see who shares it.',
+    ],
+    'browse' => [
+        'title' => 'Shared interests',
+        'lead' => 'Pick an interest to see the colleagues who enjoy it.',
+        'link' => 'Browse all interests',
+        'all' => 'All interests',
+        'popular' => 'Interests colleagues share',
+        'empty' => 'No colleague has shared their space yet.',
+        'nobody' => 'Nobody shares this interest yet.',
+        'people' => '{0} Nobody yet|{1} :count colleague|[2,*] :count colleagues',
+    ],
+    'errors' => [
+        'too_long' => 'An interest can be at most :max characters.',
+        'too_many' => 'You can list at most :max interests.',
+    ],
+    'notify' => [
+        'line' => ':name shares your interests. You both enjoy: :interests.',
+    ],
+];

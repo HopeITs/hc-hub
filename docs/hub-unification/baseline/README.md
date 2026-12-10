@@ -17,6 +17,7 @@
 | [motion-keys-dialogs.md](motion-keys-dialogs.md) | حركات hc-hr ومددها ومنحنياتها، الاختصارات، النوافذ |
 | [speed.md](speed.md) | سرعة 63 صفحة مشتركة: hc-hr مقابل الـ hub |
 | [home-speed.md](home-speed.md) | التحميل الأول للرئيسية حتى تكتمل بطاقات الشاشة الأولى (المرحلة 4)، `home-speed.mjs` |
+| [gaps.md](gaps.md) | فحص يدوي للصفحات الـ 52 التي بقيت بلا مقابل أكيد: موجودة، مكرّرة، ناقصة، تحتاج قرار |
 | `hc-hr-pages.json` / `hub-pages.json` | قوائم الصفحات التي يزورها السكربت |
 | `*-timings-*.json` | القياسات الخام |
 | `capture.mjs` · `inventory.py` · `compare.py` | الأدوات، لإعادة القياس بعد كل مرحلة |

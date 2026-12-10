@@ -583,3 +583,41 @@ test('the hire page checks the new employee before the confirm opens, naming eac
             ->not->toHaveKey('employee.firstNameEn');
     }
 });
+
+test('a sent offer prints as hc-hr\'s Arabic letter, with the pay only for who may see it', function () {
+    Notification::fake();
+    $vacancy = ($this->approvedVacancy)();
+    [$campaign, $formVersion, $link] = ($this->campaign)($vacancy);
+    $applicant = RecruitmentApplicant::query()->forceCreate([
+        'full_name' => 'Sara Ahmad', 'email_normalized' => 'sara@example.com', 'phone_normalized' => '0912345678',
+        'city_id' => $this->city->id, 'source' => 'public',
+    ]);
+    $application = RecruitmentApplication::query()->forceCreate([
+        'applicant_id' => $applicant->id, 'campaign_id' => $campaign->id, 'vacancy_id' => $vacancy->id,
+        'form_version_id' => $formVersion->id, 'public_link_id' => $link->id, 'email_normalized' => 'sara@example.com',
+        'status' => RecruitmentApplicationStatus::Selected, 'submitted_at' => now(),
+    ]);
+    $offers = app(RecruitmentJobOfferService::class);
+    $offer = $offers->create($this->hr, $application, [
+        'contractTypeId' => $this->trial->id, 'salary' => '150.00', 'currency' => Currency::USD->value,
+        'salaryPer' => SalaryPer::Month->value, 'startDate' => '2026-12-01', 'endDate' => '2027-02-28',
+        'probationDays' => 90, 'weeklyHours' => 20, 'employmentType' => EmploymentType::PartTime->value,
+        'place' => ContractPlace::Onsite->value, 'notes' => 'None.',
+    ]);
+
+    // Nothing to hand over before a version went to the candidate.
+    $this->actingAs($this->hr)->get(route('hr.recruitment.offers.letter', $offer->id))->assertNotFound();
+
+    $offers->send($this->hr, $offer, (int) $offer->current_version_id, null);
+
+    $this->actingAs($this->hr)->get(route('hr.recruitment.offers.letter', $offer->id))
+        ->assertOk()
+        ->assertSee(__('hr_recruitment.applicant_ui.offers.letter.title', [], 'ar'))
+        ->assertSee('Sara Ahmad')
+        ->assertSee('150.00');
+
+    $this->actingAs($this->requester)->get(route('hr.recruitment.offers.letter', $offer->id))
+        ->assertOk()
+        ->assertDontSee('150.00')
+        ->assertSee(__('hr_recruitment.applicant_ui.offers.salary_hidden', [], 'ar'));
+});

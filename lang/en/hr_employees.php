@@ -80,6 +80,10 @@ return [
         'address_en' => 'Address (English)',
         'skills' => 'Skills',
         'interests' => 'Interests',
+        'about_me' => 'A few lines about me',
+        'ask_me_about' => 'Ask me about',
+        'fun_fact' => 'A thing most people do not know about me',
+        'about_shared' => 'Sharing "About me" with colleagues',
         'photo' => 'Photo',
         'is_board_member' => 'Board member',
         'board_member_started_at' => 'Board membership start',
@@ -357,6 +361,10 @@ return [
     ],
 
     'archives' => [
+        'office_preview' => [
+            'lead' => 'The text of this file, without its layout. Download it to see it as it is.',
+            'unavailable' => 'This file has no text that can be shown here. Download it to open it.',
+        ],
         'mine' => 'My folders',
         'shared' => 'Shared with me',
         'new_folder' => 'New folder',
