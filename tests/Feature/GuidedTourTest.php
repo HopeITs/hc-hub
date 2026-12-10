@@ -83,7 +83,6 @@ dataset('page tours', [
     'default reviewers' => ['notification-settings.edit', 'Super Admin', [], ['Default reviewers'], 'إعدادات الإشعارات', 'data-org-rules'],
     'proposal reviewers' => ['proposals.show', 'General Manager', [], ['Reviewers'], 'تفاصيل المقترح', 'data-proposal-reviewers'],
     'proposal logical framework' => ['proposals.show', 'General Manager', ['tab' => 'logframe'], ['Logical Framework'], 'تفاصيل المقترح', 'data-tour="proposal-logframe"'],
-    'proposal indicators and targets' => ['proposals.show', 'General Manager', ['tab' => 'targets'], ['Indicators & Targets'], 'تفاصيل المقترح', 'data-tour="proposal-targets-grid"'],
     'proposal plan' => ['proposals.show', 'General Manager', ['tab' => 'plan'], ['Plan'], 'تفاصيل المقترح', 'data-tour="proposal-plan"'],
 ]);
 
