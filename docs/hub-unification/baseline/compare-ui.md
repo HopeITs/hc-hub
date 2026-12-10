@@ -9,7 +9,7 @@ hc-hr dark: false · hub dark: false
 | Component | Property | hc-hr | hub |
 | --- | --- | --- | --- |
 
-26 of 26 components match in light.
+32 of 32 components match in light.
 
 ## dark
 
@@ -18,5 +18,5 @@ hc-hr dark: true · hub dark: true
 | Component | Property | hc-hr | hub |
 | --- | --- | --- | --- |
 
-26 of 26 components match in dark.
+32 of 32 components match in dark.
 

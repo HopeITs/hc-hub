@@ -577,6 +577,7 @@
     .ui-hr.dark {
         --color-field: #1B1B1D;
         --shadow-e1: 0 1px 3px 0 rgb(0 0 0 / 0.45);
+        --shadow-e3: 0 6px 24px 0 rgb(0 0 0 / 0.45);
     }
 }
 
@@ -748,5 +749,249 @@
     .ui-hr [data-ui-empty-body] {
         color: var(--color-ink-2);
         font-size: var(--text-body);
+    }
+}
+
+/*
+ * 8. Dialogs in hc-hr's shape (x-modal, x-confirm-dialog there). The backdrop is a plain dim with no blur;
+ *    the panel a card on the e3 shadow. A form dialog keeps a header rule and a 44px close but loses the red
+ *    top line and the grey footer band: its buttons sit right-aligned under the body, Cancel outlined. A
+ *    confirmation is hc-hr's alert: a grey round icon beside the question (red icon for a delete), the
+ *    consequence under it, then Cancel and the action, with no Esc hint. A neutral action is solid ink.
+ *    The backdrop and frame rules are !important to beat flux-overrides.css and forms.css, which are unlayered.
+ */
+@layer utilities {
+    .ui-hr [data-flux-modal] > dialog::backdrop {
+        background-color: var(--color-backdrop) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    /* !important: forms.css draws the dialog frame with unlayered rules, which out-rank any layer. */
+    .ui-hr [data-flux-modal] > dialog.modal-shell {
+        border: 1px solid var(--color-line-soft) !important;
+        border-radius: var(--radius-surface);
+        background-color: var(--color-card);
+        box-shadow: var(--shadow-e3) !important;
+    }
+
+    .ui-hr .modal-shell-header {
+        padding: 16px;
+        border-bottom: 1px solid var(--color-line);
+        box-shadow: none;
+    }
+
+    .ui-hr .modal-shell-title {
+        color: var(--color-ink);
+        font-size: var(--text-h4);
+        font-weight: 600;
+    }
+
+    .ui-hr .modal-shell-description {
+        color: var(--color-ink-2);
+    }
+
+    .ui-hr .modal-shell-close {
+        width: 44px;
+        height: 44px;
+        color: var(--color-ink-3);
+    }
+
+    .ui-hr .modal-shell-close:hover {
+        background-color: var(--color-hover);
+        color: var(--color-ink);
+    }
+
+    .ui-hr .modal-shell-body {
+        padding: 16px;
+    }
+
+    .ui-hr .modal-shell-footer {
+        padding: 0 16px 16px;
+        border-top: 0;
+        background-color: transparent;
+    }
+
+    .ui-hr .modal-shell-actions > [data-flux-button][data-ui-button] {
+        border-color: var(--color-ink) !important;
+        background-color: var(--color-card) !important;
+        color: var(--color-ink) !important;
+        box-shadow: none;
+    }
+
+    .ui-hr .modal-shell-actions > [data-flux-button][data-ui-button]:hover {
+        background-color: var(--color-hover) !important;
+    }
+
+    /* The confirmation */
+    .ui-hr [data-flux-modal] > dialog.modal-shell-confirm {
+        width: min(28rem, calc(100vw - 2rem)) !important;
+        max-width: 28rem !important;
+    }
+
+    .ui-hr .modal-shell-confirm .modal-shell-header {
+        flex-direction: row;
+        gap: 16px;
+        padding: 24px 24px 0;
+        border-bottom: 0;
+    }
+
+    .ui-hr .modal-shell-confirm .modal-shell-title {
+        font-size: var(--text-h4);
+        font-weight: 800;
+    }
+
+    .ui-hr .modal-shell-confirm .modal-shell-description {
+        margin-top: 8px;
+        color: var(--color-ink-2);
+        font-size: var(--text-body);
+    }
+
+    .ui-hr .modal-shell-confirm .modal-shell-body {
+        padding: 0 24px;
+    }
+
+    .ui-hr .modal-shell-confirm .modal-shell-footer {
+        margin-top: 24px;
+        padding: 0 24px 24px;
+    }
+
+    .ui-hr .modal-shell-confirm .modal-shell-actions {
+        gap: 12px;
+    }
+
+    .ui-hr .modal-shell-confirm .confirm-hint {
+        display: none;
+    }
+
+    .ui-hr .confirm-mark {
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        border-radius: var(--radius-round);
+        background-color: var(--color-soft);
+        box-shadow: none;
+        color: var(--color-ink);
+    }
+
+    .ui-hr .confirm-mark-danger {
+        color: var(--color-primary);
+    }
+
+    .ui-hr .confirm-mark > svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .ui-hr .modal-shell-confirm [data-confirm-action][data-tone='inverse'] {
+        border-color: var(--color-ink) !important;
+        background-color: var(--color-ink) !important;
+        color: var(--color-on-ink) !important;
+    }
+}
+
+/*
+ * 9. Home cards in hc-hr's card template (x-dashboard-cards.card-header there), phase 4. Every Desk card
+ *    on the home grid is x-desk.panel drawn inside a tile (.dk-in-tile), so the template is applied to that
+ *    one frame: a white card on the e1 shadow; a 64px header holding the title (16px semibold, sentence
+ *    case) with its count beside it in grey, the tools at the end and the tagline under them; the body on
+ *    24px sides. The grip is not drawn: inside a tile the tile itself is dragged. A count of things waiting or
+ *    late is hc-hr's small red badge. Markup is untouched: .dk-ph-t's title and tagline join the
+ *    header's grid (display: contents). The shadow and the header padding are !important: home.css and the
+ *    Desk's own sheets set them unlayered.
+ */
+@layer utilities {
+    .ui-hr .dk-panel.dk-in-tile {
+        border: 1px solid var(--color-line-soft);
+        border-radius: var(--radius-surface);
+        background-color: var(--color-card);
+        box-shadow: var(--shadow-e1) !important;
+    }
+
+    .ui-hr .dk-in-tile > .dk-ph {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            'title count . tools'
+            'tagline tagline tagline tagline';
+        align-content: center;
+        align-items: center;
+        column-gap: 8px;
+        min-height: 64px;
+        padding: 8px 24px 0 !important;
+    }
+
+    .ui-hr .dk-in-tile > .dk-ph .dk-ph-t {
+        display: contents;
+    }
+
+    .ui-hr .dk-in-tile > .dk-ph .dk-grip {
+        display: none;
+    }
+
+    .ui-hr .dk-in-tile > .dk-ph h2 {
+        grid-area: title;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--color-ink);
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: normal;
+        line-height: 1;
+        text-overflow: ellipsis;
+        text-transform: none;
+        white-space: nowrap;
+    }
+
+    .ui-hr .dk-in-tile > .dk-ph .dk-tagline {
+        grid-area: tagline;
+        margin-top: 6px;
+        color: var(--color-ink-2);
+        font-size: var(--text-small);
+    }
+
+    .ui-hr .dk-in-tile > .dk-ph .dk-pc {
+        grid-area: count;
+        color: var(--color-ink-3);
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    /* Something waits on the person (brand) or is late (critical): no dot before the title, the count turns into
+       hc-hr's small red badge instead (its "Needs you" card). */
+    .ui-hr .dk-in-tile > .dk-ph h2::before {
+        display: none;
+    }
+
+    .ui-hr .dk-in-tile:is([data-health='brand'], [data-health='critical']) > .dk-ph .dk-pc {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        padding-inline: 6px;
+        border-radius: var(--radius-round);
+        background-color: var(--color-primary);
+        color: var(--color-white);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* hc-hr writes nothing in a card in capitals: the Desk's small uppercase labels read in sentence case. */
+    .ui-hr .dk-in-tile * {
+        letter-spacing: normal;
+        text-transform: none;
+    }
+
+    .ui-hr .dk-in-tile > .dk-ph .dk-ph-tools {
+        grid-area: tools;
+    }
+
+    .ui-hr .dk-in-tile > .dk-ptools {
+        padding-inline: 24px;
+    }
+
+    .ui-hr .dk-in-tile > .dk-pb {
+        padding: 0 24px 16px;
     }
 }

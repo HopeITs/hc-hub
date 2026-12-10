@@ -8,6 +8,7 @@
 
 @import './tokens.css';
 @import './ui-hr.css';
+@import './ui-shell.css';
 @import './base.css';
 @import './typography.css';
 @import './flux-overrides.css';

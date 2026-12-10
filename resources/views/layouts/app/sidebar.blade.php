@@ -11,7 +11,7 @@
      */
     $inTab = \App\Support\Desk\DeskTab::current();
     /* hc-hr's foundation (config/ui-switch.php) is scoped under html.ui-hr. */
-    $htmlClasses = implode(' ', array_keys(array_filter(['dk-in-tab' => $inTab, 'ui-hr' => config('ui-switch.foundation')])));
+    $htmlClasses = implode(' ', array_keys(array_filter(['dk-in-tab' => $inTab, 'ui-hr' => config('ui-switch.foundation'), 'ui-shell' => config('ui-switch.shell')])));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Enums\Locale::current()->direction() }}"@if ($htmlClasses !== '') class="{{ $htmlClasses }}"@endif>

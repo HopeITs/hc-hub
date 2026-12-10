@@ -11,6 +11,7 @@
  *       --hub http://127.0.0.1:8001 --hub-email someone@example.net \
  *       --puppeteer C:/xampp/htdocs/hc-hr-ref/node_modules/puppeteer [--chrome <path>] [--out compare-ui.md]
  *
+ * Before reading, each page opens its sheet's confirmation dialog, so the dialog pairs read an open dialog.
  * The hub's sheet only takes hc-hr's look while UI_SWITCH_FOUNDATION is on. Exit code 1 when any pair
  * differs. Colours are read back through a 1px canvas, so oklab, color-mix() and rgb() compare alike;
  * a channel may be off by 4 and a length by 1px.
@@ -33,8 +34,14 @@ const puppeteer = require(args.puppeteer ?? 'puppeteer');
 const chrome = args.chrome ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const apps = {
-    hr: { base: (args.hr ?? 'http://127.0.0.1:8020').replace(/\/$/, ''), email: args['hr-email'], password: process.env.CAPTURE_PASSWORD ?? '' },
-    hub: { base: (args.hub ?? 'http://127.0.0.1:8001').replace(/\/$/, ''), email: args['hub-email'], password: process.env.HUB_PASSWORD ?? '' },
+    hr: {
+        base: (args.hr ?? 'http://127.0.0.1:8020').replace(/\/$/, ''), email: args['hr-email'], password: process.env.CAPTURE_PASSWORD ?? '',
+        openDialog: () => [...document.querySelectorAll('button')].find((button) => button.getAttribute('x-on:click') === '$confirm()')?.click(),
+    },
+    hub: {
+        base: (args.hub ?? 'http://127.0.0.1:8001').replace(/\/$/, ''), email: args['hub-email'], password: process.env.HUB_PASSWORD ?? '',
+        openDialog: () => document.querySelector('[data-ui-open=confirm]')?.click(),
+    },
 };
 
 const box = ['height', 'border-top-width', 'border-top-style', 'border-top-color', 'border-top-left-radius', 'background-color', 'color', 'font-size', 'font-weight'];
@@ -71,6 +78,12 @@ const pairs = [
     ['card', 'section[aria-labelledby=ui-card-title] > div', '[data-ui-section=card] [data-panel]', frame],
     ['card title', 'section[aria-labelledby=ui-card-title] > div h2', '[data-ui-section=card] [data-panel-title]', type],
     ['empty state', 'section[aria-labelledby=ui-empty] [data-state=empty]', '[data-ui-section=empty] > [data-ui-empty]', frame.filter((property) => property !== 'box-shadow')],
+    ['dialog', '[data-testid=confirm-dialog]', 'dialog.modal-shell-confirm[open]', [...frame, 'max-width']],
+    ['dialog title', '#confirm-dialog-title', 'dialog.modal-shell-confirm[open] .modal-shell-title', type],
+    ['dialog message', '#confirm-dialog-message', 'dialog.modal-shell-confirm[open] .modal-shell-description', type],
+    ['dialog icon', '[data-testid=confirm-dialog] > div > span', 'dialog.modal-shell-confirm[open] .confirm-mark', ['width', 'height', 'border-top-left-radius', 'background-color', 'color']],
+    ['dialog cancel', '[data-testid=confirm-dialog] .mt-6 > button:first-child', 'dialog.modal-shell-confirm[open] .modal-shell-actions > [data-flux-button]', box],
+    ['dialog action', '[data-testid=confirm-dialog-accept]', 'dialog.modal-shell-confirm[open] [data-confirm-action]', box],
     ['empty state title', 'section[aria-labelledby=ui-empty] [data-state=empty] h2', '[data-ui-empty-heading]', type],
 ];
 
@@ -94,6 +107,8 @@ async function read(context, app, theme, selectors) {
     }, theme);
     await page.goto(app.base + '/_ui', { waitUntil: 'networkidle2', timeout: 45000 }).catch(() => {});
     await new Promise((resolve) => setTimeout(resolve, 1500));
+    await page.evaluate(app.openDialog);
+    await new Promise((resolve) => setTimeout(resolve, 700));
     const values = await page.evaluate((wanted) => {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 1;

@@ -16,6 +16,7 @@
 | [pages-inventory.md](pages-inventory.md) | كل صفحة في hc-hr (151) و hc_tracking (85) ومقابلها في الـ hub |
 | [motion-keys-dialogs.md](motion-keys-dialogs.md) | حركات hc-hr ومددها ومنحنياتها، الاختصارات، النوافذ |
 | [speed.md](speed.md) | سرعة 63 صفحة مشتركة: hc-hr مقابل الـ hub |
+| [home-speed.md](home-speed.md) | التحميل الأول للرئيسية حتى تكتمل بطاقات الشاشة الأولى (المرحلة 4)، `home-speed.mjs` |
 | `hc-hr-pages.json` / `hub-pages.json` | قوائم الصفحات التي يزورها السكربت |
 | `*-timings-*.json` | القياسات الخام |
 | `capture.mjs` · `inventory.py` · `compare.py` | الأدوات، لإعادة القياس بعد كل مرحلة |

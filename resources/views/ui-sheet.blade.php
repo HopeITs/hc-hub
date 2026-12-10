@@ -135,6 +135,22 @@
                 </div>
             </div>
 
+            {{-- Dialogs: opened by name, so nothing here needs Livewire. --}}
+            <div class="flex flex-col gap-4" x-data data-ui-section="dialogs">
+                <h2 class="{{ $h2 }}">Dialogs</h2>
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button tone="action" x-on:click="Flux.modal('ui-confirm').show()" data-ui-open="confirm">Open the confirmation</x-ui.button>
+                    <x-ui.button tone="neutral" x-on:click="Flux.modal('ui-form').show()" data-ui-open="form">Open the form</x-ui.button>
+                </div>
+                <x-ui.confirm-modal name="ui-confirm" title="Delete this request?" message="It leaves every list, and the people on it are told." confirm="noop" confirm-label="Delete" />
+                <x-ui.modal name="ui-form" title="New request" description="The team sees it once you send it.">
+                    <x-ui.form-input label="Title" wire:model="sheet.title" />
+                    <x-slot:actions>
+                        <x-ui.button tone="primary" type="button">Send</x-ui.button>
+                    </x-slot:actions>
+                </x-ui.modal>
+            </div>
+
             {{-- Empty state --}}
             <div data-ui-section="empty">
                 <h2 class="{{ $h2 }} mb-3">Empty state</h2>

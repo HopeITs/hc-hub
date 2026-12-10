@@ -17,8 +17,8 @@ test('the component sheet shows every section to a signed-in person', function (
     $this->get(route('ui-sheet'))
         ->assertOk()
         ->assertSee('data-testid="ui-sheet"', false)
-        ->assertSee(['data-ui-section="status"', 'data-ui-section="buttons"', 'data-ui-section="forms"', 'data-ui-section="table"', 'data-ui-section="empty"'], false)
-        ->assertSee(['data-invalid', 'data-panel-head', 'data-panel-title', 'data-ui-empty-icon'], false);
+        ->assertSee(['data-ui-section="status"', 'data-ui-section="buttons"', 'data-ui-section="forms"', 'data-ui-section="table"', 'data-ui-section="dialogs"', 'data-ui-section="empty"'], false)
+        ->assertSee(['data-invalid', 'data-panel-head', 'data-panel-title', 'data-ui-empty-icon', 'modal-shell-confirm', 'data-confirm-mark'], false);
 });
 
 test('the component sheet asks a guest to sign in', function () {

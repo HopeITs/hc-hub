@@ -49,3 +49,24 @@ test('every phase 2 rule is scoped under ui-hr, so the switch off leaves the sit
     expect($selectors)->not->toBeEmpty()
         ->and($unscoped)->toBe([]);
 });
+
+test('the app layout marks the page with ui-shell only while the shell switch is on', function () {
+    $this->actingAs(User::factory()->role('Team Member')->create());
+
+    config(['ui-switch.shell' => true]);
+    expect(htmlTagOf($this->get(route('dashboard'))->assertOk()->getContent()))->toContain('ui-shell');
+
+    config(['ui-switch.shell' => false]);
+    expect(htmlTagOf($this->get(route('dashboard'))->assertOk()->getContent()))->not->toContain('ui-shell');
+});
+
+test('every phase 3 rule is scoped under ui-shell, so the switch off leaves the site as it was', function () {
+    $css = preg_replace('#/\*.*?\*/#s', '', file_get_contents(resource_path('css/ui-shell.css')));
+
+    preg_match_all('/([^{};]+)\{/', $css, $matches);
+    $selectors = array_merge(...array_map(fn (string $list): array => array_map('trim', explode(',', $list)), $matches[1]));
+    $unscoped = array_values(array_filter($selectors, fn (string $selector): bool => ! str_starts_with($selector, '@') && ! str_starts_with($selector, '.ui-shell ')));
+
+    expect($selectors)->not->toBeEmpty()
+        ->and($unscoped)->toBe([]);
+});
