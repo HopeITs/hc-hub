@@ -13,7 +13,7 @@
      */
 @endphp
 
-<div {{ $attributes->class(['sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-secondary-soft bg-white/90 px-4 py-3 backdrop-blur sm:px-6 dark:border-line dark:bg-surface-1/90']) }}>
+<div data-save-bar {{ $attributes->class(['sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-secondary-soft bg-white/90 px-4 py-3 backdrop-blur sm:px-6 dark:border-line dark:bg-surface-1/90']) }}>
     <x-ui.unsaved-guard :watch="$watch" :key="$key" />
 
     {{ $slot }}
