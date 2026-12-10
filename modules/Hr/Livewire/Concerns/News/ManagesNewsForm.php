@@ -111,7 +111,7 @@ trait ManagesNewsForm
         $this->descriptionEn = (string) $news->description_en;
         $this->tagLine = implode(', ', $news->tagNames());
         $this->audienceType = $news->audience_type->value;
-        $this->audienceIds = $news->audienceTargets()->pluck('target_id')->map(fn (mixed $id): string => (string) $id)->all();
+        $this->audienceIds = array_values($news->audienceTargets()->pluck('target_id')->map(fn (mixed $id): string => (string) $id)->all());
         $this->publishMode = $scheduled ? 'schedule' : 'now';
         $this->publishAt = $scheduled ? $moment($news->published_at) : '';
         $this->eventStartsAt = $moment($news->event_starts_at);

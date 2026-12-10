@@ -148,7 +148,10 @@ class RecruitmentFunnelReport
     /**
      * Mean days between two moments, over the rows where both exist; null when there are none.
      *
-     * @param  Collection<int|string, mixed>  $rows
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param  Collection<TKey, TValue>  $rows
      */
     private function averageDays(Collection $rows, Closure $pair): ?float
     {

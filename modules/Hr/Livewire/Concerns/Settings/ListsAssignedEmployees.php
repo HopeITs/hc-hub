@@ -7,7 +7,6 @@ namespace Modules\Hr\Livewire\Concerns\Settings;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
@@ -30,6 +29,9 @@ use Modules\Hr\Support\Settings\OrgCounts;
  * The page supplies assignmentScope(): the position column => value pair
  * the list belongs to. A page whose list is wider than one column (a
  * center's shared volunteers) overrides assignmentQuery().
+ *
+ * @property-read bool $canViewEmployees  #[Computed] canViewEmployees()
+ * @property-read array{centers: array<int, string>, departments: array<int, string>, levels: array<int, string>} $assignmentFilters  #[Computed] assignmentFilters()
  */
 trait ListsAssignedEmployees
 {
@@ -145,8 +147,6 @@ trait ListsAssignedEmployees
         $departmentId = $filter($this->employeeDepartment, $filters['departments']);
         $levelId = $filter($this->employeeLevel, $filters['levels']);
         $nationalId = City::idsBySlug()[City::NATIONAL_SLUG] ?? 0;
-        // Through the grammar: a table prefix would be missed by raw SQL.
-        $column = fn (string $name): string => DB::connection()->getQueryGrammar()->wrap($name);
 
         return $this->assignmentQuery(HrAccess::for(Auth::user())->cityIds())
             ->select(['contracts.id', 'contracts.employee_id', 'contracts.position_id', 'contracts.contract_type_id'])
@@ -161,9 +161,9 @@ trait ListsAssignedEmployees
             ->when($centerId !== null, fn (Builder $contracts) => $contracts->where('positions.center_id', $centerId))
             ->when($departmentId !== null, fn (Builder $contracts) => $contracts->where('positions.department_id', $departmentId))
             ->when($levelId !== null, fn (Builder $contracts) => $contracts->where('positions.job_level_id', $levelId))
-            ->orderByRaw("case when {$column('positions.city_id')} = ? then 0 else 1 end", [$nationalId])
+            ->orderByRaw('case when positions.city_id = ? then 0 else 1 end', [$nationalId])
             ->orderBy('rank_cities.code')
-            ->orderByRaw("coalesce({$column('rank_levels.grade')}, 999)")
+            ->orderByRaw('coalesce(rank_levels.grade, 999)')
             ->orderBy('positions.title_en')
             ->orderBy('contracts.id')
             ->paginate(15, pageName: 'people');

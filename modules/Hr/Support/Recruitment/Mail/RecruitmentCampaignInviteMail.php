@@ -40,7 +40,7 @@ class RecruitmentCampaignInviteMail extends Mailable
         $closes = $this->invite->campaign?->ends_at;
 
         return new Content(
-            view: 'mail.recruitment.campaign-invite',
+            markdown: 'hr::mail.recruitment.campaign-invite',
             with: [
                 'name' => $this->invite->full_name,
                 'email' => $this->invite->email_normalized,

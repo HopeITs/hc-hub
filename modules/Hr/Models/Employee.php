@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Str;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
@@ -376,7 +375,7 @@ class Employee extends Model implements TracksActivity
     #[Scope]
     protected function whereNameLike(Builder $query, string $search, bool $acrossLayouts = true): void
     {
-        $query->where(Like::everyWord($search, fn (Builder|QueryBuilder $query, string $word) => $query
+        $query->where(Like::everyWord($search, fn (Builder $query, string $word) => $query
             ->where(Like::word('employees.first_name_en', $word))
             ->orWhere(Like::word('employees.last_name_en', $word))
             ->orWhere(Like::word('employees.first_name_ar', $word))

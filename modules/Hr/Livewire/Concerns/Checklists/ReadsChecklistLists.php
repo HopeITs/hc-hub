@@ -19,6 +19,12 @@ use Modules\Hr\Support\Checklists\ChecklistWorkflow;
  * The queries behind the four checklist lists. Each is scoped to the signed-in
  * employee (or, for "done", to their service department); a user with no
  * employee record gets empty lists.
+ *
+ * @property-read array{department: string, employeeIds: list<int>}|null $departmentContext  #[Computed] departmentContext()
+ * @property string $search page filter
+ * @property string $action page filter
+ * @property string $item page filter
+ * @property string $person page filter
  */
 trait ReadsChecklistLists
 {

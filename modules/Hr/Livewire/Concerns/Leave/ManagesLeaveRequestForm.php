@@ -32,6 +32,11 @@ use Modules\Hr\Support\Settings\HrAccess;
  * own page: new (for oneself, or by HR for an employee of its governorates)
  * and edit. Fields are scalars; the impact summary is priced live by
  * SaveLeaveRequest::preview() and every write goes through SaveLeaveRequest.
+ *
+ * @property-read Employee|null $requestEmployee  #[Computed] requestEmployee()
+ * @property-read list<array{id: int, label: string, remaining: string, annual: bool}> $requestBalances  #[Computed] requestBalances()
+ * @property-read array<int, string> $alternativeOptions  #[Computed] alternativeOptions()
+ * @property-read array<int, string> $requestEmployeeOptions  #[Computed] requestEmployeeOptions()
  */
 trait ManagesLeaveRequestForm
 {
@@ -121,8 +126,10 @@ trait ManagesLeaveRequestForm
         foreach (LeaveRequestDraft::fieldsOf($leaveRequest) as $field => $value) {
             $property = array_search($field, self::REQUEST_FIELDS, true);
 
-            if (is_string($property)) {
-                $this->{$property} = is_bool($value) ? $value : (string) $value;
+            if ($property === 'isExceptional') {
+                $this->isExceptional = (bool) $value;
+            } elseif (is_string($property)) {
+                $this->{$property} = (string) $value;
             }
         }
 
@@ -373,7 +380,7 @@ trait ManagesLeaveRequestForm
             $id = array_key_exists((int) $this->requestEmployeeId, $this->requestEmployeeOptions) ? (int) $this->requestEmployeeId : null;
         }
 
-        return $id === null ? null : LeaveRequestDraft::employeeQuery()->find($id);
+        return $id === null ? null : LeaveRequestDraft::employeeQuery()->whereKey($id)->first();
     }
 
     /**
@@ -396,7 +403,7 @@ trait ManagesLeaveRequestForm
         $hoursPerDay = app(LeaveRequestPricing::class)->hoursPerDayFor($contract);
         $keep = $this->editingLeaveRequestId === null ? null : (int) $this->leaveBalanceId;
 
-        return $contract->leaveBalances
+        return array_values($contract->leaveBalances
             ->filter(fn (LeaveBalance $balance) => (int) $balance->id === $keep || $eligibility->reasonAgainst($employee, $balance, $contract->leaveBalances) === null)
             ->sortBy('type_id')
             ->map(fn (LeaveBalance $balance) => [
@@ -405,8 +412,7 @@ trait ManagesLeaveRequestForm
                 'remaining' => LeaveFormat::hours($eligibility->remainingHours($balance), $hoursPerDay),
                 'annual' => $balance->isAnnual(),
             ])
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -442,7 +448,11 @@ trait ManagesLeaveRequestForm
             ->all();
     }
 
-    /** Employees HR may file a request for (its governorates, active). @return array<int, string> */
+    /**
+     * Employees HR may file a request for (its governorates, active).
+     *
+     * @return array<int, string>
+     */
     #[Computed]
     public function requestEmployeeOptions(): array
     {

@@ -13,6 +13,7 @@ use Modules\Hr\Actions\Employees\SaveBadge;
 use Modules\Hr\Enums\BadgeSubtype;
 use Modules\Hr\Enums\BadgeType;
 use Modules\Hr\Models\Badge;
+use Modules\Hr\Models\Employee;
 use Modules\Hr\Support\Employees\HrAccess;
 
 /**
@@ -20,6 +21,8 @@ use Modules\Hr\Support\Employees\HrAccess;
  * salary increase, change one, or remove it.
  *
  * Expects the page to use ReadsEmployeeProfile (employee, badges).
+ *
+ * @property-read Employee $employee  #[Computed] employee() in ReadsEmployeeProfile
  */
 trait ManagesBadgeForm
 {
@@ -71,7 +74,7 @@ trait ManagesBadgeForm
 
             $this->badgeType = (string) $badge->type;
             $this->badgeSubtype = (string) $badge->subtype;
-            $this->badgeDate = $badge->date?->format('Y-m-d') ?? '';
+            $this->badgeDate = $badge->date->format('Y-m-d');
             $this->badgeReason = (string) $badge->reason;
             $this->badgeAmount = $badge->amount === null ? '' : (string) (BadgeSubtype::isLeave($badge->subtype) ? (int) $badge->amount : $badge->amount);
             $this->badgeCurrency = (string) ($badge->currency ?? '1');

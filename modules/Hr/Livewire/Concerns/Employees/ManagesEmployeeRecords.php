@@ -17,6 +17,7 @@ use Modules\Hr\Enums\ContractType;
 use Modules\Hr\Enums\EducationStatus;
 use Modules\Hr\Enums\EducationType;
 use Modules\Hr\Enums\KinshipType;
+use Modules\Hr\Models\Employee;
 use Modules\Hr\Support\Employees\HrMedia;
 use Modules\Hr\Support\Employees\ProfileEditNotifier;
 
@@ -30,6 +31,8 @@ use Modules\Hr\Support\Employees\ProfileEditNotifier;
  * directly (nothing else), and HR of their city is told what was added.
  *
  * Expects the page to use WithFileUploads and ReadsEmployeeProfile.
+ *
+ * @property-read Employee $employee  #[Computed] employee() in ReadsEmployeeProfile
  */
 trait ManagesEmployeeRecords
 {

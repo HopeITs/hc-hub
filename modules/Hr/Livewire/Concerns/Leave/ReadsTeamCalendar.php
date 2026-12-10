@@ -16,6 +16,9 @@ use Throwable;
  * The dates a team-calendar view reads and how the month grid lays out its
  * absence bars. Weeks start on Sunday, so the Friday–Saturday weekend
  * closes each row, as in the old app.
+ *
+ * @property string $view page property: month or week
+ * @property string $date page property: the day the calendar shows (Y-m-d)
  */
 trait ReadsTeamCalendar
 {
@@ -155,7 +158,7 @@ trait ReadsTeamCalendar
             ->orderByDesc('start_date')
             ->first();
         $position = $contract?->position;
-        $cityId = $position?->center?->city_id ?? $position?->city_id;
+        $cityId = $position?->center->city_id ?? $position?->city_id;
 
         $byDate = $pricing->holidaysOn($position?->program_id ? (int) $position->program_id : null, $cityId !== null ? (int) $cityId : null, $from, $to);
 
@@ -170,7 +173,7 @@ trait ReadsTeamCalendar
         $labels = [];
 
         foreach ($byDate as $date => $rows) {
-            $labels[$date] = collect($rows)
+            $labels[$date] = array_values(collect($rows)
                 ->unique('id')
                 ->map(fn (Holiday $holiday): array => [
                     'id' => (int) $holiday->id,
@@ -178,8 +181,7 @@ trait ReadsTeamCalendar
                     'national' => $holiday->isNational(),
                     'editable' => $canManage && $projects->canChange($user, $holiday),
                 ])
-                ->values()
-                ->all();
+                ->all());
         }
 
         return $labels;

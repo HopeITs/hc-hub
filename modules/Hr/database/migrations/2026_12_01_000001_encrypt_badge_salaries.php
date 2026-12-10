@@ -7,7 +7,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Hr\Support\SalaryCipher;
-use stdClass;
 
 /**
  * Salary-increase badges carry the old and the new pay (current_salary,

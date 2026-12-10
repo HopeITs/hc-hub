@@ -204,7 +204,7 @@ class Dock extends Component
             'chats' => $chats,
             // Searching the list also finds colleagues there is no chat with yet (Telegram's global search).
             'colleagues' => $this->launcherOpen && $this->launcherMode === 'chats' && trim($this->search) !== ''
-                ? $directory->people($viewer, $this->search, 8, $chats->pluck('other_user_id')->filter()->all())
+                ? $directory->people($viewer, $this->search, 8, array_values($chats->map(fn (array $chat): ?int => $chat['other_user_id'])->filter()->all()))
                 : collect(),
             'people' => $this->launcherOpen && $this->launcherMode === 'people' ? $directory->people($viewer, $this->peopleSearch) : collect(),
             'unreadChats' => $directory->unreadChats($viewer),

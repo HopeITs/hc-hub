@@ -7,7 +7,6 @@ namespace Modules\Hr\Support\Search;
 use App\Support\Like;
 use App\Support\Modules\Contracts\SearchSource;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
@@ -67,7 +66,7 @@ final class EmployeeSearchSource implements SearchSource
             ->whereNotNull('employees.username')
             ->where('employees.username', '!=', '')
             ->tap(fn (Builder $query) => $this->visibleTo($query, $user))
-            ->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
+            ->where(Like::everyWord($term, fn (Builder $fields, string $word) => $fields
                 ->where(Like::word('employees.first_name_en', $word))
                 ->orWhere(Like::word('employees.last_name_en', $word))
                 ->orWhere(Like::word('employees.first_name_ar', $word))

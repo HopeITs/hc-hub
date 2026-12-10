@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Livewire\Concerns\Recruitment;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
@@ -15,6 +16,7 @@ use Modules\Hr\Actions\Recruitment\RecruitmentApplicationStatusService;
 use Modules\Hr\Actions\Recruitment\RecruitmentCvArchiveService;
 use Modules\Hr\Actions\Recruitment\RecruitmentEndorsementService;
 use Modules\Hr\Actions\Recruitment\RecruitmentTagService;
+use Modules\Hr\Models\RecruitmentApplicant;
 use Modules\Hr\Models\RecruitmentApplicantNote;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentApplicationFlag;
@@ -28,6 +30,9 @@ use Modules\Hr\Models\RecruitmentTag;
  * access and write their own review. A button only fixes the target; each
  * service validates the transition, the reason and the permission again.
  * Writing a note can never move an application: it has no status field.
+ *
+ * @property-read RecruitmentApplicant $applicant  #[Computed] applicant() in ReadsApplicantProfile
+ * @property-read Collection<int, RecruitmentApplication> $applications  #[Computed] applications() in ReadsApplicantProfile
  */
 trait ManagesApplicantProfile
 {

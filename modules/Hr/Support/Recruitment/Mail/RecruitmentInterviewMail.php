@@ -55,7 +55,7 @@ class RecruitmentInterviewMail extends Mailable
         $online = $interview->location_type === RecruitmentInterviewLocationType::Online;
 
         return new Content(
-            markdown: 'mail.recruitment.interview',
+            markdown: 'hr::mail.recruitment.interview',
             with: [
                 'kind' => $this->notice->kind,
                 'name' => $application?->applicant?->full_name,

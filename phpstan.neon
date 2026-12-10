@@ -22,6 +22,13 @@ parameters:
 
     level: 7
 
+    # Where env() belongs. Recruitment keeps its own config files in its module
+    # folder (read by RecruitmentConfig), so that folder counts as config too.
+    # Setting this replaces Larastan's default, so config/ is listed again.
+    configDirectories:
+        - %currentWorkingDirectory%/config
+        - %currentWorkingDirectory%/modules/Hr/Support/Recruitment/config
+
     # Each entry is a place PHPStan's view contradicts what really runs.
     # Keep them narrow (one identifier, one file, an exact count); an entry
     # that stops matching fails the run, so a stale one cannot linger.

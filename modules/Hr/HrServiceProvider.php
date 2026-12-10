@@ -273,7 +273,7 @@ class HrServiceProvider extends ServiceProvider
             $employee = $user->employee_id === null ? null : Employee::query()->find($user->employee_id);
 
             if ($employee !== null) {
-                $sync->queueForPerson($employee, auth()->id());
+                $sync->queueForPerson($employee, auth()->user()?->id);
             }
         }));
 
@@ -286,7 +286,7 @@ class HrServiceProvider extends ServiceProvider
             $employee = Employee::query()->find($contract->employee_id);
 
             if ($employee !== null) {
-                $sync->queueForPerson($employee, auth()->id());
+                $sync->queueForPerson($employee, auth()->user()?->id);
             }
         }));
 

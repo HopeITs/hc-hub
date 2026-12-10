@@ -7,7 +7,7 @@ namespace Modules\Hr\Livewire\Concerns\Recruitment;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Livewire\Attributes\Computed;
 use Modules\Hr\Actions\Recruitment\RecruitmentApplicationFilters;
 use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
@@ -27,10 +27,33 @@ use Modules\Hr\Support\Recruitment\MatchingIndicatorSet;
  * The indicator summary is computed for the rows on the page only and is not
  * sortable on purpose: a list ranked by it would be a decision made by the
  * tool.
+ *
+ * @property-read LengthAwarePaginator<int, RecruitmentApplication> $rows  #[Computed] rows()
+ * @property string $status page filter
+ * @property string $campaign page filter
+ * @property string $city page filter
+ * @property string $source page filter
+ * @property string $tag page filter
+ * @property string $flagType page filter
+ * @property string $flagCategory page filter
+ * @property string $cv page filter
+ * @property string $match page filter
+ * @property string $previous page filter
+ * @property string $endorsement page filter
+ * @property string $evaluation page filter
+ * @property string $from page filter
+ * @property string $to page filter
+ * @property string $search page filter
+ * @property string $sort page filter
+ * @property string $direction page filter
  */
 trait ReadsApplicants
 {
-    /** The filters in the shape RecruitmentApplicationFilters::query() and the export read. @return array<string, mixed> */
+    /**
+     * The filters in the shape RecruitmentApplicationFilters::query() and the export read.
+     *
+     * @return array<string, mixed>
+     */
     public function filterValues(): array
     {
         return array_filter([
@@ -49,9 +72,10 @@ trait ReadsApplicants
             'submitted_from' => $this->from,
             'submitted_to' => $this->to,
             'search' => trim($this->search),
-        ], fn ($value): bool => $value !== '' && $value !== null);
+        ], fn (string $value): bool => $value !== '');
     }
 
+    /** @return LengthAwarePaginator<int, RecruitmentApplication> */
     #[Computed]
     public function rows(): LengthAwarePaginator
     {
@@ -84,7 +108,7 @@ trait ReadsApplicants
             ])
             ->when($this->mayViewEvaluations(), fn (Builder $query): Builder => $query->with([
                 'interviews:id,application_id',
-                'interviews.evaluations' => fn (HasMany $evaluations) => $evaluations->active(),
+                'interviews.evaluations' => fn (Relation $evaluations) => $evaluations->whereNull($evaluations->getRelated()->qualifyColumn('withdrawn_at')),
             ]))
             ->orderBy(match ($this->sort) {
                 'name' => RecruitmentApplicant::query()->select('full_name')->whereColumn('recruitment_applicants.id', 'recruitment_applications.applicant_id'),
@@ -118,12 +142,12 @@ trait ReadsApplicants
             return [];
         }
 
-        return RecruitmentApplication::query()->visibleTo($this->viewer())
+        return array_fill_keys(RecruitmentApplication::query()->visibleTo($this->viewer())
             ->whereIn('recruitment_applications.id', array_map(fn ($row) => $row->getKey(), $this->rows->items()))
             ->whereIn('recruitment_applications.status', RecruitmentInterviewSchedulingService::SCHEDULABLE)
             ->pluck('recruitment_applications.id')
-            ->mapWithKeys(fn ($id): array => [(int) $id => true])
-            ->all();
+            ->map(fn ($id): int => (int) $id)
+            ->all(), true);
     }
 
     /** @return array{all: int, statuses: array<string, int>} distinct applicants per stage, within the campaign lens */
@@ -216,7 +240,11 @@ trait ReadsApplicants
         return $this->may('recruitment-applicants.view-evaluations');
     }
 
-    /** The matching applications, before they collapse to one per applicant. */
+    /**
+     * The matching applications, before they collapse to one per applicant.
+     *
+     * @return Builder<RecruitmentApplication>
+     */
     protected function matching(): Builder
     {
         $filters = app(RecruitmentApplicationFilters::class);
@@ -251,12 +279,12 @@ trait ReadsApplicants
     {
         $matching = $this->matching();
 
-        return RecruitmentApplication::query()
+        return array_values(RecruitmentApplication::query()
             ->whereIn('recruitment_applications.id', (clone $matching)->reorder()->select([])->selectRaw('MAX(recruitment_applications.id)')->groupBy('recruitment_applications.applicant_id'))
             ->orderByDesc('recruitment_applications.id')
             ->limit($limit)
             ->pluck('recruitment_applications.id')
             ->map(fn ($id): string => (string) $id)
-            ->all();
+            ->all());
     }
 }

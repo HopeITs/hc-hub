@@ -12,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
@@ -129,7 +130,7 @@ class SendAttendanceRemindersCommand extends Command
         $employees = Employee::query()
             ->with([
                 'city',
-                'allContracts' => fn ($contract) => $roster->overlapping($contract, $month)->with('position.directManager.activeContracts.employee.account'),
+                'allContracts' => fn (Relation $contract): Relation => $roster->overlapping($contract, $month)->with('position.directManager.activeContracts.employee.account'),
             ])
             ->whereHas('allContracts', fn (Builder $contract): Builder => $roster->overlapping($contract, $month))
             ->where('is_active', true)

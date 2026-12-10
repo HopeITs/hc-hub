@@ -7,7 +7,6 @@ namespace Modules\Hr\Support\Search;
 use App\Support\Like;
 use App\Support\Modules\Contracts\SearchSource;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Gate;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\LeaveRequest;
@@ -53,7 +52,7 @@ final class LeaveRequestSearchSource implements SearchSource
         return array_values(LeaveRequest::query()
             ->manageableBy($user)
             ->exceptFormerStaffPending()
-            ->whereHas('leaveBalance.contract.employee', fn (Builder $employee) => $employee->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
+            ->whereHas('leaveBalance.contract.employee', fn (Builder $employee) => $employee->where(Like::everyWord($term, fn (Builder $fields, string $word) => $fields
                 ->where(Like::word('first_name_en', $word))
                 ->orWhere(Like::word('last_name_en', $word))
                 ->orWhere(Like::word('first_name_ar', $word))
