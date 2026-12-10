@@ -8,7 +8,6 @@ use App\Support\Desk\Shortcuts;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\User;
-use stdClass;
 
 return new class extends Migration
 {
