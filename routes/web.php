@@ -49,6 +49,7 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
     Route::post('desk/items', ToggleDeskItemController::class)->middleware('throttle:desk')->name('desk.items.toggle');
 
     Route::livewire('home', 'pages::desk.index')->name('dashboard');
+    Route::livewire('dashboard/window/{tile}', 'pages::desk.window')->where('tile', '[A-Za-z0-9._-]{1,100}')->name('dashboard.window');
 
     Route::livewire('waiting-on-me', 'pages::waiting.index')->name('waiting.index');
 

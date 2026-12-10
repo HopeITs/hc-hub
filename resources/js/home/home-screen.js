@@ -118,6 +118,11 @@ const navigateTo = (url, external = false) => {
     else window.location.assign(url);
 };
 
+// hc-hr's $confirm dialog where a page has one; the hub has none, so the browser's own confirm (as wire:confirm does).
+const ask = (component, options) => (typeof component.$confirm === 'function'
+    ? component.$confirm(options)
+    : Promise.resolve(window.confirm(options.message ? `${options.title}\n\n${options.message}` : options.title)));
+
 // ?customise=1 (the command palette) opened the page in edit mode; a reload should not.
 function dropCustomiseParam() {
     const url = new URL(location.href);
@@ -883,7 +888,7 @@ function homeScreen() {
             this.$nextTick(() => (this.addable().length ? this.$refs.add : this.$refs.done)?.focus({ preventScroll: true }));
         },
         async reset() {
-            const yes = await this.$confirm({
+            const yes = await ask(this, {
                 title: this.text.resetTitle,
                 message: this.text.resetMessage,
                 confirmLabel: this.text.resetConfirm,
@@ -1012,7 +1017,7 @@ function homeScreen() {
         },
         // A ready-made layout replaces the arrangement, so it asks first, like Reset.
         async applyPreset(id) {
-            const yes = await this.$confirm({
+            const yes = await ask(this, {
                 title: this.text.presetTitle,
                 message: this.text.presetMessage,
                 confirmLabel: this.text.presetConfirm,

@@ -53,6 +53,13 @@ trait IsDeskPanel
     #[Reactive]
     public int $total = 1;
 
+    /**
+     * Drawn inside a home-screen tile (pages::desk.index, pages::desk.window):
+     * the tile is the card, so x-desk.panel drops its own grid cell, frame,
+     * resize edges and Remove menu and fills the tile instead.
+     */
+    public bool $inTile = false;
+
     public int $page = 0;
 
     /**
@@ -88,6 +95,7 @@ trait IsDeskPanel
             'id' => $id,
             'title' => $user !== null ? ($panels->availableTo($user)[$id]['title'] ?? '') : '',
             'index' => (int) ($params['index'] ?? 0),
+            'inTile' => ($params['inTile'] ?? false) === true,
             ...$panels->footprint($id, $size, (int) ($params['gridCols'] ?? 0), (int) ($params['gridRows'] ?? 0)),
         ]);
     }
