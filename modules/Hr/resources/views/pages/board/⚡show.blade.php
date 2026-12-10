@@ -593,18 +593,18 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
         <x-slot:actions>
             @if ($canEdit && $minutesVisible && ! $meeting->isCancelled())
                 @if ($sheetMode)
-                    <x-ui.button size="sm" icon="pencil-square" wire:click="setMode('edit')">{{ $editLabel }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="setMode('edit')">{{ $editLabel }}</x-button>
                 @else
-                    <x-ui.button size="sm" icon="document-text" wire:click="setMode('view')">{{ __('hr_board.minutes.view-mode') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="document-text" wire:click="setMode('view')">{{ __('hr_board.minutes.view-mode') }}</x-button>
                 @endif
             @endif
             @if ($meeting->isArchive())
-                <x-ui.button size="sm" icon="arrow-down-tray" :href="route('hr.board.meetings.archive', ['meeting' => $meeting->id, 'download' => 1])">{{ __('hr_board.archive.download') }}</x-ui.button>
+                <x-button variant="quiet" :wire:navigate="false" size="sm" icon="arrow-down-tray" :href="route('hr.board.meetings.archive', ['meeting' => $meeting->id, 'download' => 1])">{{ __('hr_board.archive.download') }}</x-button>
             @elseif ($minutesVisible && ! $meeting->isCancelled())
-                <x-ui.button size="sm" icon="printer" :href="route('hr.board.meetings.print', $meeting->id)" target="_blank">{{ __('hr_board.minutes.print') }}</x-ui.button>
+                <x-button variant="quiet" :wire:navigate="false" size="sm" icon="printer" :href="route('hr.board.meetings.print', $meeting->id)" target="_blank">{{ __('hr_board.minutes.print') }}</x-button>
             @endif
             @if ($meeting->isUpcoming())
-                <x-ui.button tone="ghost" size="sm" icon="calendar" :href="route('hr.board.meetings.ics', $meeting->id)">{{ __('hr_board.add-to-calendar') }}</x-ui.button>
+                <x-button :wire:navigate="false" variant="ghost" size="sm" icon="calendar" :href="route('hr.board.meetings.ics', $meeting->id)">{{ __('hr_board.add-to-calendar') }}</x-button>
             @endif
         </x-slot:actions>
     </x-ui.detail-header>

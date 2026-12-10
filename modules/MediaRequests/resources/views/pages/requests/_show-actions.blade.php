@@ -30,12 +30,8 @@
         @forelse ($available as [$step, $icon, $tone])
             <div class="flex flex-col gap-1" wire:key="action-{{ $step }}">
                 <p class="text-xs text-secondary-medium dark:text-ink-muted">{{ __('media_requests.steps.'.$step.'.intro') }}</p>
-                @if ($hcLook)
-                    {{-- hc-hr: the main step on the red primary button, the others outlined; icons from hc-hr's own set. --}}
-                    <x-button :variant="$tone === 'primary' ? 'primary' : 'outline'" :icon="$hcIcon[$icon] ?? null" wire:click="act('{{ $step }}')" target="act('{{ $step }}')" data-test="act-{{ $step }}">{{ __('media_requests.steps.'.$step.'.title') }}</x-button>
-                @else
-                    <x-ui.button :tone="$tone" :icon="$icon" wire:click="act('{{ $step }}')" wire:loading.attr="disabled" wire:target="act('{{ $step }}')" data-test="act-{{ $step }}">{{ __('media_requests.steps.'.$step.'.title') }}</x-ui.button>
-                @endif
+                {{-- hc-hr: the main step on the red primary button, the others outlined; icons from hc-hr's own set. --}}
+                <x-button :variant="$tone === 'primary' ? 'primary' : 'outline'" :icon="$hcIcon[$icon] ?? null" wire:click="act('{{ $step }}')" target="act('{{ $step }}')" data-test="act-{{ $step }}">{{ __('media_requests.steps.'.$step.'.title') }}</x-button>
             </div>
         @empty
             <p class="text-sm text-secondary-medium dark:text-ink-muted" data-test="no-action">

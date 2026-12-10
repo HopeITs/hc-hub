@@ -207,7 +207,7 @@ new class extends Component {
                 </ul>
             @else
                 <div class="mb-4">
-                    <x-ui.button tone="ghost" size="sm" icon="arrow-uturn-left" wire:click="back">{{ __('hr_messages.announcements.other') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" icon="arrow-uturn-left" wire:click="back">{{ __('hr_messages.announcements.other') }}</x-button>
                 </div>
 
                 <div class="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -268,11 +268,11 @@ new class extends Component {
                             <x-ui.form-input wire:model.live.debounce.400ms="cc" :label="__('hr_messages.announcements.cc')" dir="ltr" data-test="announcement-cc" />
                             <div class="flex min-w-0 items-center gap-2" x-data="{ copied: false }">
                                 <span class="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]" dir="rtl" data-test="announcement-subject">{{ $message['subject'] }}</span>
-                                <x-ui.button size="sm" type="button" data-copy="{{ $message['subject'] }}"
+                                <x-button variant="quiet" :loading="false" size="sm" type="button" data-copy="{{ $message['subject'] }}"
                                     x-on:click="navigator.clipboard?.writeText($el.dataset.copy); copied = true; setTimeout(() => copied = false, 2000)">
                                     <span x-show="! copied">{{ __('hr_messages.announcements.copy') }}</span>
                                     <span x-show="copied" x-cloak>{{ __('hr_messages.announcements.copied-subject') }}</span>
-                                </x-ui.button>
+                                </x-button>
                             </div>
                         </div>
 
@@ -287,19 +287,19 @@ new class extends Component {
                         @endif
 
                         <div class="mt-5 flex flex-wrap gap-3" x-data="{ copied: false }">
-                            <x-ui.button tone="primary" type="button" data-copy="{{ $message['body'] }}" data-test="announcement-copy-body"
+                            <x-button :loading="false" variant="primary" type="button" data-copy="{{ $message['body'] }}" data-test="announcement-copy-body"
                                 x-on:click="navigator.clipboard?.writeText($el.dataset.copy); copied = true; setTimeout(() => copied = false, 2000)">
                                 <span x-show="! copied">{{ __('hr_messages.announcements.copy-body') }}</span>
                                 <span x-show="copied" x-cloak>{{ __('hr_messages.announcements.copied-body') }}</span>
-                            </x-ui.button>
+                            </x-button>
                             @if ($message['mailto'])
                                 {{-- A short email opens as a link. A long one cannot travel in a link (Windows refuses
                                      past ~2000 characters, Arabic costs ~6 a letter), so it comes as a message file
                                      that Outlook opens as a new message with the whole text. --}}
                                 @if ($message['mailto']['trimmed'])
-                                    <x-ui.button type="button" wire:click="downloadEml" wire:loading.attr="disabled" wire:target="downloadEml" data-test="announcement-mailto">{{ __('hr_messages.announcements.open-mail') }}</x-ui.button>
+                                    <x-button variant="quiet" type="button" wire:click="downloadEml" target="downloadEml" data-test="announcement-mailto">{{ __('hr_messages.announcements.open-mail') }}</x-button>
                                 @else
-                                    <x-ui.button :href="$message['mailto']['url']" data-test="announcement-mailto">{{ __('hr_messages.announcements.open-mail') }}</x-ui.button>
+                                    <x-button variant="quiet" :wire:navigate="false" :href="$message['mailto']['url']" data-test="announcement-mailto">{{ __('hr_messages.announcements.open-mail') }}</x-button>
                                 @endif
                             @endif
                         </div>

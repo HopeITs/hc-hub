@@ -11,9 +11,9 @@
 <flux:dropdown position="bottom" align="end" data-action-menu>
     @if ($iconOnly)
         {{-- Table rows: a quiet icon-only trigger (label read by screen readers and shown as a tooltip). --}}
-        <x-ui.button tone="ghost" size="sm" icon="ellipsis-horizontal" :aria-label="$label" {{ $attributes }} />
+        <x-button :loading="false" variant="ghost" size="sm" icon="ellipsis-horizontal" :aria-label="$label" {{ $attributes }}  />
     @else
-        <x-ui.button icon="ellipsis-horizontal" icon:trailing="chevron-down" {{ $attributes }}>{{ $label }}</x-ui.button>
+        <x-button variant="quiet" :loading="false" icon="ellipsis-horizontal" icon:trailing="chevron-down" {{ $attributes }}>{{ $label }}</x-button>
     @endif
     <flux:menu>
         {{ $slot }}

@@ -283,13 +283,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                 <p>{{ __('hr_recruitment.applicant_ui.conversions.converted_by', ['name' => $conversion->convertedBy?->name ?? '—', 'date' => $conversion->converted_at?->translatedFormat(__('formats.date').' H:i')]) }}</p>
                 <div class="flex flex-wrap gap-2">
                     @if ($conversion->employee?->username)
-                        <x-ui.button size="sm" tone="secondary" icon="user" :href="route('hr.employees.show', ['employee' => $conversion->employee->username])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_employee') }}: {{ $conversion->employee->name }}</x-ui.button>
+                        <x-button size="sm" variant="quiet" icon="user" :href="route('hr.employees.show', ['employee' => $conversion->employee->username])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_employee') }}: {{ $conversion->employee->name }}</x-button>
                     @endif
                     @if ($conversion->contract_id)
-                        <x-ui.button size="sm" tone="secondary" icon="document-text" :href="route('hr.contracts.show', ['contract' => $conversion->contract_id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_contract') }} #{{ $conversion->contract_id }}</x-ui.button>
+                        <x-button size="sm" variant="quiet" icon="document-text" :href="route('hr.contracts.show', ['contract' => $conversion->contract_id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_contract') }} #{{ $conversion->contract_id }}</x-button>
                     @endif
                     @if ($conversion->employee && $this->may('employees.update'))
-                        <x-ui.button size="sm" tone="ghost" icon="pencil-square" :href="route('hr.employees.edit', ['employee' => $conversion->employee->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_employee_edit') }}</x-ui.button>
+                        <x-button size="sm" variant="ghost" icon="pencil-square" :href="route('hr.employees.edit', ['employee' => $conversion->employee->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_employee_edit') }}</x-button>
                     @endif
                 </div>
                 @if ($conversion->employee && ! $conversion->employee->account)
@@ -469,7 +469,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
 
             <div class="flex flex-wrap items-center gap-3">
                 {{-- Disabled only while the hire itself runs. --}}
-                <x-ui.button type="submit" tone="primary" icon="user-plus" wire:loading.attr="disabled" wire:target="confirmHire,save">{{ __('hr_recruitment.applicant_ui.conversions.confirm') }}</x-ui.button>
+                <x-button type="submit" variant="primary" icon="user-plus" target="confirmHire,save">{{ __('hr_recruitment.applicant_ui.conversions.confirm') }}</x-button>
                 <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.conversions.confirm_hint') }}</p>
             </div>
         </form>

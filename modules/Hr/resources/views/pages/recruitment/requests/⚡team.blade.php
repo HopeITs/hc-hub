@@ -268,11 +268,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.team')] class ex
         <x-ui.panel :title="__('hr_recruitment.team_staffing.tree_heading')" :subtitle="__('hr_recruitment.team_staffing.tree_help')" :clip="false">
             <x-slot:toolbar>
                 <div class="flex flex-wrap items-center gap-2">
-                    <x-ui.button size="sm" :tone="$vacantOnly ? 'primary' : 'secondary'" wire:click="toggleVacantOnly" aria-pressed="{{ $vacantOnly ? 'true' : 'false' }}">
+                    <x-button size="sm" :variant="$vacantOnly ? 'primary' : 'quiet'" wire:click="toggleVacantOnly" aria-pressed="{{ $vacantOnly ? 'true' : 'false' }}">
                         {{ $vacantOnly ? __('hr_recruitment.team_staffing.show_all') : __('hr_recruitment.team_staffing.vacant_only') }}
-                    </x-ui.button>
-                    <x-ui.button size="sm" tone="ghost" icon="arrows-pointing-out" wire:click="expandAll">{{ __('hr_recruitment.team_staffing.show_team') }}</x-ui.button>
-                    <x-ui.button size="sm" tone="ghost" icon="arrows-pointing-in" wire:click="collapseAll">{{ __('hr_recruitment.team_staffing.hide_team') }}</x-ui.button>
+                    </x-button>
+                    <x-button size="sm" variant="ghost" icon="arrows-pointing-out" wire:click="expandAll">{{ __('hr_recruitment.team_staffing.show_team') }}</x-button>
+                    <x-button size="sm" variant="ghost" icon="arrows-pointing-in" wire:click="collapseAll">{{ __('hr_recruitment.team_staffing.hide_team') }}</x-button>
                 </div>
             </x-slot:toolbar>
             <div class="p-4">

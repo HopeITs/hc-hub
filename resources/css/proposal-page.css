@@ -243,10 +243,6 @@
     .pp-page .pp-node.pp-issue { border-color: var(--pp-red); }
     .pp-page .pp-node-h { display: flex; gap: 10px; align-items: center; padding: 10px 12px; cursor: pointer; flex-wrap: wrap; }
     .pp-page .pp-node-h:hover { background: var(--pp-sunk); border-radius: var(--radius-surface); }
-    .pp-page .pp-lvl { flex: none; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-radius: var(--radius-inset); padding: 3px 7px; background: var(--pp-sunk); color: var(--pp-mute); border: 1px solid var(--pp-line); }
-    .pp-page .pp-lvl-impact { background: var(--pp-dark); color: var(--pp-card); border-color: var(--pp-dark); }
-    .pp-page .pp-lvl-outcome { background: var(--pp-red); color: var(--on-brand); border-color: var(--pp-red); }
-    .pp-page .pp-lvl-output { background: var(--pp-soft); color: var(--brand-ink); border-color: var(--pp-red); }
     .pp-page .pp-node-txt { flex: 1 1 260px; min-width: 0; font-weight: 600; }
     .pp-page .pp-node-sum { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .pp-page .pp-mini { font-size: 12px; font-weight: 600; color: var(--pp-mute); background: var(--pp-sunk); border: 1px solid var(--pp-line); border-radius: var(--radius-control); padding: 1px 7px; white-space: nowrap; }

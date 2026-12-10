@@ -128,7 +128,7 @@ new class extends Component {
                         @elseif ($layout === [])
                             <x-ui.empty-state icon="squares-2x2" :heading="__('desk.panels_empty_title')" :body="__('desk.panels_empty_body')" data-page-panels-empty>
                                 <x-slot:action>
-                                    <flux:button type="button" variant="primary" size="sm" icon="plus" x-on:click.stop="adding = true">{{ __('desk.add_panel') }}</flux:button>
+                                    <x-button variant="primary" :loading="false" type="button" size="sm" icon="plus" x-on:click.stop="adding = true">{{ __('desk.add_panel') }}</x-button>
                                 </x-slot:action>
                             </x-ui.empty-state>
                         @else

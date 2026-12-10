@@ -34,13 +34,12 @@
                             <x-ui.risk-rating kind="likelihood" :value="$risk->likelihood" />
                             <x-ui.risk-rating kind="severity" :value="$risk->severity" />
                             @if ($canManage)
-                                <x-ui.button
-                                    tone="danger" size="icon" icon="trash"
-                                    wire:click="confirmRemoveRisk({{ $risk->id }})"
-                                    wire:loading.attr="disabled" wire:target="detachRisk"
+                                <x-button
+                                    variant="danger" size="icon" icon="trash"
+                                    wire:click="confirmRemoveRisk({{ $risk->id }})" target="detachRisk"
                                     :aria-label="__('risks.remove_risk_name', ['name' => $risk->localizedName()])"
                                     data-test="detach-risk-{{ $risk->id }}"
-                                />
+                                 />
                             @endif
                         </li>
                     @endforeach
@@ -92,9 +91,9 @@
 
     @if ($canManage)
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="attachRisks" data-test="attach-risks-button">
+            <x-button type="submit" variant="primary" target="attachRisks" data-test="attach-risks-button">
                 {{ __('risks.attach_picked') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     @endif
 </x-ui.modal>

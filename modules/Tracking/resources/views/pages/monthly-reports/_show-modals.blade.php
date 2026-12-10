@@ -23,7 +23,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="button" tone="primary" wire:click="submitReport" wire:loading.attr="disabled" wire:target="submitReport,figures" data-test="confirm-submit">{{ __('monthly_reports.submit') }}</x-ui.button>
+        <x-button type="button" variant="primary" wire:click="submitReport" target="submitReport,figures" data-test="confirm-submit">{{ __('monthly_reports.submit') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -35,7 +35,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="button" tone="primary" wire:click="validateReport" wire:loading.attr="disabled" wire:target="validateReport,figures" data-test="confirm-validate">{{ __('monthly_reports.validate') }}</x-ui.button>
+        <x-button type="button" variant="primary" wire:click="validateReport" target="validateReport,figures" data-test="confirm-validate">{{ __('monthly_reports.validate') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -48,7 +48,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="confirm-return">{{ __('monthly_reports.return') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="confirm-return">{{ __('monthly_reports.return') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -61,7 +61,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="confirm-reopen">{{ __('monthly_reports.request_reopen') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="confirm-reopen">{{ __('monthly_reports.request_reopen') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -83,8 +83,8 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="button" wire:click="decideReopen(false)" wire:loading.attr="disabled" wire:target="decideReopen" data-test="confirm-deny">{{ __('monthly_reports.deny') }}</x-ui.button>
-        <x-ui.button type="button" tone="primary" wire:click="decideReopen(true)" wire:loading.attr="disabled" wire:target="decideReopen" data-test="confirm-grant">{{ __('monthly_reports.grant') }}</x-ui.button>
+        <x-button variant="quiet" type="button" wire:click="decideReopen(false)" target="decideReopen" data-test="confirm-deny">{{ __('monthly_reports.deny') }}</x-button>
+        <x-button type="button" variant="primary" wire:click="decideReopen(true)" target="decideReopen" data-test="confirm-grant">{{ __('monthly_reports.grant') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 

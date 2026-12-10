@@ -202,7 +202,7 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
     @if ($canAdd)
         <x-slot:actions>
             <flux:dropdown position="bottom-end" class="filter-picker">
-                <x-ui.button tone="primary" icon="plus" icon:trailing="chevron-down" data-test="calendar-add-button">{{ __('common.add') }}</x-ui.button>
+                <x-button :loading="false" variant="primary" icon="plus" icon:trailing="chevron-down" data-test="calendar-add-button">{{ __('common.add') }}</x-button>
                 <flux:menu class="filter-menu">
                     @if ($canAddTask)
                         <flux:menu.item wire:click="openCreateTaskModal" data-test="calendar-add-task-button">
@@ -226,9 +226,9 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
     </x-slot:filters>
 
     <div class="mb-3 flex flex-wrap items-center gap-2" data-calendar-toolbar>
-        <x-ui.button tone="ghost" size="icon" icon="chevron-left" class="rtl:rotate-180" wire:click="{{ $viewMode === 'month' ? 'previousMonth' : 'previousPeriod' }}" :aria-label="__('common.previous')" />
-        <x-ui.button tone="secondary" size="sm" wire:click="goToToday" data-test="calendar-today-button">{{ __('common.today') }}</x-ui.button>
-        <x-ui.button tone="ghost" size="icon" icon="chevron-right" class="rtl:rotate-180" wire:click="{{ $viewMode === 'month' ? 'nextMonth' : 'nextPeriod' }}" :aria-label="__('common.next')" />
+        <x-button variant="ghost" size="icon" icon="chevron-left" class="rtl:rotate-180" wire:click="{{ $viewMode === 'month' ? 'previousMonth' : 'previousPeriod' }}" :aria-label="__('common.previous')"  />
+        <x-button variant="quiet" size="sm" wire:click="goToToday" data-test="calendar-today-button">{{ __('common.today') }}</x-button>
+        <x-button variant="ghost" size="icon" icon="chevron-right" class="rtl:rotate-180" wire:click="{{ $viewMode === 'month' ? 'nextMonth' : 'nextPeriod' }}" :aria-label="__('common.next')"  />
         @include('tracking::pages.calendar._index-period-picker')
     </div>
 

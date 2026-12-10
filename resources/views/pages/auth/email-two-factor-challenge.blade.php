@@ -30,10 +30,10 @@
                 <flux:checkbox name="remember_device" value="1" checked :label="__('authentication.trust_this_device')" data-test="trust-device" />
             </div>
 
-            <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="email-code-submit">
+            <x-button type="submit" variant="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="email-code-submit">
                 <span x-show="! busy">{{ __('common.continue') }}</span>
                 <span x-show="busy" x-cloak>{{ __('authentication.signing_in') }}</span>
-            </x-ui.button>
+            </x-button>
         </form>
 
         <form method="POST" action="{{ route('email-two-factor.resend') }}" class="text-sm text-center">

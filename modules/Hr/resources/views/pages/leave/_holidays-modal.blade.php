@@ -99,8 +99,8 @@
                                         <span class="ms-1 text-xs font-normal {{ $muted }}">{{ __('hr_leave.calendar.holidays.selected_of', ['selected' => $tickedHere, 'total' => count($groupKeys)]) }}</span>
                                     </p>
                                     <span class="flex items-center gap-1">
-                                        <x-ui.button type="button" tone="ghost" size="xs" wire:click="selectCityProjects({{ $group['id'] }})" :disabled="$tickedHere === count($groupKeys)" :aria-label="__('hr_leave.calendar.holidays.select_all_in', ['city' => $group['name']])" data-test="holiday-select-city">{{ __('hr_leave.calendar.holidays.select_all') }}</x-ui.button>
-                                        <x-ui.button type="button" tone="ghost" size="xs" wire:click="clearCityProjects({{ $group['id'] }})" :disabled="$tickedHere === 0" :aria-label="__('hr_leave.calendar.holidays.clear_all_in', ['city' => $group['name']])" data-test="holiday-clear-city">{{ __('hr_leave.calendar.holidays.clear_all') }}</x-ui.button>
+                                        <x-button type="button" variant="ghost" size="sm" wire:click="selectCityProjects({{ $group['id'] }})" :disabled="$tickedHere === count($groupKeys)" :aria-label="__('hr_leave.calendar.holidays.select_all_in', ['city' => $group['name']])" data-test="holiday-select-city">{{ __('hr_leave.calendar.holidays.select_all') }}</x-button>
+                                        <x-button type="button" variant="ghost" size="sm" wire:click="clearCityProjects({{ $group['id'] }})" :disabled="$tickedHere === 0" :aria-label="__('hr_leave.calendar.holidays.clear_all_in', ['city' => $group['name']])" data-test="holiday-clear-city">{{ __('hr_leave.calendar.holidays.clear_all') }}</x-button>
                                     </span>
                                 </div>
                                 <div class="space-y-1 p-2">
@@ -135,6 +135,6 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-holiday">{{ __('common.save_changes') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="save-holiday">{{ __('common.save_changes') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>

@@ -29,8 +29,8 @@
 
             <div class="flex flex-wrap gap-2">
                 @can('respond', $ownerAssignment)
-                    <x-ui.button type="button" tone="primary" wire:click="openAssignmentModal('acknowledge')" data-test="assignment-acknowledge-button">{{ __('projects.assignment_acknowledge') }}</x-ui.button>
-                    <x-ui.button type="button" wire:click="openAssignmentModal('reject')" data-test="assignment-reject-button">{{ __('projects.assignment_reject') }}</x-ui.button>
+                    <x-button type="button" variant="primary" wire:click="openAssignmentModal('acknowledge')" data-test="assignment-acknowledge-button">{{ __('projects.assignment_acknowledge') }}</x-button>
+                    <x-button variant="quiet" type="button" wire:click="openAssignmentModal('reject')" data-test="assignment-reject-button">{{ __('projects.assignment_reject') }}</x-button>
                 @endcan
             </div>
         </div>

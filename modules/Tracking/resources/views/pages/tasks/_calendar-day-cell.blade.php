@@ -72,7 +72,7 @@
         >
             <div class="dk-tc-more-head">
                 <span>{{ $day->translatedFormat('l, j F') }}</span>
-                <x-ui.button tone="ghost" size="icon" icon="x-mark" x-on:click="moreOpen = null" :aria-label="__('common.close')" />
+                <x-button :loading="false" variant="ghost" size="icon" icon="x-mark" x-on:click="moreOpen = null" :aria-label="__('common.close')"  />
             </div>
             <ul class="dk-tc-more-list">
                 @foreach ($dayTasks as $task)

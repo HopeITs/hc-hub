@@ -423,8 +423,6 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
     $user = auth()->user();
     $hasMenu = Gate::any(['assign', 'askInfo', 'hold', 'nudge'], $r);
     $hasDanger = Gate::any(['reject', 'cancel'], $r);
-    // Phase 7 (UI_SWITCH_MEDIA): the status and the actions on hc-hr's own <x-status> and <x-button>.
-    $hcLook = (bool) config('ui-switch.media');
 @endphp
 
 <section class="wizard-in @container/record flex flex-col gap-5" data-media-request="{{ $r->id }}">
@@ -438,11 +436,7 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
         :subtitle="$naming->displayName($r)"
     >
         <x-slot:meta>
-            @if ($hcLook)
-                <x-status :tone="$r->status->tone()" :label="$r->status->label($r->type)" data-test="request-status" />
-            @else
-                <x-ui.chip :tone="$chipTone" data-test="request-status">{{ $r->status->label($r->type) }}</x-ui.chip>
-            @endif
+            <x-status :tone="$r->status->tone()" :label="$r->status->label($r->type)" data-test="request-status" />
             <span data-test="request-holder">
                 @if ($owner !== null)
                     {{ __('media_requests.show.with', ['who' => $holder ?? __('media_requests.owners.'.$owner)]) }}
@@ -458,11 +452,7 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
 
         <x-slot:actions>
             @can('update', $r)
-                @if ($hcLook)
-                    <x-button variant="outline" icon="pen" :href="route('media-requests.edit', $r)" data-test="edit-request">{{ __('media_requests.actions.edit') }}</x-button>
-                @else
-                    <x-ui.button icon="pencil-square" :href="route('media-requests.edit', $r)" wire:navigate data-test="edit-request">{{ __('media_requests.actions.edit') }}</x-ui.button>
-                @endif
+                <x-button variant="outline" icon="pen" :href="route('media-requests.edit', $r)" data-test="edit-request">{{ __('media_requests.actions.edit') }}</x-button>
             @endcan
         </x-slot:actions>
 

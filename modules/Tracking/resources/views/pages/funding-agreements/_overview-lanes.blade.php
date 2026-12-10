@@ -40,9 +40,9 @@
                                                     {{-- No delete: transfers_tracking cascades from this row, so
                                                          deleting an agreement would erase the money received. --}}
                                                     <div class="-me-1.5 -mt-1.5 flex shrink-0 items-center">
-                                                        <x-ui.button tone="ghost" size="icon" icon="eye" class="shrink-0" :href="route('funding-agreements.show', $agreement)" wire:navigate :aria-label="__('common.view_name', ['name' => $agreementName])" />
+                                                        <x-button variant="ghost" size="icon" icon="eye" class="shrink-0" :href="route('funding-agreements.show', $agreement)" wire:navigate :aria-label="__('common.view_name', ['name' => $agreementName])"  />
                                                         @can('funding-agreements.update')
-                                                        <x-ui.button tone="ghost" size="icon" icon="pencil-square" class="shrink-0" wire:click="openEditModal({{ $agreement->id }})" :aria-label="__('common.edit_name', ['name' => $agreementName])" />
+                                                        <x-button variant="ghost" size="icon" icon="pencil-square" class="shrink-0" wire:click="openEditModal({{ $agreement->id }})" :aria-label="__('common.edit_name', ['name' => $agreementName])"  />
                                                         @endcan
                                                     </div>
                                                 </div>
@@ -303,8 +303,8 @@
                                                         </div>
                                                     @endif
                                                     <div class="mt-4 flex flex-wrap items-center gap-2">
-                                                        <x-ui.button tone="secondary" size="sm" icon="eye" :href="route('funding-agreements.show', $agreement)" wire:navigate>{{ __('funding_agreements.open_agreement') }}</x-ui.button>
-                                                        <x-ui.button type="button" tone="ghost" size="sm" x-on:click="open = null">{{ __('common.close') }}</x-ui.button>
+                                                        <x-button variant="quiet" size="sm" icon="eye" :href="route('funding-agreements.show', $agreement)" wire:navigate>{{ __('funding_agreements.open_agreement') }}</x-button>
+                                                        <x-button :loading="false" type="button" variant="ghost" size="sm" x-on:click="open = null">{{ __('common.close') }}</x-button>
                                                     </div>
                                                 </div>
                                             </div>

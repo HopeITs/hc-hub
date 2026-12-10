@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\File;
 
 /*
-| Blade does not compile the @js directive inside the tag of a component (<x-ui.button ...>): the
+| Blade does not compile the @js directive inside the tag of a component (<x-button ...>): the
 | browser receives the literal text "@js($value)" and Alpine throws "Invalid or unexpected token",
 | which silently breaks the page. Tests rendering the HTML never see it. Inside a component tag use
 | {{ \Illuminate\Support\Js::from($value) }}; on a plain element @js is fine.

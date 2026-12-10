@@ -39,9 +39,9 @@
                 </x-ui.data-table.cell>
                 <td class="px-3.5 py-2.5">
                     <span class="flex items-center justify-end">
-                        <x-ui.button tone="secondary" size="sm" icon="check" wire:click="{{ $confirm }}({{ $row->id }})" wire:loading.attr="disabled" wire:target="{{ $confirm }}({{ $row->id }})" data-test="{{ $confirm }}-{{ $row->id }}">
+                        <x-button variant="quiet" size="sm" icon="check" wire:click="{{ $confirm }}({{ $row->id }})" target="{{ $confirm }}({{ $row->id }})" data-test="{{ $confirm }}-{{ $row->id }}">
                             {{ $confirmLabel }}
-                        </x-ui.button>
+                        </x-button>
                     </span>
                 </td>
             </tr>

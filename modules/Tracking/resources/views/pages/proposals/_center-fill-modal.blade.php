@@ -118,8 +118,8 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="saveCenterFill" data-test="confirm-center-fill">
+            <x-button type="submit" variant="primary" target="saveCenterFill" data-test="confirm-center-fill">
                 {{ __('proposals.center_fill_save') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>

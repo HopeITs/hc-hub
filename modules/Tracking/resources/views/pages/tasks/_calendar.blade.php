@@ -76,10 +76,10 @@
         <section class="dk-tc-main" aria-labelledby="task-calendar-period">
             <div class="dk-tc-bar">
                 <div class="dk-tc-nav" role="group" aria-label="{{ __('tasks.calendar_period_navigation') }}">
-                    <x-ui.button size="sm" wire:click="goToToday" data-test="task-calendar-today-button">{{ __('common.today') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" wire:click="goToToday" data-test="task-calendar-today-button">{{ __('common.today') }}</x-button>
                     <div class="dk-tc-arrows">
-                        <x-ui.button tone="ghost" size="icon" icon="chevron-left" icon:class="rtl:-scale-x-100" wire:click="{{ $viewMode === 'month' ? 'previousMonth' : 'previousPeriod' }}" :aria-label="__('common.previous')" data-test="task-calendar-previous" />
-                        <x-ui.button tone="ghost" size="icon" icon="chevron-right" icon:class="rtl:-scale-x-100" wire:click="{{ $viewMode === 'month' ? 'nextMonth' : 'nextPeriod' }}" :aria-label="__('common.next')" data-test="task-calendar-next" />
+                        <x-button variant="ghost" size="icon" icon="chevron-left" icon:class="rtl:-scale-x-100" wire:click="{{ $viewMode === 'month' ? 'previousMonth' : 'previousPeriod' }}" :aria-label="__('common.previous')" data-test="task-calendar-previous"  />
+                        <x-button variant="ghost" size="icon" icon="chevron-right" icon:class="rtl:-scale-x-100" wire:click="{{ $viewMode === 'month' ? 'nextMonth' : 'nextPeriod' }}" :aria-label="__('common.next')" data-test="task-calendar-next"  />
                     </div>
                     <h3 id="task-calendar-period" class="dk-tc-period" aria-live="polite">{{ $periodHeading }}</h3>
                     <span wire:loading.delay class="dk-tc-loading" aria-hidden="true"></span>
@@ -194,9 +194,9 @@
                         <x-ui.empty-state icon="calendar" :heading="__('tasks.calendar_no_tasks_on_day')" x-show="! {{ Js::from($daysWithTasks->map->toDateString()->values()) }}.includes(selected)" x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" @if ($daysWithTasks->contains(fn ($day) => $day->toDateString() === $agendaDefault)) x-cloak @endif>
                             @can('create', Modules\Tracking\Models\Task::class)
                                 <x-slot:action>
-                                    <flux:button type="button" variant="primary" size="sm" icon="plus" x-on:click="$wire.openCreateDrawer(selected)" data-test="task-calendar-agenda-add">
+                                    <x-button variant="primary" :loading="false" type="button" size="sm" icon="plus" x-on:click="$wire.openCreateDrawer(selected)" data-test="task-calendar-agenda-add">
                                         {{ __('tasks.add_task') }}
-                                    </flux:button>
+                                    </x-button>
                                 </x-slot:action>
                             @endcan
                         </x-ui.empty-state>

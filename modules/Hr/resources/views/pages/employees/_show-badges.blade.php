@@ -13,7 +13,7 @@
 <x-ui.panel :title="__('hr_employees.tabs.badges')" :count="$this->badges->count()">
     <x-slot:toolbar>
         @if ($canAddBadge)
-            <x-ui.button size="sm" icon="plus" wire:click="openBadge" data-test="add-badge">{{ __('hr_employees.badges.add') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" icon="plus" wire:click="openBadge" data-test="add-badge">{{ __('hr_employees.badges.add') }}</x-button>
         @endif
     </x-slot:toolbar>
 
@@ -28,10 +28,10 @@
                     </div>
                     <span class="flex shrink-0 items-center gap-1">
                         @if ($canAddBadge)
-                            <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openBadge({{ $badge->id }})" :aria-label="__('hr_employees.badges.edit')" />
+                            <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="openBadge({{ $badge->id }})" :aria-label="__('hr_employees.badges.edit')"  />
                         @endif
                         @if ($canDeleteBadge)
-                            <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirmBadgeDelete({{ $badge->id }})" :aria-label="__('hr_employees.badges.delete')" />
+                            <x-button variant="ghost" size="sm" icon="trash" wire:click="confirmBadgeDelete({{ $badge->id }})" :aria-label="__('hr_employees.badges.delete')"  />
                         @endif
                     </span>
                 </li>

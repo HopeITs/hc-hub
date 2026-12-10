@@ -443,13 +443,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
         @endcan
         <x-slot:actions>
             @can('update', $request)
-                <x-ui.button tone="secondary" icon="pencil-square" :href="route('hr.recruitment.requests.edit', ['requestId' => $request->id])" wire:navigate>{{ __('hr_recruitment.edit') }}</x-ui.button>
+                <x-button variant="quiet" icon="pencil-square" :href="route('hr.recruitment.requests.edit', ['requestId' => $request->id])" wire:navigate>{{ __('hr_recruitment.edit') }}</x-button>
             @endcan
             @can('submit', $request)
-                <x-ui.button tone="primary" icon="paper-airplane" wire:click="submit" wire:loading.attr="disabled" wire:target="submit">{{ __('hr_recruitment.submit') }}</x-ui.button>
+                <x-button variant="primary" icon="paper-airplane" wire:click="submit" target="submit">{{ __('hr_recruitment.submit') }}</x-button>
             @endcan
             @if ($this->canCreateCampaign)
-                <x-ui.button tone="primary" icon="plus" :href="route('hr.recruitment.campaigns.create', ['vacancyId' => $request->vacancy->id])" wire:navigate>{{ __('hr_recruitment.campaign.create') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" :href="route('hr.recruitment.campaigns.create', ['vacancyId' => $request->vacancy->id])" wire:navigate>{{ __('hr_recruitment.campaign.create') }}</x-button>
             @endif
         </x-slot:actions>
     </x-ui.detail-header>
@@ -464,9 +464,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                 </div>
                 @if (! $askingForChanges && ! $rejecting)
                     <div class="flex flex-wrap gap-2">
-                        <x-ui.button tone="danger" wire:click="askToReject">{{ __('hr_recruitment.reject_action') }}</x-ui.button>
-                        <x-ui.button tone="secondary" wire:click="askForChanges">{{ __('hr_recruitment.request_changes') }}</x-ui.button>
-                        <x-ui.button tone="primary" icon="check" wire:click="decide('approve')" wire:loading.attr="disabled" wire:target="decide">{{ __('hr_recruitment.approve') }}</x-ui.button>
+                        <x-button variant="danger" wire:click="askToReject">{{ __('hr_recruitment.reject_action') }}</x-button>
+                        <x-button variant="quiet" wire:click="askForChanges">{{ __('hr_recruitment.request_changes') }}</x-button>
+                        <x-button variant="primary" icon="check" wire:click="decide('approve')" target="decide">{{ __('hr_recruitment.approve') }}</x-button>
                     </div>
                 @endif
             </div>
@@ -480,9 +480,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                     @error('comment')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
                     <div class="flex flex-wrap gap-2">
                         <x-ui.confirm-action :title="__('hr_recruitment.confirm_reject')" confirm="decide('reject')" :confirm-label="__('hr_recruitment.reject_action')" tone="danger">
-                            <x-ui.button tone="danger" wire:loading.attr="disabled" wire:target="decide">{{ __('hr_recruitment.reject_action') }}</x-ui.button>
+                            <x-button :loading="false" variant="danger" target="decide">{{ __('hr_recruitment.reject_action') }}</x-button>
                         </x-ui.confirm-action>
-                        <x-ui.button tone="ghost" wire:click="cancelChangeRequest">{{ __('hr_recruitment.back_to_decisions') }}</x-ui.button>
+                        <x-button variant="ghost" wire:click="cancelChangeRequest">{{ __('hr_recruitment.back_to_decisions') }}</x-button>
                     </div>
                 </div>
             @elseif ($askingForChanges)
@@ -500,8 +500,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                     <x-ui.form-textarea wire:model="decisionComment" :label="__('hr_recruitment.decision_comment')" rows="3" required dir="auto" />
                     @error('comment')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
                     <div class="flex flex-wrap gap-2">
-                        <x-ui.button tone="primary" wire:click="decide('request_changes')" wire:loading.attr="disabled" wire:target="decide">{{ __('hr_recruitment.send_change_request') }}</x-ui.button>
-                        <x-ui.button tone="ghost" wire:click="cancelChangeRequest">{{ __('hr_recruitment.back_to_decisions') }}</x-ui.button>
+                        <x-button variant="primary" wire:click="decide('request_changes')" target="decide">{{ __('hr_recruitment.send_change_request') }}</x-button>
+                        <x-button variant="ghost" wire:click="cancelChangeRequest">{{ __('hr_recruitment.back_to_decisions') }}</x-button>
                     </div>
                 </div>
             @endif
@@ -529,7 +529,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                 @endif
             </div>
             @if ($this->may('recruitment-requests.manage'))
-                <x-ui.button tone="secondary" wire:click="$set('showExecuteModal', true)">{{ __('hr_recruitment.execute_now') }}</x-ui.button>
+                <x-button variant="quiet" wire:click="$set('showExecuteModal', true)">{{ __('hr_recruitment.execute_now') }}</x-button>
             @endif
         </x-ui.panel>
     @endif
@@ -556,7 +556,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                         <form wire:submit="addComment" class="space-y-3 border-t border-panel-border pt-4">
                             <x-ui.form-textarea wire:model="noteBody" name="noteBody" :label="__('hr_recruitment.notes.add_note')" :help="__('hr_recruitment.notes.note_hint')" rows="3" maxlength="2000" required dir="auto" />
                             <div class="flex justify-end">
-                                <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="addComment">{{ __('hr_recruitment.notes.note_submit') }}</x-ui.button>
+                                <x-button variant="quiet" type="submit" target="addComment">{{ __('hr_recruitment.notes.note_submit') }}</x-button>
                             </div>
                         </form>
                     @endcan

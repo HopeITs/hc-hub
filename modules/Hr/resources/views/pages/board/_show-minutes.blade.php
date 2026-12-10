@@ -16,10 +16,10 @@
                     <h3 class="font-semibold">{{ $loop->iteration }}. {{ $section->title }}</h3>
                     @if ($canWrite)
                         <div class="flex gap-1">
-                            <x-ui.button tone="ghost" size="icon" icon="arrow-up" wire:click="moveSection({{ $section->id }}, -1)" :disabled="$loop->first" :aria-label="__('hr_board.minutes.move-up')" />
-                            <x-ui.button tone="ghost" size="icon" icon="arrow-down" wire:click="moveSection({{ $section->id }}, 1)" :disabled="$loop->last" :aria-label="__('hr_board.minutes.move-down')" />
-                            <x-ui.button tone="ghost" size="sm" wire:click="editSection({{ $section->id }})">{{ __('hr_board.edit') }}</x-ui.button>
-                            <x-ui.button tone="ghost" size="sm" wire:click="removeSection({{ $section->id }})" wire:confirm="{{ __('hr_board.minutes.remove-confirm') }}">{{ __('hr_board.remove') }}</x-ui.button>
+                            <x-button variant="ghost" size="icon" icon="arrow-up" wire:click="moveSection({{ $section->id }}, -1)" :disabled="$loop->first" :aria-label="__('hr_board.minutes.move-up')"  />
+                            <x-button variant="ghost" size="icon" icon="arrow-down" wire:click="moveSection({{ $section->id }}, 1)" :disabled="$loop->last" :aria-label="__('hr_board.minutes.move-down')"  />
+                            <x-button variant="ghost" size="sm" wire:click="editSection({{ $section->id }})">{{ __('hr_board.edit') }}</x-button>
+                            <x-button variant="ghost" size="sm" wire:click="removeSection({{ $section->id }})" wire:confirm="{{ __('hr_board.minutes.remove-confirm') }}">{{ __('hr_board.remove') }}</x-button>
                         </div>
                     @endif
                 </div>
@@ -58,7 +58,7 @@
                 @if ($templates !== [])
                     <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('hr_board.minutes.templates') }}">
                         @foreach ($templates as $index => $template)
-                            <x-ui.button tone="ghost" size="sm" wire:click="useTemplate({{ $index }})">{{ $template }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" wire:click="useTemplate({{ $index }})">{{ $template }}</x-button>
                         @endforeach
                     </div>
                 @endif
@@ -71,7 +71,7 @@
                     <x-ui.form-textarea :label="__('hr_board.minutes.section-body')" rows="8" wire:model="sectionBody" />
                 @endif
                 <div>
-                    <x-ui.button type="submit">{{ $sectionId ? __('hr_board.save') : __('hr_board.minutes.add-section') }}</x-ui.button>
+                    <x-button variant="quiet" type="submit">{{ $sectionId ? __('hr_board.save') : __('hr_board.minutes.add-section') }}</x-button>
                 </div>
             </form>
         @endif
@@ -110,8 +110,8 @@
                                     <td class="p-2"><x-ui.tone-badge :tone="$tone" :icon="$icon">{{ __('hr_board.follow.status.'.$row->status) }}</x-ui.tone-badge></td>
                                     @if ($canWrite)
                                         <td class="whitespace-nowrap p-2">
-                                            <x-ui.button tone="ghost" size="sm" wire:click="editFollowUp({{ $row->id }})">{{ __('hr_board.edit') }}</x-ui.button>
-                                            <x-ui.button tone="ghost" size="sm" wire:click="removeFollowUp({{ $row->id }})" wire:confirm="{{ __('hr_board.minutes.remove-confirm') }}">{{ __('hr_board.remove') }}</x-ui.button>
+                                            <x-button variant="ghost" size="sm" wire:click="editFollowUp({{ $row->id }})">{{ __('hr_board.edit') }}</x-button>
+                                            <x-button variant="ghost" size="sm" wire:click="removeFollowUp({{ $row->id }})" wire:confirm="{{ __('hr_board.minutes.remove-confirm') }}">{{ __('hr_board.remove') }}</x-button>
                                         </td>
                                     @endif
                                 </tr>
@@ -135,7 +135,7 @@
                     </datalist>
                     <x-ui.form-input :label="__('hr_board.minutes.follow-required')" wire:model="followUpRequired" />
                     <div class="@lg:col-span-3">
-                        <x-ui.button type="submit">{{ $followUpId ? __('hr_board.save') : __('hr_board.minutes.add-follow-up') }}</x-ui.button>
+                        <x-button variant="quiet" type="submit">{{ $followUpId ? __('hr_board.save') : __('hr_board.minutes.add-follow-up') }}</x-button>
                     </div>
                 </form>
             @endif
@@ -145,7 +145,7 @@
             <div class="flex flex-col gap-3 border-t border-panel-border pt-4">
                 <form wire:submit="saveMinutesHeader" class="flex flex-wrap items-end gap-2">
                     <x-ui.form-input class="min-w-60 flex-1" :label="__('hr_board.minutes.prepared-by')" wire:model="preparedBy" />
-                    <x-ui.button tone="ghost" type="submit">{{ __('hr_board.save') }}</x-ui.button>
+                    <x-button variant="ghost" type="submit">{{ __('hr_board.save') }}</x-button>
                 </form>
 
                 <flux:checkbox wire:model="sendEmail" :label="__('hr_board.minutes.send-email')" />
@@ -158,7 +158,7 @@
                         </p>
                     @endif
                     <div>
-                        <x-ui.button tone="primary" wire:click="publish" wire:confirm="{{ $publishConfirm }}">{{ __('hr_board.minutes.publish') }}</x-ui.button>
+                        <x-button variant="primary" wire:click="publish" wire:confirm="{{ $publishConfirm }}">{{ __('hr_board.minutes.publish') }}</x-button>
                     </div>
                     <p class="text-sm {{ $muted }}">{{ __('hr_board.minutes.publish-help') }}</p>
                     @error('publish')

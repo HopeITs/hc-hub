@@ -40,8 +40,8 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="recordFinalReportAcceptance,finalReportAcceptanceFile" data-test="confirm-final-report-button">
+            <x-button type="submit" variant="primary" target="recordFinalReportAcceptance,finalReportAcceptanceFile" data-test="confirm-final-report-button">
                 {{ __('proposals.record_final_report_acceptance') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>

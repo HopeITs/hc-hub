@@ -392,25 +392,25 @@ new #[Layout('layouts::desk'), Title('titles.transfers')] class extends Componen
 
                         @if ($this->agreementFilter !== null)
                             <x-tracking::funding.filter-row :label="__('finance_tables.group_agreement')" on :watch="['agreement']" :models="['agreement']" x-show="anyFilled(['agreement'])">
-                                <x-ui.button type="button" tone="neutral" size="sm" x-on:click="pick('agreement', '')" data-agreement-chip>
+                                <x-button :loading="false" type="button" variant="quiet" size="sm" x-on:click="pick('agreement', '')" data-agreement-chip>
                                     {{ __('transfers.agreement_filter_chip', ['donor' => $this->agreementFilter->donor->name, 'proposal' => $this->agreementFilter->proposal->name]) }}
                                     <flux:icon.x-mark variant="micro" class="size-3.5" />
-                                </x-ui.button>
+                                </x-button>
                             </x-tracking::funding.filter-row>
                         @endif
                     </x-tracking::funding.filters>
                 @endif
 
                 @if ($this->hasAnyTransfer)
-                    <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportCsv" wire:loading.attr="disabled" wire:target="exportCsv" data-test="export-csv">
+                    <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-csv">
                         {{ __('finance_tables.export_csv') }}
-                    </x-ui.button>
+                    </x-button>
                 @endif
 
                 @can('transfers.create')
-                <x-ui.button tone="primary" icon="plus" class="page-action page-action-primary" wire:click="openCreateModal" data-test="create-transfer-button" data-quick-create>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-transfer-button" data-quick-create>
                     {{ __('transfers.record_transfer') }}
-                </x-ui.button>
+                </x-button>
                 @endcan
             </div>
         </x-slot:actions>
@@ -440,7 +440,7 @@ new #[Layout('layouts::desk'), Title('titles.transfers')] class extends Componen
                 :body="__('common.change_the_search_or_filters_and_try_again')"
             >
                 <x-slot:action>
-                    <x-ui.button tone="action" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('finance_tables.filters_clear_all') }}</x-ui.button>
+                    <x-button variant="outline" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('finance_tables.filters_clear_all') }}</x-button>
                 </x-slot:action>
             </x-ui.empty-state>
         @else

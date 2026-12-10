@@ -37,7 +37,7 @@
     @endforeach
 
     @if ($filtersAreActive)
-        <x-ui.button tone="ghost" size="sm" class="self-center" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
+        <x-button variant="ghost" size="sm" class="self-center" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-button>
     @endif
 </div>
 

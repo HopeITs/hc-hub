@@ -42,6 +42,6 @@
             @endif
 
             <x-slot:actions>
-                <x-ui.button type="submit" tone="primary" data-test="save-new-subtask-button">{{ __('tasks.add_subtask') }}</x-ui.button>
+                <x-button type="submit" variant="primary" data-test="save-new-subtask-button">{{ __('tasks.add_subtask') }}</x-button>
             </x-slot:actions>
         </x-ui.modal>

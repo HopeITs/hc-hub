@@ -229,7 +229,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.check.title')] class extends
                                 <x-ui.tone-badge tone="warn" icon="exclamation-triangle">{{ __('hr_mail_lists.check.differs') }}</x-ui.tone-badge>
                             @endif
                         @endif
-                        <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="editRule({{ $list->id }})" data-test="mail-list-edit-rule">{{ __('hr_mail_lists.check.edit_rule') }}</x-ui.button>
+                        <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="editRule({{ $list->id }})" data-test="mail-list-edit-rule">{{ __('hr_mail_lists.check.edit_rule') }}</x-button>
                     </div>
                 </div>
 
@@ -240,7 +240,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.check.title')] class extends
                                 <div class="flex items-center justify-between gap-2">
                                     <h3 class="font-semibold">{{ __('hr_mail_lists.check.'.$key) }} <span class="tabular-nums {{ $muted }}">{{ $result[$key]->count() }}</span></h3>
                                     @if ($key === 'missing' && $result['missing']->isNotEmpty())
-                                        <x-ui.button size="sm" icon="plus" wire:click="queueMissing({{ $list->id }})" data-test="mail-list-queue-all">{{ __('hr_mail_lists.check.queue_all') }}</x-ui.button>
+                                        <x-button variant="quiet" size="sm" icon="plus" wire:click="queueMissing({{ $list->id }})" data-test="mail-list-queue-all">{{ __('hr_mail_lists.check.queue_all') }}</x-button>
                                     @endif
                                 </div>
                                 @if ($column['help'])
@@ -254,16 +254,16 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.check.title')] class extends
                                                 <span class="block truncate text-xs {{ $muted }}" dir="ltr">{{ $person['email'] }}</span>
                                             </span>
                                             @if ($key === 'missing')
-                                                <x-ui.button tone="ghost" size="sm" icon="plus" wire:click="queueOne({{ $list->id }}, {{ \Illuminate\Support\Js::from($person['email']) }})" :aria-label="__('hr_mail_lists.check.queue_one')" data-test="mail-list-queue-one" />
+                                                <x-button variant="ghost" size="sm" icon="plus" wire:click="queueOne({{ $list->id }}, {{ \Illuminate\Support\Js::from($person['email']) }})" :aria-label="__('hr_mail_lists.check.queue_one')" data-test="mail-list-queue-one"  />
                                             @else
                                                 <span class="flex shrink-0 items-center gap-1">
                                                     @if ($key === 'left' && ! $person['leaving'])
-                                                        <x-ui.button tone="ghost" size="sm" icon="user-minus" wire:click="queueRemoval({{ $person['id'] }})" :aria-label="__('hr_mail_lists.check.queue_removal')" data-test="mail-list-queue-removal" />
+                                                        <x-button variant="ghost" size="sm" icon="user-minus" wire:click="queueRemoval({{ $person['id'] }})" :aria-label="__('hr_mail_lists.check.queue_removal')" data-test="mail-list-queue-removal"  />
                                                     @elseif ($person['leaving'])
                                                         <x-ui.tone-badge tone="neutral">{{ __('hr_mail_lists.leaving_tag') }}</x-ui.tone-badge>
                                                     @endif
                                                     <x-ui.confirm-action :title="__('hr_mail_lists.remove_confirm')" confirm="removeMember({{ $person['id'] }})" :confirm-label="__('hr_mail_lists.remove')" tone="danger">
-                                                        <x-ui.button tone="ghost" size="sm" icon="trash" :aria-label="__('hr_mail_lists.remove')" />
+                                                        <x-button :loading="false" variant="ghost" size="sm" icon="trash" :aria-label="__('hr_mail_lists.remove')"  />
                                                     </x-ui.confirm-action>
                                                 </span>
                                             @endif

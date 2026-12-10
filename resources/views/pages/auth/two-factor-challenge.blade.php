@@ -87,10 +87,10 @@
                         <flux:checkbox name="remember_device" value="1" checked :label="__('authentication.trust_this_device')" data-test="trust-device" />
                     </div>
 
-                    <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" >
+                    <x-button type="submit" variant="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" >
                         <span x-show="! busy">{{ __('common.continue') }}</span>
                         <span x-show="busy" x-cloak>{{ __('authentication.signing_in') }}</span>
-            </x-ui.button>
+            </x-button>
                 </div>
 
                 <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">

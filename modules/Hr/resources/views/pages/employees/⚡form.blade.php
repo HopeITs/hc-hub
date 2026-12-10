@@ -468,7 +468,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.form')] class extends 
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="create-draft-continue">{{ __('hr_employees.actions.create_draft_continue') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="create-draft-continue">{{ __('hr_employees.actions.create_draft_continue') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 </section>

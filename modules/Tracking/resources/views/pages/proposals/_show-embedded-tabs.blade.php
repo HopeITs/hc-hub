@@ -32,7 +32,7 @@
 <section aria-labelledby="record-activity-heading" class="mt-10 grid gap-3" data-record-activity>
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 id="record-activity-heading" class="text-base font-bold">{{ __('activity.title') }}</h2>
-        <x-ui.button tone="ghost" size="sm" type="button" class="dk-btn dk-sm" wire:click="$toggle('showActivity')" aria-expanded="{{ $showActivity ? 'true' : 'false' }}" data-test="toggle-activity-log">{{ $showActivity ? __('activity.hide_log') : __('activity.show_log') }}</x-ui.button>
+        <x-button variant="ghost" size="sm" type="button" class="dk-btn dk-sm" wire:click="$toggle('showActivity')" aria-expanded="{{ $showActivity ? 'true' : 'false' }}" data-test="toggle-activity-log">{{ $showActivity ? __('activity.hide_log') : __('activity.show_log') }}</x-button>
     </div>
     @if ($showActivity)
         <livewire:activity.timeline :subjects="['proposal' => [$this->proposal->id]]" :key="'proposal-activity-'.$this->proposal->id" />

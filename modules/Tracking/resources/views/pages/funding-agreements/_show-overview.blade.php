@@ -119,7 +119,7 @@
                 <h2 id="agreement-timeline-heading" class="text-xl font-bold tracking-tight {{ $inkText }}">{{ __('gantt.timeline') }}</h2>
                 <p class="text-sm {{ $mutedText }}">{{ __('gantt.timeline_subtitle') }}</p>
             </div>
-            <x-ui.button tone="ghost" size="icon" icon="chevron-down" class="shrink-0 transition-transform" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" x-bind:class="open && 'rotate-180'" aria-controls="agreement-timeline-body" :aria-label="__('gantt.timeline')" data-test="toggle-timeline" />
+            <x-button :loading="false" variant="ghost" size="icon" icon="chevron-down" class="shrink-0 transition-transform" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" x-bind:class="open && 'rotate-180'" aria-controls="agreement-timeline-body" :aria-label="__('gantt.timeline')" data-test="toggle-timeline"  />
         </div>
         <div id="agreement-timeline-body" x-show="open" x-collapse class="mt-5 overflow-hidden rounded-xl border {{ $hairline }}">
             @if ($this->ganttPayload['rows'] === [])
@@ -190,7 +190,7 @@
                                 <div class="flex shrink-0 items-center gap-1">
                                     <x-ui.enum-badge :case="$transfer->ar_status" />
                                     @can('transfers.update')
-                                    <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openTransferEdit({{ $transfer->id }})" :aria-label="__('funding_agreements.edit_tranche_number', ['number' => $journey['number']])" data-test="edit-transfer-{{ $transfer->id }}" />
+                                    <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openTransferEdit({{ $transfer->id }})" :aria-label="__('funding_agreements.edit_tranche_number', ['number' => $journey['number']])" data-test="edit-transfer-{{ $transfer->id }}"  />
                                     @endcan
                                 </div>
                             </div>
@@ -279,7 +279,7 @@
                                 <span class="font-bold tabular-nums {{ $inkText }}">{{ $amount($money['unscheduled']) }} {{ $currency }}</span>
                             </p>
                             @can('transfers.create')
-                            <x-ui.button tone="ghost" size="sm" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})">{{ __('funding_agreements.schedule_the_rest') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})">{{ __('funding_agreements.schedule_the_rest') }}</x-button>
                             @endcan
                         </li>
                     @endif
@@ -294,7 +294,7 @@
                         <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ $this->reports->count() }}</span>
                     </h2>
                     @can('funding-agreements.update')
-                    <x-ui.button size="sm" icon="plus" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="plus" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-button>
                     @endcan
                 </div>
 
@@ -339,10 +339,10 @@
                                 @can('funding-agreements.update')
                                 <div class="flex shrink-0 items-center gap-1">
                                     @unless ($report->isSubmitted())
-                                        <x-ui.button size="sm" icon="check" wire:click="markReportSubmitted({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-ui.button>
+                                        <x-button variant="quiet" size="sm" icon="check" wire:click="markReportSubmitted({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-button>
                                     @endunless
-                                    <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openReportEdit({{ $report->id }})" :aria-label="__('common.edit_name', ['name' => $report->title])" />
-                                    <x-ui.button tone="ghost" size="icon" icon="trash" wire:click="confirmReportDelete({{ $report->id }})" :aria-label="__('funding_agreements.delete_report_name', ['name' => $report->title])" data-test="delete-report-{{ $report->id }}" />
+                                    <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openReportEdit({{ $report->id }})" :aria-label="__('common.edit_name', ['name' => $report->title])"  />
+                                    <x-button variant="ghost" size="icon" icon="trash" wire:click="confirmReportDelete({{ $report->id }})" :aria-label="__('funding_agreements.delete_report_name', ['name' => $report->title])" data-test="delete-report-{{ $report->id }}"  />
                                 </div>
                                 @endcan
                             </li>

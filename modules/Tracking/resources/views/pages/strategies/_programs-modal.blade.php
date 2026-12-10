@@ -66,9 +66,9 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-strategy-programs">
+            <x-button type="submit" variant="primary" data-test="save-strategy-programs">
                 {{ __('common.save_changes') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>
 @endif

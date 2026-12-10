@@ -125,18 +125,17 @@
 
                         </div>
 
-                        <x-ui.button type="button" tone="ghost" icon="trash" class="min-h-10" wire:click="removeInstallment({{ $index }})"
-                            wire:loading.attr="disabled" wire:target="removeInstallment({{ $index }})"
-                            aria-label="{{ __('funding_agreements.remove_installment', ['number' => $index + 1]) }}" />
+                        <x-button type="button" variant="ghost" icon="trash" class="min-h-10" wire:click="removeInstallment({{ $index }})" target="removeInstallment({{ $index }})"
+                            aria-label="{{ __('funding_agreements.remove_installment', ['number' => $index + 1]) }}"  />
                     </div>
                 @empty
                     <p class="text-sm text-secondary-medium dark:text-ink-muted" data-installments-empty>{{ __('funding_agreements.no_installments_yet') }}</p>
                 @endforelse
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <x-ui.button type="button" size="sm" icon="plus" wire:click="addInstallment" wire:loading.attr="disabled" wire:target="addInstallment" data-test="add-installment">
+                    <x-button variant="quiet" type="button" size="sm" icon="plus" wire:click="addInstallment" target="addInstallment" data-test="add-installment">
                         {{ __('funding_agreements.add_installment') }}
-                    </x-ui.button>
+                    </x-button>
 
                     @if ($installments !== [])
                         <p class="text-sm tabular-nums" data-installments-total>
@@ -169,8 +168,8 @@
             <div class="mb-3 flex flex-col gap-3 rounded-lg border border-primary bg-secondary-soft/60 p-3 text-sm sm:flex-row sm:items-center sm:justify-between" role="alert" data-confirm-agreement-delete>
                 <p class="text-secondary-dark dark:text-ink">{{ __('funding_agreements.delete_this_agreement_confirm') }}</p>
                 <div class="flex shrink-0 gap-2">
-                    <x-ui.button type="button" size="sm" wire:click="cancelAgreementDelete">{{ __('common.cancel') }}</x-ui.button>
-                    <x-ui.button type="button" size="sm" tone="primary" wire:click="deleteAgreement" data-test="confirm-delete-agreement">{{ __('funding_agreements.delete_agreement') }}</x-ui.button>
+                    <x-button variant="quiet" type="button" size="sm" wire:click="cancelAgreementDelete">{{ __('common.cancel') }}</x-button>
+                    <x-button type="button" size="sm" variant="primary" wire:click="deleteAgreement" data-test="confirm-delete-agreement">{{ __('funding_agreements.delete_agreement') }}</x-button>
                 </div>
             </div>
         @endif
@@ -192,7 +191,7 @@
         <x-slot:footerMeta>
             @can('funding-agreements.delete')
                 @if ($deleteBlocker === null)
-                    <x-ui.button type="button" tone="danger" icon="trash" wire:click="confirmAgreementDelete" data-test="delete-agreement-button">{{ __('funding_agreements.delete_agreement') }}</x-ui.button>
+                    <x-button type="button" variant="danger" icon="trash" wire:click="confirmAgreementDelete" data-test="delete-agreement-button">{{ __('funding_agreements.delete_agreement') }}</x-button>
                 @else
                     <p class="flex items-center gap-1.5 text-xs text-secondary-medium dark:text-ink-muted" data-agreement-delete-blocked>
                         <flux:icon.lock-closed variant="micro" class="size-3.5 shrink-0" />
@@ -204,8 +203,8 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-agreement-button">
+        <x-button type="submit" variant="primary" data-test="save-agreement-button">
             {{ $editing ? __('common.save_changes') : __('funding_agreements.record_agreement') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>

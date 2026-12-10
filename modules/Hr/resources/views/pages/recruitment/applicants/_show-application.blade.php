@@ -95,12 +95,12 @@
                 @if ($targets !== [])
                     <div class="flex flex-wrap items-center gap-2">
                         @foreach ($forward as $target)
-                            <x-ui.button :tone="$loop->first ? 'inverse' : 'secondary'" size="sm" wire:key="decide-{{ $application->id }}-{{ $target }}" wire:click="beginStatusChange({{ $application->id }}, '{{ $target }}')">
+                            <x-button :variant="$loop->first ? 'outline' : 'quiet'" size="sm" wire:key="decide-{{ $application->id }}-{{ $target }}" wire:click="beginStatusChange({{ $application->id }}, '{{ $target }}')">
                                 {{ $application->status === Stage::Rejected ? __('hr_recruitment.applicant_ui.decisions.actions.reopen') : __('hr_recruitment.applicant_ui.decisions.actions.'.$target) }}
-                            </x-ui.button>
+                            </x-button>
                         @endforeach
                         @if (in_array(Stage::Rejected, $targets, true))
-                            <x-ui.button tone="secondary" size="sm" class="sm:ms-auto text-primary!" wire:click="beginStatusChange({{ $application->id }}, '{{ Stage::Rejected }}')">{{ __('hr_recruitment.applicant_ui.decisions.actions.rejected') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" class="sm:ms-auto text-primary!" wire:click="beginStatusChange({{ $application->id }}, '{{ Stage::Rejected }}')">{{ __('hr_recruitment.applicant_ui.decisions.actions.rejected') }}</x-button>
                         @endif
                     </div>
                 @endif
@@ -117,9 +117,9 @@
                             @endforeach
                         </div>
                         @if ($state['myEndorsement'])
-                            <x-ui.button tone="secondary" size="sm" wire:click="retractEndorsement({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.endorsement.retract') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" wire:click="retractEndorsement({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.endorsement.retract') }}</x-button>
                         @else
-                            <x-ui.button tone="inverse" size="sm" icon="hand-thumb-up" wire:click="endorse({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.endorsement.endorse') }}</x-ui.button>
+                            <x-button variant="outline" size="sm" icon="hand-thumb-up" wire:click="endorse({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.endorsement.endorse') }}</x-button>
                         @endif
                     </div>
                 @endif
@@ -168,7 +168,7 @@
                     </div>
                     @if ($profile['canReview'])
                         @php $mine = $state['reviews']->firstWhere('reviewer_user_id', $this->viewer()->getKey()); @endphp
-                        <x-ui.button tone="secondary" size="sm" icon="pencil-square" wire:click="openReview({{ $application->id }})">{{ $mine ? __('hr_recruitment.applicant_ui.profile_reviews.update') : __('hr_recruitment.applicant_ui.profile_reviews.submit') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openReview({{ $application->id }})">{{ $mine ? __('hr_recruitment.applicant_ui.profile_reviews.update') : __('hr_recruitment.applicant_ui.profile_reviews.submit') }}</x-button>
                     @endif
                 </div>
                 @if ($state['reviews']->isNotEmpty())
@@ -297,7 +297,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p class="text-sm font-semibold">{{ __('hr_recruitment.applicant_ui.interviews.title') }} <span class="tabular-nums {{ $muted }}">({{ $state['interviews']->count() }})</span></p>
                         @if ($state['canSchedule'] && Route::has('hr.recruitment.interviews.create'))
-                            <x-ui.button tone="inverse" size="sm" icon="calendar" :href="route('hr.recruitment.interviews.create', ['applicationId' => $application->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.interviews.schedule') }}</x-ui.button>
+                            <x-button variant="outline" size="sm" icon="calendar" :href="route('hr.recruitment.interviews.create', ['applicationId' => $application->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.interviews.schedule') }}</x-button>
                         @endif
                     </div>
                     @if ($state['mayScheduleAtAll'] && ! $state['canSchedule'])
@@ -348,7 +348,7 @@
                                 @endif
                             </a>
                         @elseif (Route::has('hr.recruitment.offers.create'))
-                            <x-ui.button tone="inverse" size="sm" :href="route('hr.recruitment.offers.create', ['applicationId' => $application->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.create') }}</x-ui.button>
+                            <x-button variant="outline" size="sm" :href="route('hr.recruitment.offers.create', ['applicationId' => $application->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.create') }}</x-button>
                         @endif
                     </div>
                 @endif
@@ -385,10 +385,10 @@
                                         @endforeach
                                     </x-ui.form-select>
                                 </div>
-                                <x-ui.button tone="secondary" size="sm" wire:click="attachTag({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.tags.add') }}</x-ui.button>
+                                <x-button variant="quiet" size="sm" wire:click="attachTag({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.tags.add') }}</x-button>
                             @endif
                             @if ($profile['mayCreateTag'] && $newTagApplicationId !== $application->id)
-                                <x-ui.button tone="ghost" size="sm" icon="plus" wire:click="openNewTag({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.tags.create_and_add') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" icon="plus" wire:click="openNewTag({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.tags.create_and_add') }}</x-button>
                             @endif
                         </div>
                         @if ($newTagApplicationId === $application->id)
@@ -405,8 +405,8 @@
                                     @endforeach
                                 </x-ui.form-select>
                                 <span class="flex gap-2 sm:col-span-3">
-                                    <x-ui.button type="submit" tone="primary" size="sm">{{ __('hr_recruitment.applicant_ui.tags.create_and_add') }}</x-ui.button>
-                                    <x-ui.button tone="ghost" size="sm" wire:click="$set('newTagApplicationId', null)">{{ __('hr_recruitment.applicant_ui.cancel') }}</x-ui.button>
+                                    <x-button type="submit" variant="primary" size="sm">{{ __('hr_recruitment.applicant_ui.tags.create_and_add') }}</x-button>
+                                    <x-button variant="ghost" size="sm" wire:click="$set('newTagApplicationId', null)">{{ __('hr_recruitment.applicant_ui.cancel') }}</x-button>
                                 </span>
                             </form>
                         @endif
@@ -420,7 +420,7 @@
                             <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.flags.hint') }}</p>
                         </div>
                         @if ($state['mayTag'])
-                            <x-ui.button tone="ghost" size="sm" icon="flag" wire:click="openFlag({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.flags.add') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" icon="flag" wire:click="openFlag({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.flags.add') }}</x-button>
                         @endif
                     </div>
                     @if ($state['flags']->isEmpty())
@@ -433,7 +433,7 @@
                                         <span><span @class(['font-semibold', 'text-primary dark:text-brand-text' => $flag->type === RecruitmentApplicationFlag::TYPE_RED])>{{ $flag->typeLabel() }}</span> · @if ($flag->indicator_snapshot){{ $flag->indicator_snapshot[app()->getLocale() === 'ar' ? 'label_ar' : 'label_en'] }}@else{{ $flag->categoryLabel() }}: {{ $flag->reasonLabel() }}@endif</span>
                                         @if ($state['mayTag'])
                                             <x-ui.confirm-action :title="__('hr_recruitment.applicant_ui.flags.discard_confirm')" confirm="discardFlag({{ $application->id }}, {{ $flag->id }})" :confirm-label="__('hr_recruitment.applicant_ui.flags.discard')" tone="danger">
-                                                <x-ui.button tone="ghost" size="sm">{{ __('hr_recruitment.applicant_ui.flags.discard') }}</x-ui.button>
+                                                <x-button :loading="false" variant="ghost" size="sm">{{ __('hr_recruitment.applicant_ui.flags.discard') }}</x-button>
                                             </x-ui.confirm-action>
                                         @endif
                                     </p>

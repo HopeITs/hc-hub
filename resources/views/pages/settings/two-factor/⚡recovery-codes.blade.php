@@ -75,44 +75,42 @@ new class extends Component {
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-        <x-ui.button
+        <x-button variant="quiet" :loading="false"
             x-show="!showRecoveryCodes"
             size="sm"
             icon="eye"
-            icon:variant="outline"
             @click="showRecoveryCodes = true"
             aria-expanded="false"
             aria-controls="recovery-codes-section"
             class="border"
         >
             {{ __('settings.view_recovery_codes') }}
-        </x-ui.button>
+        </x-button>
 
-        <x-ui.button
+        <x-button variant="quiet" :loading="false"
             x-show="showRecoveryCodes"
             x-cloak
             size="sm"
             icon="eye-slash"
-            icon:variant="outline"
             @click="showRecoveryCodes = false"
             aria-expanded="true"
             aria-controls="recovery-codes-section"
             class="border"
         >
             {{ __('settings.hide_recovery_codes') }}
-        </x-ui.button>
+        </x-button>
 
         @if (filled($recoveryCodes))
-            <x-ui.button
+            <x-button
                 x-show="showRecoveryCodes"
                 x-cloak
-                tone="ghost"
+                variant="ghost"
                 size="sm"
                 icon="arrow-path"
                 wire:click="regenerateRecoveryCodes"
             >
                 {{ __('settings.regenerate_codes') }}
-            </x-ui.button>
+            </x-button>
         @endif
     </div>
 

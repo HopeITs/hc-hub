@@ -283,8 +283,8 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
 
 <x-desk.register class="@container" heading-id="hr-attendance-devices-heading" :title="__('hr_attendance.devices.title')" :count="$devices->count()" data-hr-attendance-devices>
     <x-slot:actions>
-        <x-ui.button tone="action" icon="clock" :href="route('hr.attendance.timesheets')" wire:navigate>{{ __('hr_attendance.upload.then') }}</x-ui.button>
-        <x-ui.button tone="action" icon="arrow-up-tray" :href="route('hr.attendance.upload')" wire:navigate>{{ __('hr_attendance.devices.file-fallback') }}</x-ui.button>
+        <x-button variant="outline" icon="clock" :href="route('hr.attendance.timesheets')" wire:navigate>{{ __('hr_attendance.upload.then') }}</x-button>
+        <x-button variant="outline" icon="arrow-up-tray" :href="route('hr.attendance.upload')" wire:navigate>{{ __('hr_attendance.devices.file-fallback') }}</x-button>
     </x-slot:actions>
 
     <div class="grid gap-y-6">
@@ -315,8 +315,8 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                         </x-ui.form-select>
                         <x-ui.form-input wire:model="newName.{{ $sighting->serial }}" :label="__('hr_attendance.devices.name')" class="w-48" />
                         <div class="flex items-center gap-3 self-end">
-                            <x-ui.button type="submit" size="sm" data-test="device-register">{{ __('hr_attendance.devices.add') }}</x-ui.button>
-                            <x-ui.button tone="ghost" size="sm" wire:click="forgetSighting({{ \Illuminate\Support\Js::from($sighting->serial) }})">{{ __('hr_attendance.devices.ignore') }}</x-ui.button>
+                            <x-button variant="quiet" type="submit" size="sm" data-test="device-register">{{ __('hr_attendance.devices.add') }}</x-button>
+                            <x-button variant="ghost" size="sm" wire:click="forgetSighting({{ \Illuminate\Support\Js::from($sighting->serial) }})">{{ __('hr_attendance.devices.ignore') }}</x-button>
                         </div>
                     </form>
                 @endforeach
@@ -357,8 +357,8 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                                             @endforeach
                                         </x-ui.form-select>
                                         <div class="flex items-center gap-2 self-end">
-                                            <x-ui.button type="submit" size="sm" data-test="device-save">{{ __('hr_attendance.devices.save') }}</x-ui.button>
-                                            <x-ui.button size="sm" wire:click="cancelEdit">{{ __('hr_attendance.devices.cancel') }}</x-ui.button>
+                                            <x-button variant="quiet" type="submit" size="sm" data-test="device-save">{{ __('hr_attendance.devices.save') }}</x-button>
+                                            <x-button variant="quiet" size="sm" wire:click="cancelEdit">{{ __('hr_attendance.devices.cancel') }}</x-button>
                                         </div>
                                     </form>
                                 </td>
@@ -404,14 +404,14 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                                             @endif
                                         </span>
                                         <x-ui.confirm-action :title="__('hr_attendance.devices.key-regenerate-confirm')" confirm="createKey({{ $device->id }})" :confirm-label="__('hr_attendance.devices.key-regenerate')" tone="neutral">
-                                            <x-ui.button tone="ghost" size="sm" data-test="device-key-regenerate">{{ __('hr_attendance.devices.key-regenerate') }}</x-ui.button>
+                                            <x-button :loading="false" variant="ghost" size="sm" data-test="device-key-regenerate">{{ __('hr_attendance.devices.key-regenerate') }}</x-button>
                                         </x-ui.confirm-action>
                                         <x-ui.confirm-action :title="__('hr_attendance.devices.key-revoke-confirm')" confirm="revokeKey({{ $device->id }})" :confirm-label="__('hr_attendance.devices.key-revoke')" tone="danger">
-                                            <x-ui.button tone="ghost" size="sm" data-test="device-key-revoke">{{ __('hr_attendance.devices.key-revoke') }}</x-ui.button>
+                                            <x-button :loading="false" variant="ghost" size="sm" data-test="device-key-revoke">{{ __('hr_attendance.devices.key-revoke') }}</x-button>
                                         </x-ui.confirm-action>
                                     @else
                                         <span class="block {{ $muted }}">{{ __('hr_attendance.devices.key-none') }}</span>
-                                        <x-ui.button tone="ghost" size="sm" wire:click="createKey({{ $device->id }})" data-test="device-key-create">{{ __('hr_attendance.devices.key-create') }}</x-ui.button>
+                                        <x-button variant="ghost" size="sm" wire:click="createKey({{ $device->id }})" data-test="device-key-create">{{ __('hr_attendance.devices.key-create') }}</x-button>
                                     @endif
                                 </x-ui.data-table.cell>
                                 @endif
@@ -419,12 +419,12 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                                 <x-ui.data-table.cell :label="__('hr_attendance.devices.last-punch')"><bdi class="text-sm tabular-nums">{{ $device->last_punch_at?->format('d/m/Y H:i') ?? '—' }}</bdi></x-ui.data-table.cell>
                                 <x-ui.data-table.cell>
                                     <div class="flex flex-wrap justify-end gap-1">
-                                        <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="edit({{ $device->id }})" :aria-label="__('hr_attendance.devices.edit')" data-test="device-edit" />
+                                        <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="edit({{ $device->id }})" :aria-label="__('hr_attendance.devices.edit')" data-test="device-edit"  />
                                         @if ($isIt)
-                                        <x-ui.button tone="ghost" size="sm" :icon="$device->isBlocked() ? 'lock-open' : 'no-symbol'" wire:click="toggleBlock({{ $device->id }})" :aria-label="$device->isBlocked() ? __('hr_attendance.devices.unblock') : __('hr_attendance.devices.block')" data-test="device-block" />
+                                        <x-button variant="ghost" size="sm" :icon="$device->isBlocked() ? 'lock-open' : 'no-symbol'" wire:click="toggleBlock({{ $device->id }})" :aria-label="$device->isBlocked() ? __('hr_attendance.devices.unblock') : __('hr_attendance.devices.block')" data-test="device-block"  />
                                         @endif
                                         <x-ui.confirm-action :title="__('hr_attendance.devices.remove-confirm')" confirm="removeDevice({{ $device->id }})" :confirm-label="__('hr_attendance.devices.remove')" tone="danger">
-                                            <x-ui.button tone="ghost" size="sm" icon="trash" :aria-label="__('hr_attendance.devices.remove')" data-test="device-remove" />
+                                            <x-button :loading="false" variant="ghost" size="sm" icon="trash" :aria-label="__('hr_attendance.devices.remove')" data-test="device-remove"  />
                                         </x-ui.confirm-action>
                                     </div>
                                 </x-ui.data-table.cell>
@@ -437,8 +437,8 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                                     <p class="font-semibold">{{ __('hr_attendance.devices.key-shown-once') }}</p>
                                     <div class="mt-2 flex flex-wrap items-center gap-2">
                                         <code class="select-all rounded bg-zinc-100 px-3 py-2 font-semibold dark:bg-white/10" dir="ltr">{{ $newKey }}</code>
-                                        <x-ui.button size="sm" type="button" x-data="{}" x-on:click="navigator.clipboard.writeText($el.dataset.key)" data-key="{{ $newKey }}">{{ __('hr_attendance.devices.key-copy') }}</x-ui.button>
-                                        <x-ui.button size="sm" tone="ghost" wire:click="hideKey">{{ __('hr_attendance.devices.key-hide') }}</x-ui.button>
+                                        <x-button variant="quiet" :loading="false" size="sm" type="button" x-data="{}" x-on:click="navigator.clipboard.writeText($el.dataset.key)" data-key="{{ $newKey }}">{{ __('hr_attendance.devices.key-copy') }}</x-button>
+                                        <x-button size="sm" variant="ghost" wire:click="hideKey">{{ __('hr_attendance.devices.key-hide') }}</x-button>
                                     </div>
                                     <p class="mt-2 text-sm {{ $muted }}">{{ __('hr_attendance.devices.key-use') }}</p>
                                 </td>
@@ -464,7 +464,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                         @endforeach
                     </x-ui.form-select>
                     <x-ui.form-input wire:model="addName" name="addName" :label="__('hr_attendance.devices.name')" class="w-48" />
-                    <x-ui.button type="submit" size="sm" class="self-end" data-test="device-add">{{ __('hr_attendance.devices.add') }}</x-ui.button>
+                    <x-button variant="quiet" type="submit" size="sm" class="self-end" data-test="device-add">{{ __('hr_attendance.devices.add') }}</x-button>
                 </form>
             </x-ui.panel>
 

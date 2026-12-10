@@ -92,9 +92,9 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="negotiationFile,saveNegotiationNote" data-test="save-negotiation-note-button">
+        <x-button type="submit" variant="primary" target="negotiationFile,saveNegotiationNote" data-test="save-negotiation-note-button">
             {{ __('proposals.add_negotiation_note') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -116,7 +116,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="saveGrantDates" data-test="save-grant-dates">{{ __('proposals.set_grant_dates') }}</x-ui.button>
+        <x-button type="submit" variant="primary" target="saveGrantDates" data-test="save-grant-dates">{{ __('proposals.set_grant_dates') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -144,8 +144,8 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="extensionFile,saveExtension" data-test="save-extension-button">
+        <x-button type="submit" variant="primary" target="extensionFile,saveExtension" data-test="save-extension-button">
             {{ __('proposals.extend_proposal') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>

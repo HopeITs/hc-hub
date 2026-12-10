@@ -41,7 +41,7 @@
                     @empty
                         <x-ui.empty-state icon="users" :heading="__('users.no_matching_users')" :body="__('users.change_the_search_or_role_filter_and_try_again')">
                             <x-slot:action>
-                                <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters" data-test="reset-user-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                                <x-button variant="primary" icon="arrow-path" wire:click="clearFilters" data-test="reset-user-filters">{{ __('common.reset_filters') }}</x-button>
                             </x-slot:action>
                         </x-ui.empty-state>
                     @endforelse
@@ -69,7 +69,7 @@
                                 <p class="truncate text-sm text-secondary-medium dark:text-ink-muted">{{ $selectedUser->email }}</p>
                             </div>
                             @can('delete', $selectedUser)
-                                <x-ui.button type="button" tone="ghost" icon="trash" wire:click="confirmUserDeletion({{ $selectedUser->id }})" data-test="delete-user-button">{{ __('users.delete_user') }}</x-ui.button>
+                                <x-button type="button" variant="ghost" icon="trash" wire:click="confirmUserDeletion({{ $selectedUser->id }})" data-test="delete-user-button">{{ __('users.delete_user') }}</x-button>
                             @endcan
                         </div>
 
@@ -133,7 +133,7 @@
 
                         @can('update', $selectedUser)
                             <x-ui.save-bar :watch="['userRoleIds', 'userActiveRoleId', 'userPermissionIds']" :key="'user-'.$selectedUser->id">
-                                <x-ui.button type="submit" tone="primary" data-test="save-user-access-button">{{ __('access.save-access') }}</x-ui.button>
+                                <x-button type="submit" variant="primary" data-test="save-user-access-button">{{ __('access.save-access') }}</x-button>
                             </x-ui.save-bar>
                         @endcan
                     </form>

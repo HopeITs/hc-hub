@@ -46,6 +46,6 @@
     @endisset
 
     @if ($dismissible)
-        <flux:button type="button" variant="ghost" size="xs" icon="x-mark" inset x-on:click="open = false" :aria-label="__('common.dismiss')" data-ui-alert-dismiss />
+        <x-button variant="ghost" :loading="false" type="button" size="sm" icon="x-mark" x-on:click="open = false" :aria-label="__('common.dismiss')" data-ui-alert-dismiss  />
     @endif
 </div>

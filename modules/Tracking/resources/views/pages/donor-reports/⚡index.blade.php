@@ -184,7 +184,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_reports')] class extends Comp
 >
     @can('reports.aggregate')
         <x-slot:actions>
-            <x-ui.button tone="primary" icon="plus" class="pointer-coarse:min-h-11" :href="route('donor-reports.compose')" wire:navigate data-test="new-donor-report">{{ __('donor_reports.new_report') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" class="pointer-coarse:min-h-11" :href="route('donor-reports.compose')" wire:navigate data-test="new-donor-report">{{ __('donor_reports.new_report') }}</x-button>
         </x-slot:actions>
     @endcan
 
@@ -219,7 +219,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_reports')] class extends Comp
     @elseif ($this->reports->isEmpty())
         <x-ui.empty-state icon="document-check" :heading="__('donor_reports.no_matching')" :body="__('common.change_the_search_or_filters_and_try_again')">
             <x-slot:action>
-                <x-ui.button size="sm" wire:click="clearFilters" data-test="clear-donor-report-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" wire:click="clearFilters" data-test="clear-donor-report-filters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @else
@@ -291,7 +291,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_reports')] class extends Comp
                     <td>{{ $report->submitted_on?->translatedFormat(__('formats.date')) ?? '—' }}</td>
                     <td>
                         <span class="flex items-center justify-end">
-                            <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('donor-reports.show', $report)" wire:navigate :aria-label="__('common.view_name', ['name' => collect([$report->title, $reportProposal?->name])->filter()->implode(' · ')])" />
+                            <x-button variant="ghost" size="icon" icon="eye" :href="route('donor-reports.show', $report)" wire:navigate :aria-label="__('common.view_name', ['name' => collect([$report->title, $reportProposal?->name])->filter()->implode(' · ')])"  />
                         </span>
                     </td>
                 </tr>

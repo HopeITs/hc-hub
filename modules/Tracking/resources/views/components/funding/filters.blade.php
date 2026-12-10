@@ -13,10 +13,9 @@
 @endphp
 
 <div class="contents" x-data="financeFilters(@js($name))">
-    <x-ui.button
+    <x-button :loading="false"
         icon="adjustments-horizontal"
-        tone="action"
-        @class(['page-action-on' => $count > 0])
+        variant="outline"
         x-on:click="open()"
         aria-haspopup="dialog"
         :aria-label="__('finance_tables.filters').' · '.trans_choice('finance_tables.filters_active', $count, ['count' => $count])"
@@ -27,7 +26,7 @@
         @if ($count > 0)
             <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold leading-5 tabular-nums text-white dark:bg-brand" data-filter-count>{{ $count }}</span>
         @endif
-    </x-ui.button>
+    </x-button>
 
     <x-ui.modal :name="$name" size="md" :title="__('finance_tables.filters')" :description="__('finance_tables.filters_draft_hint')" cancel-test="cancel-filters" class="filter-dialog">
         <x-slot:mark>
@@ -48,9 +47,9 @@
         </x-slot:footer-meta>
 
         <x-slot:actions>
-            <x-ui.button tone="primary" type="button" class="page-action page-action-primary" x-on:click="apply()" data-test="apply-filters">
+            <x-button :loading="false" variant="primary" type="button" x-on:click="apply()" data-test="apply-filters">
                 {{ __('finance_tables.filters_apply') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>
 </div>

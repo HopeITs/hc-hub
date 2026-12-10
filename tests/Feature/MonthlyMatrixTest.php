@@ -1268,7 +1268,7 @@ test('rows group by proposal, by center or by indicator, and the search finds a 
     expect(collect($page->instance()->pagedRows->items())->pluck('code')->all())->toBe([$second->code]);
 });
 
-test('with the Tracking switch on, a card counts its rows and missing reports with hc-hr tags', function () {
+test('a card counts its rows and missing reports with hc-hr tags', function () {
     $project = mmProject();
     $proposal = mmProposal($project);
     $library = LibraryIndicator::factory()->create();
@@ -1276,10 +1276,6 @@ test('with the Tracking switch on, a card counts its rows and missing reports wi
     mmLine(mmReport($project, '2026-01-01'), $library, [$target], 12);
     $page = fn (): string => Livewire::actingAs(mmViewer())->withQueryParams(['to' => '2026-10'])->test('tracking::reports.monthly-matrix')->html();
 
-    config(['ui-switch.tracking' => false]);
-    expect($page())->toContain('mm-badge mm-badge-red')->not->toContain('hc-tag');
-
-    config(['ui-switch.tracking' => true]);
     expect($page())
         ->toContain('mm-cards mm-hc')
         ->toContain('hc-tag hc-tag--soft')

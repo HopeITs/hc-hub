@@ -47,7 +47,7 @@
                     @enderror
                     @if ($deliveryFileSlots < 10)
                         <div>
-                            <x-ui.button size="sm" tone="ghost" icon="plus" wire:click="addDeliveryFileSlot">{{ __('department_tasks.add_another_file') }}</x-ui.button>
+                            <x-button size="sm" variant="ghost" icon="plus" wire:click="addDeliveryFileSlot">{{ __('department_tasks.add_another_file') }}</x-button>
                         </div>
                     @endif
                 @endif
@@ -59,7 +59,7 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="deliver, deliveryFiles" data-test="submit-delivery">{{ __('department_tasks.deliver') }}</x-ui.button>
+            <x-button type="submit" variant="primary" target="deliver, deliveryFiles" data-test="submit-delivery">{{ __('department_tasks.deliver') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 
@@ -89,6 +89,6 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="returnDelivery" data-test="submit-return">{{ __('department_tasks.return') }}</x-ui.button>
+            <x-button type="submit" variant="primary" target="returnDelivery" data-test="submit-return">{{ __('department_tasks.return') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>

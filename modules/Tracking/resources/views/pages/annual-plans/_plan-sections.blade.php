@@ -78,8 +78,8 @@
             @endif
         </span>
         @if (! $allReady || $picksUnsaved)
-            <x-ui.button tone="neutral" size="sm" type="button" x-on:click="go('{{ $items->isEmpty() || $picksUnsaved ? 'activities' : 'dates' }}')" data-test="plan-show-missing">{{ __('annual_plans.wf.footer_show_me') }}</x-ui.button>
+            <x-button :loading="false" variant="quiet" size="sm" type="button" x-on:click="go('{{ $items->isEmpty() || $picksUnsaved ? 'activities' : 'dates' }}')" data-test="plan-show-missing">{{ __('annual_plans.wf.footer_show_me') }}</x-button>
         @endif
-        <x-ui.button tone="primary" size="sm" type="button" wire:click="submitPlan" wire:loading.attr="disabled" wire:target="submitPlan" :disabled="! $allReady || $picksUnsaved" data-test="send-to-meal">{{ __('annual_plans.wf.send_button') }} ✓</x-ui.button>
+        <x-button variant="primary" size="sm" type="button" wire:click="submitPlan" target="submitPlan" :disabled="! $allReady || $picksUnsaved" data-test="send-to-meal">{{ __('annual_plans.wf.send_button') }} ✓</x-button>
     </div>
 </div>

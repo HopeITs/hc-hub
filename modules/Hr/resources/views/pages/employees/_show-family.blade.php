@@ -11,7 +11,7 @@
     <x-ui.panel :title="__('hr_employees.records.relatives')" :count="$this->relatives->count()" class="self-start">
         <x-slot:toolbar>
             @if ($canEdit || $this->canAddOwnRecord('relative'))
-                <x-ui.button size="sm" icon="plus" wire:click="openRecord('relative')" data-test="add-relative">{{ __('common.add') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="plus" wire:click="openRecord('relative')" data-test="add-relative">{{ __('common.add') }}</x-button>
             @endif
         </x-slot:toolbar>
         @if ($this->relatives->isEmpty())
@@ -34,7 +34,7 @@
     <x-ui.panel :title="__('hr_employees.records.attachments')" :count="$this->attachments->count()" class="self-start">
         <x-slot:toolbar>
             @if ($canEdit)
-                <x-ui.button size="sm" icon="plus" wire:click="openRecord('attachment')" data-test="add-attachment">{{ __('common.add') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="plus" wire:click="openRecord('attachment')" data-test="add-attachment">{{ __('common.add') }}</x-button>
             @endif
         </x-slot:toolbar>
         @if ($this->attachments->isEmpty())

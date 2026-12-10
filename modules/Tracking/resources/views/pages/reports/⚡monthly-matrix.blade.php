@@ -259,7 +259,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
 
                 <div class="contents" x-data="{ open: @js($moreFiltersAreActive) }">
                     <div class="mm-more">
-                        <x-ui.button tone="action" icon="adjustments-horizontal" class="touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="matrix-more-filters" data-test="more-filters-button">{{ __('reports.matrix.more_filters') }}</x-ui.button>
+                        <x-button :loading="false" variant="outline" icon="adjustments-horizontal" class="touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="matrix-more-filters" data-test="more-filters-button">{{ __('reports.matrix.more_filters') }}</x-button>
                     </div>
 
                     <div id="matrix-more-filters" class="contents" x-show="open" x-cloak data-matrix-more-filters data-test="matrix-more-filters">
@@ -287,10 +287,10 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
                         </x-ui.header-filter-select>
 
                         <div class="mm-more">
-                            <x-ui.button tone="secondary" icon="user" class="touch-manipulation" wire:click="toggleMine" aria-pressed="{{ $mine ? 'true' : 'false' }}" data-test="matrix-mine">
+                            <x-button variant="quiet" icon="user" class="touch-manipulation" wire:click="toggleMine" aria-pressed="{{ $mine ? 'true' : 'false' }}" data-test="matrix-mine">
                                 @if ($mine)<flux:icon.check variant="micro" class="size-4" aria-hidden="true" />@endif
                                 {{ __('reports.matrix.my_projects') }}
-                            </x-ui.button>
+                            </x-button>
                         </div>
                     </div>
                 </div>
@@ -298,19 +298,19 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         </x-slot:filters>
 
         <x-slot:actions>
-            <x-ui.button tone="secondary" icon="calendar" class="min-h-11 touch-manipulation" wire:click="thisYear" data-test="matrix-this-year">
+            <x-button variant="quiet" icon="calendar" class="min-h-11 touch-manipulation" wire:click="thisYear" data-test="matrix-this-year">
                 {{ __('reports.matrix.this_year') }}
-            </x-ui.button>
+            </x-button>
             @if ($this->hasWholeGrant)
-                <x-ui.button tone="secondary" icon="calendar-days" class="min-h-11 touch-manipulation" wire:click="wholeGrant" data-test="matrix-whole-grant">
+                <x-button variant="quiet" icon="calendar-days" class="min-h-11 touch-manipulation" wire:click="wholeGrant" data-test="matrix-whole-grant">
                     {{ __('reports.matrix.whole_grant') }}
-                </x-ui.button>
+                </x-button>
             @endif
             <span data-matrix-export>
-                <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportCsv" wire:loading.attr="disabled" wire:target="exportCsv" data-test="export-csv">
+                <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-csv">
                     <span wire:loading.remove wire:target="exportCsv">{{ __('reports.matrix.export_csv') }}</span>
                     <span wire:loading wire:target="exportCsv">{{ __('reports.matrix.exporting') }}</span>
-                </x-ui.button>
+                </x-button>
             </span>
         </x-slot:actions>
 
@@ -331,20 +331,15 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
             $counts = $matrix['counts'];
             $focusButtons = [
                 'missing' => ['label' => __('reports.matrix.focus_missing'), 'tone' => 'text-status-critical'],
-                'waiting' => ['label' => __('reports.matrix.focus_waiting'), 'tone' => 'text-status-warn'],
-                'current' => ['label' => __('reports.matrix.focus_current'), 'tone' => 'text-status-good'],
+                // hc-hr keeps red for what is due; the other two counts are ink.
+                'waiting' => ['label' => __('reports.matrix.focus_waiting'), 'tone' => 'text-ink'],
+                'current' => ['label' => __('reports.matrix.focus_current'), 'tone' => 'text-ink'],
             ];
-            // Phase 6 (UI_SWITCH_TRACKING): hc-hr keeps red for what is due; the other two counts are ink.
-            $hcLook = (bool) config('ui-switch.tracking');
-            if ($hcLook) {
-                $focusButtons['waiting']['tone'] = 'text-ink';
-                $focusButtons['current']['tone'] = 'text-ink';
-            }
         @endphp
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" data-matrix-focus role="group" aria-label="{{ __('reports.matrix.focus_label') }}">
             @foreach ($focusButtons as $key => $button)
                 <button type="button" wire:click="setFocus('{{ $key }}')" aria-pressed="{{ $this->resolvedFocus === $key ? 'true' : 'false' }}" data-test="matrix-focus-{{ $key }}"
-                    class="flex min-h-14 touch-manipulation items-center justify-between gap-3 rounded-lg border {{ $hcLook ? 'rounded-surface! shadow-e1'.($this->resolvedFocus === $key ? '' : ' bg-card') : '' }} px-4 py-2 text-start transition focus-visible:outline-2 focus-visible:outline-offset-2 {{ $this->resolvedFocus === $key ? 'border-primary bg-primary/5 dark:border-brand dark:bg-surface-2' : 'border-secondary-soft bg-white dark:border-line dark:bg-surface-1' }}">
+                    class="flex min-h-14 touch-manipulation items-center justify-between gap-3 rounded-surface border shadow-e1 {{ $this->resolvedFocus === $key ? '' : 'bg-card' }} px-4 py-2 text-start transition focus-visible:outline-2 focus-visible:outline-offset-2 {{ $this->resolvedFocus === $key ? 'border-primary bg-primary/5 dark:border-brand dark:bg-surface-2' : 'border-secondary-soft bg-white dark:border-line dark:bg-surface-1' }}">
                     <span class="text-sm font-medium">{{ $button['label'] }}</span>
                     <span class="text-2xl font-bold tabular-nums {{ $button['tone'] }}">{{ $counts[$key] }}</span>
                 </button>

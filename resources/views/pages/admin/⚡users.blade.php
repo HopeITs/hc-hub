@@ -108,7 +108,7 @@ new #[Layout('layouts::desk'), Title('titles.user_directory')] class extends Com
     <x-slot:actions>
         @if ($activeTab === 'users')
             @can('create', Modules\Core\Models\User::class)
-                <x-ui.button tone="primary" icon="plus" class="min-h-11 max-sm:h-11!" x-on:click="$wire.showCreateUserModal = true" wire:click="openCreateModal" data-test="create-user-button" data-quick-create>{{ __('users.add_user') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" class="min-h-11 max-sm:h-11!" x-on:click="$wire.showCreateUserModal = true" wire:click="openCreateModal" data-test="create-user-button" data-quick-create>{{ __('users.add_user') }}</x-button>
             @endcan
         @endif
 

@@ -71,13 +71,13 @@
             <span class="dk-pill dk-warn" data-test="no-active-proposal">{{ __('projects.no_active_proposal') }}</span>
         @endif
         @if ($this->canStartConceptNote && $next['href'] !== route('proposals.index', ['for_project' => $project->id]))
-            <x-ui.button icon="plus" :href="route('proposals.index', ['for_project' => $project->id])" wire:navigate data-test="new-concept-note">{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</x-ui.button>
+            <x-button variant="quiet" icon="plus" :href="route('proposals.index', ['for_project' => $project->id])" wire:navigate data-test="new-concept-note">{{ $isClosed ? __('story.acts.new_proposal_reopens') : __('proposals.new_concept_note') }}</x-button>
         @endif
         @if ($isArchived && $canArchiveProject)
-            <x-ui.button tone="primary" icon="arrow-uturn-left" wire:click="restoreProject({{ $project->id }})" data-test="restore-project">{{ __('story.acts.restore') }}</x-ui.button>
+            <x-button variant="primary" icon="arrow-uturn-left" wire:click="restoreProject({{ $project->id }})" data-test="restore-project">{{ __('story.acts.restore') }}</x-button>
         @endif
         @if ($canEditProject)
-            <x-ui.button icon="pencil-square" wire:click="openEditModal({{ $project->id }})" data-test="edit-project">{{ __('story.acts.edit') }}</x-ui.button>
+            <x-button variant="quiet" icon="pencil-square" wire:click="openEditModal({{ $project->id }})" data-test="edit-project">{{ __('story.acts.edit') }}</x-button>
         @endif
     </x-slot:actions>
 

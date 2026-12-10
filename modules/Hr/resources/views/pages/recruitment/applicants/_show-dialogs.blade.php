@@ -59,7 +59,7 @@
         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.applicant_ui.status_change.confirm') }}</p>
     @endif
     <x-slot:actions>
-        <x-ui.button type="submit" :tone="$statusTarget === Stage::Rejected ? 'inverse' : 'primary'" wire:loading.attr="disabled" wire:target="changeStatus">{{ __('hr_recruitment.applicant_ui.decisions.confirm.'.$statusTarget) }}</x-ui.button>
+        <x-button type="submit" :variant="$statusTarget === Stage::Rejected ? 'outline' : 'primary'" target="changeStatus">{{ __('hr_recruitment.applicant_ui.decisions.confirm.'.$statusTarget) }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -68,7 +68,7 @@
         <x-ui.form-textarea wire:model="archiveReason" :label="__('hr_recruitment.applicant_ui.cv_archive.reason')" rows="3" :required="$needsReason" dir="auto" />
     @endif
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="archiveCv">{{ __('hr_recruitment.applicant_ui.cv_archive.archive_confirm') }}</x-ui.button>
+        <x-button type="submit" variant="primary" target="archiveCv">{{ __('hr_recruitment.applicant_ui.cv_archive.archive_confirm') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -88,7 +88,7 @@
         <x-ui.form-textarea wire:model="flagNote" :label="__('hr_recruitment.evaluation_indicators.note')" :required="$flagType === RecruitmentApplicationFlag::TYPE_RED" rows="2" maxlength="1000" dir="auto" />
     @endif
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="createFlag">{{ __('hr_recruitment.applicant_ui.flags.add') }}</x-ui.button>
+        <x-button type="submit" variant="primary" target="createFlag">{{ __('hr_recruitment.applicant_ui.flags.add') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -103,7 +103,7 @@
         @error('review')
             <div role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary px-3 py-2 text-sm">
                 <span>{{ $message }}</span>
-                <x-ui.button tone="ghost" size="sm" wire:click="openReview({{ $reviewApplicationId }})">{{ __('hr_recruitment.applicant_ui.profile_reviews.reload') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" wire:click="openReview({{ $reviewApplicationId }})">{{ __('hr_recruitment.applicant_ui.profile_reviews.reload') }}</x-button>
             </div>
         @enderror
         <x-ui.form-segmented wire:model="recommendation" :label="__('hr_recruitment.applicant_ui.profile_reviews.recommendation')" :options="array_map(fn (string $value): array => ['value' => $value, 'label' => __('hr_recruitment.applicant_ui.evaluations.recommendations.'.$value)], RecruitmentEvaluationRecommendation::values())" />
@@ -114,7 +114,7 @@
         <x-ui.form-textarea wire:model="reviewNotes" :label="__('hr_recruitment.applicant_ui.profile_reviews.notes')" rows="3" maxlength="{{ $maxText }}" dir="auto" />
     @endif
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="saveReview">{{ $expectedVersion ? __('hr_recruitment.applicant_ui.profile_reviews.update') : __('hr_recruitment.applicant_ui.profile_reviews.submit') }}</x-ui.button>
+        <x-button type="submit" variant="primary" target="saveReview">{{ $expectedVersion ? __('hr_recruitment.applicant_ui.profile_reviews.update') : __('hr_recruitment.applicant_ui.profile_reviews.submit') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -138,7 +138,7 @@
             </label>
         </form>
         <x-slot:actions>
-            <x-ui.button type="submit" form="erasure-form" tone="inverse">{{ __('hr_recruitment.hub.applicants.erasure_submit') }}</x-ui.button>
+            <x-button type="submit" form="erasure-form" variant="outline">{{ __('hr_recruitment.hub.applicants.erasure_submit') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 @endif

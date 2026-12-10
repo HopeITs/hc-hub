@@ -109,7 +109,7 @@
                     </div>
                 @endif
                 @if ($isFiltered)
-                    <x-ui.button tone="ghost" size="sm" icon="x-mark" wire:click="resetChainFilters" wire:loading.attr="disabled" wire:target="resetChainFilters">{{ __('results_framework.chain_clear_filters') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" icon="x-mark" wire:click="resetChainFilters" target="resetChainFilters">{{ __('results_framework.chain_clear_filters') }}</x-button>
                 @endif
             </div>
         @endif

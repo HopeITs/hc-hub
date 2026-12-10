@@ -34,7 +34,7 @@
                 <x-ui.alert tone="danger" class="mb-4" data-test="status-stale-alert">
                     <p class="font-semibold">{{ __('proposals.stale_status_explained') }}</p>
                     <x-slot:action>
-                        <x-ui.button type="button" size="sm" icon="arrow-path" wire:click="reloadStatusModal" wire:loading.attr="disabled" wire:target="reloadStatusModal" data-test="status-reload-button">{{ __('proposals.reload') }}</x-ui.button>
+                        <x-button variant="quiet" type="button" size="sm" icon="arrow-path" wire:click="reloadStatusModal" target="reloadStatusModal" data-test="status-reload-button">{{ __('proposals.reload') }}</x-button>
                     </x-slot:action>
                 </x-ui.alert>
             @endif
@@ -94,9 +94,9 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="changeStatus" :disabled="$this->statusTargets === [] || $newStatus === ''" data-test="save-status-button">
+            <x-button type="submit" variant="primary" target="changeStatus" :disabled="$this->statusTargets === [] || $newStatus === ''" data-test="save-status-button">
                 {{ __('proposals.record_change') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>
 

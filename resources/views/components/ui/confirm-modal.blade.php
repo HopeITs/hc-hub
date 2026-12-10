@@ -28,12 +28,13 @@
      * Cancel (or the code field), so a stray Enter never deletes.
      *
      * `danger` (delete) is a red tile and a red button; `neutral` (archive,
-     * unlink, approve) a dark tile and a dark button, because nothing is lost.
+     * unlink, approve) a dark tile and a solid ink button (hc-hr's neutral
+     * action), because nothing is lost.
      * Below 40rem the dialog becomes a bottom sheet with full-width buttons.
      */
     [$markTone, $buttonTone, $fallbackIcon] = match ($tone) {
         'danger' => ['danger', 'primary', 'trash'],
-        'neutral' => ['neutral', 'inverse', 'exclamation-circle'],
+        'neutral' => ['neutral', 'ink', 'exclamation-circle'],
         default => throw new InvalidArgumentException("Unknown x-ui.confirm-modal tone [{$tone}]."),
     };
 
@@ -98,6 +99,6 @@
     </x-slot:footer-meta>
 
     <x-slot:actions>
-        <x-ui.button type="button" :tone="$buttonTone" wire:click="{{ $confirm }}" :data-test="$confirmTest" data-confirm-action :disabled="$typedCode !== null" x-on:click="{{ $closeScript }}">{{ $confirmLabel }}</x-ui.button>
+        <x-button type="button" :variant="$buttonTone" wire:click="{{ $confirm }}" :data-test="$confirmTest" data-confirm-action :disabled="$typedCode !== null" x-on:click="{{ $closeScript }}">{{ $confirmLabel }}</x-button>
     </x-slot:actions>
 </x-ui.modal>

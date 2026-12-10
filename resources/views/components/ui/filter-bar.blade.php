@@ -29,12 +29,12 @@
 
     @isset($more)
         <div class="contents" x-data="{ open: @js($moreActive > 0) }">
-            <x-ui.button size="sm" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
+            <x-button variant="quiet" :loading="false" size="sm" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
                 {{ __('common.more_filters') }}
                 @if ($moreActive > 0)
                     <span class="ui-chip" data-more-count>{{ $moreActive }}</span>
                 @endif
-            </x-ui.button>
+            </x-button>
 
             <div class="contents" x-show="open" x-cloak data-filter-more>
                 {{ $more }}
@@ -45,7 +45,7 @@
     @if ($chips->isNotEmpty())
         <div class="flex w-full basis-full flex-wrap items-center gap-2" role="group" aria-label="{{ __('common.active_filters') }}" data-filter-chips>
             @foreach ($chips as $chip)
-                <x-ui.button
+                <x-button variant="quiet"
                     size="sm"
                     icon:trailing="x-mark"
                     wire:click="$set('{{ $chip['clear'] }}', '')"
@@ -53,10 +53,10 @@
                     data-filter-chip
                 >
                     <span class="text-secondary-medium dark:text-ink-muted">{{ $chip['label'] }}:</span> {{ $chip['value'] }}
-                </x-ui.button>
+                </x-button>
             @endforeach
 
-            <x-ui.button size="sm" tone="ghost" wire:click="{{ $clear }}" data-filter-clear-all>{{ __('common.clear_all_filters') }}</x-ui.button>
+            <x-button size="sm" variant="ghost" wire:click="{{ $clear }}" data-filter-clear-all>{{ __('common.clear_all_filters') }}</x-button>
         </div>
     @endif
 </div>

@@ -6,8 +6,6 @@
     /** @var \Illuminate\Database\Eloquent\Collection<int, \Modules\Tracking\Models\Task> $allTasks */
     $allTasks = $this->boardTasks;
     $canCreateTask = auth()->user()->can('create', Modules\Tracking\Models\Task::class);
-    // Phase 6 (UI_SWITCH_TRACKING): the board on hc-hr's own components and card frame.
-    $hcLook = (bool) config('ui-switch.tracking');
 
     $columnAccent = fn (TaskStatus $case): string => $case->tone()->dotClass();
 
@@ -51,8 +49,7 @@
         <div
             @class([
                 'flex min-w-0 flex-col gap-3 overflow-hidden pb-3 transition-shadow @2xl/directory:basis-[calc(50%-0.5rem)]',
-                'rounded-2xl border border-secondary-soft bg-secondary-soft/20 dark:border-line dark:bg-white/[0.03]' => ! $hcLook,
-                'rounded-surface bg-surface pt-3' => $hcLook,
+                'rounded-surface bg-surface pt-3',
                 'self-start @6xl/directory:min-h-48 @6xl/directory:self-stretch' => $isColumnEmpty,
             ])
             wire:key="task-board-column-{{ $case->value }}"
@@ -77,9 +74,6 @@
                 collapsed && ! adding ? '@6xl/directory:w-12 @6xl/directory:flex-none @6xl/directory:pb-0' : '@6xl/directory:basis-0 @6xl/directory:flex-1',
             ]"
         >
-            @unless ($hcLook)
-                <div class="h-1 w-full shrink-0 {{ $columnAccent($case) }}"></div>
-            @endunless
 
             @if ($isColumnEmpty)
                 {{-- Wide layout only: the empty column as a narrow vertical strip. --}}
@@ -89,33 +83,20 @@
                     @if ($canCreateTask)
                         {{ FluxMarkup::ghostIconButton('plus', __('tasks.add_task_to_status', ['status' => $case->label()]), 'x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())" data-test="task-board-strip-add-'.$case->value.'"', 'size-7!') }}
                     @endif
-                    <span @class(['whitespace-nowrap [writing-mode:vertical-rl]', 'text-xs font-bold tracking-wide text-secondary-dark uppercase dark:text-ink' => ! $hcLook, 'text-base font-semibold text-ink' => $hcLook])>{{ $case->label() }}</span>
+                    <span @class(['whitespace-nowrap [writing-mode:vertical-rl]', 'text-base font-semibold text-ink'])>{{ $case->label() }}</span>
                 </div>
             @endif
 
-            @if ($hcLook)
-                {{-- hc-hr's card heading: the status in plain words (16/600) with its count beside it in grey, and hc-hr's "add" (a red square that opens to show its words). --}}
-                <div class="flex items-center justify-between gap-2 px-3.5" :class="collapsed && ! adding ? '@6xl/directory:hidden' : ''">
-                    <h3 class="flex min-w-0 items-baseline gap-2 text-base font-semibold text-ink">
-                        <span class="truncate">{{ $case->label() }}</span>
-                        <span class="shrink-0 font-normal tabular-nums text-ink-2" data-test="task-board-count-{{ $case->value }}">{{ $columnTotal }}</span>
-                    </h3>
-                    @if ($canCreateTask)
-                        <x-button icon="plus" size="sm" :loading="false" x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())" data-test="task-board-header-add-{{ $case->value }}">{{ __('tasks.add_task_to_status', ['status' => $case->label()]) }}</x-button>
-                    @endif
-                </div>
-            @else
+            {{-- hc-hr's card heading: the status in plain words (16/600) with its count beside it in grey, and hc-hr's "add" (a red square that opens to show its words). --}}
             <div class="flex items-center justify-between gap-2 px-3.5" :class="collapsed && ! adding ? '@6xl/directory:hidden' : ''">
-                <div class="flex min-w-0 items-center gap-1.5">
-                    {{ FluxMarkup::icon($columnIcon($case), 'micro', 'size-4 shrink-0 '.$columnAccent($case).' rounded-full text-white') }}
-                    <span class="truncate text-xs font-bold tracking-wide text-secondary-dark uppercase dark:text-ink">{{ $case->label() }}</span>
-                    <span class="inline-flex min-w-6 shrink-0 items-center justify-center rounded-full bg-white px-1.5 py-0.5 text-xs font-bold tabular-nums text-secondary-medium shadow-sm dark:bg-surface-1 dark:text-ink-muted" data-test="task-board-count-{{ $case->value }}">{{ $columnTotal }}</span>
-                </div>
+                <h3 class="flex min-w-0 items-baseline gap-2 text-base font-semibold text-ink">
+                    <span class="truncate">{{ $case->label() }}</span>
+                    <span class="shrink-0 font-normal tabular-nums text-ink-2" data-test="task-board-count-{{ $case->value }}">{{ $columnTotal }}</span>
+                </h3>
                 @if ($canCreateTask)
-                    {{ FluxMarkup::ghostIconButton('plus', __('tasks.add_task_to_status', ['status' => $case->label()]), 'x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())" data-test="task-board-header-add-'.$case->value.'"', 'size-7!') }}
+                    <x-button icon="plus" size="sm" :loading="false" x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())" data-test="task-board-header-add-{{ $case->value }}">{{ __('tasks.add_task_to_status', ['status' => $case->label()]) }}</x-button>
                 @endif
             </div>
-            @endif
 
             @unless ($isColumnEmpty)
                 {{-- Side by side, a long column scrolls on its own (thin scrollbar) so the header and "+ Add task" stay in view; stacked on a phone it grows with the page. --}}
@@ -123,7 +104,7 @@
 @include('tracking::pages.tasks._board-card')
                     @if ($columnHidden > 0)
                         {{-- The next cards load as this comes into view; the button is there for keyboards and a slow scroll. --}}
-                        <x-ui.button size="sm" x-intersect.margin.300px="$wire.showMoreBoard('{{ $case->value }}')" wire:click="showMoreBoard('{{ $case->value }}')" wire:loading.attr="disabled" wire:target="showMoreBoard('{{ $case->value }}')" data-test="task-board-more-{{ $case->value }}">{{ trans_choice('tasks.show_more_cards', $columnHidden, ['count' => $columnHidden]) }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" x-intersect.margin.300px="$wire.showMoreBoard('{{ $case->value }}')" wire:click="showMoreBoard('{{ $case->value }}')" target="showMoreBoard('{{ $case->value }}')" data-test="task-board-more-{{ $case->value }}">{{ trans_choice('tasks.show_more_cards', $columnHidden, ['count' => $columnHidden]) }}</x-button>
                     @endif
                 </div>
             @endunless

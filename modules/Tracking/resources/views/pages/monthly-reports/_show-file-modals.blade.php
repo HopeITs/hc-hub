@@ -28,7 +28,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="newFile,saveFile" data-test="save-monthly-file">{{ __('monthly_reports.upload') }}</x-ui.button>
+        <x-button type="submit" variant="primary" target="newFile,saveFile" data-test="save-monthly-file">{{ __('monthly_reports.upload') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 

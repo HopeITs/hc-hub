@@ -37,10 +37,10 @@
                 @enderror
             </div>
 
-            <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="confirm-password-button">
+            <x-button type="submit" variant="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="confirm-password-button">
                 <span x-show="! busy">{{ __('common.confirm') }}</span>
                 <span x-show="busy" x-cloak>{{ __('authentication.confirming') }}</span>
-            </x-ui.button>
+            </x-button>
         </form>
     </div>
 </x-layouts::auth>

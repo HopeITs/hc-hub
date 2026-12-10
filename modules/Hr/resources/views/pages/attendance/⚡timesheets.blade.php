@@ -563,17 +563,17 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.timesheets')] class e
     <x-slot:actions>
         @if ($canManage)
             @if (config('attendance.devices_page'))
-                <x-ui.button tone="action" icon="signal" :href="route('hr.attendance.devices')" wire:navigate data-test="attendance-devices-link">{{ __('hr_attendance.devices.title') }}</x-ui.button>
+                <x-button variant="outline" icon="signal" :href="route('hr.attendance.devices')" wire:navigate data-test="attendance-devices-link">{{ __('hr_attendance.devices.title') }}</x-button>
             @endif
-            <x-ui.button tone="action" icon="arrow-up-tray" :href="route('hr.attendance.upload')" wire:navigate data-test="attendance-upload-link">{{ __('hr_attendance.timesheets.upload') }}</x-ui.button>
+            <x-button variant="outline" icon="arrow-up-tray" :href="route('hr.attendance.upload')" wire:navigate data-test="attendance-upload-link">{{ __('hr_attendance.timesheets.upload') }}</x-button>
         @endif
         {{-- The paper is signed: it prints only when every day is answered and no leave request waits. --}}
         @if ($printBlocked)
-            <x-ui.button tone="action" icon="printer" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-print-blocked">{{ $own ? __('hr_attendance.timesheets.print-own') : __('hr_attendance.timesheets.print-all') }}</x-ui.button>
-            <x-ui.button tone="action" icon="arrow-down-tray" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-xlsx-blocked">{{ __('common.export_excel') }}</x-ui.button>
+            <x-button :loading="false" variant="outline" icon="printer" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-print-blocked">{{ $own ? __('hr_attendance.timesheets.print-own') : __('hr_attendance.timesheets.print-all') }}</x-button>
+            <x-button :loading="false" variant="outline" icon="arrow-down-tray" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-xlsx-blocked">{{ __('common.export_excel') }}</x-button>
         @else
-            <x-ui.button tone="action" icon="printer" :href="route('hr.attendance.print', $printBase)" target="_blank" data-test="attendance-print-link">{{ $own ? __('hr_attendance.timesheets.print-own') : __('hr_attendance.timesheets.print-all') }}</x-ui.button>
-            <x-ui.button tone="action" icon="arrow-down-tray" :href="route('hr.attendance.xlsx', $printBase)" data-test="attendance-xlsx-link">{{ __('common.export_excel') }}</x-ui.button>
+            <x-button :wire:navigate="false" variant="outline" icon="printer" :href="route('hr.attendance.print', $printBase)" target="_blank" data-test="attendance-print-link">{{ $own ? __('hr_attendance.timesheets.print-own') : __('hr_attendance.timesheets.print-all') }}</x-button>
+            <x-button :wire:navigate="false" variant="outline" icon="arrow-down-tray" :href="route('hr.attendance.xlsx', $printBase)" data-test="attendance-xlsx-link">{{ __('common.export_excel') }}</x-button>
         @endif
     </x-slot:actions>
 
@@ -585,9 +585,9 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.timesheets')] class e
 
     <x-slot:filters>
         <div class="flex items-center gap-1" role="group" aria-label="{{ __('hr_attendance.timesheets.month') }}">
-            <x-ui.button tone="ghost" size="sm" icon="chevron-left" class="rtl:rotate-180" wire:click="shiftMonth(-1)" :aria-label="__('hr_attendance.timesheets.prev-month')" />
+            <x-button variant="ghost" size="sm" icon="chevron-left" class="rtl:rotate-180" wire:click="shiftMonth(-1)" :aria-label="__('hr_attendance.timesheets.prev-month')"  />
             <flux:input type="month" size="sm" wire:model.live="month" :max="now()->format('Y-m')" :aria-label="__('hr_attendance.timesheets.month')" class="w-40!" data-test="attendance-month" />
-            <x-ui.button tone="ghost" size="sm" icon="chevron-right" class="rtl:rotate-180" wire:click="shiftMonth(1)" :disabled="$month >= now()->format('Y-m')" :aria-label="__('hr_attendance.timesheets.next-month')" />
+            <x-button variant="ghost" size="sm" icon="chevron-right" class="rtl:rotate-180" wire:click="shiftMonth(1)" :disabled="$month >= now()->format('Y-m')" :aria-label="__('hr_attendance.timesheets.next-month')"  />
         </div>
         @unless ($panel)
             @if ($cities->count() > 1)

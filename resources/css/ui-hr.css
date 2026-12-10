@@ -1,17 +1,17 @@
 /*
  * hc-hr's foundation (UI unification phase 2, docs/hub-unification/08-ui-unification.md, decision D14).
  *
- * Everything here is scoped under html.ui-hr, which the layouts add only while UI_SWITCH_FOUNDATION is on
- * (config/ui-switch.php), so with the switch off the site is exactly as before. Source of every value:
- * hc-hr main (21509500), resources/css/app.css (colours) and palette-lock.css.
+ * Everything here is scoped under html.ui-hr, which every layout carries (phase 8 removed the switch that
+ * once turned it off). Source of every value: hc-hr main (21509500), resources/css/app.css (colours) and
+ * palette-lock.css.
  *
  * Layers: the variables sit in theme, after tokens.css, so they win over the @theme and .dark values they
  * replace (same layer, later in the file; .ui-hr.dark is more specific than .dark). The component looks
- * (section 4 on) sit in utilities, beside button.css and the Flux overrides: x-ui components colour
- * themselves with tone utilities, and the extra .ui-hr class wins over those without `!`.
+ * (section 4 on) sit in utilities beside the Flux overrides: x-ui components colour themselves with tone
+ * utilities, and the extra .ui-hr class wins over those without `!`. No rule here is !important.
+ * Buttons are x-button (hc-components.css); section 5, which restyled the old x-ui.button, is gone.
  *
- * Raw hex: the ramps below are hc-hr's own token values, kept here rather than in tokens.css so the whole
- * foundation comes and goes with the one switch. Component rules use only tokens.
+ * Raw hex: the ramps below are hc-hr's own token values. Component rules use only tokens.
  */
 @layer theme {
     /* 1. hc-hr's neutral ramp, which the palette lock below maps every stray hue onto. It flips in dark,
@@ -454,111 +454,6 @@
         background-color: var(--color-primary);
         color: var(--color-on-brand);
     }
-
-    /*
-     * 5. Buttons in hc-hr's shape (hc-btn): 44px (38 small, 52 large), 1.5px border, bold body type, a
-     *    press that shrinks a little. Tones map onto hc-hr's variants:
-     *      primary  hc-btn--primary  brand red, 0.9 on hover, neutral (never pink) when disabled
-     *      neutral  hc-btn--quiet    surface fill
-     *      inverse, action           hc-btn--outline  card fill, ink edge
-     *      ghost    no fill, hover fill;  danger stays a red word
-     *    x-ui.button sets its tone colours with `!` utilities, so the colours here are !important too
-     *    (same layer; the .ui-hr selectors are more specific).
-     */
-    .ui-hr [data-flux-button][data-ui-button] {
-        height: 44px;
-        min-height: 44px;
-        padding-inline: 18px;
-        gap: 8px;
-        border-width: 1.5px;
-        border-style: solid;
-        border-color: transparent !important;
-        border-radius: var(--radius-control);
-        box-shadow: none;
-        font-size: var(--text-body);
-        font-weight: 700;
-        line-height: 1.2;
-        transition: opacity 0.15s, background-color 0.15s, transform 0.1s;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button]:active:not(:disabled) {
-        transform: scale(0.98);
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-size='sm'] {
-        height: 38px;
-        min-height: 38px;
-        padding-inline: 12px;
-        font-size: var(--text-small);
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-size='lg'] {
-        height: 52px;
-        min-height: 52px;
-        padding-inline: 24px;
-        font-size: 1.0625rem;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-size='icon'] {
-        width: 44px;
-        min-width: 44px;
-        padding: 0;
-    }
-
-    @media (pointer: coarse) {
-        .ui-hr [data-flux-button][data-ui-button][data-size='sm'] {
-            height: 44px;
-            min-height: 44px;
-        }
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-tone='primary'] {
-        background-color: var(--color-primary) !important;
-        color: var(--color-on-brand) !important;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-tone='primary']:hover:not(:disabled) {
-        background-color: var(--color-primary) !important;
-        opacity: 0.9 !important;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-tone='neutral'] {
-        background-color: var(--color-surface) !important;
-        color: var(--color-ink) !important;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-tone='neutral']:hover:not(:disabled) {
-        background-color: var(--color-line) !important;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button]:is([data-tone='inverse'], [data-tone='action']) {
-        border-color: var(--color-ink) !important;
-        background-color: var(--color-card) !important;
-        color: var(--color-ink) !important;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button]:is([data-tone='inverse'], [data-tone='action'], [data-tone='ghost']):hover:not(:disabled) {
-        background-color: var(--color-hover) !important;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button][data-tone='ghost'] {
-        background-color: transparent !important;
-        color: var(--color-ink) !important;
-    }
-
-    .ui-hr [data-flux-button][data-ui-button]:disabled {
-        opacity: 0.45 !important;
-        cursor: not-allowed;
-        transform: none;
-    }
-
-    /* Faded, the red read as pink (HR-023): a disabled primary goes neutral instead. */
-    .ui-hr [data-flux-button][data-ui-button][data-tone='primary']:disabled {
-        opacity: 1 !important;
-        border-color: var(--color-surface) !important;
-        background-color: var(--color-surface) !important;
-        color: var(--color-ink-3) !important;
-    }
 }
 
 /* hc-hr's field ground (--color-field there): white in light, a step under the card in dark. Its quiet
@@ -757,24 +652,10 @@
  *    the panel a card on the e3 shadow. A form dialog keeps a header rule and a 44px close but loses the red
  *    top line and the grey footer band: its buttons sit right-aligned under the body, Cancel outlined. A
  *    confirmation is hc-hr's alert: a grey round icon beside the question (red icon for a delete), the
- *    consequence under it, then Cancel and the action, with no Esc hint. A neutral action is solid ink.
- *    The backdrop and frame rules are !important to beat flux-overrides.css and forms.css, which are unlayered.
+ *    consequence under it, then Cancel and the action, with no Esc hint. A neutral action is solid ink
+ *    (x-button variant="ink"). The backdrop and the frame are in flux-overrides.css and forms.css.
  */
 @layer utilities {
-    .ui-hr [data-flux-modal] > dialog::backdrop {
-        background-color: var(--color-backdrop) !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-    }
-
-    /* !important: forms.css draws the dialog frame with unlayered rules, which out-rank any layer. */
-    .ui-hr [data-flux-modal] > dialog.modal-shell {
-        border: 1px solid var(--color-line-soft) !important;
-        border-radius: var(--radius-surface);
-        background-color: var(--color-card);
-        box-shadow: var(--shadow-e3) !important;
-    }
-
     .ui-hr .modal-shell-header {
         padding: 16px;
         border-bottom: 1px solid var(--color-line);
@@ -812,23 +693,7 @@
         background-color: transparent;
     }
 
-    .ui-hr .modal-shell-actions > [data-flux-button][data-ui-button] {
-        border-color: var(--color-ink) !important;
-        background-color: var(--color-card) !important;
-        color: var(--color-ink) !important;
-        box-shadow: none;
-    }
-
-    .ui-hr .modal-shell-actions > [data-flux-button][data-ui-button]:hover {
-        background-color: var(--color-hover) !important;
-    }
-
-    /* The confirmation */
-    .ui-hr [data-flux-modal] > dialog.modal-shell-confirm {
-        width: min(28rem, calc(100vw - 2rem)) !important;
-        max-width: 28rem !important;
-    }
-
+    /* The confirmation (28rem wide: x-ui.modal size sm) */
     .ui-hr .modal-shell-confirm .modal-shell-header {
         flex-direction: row;
         gap: 16px;
@@ -882,12 +747,6 @@
         width: 20px;
         height: 20px;
     }
-
-    .ui-hr .modal-shell-confirm [data-confirm-action][data-tone='inverse'] {
-        border-color: var(--color-ink) !important;
-        background-color: var(--color-ink) !important;
-        color: var(--color-on-ink) !important;
-    }
 }
 
 /*
@@ -897,15 +756,14 @@
  *    case) with its count beside it in grey, the tools at the end and the tagline under them; the body on
  *    24px sides. The grip is not drawn: inside a tile the tile itself is dragged. A count of things waiting or
  *    late is hc-hr's small red badge. Markup is untouched: .dk-ph-t's title and tagline join the
- *    header's grid (display: contents). The shadow and the header padding are !important: home.css and the
- *    Desk's own sheets set them unlayered.
+ *    header's grid (display: contents). The shadow and the header padding are in home.css, which out-ranks
+ *    the Desk's own unlayered sheets.
  */
 @layer utilities {
     .ui-hr .dk-panel.dk-in-tile {
         border: 1px solid var(--color-line-soft);
         border-radius: var(--radius-surface);
         background-color: var(--color-card);
-        box-shadow: var(--shadow-e1) !important;
     }
 
     .ui-hr .dk-in-tile > .dk-ph {
@@ -918,7 +776,6 @@
         align-items: center;
         column-gap: 8px;
         min-height: 64px;
-        padding: 8px 24px 0 !important;
     }
 
     .ui-hr .dk-in-tile > .dk-ph .dk-ph-t {

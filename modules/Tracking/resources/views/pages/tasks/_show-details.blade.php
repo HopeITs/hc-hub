@@ -28,8 +28,8 @@
                 <flux:textarea wire:model="description" :label="__('common.description')" rows="5" class="border-secondary-light! bg-white! text-secondary-dark! dark:border-field-line! dark:bg-surface-2! dark:text-ink!" />
 
                 <div class="flex justify-end gap-2">
-                    <x-ui.button type="button" tone="ghost" x-on:click="editing = false; $wire.cancelDetails()" data-test="task-cancel-details-button">{{ __('common.cancel') }}</x-ui.button>
-                    <x-ui.button type="submit" tone="primary" data-test="task-save-details-button">{{ __('common.save_changes') }}</x-ui.button>
+                    <x-button :loading="false" type="button" variant="ghost" x-on:click="editing = false; $wire.cancelDetails()" data-test="task-cancel-details-button">{{ __('common.cancel') }}</x-button>
+                    <x-button type="submit" variant="primary" data-test="task-save-details-button">{{ __('common.save_changes') }}</x-button>
                 </div>
             </form>
         @endif

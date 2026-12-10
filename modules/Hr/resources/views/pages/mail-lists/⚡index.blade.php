@@ -295,7 +295,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
 
     @if ($canManage)
         <x-slot:actions>
-            <x-ui.button size="sm" icon="check-circle" :href="route('hr.mail-lists.check')" wire:navigate data-test="mail-lists-check">{{ __('hr_mail_lists.check.open') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" icon="check-circle" :href="route('hr.mail-lists.check')" wire:navigate data-test="mail-lists-check">{{ __('hr_mail_lists.check.open') }}</x-button>
         </x-slot:actions>
     @endif
 
@@ -325,7 +325,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                                 <span class="block text-xs {{ $muted }}" dir="ltr">{{ $person['email'] }}</span>
                                 <span class="block text-xs {{ $muted }}">{{ __('hr_mail_lists.pending_lists') }}: <span dir="ltr">{{ implode(', ', $person['lists']) }}</span></span>
                             </div>
-                            <x-ui.button tone="primary" size="sm" icon="check" wire:click="confirmEmail({{ \Illuminate\Support\Js::from($person['email']) }})" data-test="mail-lists-confirm">{{ __('hr_mail_lists.pending_done') }}</x-ui.button>
+                            <x-button variant="primary" size="sm" icon="check" wire:click="confirmEmail({{ \Illuminate\Support\Js::from($person['email']) }})" data-test="mail-lists-confirm">{{ __('hr_mail_lists.pending_done') }}</x-button>
                         </li>
                     @endforeach
                 </ul>
@@ -345,7 +345,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                             <span class="block text-xs {{ $muted }}" dir="ltr">{{ $person['email'] }}</span>
                             <span class="block text-xs {{ $muted }}">{{ __('hr_mail_lists.leaving_lists') }}: <span dir="ltr">{{ implode(', ', $person['lists']) }}</span></span>
                         </div>
-                        <x-ui.button size="sm" icon="check" wire:click="confirmRemovalEmail({{ \Illuminate\Support\Js::from($person['email']) }})" data-test="mail-lists-confirm-removal">{{ __('hr_mail_lists.leaving_done') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="check" wire:click="confirmRemovalEmail({{ \Illuminate\Support\Js::from($person['email']) }})" data-test="mail-lists-confirm-removal">{{ __('hr_mail_lists.leaving_done') }}</x-button>
                     </li>
                 @endforeach
             </ul>
@@ -373,8 +373,8 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                             <p class="text-xs {{ $muted }}">{{ __('hr_mail_lists.matches') }}: <span dir="auto">{{ $row['matches']->map(fn (array $member): string => $member['name'] ?? $member['email'])->implode(', ') }}</span></p>
                         @endif
                         <div class="mt-auto flex flex-wrap gap-2">
-                            <x-ui.button size="sm" icon="envelope" :href="$list->mailto()">{{ __('hr_mail_lists.email_list') }}</x-ui.button>
-                            <x-ui.button tone="ghost" size="sm" icon="users" wire:click="openList({{ $list->id }})" data-test="mail-list-open">{{ __('hr_mail_lists.members_button') }}</x-ui.button>
+                            <x-button variant="quiet" :wire:navigate="false" size="sm" icon="envelope" :href="$list->mailto()">{{ __('hr_mail_lists.email_list') }}</x-button>
+                            <x-button variant="ghost" size="sm" icon="users" wire:click="openList({{ $list->id }})" data-test="mail-list-open">{{ __('hr_mail_lists.members_button') }}</x-button>
                         </div>
                     </x-ui.panel>
                 </li>
@@ -411,14 +411,14 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                                 </div>
                                 <div class="flex shrink-0 gap-1">
                                     @if ($canConfirm && $member['pending'])
-                                        <x-ui.button tone="ghost" size="sm" icon="check" wire:click="confirmMember({{ $member['id'] }})" :aria-label="__('hr_mail_lists.pending_done')">{{ __('hr_mail_lists.pending_done_short') }}</x-ui.button>
+                                        <x-button variant="ghost" size="sm" icon="check" wire:click="confirmMember({{ $member['id'] }})" :aria-label="__('hr_mail_lists.pending_done')">{{ __('hr_mail_lists.pending_done_short') }}</x-button>
                                     @endif
                                     @if ($canConfirm && $member['leaving'])
-                                        <x-ui.button tone="ghost" size="sm" icon="check" wire:click="confirmRemoval({{ $member['id'] }})" :aria-label="__('hr_mail_lists.leaving_done')" data-test="mail-list-confirm-removal" />
+                                        <x-button variant="ghost" size="sm" icon="check" wire:click="confirmRemoval({{ $member['id'] }})" :aria-label="__('hr_mail_lists.leaving_done')" data-test="mail-list-confirm-removal"  />
                                     @endif
                                     @if ($canManage)
                                         <x-ui.confirm-action :title="__('hr_mail_lists.remove_confirm')" confirm="removeMember({{ $member['id'] }})" :confirm-label="__('hr_mail_lists.remove')" tone="danger">
-                                            <x-ui.button tone="ghost" size="sm" icon="trash" :aria-label="__('hr_mail_lists.remove')" data-test="mail-list-remove" />
+                                            <x-button :loading="false" variant="ghost" size="sm" icon="trash" :aria-label="__('hr_mail_lists.remove')" data-test="mail-list-remove"  />
                                         </x-ui.confirm-action>
                                     @endif
                                 </div>
@@ -431,9 +431,9 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                     <form wire:submit="addMember" class="grid gap-y-2 border-t border-panel-border pt-4">
                         <x-ui.form-input type="email" wire:model="newEmail" :label="__('hr_mail_lists.add_member')" :help="__('hr_mail_lists.add_hint')" dir="ltr" />
                         <div class="flex flex-wrap justify-between gap-2">
-                            <x-ui.button type="submit" size="sm" icon="plus" data-test="mail-list-add">{{ __('hr_mail_lists.add') }}</x-ui.button>
+                            <x-button variant="quiet" type="submit" size="sm" icon="plus" data-test="mail-list-add">{{ __('hr_mail_lists.add') }}</x-button>
                             <x-ui.confirm-action :title="__('hr_mail_lists.delete_confirm')" confirm="deleteList({{ $open['list']->id }})" :confirm-label="__('hr_mail_lists.delete_list')" tone="danger">
-                                <x-ui.button tone="ghost" size="sm" icon="trash" data-test="mail-list-delete">{{ __('hr_mail_lists.delete_list') }}</x-ui.button>
+                                <x-button :loading="false" variant="ghost" size="sm" icon="trash" data-test="mail-list-delete">{{ __('hr_mail_lists.delete_list') }}</x-button>
                             </x-ui.confirm-action>
                         </div>
                     </form>

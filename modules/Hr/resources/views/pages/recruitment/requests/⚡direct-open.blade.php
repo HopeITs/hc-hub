@@ -282,7 +282,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.direct_open')] c
 
         <footer class="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-panel-border bg-white px-4 py-3 shadow-card dark:bg-surface-1 dark:shadow-raised">
             <p class="min-w-0 flex-1 basis-64 text-sm {{ $muted }}">{{ __('hr_recruitment.direct_open.hint') }}</p>
-            <x-ui.button type="submit" tone="primary" icon="bolt" wire:loading.attr="disabled" wire:target="save">{{ __('hr_recruitment.direct_open.open') }}</x-ui.button>
+            <x-button type="submit" variant="primary" icon="bolt" target="save">{{ __('hr_recruitment.direct_open.open') }}</x-button>
         </footer>
     </form>
 </div>

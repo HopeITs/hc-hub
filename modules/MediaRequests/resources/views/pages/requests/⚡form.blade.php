@@ -319,8 +319,6 @@ new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class 
     $steps = [1 => 'service', 2 => 'details', 3 => 'when', 4 => 'extras'];
     $earliest = $service !== null ? $leadTime->earliest($service, $type, $answers) : null;
     $rush = $service !== null && $leadTime->isRush($neededBy, $service, $type, $answers);
-    // Phase 7 (UI_SWITCH_MEDIA): the save bar on hc-hr's own <x-button>.
-    $hcLook = (bool) config('ui-switch.media');
 @endphp
 
 <section class="@container/form flex flex-col gap-5" data-media-request-form>
@@ -369,31 +367,17 @@ new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class 
             </div>
 
             <x-ui.save-bar :watch="['service', 'type', 'answers', 'programId', 'cityId', 'requestName', 'description', 'neededBy', 'rushReason', 'deliveryChannel', 'deliveryContact']">
-                @if ($hcLook)
-                    {{-- hc-hr: cancel and back outlined, the one forward step on the red button; words only, no arrows. --}}
-                    <x-button variant="outline" :href="$back">{{ __('common.cancel') }}</x-button>
-                    @if ($step > ($editing ? 2 : 1))
-                        <x-button variant="outline" wire:click="back" data-test="form-back">{{ __('common.back') }}</x-button>
-                    @endif
-                    @if ($step > 1 || $editing)
-                        @if ($step < 4)
-                            <x-button type="submit" class="ms-auto min-w-44" target="save" data-test="form-next">{{ __('common.next') }}</x-button>
-                        @else
-                            <x-button type="submit" icon="check" class="ms-auto min-w-44" target="save,uploads" data-test="form-save">{{ __($editing ? 'media_requests.form.save' : 'media_requests.form.send') }}</x-button>
-                        @endif
-                    @endif
-                @else
-                <x-ui.button :href="$back" wire:navigate>{{ __('common.cancel') }}</x-ui.button>
+                {{-- hc-hr: cancel and back outlined, the one forward step on the red button; words only, no arrows. --}}
+                <x-button variant="outline" :href="$back">{{ __('common.cancel') }}</x-button>
                 @if ($step > ($editing ? 2 : 1))
-                    <x-ui.button type="button" wire:click="back" icon="arrow-left" class="[&_svg]:rtl:-scale-x-100" data-test="form-back">{{ __('common.back') }}</x-ui.button>
+                    <x-button variant="outline" wire:click="back" data-test="form-back">{{ __('common.back') }}</x-button>
                 @endif
                 @if ($step > 1 || $editing)
                     @if ($step < 4)
-                        <x-ui.button type="submit" tone="primary" icon-trailing="arrow-right" class="ms-auto min-w-44 [&_svg]:rtl:-scale-x-100" wire:loading.attr="disabled" wire:target="save" data-test="form-next">{{ __('common.next') }}</x-ui.button>
+                        <x-button type="submit" class="ms-auto min-w-44" target="save" data-test="form-next">{{ __('common.next') }}</x-button>
                     @else
-                        <x-ui.button type="submit" tone="primary" icon="check" class="ms-auto min-w-44" wire:loading.attr="disabled" wire:target="save,uploads" data-test="form-save">{{ __($editing ? 'media_requests.form.save' : 'media_requests.form.send') }}</x-ui.button>
+                        <x-button type="submit" icon="check" class="ms-auto min-w-44" target="save,uploads" data-test="form-save">{{ __($editing ? 'media_requests.form.save' : 'media_requests.form.send') }}</x-button>
                     @endif
-                @endif
                 @endif
             </x-ui.save-bar>
         </form>

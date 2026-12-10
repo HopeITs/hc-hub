@@ -85,11 +85,11 @@
     <x-ui.tag>{{ $proposal->phase->label() }}</x-ui.tag>
 
     @foreach ($visibleSecondary as $button)
-        <x-ui.button :icon="$button['icon']" wire:click="{{ $button['call'] }}" data-test="{{ $button['test'] }}">{{ $button['label'] }}</x-ui.button>
+        <x-button variant="quiet" :icon="$button['icon']" wire:click="{{ $button['call'] }}" data-test="{{ $button['test'] }}">{{ $button['label'] }}</x-button>
     @endforeach
 
     @if ($leadButton !== null)
-        <x-ui.button tone="primary" :icon="$leadButton['icon']" wire:click="{{ $leadButton['call'] }}" data-test="{{ $leadButton['test'] }}">{{ $leadButton['label'] }}</x-ui.button>
+        <x-button variant="primary" :icon="$leadButton['icon']" wire:click="{{ $leadButton['call'] }}" data-test="{{ $leadButton['test'] }}">{{ $leadButton['label'] }}</x-button>
     @endif
 
     @if ($menuButtons !== [])

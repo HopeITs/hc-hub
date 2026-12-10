@@ -97,9 +97,9 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.manager_session.title')] cla
         @else
             <form wire:submit="schedule" class="flex flex-wrap items-end gap-3 p-4">
                 <flux:input type="date" wire:model="date" :label="__('hr_onboarding.manager_session.date')" />
-                <x-ui.button type="submit" data-test="schedule-manager-session">{{ __('hr_journeys.onboarding.schedule') }}</x-ui.button>
+                <x-button variant="quiet" type="submit" data-test="schedule-manager-session">{{ __('hr_journeys.onboarding.schedule') }}</x-button>
                 @if ($canComplete)
-                    <x-ui.button type="button" tone="primary" icon="check" wire:click="complete" data-test="complete-manager-session">{{ __('hr_journeys.onboarding.orientation_action') }}</x-ui.button>
+                    <x-button type="button" variant="primary" icon="check" wire:click="complete" data-test="complete-manager-session">{{ __('hr_journeys.onboarding.orientation_action') }}</x-button>
                 @endif
             </form>
             @error('date')

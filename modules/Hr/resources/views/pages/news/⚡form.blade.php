@@ -144,8 +144,8 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.form')] class extends Compo
         </x-ui.form-section>
 
         <div class="flex flex-wrap justify-end gap-3">
-            <x-ui.button type="button" tone="ghost" wire:click="save('draft')" data-test="hr-news-save-draft">{{ __('hr_news.form.save_draft') }}</x-ui.button>
-            <x-ui.button type="submit" tone="primary" data-test="hr-news-publish">{{ $publishMode === 'schedule' ? __('hr_news.form.schedule') : __('hr_news.form.publish') }}</x-ui.button>
+            <x-button type="button" variant="ghost" wire:click="save('draft')" data-test="hr-news-save-draft">{{ __('hr_news.form.save_draft') }}</x-button>
+            <x-button type="submit" variant="primary" data-test="hr-news-publish">{{ $publishMode === 'schedule' ? __('hr_news.form.schedule') : __('hr_news.form.publish') }}</x-button>
         </div>
     </form>
 </x-desk.register>

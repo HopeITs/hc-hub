@@ -50,7 +50,7 @@
             @endif
             @if ($this->canEditSection('work-contact'))
                 <div>
-                    <x-ui.button size="sm" icon="pencil-square" wire:click="openSection('work-contact')" data-test="edit-work-contact">{{ __('hr_employees.actions.edit_work_contact') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openSection('work-contact')" data-test="edit-work-contact">{{ __('hr_employees.actions.edit_work_contact') }}</x-button>
                 </div>
             @endif
         </dl>
@@ -91,7 +91,7 @@
             <x-ui.panel :title="__('hr_employees.profile.personal')">
                 <x-slot:toolbar>
                     @if ($this->canEditSection('family-status'))
-                        <x-ui.button size="sm" icon="pencil-square" wire:click="openSection('family-status')" data-test="edit-family-status">{{ __('common.edit_name', ['name' => __('hr_employees.profile.sections.family_status')]) }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openSection('family-status')" data-test="edit-family-status">{{ __('common.edit_name', ['name' => __('hr_employees.profile.sections.family_status')]) }}</x-button>
                     @endif
                 </x-slot:toolbar>
                 <dl class="grid gap-4 p-4 @2xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
@@ -113,7 +113,7 @@
             <x-ui.panel :title="__('hr_employees.profile.personal_contact')">
                 <x-slot:toolbar>
                     @if ($this->canEditSection('personal-contact'))
-                        <x-ui.button size="sm" icon="pencil-square" wire:click="openSection('personal-contact')" data-test="edit-personal-contact">{{ __('common.edit_name', ['name' => __('hr_employees.profile.personal_contact')]) }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openSection('personal-contact')" data-test="edit-personal-contact">{{ __('common.edit_name', ['name' => __('hr_employees.profile.personal_contact')]) }}</x-button>
                     @endif
                 </x-slot:toolbar>
                 <dl class="grid gap-4 p-4 @2xl/directory:grid-cols-2">
@@ -129,7 +129,7 @@
             <x-ui.panel :title="__('hr_employees.profile.skills')">
                 <x-slot:toolbar>
                     @if ($this->canEditSection('skills'))
-                        <x-ui.button size="sm" icon="pencil-square" wire:click="openSection('skills')" data-test="edit-skills">{{ __('common.edit_name', ['name' => __('hr_employees.profile.skills')]) }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openSection('skills')" data-test="edit-skills">{{ __('common.edit_name', ['name' => __('hr_employees.profile.skills')]) }}</x-button>
                     @endif
                 </x-slot:toolbar>
                 <div class="grid gap-4 p-4 @2xl/directory:grid-cols-2">

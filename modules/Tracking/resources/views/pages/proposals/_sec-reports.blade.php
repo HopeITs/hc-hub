@@ -81,10 +81,10 @@
         @endforeach
         @if ($reportList->count() > 4)
             <div>
-                <x-ui.button tone="ghost" size="sm" x-on:click="all = ! all" x-bind:aria-expanded="all.toString()" data-test="reports-show-all">
+                <x-button :loading="false" variant="ghost" size="sm" x-on:click="all = ! all" x-bind:aria-expanded="all.toString()" data-test="reports-show-all">
                     <span x-show="! all">{{ __('proposals.sections.show_all', ['count' => $reportList->count()]) }}</span>
                     <span x-show="all" x-cloak>{{ __('proposals.sections.show_fewer') }}</span>
-                </x-ui.button>
+                </x-button>
             </div>
         @endif
     </div>

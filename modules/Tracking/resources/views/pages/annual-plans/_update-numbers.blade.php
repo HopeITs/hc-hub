@@ -56,8 +56,8 @@
                 <div class="flex items-center gap-2.5 rounded-lg border border-desk-line bg-paper px-3 py-1.5 text-sm" wire:key="file-{{ $file->id }}">
                     <flux:icon icon="paper-clip" variant="micro" class="size-4 shrink-0 text-desk-ink-3" aria-hidden="true" />
                     <span class="min-w-0 flex-1 truncate" dir="auto">{{ $file->original_name }}</span>
-                    <x-ui.button tone="ghost" size="sm" :href="route('plan-updates.files.download', $file)" target="_blank" rel="noopener" data-test="open-plan-update-file">{{ __('annual_plans.up.open_file') }}</x-ui.button>
-                    @unless ($readOnly)<x-ui.button tone="ghost" size="sm" type="button" wire:click="confirmRemoveFile({{ $file->id }})">{{ __('annual_plans.wf.remove') }}</x-ui.button>@endunless
+                    <x-button :wire:navigate="false" variant="ghost" size="sm" :href="route('plan-updates.files.download', $file)" target="_blank" rel="noopener" data-test="open-plan-update-file">{{ __('annual_plans.up.open_file') }}</x-button>
+                    @unless ($readOnly)<x-button variant="ghost" size="sm" type="button" wire:click="confirmRemoveFile({{ $file->id }})">{{ __('annual_plans.wf.remove') }}</x-button>@endunless
                 </div>
             @empty
                 @if ($readOnly)<span class="text-sm text-desk-ink-3">{{ __('annual_plans.up.no_files') }}</span>@endif

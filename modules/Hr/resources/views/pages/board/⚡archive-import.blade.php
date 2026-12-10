@@ -187,7 +187,7 @@ new class extends Component {
     @if (! $archiveOpen)
         <p class="text-sm {{ $muted }}" role="status">{{ __('hr_board.archive.closed') }}</p>
     @elseif (! $open)
-        <x-ui.button size="sm" icon="inbox-arrow-down" wire:click="$set('open', true)" data-test="board-archive-open">{{ __('hr_board.archive.open') }}</x-ui.button>
+        <x-button variant="quiet" size="sm" icon="inbox-arrow-down" wire:click="$set('open', true)" data-test="board-archive-open">{{ __('hr_board.archive.open') }}</x-button>
     @else
         <x-ui.panel class="grid gap-4 p-4" data-testid="board-archive-import" aria-labelledby="board-archive-title">
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -195,7 +195,7 @@ new class extends Component {
                     <h2 id="board-archive-title" class="font-semibold">{{ __('hr_board.archive.title') }}</h2>
                     <p class="mt-1 text-sm {{ $muted }}">{{ __('hr_board.archive.help') }}</p>
                 </div>
-                <x-ui.button tone="ghost" size="sm" wire:click="$set('open', false)">{{ __('hr_board.close') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" wire:click="$set('open', false)">{{ __('hr_board.close') }}</x-button>
             </div>
 
             <div>
@@ -238,15 +238,15 @@ new class extends Component {
                             <p class="text-sm {{ $muted }}">{{ __('hr_board.archive.not-found') }}</p>
                         @endif
                         <div class="flex flex-wrap gap-2">
-                            <x-ui.button tone="primary" size="sm" wire:click="saveRow({{ $index }})">{{ __('hr_board.archive.save') }}</x-ui.button>
-                            <x-ui.button tone="ghost" size="sm" wire:click="dropRow({{ $index }})">{{ __('hr_board.remove') }}</x-ui.button>
+                            <x-button variant="primary" size="sm" wire:click="saveRow({{ $index }})">{{ __('hr_board.archive.save') }}</x-button>
+                            <x-button variant="ghost" size="sm" wire:click="dropRow({{ $index }})">{{ __('hr_board.remove') }}</x-button>
                         </div>
                     </div>
                 @endforeach
 
                 @if (count($rows) > 1)
                     <div>
-                        <x-ui.button tone="primary" size="sm" wire:click="saveAll">{{ __('hr_board.archive.save-all') }}</x-ui.button>
+                        <x-button variant="primary" size="sm" wire:click="saveAll">{{ __('hr_board.archive.save-all') }}</x-button>
                     </div>
                 @endif
             @endif

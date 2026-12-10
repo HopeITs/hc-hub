@@ -477,7 +477,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     {{-- The old HR app's log is the same idea kept apart: one sidebar link, reached from here. --}}
     @if (Route::has('hr.activity.index') && $this->seesEverything())
         <x-slot:actions>
-            <x-ui.button icon="archive-box" :href="route('hr.activity.index')" wire:navigate data-activity-hr-archive>{{ __('activity.hr_archive') }}</x-ui.button>
+            <x-button variant="quiet" icon="archive-box" :href="route('hr.activity.index')" wire:navigate data-activity-hr-archive>{{ __('activity.hr_archive') }}</x-button>
         </x-slot:actions>
     @endif
 
@@ -542,9 +542,9 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
 
     @if ($this->seesEverything())
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <x-ui.button size="sm" icon="chart-bar" wire:click="toggleReport" aria-expanded="{{ $showReport ? 'true' : 'false' }}" data-activity-report-toggle>
+            <x-button variant="quiet" size="sm" icon="chart-bar" wire:click="toggleReport" aria-expanded="{{ $showReport ? 'true' : 'false' }}" data-activity-report-toggle>
                 {{ $showReport ? __('activity.report.hide') : __('activity.report.show') }}
-            </x-ui.button>
+            </x-button>
         </div>
 
         @if ($showReport)
@@ -556,7 +556,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
         <x-ui.empty-state icon="document-text" :heading="$this->hasFilters() ? __('activity.empty_filtered') : __('activity.empty')" :body="$this->rangeIsBackwards() ? __('activity.range_backwards') : null">
             @if ($this->hasFilters())
                 <x-slot:action>
-                    <x-ui.button tone="ghost" size="sm" wire:click="resetFilters" data-activity-reset>{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="resetFilters" data-activity-reset>{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
         </x-ui.empty-state>

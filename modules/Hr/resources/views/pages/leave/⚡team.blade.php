@@ -95,12 +95,12 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.team')] class extends Comp
 
 <x-desk.register class="@container" heading-id="hr-team-leaves-heading" :title="__('hr_leave.titles.team')" :count="$requests->total()" data-hr-team-leaves>
     <x-slot:actions>
-        <x-ui.button tone="secondary" icon="calendar-days" :href="route('hr.leave.team-calendar')" wire:navigate>{{ __('hr_leave.ui.team_calendar') }}</x-ui.button>
+        <x-button variant="quiet" icon="calendar-days" :href="route('hr.leave.team-calendar')" wire:navigate>{{ __('hr_leave.ui.team_calendar') }}</x-button>
         @can('leaves.manage-balances')
-            <x-ui.button tone="secondary" icon="scale" :href="route('hr.leave.balances')" wire:navigate>{{ __('hr_leave.titles.balances') }}</x-ui.button>
+            <x-button variant="quiet" icon="scale" :href="route('hr.leave.balances')" wire:navigate>{{ __('hr_leave.titles.balances') }}</x-button>
         @endcan
         @if ($canFileForOthers)
-            <x-ui.button tone="primary" icon="plus" wire:click="openRequestForm" data-test="new-leave-request" data-quick-create>{{ __('hr_leave.ui.new_request_for') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" wire:click="openRequestForm" data-test="new-leave-request" data-quick-create>{{ __('hr_leave.ui.new_request_for') }}</x-button>
         @endif
     </x-slot:actions>
 

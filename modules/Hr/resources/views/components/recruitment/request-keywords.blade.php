@@ -48,7 +48,7 @@
                 @unless ($locked)
                     <flux:button variant="ghost"  type="button" x-on:click="remove(index)"
                         class="-me-1 inline-flex size-6 items-center justify-center rounded-full hover:bg-secondary-light/40"
-                        x-bind:aria-label="@js(__('hr_recruitment.form_ui.skills_remove', ['keyword' => '__K__'])).replace('__K__', keyword)">
+                        x-bind:aria-label="{{ \Illuminate\Support\Js::from(__('hr_recruitment.form_ui.skills_remove', ['keyword' => '__K__'])) }}.replace('__K__', keyword)">
                         <span aria-hidden="true">×</span>
                     </flux:button>
                 @endunless
@@ -69,7 +69,7 @@
                     aria-describedby="request-keywords-help{{ $error ? ' request-keywords-error' : '' }}"
                     @if ($error) aria-invalid="true" @endif>
             </div>
-            <x-ui.button type="button" tone="secondary" x-on:click="add()">{{ __('hr_recruitment.form_ui.skills_add') }}</x-ui.button>
+            <x-button :loading="false" type="button" variant="quiet" x-on:click="add()">{{ __('hr_recruitment.form_ui.skills_add') }}</x-button>
         </div>
     @endunless
 

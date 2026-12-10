@@ -44,7 +44,7 @@ test('the page head shows one primary button and puts every other action in the 
     $beforeMenu = htmlBetween($html, 'data-test="proposal-head"', 'data-action-menu');
 
     expect(substr_count($beforeMenu, '<button'))->toBe(1)
-        ->and(substr_count($beforeMenu, 'data-tone="primary"'))->toBe(1)
+        ->and(substr_count($beforeMenu, 'hc-btn--primary'))->toBe(1)
         ->and($beforeMenu)->toContain('data-test="open-approve-modal"')
         ->and(substr($html, strpos($html, 'data-action-menu')))->toContain('data-test="open-hold-modal"', 'data-test="open-details-modal"');
 });
@@ -57,7 +57,7 @@ test('the embedded head shows at most one primary and two secondary buttons, the
     $beforeMenu = htmlBetween($html, 'data-proposal-actions', 'data-action-menu');
 
     expect(substr_count($beforeMenu, '<button'))->toBe($secondaryButtons + 1)
-        ->and(substr_count($beforeMenu, 'data-tone="primary"'))->toBe(1)
+        ->and(substr_count($beforeMenu, 'hc-btn--primary'))->toBe(1)
         ->and($html)->toContain('data-test="proposal-actions-more"')
         ->and(collect(['open-details-modal', 'open-status-modal', 'add-negotiation-note', 'open-hold-modal'])
             ->every(fn (string $hook): bool => str_contains($html, 'data-test="'.$hook.'"')))->toBeTrue();
@@ -69,8 +69,8 @@ test('the embedded head shows at most one primary and two secondary buttons, the
 test('Open all and Close all over the folded sections use the shared button', function () {
     $html = Livewire::actingAs($this->user)->test('tracking::proposals.show', ['proposal' => $this->proposal])->html();
 
-    expect(buttonTag($html, 'sections-open-all'))->toContain('data-ui-button')
-        ->and(buttonTag($html, 'sections-close-all'))->toContain('data-ui-button');
+    expect(buttonTag($html, 'sections-open-all'))->toContain('hc-btn')
+        ->and(buttonTag($html, 'sections-close-all'))->toContain('hc-btn');
 });
 
 test('the grouped dialog partials still render with the page', function () {

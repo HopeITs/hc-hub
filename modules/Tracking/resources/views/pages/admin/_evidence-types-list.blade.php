@@ -62,22 +62,22 @@
 
             {{-- Two icons at most in a row (plan 2.15): the arrows stay visible; edit, (de)activate and delete sit in the row's More menu, delete last. --}}
             <div class="ms-auto flex shrink-0 flex-wrap items-center gap-1">
-                <x-ui.button
-                    tone="ghost" size="icon" icon="arrow-up"
+                <x-button
+                    variant="ghost" size="icon" icon="arrow-up"
                     wire:click="moveEvidenceType({{ $evidenceType->id }}, 'up')"
-                    wire:target="moveEvidenceType({{ $evidenceType->id }}, 'up')"
+                    target="moveEvidenceType({{ $evidenceType->id }}, 'up')"
                     :disabled="$loop->first"
                     :aria-label="__('evidence_types.move_up_name', ['name' => $displayName])"
                     data-test="move-evidence-type-up"
-                />
-                <x-ui.button
-                    tone="ghost" size="icon" icon="arrow-down"
+                 />
+                <x-button
+                    variant="ghost" size="icon" icon="arrow-down"
                     wire:click="moveEvidenceType({{ $evidenceType->id }}, 'down')"
-                    wire:target="moveEvidenceType({{ $evidenceType->id }}, 'down')"
+                    target="moveEvidenceType({{ $evidenceType->id }}, 'down')"
                     :disabled="$loop->iteration === $total"
                     :aria-label="__('evidence_types.move_down_name', ['name' => $displayName])"
                     data-test="move-evidence-type-down"
-                />
+                 />
                 <x-ui.action-menu icon-only :label="__('common.more_actions_name', ['name' => $displayName])" data-test="evidence-type-menu-{{ $evidenceType->id }}">
                     <flux:menu.item icon="pencil-square" wire:click="openEditModal({{ $evidenceType->id }})" data-test="edit-evidence-type-{{ $evidenceType->id }}">{{ __('common.edit_name', ['name' => $displayName]) }}</flux:menu.item>
                     @if ($evidenceType->is_active)

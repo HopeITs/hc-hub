@@ -96,31 +96,29 @@
                         <div class="ms-auto flex shrink-0 flex-wrap items-center gap-1">
                             {{-- A disabled button takes no pointer events, so the reason sits on this wrapper. --}}
                             <span class="flex items-center gap-1" @if ($filtersAreActive) title="{{ __('narrative_questions.clear_to_reorder') }}" @endif data-test="move-narrative-question-arrows">
-                                <x-ui.button
-                                    tone="ghost" size="icon" icon="arrow-up"
+                                <x-button
+                                    variant="ghost" size="icon" icon="arrow-up"
                                     wire:click="moveQuestion({{ $question->id }}, 'up')"
-                                    wire:target="moveQuestion"
-                                    wire:loading.attr="disabled"
+                                    target="moveQuestion"
                                     :disabled="$filtersAreActive || $position === 1"
                                     :aria-label="__('narrative_questions.move_up_name', ['text' => $shortText])"
                                     data-test="move-narrative-question-up"
-                                />
-                                <x-ui.button
-                                    tone="ghost" size="icon" icon="arrow-down"
+                                 />
+                                <x-button
+                                    variant="ghost" size="icon" icon="arrow-down"
                                     wire:click="moveQuestion({{ $question->id }}, 'down')"
-                                    wire:target="moveQuestion"
-                                    wire:loading.attr="disabled"
+                                    target="moveQuestion"
                                     :disabled="$filtersAreActive || $position === $total"
                                     :aria-label="__('narrative_questions.move_down_name', ['text' => $shortText])"
                                     data-test="move-narrative-question-down"
-                                />
+                                 />
                             </span>
-                            <x-ui.button size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $question->id }})" :aria-label="__('common.edit_name', ['name' => $shortText])" data-test="edit-narrative-question">
+                            <x-button variant="quiet" size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $question->id }})" :aria-label="__('common.edit_name', ['name' => $shortText])" data-test="edit-narrative-question">
                                 {{ __('narrative_questions.edit') }}
-                            </x-ui.button>
+                            </x-button>
 
                             <flux:dropdown align="end">
-                                <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('narrative_questions.more_actions_for_name', ['text' => $shortText])" data-test="narrative-question-menu-{{ $question->id }}" />
+                                <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('narrative_questions.more_actions_for_name', ['text' => $shortText])" data-test="narrative-question-menu-{{ $question->id }}"  />
                                 <flux:menu>
                                     @if ($question->is_active)
                                         <flux:menu.item icon="pause-circle" wire:click="confirmDeactivate({{ $question->id }})" data-test="deactivate-narrative-question">{{ __('narrative_questions.deactivate') }}</flux:menu.item>

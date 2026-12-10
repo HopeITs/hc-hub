@@ -21,13 +21,13 @@
         <img src="{{ asset('app-icons/icon-192.png') }}" alt="" width="40" height="40" class="size-10 shrink-0 rounded-full" data-no-dim />
         <p class="min-w-0 flex-1 text-sm">{{ __('notifications.app.banner_text') }}</p>
         <div class="flex shrink-0 items-center gap-1">
-            <x-ui.button x-show="state === 'available'" type="button" tone="primary" size="sm" x-on:click="$flux.modal('install-app').show()" aria-haspopup="dialog" data-test="install-banner-install">
+            <x-button :loading="false" x-show="state === 'available'" type="button" variant="primary" size="sm" x-on:click="$flux.modal('install-app').show()" aria-haspopup="dialog" data-test="install-banner-install">
                 {{ __('notifications.app.install_short') }}
-            </x-ui.button>
-            <x-ui.button x-show="state !== 'available'" tone="primary" size="sm" :href="route('notification-settings.edit').'#desktop-app'" wire:navigate data-test="install-banner-how">
+            </x-button>
+            <x-button x-show="state !== 'available'" variant="primary" size="sm" :href="route('notification-settings.edit').'#desktop-app'" wire:navigate data-test="install-banner-how">
                 {{ __('notifications.app.how_to_install') }}
-            </x-ui.button>
-            <x-ui.button type="button" tone="ghost" size="sm" icon="x-mark" x-on:click="dismiss()" :aria-label="__('notifications.app.not_now')" :title="__('notifications.app.not_now')" data-test="install-banner-dismiss" />
+            </x-button>
+            <x-button :loading="false" type="button" variant="ghost" size="sm" icon="x-mark" x-on:click="dismiss()" :aria-label="__('notifications.app.not_now')" :title="__('notifications.app.not_now')" data-test="install-banner-dismiss"  />
         </div>
     </div>
 </div>

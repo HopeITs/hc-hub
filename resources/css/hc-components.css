@@ -79,7 +79,7 @@
 
     .hc-tag--rush {
         border-color: var(--color-primary);
-        color: var(--color-primary);
+        color: var(--color-status-critical-text);
 
         /* Brand red text on a dark card is below 4.5:1; the red stays on the edge. */
         @variant dark {
@@ -142,6 +142,54 @@
     .hc-btn--quiet:hover {
         background: var(--color-line-soft);
         opacity: 0.85;
+    }
+
+    /* Hub additions (phase 8, one button for the whole app): ghost has no fill until hover, as the
+       hub's old ghost button; danger is a red word with a soft red wash on hover, never a red fill. */
+    .hc-btn--ghost {
+        background: transparent;
+        color: var(--color-ink);
+    }
+
+    .hc-btn--ghost:hover {
+        background: var(--color-hover);
+    }
+
+    .hc-btn--ink {
+        background: var(--color-ink);
+        color: var(--color-on-ink);
+    }
+
+    .hc-btn--ink:hover {
+        opacity: 0.9;
+    }
+
+    .hc-btn--danger {
+        background: transparent;
+        color: var(--color-status-critical-text);
+    }
+
+    .hc-btn--danger:hover {
+        background: var(--color-status-critical-soft);
+    }
+
+    /* Icon-only: a square, 44px (38 small; 44 again on touch screens). */
+    .hc-btn--icon {
+        width: 44px;
+        min-width: 44px;
+        padding: 0;
+    }
+
+    .hc-btn--icon.hc-btn--sm {
+        width: 38px;
+        min-width: 38px;
+    }
+
+    @media (pointer: coarse) {
+        .hc-btn--icon.hc-btn--sm {
+            width: 44px;
+            min-width: 44px;
+        }
     }
 
     .hc-btn--link {
@@ -352,8 +400,17 @@
 
     .dk-scope .hc-btn--outline,
     .dk-scope .hc-btn--quiet,
+    .dk-scope .hc-btn--ghost,
     .dk-scope .hc-btn--link {
         color: var(--color-ink);
+    }
+
+    .dk-scope .hc-btn--ink {
+        color: var(--color-on-ink);
+    }
+
+    .dk-scope .hc-btn--danger {
+        color: var(--color-status-critical-text);
     }
 
     .dk-scope .hc-btn--primary:disabled,

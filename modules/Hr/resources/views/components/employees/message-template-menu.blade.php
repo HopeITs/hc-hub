@@ -30,7 +30,7 @@
 
 @if ($items->isNotEmpty() || $announcements->isNotEmpty())
     <flux:dropdown position="bottom" align="end" data-message-template-menu>
-        <x-ui.button icon="chat-bubble-left-right" icon:trailing="chevron-down">{{ __('hr_messages.use_template') }}</x-ui.button>
+        <x-button variant="quiet" :loading="false" icon="chat-bubble-left-right" icon:trailing="chevron-down">{{ __('hr_messages.use_template') }}</x-button>
         <flux:menu>
             @foreach ($items as $item)
                 @if ($item['url'] !== null)

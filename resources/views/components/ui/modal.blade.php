@@ -191,7 +191,7 @@
             @endif
 
             <div class="modal-shell-actions">
-                <x-ui.button type="button" x-on:click="close()" :data-test="$cancelTest">{{ $cancelLabel ?? __('common.cancel') }}</x-ui.button>
+                <x-button variant="outline" :loading="false" type="button" x-on:click="close()" :data-test="$cancelTest">{{ $cancelLabel ?? __('common.cancel') }}</x-button>
 
                 <fieldset class="modal-shell-submit" x-bind:disabled="busy">
                     {{ $actions ?? '' }}

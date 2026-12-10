@@ -204,7 +204,7 @@ new #[Layout('layouts::desk'), Title('titles.my_reviews')] class extends Compone
         @if (trim($search) !== '')
             <x-ui.empty-state icon="magnifying-glass" :heading="__('desk.register.nothing_matches')" :body="__('proposals.my_reviews_search_empty_body')">
                 <x-slot:action>
-                    <x-ui.button tone="ghost" size="sm" wire:click="clearSearch" data-test="reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="clearSearch" data-test="reset-filters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             </x-ui.empty-state>
         @else
@@ -273,11 +273,11 @@ new #[Layout('layouts::desk'), Title('titles.my_reviews')] class extends Compone
                     {{-- A text button, not the register eye (user decision 2026-11-03): reviewing is this page's one job. --}}
                     <x-ui.data-table.cell class="@3xl:text-end @max-3xl:[&>span]:w-full">
                         @if ($asked)
-                            <x-ui.button size="sm" class="min-h-10 touch-manipulation @max-3xl:w-full" :href="\Modules\Tracking\Support\ProposalStoryLink::reviewers($viewer, $review->proposal)" wire:navigate :aria-label="__('proposals.my_reviews_open_name', ['name' => $review->proposal->name])" data-review-action>{{ __('proposals.my_reviews_open') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" class="min-h-10 touch-manipulation @max-3xl:w-full" :href="\Modules\Tracking\Support\ProposalStoryLink::reviewers($viewer, $review->proposal)" wire:navigate :aria-label="__('proposals.my_reviews_open_name', ['name' => $review->proposal->name])" data-review-action>{{ __('proposals.my_reviews_open') }}</x-button>
                         @elseif ($isAwaiting)
-                            <x-ui.button tone="primary" size="sm" class="min-h-10 touch-manipulation @max-3xl:w-full" :href="\Modules\Tracking\Support\ProposalStoryLink::review($viewer, $review->proposal)" wire:navigate :aria-label="__('proposals.my_reviews_review_name', ['name' => $review->proposal->name])" data-review-action>{{ __('desk.review_action') }}</x-ui.button>
+                            <x-button variant="primary" size="sm" class="min-h-10 touch-manipulation @max-3xl:w-full" :href="\Modules\Tracking\Support\ProposalStoryLink::review($viewer, $review->proposal)" wire:navigate :aria-label="__('proposals.my_reviews_review_name', ['name' => $review->proposal->name])" data-review-action>{{ __('desk.review_action') }}</x-button>
                         @else
-                            <x-ui.button size="sm" class="min-h-10 touch-manipulation @max-3xl:w-full" :href="\Modules\Tracking\Support\ProposalStoryLink::review($viewer, $review->proposal, waiting: false)" wire:navigate :aria-label="__('proposals.my_reviews_open_name', ['name' => $review->proposal->name])" data-review-action>{{ __('proposals.my_reviews_open') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" class="min-h-10 touch-manipulation @max-3xl:w-full" :href="\Modules\Tracking\Support\ProposalStoryLink::review($viewer, $review->proposal, waiting: false)" wire:navigate :aria-label="__('proposals.my_reviews_open_name', ['name' => $review->proposal->name])" data-review-action>{{ __('proposals.my_reviews_open') }}</x-button>
                         @endif
                     </x-ui.data-table.cell>
                 </tr>

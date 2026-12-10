@@ -254,9 +254,9 @@ new #[Layout('layouts::desk'), Title('titles.sectors')] class extends Component 
 <x-desk.register class="@container/directory" heading-id="sectors-heading" :title="__('titles.sectors')" :count="$sectors->count()" data-tour="sectors-page">
         @if ($canManage)
             <x-slot:actions>
-                <x-ui.button tone="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-sector" data-tour="sectors-create" data-quick-create>
+                <x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-sector" data-tour="sectors-create" data-quick-create>
                     {{ __('sectors.add_sector') }}
-                </x-ui.button>
+                </x-button>
             </x-slot:actions>
         @endif
     
@@ -270,7 +270,7 @@ new #[Layout('layouts::desk'), Title('titles.sectors')] class extends Component 
         <x-ui.empty-state icon="squares-2x2" :heading="__('sectors.empty_heading')" :body="__('sectors.empty_body')">
             @if ($canManage)
                 <x-slot:action>
-                    <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-sector">{{ __('sectors.add_sector') }}</x-ui.button>
+                    <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-sector">{{ __('sectors.add_sector') }}</x-button>
                 </x-slot:action>
             @endif
         </x-ui.empty-state>

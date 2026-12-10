@@ -8,10 +8,8 @@
 ])
 
 @php
-    $tones = ['good' => 'dk-good', 'warn' => 'dk-warn', 'critical' => 'dk-bad', 'active' => 'dk-act', 'neutral' => 'dk-mute'];
-    // Phase 7 (UI_SWITCH_MEDIA): a row's badge is the request's status (MediaCard), shown as hc-hr's <x-status>;
+    // A row's badge is the request's status (MediaCard), shown as hc-hr's <x-status>;
     // the chip tone it carries (MediaLists::chipTone) maps back to the status tone.
-    $hcLook = (bool) config('ui-switch.media');
     $hcTone = ['neutral' => 'wait', 'active' => 'work', 'warn' => 'attn', 'good' => 'done', 'critical' => 'stop'];
 @endphp
 
@@ -57,11 +55,7 @@
                             <span class="dk-card-e"><b class="dk-num">{{ $row['end']['big'] }}</b>@if ($row['end']['small'] !== '')<small>{{ $row['end']['small'] }}</small>@endif</span>
                         @endif
                         @if ($row['badge'] !== null && $row['badge']['label'] !== '')
-                            @if ($hcLook)
-                                <x-status :tone="$hcTone[$row['badge']['tone']] ?? 'wait'" class="dk-card-b" :label="$row['badge']['label']" />
-                            @else
-                                <span class="dk-pill {{ $tones[$row['badge']['tone']] ?? 'dk-mute' }} dk-card-b">{{ $row['badge']['label'] }}</span>
-                            @endif
+                            <x-status :tone="$hcTone[$row['badge']['tone']] ?? 'wait'" class="dk-card-b" :label="$row['badge']['label']" />
                         @endif
                     </{{ $tag }}>
                 </li>

@@ -121,7 +121,7 @@ new #[Layout('layouts::desk'), Title('hr_probation.title')] class extends Compon
                 <x-ui.form-textarea wire:model="reason" :label="__('hr_probation.fields.reason')" rows="4" maxlength="2000" required />
 
                 <div class="flex justify-end">
-                    <x-ui.button type="submit" tone="primary" data-test="send-probation-request">{{ __('hr_probation.send') }}</x-ui.button>
+                    <x-button type="submit" variant="primary" data-test="send-probation-request">{{ __('hr_probation.send') }}</x-button>
                 </div>
             </form>
         </x-ui.panel>

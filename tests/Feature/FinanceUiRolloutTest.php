@@ -16,7 +16,7 @@ test('the agreement overview jump-to-today control is the shared button', functi
     Livewire::actingAs($user)->test('tracking::funding-agreements.index')
         ->set('view', 'overview')
         ->assertSeeHtml('data-jump-today')
-        ->assertSeeHtml('data-ui-button');
+        ->assertSeeHtml('hc-btn');
 });
 
 test('the transfers agreement chip is the shared button', function () {
@@ -26,7 +26,7 @@ test('the transfers agreement chip is the shared button', function () {
 
     Livewire::actingAs($user)->withQueryParams(['agreement' => (string) $agreement->id])->test('tracking::transfers.index')
         ->assertSeeHtml('data-agreement-chip')
-        ->assertSeeHtml('data-ui-button');
+        ->assertSeeHtml('hc-btn');
 });
 
 test('the donors overview renders with the shared pager', function () {

@@ -398,7 +398,7 @@ new #[Layout('layouts::desk'), Title('titles.projects')] class extends Component
             >
                 <x-slot:action>
                     @if ($filtersAreActive)
-                        <x-ui.button size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                     @endif
                 </x-slot:action>
             </x-ui.empty-state>
@@ -437,7 +437,7 @@ new #[Layout('layouts::desk'), Title('titles.projects')] class extends Component
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="unblock-submit-button">{{ __('projects.unblock') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="unblock-submit-button">{{ __('projects.unblock') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

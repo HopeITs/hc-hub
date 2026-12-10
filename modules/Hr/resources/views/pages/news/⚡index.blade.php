@@ -275,7 +275,7 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
         <x-ui.empty-state icon="newspaper" :heading="$this->hasFilters() ? __('hr_news.list.empty_filtered') : __('hr_news.list.empty')">
             <x-slot:action>
                 @if ($this->hasFilters())
-                    <x-ui.button tone="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
                 @elseif ($canCreate)
                     <a href="{{ route('hr.news.create') }}" wire:navigate class="dk-btn dk-primary">{{ __('hr_news.list.create') }}</a>
                 @endif
@@ -319,7 +319,7 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
                         <x-ui.data-table.cell :label="__('hr_news.list.columns.author')">{{ $news->creator?->employee?->name ?? $news->creator?->email ?? '—' }}</x-ui.data-table.cell>
                         <x-ui.data-table.cell class="@3xl:text-end">
                             <flux:dropdown position="bottom" align="end">
-                                <flux:button size="xs" variant="ghost" icon="ellipsis-horizontal" :aria-label="__('hr_news.list.columns.actions')" />
+                                <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" :aria-label="__('hr_news.list.columns.actions')"  />
                                 <flux:menu>
                                     <flux:menu.item icon="eye" :href="$href" wire:navigate>{{ $released ? __('hr_news.list.open') : __('hr_news.list.preview') }}</flux:menu.item>
                                     @if ($canUpdate)

@@ -71,14 +71,14 @@
 
     <template x-if="supported && !showForm">
         <div>
-            <x-ui.button
+            <x-button variant="quiet" :loading="false"
                 size="sm"
                 icon="plus"
                 x-on:click="showForm = true"
                 class="border"
             >
                 {{ __('ui.add_passkey') }}
-            </x-ui.button>
+            </x-button>
         </div>
     </template>
 
@@ -97,22 +97,20 @@
             <p x-show="error" x-text="error" x-cloak class="text-sm text-primary dark:text-ink"></p>
 
             <div class="flex gap-2">
-                <flux:button
-                    variant="primary"
+                <x-button variant="primary" :loading="false"
                     size="sm"
                     x-on:click="register()"
                     x-bind:disabled="loading || !name.trim()"
                 >
                     <span x-show="!loading">{{ __('ui.register_passkey') }}</span>
                     <span x-show="loading" x-cloak>{{ __('ui.registering') }}</span>
-                </flux:button>
-                <flux:button
-                    variant="ghost"
+                </x-button>
+                <x-button variant="ghost" :loading="false"
                     size="sm"
                     x-on:click="cancel()"
                 >
                     {{ __('common.cancel') }}
-                </flux:button>
+                </x-button>
             </div>
         </div>
     </template>

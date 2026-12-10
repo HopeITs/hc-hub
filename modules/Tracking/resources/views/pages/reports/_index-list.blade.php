@@ -8,7 +8,7 @@
         <x-ui.panel :subtitle="trans_choice('reports.count_matching_report', $this->reports->total(), ['count' => $this->reports->total()])">
             <x-slot:toolbar>
                 @if ($filtersAreActive)
-                    <x-ui.button tone="ghost" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-button>
                 @endif
             </x-slot:toolbar>
 
@@ -98,14 +98,14 @@
                             </div>
 
                             <div class="flex items-center gap-1 md:grid md:grid-cols-[max-content_2.25rem]" data-report-row-actions>
-                                <x-ui.button size="sm" icon="arrows-pointing-out" class="min-h-11 md:min-h-9" :href="route('reports.show', $report)" wire:navigate :aria-label="__('common.view_name', ['name' => $rowTarget->indicator->name])" data-test="open-report-{{ $report->id }}">
+                                <x-button variant="quiet" size="sm" icon="arrows-pointing-out" class="min-h-11 md:min-h-9" :href="route('reports.show', $report)" wire:navigate :aria-label="__('common.view_name', ['name' => $rowTarget->indicator->name])" data-test="open-report-{{ $report->id }}">
                                     {{ __('reports.open_report') }}
-                                </x-ui.button>
+                                </x-button>
 
                                 {{-- Only a draft can change or go: a reviewed or approved figure is the record. --}}
                                 @if ($canEditRow || $canDeleteRow || ! $report->isEditable())
                                     <flux:dropdown align="end">
-                                        <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('reports.more_actions_for_name', ['name' => $rowTarget->indicator->name])" data-test="report-menu-{{ $report->id }}" />
+                                        <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('reports.more_actions_for_name', ['name' => $rowTarget->indicator->name])" data-test="report-menu-{{ $report->id }}"  />
                                         <flux:menu>
                                             @if ($canEditRow)
                                                 <flux:menu.item icon="pencil-square" wire:click="openEditModal({{ $report->id }})">{{ __('reports.edit_report') }}</flux:menu.item>

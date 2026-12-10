@@ -23,8 +23,8 @@ final class FluxMarkup
     /** The classes flux:menu.item renders for a default item. */
     public const MenuItem = 'flex items-center px-2 py-1.5 w-full focus:outline-hidden select-none rounded-md text-start text-sm font-medium [&[disabled]]:opacity-50 text-zinc-800 data-active:bg-zinc-50 dark:text-white dark:data-active:bg-zinc-600 **:data-flux-menu-item-icon:text-zinc-400 dark:**:data-flux-menu-item-icon:text-white/60 [&[data-active]_[data-flux-menu-item-icon]]:text-current';
 
-    /** x-ui.button tone="ghost" size="sm" with an icon and no label (the size is added by the caller). */
-    public const GhostIconButton = 'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm disabled:cursor-default disabled:opacity-50 disabled:pointer-events-none dark:disabled:opacity-50 h-8 w-8 border-0! bg-transparent! text-secondary-dark! hover:bg-secondary-soft! dark:text-ink! dark:hover:bg-white/[0.06]!';
+    /** hc-hr's ghost icon-only button (x-button variant="ghost" size="sm" with no words). */
+    public const GhostIconButton = 'hc-btn hc-btn--ghost hc-btn--sm hc-btn--icon';
 
     /**
      * icon.variant => [svg attributes, inner markup].
@@ -107,11 +107,15 @@ final class FluxMarkup
     }
 
     /**
-     * A ghost icon-only button (x-ui.button tone="ghost" size="sm" icon="..."), with `$attributes`
-     * written out by the caller as ready-made HTML.
+     * A ghost icon-only button (x-button variant="ghost" size="sm" with a line icon and no words), with
+     * `$attributes` written out by the caller as ready-made HTML. Rows of tasks render many of these, so
+     * this skips the component. `$sizeClass` sets a smaller square where a row is dense.
      */
     public static function ghostIconButton(string $icon, string $label, string $attributes = '', string $sizeClass = 'size-8!'): HtmlString
     {
-        return new HtmlString('<button type="button" class="'.self::GhostIconButton.' '.$sizeClass.'" aria-label="'.e($label).'" '.$attributes.'>'.self::icon($icon, 'mini').'</button>');
+        $lineIcon = LineIcons::resolve($icon) ?? 'dot';
+        $svg = '<svg class="size-[1em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="'.$lineIcon.'">'.LineIcons::PATHS[$lineIcon].'</svg>';
+
+        return new HtmlString('<button type="button" class="'.self::GhostIconButton.' min-h-0! min-w-0! '.$sizeClass.'" aria-label="'.e($label).'" '.$attributes.'>'.$svg.'</button>');
     }
 }

@@ -422,7 +422,7 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
 
                 @if (Route::has('hr.settings.index') && auth()->user()->can('project-basics.view'))
                     {{-- Cities are added and renamed on HR's settings page; this page shows who covers them. --}}
-                    <x-ui.button tone="action" icon="pencil-square" :href="route('hr.settings.index')" wire:navigate data-test="cities-manage-link">{{ __('cities.manage_cities') }}</x-ui.button>
+                    <x-button variant="outline" icon="pencil-square" :href="route('hr.settings.index')" wire:navigate data-test="cities-manage-link">{{ __('cities.manage_cities') }}</x-button>
                 @endif
             </div>
         </x-slot:actions>
@@ -458,14 +458,12 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
             </span>
 
             @if ($search !== '')
-                <flux:button
+                <x-button variant="ghost"
                     size="sm"
-                    variant="ghost"
-                    class="text-secondary-medium! hover:bg-secondary-soft! hover:text-secondary-dark! dark:text-ink-muted! dark:hover:bg-surface-2! dark:hover:text-ink!"
                     wire:click="clearSearch"
                 >
                     {{ __('cities.clear_search') }}
-                </flux:button>
+                </x-button>
             @endif
         </div>
     </div>
@@ -478,9 +476,9 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
             class="rounded-panel border border-panel-border"
         >
             <x-slot:action>
-                <flux:button size="sm" :class="$secondaryButtonClasses" wire:click="clearSearch">
+                <x-button variant="outline" size="sm" wire:click="clearSearch">
                     {{ __('cities.clear_search') }}
-                </flux:button>
+                </x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @else

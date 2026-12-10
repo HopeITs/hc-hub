@@ -172,7 +172,7 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
     </x-slot:figures>
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\Task::class)
-            <x-ui.button tone="primary" icon="plus" wire:click="openCreateDrawer" data-test="create-task-button" data-quick-create>{{ __('tasks.add_task') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" wire:click="openCreateDrawer" data-test="create-task-button" data-quick-create>{{ __('tasks.add_task') }}</x-button>
         @endcan
     </x-slot:actions>
 
@@ -197,11 +197,11 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
             <x-ui.empty-state icon="clipboard-document-check" :heading="$emptyHeading" :body="$emptyBody">
                 <x-slot:action>
                     @if ($filtersAreActive)
-                        <x-ui.button size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                     @elseif ($emptyIsScoped)
-                        <x-ui.button size="sm" wire:click="setScope('')" data-test="task-empty-show-all">{{ __('tasks.show_all_tasks') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" wire:click="setScope('')" data-test="task-empty-show-all">{{ __('tasks.show_all_tasks') }}</x-button>
                     @elseif (auth()->user()->can('create', Modules\Tracking\Models\Task::class))
-                        <x-ui.button size="sm" tone="primary" icon="plus" wire:click="openCreateDrawer">{{ __('tasks.add_task') }}</x-ui.button>
+                        <x-button size="sm" variant="primary" icon="plus" wire:click="openCreateDrawer">{{ __('tasks.add_task') }}</x-button>
                     @endif
                 </x-slot:action>
             </x-ui.empty-state>

@@ -103,7 +103,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.panel_title')] class
                         @endforeach
                     </ul>
                     @if ($suggestion->url)
-                        <div><x-ui.button size="sm" tone="ghost" :href="$suggestion->url" wire:navigate>{{ __('hr_positions.critical.open_profile') }}</x-ui.button></div>
+                        <div><x-button size="sm" variant="ghost" :href="$suggestion->url" wire:navigate>{{ __('hr_positions.critical.open_profile') }}</x-button></div>
                     @endif
                 </div>
             @empty
@@ -121,7 +121,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.panel_title')] class
                         @endforeach
                     </ul>
                     @if ($suggestion->url)
-                        <div><x-ui.button size="sm" tone="ghost" :href="$suggestion->url" wire:navigate>{{ __('hr_positions.critical.open_candidate') }}</x-ui.button></div>
+                        <div><x-button size="sm" variant="ghost" :href="$suggestion->url" wire:navigate>{{ __('hr_positions.critical.open_candidate') }}</x-button></div>
                     @endif
                 </div>
             @empty

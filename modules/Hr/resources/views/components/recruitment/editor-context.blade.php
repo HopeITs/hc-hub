@@ -24,6 +24,6 @@
 @if ($next)
     <x-ui.panel :clip="false" class="flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-primary p-4 dark:border-s-brand" role="status">
         <p class="text-sm">{{ $next['message'] }}</p>
-        <x-ui.button tone="primary" :href="$next['url']" wire:navigate>{{ $next['label'] }}</x-ui.button>
+        <x-button variant="primary" :href="$next['url']" wire:navigate>{{ $next['label'] }}</x-button>
     </x-ui.panel>
 @endif

@@ -77,7 +77,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.policies.title')] class exte
                             @if ($agreed)
                                 <span class="text-sm font-semibold text-status-good">{{ __('hr_onboarding.policies.agreed') }}</span>
                             @else
-                                <x-ui.button tone="primary" size="sm" icon="check" wire:click="acknowledge({{ $document->id }})" data-test="acknowledge-policy">{{ __('hr_onboarding.policies.acknowledge.'.$kind) }}</x-ui.button>
+                                <x-button variant="primary" size="sm" icon="check" wire:click="acknowledge({{ $document->id }})" data-test="acknowledge-policy">{{ __('hr_onboarding.policies.acknowledge.'.$kind) }}</x-button>
                             @endif
                         </li>
                     @endforeach

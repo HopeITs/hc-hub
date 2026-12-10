@@ -25,12 +25,12 @@
         @elseif ($cardLink !== null)
             <div class="flex flex-wrap items-center gap-2" x-data="{ copied: false }">
                 <code class="min-w-0 flex-1 truncate rounded-lg bg-secondary-soft px-3 py-2 text-sm {{ $ink }} dark:bg-surface-2" dir="ltr">{{ $cardLink }}</code>
-                <x-ui.button size="sm" icon="clipboard" x-on:click="navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($cardLink) }}); copied = true; setTimeout(() => copied = false, 2000)">
+                <x-button variant="quiet" :loading="false" size="sm" icon="clipboard" x-on:click="navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($cardLink) }}); copied = true; setTimeout(() => copied = false, 2000)">
                     <span x-show="! copied">{{ __('hr_employees.card.copy_link') }}</span>
                     <span x-show="copied" x-cloak>{{ __('hr_employees.card.copied') }}</span>
-                </x-ui.button>
+                </x-button>
                 @if ($cardEnabled && $employee->is_active)
-                    <x-ui.button size="sm" icon="arrow-top-right-on-square" :href="$cardLink" target="_blank" rel="noopener">{{ __('hr_employees.card.open') }}</x-ui.button>
+                    <x-button variant="quiet" :wire:navigate="false" size="sm" icon="arrow-top-right-on-square" :href="$cardLink" target="_blank" rel="noopener">{{ __('hr_employees.card.open') }}</x-button>
                 @endif
             </div>
         @endif
@@ -39,17 +39,17 @@
             @if ($canManageCard)
                 @if ($employee->is_active && $cardMissing === null)
                     <x-ui.confirm-action :title="__('hr_employees.card.reissue_confirm')" confirm="reissueCard({{ $cardIndex }})" :confirm-label="__('hr_employees.card.reissue')" tone="neutral">
-                        <x-ui.button icon="arrow-path" data-test="reissue-card">{{ __('hr_employees.card.reissue') }}</x-ui.button>
+                        <x-button variant="quiet" :loading="false" icon="arrow-path" data-test="reissue-card">{{ __('hr_employees.card.reissue') }}</x-button>
                     </x-ui.confirm-action>
                 @endif
                 @if ($cardEnabled)
-                    <x-ui.button icon="no-symbol" wire:click="setCardEnabled(false)" data-test="disable-card">{{ __('hr_employees.card.disable') }}</x-ui.button>
+                    <x-button variant="quiet" icon="no-symbol" wire:click="setCardEnabled(false)" data-test="disable-card">{{ __('hr_employees.card.disable') }}</x-button>
                 @elseif ($employee->is_active)
-                    <x-ui.button icon="check" wire:click="setCardEnabled(true)" data-test="enable-card">{{ __('hr_employees.card.enable') }}</x-ui.button>
+                    <x-button variant="quiet" icon="check" wire:click="setCardEnabled(true)" data-test="enable-card">{{ __('hr_employees.card.enable') }}</x-button>
                 @endif
             @endif
             @can('reportCardLost', $employee)
-                <x-ui.button icon="exclamation-triangle" wire:click="reportCardLost" data-test="report-card-lost">{{ __('hr_employees.card.report_lost') }}</x-ui.button>
+                <x-button variant="quiet" icon="exclamation-triangle" wire:click="reportCardLost" data-test="report-card-lost">{{ __('hr_employees.card.report_lost') }}</x-button>
             @endcan
         </div>
     </div>

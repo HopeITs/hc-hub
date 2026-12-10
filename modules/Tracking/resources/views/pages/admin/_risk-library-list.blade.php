@@ -83,27 +83,27 @@
             <div class="ms-auto flex shrink-0 flex-wrap items-center gap-1">
                 {{-- A disabled button takes no pointer events, so the reason sits on this wrapper. --}}
                 <span class="flex items-center gap-1" @if ($filtersAreActive) title="{{ __('risk_library.clear_to_reorder') }}" @endif data-test="move-entry-arrows">
-                    <x-ui.button
-                        tone="ghost" size="icon" icon="arrow-up"
+                    <x-button
+                        variant="ghost" size="icon" icon="arrow-up"
                         wire:click="moveEntry({{ $entry->id }}, 'up')"
                         :disabled="$filtersAreActive || $position === 1"
                         :aria-label="__('risk_library.move_up_name', ['name' => $displayTitle])"
                         data-test="move-entry-up"
-                    />
-                    <x-ui.button
-                        tone="ghost" size="icon" icon="arrow-down"
+                     />
+                    <x-button
+                        variant="ghost" size="icon" icon="arrow-down"
                         wire:click="moveEntry({{ $entry->id }}, 'down')"
                         :disabled="$filtersAreActive || $position === $total"
                         :aria-label="__('risk_library.move_down_name', ['name' => $displayTitle])"
                         data-test="move-entry-down"
-                    />
+                     />
                 </span>
-                <x-ui.button size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $entry->id }})" :aria-label="__('common.edit_name', ['name' => $displayTitle])" data-test="edit-risk-library-entry">
+                <x-button variant="quiet" size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $entry->id }})" :aria-label="__('common.edit_name', ['name' => $displayTitle])" data-test="edit-risk-library-entry">
                     {{ __('risk_library.edit') }}
-                </x-ui.button>
+                </x-button>
 
                 <flux:dropdown align="end">
-                    <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('risk_library.more_actions_for_name', ['name' => $displayTitle])" data-test="risk-library-menu-{{ $entry->id }}" />
+                    <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('risk_library.more_actions_for_name', ['name' => $displayTitle])" data-test="risk-library-menu-{{ $entry->id }}"  />
                     <flux:menu>
                         @if ($entry->is_active)
                             <flux:menu.item icon="pause-circle" wire:click="confirmDeactivate({{ $entry->id }})" data-test="deactivate-entry">{{ __('risk_library.deactivate') }}</flux:menu.item>

@@ -36,7 +36,7 @@
     @endforeach
 
     @if ($filtersAreActive)
-        <flux:button size="sm" variant="ghost" class="self-center text-secondary-medium! dark:text-ink-muted!" wire:click="clearFilters">{{ __('common.reset_filters') }}</flux:button>
+        <x-button variant="ghost" size="sm" class="self-center" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
     @endif
 </div>
 

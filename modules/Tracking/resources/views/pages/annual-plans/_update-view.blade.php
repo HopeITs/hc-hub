@@ -82,8 +82,8 @@
                 </div>
             @endif
             <div class="flex flex-wrap items-center gap-2.5">
-                <x-ui.button tone="neutral" size="sm" :href="route('plan-updates.export', [$plan, $location, $this->month, 'format' => 'pdf'])" target="_blank" rel="noopener">{{ __('annual_plans.up.export_pdf') }}</x-ui.button>
-                <x-ui.button tone="neutral" size="sm" :href="route('plan-updates.export', [$plan, $location, $this->month, 'format' => 'xlsx'])">{{ __('annual_plans.up.export_excel') }}</x-ui.button>
+                <x-button :wire:navigate="false" variant="quiet" size="sm" :href="route('plan-updates.export', [$plan, $location, $this->month, 'format' => 'pdf'])" target="_blank" rel="noopener">{{ __('annual_plans.up.export_pdf') }}</x-button>
+                <x-button :wire:navigate="false" variant="quiet" size="sm" :href="route('plan-updates.export', [$plan, $location, $this->month, 'format' => 'xlsx'])">{{ __('annual_plans.up.export_excel') }}</x-button>
             </div>
         </div>
     </x-ui.panel>
@@ -97,9 +97,9 @@
                 </div>
                 <x-ui.form-textarea wire:model="reason" :label="__('annual_plans.up.col_reason')" :placeholder="__('annual_plans.up.reason_placeholder')" dir="auto" data-test="reason" />
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <x-ui.button tone="primary" size="sm" type="button" wire:click="officerApprove" wire:loading.attr="disabled" wire:target="officerApprove" data-test="officer-approve">{{ __('annual_plans.up.approve') }} ✓</x-ui.button>
-                    <x-ui.button tone="neutral" size="sm" type="button" wire:click="officerReturn" data-test="officer-return">{{ __('annual_plans.up.return_to_pm') }}</x-ui.button>
-                    <x-ui.button tone="neutral" size="sm" type="button" x-on:click="$wire.question = $wire.reason; $wire.askQuestion()" data-test="officer-ask">{{ __('annual_plans.up.ask') }}</x-ui.button>
+                    <x-button variant="primary" size="sm" type="button" wire:click="officerApprove" target="officerApprove" data-test="officer-approve">{{ __('annual_plans.up.approve') }} ✓</x-button>
+                    <x-button variant="quiet" size="sm" type="button" wire:click="officerReturn" data-test="officer-return">{{ __('annual_plans.up.return_to_pm') }}</x-button>
+                    <x-button :loading="false" variant="quiet" size="sm" type="button" x-on:click="$wire.question = $wire.reason; $wire.askQuestion()" data-test="officer-ask">{{ __('annual_plans.up.ask') }}</x-button>
                 </div>
             </div>
         </x-ui.panel>
@@ -117,9 +117,9 @@
                     <label class="inline-flex items-center gap-1.5"><input type="radio" class="accent-primary" wire:model="returnTo" value="officer"> {{ __('annual_plans.up.role_officer') }}</label>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <x-ui.button tone="primary" size="sm" type="button" wire:click="mealReviewed" wire:loading.attr="disabled" wire:target="mealReviewed" data-test="meal-reviewed">{{ __('annual_plans.up.mark_reviewed') }} ✓</x-ui.button>
-                    <x-ui.button tone="neutral" size="sm" type="button" wire:click="mealReturn" data-test="meal-return">{{ __('annual_plans.up.return') }}</x-ui.button>
-                    <x-ui.button tone="neutral" size="sm" type="button" x-on:click="$wire.question = $wire.reason; $wire.askQuestion()" data-test="meal-ask">{{ __('annual_plans.up.ask') }}</x-ui.button>
+                    <x-button variant="primary" size="sm" type="button" wire:click="mealReviewed" target="mealReviewed" data-test="meal-reviewed">{{ __('annual_plans.up.mark_reviewed') }} ✓</x-button>
+                    <x-button variant="quiet" size="sm" type="button" wire:click="mealReturn" data-test="meal-return">{{ __('annual_plans.up.return') }}</x-button>
+                    <x-button :loading="false" variant="quiet" size="sm" type="button" x-on:click="$wire.question = $wire.reason; $wire.askQuestion()" data-test="meal-ask">{{ __('annual_plans.up.ask') }}</x-button>
                 </div>
             </div>
         </x-ui.panel>
@@ -128,14 +128,14 @@
             <div class="flex flex-col gap-4 p-5">
                 <h2 class="text-lg font-bold">{{ __('annual_plans.up.mark_seen_title') }}</h2>
                 <x-ui.form-textarea wire:model="pmNote" :label="__('annual_plans.up.pm_note_heading')" :placeholder="__('annual_plans.up.pm_note_placeholder')" dir="auto" data-test="pm-note" />
-                <div class="flex flex-wrap items-center gap-2.5"><x-ui.button tone="primary" size="sm" type="button" wire:click="markSeen" wire:loading.attr="disabled" wire:target="markSeen" data-test="mark-seen">{{ __('annual_plans.up.mark_seen') }} ✓</x-ui.button></div>
+                <div class="flex flex-wrap items-center gap-2.5"><x-button variant="primary" size="sm" type="button" wire:click="markSeen" target="markSeen" data-test="mark-seen">{{ __('annual_plans.up.mark_seen') }} ✓</x-button></div>
             </div>
         </x-ui.panel>
     @elseif ($mode === 'answer')
         <x-ui.panel data-decision="answer">
             <div class="flex flex-col gap-4 p-5">
                 <x-ui.form-textarea wire:model="answer" :label="__('annual_plans.up.answer_title')" dir="auto" data-test="answer" />
-                <div class="flex flex-wrap items-center gap-2.5"><x-ui.button tone="primary" size="sm" type="button" wire:click="sendAnswer" wire:loading.attr="disabled" wire:target="sendAnswer" data-test="send-answer">{{ __('annual_plans.up.send_answer') }}</x-ui.button></div>
+                <div class="flex flex-wrap items-center gap-2.5"><x-button variant="primary" size="sm" type="button" wire:click="sendAnswer" target="sendAnswer" data-test="send-answer">{{ __('annual_plans.up.send_answer') }}</x-button></div>
             </div>
         </x-ui.panel>
     @endif

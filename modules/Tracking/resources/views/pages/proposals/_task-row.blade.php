@@ -77,8 +77,8 @@
         </p>
         @if ($planActions)
             <div class="mt-1.5 flex flex-wrap gap-1.5">
-                <x-ui.button tone="ghost" size="xs" icon="pencil-square" wire:click="openPlanTaskForm({{ $task->id }})" data-test="edit-plan-task-{{ $task->id }}">{{ __('department_tasks.edit_task') }}</x-ui.button>
-                <x-ui.button tone="ghost" size="xs" icon="user-plus" wire:click="openAssignModal({{ $task->id }})" data-test="assign-plan-task-{{ $task->id }}">{{ __('department_tasks.assign_person') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="openPlanTaskForm({{ $task->id }})" data-test="edit-plan-task-{{ $task->id }}">{{ __('department_tasks.edit_task') }}</x-button>
+                <x-button variant="ghost" size="sm" icon="user-plus" wire:click="openAssignModal({{ $task->id }})" data-test="assign-plan-task-{{ $task->id }}">{{ __('department_tasks.assign_person') }}</x-button>
             </div>
         @endif
     </div>

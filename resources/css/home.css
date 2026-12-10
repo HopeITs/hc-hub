@@ -3702,17 +3702,20 @@ html.hc-page-drag iframe {
 }
 
 /* A Desk panel inside a tile (x-desk.panel with IsDeskPanel::$inTile): the tile is
-   its cell, so the panel fills it, keeps its own surface and loses the Desk's
-   shadow, entrance and grip cursor. Its loading placeholder fills the tile too. */
+   its cell, so the panel fills it on hc-hr's e1 card shadow, without the Desk's
+   entrance or grip cursor; its header has hc-hr's card padding (the rest of
+   hc-hr's card template is in ui-hr.css section 9). Its loading placeholder
+   fills the tile too. */
 .dk-panel.dk-in-tile {
     height: 100%;
     min-height: 0;
-    box-shadow: none;
+    box-shadow: var(--shadow-e1);
     animation: none;
     transform: none;
 }
 
 .dk-panel.dk-in-tile > .dk-ph {
+    padding: 8px 24px 0;
     cursor: default;
 }
 

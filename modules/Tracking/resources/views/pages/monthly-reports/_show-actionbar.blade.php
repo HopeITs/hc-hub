@@ -33,16 +33,15 @@
                     </p>
                 @endif
                 <span data-monthly-report-submit>
-                    <x-ui.button
-                        tone="primary"
+                    <x-button
+                        variant="primary"
                         icon="paper-airplane"
                         class="rtl:[&_svg]:-scale-x-100"
                         wire:click="openSubmitModal"
-                        wire:loading.attr="disabled"
-                        wire:target="{{ $saveTargets }},openSubmitModal"
+                        target="{{ $saveTargets }},openSubmitModal"
                         :disabled="$submitBlocker !== null"
                         data-test="submit-button"
-                    >{{ __('monthly_reports.submit') }}</x-ui.button>
+                    >{{ __('monthly_reports.submit') }}</x-button>
                 </span>
             @endif
 
@@ -54,15 +53,14 @@
                     </p>
                 @endif
                 <span data-monthly-report-validate>
-                    <x-ui.button
-                        tone="primary"
+                    <x-button
+                        variant="primary"
                         icon="check-badge"
                         wire:click="openValidateModal"
-                        wire:loading.attr="disabled"
-                        wire:target="{{ $saveTargets }},openValidateModal"
+                        target="{{ $saveTargets }},openValidateModal"
                         :disabled="$validateBlocked"
                         data-test="validate-button"
-                    >{{ __('monthly_reports.validate') }}</x-ui.button>
+                    >{{ __('monthly_reports.validate') }}</x-button>
                 </span>
             @endif
         </div>

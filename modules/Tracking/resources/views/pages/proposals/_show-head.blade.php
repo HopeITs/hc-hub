@@ -37,7 +37,7 @@
          (Flux dropdown: arrows, Esc and focus back on the trigger come built in). --}}
     <div class="pp-head-actions">
         @if ($primaryAction !== null)
-            <x-ui.button tone="primary" wire:click="{{ $primaryAction['call'] }}" :disabled="$primaryAction['disabled']" :title="$primaryAction['why']" data-test="{{ $hookFor($primaryAction) }}">{{ $primaryAction['label'] }}</x-ui.button>
+            <x-button variant="primary" wire:click="{{ $primaryAction['call'] }}" :disabled="$primaryAction['disabled']" :title="$primaryAction['why']" data-test="{{ $hookFor($primaryAction) }}">{{ $primaryAction['label'] }}</x-button>
         @endif
 
         @if ($menuActions !== [])

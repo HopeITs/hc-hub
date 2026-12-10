@@ -110,11 +110,11 @@ new #[Layout('layouts::desk')] class extends Component {
         <x-slot:actions>
             <div class="flex flex-wrap items-center gap-2">
                 @if ($media)
-                    <x-ui.button tone="neutral" icon="arrow-down-tray" :href="route('hr.archives.files.download', $media->id)" data-test="policy-download">
+                    <x-button :wire:navigate="false" variant="quiet" icon="arrow-down-tray" :href="route('hr.archives.files.download', $media->id)" data-test="policy-download">
                         {{ __('hr_policies.download', ['type' => strtoupper(\Modules\Hr\Support\Employees\HrMedia::extension($media))]) }}
-                    </x-ui.button>
+                    </x-button>
                     @if ($canManage)
-                        <x-ui.button tone="ghost" icon="folder" :href="route('hr.archives.shared', ['folder' => $media->model_id])" wire:navigate data-test="policy-manage">{{ __('hr_policies.manage_in_folder') }}</x-ui.button>
+                        <x-button variant="ghost" icon="folder" :href="route('hr.archives.shared', ['folder' => $media->model_id])" wire:navigate data-test="policy-manage">{{ __('hr_policies.manage_in_folder') }}</x-button>
                     @endif
                 @endif
             </div>
@@ -125,7 +125,7 @@ new #[Layout('layouts::desk')] class extends Component {
         <x-ui.panel class="p-4" data-test="policy-agreement">
             <p class="text-sm">{{ $standing === 'outdated' ? __('hr_policies.agree_again_lead') : __('hr_policies.agree_lead') }}</p>
             <div class="mt-3">
-                <x-ui.button tone="primary" wire:click="agree" data-test="policy-agree">{{ __('hr_policies.agree') }}</x-ui.button>
+                <x-button variant="primary" wire:click="agree" data-test="policy-agree">{{ __('hr_policies.agree') }}</x-button>
             </div>
         </x-ui.panel>
     @endif

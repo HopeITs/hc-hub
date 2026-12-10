@@ -17,7 +17,7 @@
                         <p class="text-xs text-secondary-medium dark:text-ink-muted">{{ trans_choice('calendar.items_count', $this->focusedItems->count(), ['count' => $this->focusedItems->count()]) }}</p>
                     </div>
                 </div>
-                <x-ui.button size="sm" wire:click="resetFilters" data-test="calendar-clear-focus">{{ __('calendar.clear_filter') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" wire:click="resetFilters" data-test="calendar-clear-focus">{{ __('calendar.clear_filter') }}</x-button>
             </div>
         @else
             <div class="flex flex-wrap items-center gap-4 text-xs text-secondary-medium dark:text-ink-muted">

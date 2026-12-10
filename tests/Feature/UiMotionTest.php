@@ -15,14 +15,13 @@ test('a linked stat tile lifts on hover only for people who accept motion', func
         ->toContain('motion-reduce:group-hover:scale-100')->not->toContain('transition-all');
 });
 
-test('the page arrival fade and the button press are switched off for reduced motion', function () {
+test('a page arrives without a fade, as in hc-hr, and the button press is switched off for reduced motion', function () {
     $css = preg_replace('#/\*.*?\*/#s', '', file_get_contents(resource_path('css/base.css')));
 
-    preg_match('/@media \(prefers-reduced-motion: reduce\) \{\s*main\[data-desk-page\] \{([^}]*)\}\s*\[data-flux-button\]:active \{([^}]*)\}/', $css, $reduced);
+    preg_match('/@media \(prefers-reduced-motion: reduce\) \{\s*\[data-flux-button\]:active \{([^}]*)\}/', $css, $reduced);
 
-    expect($css)->toContain('animation: hc-page-in 180ms ease-out backwards;')
-        ->and($reduced[1])->toContain('animation: none;')
-        ->and($reduced[2])->toContain('scale: none;');
+    expect($css)->not->toContain('hc-page-in')
+        ->and($reduced[1])->toContain('scale: none;');
 });
 
 test('a progress bar slides its fill to the new value from the start edge in both directions', function () {

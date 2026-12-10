@@ -148,9 +148,9 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
 
 <x-desk.register class="@container" heading-id="hr-my-leaves-heading" :title="__('hr_leave.titles.mine')" :count="$requests->total()" data-hr-my-leaves>
     <x-slot:actions>
-        <x-ui.button tone="secondary" icon="calendar-days" :href="route('hr.leave.team-calendar')" wire:navigate>{{ __('hr_leave.ui.team_calendar') }}</x-ui.button>
+        <x-button variant="quiet" icon="calendar-days" :href="route('hr.leave.team-calendar')" wire:navigate>{{ __('hr_leave.ui.team_calendar') }}</x-button>
         @if ($this->canRequestForSelf())
-            <x-ui.button tone="primary" icon="plus" wire:click="openRequestForm" data-test="new-leave-request" data-quick-create>{{ __('hr_leave.ui.new_request') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" wire:click="openRequestForm" data-test="new-leave-request" data-quick-create>{{ __('hr_leave.ui.new_request') }}</x-button>
         @endif
     </x-slot:actions>
 
@@ -184,10 +184,10 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
                     </div>
 
                     @if ($otherBalances->isNotEmpty())
-                        <x-ui.button tone="ghost" size="sm" class="mt-3" type="button" x-on:click="more = ! more" x-bind:aria-expanded="more.toString()" data-test="toggle-other-balances">
+                        <x-button :loading="false" variant="ghost" size="sm" class="mt-3" type="button" x-on:click="more = ! more" x-bind:aria-expanded="more.toString()" data-test="toggle-other-balances">
                             <span x-show="! more">{{ trans_choice('hr_leave.ui.show_other_balances', $otherBalances->count(), ['count' => $otherBalances->count()]) }}</span>
                             <span x-show="more" x-cloak>{{ __('hr_leave.ui.hide_other_balances') }}</span>
-                        </x-ui.button>
+                        </x-button>
                     @endif
                 </div>
             @endif

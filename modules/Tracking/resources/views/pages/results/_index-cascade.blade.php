@@ -52,7 +52,7 @@
 
                 @if ($canAddFreeActivity)
                     <div class="flex flex-wrap items-center gap-2 border-t border-dashed border-secondary-soft pt-4 dark:border-line">
-                        <x-ui.button tone="ghost" size="sm" icon="plus" class="ms-auto" wire:click="openCreateActivity({{ $groupProgram?->id ?? 'null' }})" data-test="add-free-activity-{{ $groupKey }}">{{ __('results_framework.add_free_activity') }}</x-ui.button>
+                        <x-button variant="ghost" size="sm" icon="plus" class="ms-auto" wire:click="openCreateActivity({{ $groupProgram?->id ?? 'null' }})" data-test="add-free-activity-{{ $groupKey }}">{{ __('results_framework.add_free_activity') }}</x-button>
                     </div>
                 @endif
             </div>

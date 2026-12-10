@@ -444,9 +444,6 @@
     .dk-tab-x:hover { background: var(--sunk); color: var(--brand-ink); }
     .dk-tab.dk-asleep .dk-tab-t { opacity: .75; }
     .dk-tab.dk-dragging { opacity: .55; cursor: grabbing; }
-    .dk-tab:not(.dk-tab-desk) { animation: dk-tab-in .18s cubic-bezier(.2, .8, .2, 1); }
-    @keyframes dk-tab-in { from { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .dk-tab:not(.dk-tab-desk) { animation: none; } }
     /* Reload, open on its own and close all: quiet icons at the row's end. */
     .dk-tabs-tools { flex: none; display: flex; align-items: center; gap: 2px; margin-inline-start: auto; }
     .dk-tabs-tools .dk-iconbtn { width: 36px; height: 36px; border-radius: var(--radius-control); color: var(--ink-3); }
@@ -484,8 +481,6 @@
     @media (max-width: 899px) { .dk-tabframes { inset-inline-start: 0; } }
     .dk-tabframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; visibility: hidden; background: transparent; color-scheme: normal; }
     .dk-tabframe.dk-on.dk-ready { visibility: visible; }
-    @media (prefers-reduced-motion: no-preference) { .dk-tabframe.dk-on.dk-ready { animation: dk-frame-in .16s ease-out; } }
-    @keyframes dk-frame-in { from { opacity: .4; } }
     .dk-tabframe-warm { visibility: hidden !important; pointer-events: none; }
     /* While the page in front draws for the first time: a quiet outline of a page, never a white flash */
     .dk-tabframes::before { content: ""; position: absolute; inset: 28px var(--page-gutter) auto; height: 220px; border-radius: var(--radius-surface); opacity: 0; transition: opacity .2s .12s; background:

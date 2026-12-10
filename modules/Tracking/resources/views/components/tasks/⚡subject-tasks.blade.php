@@ -62,7 +62,7 @@ new class extends Component {
 <div data-test="subject-tasks">
     <x-ui.panel :title="__('tasks.subject_tasks_title')" :count="$this->subjectTasks->count()">
         <x-slot:toolbar>
-            @can('create', Modules\Tracking\Models\Task::class)<x-ui.button tone="primary" size="sm" icon="plus" wire:click="openAddTaskModal" data-test="add-subject-task-button">{{ __('tasks.add_task') }}</x-ui.button>@endcan
+            @can('create', Modules\Tracking\Models\Task::class)<x-button variant="primary" size="sm" icon="plus" wire:click="openAddTaskModal" data-test="add-subject-task-button">{{ __('tasks.add_task') }}</x-button>@endcan
         </x-slot:toolbar>
 
         @if ($this->subjectTasks->isEmpty())

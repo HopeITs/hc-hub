@@ -68,19 +68,19 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.index')] class extends 
 <x-desk.register class="@container/directory" heading-id="hr-settings-heading" :title="__('hr_settings.titles.index')" data-hr-settings>
     <x-slot:actions>
         @if ($this->holidaysUrl !== null)
-            <x-ui.button tone="action" icon="calendar-days" :href="$this->holidaysUrl" wire:navigate data-test="hr-settings-holidays">
+            <x-button variant="outline" icon="calendar-days" :href="$this->holidaysUrl" wire:navigate data-test="hr-settings-holidays">
                 {{ __('hr_settings.tabs.holidays') }}
-            </x-ui.button>
+            </x-button>
         @endif
         @can('programs.view')
-            <x-ui.button tone="action" icon="rectangle-stack" :href="route('hr.settings.programs.index')" wire:navigate>
+            <x-button variant="outline" icon="rectangle-stack" :href="route('hr.settings.programs.index')" wire:navigate>
                 {{ __('hr_settings.titles.programs') }}
-            </x-ui.button>
+            </x-button>
         @endcan
         @can('centers.view')
-            <x-ui.button tone="action" icon="building-office-2" :href="route('hr.settings.centers.index')" wire:navigate>
+            <x-button variant="outline" icon="building-office-2" :href="route('hr.settings.centers.index')" wire:navigate>
                 {{ __('hr_settings.titles.centers') }}
-            </x-ui.button>
+            </x-button>
         @endcan
     </x-slot:actions>
 

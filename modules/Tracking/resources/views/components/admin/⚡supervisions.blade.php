@@ -413,7 +413,7 @@ new class extends Component {
 >
     <div class="flex flex-wrap items-start justify-between gap-4">
         <p class="max-w-2xl text-sm leading-6 text-secondary-medium dark:text-ink-muted">{{ __('users.supervision_intro') }}</p>
-        <x-ui.button tone="primary" icon="plus" wire:click="openAddModal" data-test="add-supervision-button">{{ __('users.supervision_add') }}</x-ui.button>
+        <x-button variant="primary" icon="plus" wire:click="openAddModal" data-test="add-supervision-button">{{ __('users.supervision_add') }}</x-button>
     </div>
 
     <div class="flex flex-wrap items-end gap-3">
@@ -478,7 +478,7 @@ new class extends Component {
                             $match = $nodes[$matchId];
                             $target = $match['children'] !== [] ? $match['path'] : array_slice($match['path'], 0, -1);
                         @endphp
-                        <flux:button variant="ghost"  type="button" wire:key="supervision-result-{{ $matchId }}" x-on:click="go(@js($target)); $wire.set('search', '')" class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-secondary-soft bg-white px-3 py-2 text-start transition hover:border-primary/60 dark:border-line dark:bg-surface-1 dark:hover:border-brand/60">
+                        <flux:button variant="ghost"  type="button" wire:key="supervision-result-{{ $matchId }}" x-on:click="go({{ \Illuminate\Support\Js::from($target) }}); $wire.set('search', '')" class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-secondary-soft bg-white px-3 py-2 text-start transition hover:border-primary/60 dark:border-line dark:bg-surface-1 dark:hover:border-brand/60">
                             <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-xs font-bold text-secondary-medium dark:bg-surface-3 dark:text-ink-muted" aria-hidden="true">{{ $match['initials'] }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-sm font-semibold text-secondary-dark dark:text-ink">{{ $match['name'] }}</span>
@@ -543,7 +543,7 @@ new class extends Component {
                                 <p class="truncate text-xs text-secondary-medium dark:text-ink-muted">
                                     {{ __('users.supervision_reports_to') }}:
                                     @forelse ($team['parents'] as $parent)
-                                        <flux:button variant="ghost"  type="button" class="font-semibold hover:underline" x-on:click="go(@js($nodes[$parent['id']]['path']))">{{ $nodes[$parent['id']]['name'] }}</flux:button>@if (! $loop->last), @endif
+                                        <flux:button variant="ghost"  type="button" class="font-semibold hover:underline" x-on:click="go({{ \Illuminate\Support\Js::from($nodes[$parent['id']]['path']) }})">{{ $nodes[$parent['id']]['name'] }}</flux:button>@if (! $loop->last), @endif
                                     @empty
                                         {{ __('users.supervision_top_of_chain') }}
                                     @endforelse
@@ -564,7 +564,7 @@ new class extends Component {
                                 <dd @class(['text-lg font-bold tabular-nums', 'text-status-critical' => $team['added'] > 0, 'text-secondary-dark dark:text-ink' => $team['added'] === 0])>{{ $team['added'] }}</dd>
                             </div>
                         </dl>
-                        <x-ui.button tone="primary" size="sm" icon="user-plus" wire:click="openAddModal({{ $teamId }})" data-test="add-to-team-{{ $teamId }}">{{ __('users.supervision_add_to_team') }}</x-ui.button>
+                        <x-button variant="primary" size="sm" icon="user-plus" wire:click="openAddModal({{ $teamId }})" data-test="add-to-team-{{ $teamId }}">{{ __('users.supervision_add_to_team') }}</x-button>
                     </div>
 
                     <div class="grid gap-2 @xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
@@ -613,7 +613,7 @@ new class extends Component {
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-supervision-button">{{ __('users.supervision_add') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-supervision-button">{{ __('users.supervision_add') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

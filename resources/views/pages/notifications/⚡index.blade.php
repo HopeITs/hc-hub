@@ -305,8 +305,8 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
 >
     <x-slot:actions>
             <div class="flex flex-wrap items-center gap-2">
-                <x-ui.button tone="ghost" icon="cog-6-tooth" :href="route('notification-settings.edit')" wire:navigate :aria-label="__('notifications.settings_link')" :title="__('notifications.settings_link')" />
-                <x-ui.button tone="primary" icon="check-circle" wire:click="markAllRead" :disabled="$this->unreadCount === 0">{{ __('notifications.mark_all_read') }}</x-ui.button>
+                <x-button variant="ghost" icon="cog-6-tooth" :href="route('notification-settings.edit')" wire:navigate :aria-label="__('notifications.settings_link')" :title="__('notifications.settings_link')"  />
+                <x-button variant="primary" icon="check-circle" wire:click="markAllRead" :disabled="$this->unreadCount === 0">{{ __('notifications.mark_all_read') }}</x-button>
             </div>
         </x-slot:actions>
     <x-slot:search>
@@ -358,13 +358,13 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                 </div>
 
                 <div class="@4xl/directory:hidden">
-                    <x-ui.button type="button" x-on:click="filtersOpen = ! filtersOpen" x-bind:aria-expanded="filtersOpen.toString()">
+                    <x-button variant="quiet" :loading="false" type="button" x-on:click="filtersOpen = ! filtersOpen" x-bind:aria-expanded="filtersOpen.toString()">
                         <flux:icon.funnel variant="micro" />
                         {{ __('notifications.filters_toggle') }}
                         @if ($this->filtersActive || $state !== 'all')
                             <span class="size-1.5 rounded-full bg-primary dark:bg-ink" aria-hidden="true"></span>
                         @endif
-                    </x-ui.button>
+                    </x-button>
                 </div>
             </div>
 
@@ -477,10 +477,10 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                 </div>
 
                 <div class="hidden lg:block">
-                    <x-ui.button type="button" tone="ghost" size="sm" x-on:click="help = true">
+                    <x-button :loading="false" type="button" variant="ghost" size="sm" x-on:click="help = true">
                         <kbd class="inline-flex size-5 items-center justify-center rounded border border-secondary-soft font-sans text-xs dark:border-line">?</kbd>
                         {{ __('notifications.keyboard.hint') }}
-                    </x-ui.button>
+                    </x-button>
                 </div>
             </div>
         </aside>
@@ -537,7 +537,7 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                         </button>
                     @endforeach
                     @if ($this->filtersActive)
-                        <x-ui.button type="button" tone="ghost" size="sm" wire:click="clearFilters">{{ __('notifications.clear_filters') }}</x-ui.button>
+                        <x-button type="button" variant="ghost" size="sm" wire:click="clearFilters">{{ __('notifications.clear_filters') }}</x-button>
                     @endif
                 </div>
             @endif
@@ -574,12 +574,12 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                         <span class="text-sm text-secondary-medium tabular-nums dark:text-ink-muted">{{ $date->translatedFormat(__('formats.date')) }}</span>
                         <span class="text-xs font-semibold text-secondary-medium dark:text-ink-faint">{{ trans_choice('notifications.day_count', $rows->count(), ['count' => $rows->count()]) }}</span>
                         <div class="ms-auto flex items-center gap-1 transition-opacity lg:opacity-0 lg:group-hover/day:opacity-100 lg:group-focus-within/day:opacity-100">
-                            <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.set('selected', [...new Set([...$wire.selected, ...{{ \Illuminate\Support\Js::from($dayIds) }}])])">{{ __('notifications.select_day') }}</x-ui.button>
+                            <x-button :loading="false" type="button" variant="ghost" size="sm" x-on:click="$wire.set('selected', [...new Set([...$wire.selected, ...{{ \Illuminate\Support\Js::from($dayIds) }}])])">{{ __('notifications.select_day') }}</x-button>
                             @if ($dayUnread !== [])
-                                <x-ui.button type="button" tone="ghost" size="sm" x-on:click="$wire.markIdsRead({{ \Illuminate\Support\Js::from($dayUnread) }})" data-mark-day-read>
+                                <x-button :loading="false" type="button" variant="ghost" size="sm" x-on:click="$wire.markIdsRead({{ \Illuminate\Support\Js::from($dayUnread) }})" data-mark-day-read>
                                     <flux:icon.check variant="micro" class="size-3.5" />
                                     {{ __('notifications.mark_day_read') }}
-                                </x-ui.button>
+                                </x-button>
                             @endif
                         </div>
                     </div>
@@ -606,7 +606,7 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                         <p class="mt-6 text-xl font-bold">{{ $emptyState ? __("notifications.empty_states.{$emptyState}.heading") : __('notifications.empty') }}</p>
                         <p class="mt-2 max-w-sm text-sm text-pretty text-secondary-medium dark:text-ink-muted">{{ $emptyState ? __("notifications.empty_states.{$emptyState}.body") : __('notifications.empty_body') }}</p>
                         @if ($this->filtersActive)
-                            <x-ui.button tone="ghost" icon="x-mark" wire:click="clearFilters" class="mt-5">{{ __('notifications.clear_filters') }}</x-ui.button>
+                            <x-button variant="ghost" icon="x-mark" wire:click="clearFilters" class="mt-5">{{ __('notifications.clear_filters') }}</x-button>
                         @endif
                     </div>
                 @endif
@@ -615,10 +615,10 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
             @if ($this->hasMore)
                 <div x-intersect="$wire.loadMore()" data-load-more class="flex items-center gap-4 py-8 text-sm text-secondary-medium dark:text-ink-muted">
                     <span class="h-px flex-1 bg-secondary-soft dark:bg-line" aria-hidden="true"></span>
-                    <x-ui.button type="button" tone="ghost" wire:click="loadMore">
+                    <x-button type="button" variant="ghost" wire:click="loadMore">
                         <span wire:loading.remove wire:target="loadMore">{{ __('notifications.load_more') }}</span>
                         <span wire:loading wire:target="loadMore">{{ __('notifications.loading') }}</span>
-                    </x-ui.button>
+                    </x-button>
                     <span class="h-px flex-1 bg-secondary-soft dark:bg-line" aria-hidden="true"></span>
                 </div>
             @endif

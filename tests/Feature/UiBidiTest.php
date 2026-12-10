@@ -6,8 +6,8 @@ use Illuminate\Support\ViewErrorBag;
 test('a plain-text button label sits in bdi, a label with markup is left alone', function () {
     view()->share('errors', new ViewErrorBag);
 
-    $plain = Blade::render('<x-ui.button>Export CSV</x-ui.button>');
-    $markup = Blade::render('<x-ui.button><span data-x>Export</span></x-ui.button>');
+    $plain = Blade::render('<x-button>Export CSV</x-button>');
+    $markup = Blade::render('<x-button><span data-x>Export</span></x-button>');
 
     expect($plain)->toContain('<bdi>Export CSV</bdi>')
         ->and($markup)->not->toContain('<bdi>')

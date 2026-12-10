@@ -147,7 +147,7 @@ new class extends Component {
             @else
                 <p class="text-xs text-secondary-medium dark:text-ink-muted">{{ __('notes.personal_hint') }}</p>
             @endif
-            <x-ui.button tone="primary" size="sm" icon="plus" type="submit" wire:loading.attr="disabled" wire:target="add" data-test="add-note">{{ __('notes.add') }}</x-ui.button>
+            <x-button variant="primary" size="sm" icon="plus" type="submit" target="add" data-test="add-note">{{ __('notes.add') }}</x-button>
         </div>
     </form>
 
@@ -171,7 +171,7 @@ new class extends Component {
                     </div>
                     @can('delete', $note)
                         <x-ui.confirm-action :title="__('notes.confirm_remove')" confirm="remove({{ $note->id }})" :confirm-label="__('notes.remove')" tone="danger">
-                            <x-ui.button tone="ghost" size="sm" icon="trash" :aria-label="__('notes.remove')" data-test="remove-note" />
+                            <x-button :loading="false" variant="ghost" size="sm" icon="trash" :aria-label="__('notes.remove')" data-test="remove-note"  />
                         </x-ui.confirm-action>
                     @endcan
                 </li>

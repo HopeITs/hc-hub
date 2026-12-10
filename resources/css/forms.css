@@ -1138,15 +1138,6 @@
         overflow: visible;
     }
 
-    /* Cancel keeps an outline on the grey footer band (Flux's filled button has no border of its own). */
-    .modal-shell-confirm .modal-shell-actions > [data-flux-button] {
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-secondary-light) 65%, var(--color-white));
-    }
-
-    .dark .modal-shell-confirm .modal-shell-actions > [data-flux-button] {
-        box-shadow: inset 0 0 0 1px var(--color-line-strong);
-    }
-
     /*
      * The action while its code is not typed yet: plain grey, never a faded
      * (pink) red. !important in this layer out-ranks x-ui.button's important
@@ -1371,7 +1362,7 @@
             gap: 0.5rem;
         }
 
-        .modal-shell-confirm .modal-shell-actions [data-flux-button] {
+        .modal-shell-confirm .modal-shell-actions .hc-btn {
             min-height: 3rem;
         }
 
@@ -1962,18 +1953,14 @@
 [data-flux-modal] > dialog.modal-shell:not([data-flux-flyout]):not([data-flux-modal-overflow]) {
     padding: 0;
     overflow: hidden;
-    background-color: var(--color-white);
-    color: var(--color-secondary-dark);
+    border-radius: var(--radius-surface);
+    background-color: var(--color-card);
+    color: var(--color-ink);
 }
 
 [data-flux-modal] > dialog.modal-shell[open]:not([data-flux-flyout]):not([data-flux-modal-overflow]) {
     display: flex;
     flex-direction: column;
-}
-
-.dark [data-flux-modal] > dialog.modal-shell:not([data-flux-flyout]):not([data-flux-modal-overflow]) {
-    background-color: var(--color-surface-3);
-    color: var(--color-ink);
 }
 
 @media (width < 40rem) {
@@ -1986,7 +1973,7 @@
         border-radius: 0;
     }
 
-    .modal-shell-actions [data-flux-button] {
+    .modal-shell-actions .hc-btn {
         width: 100%;
         min-height: var(--control-h);
     }

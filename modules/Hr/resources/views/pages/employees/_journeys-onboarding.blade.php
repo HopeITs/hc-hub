@@ -85,43 +85,43 @@
                         </x-ui.form-select>
                     @elseif ($key === 'manager_orientation' && $journey !== null)
                         @if ($isDone)
-                            <x-ui.button tone="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'manager_orientation')">{{ __('hr_journeys.undo') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'manager_orientation')">{{ __('hr_journeys.undo') }}</x-button>
                         @else
                             <form wire:submit="scheduleManagerOrientation" class="flex flex-wrap items-end gap-2">
                                 <flux:input type="date" size="sm" wire:model="managerDate" :label="__('hr_journeys.onboarding.orientation_date')" />
-                                <x-ui.button type="submit" size="sm">{{ $step['data']['scheduled_for'] ? __('hr_journeys.onboarding.reschedule') : __('hr_journeys.onboarding.schedule') }}</x-ui.button>
+                                <x-button variant="quiet" type="submit" size="sm">{{ $step['data']['scheduled_for'] ? __('hr_journeys.onboarding.reschedule') : __('hr_journeys.onboarding.schedule') }}</x-button>
                                 @if ($step['data']['can_complete'])
-                                    <x-ui.button type="button" tone="primary" size="sm" icon="check" wire:click="completeManagerOrientation" data-test="manager-orientation-done">{{ __('hr_journeys.onboarding.orientation_action') }}</x-ui.button>
+                                    <x-button type="button" variant="primary" size="sm" icon="check" wire:click="completeManagerOrientation" data-test="manager-orientation-done">{{ __('hr_journeys.onboarding.orientation_action') }}</x-button>
                                 @endif
                             </form>
                         @endif
                     @elseif (in_array($key, ['policies', 'guideline'], true))
                         @can('employees.update')
-                            <x-ui.button tone="ghost" size="sm" :href="route('hr.onboarding.required-policies')" wire:navigate>{{ __('hr_journeys.onboarding.open_policies_admin') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" :href="route('hr.onboarding.required-policies')" wire:navigate>{{ __('hr_journeys.onboarding.open_policies_admin') }}</x-button>
                         @endcan
                     @elseif ($key === 'contract')
                         @if ($isDone && $step['data']['contract_id'] && $canViewContracts)
-                            <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $step['data']['contract_id'])" wire:navigate>{{ __('hr_journeys.onboarding.open_contract') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $step['data']['contract_id'])" wire:navigate>{{ __('hr_journeys.onboarding.open_contract') }}</x-button>
                         @elseif ($step['state'] === 'todo' && $canCreateContracts)
-                            <x-ui.button size="sm" icon="plus" :href="route('hr.contracts.create', ['employee' => $employeeId])" wire:navigate>{{ __('hr_journeys.onboarding.create_contract') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" icon="plus" :href="route('hr.contracts.create', ['employee' => $employeeId])" wire:navigate>{{ __('hr_journeys.onboarding.create_contract') }}</x-button>
                         @endif
                     @elseif ($key === 'account' && $step['note'] === 'account-missing')
-                        <x-ui.button size="sm" icon="user-plus" wire:click="createLoginAccount" wire:loading.attr="disabled" data-test="create-login-account">{{ __('hr_journeys.onboarding.create_account') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="user-plus" wire:click="createLoginAccount" data-test="create-login-account">{{ __('hr_journeys.onboarding.create_account') }}</x-button>
                     @elseif ($key === 'card' && $journey !== null)
                         @if ($isDone)
-                            <x-ui.button tone="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'card')">{{ __('hr_journeys.undo') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'card')">{{ __('hr_journeys.undo') }}</x-button>
                         @elseif ($step['state'] === 'todo')
-                            <x-ui.button size="sm" icon="check" wire:click="markCardHandedOver" data-test="card-handed-over">{{ __('hr_journeys.onboarding.card_action') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" icon="check" wire:click="markCardHandedOver" data-test="card-handed-over">{{ __('hr_journeys.onboarding.card_action') }}</x-button>
                         @endif
                     @elseif ($key === 'orientation' && $journey !== null)
                         @if ($isDone)
-                            <x-ui.button tone="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'orientation')">{{ __('hr_journeys.undo') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" wire:click="askConfirm('reopen-onboarding', 'orientation')">{{ __('hr_journeys.undo') }}</x-button>
                         @else
                             <form wire:submit="scheduleOrientation" class="flex flex-wrap items-end gap-2">
                                 <flux:input type="date" size="sm" wire:model="orientationDate" :label="__('hr_journeys.onboarding.orientation_date')" />
-                                <x-ui.button type="submit" size="sm">{{ $step['data']['scheduled_for'] ? __('hr_journeys.onboarding.reschedule') : __('hr_journeys.onboarding.schedule') }}</x-ui.button>
+                                <x-button variant="quiet" type="submit" size="sm">{{ $step['data']['scheduled_for'] ? __('hr_journeys.onboarding.reschedule') : __('hr_journeys.onboarding.schedule') }}</x-button>
                                 @if ($step['data']['can_complete'])
-                                    <x-ui.button type="button" tone="primary" size="sm" icon="check" wire:click="completeOrientation" data-test="orientation-done">{{ __('hr_journeys.onboarding.orientation_action') }}</x-ui.button>
+                                    <x-button type="button" variant="primary" size="sm" icon="check" wire:click="completeOrientation" data-test="orientation-done">{{ __('hr_journeys.onboarding.orientation_action') }}</x-button>
                                 @endif
                             </form>
                         @endif

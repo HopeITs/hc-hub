@@ -34,16 +34,15 @@
                                 <x-ui.avatar :src="\Modules\Hr\Models\Employee::avatarUrl($assigneeEmployee->id)" class="size-6 shrink-0 rounded-full" aria-hidden="true" />
                                 <span class="truncate">{{ $assigneeEmployee->name }}</span>
                                 @if ($canEditTask)
-                                    <x-ui.button
-                                        tone="ghost"
+                                    <x-button
+                                        variant="ghost"
                                         size="icon"
                                         icon="x-mark"
                                         wire:click="confirmRemoveAssignee({{ $assigneeEmployee->id }})"
-                                        wire:loading.attr="disabled"
-                                        wire:target="removeConfirmedAssignee({{ $assigneeEmployee->id }})"
+                                        target="removeConfirmedAssignee({{ $assigneeEmployee->id }})"
                                         :aria-label="__('tasks.remove_assignee_name', ['name' => $assigneeEmployee->name])"
                                         data-test="task-remove-assignee-{{ $assigneeEmployee->id }}"
-                                    />
+                                     />
                                 @endif
                             </li>
                         @endforeach
@@ -67,10 +66,10 @@
             <dd>
                 @if ($canEditTask)
                     <flux:dropdown align="end">
-                        <x-ui.button tone="ghost" size="sm" icon:trailing="chevron-down" data-test="task-edit-priority-trigger">
+                        <x-button :loading="false" variant="ghost" size="sm" icon:trailing="chevron-down" data-test="task-edit-priority-trigger">
                             <span class="size-2 rounded-full {{ $priorityDot($currentPriority) }}" aria-hidden="true"></span>
                             {{ $currentPriority->label() }}
-                        </x-ui.button>
+                        </x-button>
                         <flux:menu>
                             @foreach (TaskPriority::cases() as $priorityCase)
                                 <flux:menu.item wire:click="$set('taskPriority', '{{ $priorityCase->value }}')" data-test="task-edit-priority-{{ $priorityCase->value }}">

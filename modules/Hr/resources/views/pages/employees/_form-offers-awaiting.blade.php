@@ -30,13 +30,13 @@
                             <span class="text-sm text-secondary-medium dark:text-ink-muted"> · <span dir="auto">{{ $conversion->jobOffer->position->title_en ?: $conversion->jobOffer->position->title_ar }}</span></span>
                         @endif
                     </span>
-                    <x-ui.button size="sm" :href="route('hr.recruitment.offers.convert', ['offerId' => $conversion->job_offer_id])" wire:navigate>{{ __('hr_employees.offers_awaiting.convert') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" :href="route('hr.recruitment.offers.convert', ['offerId' => $conversion->job_offer_id])" wire:navigate>{{ __('hr_employees.offers_awaiting.convert') }}</x-button>
                 </li>
             @endforeach
         </ul>
 
         @if ($awaitingCount > $awaitingRows->count())
-            <x-ui.button tone="ghost" size="sm" class="mt-2" :href="route('hr.recruitment.offers.index')" wire:navigate>{{ __('hr_employees.offers_awaiting.all') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" class="mt-2" :href="route('hr.recruitment.offers.index')" wire:navigate>{{ __('hr_employees.offers_awaiting.all') }}</x-button>
         @endif
     </section>
 @endif

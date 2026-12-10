@@ -24,8 +24,8 @@
                 <dl class="flex min-w-0 flex-1 flex-wrap gap-x-9 gap-y-3">
                     @foreach ($line['figures'] as $figure)
                         <div data-total="{{ $figure['key'] }}">
-                            {{-- Phase 6 (UI_SWITCH_TRACKING): hc-hr's caption, small grey words over the big figure. --}}
-                            <dt @class(['text-small text-ink-2' => config('ui-switch.tracking'), 'type-label text-secondary-medium dark:text-ink-faint' => ! config('ui-switch.tracking')])>{{ $figure['label'] }}</dt>
+                            {{-- hc-hr's caption: small grey words over the big figure. --}}
+                            <dt class="text-small text-ink-2">{{ $figure['label'] }}</dt>
                             <dd class="mt-0.5 flex items-baseline gap-1.5">
                                 <span dir="ltr" class="text-lg font-bold tabular-nums {{ $toneClass($figure['tone'] ?? null) }}">{{ $figure['prefix'] ?? '' }}{{ number_format((float) $figure['value'], 2) }}</span>
                                 @if (filled($figure['note'] ?? null))

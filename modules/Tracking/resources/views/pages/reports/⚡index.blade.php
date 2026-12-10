@@ -393,7 +393,7 @@ new #[Layout('layouts::desk'), Title('titles.reports')] class extends Component 
 >
     <x-slot:actions>
             @can('create', Modules\Tracking\Models\Report::class)
-                <x-ui.button tone="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-report-button" data-quick-create>{{ __('reports.record_report') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-report-button" data-quick-create>{{ __('reports.record_report') }}</x-button>
             @endcan
         </x-slot:actions>
     <x-slot:search>
@@ -411,7 +411,7 @@ new #[Layout('layouts::desk'), Title('titles.reports')] class extends Component 
             </x-ui.header-filter-select>
 
             <div class="contents" x-data="{ open: @js($author !== '' || $seenByMeal !== '') }">
-                <x-ui.button tone="action" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('reports.more_filters') }}</x-ui.button>
+                <x-button :loading="false" variant="outline" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('reports.more_filters') }}</x-button>
 
                 <div class="contents" x-show="open" x-cloak>
                     <x-ui.header-filter-select :label="__('reports.reported_by')" wire:model.live="author" :value="$author">
@@ -435,14 +435,14 @@ new #[Layout('layouts::desk'), Title('titles.reports')] class extends Component 
 
     @if ($this->scopedTargetLabel !== null)
         <div class="flex flex-wrap items-center gap-2">
-            <x-ui.button tone="inverse" size="sm" class="max-w-full rounded-full" wire:click="clearTarget" data-test="target-scope-chip">
+            <x-button variant="outline" size="sm" class="max-w-full rounded-full" wire:click="clearTarget" data-test="target-scope-chip">
                 <flux:icon.flag variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
                 <span class="truncate">{{ $this->scopedTargetLabel }}</span>
                 <flux:icon.x-mark variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
                 <span class="sr-only">{{ __('common.reset_filters') }}</span>
-            </x-ui.button>
+            </x-button>
             @can('create', Modules\Tracking\Models\Report::class)
-                <x-ui.button size="sm" icon="plus" wire:click="openCreateModal({{ (int) $target }})">{{ __('reports.record_another_for_this_target') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="plus" wire:click="openCreateModal({{ (int) $target }})">{{ __('reports.record_another_for_this_target') }}</x-button>
             @endcan
         </div>
     @endif

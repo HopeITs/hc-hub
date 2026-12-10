@@ -162,14 +162,14 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
         </x-slot:filters>
 
         <x-slot:actions>
-            @can('results.create')<x-ui.button tone="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-result-button" data-quick-create>
+            @can('results.create')<x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-result-button" data-quick-create>
                 {{ __('results_framework.add_result') }}
-            </x-ui.button>@endcan
+            </x-button>@endcan
         </x-slot:actions>
 
     @if ($filtersAreActive)
         <div>
-            <x-ui.button tone="ghost" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
         </div>
     @endif
 
@@ -181,9 +181,9 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
                 :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('results_framework.add_the_first_impact_statement_to_start_the_logframe')"
             >
                 <x-slot:action>
-                    @if ($filtersAreActive || auth()->user()->can('results.create'))<x-ui.button tone="primary" :icon="$filtersAreActive ? 'arrow-path' : 'plus'" wire:click="{{ $filtersAreActive ? 'clearFilters' : 'openCreateModal' }}">
+                    @if ($filtersAreActive || auth()->user()->can('results.create'))<x-button variant="primary" :icon="$filtersAreActive ? 'arrow-path' : 'plus'" wire:click="{{ $filtersAreActive ? 'clearFilters' : 'openCreateModal' }}">
                         {{ $filtersAreActive ? __('common.reset_filters') : __('results_framework.add_result') }}
-                    </x-ui.button>@endif
+                    </x-button>@endif
                 </x-slot:action>
             </x-ui.empty-state>
         </x-ui.panel>

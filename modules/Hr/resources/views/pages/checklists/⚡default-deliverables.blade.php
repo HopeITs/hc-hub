@@ -300,9 +300,9 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
     </x-slot:filters>
 
     <x-slot:actions>
-        <x-ui.button tone="action" icon="arrow-down-tray" wire:click="export" data-test="export-default-deliverables">{{ __('hr_checklists.export') }}</x-ui.button>
+        <x-button variant="outline" icon="arrow-down-tray" wire:click="export" data-test="export-default-deliverables">{{ __('hr_checklists.export') }}</x-button>
         @if ($canCreate)
-            <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="create-default-deliverable" data-quick-create>{{ __('hr_checklists.defaults.add') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-default-deliverable" data-quick-create>{{ __('hr_checklists.defaults.add') }}</x-button>
         @endif
     </x-slot:actions>
 
@@ -310,9 +310,9 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
         <x-ui.empty-state icon="clipboard-document-list" :heading="$filtersActive ? __('hr_checklists.empty.no_matching') : __('hr_checklists.defaults.empty_heading')" :body="$filtersActive ? __('common.change_the_search_or_filters_and_try_again') : __('hr_checklists.defaults.empty_body')">
             <x-slot:action>
                 @if ($filtersActive)
-                    <x-ui.button tone="secondary" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                 @elseif ($canCreate)
-                    <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_checklists.defaults.add') }}</x-ui.button>
+                    <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_checklists.defaults.add') }}</x-button>
                 @endif
             </x-slot:action>
         </x-ui.empty-state>
@@ -339,8 +339,8 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
                     <td class="px-3.5 py-2.5">
                         @if ($canEdit)
                             <span class="flex items-center justify-end gap-1">
-                                <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $row->id }})" :aria-label="__('common.edit_name', ['name' => $rowLabel])" />
-                                <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDelete({{ $row->id }})" :aria-label="__('common.delete_name', ['name' => $rowLabel])" />
+                                <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $row->id }})" :aria-label="__('common.edit_name', ['name' => $rowLabel])"  />
+                                <x-button variant="danger" size="icon" icon="trash" wire:click="confirmDelete({{ $row->id }})" :aria-label="__('common.delete_name', ['name' => $rowLabel])"  />
                             </span>
                         @endif
                     </td>
@@ -382,7 +382,7 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-default-deliverable">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-default-deliverable">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

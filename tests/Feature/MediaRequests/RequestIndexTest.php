@@ -131,14 +131,9 @@ test('a person without the permission is refused and a guest sent to login', fun
     $this->get(route('media-requests.index'))->assertRedirect(route('login'));
 });
 
-test('with the Media switch on, status, rush and late are hc-hr status chips and tags', function () {
+test('status, rush and late are hc-hr status chips and tags', function () {
     listedRequest('requester', 'Late Rush', ['rush_reason' => 'Event moved', 'needed_by' => now()->subDays(3), 'status_changed_at' => now()->subDays(20)]);
 
-    config(['ui-switch.media' => false]);
-    expect(Livewire::actingAs($this->people['requester'])->test(MY_REQUESTS)->html())
-        ->not->toContain('hc-chip')->not->toContain('hc-tag');
-
-    config(['ui-switch.media' => true]);
     expect(Livewire::actingAs($this->people['requester'])->test(MY_REQUESTS)->html())
         ->toContain('hc-chip hc-chip--wait')
         ->toContain('hc-tag hc-tag--rush');

@@ -130,8 +130,8 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.holidays')] class
 
 <x-desk.register class="@container" heading-id="hr-holidays-heading" :title="__('hr_leave.calendar.titles.holidays')" :count="$holidays->total()" data-hr-holidays>
     <x-slot:actions>
-        <x-ui.button tone="secondary" icon="cake" :href="route('hr.leave.birthday-choices')" wire:navigate>{{ __('hr_leave.calendar.holidays.birthday_choices') }}</x-ui.button>
-        <x-ui.button tone="primary" icon="plus" wire:click="openCreateHoliday" data-test="create-holiday" data-quick-create>{{ __('hr_leave.calendar.holidays.add') }}</x-ui.button>
+        <x-button variant="quiet" icon="cake" :href="route('hr.leave.birthday-choices')" wire:navigate>{{ __('hr_leave.calendar.holidays.birthday_choices') }}</x-button>
+        <x-button variant="primary" icon="plus" wire:click="openCreateHoliday" data-test="create-holiday" data-quick-create>{{ __('hr_leave.calendar.holidays.add') }}</x-button>
     </x-slot:actions>
 
     <x-slot:search>
@@ -195,8 +195,8 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.holidays')] class
                     <td class="px-3.5 py-2.5">
                         @if ($editable)
                             <span class="flex items-center justify-end gap-1">
-                                <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditHoliday({{ $holiday->id }})" :aria-label="__('common.edit_name', ['name' => $holiday->name])" />
-                                <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDeleteHoliday({{ $holiday->id }})" :aria-label="__('common.delete_name', ['name' => $holiday->name])" />
+                                <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditHoliday({{ $holiday->id }})" :aria-label="__('common.edit_name', ['name' => $holiday->name])"  />
+                                <x-button variant="danger" size="icon" icon="trash" wire:click="confirmDeleteHoliday({{ $holiday->id }})" :aria-label="__('common.delete_name', ['name' => $holiday->name])"  />
                             </span>
                         @endif
                     </td>

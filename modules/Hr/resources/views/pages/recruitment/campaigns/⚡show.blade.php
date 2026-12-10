@@ -294,13 +294,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
         </x-slot:meta>
         <x-slot:actions>
             @if ($campaign->applications_count > 0 && Route::has('hr.recruitment.applicants.index') && $this->may('recruitment-applicants.view'))
-                <x-ui.button tone="secondary" icon="users" :href="route('hr.recruitment.applicants.index', ['campaign' => $campaign->id])" wire:navigate>{{ __('hr_recruitment.hub.titles.applicants') }}</x-ui.button>
+                <x-button variant="quiet" icon="users" :href="route('hr.recruitment.applicants.index', ['campaign' => $campaign->id])" wire:navigate>{{ __('hr_recruitment.hub.titles.applicants') }}</x-button>
             @endif
             @if ($state['canInvite'])
-                <x-ui.button tone="secondary" icon="envelope" :href="route('hr.recruitment.campaigns.invites', ['campaignId' => $campaign->id])" wire:navigate>{{ __('hr_recruitment.hub.titles.invites') }}</x-ui.button>
+                <x-button variant="quiet" icon="envelope" :href="route('hr.recruitment.campaigns.invites', ['campaignId' => $campaign->id])" wire:navigate>{{ __('hr_recruitment.hub.titles.invites') }}</x-button>
             @endif
             @foreach (array_intersect($state['available'], ['open', 'reopen', 'reactivate']) as $action)
-                <x-ui.button tone="primary" wire:click="ask('{{ $action }}')">{{ __('hr_recruitment.campaign_ui.act.'.$action) }}</x-ui.button>
+                <x-button variant="primary" wire:click="ask('{{ $action }}')">{{ __('hr_recruitment.campaign_ui.act.'.$action) }}</x-button>
             @endforeach
         </x-slot:actions>
         {{-- Header rule: at most 1 primary + 2 secondary; closing and disabling live under More, the destructive one last. --}}
@@ -326,7 +326,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                 @if ($state['mayEdit'])
                     <x-slot:toolbar>
                         @unless ($editingDetails)
-                            <x-ui.button size="sm" tone="secondary" icon="pencil-square" wire:click="editDetails">{{ __('hr_recruitment.campaign_ui.page.edit') }}</x-ui.button>
+                            <x-button size="sm" variant="quiet" icon="pencil-square" wire:click="editDetails">{{ __('hr_recruitment.campaign_ui.page.edit') }}</x-button>
                         @endunless
                     </x-slot:toolbar>
                 @endif
@@ -350,8 +350,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                         <x-ui.form-input wire:model="minimumAge" :label="__('hr_recruitment.campaign_ui.minimum_age')" type="number" min="15" max="100" inputmode="numeric" />
                         <x-ui.form-input wire:model="maximumAge" :label="__('hr_recruitment.campaign_ui.maximum_age')" type="number" min="15" max="100" inputmode="numeric" :help="__('hr_recruitment.campaign_ui.age_range_hint')" />
                         <div class="flex justify-end gap-2 sm:col-span-2">
-                            <x-ui.button tone="ghost" wire:click="cancelDetails">{{ __('hr_recruitment.campaign_ui.cancel') }}</x-ui.button>
-                            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="saveDetails">{{ __('hr_recruitment.campaign_ui.page.save_details') }}</x-ui.button>
+                            <x-button variant="ghost" wire:click="cancelDetails">{{ __('hr_recruitment.campaign_ui.cancel') }}</x-button>
+                            <x-button type="submit" variant="primary" target="saveDetails">{{ __('hr_recruitment.campaign_ui.page.save_details') }}</x-button>
                         </div>
                     </form>
                 @else
@@ -392,7 +392,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                                 </div>
                             </div>
                             @if ($step['url'])
-                                <x-ui.button size="sm" tone="secondary" :href="$step['url']" wire:navigate>{{ $step['action'] ? __('hr_recruitment.campaign_ui.page.'.$step['action']) : __('hr_recruitment.hub.open') }}</x-ui.button>
+                                <x-button size="sm" variant="quiet" :href="$step['url']" wire:navigate>{{ $step['action'] ? __('hr_recruitment.campaign_ui.page.'.$step['action']) : __('hr_recruitment.hub.open') }}</x-button>
                             @endif
                         </li>
                     @endforeach
@@ -403,10 +403,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                             <p class="me-auto text-sm {{ $muted }}">{{ __('hr_recruitment.campaign_ui.page.launch_blocked') }}</p>
                         @endif
                         @if ($state['canPublishOnly'])
-                            <x-ui.button tone="secondary" wire:click="act('publish')" wire:loading.attr="disabled" wire:target="act">{{ __('hr_recruitment.campaign_ui.page.publish_only') }}</x-ui.button>
+                            <x-button variant="quiet" wire:click="act('publish')" target="act">{{ __('hr_recruitment.campaign_ui.page.publish_only') }}</x-button>
                         @endif
                         @if ($state['canLaunch'])
-                            <x-ui.button tone="primary" icon="rocket-launch" wire:click="ask('launch')" :disabled="! $state['allReady']">{{ $state['startsInFuture'] ? __('hr_recruitment.campaign_ui.page.launch_scheduled') : __('hr_recruitment.campaign_ui.page.launch') }}</x-ui.button>
+                            <x-button variant="primary" icon="rocket-launch" wire:click="ask('launch')" :disabled="! $state['allReady']">{{ $state['startsInFuture'] ? __('hr_recruitment.campaign_ui.page.launch_scheduled') : __('hr_recruitment.campaign_ui.page.launch') }}</x-button>
                         @endif
                     </div>
                 @endif

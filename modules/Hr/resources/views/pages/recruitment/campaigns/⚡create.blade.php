@@ -163,8 +163,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign_create'
             </x-ui.panel>
 
             <div class="flex flex-wrap justify-end gap-2">
-                <x-ui.button tone="secondary" :href="route('hr.recruitment.campaigns.index')" wire:navigate>{{ __('hr_recruitment.campaign_ui.cancel') }}</x-ui.button>
-                <x-ui.button type="submit" tone="primary" icon="plus" wire:loading.attr="disabled" wire:target="save">{{ __('hr_recruitment.campaign_ui.create') }}</x-ui.button>
+                <x-button variant="quiet" :href="route('hr.recruitment.campaigns.index')" wire:navigate>{{ __('hr_recruitment.campaign_ui.cancel') }}</x-button>
+                <x-button type="submit" variant="primary" icon="plus" target="save">{{ __('hr_recruitment.campaign_ui.create') }}</x-button>
             </div>
         </form>
     @endif

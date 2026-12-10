@@ -221,7 +221,7 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
         <x-slot:actions>
             <x-ui.user-chip :user="$report->user" class="rounded-lg border border-secondary-soft p-2.5 dark:border-line" />
             @if ($planIndicator->source !== null && auth()->user()->can('create', Modules\Tracking\Models\Report::class))
-                <x-ui.button icon="document-plus" wire:click="openCreateModal({{ $planIndicator->id }})" data-test="record-next-report-button">{{ __('reports.record_next_report') }}</x-ui.button>
+                <x-button variant="quiet" icon="document-plus" wire:click="openCreateModal({{ $planIndicator->id }})" data-test="record-next-report-button">{{ __('reports.record_next_report') }}</x-button>
             @endif
         </x-slot:actions>
     </x-ui.detail-header>

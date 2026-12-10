@@ -14,12 +14,12 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <x-ui.button type="button" tone="primary" size="sm" icon="check" wire:click="approveDonor({{ $request->id }})" wire:loading.attr="disabled" wire:target="approveDonor({{ $request->id }})" data-test="approve-donor">
+                        <x-button type="button" variant="primary" size="sm" icon="check" wire:click="approveDonor({{ $request->id }})" target="approveDonor({{ $request->id }})" data-test="approve-donor">
                             {{ __('donors.approve') }}
-                        </x-ui.button>
-                        <x-ui.button type="button" tone="secondary" size="sm" icon="x-mark" wire:click="confirmDecline({{ $request->id }})" data-test="decline-donor">
+                        </x-button>
+                        <x-button type="button" variant="quiet" size="sm" icon="x-mark" wire:click="confirmDecline({{ $request->id }})" data-test="decline-donor">
                             {{ __('donors.decline') }}
-                        </x-ui.button>
+                        </x-button>
                     </div>
                 </li>
             @endforeach

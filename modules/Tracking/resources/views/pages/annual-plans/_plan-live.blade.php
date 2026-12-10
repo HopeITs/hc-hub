@@ -65,7 +65,7 @@
         <span><i class="ap-lg is-off-dot"></i>{{ __('annual_plans.live.off_plan') }}</span>
         <span><i class="ap-lg is-today"></i>{{ __('annual_plans.live.this_week') }}</span>
     </div>
-    <div class="flex flex-wrap items-center gap-2.5"><x-ui.button :tone="$this->attentionOnly ? 'inverse' : 'neutral'" size="sm" type="button" wire:click="$toggle('attentionOnly')" aria-pressed="{{ $this->attentionOnly ? 'true' : 'false' }}" data-test="attention-filter">{{ $this->attentionOnly ? __('annual_plans.live.attention_on') : __('annual_plans.live.attention') }}</x-ui.button></div>
+    <div class="flex flex-wrap items-center gap-2.5"><x-button :variant="$this->attentionOnly ? 'outline' : 'quiet'" size="sm" type="button" wire:click="$toggle('attentionOnly')" aria-pressed="{{ $this->attentionOnly ? 'true' : 'false' }}" data-test="attention-filter">{{ $this->attentionOnly ? __('annual_plans.live.attention_on') : __('annual_plans.live.attention') }}</x-button></div>
 
     <div class="flex flex-col gap-2.5">
         @forelse ($items as $item)

@@ -42,9 +42,9 @@
                 {{ $offerSubmit ? __('hr_recruitment.form_ui.footer_note_submit') : __('hr_recruitment.draft_help') }}
             </p>
             <div class="flex flex-wrap items-center gap-2">
-                <x-ui.button type="submit" :tone="$offerSubmit ? 'secondary' : 'primary'" wire:loading.attr="disabled" wire:target="save,saveAndSubmit">{{ __('hr_recruitment.save_draft') }}</x-ui.button>
+                <x-button type="submit" :variant="$offerSubmit ? 'quiet' : 'primary'" target="save,saveAndSubmit">{{ __('hr_recruitment.save_draft') }}</x-button>
                 @if ($offerSubmit)
-                    <x-ui.button tone="primary" icon="paper-airplane" wire:click="saveAndSubmit" wire:loading.attr="disabled" wire:target="save,saveAndSubmit">{{ $submitLabel ?? __('hr_recruitment.form_ui.save_and_submit') }}</x-ui.button>
+                    <x-button variant="primary" icon="paper-airplane" wire:click="saveAndSubmit" target="save,saveAndSubmit">{{ $submitLabel ?? __('hr_recruitment.form_ui.save_and_submit') }}</x-button>
                 @endif
             </div>
         </div>

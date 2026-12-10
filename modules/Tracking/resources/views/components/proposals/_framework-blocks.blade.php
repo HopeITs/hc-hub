@@ -30,7 +30,7 @@
 <div @class(['pp-blocks', 'pp-fw', 'pp-fw-capped' => $cap !== null])>
     @if ($showIndicators)
         <div class="pp-fw-card pp-fw-ind">
-            <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_indicators') }} · {{ count($node['indicators']) }}</b>@if ($canEdit)<x-ui.button tone="ghost" size="sm" type="button" class="pp-link" wire:click="$dispatch('add-indicator', { resultId: {{ $resultId }} })">+ {{ __('proposals.framework.add') }}</x-ui.button>@endif</div>
+            <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_indicators') }} · {{ count($node['indicators']) }}</b>@if ($canEdit)<x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click="$dispatch('add-indicator', { resultId: {{ $resultId }} })">+ {{ __('proposals.framework.add') }}</x-button>@endif</div>
             @if ($node['indicators'] === [])
                 <div class="pp-fw-empty">{{ __('proposals.framework.none_yet') }}</div>
             @else
@@ -57,7 +57,7 @@
                                     <span>{{ __('proposals.framework.no_centre_targets') }}</span>
                                 @endforelse
                                 @if ($canEditTargets)
-                                    <x-ui.button tone="ghost" size="sm" type="button" class="pp-link" wire:click.stop="openCentreTargets({{ $indicator['id'] }})" data-test="edit-centre-targets-{{ $indicator['id'] }}">{{ __('proposals.framework.edit_targets') }}</x-ui.button>
+                                    <x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click.stop="openCentreTargets({{ $indicator['id'] }})" data-test="edit-centre-targets-{{ $indicator['id'] }}">{{ __('proposals.framework.edit_targets') }}</x-button>
                                 @endif
                             </span>
                         @endif
@@ -74,7 +74,7 @@
                     $total = count($node['activities']);
                 @endphp
                 <div class="pp-fw-card pp-fw-list" x-data="{ all: false }">
-                    <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_activities') }} · {{ $total }}</b>@if ($canEdit)<x-ui.button tone="ghost" size="sm" type="button" class="pp-link" wire:click="openCreateModal({{ $resultId }})" data-test="add-child-result-{{ $resultId }}">+ {{ __('proposals.framework.add') }}</x-ui.button>@endif</div>
+                    <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_activities') }} · {{ $total }}</b>@if ($canEdit)<x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click="openCreateModal({{ $resultId }})" data-test="add-child-result-{{ $resultId }}">+ {{ __('proposals.framework.add') }}</x-button>@endif</div>
                     @forelse ($node['activities'] as $index => $activityId)
                         @php
                             $activity = $fw['activities'][$activityId];
@@ -105,7 +105,7 @@
                     $total = count($risks);
                 @endphp
                 <div class="pp-fw-card pp-fw-list" x-data="{ all: false }">
-                    <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_risks') }} · {{ $total }}</b>@if ($this->canManageRisks && in_array($node['type'], [\Modules\Tracking\Enums\ResultType::Outcome, \Modules\Tracking\Enums\ResultType::Output], true))<x-ui.button tone="ghost" size="sm" type="button" class="pp-link" wire:click="openRisks({{ $resultId }})" data-test="result-risks-{{ $resultId }}">+ {{ __('proposals.framework.add') }}</x-ui.button>@endif</div>
+                    <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_risks') }} · {{ $total }}</b>@if ($this->canManageRisks && in_array($node['type'], [\Modules\Tracking\Enums\ResultType::Outcome, \Modules\Tracking\Enums\ResultType::Output], true))<x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click="openRisks({{ $resultId }})" data-test="result-risks-{{ $resultId }}">+ {{ __('proposals.framework.add') }}</x-button>@endif</div>
                     @forelse ($risks as $index => $risk)
                         <div class="pp-fw-row" wire:key="risk-{{ $risk['id'] }}" @if ($cap !== null && $index >= $cap) x-show="all" x-cloak @endif>
                             <span @class(['pp-fw-score', 'pp-fw-score-'.$risk['level']]) title="{{ __('proposals.framework.risk_score_'.$risk['level']) }}">{{ __('proposals.framework.risk_letter_'.$risk['level']) }}</span>
@@ -130,7 +130,7 @@
                     $total = count($node['assumptions']);
                 @endphp
                 <div class="pp-fw-card pp-fw-list" x-data="{ all: false }">
-                    <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_assumptions') }} · {{ $total }}</b>@if ($canEdit)<x-ui.button tone="ghost" size="sm" type="button" class="pp-link" wire:click="openAssumption(null, {{ $resultId }})" data-test="add-assumption-{{ $resultId }}">+ {{ __('proposals.framework.add') }}</x-ui.button>@endif</div>
+                    <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_assumptions') }} · {{ $total }}</b>@if ($canEdit)<x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click="openAssumption(null, {{ $resultId }})" data-test="add-assumption-{{ $resultId }}">+ {{ __('proposals.framework.add') }}</x-button>@endif</div>
                     @forelse ($node['assumptions'] as $index => $assumption)
                         <div class="pp-fw-row pp-fw-row-asm" wire:key="asm-{{ $assumption['id'] }}" @if ($cap !== null && $index >= $cap) x-show="all" x-cloak @endif>
                             <span class="pp-fw-body">

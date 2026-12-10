@@ -279,10 +279,10 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
                 ]"
             />
             @can('funding-agreements.update')
-                <x-ui.button icon="pencil-square" wire:click="openAgreementEdit({{ $agreement->id }})" data-test="edit-agreement">{{ __('funding_agreements.edit_agreement') }}</x-ui.button>
+                <x-button variant="quiet" icon="pencil-square" wire:click="openAgreementEdit({{ $agreement->id }})" data-test="edit-agreement">{{ __('funding_agreements.edit_agreement') }}</x-button>
             @endcan
             @can('transfers.create')
-                <x-ui.button tone="primary" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-tranche">{{ __('funding_agreements.schedule_tranche') }}</x-ui.button>
+                <x-button variant="primary" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-tranche">{{ __('funding_agreements.schedule_tranche') }}</x-button>
             @endcan
         </x-slot:actions>
 

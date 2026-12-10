@@ -143,15 +143,15 @@
 
     <x-slot:actions>
         @if ($submitted !== null)
-            <x-ui.button tone="secondary" :href="route('hr.leave.show', $submitted)" wire:navigate data-test="view-submitted-leave">{{ __('hr_leave.ui.submitted.view') }}</x-ui.button>
-            <x-ui.button type="submit" tone="primary" data-test="close-submitted-leave">{{ __('hr_leave.ui.submitted.done') }}</x-ui.button>
+            <x-button variant="quiet" :href="route('hr.leave.show', $submitted)" wire:navigate data-test="view-submitted-leave">{{ __('hr_leave.ui.submitted.view') }}</x-button>
+            <x-button type="submit" variant="primary" data-test="close-submitted-leave">{{ __('hr_leave.ui.submitted.done') }}</x-button>
         @elseif ($confirmingRequest)
-            <x-ui.button type="button" tone="secondary" wire:click="backToRequestForm" data-test="back-to-leave-form">{{ __('common.back') }}</x-ui.button>
-            <x-ui.button type="submit" tone="primary" data-test="save-leave-request">
+            <x-button type="button" variant="quiet" wire:click="backToRequestForm" data-test="back-to-leave-form">{{ __('common.back') }}</x-button>
+            <x-button type="submit" variant="primary" data-test="save-leave-request">
                 {{ $editingLeaveRequestId === null ? __('hr_leave.ui.send_request') : __('common.save_changes') }}
-            </x-ui.button>
+            </x-button>
         @else
-            <x-ui.button type="submit" tone="primary" data-test="review-leave-request">{{ __('hr_leave.ui.review_request') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="review-leave-request">{{ __('hr_leave.ui.review_request') }}</x-button>
         @endif
     </x-slot:actions>
 </x-ui.modal>

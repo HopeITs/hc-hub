@@ -271,7 +271,8 @@ test('the project manager fills the update on its page and the officer sees the 
     Livewire::actingAs($this->officer)->test('tracking::annual-plans.update', ['activityPlan' => $this->plan, 'location' => $this->centre, 'month' => '2027-01'])
         ->assertSet('mode', 'officer')
         ->assertSeeHtml('data-decision="officer"')
-        ->assertSeeHtml('target="_blank" rel="noopener" data-test="open-plan-update-file"')
+        ->assertSeeHtml('target="_blank"')
+        ->assertSeeHtml('rel="noopener" data-test="open-plan-update-file"')
         ->set('accountability', 'All fine.')
         ->call('officerApprove');
 

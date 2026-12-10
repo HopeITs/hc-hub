@@ -27,7 +27,7 @@
         </div>
 
         <div>
-            <x-ui.button type="submit" tone="primary" icon="check" class="min-h-10 touch-manipulation" wire:loading.attr="disabled" wire:target="saveDefaultReviewers" data-test="save-default-reviewers">{{ __('notifications.admin.default_reviewers.save') }}</x-ui.button>
+            <x-button type="submit" variant="primary" icon="check" class="min-h-10 touch-manipulation" target="saveDefaultReviewers" data-test="save-default-reviewers">{{ __('notifications.admin.default_reviewers.save') }}</x-button>
         </div>
     </form>
 </details>

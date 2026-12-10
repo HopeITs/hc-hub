@@ -133,7 +133,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.birthday_choices'
 
                             <div class="flex flex-wrap items-end gap-2">
                                 <x-ui.form-input wire:model="picked.{{ $key }}" type="date" :label="__('hr_leave.calendar.birthday.chosen_date')" :min="$weekStart" :max="$weekEnd" class="min-w-44" />
-                                <x-ui.button type="button" tone="primary" wire:click="choose('{{ $key }}')" data-test="choose-birthday">{{ __('hr_leave.calendar.birthday.choose') }}</x-ui.button>
+                                <x-button type="button" variant="primary" wire:click="choose('{{ $key }}')" data-test="choose-birthday">{{ __('hr_leave.calendar.birthday.choose') }}</x-button>
                             </div>
                         @endif
                     </div>
@@ -150,8 +150,8 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.birthday_choices'
                         <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3" wire:key="birthday-team-{{ $choice->id }}">
                             <span class="text-sm">{{ __('hr_leave.calendar.birthday.team_row', ['name' => $choice->employee?->name, 'date' => $format($choice->chosen_date)]) }}</span>
                             <span class="flex gap-2">
-                                <x-ui.button type="button" tone="primary" size="sm" wire:click="decide({{ $choice->id }}, true)">{{ __('hr_leave.calendar.birthday.approve') }}</x-ui.button>
-                                <x-ui.button type="button" tone="secondary" size="sm" wire:click="decide({{ $choice->id }}, false)">{{ __('hr_leave.calendar.birthday.reject') }}</x-ui.button>
+                                <x-button type="button" variant="primary" size="sm" wire:click="decide({{ $choice->id }}, true)">{{ __('hr_leave.calendar.birthday.approve') }}</x-button>
+                                <x-button type="button" variant="quiet" size="sm" wire:click="decide({{ $choice->id }}, false)">{{ __('hr_leave.calendar.birthday.reject') }}</x-button>
                             </span>
                         </li>
                     @endforeach

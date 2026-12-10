@@ -52,8 +52,8 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-donor-button">
+        <x-button type="submit" variant="primary" data-test="save-donor-button">
             {{ $editing ? __('common.save_changes') : __('donors.create_donor') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>

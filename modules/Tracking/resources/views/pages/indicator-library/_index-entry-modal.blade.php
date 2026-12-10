@@ -42,13 +42,13 @@
                 @foreach ($this->existingEntries as $existing)
                     <li wire:key="existing-indicator-{{ $existing->id }}">
                         @if ($this->canWriteEntry())
-                            <x-ui.button type="button" tone="ghost" wire:click="pickExistingEntry({{ $existing->id }})">
+                            <x-button type="button" variant="ghost" wire:click="pickExistingEntry({{ $existing->id }})">
                                 <bdi>{{ $existing->name_ar }}</bdi>
                                 @if (filled($existing->name_en))
                                     <bdi>{{ $existing->name_en }}</bdi>
                                 @endif
                                 <bdi>{{ $existing->code }}</bdi>
-                            </x-ui.button>
+                            </x-button>
                         @else
                             <span>{{ $existing->localizedName() }} <bdi>{{ $existing->code }}</bdi></span>
                         @endif
@@ -197,9 +197,9 @@
 
     <x-slot:actions>
         @if ($this->canWriteEntry())
-        <x-ui.button type="submit" tone="primary" data-test="save-library-entry">
+        <x-button type="submit" variant="primary" data-test="save-library-entry">
             {{ $editingEntryId === null ? __('indicator_library.add_entry') : __('common.save_changes') }}
-        </x-ui.button>
+        </x-button>
         @endif
     </x-slot:actions>
 </x-ui.modal>

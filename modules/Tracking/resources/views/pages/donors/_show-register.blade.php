@@ -42,7 +42,7 @@
                         <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ $agreementRows->count() }}</span>
                     </h2>
                     @can('funding-agreements.create')
-                    <x-ui.button size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-button>
                     @endcan
                 </div>
 
@@ -68,9 +68,9 @@
                             <x-slot:actions>
                                 <td>
                                     <span class="flex items-center justify-end">
-                                        <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('funding-agreements.show', $agreementRow)" wire:navigate :aria-label="__('donors.view_agreement_for', ['name' => $agreementRow->proposal->name])" />
+                                        <x-button variant="ghost" size="icon" icon="eye" :href="route('funding-agreements.show', $agreementRow)" wire:navigate :aria-label="__('donors.view_agreement_for', ['name' => $agreementRow->proposal->name])"  />
                                         @can('funding-agreements.update')
-                                            <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openAgreementEdit({{ $agreementRow->id }})" :aria-label="__('common.edit_name', ['name' => $agreementRow->proposal->name])" data-test="edit-agreement-{{ $agreementRow->id }}" />
+                                            <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openAgreementEdit({{ $agreementRow->id }})" :aria-label="__('common.edit_name', ['name' => $agreementRow->proposal->name])" data-test="edit-agreement-{{ $agreementRow->id }}"  />
                                         @endcan
                                     </span>
                                 </td>
@@ -89,7 +89,7 @@
                             <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ $this->allTranches->count() }}</span>
                         </h2>
                         @if ($this->allTranches->isNotEmpty())
-                            <x-ui.button size="sm" icon="arrow-down-tray" class="min-h-10 touch-manipulation" wire:click="exportTranchesCsv" wire:loading.attr="disabled" wire:target="exportTranchesCsv" data-test="export-csv">{{ __('finance_tables.export_csv') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" icon="arrow-down-tray" class="min-h-10 touch-manipulation" wire:click="exportTranchesCsv" target="exportTranchesCsv" data-test="export-csv">{{ __('finance_tables.export_csv') }}</x-button>
                         @endif
                     </div>
 

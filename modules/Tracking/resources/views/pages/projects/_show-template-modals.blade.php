@@ -43,7 +43,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:target="saveTemplateLine" wire:loading.attr="disabled" data-test="template-line-save">{{ __('report_templates.tab.save') }}</x-ui.button>
+        <x-button type="submit" variant="primary" target="saveTemplateLine" data-test="template-line-save">{{ __('report_templates.tab.save') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -96,7 +96,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" wire:target="saveTemplateQuestion" wire:loading.attr="disabled" data-test="template-question-save">{{ __('common.save_changes') }}</x-ui.button>
+        <x-button type="submit" variant="primary" target="saveTemplateQuestion" data-test="template-question-save">{{ __('common.save_changes') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 

@@ -115,13 +115,13 @@
                                             @if ($deletingReadingId === $entry['reading']->id)
                                                 <span class="ms-auto inline-flex items-center gap-1.5 type-meta">
                                                     <span class="font-semibold text-primary dark:text-brand-text">{{ __('indicators.delete_this_reading') }}</span>
-                                                    <x-ui.button size="sm" tone="primary" class="min-h-7! px-2!" wire:click="deleteReading" data-test="confirm-delete-reading-{{ $entry['reading']->id }}">{{ __('common.delete') }}</x-ui.button>
-                                                    <x-ui.button size="sm" class="min-h-7! px-2!" wire:click="cancelDeleteReading">{{ __('common.cancel') }}</x-ui.button>
+                                                    <x-button size="sm" variant="primary" class="min-h-7! px-2!" wire:click="deleteReading" data-test="confirm-delete-reading-{{ $entry['reading']->id }}">{{ __('common.delete') }}</x-button>
+                                                    <x-button variant="quiet" size="sm" class="min-h-7! px-2!" wire:click="cancelDeleteReading">{{ __('common.cancel') }}</x-button>
                                                 </span>
                                             @else
                                                 <span class="ms-auto inline-flex items-center gap-0.5">
-                                                    @can('indicators.record')<x-ui.button tone="ghost" size="sm" icon="pencil-square" class="size-7!" wire:click="openEditReadingModal({{ $entry['reading']->id }})" :aria-label="__('indicators.edit_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="edit-reading-{{ $entry['reading']->id }}" />@endcan
-                                                    @can('indicators.record')<x-ui.button tone="ghost" size="sm" icon="trash" class="size-7!" wire:click="confirmDeleteReading({{ $entry['reading']->id }})" :aria-label="__('indicators.delete_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="delete-reading-{{ $entry['reading']->id }}" />@endcan
+                                                    @can('indicators.record')<x-button variant="ghost" size="sm" icon="pencil-square" class="size-7!" wire:click="openEditReadingModal({{ $entry['reading']->id }})" :aria-label="__('indicators.edit_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="edit-reading-{{ $entry['reading']->id }}"  />@endcan
+                                                    @can('indicators.record')<x-button variant="ghost" size="sm" icon="trash" class="size-7!" wire:click="confirmDeleteReading({{ $entry['reading']->id }})" :aria-label="__('indicators.delete_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="delete-reading-{{ $entry['reading']->id }}"  />@endcan
                                                 </span>
                                             @endif
                                         </div>
@@ -147,9 +147,9 @@
                         @if ($row['targets'] === [])
                             <div class="mt-3 flex flex-col items-center gap-3 rounded-lg border border-dashed border-secondary-light p-4 text-center">
                                 <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('indicators.no_targets_committed_against_this_indicator_yet') }}</p>
-                                <x-ui.button size="sm" tone="primary" icon="flag" :href="route('targets.index', ['indicator' => $indicator->id, 'create' => 1])" wire:navigate data-test="commit-target-for-indicator">
+                                <x-button size="sm" variant="primary" icon="flag" :href="route('targets.index', ['indicator' => $indicator->id, 'create' => 1])" wire:navigate data-test="commit-target-for-indicator">
                                     {{ __('indicators.commit_a_target') }}
-                                </x-ui.button>
+                                </x-button>
                             </div>
                         @else
                             <ul class="mt-3 max-h-96 space-y-2 overflow-y-auto">
@@ -257,13 +257,13 @@
 
             <x-slot:actions>
                 @if ($row['targets'] !== [])
-                    <x-ui.button icon="flag" :href="route('targets.index', ['indicator' => $indicator->id, 'create' => 1])" wire:navigate>
+                    <x-button variant="quiet" icon="flag" :href="route('targets.index', ['indicator' => $indicator->id, 'create' => 1])" wire:navigate>
                         {{ __('indicators.commit_a_target') }}
-                    </x-ui.button>
+                    </x-button>
                 @endif
-                @can('indicators.record')<x-ui.button type="button" tone="primary" icon="plus-circle" wire:click="openProgressModal({{ $indicator->id }})">
+                @can('indicators.record')<x-button type="button" variant="primary" icon="plus-circle" wire:click="openProgressModal({{ $indicator->id }})">
                     {{ __('indicators.log_reading') }}
-                </x-ui.button>@endcan
+                </x-button>@endcan
             </x-slot:actions>
         @endif
     </x-ui.modal>

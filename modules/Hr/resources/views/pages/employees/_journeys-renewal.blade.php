@@ -66,18 +66,18 @@
                 <div class="flex flex-wrap items-start gap-2 sm:justify-end">
                     @if ($key === 'decision')
                         @if ($data['can_decide'])
-                            <x-ui.button tone="primary" size="sm" icon="check" wire:click="decideRenew({{ $journey->id }})" data-test="renewal-renew">{{ __('hr_journeys.renewal.renew') }}</x-ui.button>
+                            <x-button variant="primary" size="sm" icon="check" wire:click="decideRenew({{ $journey->id }})" data-test="renewal-renew">{{ __('hr_journeys.renewal.renew') }}</x-button>
                             @if ($data['can_stop'])
-                                <x-ui.button size="sm" wire:click="askConfirm('stop', '{{ $journey->id }}')" data-test="renewal-stop">{{ __('hr_journeys.renewal.stop') }}</x-ui.button>
+                                <x-button variant="quiet" size="sm" wire:click="askConfirm('stop', '{{ $journey->id }}')" data-test="renewal-stop">{{ __('hr_journeys.renewal.stop') }}</x-button>
                             @endif
                         @elseif ($data['can_undo'])
-                            <x-ui.button tone="ghost" size="sm" wire:click="askConfirm('undo', '{{ $journey->id }}')" data-test="renewal-undo">{{ __('hr_journeys.undo') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" wire:click="askConfirm('undo', '{{ $journey->id }}')" data-test="renewal-undo">{{ __('hr_journeys.undo') }}</x-button>
                         @endif
                     @elseif ($key === 'successor')
                         @if ($data['contract_id'] && $canViewContracts)
-                            <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $data['contract_id'])" wire:navigate>{{ __('hr_journeys.renewal.open_contract') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $data['contract_id'])" wire:navigate>{{ __('hr_journeys.renewal.open_contract') }}</x-button>
                         @elseif ($data['can_renew_by_hand'] && $row['canRenew'])
-                            <x-ui.button size="sm" :href="route('hr.contracts.renew', $data['source_id'])" wire:navigate data-test="renewal-renew-by-hand">{{ __('hr_journeys.renewal.renew_by_hand') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" :href="route('hr.contracts.renew', $data['source_id'])" wire:navigate data-test="renewal-renew-by-hand">{{ __('hr_journeys.renewal.renew_by_hand') }}</x-button>
                         @endif
                     @endif
                 </div>

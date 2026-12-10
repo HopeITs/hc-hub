@@ -167,7 +167,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
 <x-desk.register class="admin-directory @container/directory" heading-id="hr-centers-heading" :title="__('hr_settings.titles.centers')" :count="$centers->total()" data-hr-centers>
     <x-slot:actions>
         @can('centers.export')
-            <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-centers">{{ __('common.export_excel') }}</x-ui.button>
+            <x-button variant="outline" icon="arrow-down-tray" wire:click="exportXlsx" target="exportXlsx" data-test="export-centers">{{ __('common.export_excel') }}</x-button>
         @endcan
     </x-slot:actions>
 
@@ -250,7 +250,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
                     </x-ui.data-table.cell>
                     <td class="px-3.5 py-2.5">
                         <span class="flex items-center justify-end">
-                            <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('hr.settings.centers.show', $center->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $center->name])" />
+                            <x-button variant="ghost" size="icon" icon="eye" :href="route('hr.settings.centers.show', $center->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $center->name])"  />
                         </span>
                     </td>
                 </tr>

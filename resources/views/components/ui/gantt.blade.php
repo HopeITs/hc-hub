@@ -169,30 +169,20 @@
     $options = ['explorer' => (bool) $explorer, 'groupBy' => $groupBy, 'tones' => $tones];
 
     $toolButton = 'grid size-8 place-items-center rounded-lg text-secondary-dark transition-colors hover:bg-board-head disabled:opacity-35 dark:text-ink dark:hover:bg-white/10';
-    $segment = 'inline-flex items-center rounded-lg border border-secondary-soft bg-white p-0.5 dark:border-white/15 dark:bg-transparent';
+    // hc-hr's toolbar: the chosen zoom or outline is a white tab on a soft shadow inside a surface track,
+    // as hc-hr's tab lists; a chosen filter chip is outlined in ink, not filled.
+    $segment = 'inline-flex items-center rounded-control bg-surface p-0.5';
     $segmentButton = 'rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-secondary-medium';
-    $segmentOn = 'bg-secondary-dark text-white shadow-sm dark:bg-ink dark:text-surface-0';
-    $segmentOff = 'text-secondary-medium hover:text-secondary-dark dark:text-ink-muted dark:hover:text-ink';
+    $segmentOn = 'bg-card text-ink shadow-e1';
+    $segmentOff = 'text-ink-2 hover:text-ink';
     $chip = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-secondary-medium';
-    $chipOn = 'border-secondary-dark bg-secondary-dark text-white dark:border-ink dark:bg-ink dark:text-surface-0';
-    $chipOff = 'border-secondary-soft text-secondary-medium hover:border-secondary-light hover:text-secondary-dark dark:border-white/15 dark:text-ink-muted dark:hover:text-ink';
+    $chipOn = 'border-ink bg-card text-ink';
+    $chipOff = 'border-line text-ink-2 hover:text-ink';
     $control = 'rounded-lg border border-secondary-soft bg-white px-2.5 py-1.5 text-xs text-secondary-dark dark:border-field-line dark:bg-surface-2 dark:text-ink';
     $menu = 'absolute end-0 top-full z-40 mt-1.5 origin-top-right rtl:origin-top-left rounded-xl border border-secondary-soft bg-white p-1.5 shadow-[0_8px_24px_rgba(16,24,40,0.12),0_2px_6px_rgba(16,24,40,0.06)] dark:border-white/15 dark:bg-surface-3 dark:shadow-raised';
     $menuItem = 'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10';
     $menuHeading = 'px-2.5 pt-2 pb-1 type-label text-secondary-medium dark:text-ink-muted';
     $inspectorLabel = 'type-label text-secondary-medium dark:text-ink-muted';
-
-    // Phase 6 (UI_SWITCH_TRACKING): hc-hr's toolbar. The chosen zoom or outline is a white tab on a soft
-    // shadow inside a surface track, as hc-hr's tab lists; the plain actions are hc-hr's own <x-button>.
-    $hcLook = (bool) config('ui-switch.tracking');
-
-    if ($hcLook) {
-        $segment = 'inline-flex items-center rounded-control bg-surface p-0.5';
-        $segmentOn = 'bg-card text-ink shadow-e1';
-        $segmentOff = 'text-ink-2 hover:text-ink';
-        $chipOn = 'border-ink bg-card text-ink';
-        $chipOff = 'border-line text-ink-2 hover:text-ink';
-    }
 @endphp
 
 <div
@@ -344,21 +334,10 @@
             @endforeach
         </div>
 
-        @if ($hcLook)
-            <div class="flex items-center gap-1">
-                <x-button variant="quiet" size="sm" icon="calendar" :loading="false" x-on:click="goToToday()" data-test="gantt-today">{{ __('ui.today') }}</x-button>
-                <x-button variant="quiet" size="sm" icon="expand" :loading="false" x-on:click="zoomToFit()" data-test="gantt-fit">{{ __('gantt.fit') }}</x-button>
-            </div>
-        @else
-            <div class="flex items-center gap-1">
-                <button type="button" x-on:click="goToToday()" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10">
-                    <span class="size-2 rounded-full bg-secondary-dark ring-2 ring-secondary-dark/20 dark:bg-ink dark:ring-white/25" aria-hidden="true"></span>{{ __('ui.today') }}
-                </button>
-                <button type="button" x-on:click="zoomToFit()" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10">
-                    <flux:icon.arrows-pointing-in variant="micro" class="size-3.5" />{{ __('gantt.fit') }}
-                </button>
-            </div>
-        @endif
+        <div class="flex items-center gap-1">
+            <x-button variant="quiet" size="sm" icon="calendar" :loading="false" x-on:click="goToToday()" data-test="gantt-today">{{ __('ui.today') }}</x-button>
+            <x-button variant="quiet" size="sm" icon="expand" :loading="false" x-on:click="zoomToFit()" data-test="gantt-fit">{{ __('gantt.fit') }}</x-button>
+        </div>
 
         <span class="h-5 w-px bg-board-line" aria-hidden="true"></span>
 
@@ -510,13 +489,7 @@
 
             {{-- Export --}}
             <div class="relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.stop="open = false">
-                @if ($hcLook)
-                    <x-button variant="outline" size="sm" icon="file" :loading="false" x-on:click="open = ! open" x-bind:aria-expanded="open" data-test="gantt-export">{{ __('gantt.export') }}</x-button>
-                @else
-                    <button type="button" x-on:click="open = ! open" class="inline-flex h-8 items-center gap-1.5 {{ $control }} font-semibold hover:border-secondary-light" x-bind:aria-expanded="open">
-                        <flux:icon.arrow-down-tray variant="micro" class="size-3.5" />{{ __('gantt.export') }}
-                    </button>
-                @endif
+                <x-button variant="outline" size="sm" icon="file" :loading="false" x-on:click="open = ! open" x-bind:aria-expanded="open" data-test="gantt-export">{{ __('gantt.export') }}</x-button>
                 <div x-show="open" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from" x-transition:leave="dk-menu-out" x-transition:leave-end="dk-menu-from" class="{{ $menu }} w-48">
                     <button type="button" x-on:click="open = false; exportCsv()" class="{{ $menuItem }}">{{ __('gantt.export_csv') }}</button>
                     <button type="button" x-on:click="open = false; printChart()" class="{{ $menuItem }}">{{ __('gantt.export_pdf') }}</button>

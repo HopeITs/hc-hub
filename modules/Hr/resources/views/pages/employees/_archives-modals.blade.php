@@ -49,7 +49,7 @@
                                 <option value="{{ $role }}">{{ __('hr_employees.archives.roles.'.$role) }}</option>
                             @endforeach
                         </select>
-                        <x-ui.button tone="ghost" size="sm" icon="x-mark" wire:click="removeGroupShare({{ $index }})" :aria-label="__('hr_employees.archives.remove_group')" />
+                        <x-button variant="ghost" size="sm" icon="x-mark" wire:click="removeGroupShare({{ $index }})" :aria-label="__('hr_employees.archives.remove_group')"  />
                     </span>
                 </div>
             @endforeach
@@ -72,7 +72,7 @@
                             <option value="{{ $role }}">{{ __('hr_employees.archives.roles.'.$role) }}</option>
                         @endforeach
                     </select>
-                    <x-ui.button tone="secondary" size="sm" icon="plus" wire:click="addGroupShare" data-test="share-add-group">{{ __('hr_employees.archives.add_group') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="plus" wire:click="addGroupShare" data-test="share-add-group">{{ __('hr_employees.archives.add_group') }}</x-button>
                 @endif
             </div>
             @error('groupValue') <p class="text-sm text-status-critical">{{ $message }}</p> @enderror

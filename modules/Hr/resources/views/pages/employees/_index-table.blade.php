@@ -17,7 +17,7 @@
     <x-ui.empty-state icon="users" :heading="__('hr_employees.empty.heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_employees.empty.body')">
         @if ($hasFilters)
             <x-slot:action>
-                <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         @endif
     </x-ui.empty-state>
@@ -86,10 +86,10 @@
                     @endphp
                     <span class="flex items-center justify-end gap-1">
                         @if ($employee->username)
-                            <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.employees.show', $employee->username)" wire:navigate :aria-label="__('common.view_name', ['name' => $employee->name])" />
+                            <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.employees.show', $employee->username)" wire:navigate :aria-label="__('common.view_name', ['name' => $employee->name])"  />
                         @endif
                         @if ($canUpdate)
-                            <x-ui.button tone="ghost" size="sm" icon="pencil-square" :href="route('hr.employees.edit', $employee->id)" wire:navigate :aria-label="__('common.edit_name', ['name' => $employee->name])" />
+                            <x-button variant="ghost" size="sm" icon="pencil-square" :href="route('hr.employees.edit', $employee->id)" wire:navigate :aria-label="__('common.edit_name', ['name' => $employee->name])"  />
                         @endif
                         @if ($hasMenu)
                             <x-ui.action-menu icon-only :label="__('common.more_actions_name', ['name' => $employee->name])">

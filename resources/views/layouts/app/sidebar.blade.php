@@ -10,8 +10,8 @@
      * it already has the sidebar, top bar, Ask bar, tour and the one live notification channel.
      */
     $inTab = \App\Support\Desk\DeskTab::current();
-    /* hc-hr's foundation (config/ui-switch.php) is scoped under html.ui-hr. */
-    $htmlClasses = implode(' ', array_keys(array_filter(['dk-in-tab' => $inTab, 'ui-hr' => config('ui-switch.foundation'), 'ui-shell' => config('ui-switch.shell')])));
+    /* hc-hr's look (ui-hr.css) is scoped under this class. */
+    $htmlClasses = trim(($inTab ? 'dk-in-tab ' : '').'ui-hr');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Enums\Locale::current()->direction() }}"@if ($htmlClasses !== '') class="{{ $htmlClasses }}"@endif>
@@ -46,7 +46,7 @@
                                         <form method="POST" action="{{ route('view-as-role.update') }}">
                                             @csrf
                                             <input type="hidden" name="role_id" value="" />
-                                            <x-ui.button type="submit" tone="neutral" size="sm" data-test="view-as-back">{{ __('access.view-as.back') }}</x-ui.button>
+                                            <x-button type="submit" variant="quiet" size="sm" data-test="view-as-back">{{ __('access.view-as.back') }}</x-button>
                                         </form>
                                     </x-slot:action>
                                 </x-ui.alert>
@@ -89,7 +89,7 @@
             <x-tour.overlay />
         @endunless
 
-        @if ($showsInbox && ! $inTab && config('ui-switch.shell'))
+        @if ($showsInbox && ! $inTab)
             {{-- hc-hr's keyboard shortcuts: "?" lists them, "g" then a letter opens a page (UI unification phase 3). --}}
             <x-ui.keyboard-shortcuts />
         @endif

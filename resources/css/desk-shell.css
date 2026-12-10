@@ -262,8 +262,6 @@
     /* Somar Sans inks ع 3.5px below the line's middle and EN 1.5px above it; the padding puts each glyph on the icons' centre line. */
     .dk-top .dk-top-lang [lang="ar"] { padding-bottom: 7px; }
     .dk-top .dk-top-lang [lang="en"] { padding-top: 3px; }
-    .dk-seg-theme svg { animation: dk-turn .4s cubic-bezier(.2, .8, .2, 1); }
-    @keyframes dk-turn { from { opacity: 0; transform: rotate(-70deg) scale(.6); } to { opacity: 1; transform: none; } }
 
     /* Tooltips: shown after a short hover rest or at once on keyboard focus, never over an open menu. */
     .dk-tip::after { content: attr(data-tip); position: absolute; z-index: 45; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -3px); padding: 5px 9px; border-radius: var(--radius-control); background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s, transform .12s; }

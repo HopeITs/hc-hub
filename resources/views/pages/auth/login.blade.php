@@ -86,10 +86,10 @@
                 <script src="{{ \App\Support\Turnstile::Origin }}/turnstile/v0/api.js" async defer></script>
             @endif
 
-            <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="login-button">
+            <x-button type="submit" variant="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="login-button">
                 <span x-show="! busy">{{ __('authentication.sign_in') }}</span>
                 <span x-show="busy" x-cloak>{{ __('authentication.signing_in') }}</span>
-            </x-ui.button>
+            </x-button>
         </form>
 
         @if (Route::has('password.request'))

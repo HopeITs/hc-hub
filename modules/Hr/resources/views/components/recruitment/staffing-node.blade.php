@@ -56,7 +56,7 @@
 
         @if ($node['actions'] !== [])
             <flux:dropdown position="bottom" align="end">
-                <x-ui.button tone="secondary" size="sm" icon-trailing="chevron-down">{{ __('hr_recruitment.team_staffing.open_request') }}</x-ui.button>
+                <x-button :loading="false" variant="quiet" size="sm" icon-trailing="chevron-down">{{ __('hr_recruitment.team_staffing.open_request') }}</x-button>
                 <flux:menu>
                     @foreach ($node['actions'] as $type => $action)
                         @if ($action['available'])

@@ -193,14 +193,14 @@ new class extends Component {
                             </div>
                             <div class="flex flex-wrap items-start gap-2 sm:justify-end">
                                 @if ($row->state === EmployeeEntitlement::STATE_REQUIRED)
-                                    <x-ui.button size="sm" icon="check" wire:click="markGranted({{ $row->id }})" data-test="ent-grant-{{ $row->id }}">{{ __('hr_entitlements.mark_granted') }}</x-ui.button>
+                                    <x-button variant="quiet" size="sm" icon="check" wire:click="markGranted({{ $row->id }})" data-test="ent-grant-{{ $row->id }}">{{ __('hr_entitlements.mark_granted') }}</x-button>
                                 @endif
                                 @if ($row->needs_review_at)
-                                    <x-ui.button tone="ghost" size="sm" wire:click="keep({{ $row->id }})">{{ __('hr_entitlements.keep') }}</x-ui.button>
+                                    <x-button variant="ghost" size="sm" wire:click="keep({{ $row->id }})">{{ __('hr_entitlements.keep') }}</x-button>
                                 @endif
                                 @if ($row->state !== EmployeeEntitlement::STATE_REVOKED)
                                     <x-ui.confirm-action :title="__('hr_entitlements.revoke_confirm')" confirm="revoke({{ $row->id }})" :confirm-label="__('hr_entitlements.revoke')" tone="danger">
-                                        <x-ui.button tone="ghost" size="sm">{{ __('hr_entitlements.revoke') }}</x-ui.button>
+                                        <x-button :loading="false" variant="ghost" size="sm">{{ __('hr_entitlements.revoke') }}</x-button>
                                     </x-ui.confirm-action>
                                 @endif
                             </div>
@@ -218,7 +218,7 @@ new class extends Component {
                         @endforeach
                     </x-ui.form-select>
                     <x-ui.form-input wire:model="note" :label="__('hr_entitlements.note')" maxlength="500" />
-                    <x-ui.button type="submit" data-test="ent-add-submit">{{ __('hr_entitlements.add') }}</x-ui.button>
+                    <x-button variant="quiet" type="submit" data-test="ent-add-submit">{{ __('hr_entitlements.add') }}</x-button>
                 </form>
             @endif
         </x-ui.panel>

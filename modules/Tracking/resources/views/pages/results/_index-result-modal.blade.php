@@ -101,8 +101,8 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-result-button">
+            <x-button type="submit" variant="primary" data-test="save-result-button">
                 {{ $editingResultId === null ? __('results_framework.add_result') : __('common.save_changes') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>

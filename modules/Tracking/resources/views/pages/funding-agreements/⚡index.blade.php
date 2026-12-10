@@ -316,15 +316,15 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreements')] class extends
                 @endif
 
                 @if ($this->hasAnyAgreement)
-                    <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportCsv" wire:loading.attr="disabled" wire:target="exportCsv" data-test="export-csv">
+                    <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-csv">
                         {{ __('finance_tables.export_csv') }}
-                    </x-ui.button>
+                    </x-button>
                 @endif
 
                 @can('funding-agreements.create')
-                <x-ui.button tone="primary" icon="plus" class="page-action page-action-primary" wire:click="openCreateModal" data-test="create-agreement-button" data-quick-create>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-agreement-button" data-quick-create>
                     {{ __('funding_agreements.record_agreement') }}
-                </x-ui.button>
+                </x-button>
                 @endcan
             </div>
         </x-slot:actions>
@@ -340,7 +340,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreements')] class extends
         @elseif ($this->rows->isEmpty())
             <x-ui.empty-state icon="banknotes" :heading="__('funding_agreements.no_matching_agreements')" :body="__('common.change_the_search_or_filters_and_try_again')">
                 <x-slot:action>
-                    <x-ui.button tone="action" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('finance_tables.filters_clear_all') }}</x-ui.button>
+                    <x-button variant="outline" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('finance_tables.filters_clear_all') }}</x-button>
                 </x-slot:action>
             </x-ui.empty-state>
         @else

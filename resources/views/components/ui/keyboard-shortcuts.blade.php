@@ -1,5 +1,5 @@
 {{--
-    hc-hr's keyboard shortcuts (UI unification phase 3, behind UI_SWITCH_SHELL).
+    hc-hr's keyboard shortcuts (UI unification phase 3).
     Rendered once per full page by the app layout (never inside a Desk tab: a
     tab hands its keys to this list); behaviour in resources/js/shortcuts.js.
 

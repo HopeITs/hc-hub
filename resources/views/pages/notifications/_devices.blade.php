@@ -32,9 +32,9 @@
         </p>
 
         <div x-show="state === 'available'" x-cloak>
-            <x-ui.button tone="primary" size="sm" icon="arrow-down-tray" x-on:click="$flux.modal('install-app').show()" aria-haspopup="dialog" data-test="install-app-button">
+            <x-button :loading="false" variant="primary" size="sm" icon="arrow-down-tray" x-on:click="$flux.modal('install-app').show()" aria-haspopup="dialog" data-test="install-app-button">
                 {{ __('notifications.app.install') }}
-            </x-ui.button>
+            </x-button>
         </div>
 
         {{-- No browser prompt: the steps for this device. --}}
@@ -99,13 +99,13 @@
 
         <div class="flex flex-wrap items-center gap-3">
             <span x-show="!(subscribed && known)">
-                <x-ui.button tone="primary" size="sm" icon="bell-alert" x-on:click="enable()" x-bind:disabled="busy || ['unsupported', 'insecure', 'ios_install'].includes(blocker())" data-test="push-enable">{{ __('notification_settings.device.enable') }}</x-ui.button>
+                <x-button :loading="false" variant="primary" size="sm" icon="bell-alert" x-on:click="enable()" x-bind:disabled="busy || ['unsupported', 'insecure', 'ios_install'].includes(blocker())" data-test="push-enable">{{ __('notification_settings.device.enable') }}</x-button>
             </span>
             <span x-show="subscribed && known" x-cloak>
-                <x-ui.button tone="secondary" size="sm" icon="bell-slash" x-on:click="disable()" x-bind:disabled="busy" data-test="push-disable">{{ __('notification_settings.device.disable') }}</x-ui.button>
+                <x-button :loading="false" variant="quiet" size="sm" icon="bell-slash" x-on:click="disable()" x-bind:disabled="busy" data-test="push-disable">{{ __('notification_settings.device.disable') }}</x-button>
             </span>
             <span x-show="permission === 'granted'" x-cloak>
-                <x-ui.button tone="ghost" size="sm" x-on:click="localTest($root.dataset.localTitle, $root.dataset.localBody)" data-test="push-local-test">{{ __('notification_settings.device.local_test') }}</x-ui.button>
+                <x-button :loading="false" variant="ghost" size="sm" x-on:click="localTest($root.dataset.localTitle, $root.dataset.localBody)" data-test="push-local-test">{{ __('notification_settings.device.local_test') }}</x-button>
             </span>
             <span x-show="busy" x-cloak class="{{ $muted_text }}" role="status">{{ __('notification_settings.device.working') }}</span>
         </div>
@@ -156,8 +156,8 @@
 
                 <div x-show="editing" x-cloak class="flex flex-wrap items-end gap-2">
                     <flux:input size="sm" x-model="name" maxlength="80" :aria-label="__('notification_settings.devices.name')" x-on:keydown.enter.prevent="$wire.renameDevice({{ $device->id }}, name).then((saved) => { if (saved) { editing = false } })" x-on:keydown.escape="editing = false" />
-                    <x-ui.button tone="primary" size="sm" x-on:click="$wire.renameDevice({{ $device->id }}, name).then((saved) => { if (saved) { editing = false } })">{{ __('notification_settings.devices.save') }}</x-ui.button>
-                    <x-ui.button tone="ghost" size="sm" x-on:click="editing = false">{{ __('common.cancel') }}</x-ui.button>
+                    <x-button :loading="false" variant="primary" size="sm" x-on:click="$wire.renameDevice({{ $device->id }}, name).then((saved) => { if (saved) { editing = false } })">{{ __('notification_settings.devices.save') }}</x-button>
+                    <x-button :loading="false" variant="ghost" size="sm" x-on:click="editing = false">{{ __('common.cancel') }}</x-button>
                 </div>
                 @error('device.'.$device->id) <p class="text-sm text-status-critical" role="alert">{{ $message }}</p> @enderror
 
@@ -171,9 +171,9 @@
                         {{ __('notification_settings.devices.urgent_only') }}
                     </label>
                     <span class="flex flex-wrap items-center gap-1">
-                        <x-ui.button tone="ghost" size="sm" icon="pencil" x-on:click="editing = true" :aria-label="__('notification_settings.devices.rename_label', ['name' => $name])">{{ __('notification_settings.devices.rename') }}</x-ui.button>
-                        <x-ui.button tone="ghost" size="sm" icon="paper-airplane" wire:click="testDevice({{ $device->id }})" :disabled="! $pushConfigured" :aria-label="__('notification_settings.devices.test_label', ['name' => $name])">{{ __('notification_settings.devices.test') }}</x-ui.button>
-                        <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirmRemoveDevice({{ $device->id }})" :aria-label="__('notification_settings.devices.remove_label', ['name' => $name])" data-device-remove="{{ $device->id }}">{{ __('notification_settings.devices.remove') }}</x-ui.button>
+                        <x-button :loading="false" variant="ghost" size="sm" icon="pencil" x-on:click="editing = true" :aria-label="__('notification_settings.devices.rename_label', ['name' => $name])">{{ __('notification_settings.devices.rename') }}</x-button>
+                        <x-button variant="ghost" size="sm" icon="paper-airplane" wire:click="testDevice({{ $device->id }})" :disabled="! $pushConfigured" :aria-label="__('notification_settings.devices.test_label', ['name' => $name])">{{ __('notification_settings.devices.test') }}</x-button>
+                        <x-button variant="ghost" size="sm" icon="trash" wire:click="confirmRemoveDevice({{ $device->id }})" :aria-label="__('notification_settings.devices.remove_label', ['name' => $name])" data-device-remove="{{ $device->id }}">{{ __('notification_settings.devices.remove') }}</x-button>
                     </span>
                 </div>
             </li>
@@ -199,7 +199,7 @@
                 @endforeach
             </x-ui.form-select>
         </div>
-        <x-ui.button tone="primary" size="sm" icon="paper-airplane" x-on:click="$wire.sendTest(subscriptionId)" wire:loading.attr="disabled" wire:target="sendTest" data-test="send-test">{{ __('notification_settings.test.send') }}</x-ui.button>
+        <x-button :loading="false" variant="primary" size="sm" icon="paper-airplane" x-on:click="$wire.sendTest(subscriptionId)" target="sendTest" data-test="send-test">{{ __('notification_settings.test.send') }}</x-button>
     </div>
 
     <div role="status" aria-live="polite" data-test-result>

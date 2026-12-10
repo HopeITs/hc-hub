@@ -96,10 +96,10 @@
                                 :class="selected?.kind === 'cv' ? 'bg-selection' : 'bg-white dark:bg-surface-1'">
                                 <label for="cvYears" class="sr-only">{{ $t('cv_years_label') }}</label>
                                 <span class="flex items-center gap-1">
-                                    <x-ui.button tone="ghost" size="sm" icon="minus" x-on:click="cvYears = Math.max(0, cvYears - 1)" :aria-label="$t('fewer_years')" />
+                                    <x-button :loading="false" variant="ghost" size="sm" icon="minus" x-on:click="cvYears = Math.max(0, cvYears - 1)" :aria-label="$t('fewer_years')"  />
                                     <input id="cvYears" type="number" dir="ltr" min="0" max="50" x-model.number="cvYears"
                                            class="w-10 rounded-control border-neutral-300 px-1 py-1 text-center text-body tabular-nums sm:w-12 focus:border-primary focus:ring-2 focus:ring-neutral-200">
-                                    <x-ui.button tone="ghost" size="sm" icon="plus" x-on:click="cvYears = Math.min(50, cvYears + 1)" :aria-label="$t('more_years')" />
+                                    <x-button :loading="false" variant="ghost" size="sm" icon="plus" x-on:click="cvYears = Math.min(50, cvYears + 1)" :aria-label="$t('more_years')"  />
                                 </span>
                                 <span class="mt-0.5 block text-small font-normal text-secondary-medium dark:text-ink-muted">{{ $t('cv_years_label') }}</span>
                             </th>

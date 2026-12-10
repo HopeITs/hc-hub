@@ -31,7 +31,7 @@
 <div class="grid gap-y-5" data-attendance-month-panel="{{ $pEmployee->id }}">
     @unless ($own)
         <div>
-            <x-ui.button tone="ghost" size="sm" icon="chevron-left" class="rtl:rotate-180" wire:click="closeMonth" data-test="attendance-back">{{ __('hr_attendance.timesheets.back') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" icon="chevron-left" class="rtl:rotate-180" wire:click="closeMonth" data-test="attendance-back">{{ __('hr_attendance.timesheets.back') }}</x-button>
         </div>
     @endunless
 
@@ -44,9 +44,9 @@
             </div>
         </div>
         @if ($pBlocked)
-            <x-ui.button size="sm" icon="printer" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-print-blocked">{{ __('hr_attendance.timesheets.print') }}</x-ui.button>
+            <x-button variant="quiet" :loading="false" size="sm" icon="printer" disabled title="{{ __('hr_attendance.timesheets.print-blocked') }}" data-test="attendance-print-blocked">{{ __('hr_attendance.timesheets.print') }}</x-button>
         @else
-            <x-ui.button size="sm" icon="printer" target="_blank" :href="route('hr.attendance.print', ['month' => $month, 'employees' => [$pEmployee->id]])" data-test="attendance-print-person">{{ __('hr_attendance.timesheets.print') }}</x-ui.button>
+            <x-button variant="quiet" :wire:navigate="false" size="sm" icon="printer" target="_blank" :href="route('hr.attendance.print', ['month' => $month, 'employees' => [$pEmployee->id]])" data-test="attendance-print-person">{{ __('hr_attendance.timesheets.print') }}</x-button>
         @endif
     </div>
 
@@ -175,10 +175,10 @@
                 </p>
             </div>
             <div class="flex w-full gap-2 sm:w-auto">
-                <x-ui.button class="flex-1" icon="check" wire:click="answerDay('worked')" data-test="attendance-answer-worked">{{ __('hr_attendance.timesheets.yes') }}</x-ui.button>
-                <x-ui.button class="flex-1" icon="x-mark" wire:click="answerDay('absent')" data-test="attendance-answer-absent">{{ __('hr_attendance.timesheets.no') }}</x-ui.button>
+                <x-button variant="quiet" class="flex-1" icon="check" wire:click="answerDay('worked')" data-test="attendance-answer-worked">{{ __('hr_attendance.timesheets.yes') }}</x-button>
+                <x-button variant="quiet" class="flex-1" icon="x-mark" wire:click="answerDay('absent')" data-test="attendance-answer-absent">{{ __('hr_attendance.timesheets.no') }}</x-button>
                 @if ($selected['decision'])
-                    <x-ui.button tone="ghost" icon="trash" wire:click="clearDecision" data-test="attendance-clear-decision">{{ __('hr_attendance.timesheets.remove') }}</x-ui.button>
+                    <x-button variant="ghost" icon="trash" wire:click="clearDecision" data-test="attendance-clear-decision">{{ __('hr_attendance.timesheets.remove') }}</x-button>
                 @endif
             </div>
         </div>
@@ -195,12 +195,12 @@
                 <p class="text-sm {{ $muted }}">{{ __('hr_attendance.timesheets.confirmed-by', ['name' => $pRecord->approver?->name ?? '—', 'date' => $pRecord->approved_at?->format('d/m/Y')]) }}</p>
             @elseif ($pCan['approve'])
                 <div>
-                    <x-ui.button tone="primary" icon="check" wire:click="approveMonth({{ $pEmployee->id }})" data-test="attendance-approve">{{ __('hr_attendance.timesheets.confirm-month') }}</x-ui.button>
+                    <x-button variant="primary" icon="check" wire:click="approveMonth({{ $pEmployee->id }})" data-test="attendance-approve">{{ __('hr_attendance.timesheets.confirm-month') }}</x-button>
                 </div>
                 <p class="max-w-prose text-sm {{ $muted }}">{{ __('hr_attendance.timesheets.confirm-why') }}</p>
             @elseif ($pCan['confirm'])
                 <div>
-                    <x-ui.button tone="primary" icon="check" wire:click="confirmMonth({{ $pEmployee->id }})" data-test="attendance-confirm">{{ __('hr_attendance.timesheets.confirm-own') }}</x-ui.button>
+                    <x-button variant="primary" icon="check" wire:click="confirmMonth({{ $pEmployee->id }})" data-test="attendance-confirm">{{ __('hr_attendance.timesheets.confirm-own') }}</x-button>
                 </div>
             @elseif ($pTotals['to_decide'] > 0 && $pCan['decide'])
                 <p class="text-sm {{ $muted }}">{{ __('hr_attendance.timesheets.answer-first') }}</p>
@@ -208,11 +208,11 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             @if ($pCan['lock'])
-                <x-ui.button size="sm" icon="lock-closed" wire:click="lockMonth({{ $pEmployee->id }})" data-test="attendance-lock">{{ __('hr_attendance.workflow.lock') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="lock-closed" wire:click="lockMonth({{ $pEmployee->id }})" data-test="attendance-lock">{{ __('hr_attendance.workflow.lock') }}</x-button>
             @endif
             @if ($pCan['reopen'])
                 <x-ui.confirm-action :title="__('hr_attendance.workflow.reopen') . '?'" confirm="reopenMonth({{ $pEmployee->id }})" :confirm-label="__('hr_attendance.workflow.reopen')" tone="neutral">
-                    <x-ui.button size="sm" data-test="attendance-reopen">{{ __('hr_attendance.workflow.reopen') }}</x-ui.button>
+                    <x-button variant="quiet" :loading="false" size="sm" data-test="attendance-reopen">{{ __('hr_attendance.workflow.reopen') }}</x-button>
                 </x-ui.confirm-action>
             @endif
         </div>
@@ -227,7 +227,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <a class="text-sm font-semibold underline" target="_blank" href="{{ route('hr.attendance.signed', $pRecord->id) }}">{{ __('hr_attendance.workflow.signed-view') }}</a>
                         @if ($pCan['signed'])
-                            <x-ui.button tone="ghost" size="sm" wire:click="removeSigned" data-test="attendance-signed-remove">{{ __('hr_attendance.workflow.signed-remove') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" wire:click="removeSigned" data-test="attendance-signed-remove">{{ __('hr_attendance.workflow.signed-remove') }}</x-button>
                         @endif
                     </div>
                 @else
@@ -236,7 +236,7 @@
                 @if ($pCan['signed'])
                     <x-ui.form-file wire:model="signedFile" :label="__('hr_attendance.workflow.signed-upload')" :help="__('hr_attendance.workflow.signed-help')" accept=".pdf,.jpg,.jpeg,.png" />
                     <div>
-                        <x-ui.button size="sm" wire:click="saveSigned" data-test="attendance-signed-save">{{ __('hr_attendance.workflow.signed-attach') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" wire:click="saveSigned" data-test="attendance-signed-save">{{ __('hr_attendance.workflow.signed-attach') }}</x-button>
                     </div>
                 @endif
             </div>

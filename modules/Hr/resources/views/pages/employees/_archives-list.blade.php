@@ -27,17 +27,17 @@
             <td class="{{ $muted }}">{{ $folder->updated_at?->translatedFormat(__('formats.date')) }}</td>
             <td>
                 <span class="flex items-center justify-end gap-1">
-                    <x-ui.button tone="ghost" size="sm" icon="eye" :href="route($routeName, ['folder' => $folder->id])" wire:navigate :aria-label="__('common.view_name', ['name' => $folder->name])" />
+                    <x-button variant="ghost" size="sm" icon="eye" :href="route($routeName, ['folder' => $folder->id])" wire:navigate :aria-label="__('common.view_name', ['name' => $folder->name])"  />
                     @if ($manage)
                         @can('share', $folder)
-                            <x-ui.button tone="ghost" size="sm" icon="user-plus" wire:click="openShare({{ $folder->id }})" :aria-label="__('hr_employees.archives.share')" />
+                            <x-button variant="ghost" size="sm" icon="user-plus" wire:click="openShare({{ $folder->id }})" :aria-label="__('hr_employees.archives.share')"  />
                         @endcan
                         @unless ($folder->is_policy_library)
-                            <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openRename('folder', {{ $folder->id }})" :aria-label="__('hr_employees.archives.rename')" />
+                            <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="openRename('folder', {{ $folder->id }})" :aria-label="__('hr_employees.archives.rename')"  />
                         @endunless
                     @endif
                     @if ($canDeleteFolder)
-                        <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirmDelete('folder', {{ $folder->id }})" :aria-label="__('common.delete_name', ['name' => $folder->name])" />
+                        <x-button variant="ghost" size="sm" icon="trash" wire:click="confirmDelete('folder', {{ $folder->id }})" :aria-label="__('common.delete_name', ['name' => $folder->name])"  />
                     @endif
                 </span>
             </td>
@@ -62,16 +62,16 @@
             <td>
                 <span class="flex items-center justify-end gap-1">
                     @if ($previewable)
-                        <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.archives.files.preview', $file->id)" target="_blank" :aria-label="__('common.view_name', ['name' => $file->name])" />
+                        <x-button :wire:navigate="false" variant="ghost" size="sm" icon="eye" :href="route('hr.archives.files.preview', $file->id)" target="_blank" :aria-label="__('common.view_name', ['name' => $file->name])"  />
                     @endif
                     @can('archives.download')
-                        <x-ui.button tone="ghost" size="sm" icon="arrow-down-tray" :href="route('hr.archives.files.download', $file->id)" :aria-label="__('hr_employees.archives.download')" />
+                        <x-button :wire:navigate="false" variant="ghost" size="sm" icon="arrow-down-tray" :href="route('hr.archives.files.download', $file->id)" :aria-label="__('hr_employees.archives.download')"  />
                     @endcan
                     @if ($canManageHere)
-                        <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openRename('file', {{ $file->id }})" :aria-label="__('hr_employees.archives.rename')" />
+                        <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="openRename('file', {{ $file->id }})" :aria-label="__('hr_employees.archives.rename')"  />
                     @endif
                     @if ($canDeleteHere)
-                        <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirmDelete('file', {{ $file->id }})" :aria-label="__('common.delete_name', ['name' => $file->name])" />
+                        <x-button variant="ghost" size="sm" icon="trash" wire:click="confirmDelete('file', {{ $file->id }})" :aria-label="__('common.delete_name', ['name' => $file->name])"  />
                     @endif
                 </span>
             </td>

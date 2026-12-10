@@ -66,26 +66,26 @@
                 <div class="flex flex-wrap items-center gap-2">
                     {{-- Maker-checker: the author changes and submits; a second person approves (see ReportPolicy). --}}
                     @can('update', $report)
-                        <x-ui.button size="sm" icon="pencil-square" wire:click="openEditModal({{ $report->id }})" data-test="edit-report-button">{{ __('reports.edit_report') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openEditModal({{ $report->id }})" data-test="edit-report-button">{{ __('reports.edit_report') }}</x-button>
                     @endcan
                     @can('delete', $report)
-                        <x-ui.button size="sm" icon="trash" wire:click="confirmDeleteReport({{ $report->id }})" data-test="delete-report-button">{{ __('reports.delete_report') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="trash" wire:click="confirmDeleteReport({{ $report->id }})" data-test="delete-report-button">{{ __('reports.delete_report') }}</x-button>
                     @endcan
 
                     @can('submit', $report)
-                        <x-ui.button size="sm" tone="primary" icon="paper-airplane" wire:click="submitForReview" data-test="submit-for-review-button">{{ __('reports.submit_for_review') }}</x-ui.button>
+                        <x-button size="sm" variant="primary" icon="paper-airplane" wire:click="submitForReview" data-test="submit-for-review-button">{{ __('reports.submit_for_review') }}</x-button>
                     @endcan
 
                     @can('approve', $report)
-                        <x-ui.button size="sm" tone="primary" icon="check" wire:click="approve" data-test="approve-button">{{ __('reports.approve') }}</x-ui.button>
+                        <x-button size="sm" variant="primary" icon="check" wire:click="approve" data-test="approve-button">{{ __('reports.approve') }}</x-button>
                     @endcan
 
                     @can('returnToDraft', $report)
-                        <x-ui.button size="sm" icon="arrow-uturn-left" class="rtl:[&_svg]:-scale-x-100" wire:click="returnToDraft" data-test="return-to-draft-button">{{ __('reports.return_to_draft') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="arrow-uturn-left" class="rtl:[&_svg]:-scale-x-100" wire:click="returnToDraft" data-test="return-to-draft-button">{{ __('reports.return_to_draft') }}</x-button>
                     @endcan
 
                     @if (! $report->is_seen_by_meal && auth()->user()->can('markSeen', $report))
-                        <x-ui.button size="sm" icon="eye" wire:click="markSeenByMeal" data-test="mark-seen-button">{{ __('reports.mark_seen_by_meal') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="eye" wire:click="markSeenByMeal" data-test="mark-seen-button">{{ __('reports.mark_seen_by_meal') }}</x-button>
                     @endif
                 </div>
             </div>

@@ -23,7 +23,7 @@
                         @endforeach
                     </ul>
                     <x-slot:action>
-                        <x-ui.button type="button" size="sm" icon="arrow-path" wire:click="reloadApproveModal" wire:loading.attr="disabled" wire:target="reloadApproveModal" data-test="approve-reload-button">{{ __('proposals.reload') }}</x-ui.button>
+                        <x-button variant="quiet" type="button" size="sm" icon="arrow-path" wire:click="reloadApproveModal" target="reloadApproveModal" data-test="approve-reload-button">{{ __('proposals.reload') }}</x-button>
                     </x-slot:action>
                 </x-ui.alert>
             @endif
@@ -116,8 +116,8 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="approveProposal,approveFile" :disabled="! $showApproveModal || ($this->approvalPreview === [] && $this->approvalLocations['approved'] + $this->approvalLocations['waiting'] + $this->approvalLocations['wait'] === 0)" data-test="confirm-approve-button">
+            <x-button type="submit" variant="primary" target="approveProposal,approveFile" :disabled="! $showApproveModal || ($this->approvalPreview === [] && $this->approvalLocations['approved'] + $this->approvalLocations['waiting'] + $this->approvalLocations['wait'] === 0)" data-test="confirm-approve-button">
                 {{ __('proposals.approve_proposal') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>

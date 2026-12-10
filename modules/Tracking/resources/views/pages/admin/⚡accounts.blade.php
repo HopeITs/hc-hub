@@ -191,15 +191,15 @@ new #[Layout('layouts::desk'), Title('titles.accounts')] class extends Component
                 />
 
                 @if ($this->hasAnyAccount)
-                    <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportCsv" wire:loading.attr="disabled" wire:target="exportCsv" data-test="export-csv">
+                    <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-csv">
                         {{ __('finance_tables.export_csv') }}
-                    </x-ui.button>
+                    </x-button>
                 @endif
 
                 @can('accounts.create')
-                    <x-ui.button tone="primary" icon="plus" class="page-action page-action-primary" wire:click="openCreateModal" data-test="create-account-button" data-quick-create>
+                    <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-account-button" data-quick-create>
                         {{ __('accounts.open_account') }}
-                    </x-ui.button>
+                    </x-button>
                 @endcan
             </div>
         </x-slot:actions>

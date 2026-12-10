@@ -219,10 +219,10 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.index')] class extends
 
     <x-slot:actions>
         @can('employees.export')
-            <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportCsv" wire:loading.attr="disabled" wire:target="exportCsv" data-test="export-employees">{{ __('hr_employees.actions.export') }}</x-ui.button>
+            <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-employees">{{ __('hr_employees.actions.export') }}</x-button>
         @endcan
         @can('employees.create')
-            <x-ui.button tone="primary" icon="plus" :href="route('hr.employees.create')" wire:navigate data-test="create-employee-button" data-quick-create>{{ __('hr_employees.actions.add') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" :href="route('hr.employees.create')" wire:navigate data-test="create-employee-button" data-quick-create>{{ __('hr_employees.actions.add') }}</x-button>
         @endcan
     </x-slot:actions>
 

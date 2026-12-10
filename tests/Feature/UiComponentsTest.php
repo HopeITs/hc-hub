@@ -125,78 +125,57 @@ test('the user chip shows name role and email', function () {
         ->and($html)->toContain('layla@example.com');
 });
 
-test('the ui button renders one tone per variant', function (string $tone, string $expected, string $dataTone) {
-    $html = Blade::render('<x-ui.button :tone="$tone">Go</x-ui.button>', ['tone' => $tone]);
+test('the button renders one class per variant', function (string $variant) {
+    $html = Blade::render('<x-button :variant="$variant">Go</x-button>', ['variant' => $variant]);
 
-    expect($html)->toContain($expected)
-        ->and($html)->toContain('data-tone="'.$dataTone.'"');
+    expect($html)->toContain('hc-btn--'.$variant);
+})->with(['primary', 'outline', 'quiet', 'ghost', 'ink', 'danger', 'link']);
+
+test('the button renders one class per size, md being the default', function (string $size, string $expected) {
+    $html = Blade::render('<x-button :size="$size" icon="trash" aria-label="Go">Go</x-button>', ['size' => $size]);
+
+    expect($html)->toContain($expected);
 })->with([
-    'primary' => ['primary', 'bg-primary!', 'primary'],
-    'neutral' => ['neutral', 'bg-white!', 'neutral'],
-    'secondary alias' => ['secondary', 'bg-white!', 'neutral'],
-    'ghost' => ['ghost', 'bg-transparent!', 'ghost'],
-    'danger' => ['danger', 'data-ui-button', 'danger'],
-    'inverse' => ['inverse', 'bg-secondary-dark!', 'inverse'],
+    'sm' => ['sm', 'hc-btn--sm'],
+    'lg' => ['lg', 'hc-btn--lg'],
+    'icon' => ['icon', 'hc-btn--icon'],
 ]);
 
-test('the ui button renders one size per variant', function (string $size, string $dataSize) {
-    $html = Blade::render('<x-ui.button :size="$size" aria-label="Go">Go</x-ui.button>', ['size' => $size]);
-
-    expect($html)->toContain('data-size="'.$dataSize.'"');
-})->with([
-    'sm' => ['sm', 'sm'],
-    'xs alias' => ['xs', 'sm'],
-    'md' => ['md', 'md'],
-    'lg' => ['lg', 'lg'],
-    'icon' => ['icon', 'icon'],
-]);
-
-test('an icon-only ui button carries its aria-label, from label or aria-label', function () {
-    $fromLabel = Blade::render('<x-ui.button size="icon" icon="trash" label="Delete row" />');
-    $fromAttribute = Blade::render('<x-ui.button size="icon" icon="trash" aria-label="Delete row" />');
+test('an icon-only button carries its aria-label, from label or aria-label', function () {
+    $fromLabel = Blade::render('<x-button size="icon" icon="trash" label="Delete row" />');
+    $fromAttribute = Blade::render('<x-button size="icon" icon="trash" aria-label="Delete row" />');
 
     expect($fromLabel)->toContain('aria-label="Delete row"')
         ->and($fromAttribute)->toContain('aria-label="Delete row"')
-        ->and($fromAttribute)->toContain('data-size="icon"');
+        ->and($fromAttribute)->toContain('hc-btn--icon');
 });
 
-test('an icon-only ui button without a label is rejected', function () {
+test('an icon-only button without a label is rejected', function () {
     try {
-        Blade::render('<x-ui.button size="icon" icon="trash" />');
+        Blade::render('<x-button size="icon" icon="trash" />');
 
-        $this->fail('Expected an icon-only x-ui.button to require a label.');
+        $this->fail('Expected an icon-only x-button to require a label.');
     } catch (ViewException $exception) {
         expect($exception->getMessage())->toContain('needs a label or aria-label');
     }
 });
 
-test('the ui button rejects an unknown size', function () {
+test('the button rejects an unknown size', function () {
     try {
-        Blade::render('<x-ui.button size="huge">Go</x-ui.button>');
+        Blade::render('<x-button size="huge">Go</x-button>');
 
-        $this->fail('Expected x-ui.button to reject the size [huge].');
+        $this->fail('Expected x-button to reject the size [huge].');
     } catch (ViewException $exception) {
-        expect($exception->getMessage())->toContain('Unknown x-ui.button size [huge].');
+        expect($exception->getMessage())->toContain('Unknown x-button size [huge].');
     }
 });
 
-test('the ui button rejects an unknown tone', function () {
-    try {
-        Blade::render('<x-ui.button tone="rainbow">Go</x-ui.button>');
+test('a heroicon name shows as its line icon, and one without a line icon stays a heroicon', function () {
+    $mapped = Blade::render('<x-button icon="pencil-square">Edit</x-button>');
+    $kept = Blade::render('<x-button icon="finger-print">Verify</x-button>');
 
-        $this->fail('Expected x-ui.button to reject the tone [rainbow].');
-    } catch (ViewException $exception) {
-        $causes = [];
-
-        for ($cause = $exception->getPrevious(); $cause !== null; $cause = $cause->getPrevious()) {
-            $causes[] = $cause;
-        }
-
-        expect($causes)->toContainOnlyInstancesOf(Throwable::class)
-            ->and(array_filter($causes, fn (Throwable $cause): bool => $cause instanceof InvalidArgumentException))
-            ->not->toBeEmpty()
-            ->and($exception->getMessage())->toContain('Unknown x-ui.button tone [rainbow].');
-    }
+    expect($mapped)->toContain('data-icon="pen"')
+        ->and($kept)->toContain('data-flux-icon');
 });
 
 test('the header filter select renders the programs dropdown instead of a native select', function () {
@@ -590,7 +569,7 @@ test('the modal shell pins a titled header and a footer with cancel around a sub
             <p>Body copy</p>
 
             <x-slot:actions>
-                <x-ui.button type="submit" tone="primary" data-test="save-project-button">Create project</x-ui.button>
+                <x-button type="submit" variant="primary" data-test="save-project-button">Create project</x-button>
             </x-slot:actions>
         </x-ui.modal>
     BLADE));
@@ -738,8 +717,8 @@ test('a danger confirmation carries a red mark and a red action wired to its met
         ->and(trim($xpath->query('//h2')->item(0)->textContent))->toBe('Delete this risk?')
         ->and(trim($xpath->query('//*[contains(@class, "modal-shell-description")]')->item(0)->textContent))->toBe('The risk and its mitigation notes are removed.')
         ->and($action->getAttribute('wire:click'))->toBe('deleteRisk')
-        ->and($action->getAttribute('class'))->toContain('bg-primary!')
-        ->and(trim($action->textContent))->toBe('Delete risk')
+        ->and($action->getAttribute('class'))->toContain('hc-btn--primary')
+        ->and(trim($xpath->query('.//bdi', $action)->item(0)->textContent))->toBe('Delete risk')
         ->and($xpath->query('//*[contains(@class, "modal-shell-body")]')->length)->toBe(0);
 });
 
@@ -753,7 +732,7 @@ test('a neutral confirmation uses a grey mark and the dark action', function () 
     BLADE));
 
     expect($xpath->query('//*[@data-confirm-mark and contains(@class, "confirm-mark-neutral")]')->length)->toBe(1)
-        ->and($xpath->query('//*[@data-test="confirm-archive-project"]')->item(0)->getAttribute('class'))->toContain('bg-secondary-dark!')
+        ->and($xpath->query('//*[@data-test="confirm-archive-project"]')->item(0)->getAttribute('class'))->toContain('hc-btn--ink')
         ->and(trim($xpath->query('//*[contains(@class, "modal-shell-body")]')->item(0)->textContent))->toBe('Kept with the project');
 });
 
@@ -1045,7 +1024,7 @@ test('the skeleton loading recipe is wired into the thirteen list pages', functi
 ]);
 
 test('an icon-only button shows its label as a tooltip without per-page code', function () {
-    $html = Blade::render('<x-ui.button size="icon" icon="trash" label="Delete row" />');
+    $html = Blade::render('<x-button size="icon" icon="trash" label="Delete row" />');
 
     expect($html)->toContain('data-flux-tooltip')
         ->and($html)->toContain('Delete row')
@@ -1053,8 +1032,8 @@ test('an icon-only button shows its label as a tooltip without per-page code', f
 });
 
 test('an icon-only button can opt out of the tooltip or replace its text', function () {
-    $off = Blade::render('<x-ui.button size="icon" icon="trash" label="Delete row" :tooltip="false" />');
-    $custom = Blade::render('<x-ui.button size="icon" icon="trash" label="Delete row" tooltip="Remove" />');
+    $off = Blade::render('<x-button size="icon" icon="trash" label="Delete row" :tooltip="false" />');
+    $custom = Blade::render('<x-button size="icon" icon="trash" label="Delete row" tooltip="Remove" />');
 
     expect($off)->not->toContain('data-flux-tooltip')
         ->and($custom)->toContain('data-flux-tooltip')
@@ -1062,7 +1041,7 @@ test('an icon-only button can opt out of the tooltip or replace its text', funct
 });
 
 test('a labelled button gets no tooltip', function () {
-    $html = Blade::render('<x-ui.button>Save</x-ui.button>');
+    $html = Blade::render('<x-button>Save</x-button>');
 
     expect($html)->not->toContain('data-flux-tooltip');
 });

@@ -309,25 +309,25 @@ new #[Layout('layouts::desk'), Title('titles.proposals')] class extends Componen
 
                         @if ($this->donorFilterName !== null)
                             <x-tracking::funding.filter-row :label="__('funding_agreements.donor')" on :watch="['donor']" :models="['donor']" x-show="anyFilled(['donor'])">
-                                <x-ui.button tone="ghost" size="sm" type="button" x-on:click="pick('donor', '')" class="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-funding-soft ps-3 pe-2 text-xs font-semibold text-funding transition-colors hover:bg-funding hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:text-ink dark:hover:text-surface-0" aria-label="{{ __('proposals.remove_donor_filter', ['name' => $this->donorFilterName]) }}" data-donor-chip>
+                                <x-button :loading="false" variant="ghost" size="sm" type="button" x-on:click="pick('donor', '')" class="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-funding-soft ps-3 pe-2 text-xs font-semibold text-funding transition-colors hover:bg-funding hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:text-ink dark:hover:text-surface-0" aria-label="{{ __('proposals.remove_donor_filter', ['name' => $this->donorFilterName]) }}" data-donor-chip>
                                     {{ __('proposals.funded_by', ['name' => $this->donorFilterName]) }}
                                     <flux:icon.x-mark variant="micro" class="size-3.5" />
-                                </x-ui.button>
+                                </x-button>
                             </x-tracking::funding.filter-row>
                         @endif
                     </x-tracking::funding.filters>
                 @endif
 
                 @if ($this->hasAnyProposal)
-                    <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportCsv" wire:loading.attr="disabled" wire:target="exportCsv" data-test="export-csv">
+                    <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-csv">
                         {{ __('finance_tables.export_csv') }}
-                    </x-ui.button>
+                    </x-button>
                 @endif
 
                 @can('create', Modules\Tracking\Models\Proposal::class)
-                <x-ui.button tone="primary" icon="plus" class="page-action page-action-primary" wire:click="openCreateModal" data-test="create-proposal-button" data-quick-create>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-proposal-button" data-quick-create>
                     {{ __('proposals.add_proposal') }}
-                </x-ui.button>
+                </x-button>
                 @endcan
             </div>
         </x-slot:actions>

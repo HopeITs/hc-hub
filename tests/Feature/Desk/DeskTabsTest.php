@@ -8,7 +8,7 @@ test('a page opened in a desk tab is drawn without its own frame', function () {
 
     $this->actingAs($user)->get(route('admin.evidence-types.index', [DeskTab::Param => '1']))
         ->assertOk()
-        ->assertSee('class="dk-in-tab"', false)
+        ->assertSee('class="dk-in-tab ui-hr"', false)
         ->assertSee('data-desk-tab-page', false)
         ->assertDontSee('data-side-nav', false)
         ->assertDontSee('data-desk-top-bar', false)

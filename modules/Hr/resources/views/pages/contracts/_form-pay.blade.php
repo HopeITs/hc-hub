@@ -59,11 +59,11 @@
                         <x-ui.form-input wire:model="tiers.{{ $tierIndex }}.condition_en" :label="__('hr_contracts.fields.condition_en')" maxlength="255" dir="ltr" required />
                         <x-ui.form-input wire:model="tiers.{{ $tierIndex }}.condition_ar" :label="__('hr_contracts.fields.condition_ar')" maxlength="255" dir="rtl" required />
                         <x-ui.form-input wire:model="tiers.{{ $tierIndex }}.amount" :label="__('hr_contracts.fields.amount')" type="number" min="0" step="any" dir="ltr" required />
-                        <x-ui.button tone="ghost" icon="trash" wire:click="removeTier({{ $tierIndex }})" :aria-label="__('common.delete')" />
+                        <x-button variant="ghost" icon="trash" wire:click="removeTier({{ $tierIndex }})" :aria-label="__('common.delete')"  />
                     </div>
                 @endforeach
                 <div>
-                    <x-ui.button icon="plus" wire:click="addTier" data-test="add-tier">{{ __('hr_contracts.actions.add_tier') }}</x-ui.button>
+                    <x-button variant="quiet" icon="plus" wire:click="addTier" data-test="add-tier">{{ __('hr_contracts.actions.add_tier') }}</x-button>
                 </div>
             </div>
         @endunless

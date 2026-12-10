@@ -50,10 +50,10 @@
     <x-slot:actions>
         @if ($bulk === 'reject')
             <x-ui.confirm-action :title="__('hr_recruitment.applicant_ui.decisions.bulk_confirm')" confirm="applyBulk" :confirm-label="__('hr_recruitment.applicant_ui.decisions.bulk_apply')" tone="danger">
-                <x-ui.button type="button" tone="inverse">{{ __('hr_recruitment.applicant_ui.decisions.bulk_apply') }}</x-ui.button>
+                <x-button :loading="false" type="button" variant="outline">{{ __('hr_recruitment.applicant_ui.decisions.bulk_apply') }}</x-button>
             </x-ui.confirm-action>
         @else
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="applyBulk">{{ $bulk === 'tags' ? __('hr_recruitment.applicant_ui.tags.bulk_apply') : __('hr_recruitment.applicant_ui.profile_reviews.bulk_apply') }}</x-ui.button>
+            <x-button type="submit" variant="primary" target="applyBulk">{{ $bulk === 'tags' ? __('hr_recruitment.applicant_ui.tags.bulk_apply') : __('hr_recruitment.applicant_ui.profile_reviews.bulk_apply') }}</x-button>
         @endif
     </x-slot:actions>
 </x-ui.modal>
@@ -73,7 +73,7 @@
                         <option value="{{ $color }}">{{ __('hr_recruitment.applicant_ui.tags.colors.'.$color) }}</option>
                     @endforeach
                 </x-ui.form-select>
-                <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="createTag">{{ __('hr_recruitment.applicant_ui.tags.create') }}</x-ui.button>
+                <x-button type="submit" variant="primary" target="createTag">{{ __('hr_recruitment.applicant_ui.tags.create') }}</x-button>
             </form>
             @foreach (['tagName', 'tagKind', 'tagColor'] as $field)
                 @error($field)<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
@@ -96,8 +96,8 @@
                                     @endforeach
                                 </x-ui.form-select>
                                 <span class="flex gap-1">
-                                    <x-ui.button type="submit" tone="primary" size="sm">{{ __('hr_recruitment.applicant_ui.tags.save') }}</x-ui.button>
-                                    <x-ui.button tone="ghost" size="sm" wire:click="cancelRename">{{ __('hr_recruitment.applicant_ui.cancel') }}</x-ui.button>
+                                    <x-button type="submit" variant="primary" size="sm">{{ __('hr_recruitment.applicant_ui.tags.save') }}</x-button>
+                                    <x-button variant="ghost" size="sm" wire:click="cancelRename">{{ __('hr_recruitment.applicant_ui.cancel') }}</x-button>
                                 </span>
                                 @foreach (['renameName', 'renameKind', 'renameColor'] as $field)
                                     @error($field)<p class="text-sm text-status-critical sm:col-span-4">{{ $message }}</p>@enderror
@@ -110,11 +110,11 @@
                             </span>
                             <span class="flex gap-1">
                                 @if ($managed->trashed())
-                                    <x-ui.button tone="ghost" size="sm" wire:click="restoreTag({{ $managed->id }})">{{ __('hr_recruitment.applicant_ui.tags.restore') }}<span class="sr-only">: {{ $managed->name }}</span></x-ui.button>
+                                    <x-button variant="ghost" size="sm" wire:click="restoreTag({{ $managed->id }})">{{ __('hr_recruitment.applicant_ui.tags.restore') }}<span class="sr-only">: {{ $managed->name }}</span></x-button>
                                 @else
-                                    <x-ui.button tone="ghost" size="sm" wire:click="beginRename({{ $managed->id }})">{{ __('hr_recruitment.applicant_ui.tags.rename') }}<span class="sr-only">: {{ $managed->name }}</span></x-ui.button>
+                                    <x-button variant="ghost" size="sm" wire:click="beginRename({{ $managed->id }})">{{ __('hr_recruitment.applicant_ui.tags.rename') }}<span class="sr-only">: {{ $managed->name }}</span></x-button>
                                     <x-ui.confirm-action :title="__('hr_recruitment.applicant_ui.tags.delete_confirm')" confirm="deleteTag({{ $managed->id }})" :confirm-label="__('hr_recruitment.applicant_ui.tags.delete')" tone="danger">
-                                        <x-ui.button tone="ghost" size="sm">{{ __('hr_recruitment.applicant_ui.tags.delete') }}<span class="sr-only">: {{ $managed->name }}</span></x-ui.button>
+                                        <x-button :loading="false" variant="ghost" size="sm">{{ __('hr_recruitment.applicant_ui.tags.delete') }}<span class="sr-only">: {{ $managed->name }}</span></x-button>
                                     </x-ui.confirm-action>
                                 @endif
                             </span>

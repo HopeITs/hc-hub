@@ -7,7 +7,7 @@
 
 <div class="flex flex-col gap-4" data-report-template>
     @if (auth()->user()->can('report-templates.manage'))
-        <x-ui.button tone="ghost" :href="route('report-templates.index', ['focus' => 'placement'])" wire:navigate>{{ __('report_templates.placement_review') }}</x-ui.button>
+        <x-button variant="ghost" :href="route('report-templates.index', ['focus' => 'placement'])" wire:navigate>{{ __('report_templates.placement_review') }}</x-button>
     @endif
     @if ($this->reportTemplateOptions->count() > 1)
         <x-ui.form-select wire:model.live="selectedReportTemplate" :label="__('report_templates.placement_template')" :value="(string) $this->reportTemplate?->id" data-test="template-selector">
@@ -23,9 +23,9 @@
                     <span class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('report_templates.tab.template_status') }}</span>
                     <x-ui.enum-badge :case="$templateItems['template']['status']" data-test="template-status" />
                     @if ($canManageTemplate && $templateItems['template']['confirmableCount'] > 0)
-                        <x-ui.button tone="ghost" size="sm" icon="check-circle" wire:click="selectAllPendingTemplateLines" wire:target="selectAllPendingTemplateLines" wire:loading.attr="disabled" data-test="template-select-all">{{ __('report_templates.tab.select_all') }}</x-ui.button>
+                        <x-button variant="ghost" size="sm" icon="check-circle" wire:click="selectAllPendingTemplateLines" target="selectAllPendingTemplateLines" data-test="template-select-all">{{ __('report_templates.tab.select_all') }}</x-button>
                         <span class="type-meta tabular-nums text-secondary-medium dark:text-ink-muted" aria-live="polite">{{ trans_choice('report_templates.tab.selected_count', $selectedCount, ['count' => $selectedCount]) }}</span>
-                        <x-ui.button tone="primary" size="sm" icon="check" wire:click="askConfirmReportTemplate" wire:target="askConfirmReportTemplate" wire:loading.attr="disabled" :disabled="$selectedCount === 0" data-test="template-confirm-button">{{ __('report_templates.tab.confirm_selected') }}</x-ui.button>
+                        <x-button variant="primary" size="sm" icon="check" wire:click="askConfirmReportTemplate" target="askConfirmReportTemplate" :disabled="$selectedCount === 0" data-test="template-confirm-button">{{ __('report_templates.tab.confirm_selected') }}</x-button>
                     @endif
                 </div>
             </x-slot:toolbar>
@@ -156,28 +156,26 @@
                                                 <x-ui.data-table.cell>
                                                     <span class="flex items-center justify-end gap-1">
                                                         @if ($line['status'] !== \Modules\Tracking\Enums\ReportTemplateLineStatus::Retired)
-                                                            <x-ui.button
-                                                                tone="ghost"
+                                                            <x-button
+                                                                variant="ghost"
                                                                 size="sm"
                                                                 icon="pencil-square"
                                                                 wire:click="openTemplateLineModal({{ $line['id'] }})"
-                                                                wire:target="openTemplateLineModal({{ $line['id'] }})"
-                                                                wire:loading.attr="disabled"
+                                                                target="openTemplateLineModal({{ $line['id'] }})"
                                                                 :aria-label="__('report_templates.tab.edit_line', ['name' => $line['name']])"
                                                                 data-test="template-edit-line-{{ $line['id'] }}"
-                                                            />
+                                                             />
                                                         @endif
                                                         @if ($line['status'] === \Modules\Tracking\Enums\ReportTemplateLineStatus::Confirmed)
-                                                            <x-ui.button
-                                                                tone="ghost"
+                                                            <x-button
+                                                                variant="ghost"
                                                                 size="sm"
                                                                 icon="stop-circle"
                                                                 wire:click="askRetireTemplateLine({{ $line['id'] }})"
-                                                                wire:target="askRetireTemplateLine({{ $line['id'] }})"
-                                                                wire:loading.attr="disabled"
+                                                                target="askRetireTemplateLine({{ $line['id'] }})"
                                                                 :aria-label="__('report_templates.tab.retire_line', ['name' => $line['name']])"
                                                                 data-test="template-retire-line-{{ $line['id'] }}"
-                                                            />
+                                                             />
                                                         @endif
                                                     </span>
                                                 </x-ui.data-table.cell>

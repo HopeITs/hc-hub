@@ -39,9 +39,9 @@
                             @if (in_array($step['key'], ['welcome', 'announce'], true))
                                 <x-hr::employees.message-template-menu :employee="$conversion->employee" />
                             @elseif ($step['key'] === 'account' && ! $step['done'] && ($state['canCreateLoginAccount'] ?? false))
-                                <x-ui.button size="sm" icon="user-plus" wire:click="createLoginAccount" wire:loading.attr="disabled" data-test="create-login-account">{{ __('hr_journeys.onboarding.create_account') }}</x-ui.button>
+                                <x-button variant="quiet" size="sm" icon="user-plus" wire:click="createLoginAccount" data-test="create-login-account">{{ __('hr_journeys.onboarding.create_account') }}</x-button>
                             @elseif ($step['url'] !== null)
-                                <x-ui.button size="sm" tone="secondary" :href="$step['url']">{{ $step['done'] ? __($t.'open') : __($t.'fix') }}</x-ui.button>
+                                <x-button :wire:navigate="false" size="sm" variant="quiet" :href="$step['url']">{{ $step['done'] ? __($t.'open') : __($t.'fix') }}</x-button>
                             @endif
                         </div>
                     </li>

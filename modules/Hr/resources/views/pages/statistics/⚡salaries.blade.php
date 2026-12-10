@@ -92,7 +92,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.salaries')] class ext
     @endif
 
     <x-slot:actions>
-        <x-ui.button icon="chart-pie" :href="route('hr.statistics.general')" wire:navigate>{{ __('hr_statistics.titles.general') }}</x-ui.button>
+        <x-button variant="quiet" icon="chart-pie" :href="route('hr.statistics.general')" wire:navigate>{{ __('hr_statistics.titles.general') }}</x-button>
     </x-slot:actions>
 
     @if (! $this->mayReadPay)

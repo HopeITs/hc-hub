@@ -69,7 +69,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicant')] cla
         </x-slot:meta>
         <x-slot:actions>
             @if ($profile['mayErase'] && ! $applicant->anonymized_at)
-                <x-ui.button tone="secondary" icon="shield-exclamation" wire:click="$set('showErasure', true)">{{ __('hr_recruitment.hub.applicants.erasure_title') }}</x-ui.button>
+                <x-button variant="quiet" icon="shield-exclamation" wire:click="$set('showErasure', true)">{{ __('hr_recruitment.hub.applicants.erasure_title') }}</x-button>
             @endif
         </x-slot:actions>
     </x-ui.detail-header>
@@ -107,13 +107,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicant')] cla
                         <p class="type-label {{ $muted }}">{{ __('hr_recruitment.applicant_ui.profile.next_step') }}</p>
                         <div class="mt-2">
                             @if ($current->status === Stage::Shortlisted && $profile['per'][$current->id]['canSchedule'] && Route::has('hr.recruitment.interviews.create'))
-                                <x-ui.button tone="primary" class="w-full" :href="route('hr.recruitment.interviews.create', ['applicationId' => $current->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.interviews.schedule') }}</x-ui.button>
+                                <x-button variant="primary" class="w-full" :href="route('hr.recruitment.interviews.create', ['applicationId' => $current->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.interviews.schedule') }}</x-button>
                             @elseif ($current->status === Stage::Selected && $profile['per'][$current->id]['canCreateOffer'] && Route::has('hr.recruitment.offers.create'))
-                                <x-ui.button tone="primary" class="w-full" :href="route('hr.recruitment.offers.create', ['applicationId' => $current->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.create') }}</x-ui.button>
+                                <x-button variant="primary" class="w-full" :href="route('hr.recruitment.offers.create', ['applicationId' => $current->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.create') }}</x-button>
                             @elseif ($current->status === Stage::InterviewScheduled)
                                 <p class="text-sm">{{ __('hr_recruitment.applicant_ui.profile.awaiting_interview') }}</p>
                             @elseif ($nextTarget)
-                                <x-ui.button tone="primary" class="w-full" wire:click="beginStatusChange({{ $current->id }}, '{{ $nextTarget }}')">{{ __('hr_recruitment.applicant_ui.decisions.actions.'.$nextTarget) }}</x-ui.button>
+                                <x-button variant="primary" class="w-full" wire:click="beginStatusChange({{ $current->id }}, '{{ $nextTarget }}')">{{ __('hr_recruitment.applicant_ui.decisions.actions.'.$nextTarget) }}</x-button>
                             @else
                                 <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.applicant_ui.profile.no_action') }}</p>
                             @endif

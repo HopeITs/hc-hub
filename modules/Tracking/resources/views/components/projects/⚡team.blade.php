@@ -156,7 +156,7 @@ new class extends Component {
     <x-ui.panel :title="__('projects.team.title')" :subtitle="__('projects.team.subtitle')" :count="$current->count()">
         @if ($canManage)
             <x-slot:toolbar>
-                <x-ui.button tone="primary" size="sm" icon="user-plus" wire:click="openAddModal" data-test="team-add-button">{{ __('projects.team.add') }}</x-ui.button>
+                <x-button variant="primary" size="sm" icon="user-plus" wire:click="openAddModal" data-test="team-add-button">{{ __('projects.team.add') }}</x-button>
             </x-slot:toolbar>
         @endif
 
@@ -177,7 +177,7 @@ new class extends Component {
                                         <span class="italic">{{ __('projects.team.inferred') }}</span>
                                     @endif
                                     @if ($canManage && $member->role !== \Modules\Tracking\Enums\ProjectMemberRole::Owner)
-                                        <x-ui.button tone="ghost" size="sm" wire:click="askEnd({{ $member->id }})" data-test="team-end-{{ $member->id }}">{{ __('projects.team.end') }}</x-ui.button>
+                                        <x-button variant="ghost" size="sm" wire:click="askEnd({{ $member->id }})" data-test="team-end-{{ $member->id }}">{{ __('projects.team.end') }}</x-button>
                                     @endif
                                 </div>
                             </li>
@@ -231,7 +231,7 @@ new class extends Component {
             @endif
 
             <x-slot:actions>
-                <x-ui.button type="submit" tone="primary" data-test="team-add-submit">{{ __('projects.team.add') }}</x-ui.button>
+                <x-button type="submit" variant="primary" data-test="team-add-submit">{{ __('projects.team.add') }}</x-button>
             </x-slot:actions>
         </x-ui.modal>
 

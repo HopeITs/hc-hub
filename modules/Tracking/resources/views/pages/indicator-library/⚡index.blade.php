@@ -98,9 +98,9 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
 <x-desk.register class="@container/directory" heading-id="indicator-library-heading" :title="__('titles.indicator_library')" :count="$this->entries->count()">
     @can('create', LibraryIndicator::class)
         <x-slot:actions>
-            <x-ui.button tone="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-library-entry" data-quick-create>
+            <x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-library-entry" data-quick-create>
                 {{ __('indicator_library.add_entry') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     @endcan
 
@@ -119,7 +119,7 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
             </x-ui.header-filter-select>
 
             <div class="contents" x-data="{ open: @js($level !== '' || $measure !== '' || $collector !== '' || $english !== '') }">
-                <x-ui.button tone="action" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('indicator_library.more_filters') }}</x-ui.button>
+                <x-button :loading="false" variant="outline" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('indicator_library.more_filters') }}</x-button>
 
                 <div class="contents" x-show="open" x-cloak>
                     <x-ui.header-filter-select :label="__('indicator_library.level')" wire:model.live="level" :value="$level">
@@ -164,9 +164,9 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
         >
             <x-slot:action>
                 @if ($filtersAreActive)
-                    <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                 @elseif (auth()->user()->can('create', LibraryIndicator::class))
-                    <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal">{{ __('indicator_library.add_entry') }}</x-ui.button>
+                    <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('indicator_library.add_entry') }}</x-button>
                 @endif
             </x-slot:action>
         </x-ui.empty-state>

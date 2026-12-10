@@ -6,7 +6,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2.5">
         <h2 class="text-lg font-bold">{{ __('annual_plans.milestones.title') }}</h2>
         @if ($canManageMilestones)
-            <x-ui.button wire:click="openMilestoneModal" icon="plus">{{ __('annual_plans.milestones.add') }}</x-ui.button>
+            <x-button variant="quiet" wire:click="openMilestoneModal" icon="plus">{{ __('annual_plans.milestones.add') }}</x-button>
         @endif
     </div>
     @forelse ($this->milestones as $milestone)
@@ -19,11 +19,11 @@
             <x-ui.chip tone="neutral">{{ __('annual_plans.milestones.'.$milestone->status()) }}</x-ui.chip>
             @if ($canManageMilestones)
                 @if ($milestone->measure === 'checkpoint')
-                    <x-ui.button size="sm" wire:click="completeMilestone({{ $milestone->id }}, {{ $milestone->completed_at ? 'false' : 'true' }})">{{ $milestone->completed_at ? __('annual_plans.milestones.reopen') : __('annual_plans.milestones.complete') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" wire:click="completeMilestone({{ $milestone->id }}, {{ $milestone->completed_at ? 'false' : 'true' }})">{{ $milestone->completed_at ? __('annual_plans.milestones.reopen') : __('annual_plans.milestones.complete') }}</x-button>
                 @endif
-                <x-ui.button size="sm" icon="plus" wire:click="openMilestoneTaskModal({{ $milestone->id }})" data-test="milestone-add-task-{{ $milestone->id }}">{{ __('annual_plans.milestones.add_task') }}</x-ui.button>
-                <x-ui.button size="sm" wire:click="openMilestoneModal({{ $milestone->id }})">{{ __('common.edit') }}</x-ui.button>
-                <x-ui.button size="sm" wire:click="confirmDeleteMilestone({{ $milestone->id }})">{{ __('common.delete') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="plus" wire:click="openMilestoneTaskModal({{ $milestone->id }})" data-test="milestone-add-task-{{ $milestone->id }}">{{ __('annual_plans.milestones.add_task') }}</x-button>
+                <x-button variant="quiet" size="sm" wire:click="openMilestoneModal({{ $milestone->id }})">{{ __('common.edit') }}</x-button>
+                <x-button variant="quiet" size="sm" wire:click="confirmDeleteMilestone({{ $milestone->id }})">{{ __('common.delete') }}</x-button>
             @endif
         </div>
         @if ($milestone->tasks->isNotEmpty())
@@ -64,7 +64,7 @@
             @endif
         </div>
     @endif
-    <x-slot:actions><x-ui.button type="submit" tone="primary">{{ __('common.save') }}</x-ui.button></x-slot:actions>
+    <x-slot:actions><x-button type="submit" variant="primary">{{ __('common.save') }}</x-button></x-slot:actions>
 </x-ui.modal>
 
 <x-ui.modal wire:model="showMilestoneTaskModal" :title="__('annual_plans.milestones.add_task')" submit="saveMilestoneTask">
@@ -79,7 +79,7 @@
             </x-ui.form-multiselect>
         </div>
     @endif
-    <x-slot:actions><x-ui.button type="submit" tone="primary" data-test="save-milestone-task">{{ __('common.save') }}</x-ui.button></x-slot:actions>
+    <x-slot:actions><x-button type="submit" variant="primary" data-test="save-milestone-task">{{ __('common.save') }}</x-button></x-slot:actions>
 </x-ui.modal>
 
 <x-ui.confirm-modal

@@ -29,9 +29,9 @@
 
 @if ($noteAction !== null && ! $noteAction['disabled'])
     <div class="pp-row-acts">
-        <x-ui.button tone="ghost" size="sm" type="button" wire:click="openNegotiationModal" data-test="history-add-note">
+        <x-button variant="ghost" size="sm" type="button" wire:click="openNegotiationModal" data-test="history-add-note">
             <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ $noteAction['label'] }}
-        </x-ui.button>
+        </x-button>
     </div>
 @endif
 
@@ -65,10 +65,10 @@
         @endforeach
         @if ($this->statusNotes->count() > 4)
             <div>
-                <x-ui.button tone="ghost" size="sm" x-on:click="all = ! all" x-bind:aria-expanded="all.toString()" data-test="history-show-all">
+                <x-button :loading="false" variant="ghost" size="sm" x-on:click="all = ! all" x-bind:aria-expanded="all.toString()" data-test="history-show-all">
                     <span x-show="! all">{{ __('proposals.sections.show_all', ['count' => $this->statusNotes->count()]) }}</span>
                     <span x-show="all" x-cloak>{{ __('proposals.sections.show_fewer') }}</span>
-                </x-ui.button>
+                </x-button>
             </div>
         @endif
     </div>
@@ -150,14 +150,14 @@
                                 @if ($row['seenAt'] !== null)
                                     <span class="pp-pill pp-pill-ink" data-reviewer-state="seen" title="{{ __('proposals.reviewer_seen_on', ['date' => $row['seenAt']->translatedFormat(__('formats.date'))]) }}">{{ __('proposals.reviewer_seen_on', ['date' => $row['seenAt']->translatedFormat(__('formats.date'))]) }}</span>
                                 @elseif ($row['isMine'] && ! $group['isOpen'])
-                                    <x-ui.button tone="primary" size="sm" type="button" wire:click="markReviewed({{ $row['id'] }})" wire:loading.attr="disabled" wire:target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-ui.button>
+                                    <x-button variant="primary" size="sm" type="button" wire:click="markReviewed({{ $row['id'] }})" target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-button>
                                 @else
                                     <span class="pp-pill" data-reviewer-state="unseen">{{ __('proposals.reviewer_not_seen') }}</span>
                                 @endif
                                 @if ($canManageReviewers && $row['isRemovable'])
-                                    <x-ui.button tone="ghost" size="sm" type="button" wire:click="confirmRemoveReviewer({{ $row['id'] }})" aria-label="{{ __('proposals.remove_reviewer_name', ['name' => $reviewerName]) }}" data-remove-reviewer="{{ $row['id'] }}">
+                                    <x-button variant="ghost" size="sm" type="button" wire:click="confirmRemoveReviewer({{ $row['id'] }})" aria-label="{{ __('proposals.remove_reviewer_name', ['name' => $reviewerName]) }}" data-remove-reviewer="{{ $row['id'] }}">
                                         <flux:icon.trash variant="micro" class="size-4" aria-hidden="true" />
-                                    </x-ui.button>
+                                    </x-button>
                                 @endif
                             </span>
                             @if ($row['isMine'] && $group['isOpen'])
@@ -165,9 +165,9 @@
                                     <label class="sr-only" for="reviewer-note-{{ $row['id'] }}">{{ __('proposals.reviewer_note') }}</label>
                                     <textarea id="reviewer-note-{{ $row['id'] }}" wire:model="reviewerNotes.{{ $row['id'] }}" rows="2" maxlength="2000" placeholder="{{ __('proposals.reviewer_note_placeholder') }}"></textarea>
                                     @if ($row['seenAt'] === null)
-                                        <x-ui.button tone="primary" size="sm" type="submit" wire:loading.attr="disabled" wire:target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-ui.button>
+                                        <x-button variant="primary" size="sm" type="submit" target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-button>
                                     @else
-                                        <x-ui.button tone="ghost" size="sm" type="submit" wire:loading.attr="disabled" wire:target="saveReviewerNote" data-save-review-note>{{ __('proposals.save_note') }}</x-ui.button>
+                                        <x-button variant="ghost" size="sm" type="submit" target="saveReviewerNote" data-save-review-note>{{ __('proposals.save_note') }}</x-button>
                                     @endif
                                 </form>
                             @endif
@@ -220,7 +220,7 @@
                 <div class="pp-lrow" wire:key="need-file-{{ $media->id }}" data-file="{{ $media->id }}">
                     <span class="pp-lrow-s">
                         @if ($media->isStored())
-                            <x-ui.button tone="ghost" size="sm" type="button" class="pp-file-link" wire:click="openPreview({{ $media->id }})" title="{{ $media->original_name }}"><b>{{ $media->original_name }}</b></x-ui.button>
+                            <x-button variant="ghost" size="sm" type="button" class="pp-file-link" wire:click="openPreview({{ $media->id }})" title="{{ $media->original_name }}"><b>{{ $media->original_name }}</b></x-button>
                         @else
                             <b>{{ $media->original_name }}</b>
                         @endif
@@ -237,9 +237,9 @@
             @endforelse
             @can('uploadNeedAssessment', $proposal)
                 <div>
-                    <x-ui.button tone="ghost" size="sm" type="button" wire:click="openNeedAssessmentModal" data-test="add-need-assessment">
+                    <x-button variant="ghost" size="sm" type="button" wire:click="openNeedAssessmentModal" data-test="add-need-assessment">
                         <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ __('proposals.add_need_assessment') }}
-                    </x-ui.button>
+                    </x-button>
                 </div>
             @endcan
         </div>
@@ -279,11 +279,11 @@
 
 {{-- The record's activity log, loaded only when asked for. --}}
 <div class="pp-sub" data-record-activity>
-    <x-ui.button tone="ghost" size="sm" type="button" class="pp-sub-btn" wire:click="$toggle('showActivity')" aria-expanded="{{ $showActivity ? 'true' : 'false' }}" data-test="toggle-activity-log">
+    <x-button variant="ghost" size="sm" type="button" class="pp-sub-btn" wire:click="$toggle('showActivity')" aria-expanded="{{ $showActivity ? 'true' : 'false' }}" data-test="toggle-activity-log">
         <span class="pp-grow">{{ __('activity.title') }}</span>
         <span class="pp-small">{{ $showActivity ? __('activity.hide_log') : __('activity.show_log') }}</span>
         <svg @class(['pp-chev', 'pp-chev-up' => $showActivity]) width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </x-ui.button>
+    </x-button>
     @if ($showActivity)
         <div class="pp-sub-b">
             <livewire:activity.timeline :subjects="['proposal' => [$this->proposal->id]]" :key="'proposal-activity-'.$this->proposal->id" />

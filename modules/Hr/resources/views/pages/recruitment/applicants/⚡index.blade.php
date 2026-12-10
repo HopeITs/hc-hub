@@ -167,7 +167,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
 
     <x-slot:actions>
         @if ($mayManageTags)
-            <x-ui.button tone="secondary" icon="tag" wire:click="$set('showTags', true)">{{ __('hr_recruitment.applicant_ui.tags.manage_title') }}</x-ui.button>
+            <x-button variant="quiet" icon="tag" wire:click="$set('showTags', true)">{{ __('hr_recruitment.applicant_ui.tags.manage_title') }}</x-button>
         @endif
         @if ($mayExport && $rows->total() > 0)
             <form method="POST" action="{{ route('hr.recruitment.applicants.export') }}" class="contents">
@@ -177,7 +177,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         <input type="hidden" name="filters[{{ $key }}]" value="{{ $value }}">
                     @endif
                 @endforeach
-                <x-ui.button type="submit" tone="secondary" icon="arrow-down-tray" :title="__('hr_recruitment.hub.applicants.export_hint')">{{ __('hr_recruitment.hub.applicants.export') }}</x-ui.button>
+                <x-button type="submit" variant="quiet" icon="arrow-down-tray" :title="__('hr_recruitment.hub.applicants.export_hint')">{{ __('hr_recruitment.hub.applicants.export') }}</x-button>
             </form>
         @endif
     </x-slot:actions>
@@ -268,7 +268,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
         <x-ui.form-input compact type="date" :label="__('hr_recruitment.hub.applicants.date_from')" wire:model.live="from" />
         <x-ui.form-input compact type="date" :label="__('hr_recruitment.hub.applicants.date_to')" wire:model.live="to" />
         @if ($filtered)
-            <x-ui.button tone="ghost" size="sm" icon="x-mark" wire:click="clearFilters">{{ __('hr_recruitment.hub.change_filters') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" icon="x-mark" wire:click="clearFilters">{{ __('hr_recruitment.hub.change_filters') }}</x-button>
         @endif
     </x-slot:filters>
 
@@ -282,10 +282,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
             <div role="group" aria-label="{{ __('hr_recruitment.applicant_ui.filters.review_stage') }}" class="mt-3 flex flex-wrap gap-2">
                 @foreach (['' => $stages['all'], ...array_combine($pipeline, array_map(fn ($stage) => $stages['statuses'][$stage] ?? 0, $pipeline))] as $stage => $count)
                     @php $on = $status === (string) $stage; @endphp
-                    <x-ui.button :tone="$on ? 'inverse' : 'secondary'" wire:click="$set('status', '{{ $stage }}')" aria-pressed="{{ $on ? 'true' : 'false' }}" wire:key="stage-{{ $stage ?: 'all' }}" data-test="stage-{{ $stage ?: 'all' }}">
+                    <x-button :variant="$on ? 'outline' : 'quiet'" wire:click="$set('status', '{{ $stage }}')" aria-pressed="{{ $on ? 'true' : 'false' }}" wire:key="stage-{{ $stage ?: 'all' }}" data-test="stage-{{ $stage ?: 'all' }}">
                         {{ $stage === '' ? __('hr_recruitment.applicant_ui.filters.all') : __('hr_recruitment.applicant_ui.statuses.'.$stage) }}
                         <span class="tabular-nums font-semibold">{{ $count }}</span>
-                    </x-ui.button>
+                    </x-button>
                 @endforeach
             </div>
         </section>
@@ -298,9 +298,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                     <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.endorsement.groups_hint') }}</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         @foreach ($lens['endorsements'] as $group => $count)
-                            <x-ui.button size="sm" :tone="$endorsement === $group ? 'inverse' : 'secondary'" wire:click="$set('endorsement', '{{ $endorsement === $group ? '' : $group }}')" aria-pressed="{{ $endorsement === $group ? 'true' : 'false' }}" wire:key="endorsement-{{ $group }}">
+                            <x-button size="sm" :variant="$endorsement === $group ? 'outline' : 'quiet'" wire:click="$set('endorsement', '{{ $endorsement === $group ? '' : $group }}')" aria-pressed="{{ $endorsement === $group ? 'true' : 'false' }}" wire:key="endorsement-{{ $group }}">
                                 {{ __('hr_recruitment.applicant_ui.endorsement.group_'.$group) }} <span class="tabular-nums font-semibold">{{ $count }}</span>
-                            </x-ui.button>
+                            </x-button>
                         @endforeach
                     </div>
                 </section>
@@ -310,10 +310,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.dashboard.hint') }}</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($lens['evaluations'] as $recommendation => $count)
-                                <x-ui.button size="sm" :tone="$evaluation === $recommendation ? 'inverse' : 'secondary'" wire:click="$set('evaluation', '{{ $evaluation === $recommendation ? '' : $recommendation }}')" aria-pressed="{{ $evaluation === $recommendation ? 'true' : 'false' }}" wire:key="evaluation-{{ $recommendation }}">
+                                <x-button size="sm" :variant="$evaluation === $recommendation ? 'outline' : 'quiet'" wire:click="$set('evaluation', '{{ $evaluation === $recommendation ? '' : $recommendation }}')" aria-pressed="{{ $evaluation === $recommendation ? 'true' : 'false' }}" wire:key="evaluation-{{ $recommendation }}">
                                     {{ $recommendation === 'none' ? __('hr_recruitment.applicant_ui.dashboard.not_evaluated') : __('hr_recruitment.applicant_ui.evaluations.recommendations.'.$recommendation) }}
                                     <span class="tabular-nums font-semibold">{{ $count }}</span>
-                                </x-ui.button>
+                                </x-button>
                             @endforeach
                         </div>
                     </section>
@@ -344,7 +344,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                                 <p class="text-sm">{{ __('hr_recruitment.applicant_ui.decisions.cv_warning') }}</p>
                             @endif
                         </div>
-                        <x-ui.button tone="primary" wire:click="finalizeSingleCandidate" wire:loading.attr="disabled" wire:target="finalizeSingleCandidate">{{ __('hr_recruitment.applicant_ui.finalists.proceed_offer') }}</x-ui.button>
+                        <x-button variant="primary" wire:click="finalizeSingleCandidate" target="finalizeSingleCandidate">{{ __('hr_recruitment.applicant_ui.finalists.proceed_offer') }}</x-button>
                     @endif
                 </section>
             @endif
@@ -357,25 +357,25 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         <li @class(['font-semibold' => $loop->first])>{{ $line }}</li>
                     @endforeach
                 </ul>
-                <x-ui.button tone="ghost" size="sm" wire:click="dismissBulkResult">{{ __('hr_recruitment.applicant_ui.tags.dismiss') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" wire:click="dismissBulkResult">{{ __('hr_recruitment.applicant_ui.tags.dismiss') }}</x-button>
             </div>
         @endif
 
         @if ($maySelect && $rows->total() > 0)
             <div class="flex flex-wrap items-center gap-2 text-sm">
                 <span class="{{ $muted }}">{{ __('hr_recruitment.hub.applicants.selected', ['count' => count($selected)]) }}</span>
-                <x-ui.button tone="ghost" size="sm" wire:click="selectMatching">{{ __('hr_recruitment.hub.applicants.select_matching') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" wire:click="selectMatching">{{ __('hr_recruitment.hub.applicants.select_matching') }}</x-button>
                 @if ($selected !== [])
-                    <x-ui.button tone="ghost" size="sm" wire:click="clearSelection">{{ __('hr_recruitment.hub.applicants.clear_selection') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="clearSelection">{{ __('hr_recruitment.hub.applicants.clear_selection') }}</x-button>
                     <span class="ms-auto flex flex-wrap gap-2">
                         @if ($mayTag)
-                            <x-ui.button tone="secondary" size="sm" icon="tag" wire:click="openBulk('tags')">{{ __('hr_recruitment.applicant_ui.tags.bulk_action') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" icon="tag" wire:click="openBulk('tags')">{{ __('hr_recruitment.applicant_ui.tags.bulk_action') }}</x-button>
                         @endif
                         @if ($mayAccess)
-                            <x-ui.button tone="secondary" size="sm" icon="user-plus" wire:click="openBulk('access')">{{ __('hr_recruitment.applicant_ui.profile_reviews.bulk_action') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" icon="user-plus" wire:click="openBulk('access')">{{ __('hr_recruitment.applicant_ui.profile_reviews.bulk_action') }}</x-button>
                         @endif
                         @if ($mayReject)
-                            <x-ui.button tone="secondary" size="sm" icon="x-circle" wire:click="openBulk('reject')">{{ __('hr_recruitment.applicant_ui.decisions.bulk_action') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" icon="x-circle" wire:click="openBulk('reject')">{{ __('hr_recruitment.applicant_ui.decisions.bulk_action') }}</x-button>
                         @endif
                     </span>
                 @endif
@@ -391,16 +391,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                     @if ($maySelect)
                         <th class="w-10"><span class="sr-only">{{ __('hr_recruitment.hub.select') }}</span></th>
                     @endif
-                    <th aria-sort="{{ $ariaSort('name') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('name')" :icon:trailing="$sortIcon('name')">{{ __('hr_recruitment.applicant_ui.name') }}</x-ui.button></th>
+                    <th aria-sort="{{ $ariaSort('name') }}"><x-button variant="ghost" size="sm" class="-ms-2" wire:click="sortBy('name')" :icon:trailing="$sortIcon('name')">{{ __('hr_recruitment.applicant_ui.name') }}</x-button></th>
                     <th>{{ __('hr_recruitment.applicant_ui.campaign') }}</th>
-                    <th aria-sort="{{ $ariaSort('submitted') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('submitted')" :icon:trailing="$sortIcon('submitted')">{{ __('hr_recruitment.applicant_ui.applied_at') }}</x-ui.button></th>
-                    <th aria-sort="{{ $ariaSort('status') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('status')" :icon:trailing="$sortIcon('status')">{{ __('hr_recruitment.applicant_ui.status') }}</x-ui.button></th>
+                    <th aria-sort="{{ $ariaSort('submitted') }}"><x-button variant="ghost" size="sm" class="-ms-2" wire:click="sortBy('submitted')" :icon:trailing="$sortIcon('submitted')">{{ __('hr_recruitment.applicant_ui.applied_at') }}</x-button></th>
+                    <th aria-sort="{{ $ariaSort('status') }}"><x-button variant="ghost" size="sm" class="-ms-2" wire:click="sortBy('status')" :icon:trailing="$sortIcon('status')">{{ __('hr_recruitment.applicant_ui.status') }}</x-button></th>
                     <th>{{ __('hr_recruitment.applicant_ui.endorsement.column') }}</th>
                     @if ($mayEvaluations)
                         <th>{{ __('hr_recruitment.applicant_ui.dashboard.evaluation_column') }}</th>
                     @endif
                     <th>{{ __('hr_recruitment.applicant_ui.cv') }}</th>
-                    <th aria-sort="{{ $ariaSort('match') }}"><x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="sortBy('match')" :icon:trailing="$sortIcon('match')">{{ __('hr_recruitment.applicant_ui.match.column') }}</x-ui.button></th>
+                    <th aria-sort="{{ $ariaSort('match') }}"><x-button variant="ghost" size="sm" class="-ms-2" wire:click="sortBy('match')" :icon:trailing="$sortIcon('match')">{{ __('hr_recruitment.applicant_ui.match.column') }}</x-button></th>
                     <th>{{ __('hr_recruitment.applicant_ui.tags.title') }}</th>
                     <th>{{ __('hr_recruitment.applicant_ui.indicators.column') }}</th>
                     <th class="w-36"><span class="sr-only">{{ __('hr_recruitment.applicant_ui.next_action') }}</span></th>
@@ -502,11 +502,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         </x-ui.data-table.cell>
                         <td>
                             @if ($canSchedule && Route::has('hr.recruitment.interviews.create'))
-                                <x-ui.button tone="inverse" size="sm" :href="route('hr.recruitment.interviews.create', ['applicationId' => $application->id])" wire:navigate class="whitespace-nowrap">
+                                <x-button variant="outline" size="sm" :href="route('hr.recruitment.interviews.create', ['applicationId' => $application->id])" wire:navigate class="whitespace-nowrap">
                                     {{ $application->status === Stage::Finalist ? __('hr_recruitment.applicant_ui.interviews.schedule_final') : __('hr_recruitment.applicant_ui.interviews.schedule') }}
-                                </x-ui.button>
+                                </x-button>
                             @else
-                                <x-ui.button tone="secondary" size="sm" :href="route('hr.recruitment.applicants.show', ['applicantId' => $application->applicant_id])" wire:navigate class="whitespace-nowrap">{{ __('hr_recruitment.applicant_ui.profile.open') }}</x-ui.button>
+                                <x-button variant="quiet" size="sm" :href="route('hr.recruitment.applicants.show', ['applicantId' => $application->applicant_id])" wire:navigate class="whitespace-nowrap">{{ __('hr_recruitment.applicant_ui.profile.open') }}</x-button>
                             @endif
                         </td>
                     </tr>

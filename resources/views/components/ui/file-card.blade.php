@@ -61,20 +61,20 @@
             <flux:icon name="arrow-down-tray" variant="micro" class="size-4" />
         </a>
         @if ($editable)
-            <x-ui.button
-                tone="ghost"
+            <x-button
+                variant="ghost"
                 size="icon"
                 icon="pencil-square"
                 wire:click="openEditFileModal({{ $media->id }})"
                 :aria-label="__('common.edit_name', ['name' => $media->original_name])"
-            />
-            <x-ui.button
-                tone="danger"
+             />
+            <x-button
+                variant="danger"
                 size="icon"
                 icon="trash"
                 wire:click="confirmDeleteFile({{ $media->id }})"
                 :aria-label="__('common.delete_name', ['name' => $media->original_name])"
-            />
+             />
         @endif
     </div>
 </article>

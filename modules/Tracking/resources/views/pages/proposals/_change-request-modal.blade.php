@@ -87,7 +87,7 @@
                         <x-ui.form-textarea wire:model="reviewNote" :label="__('proposals.change.remarks_label')" rows="3" required dir="auto" data-test="change-review-note" />
                     @endif
                     <div>
-                        <x-ui.button type="button" tone="primary" size="sm" icon="check" class="min-h-10 touch-manipulation" wire:click="submitChangeReview('{{ $reviewSlot }}')" wire:loading.attr="disabled" wire:target="submitChangeReview" data-test="save-change-review">{{ __('proposals.change.review_save') }}</x-ui.button>
+                        <x-button type="button" variant="primary" size="sm" icon="check" class="min-h-10 touch-manipulation" wire:click="submitChangeReview('{{ $reviewSlot }}')" target="submitChangeReview" data-test="save-change-review">{{ __('proposals.change.review_save') }}</x-button>
                     </div>
                 </section>
             @endif
@@ -103,7 +103,7 @@
                         </p>
                     @else
                         <div class="flex flex-wrap items-center gap-3">
-                            <x-ui.button type="button" tone="primary" size="sm" icon="check-badge" class="min-h-10 touch-manipulation" wire:click="confirmApproveChange" wire:loading.attr="disabled" wire:target="confirmApproveChange,approveChange" :disabled="$waitingReviews !== []" data-test="approve-change">{{ __('proposals.change.approve') }}</x-ui.button>
+                            <x-button type="button" variant="primary" size="sm" icon="check-badge" class="min-h-10 touch-manipulation" wire:click="confirmApproveChange" target="confirmApproveChange,approveChange" :disabled="$waitingReviews !== []" data-test="approve-change">{{ __('proposals.change.approve') }}</x-button>
                             @if ($waitingReviews !== [])
                                 <p class="min-w-0 flex-1 text-sm text-secondary-medium dark:text-ink-muted" data-test="approve-blocked">{{ __('proposals.change.approve_blocked', ['waiting' => implode(', ', $waitingReviews)]) }}</p>
                             @endif
@@ -112,14 +112,14 @@
 
                     <x-ui.form-textarea wire:model="rejectNote" :label="__('proposals.change.reject_note_label')" rows="2" dir="auto" data-test="change-reject-note" />
                     <div>
-                        <x-ui.button type="button" size="sm" icon="x-circle" class="min-h-10 touch-manipulation" wire:click="rejectChange" wire:loading.attr="disabled" wire:target="rejectChange" data-test="reject-change">{{ __('proposals.change.reject_send') }}</x-ui.button>
+                        <x-button variant="quiet" type="button" size="sm" icon="x-circle" class="min-h-10 touch-manipulation" wire:click="rejectChange" target="rejectChange" data-test="reject-change">{{ __('proposals.change.reject_send') }}</x-button>
                     </div>
                 </section>
             @endif
 
             @if ($isRequester)
                 <section class="min-w-0 border-t border-secondary-soft pt-4 dark:border-line">
-                    <x-ui.button type="button" size="sm" icon="arrow-uturn-left" class="min-h-10 touch-manipulation" wire:click="confirmWithdrawChange" data-test="withdraw-change">{{ __('proposals.change.withdraw') }}</x-ui.button>
+                    <x-button variant="quiet" type="button" size="sm" icon="arrow-uturn-left" class="min-h-10 touch-manipulation" wire:click="confirmWithdrawChange" data-test="withdraw-change">{{ __('proposals.change.withdraw') }}</x-button>
                 </section>
             @endif
 

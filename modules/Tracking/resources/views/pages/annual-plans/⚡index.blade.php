@@ -90,7 +90,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
 >
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\AnnualPlan::class)
-            <x-ui.button tone="primary" size="sm" type="button" wire:click="openCreateModal" data-test="create-annual-plan-button" data-quick-create><x-desk.icon name="plus" />{{ __('annual_plans.new_annual_plan') }}</x-ui.button>
+            <x-button variant="primary" size="sm" type="button" wire:click="openCreateModal" data-test="create-annual-plan-button" data-quick-create><x-desk.icon name="plus" />{{ __('annual_plans.new_annual_plan') }}</x-button>
         @endcan
     </x-slot:actions>
     <x-slot:search>
@@ -125,7 +125,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
             <flux:icon.arrow-path class="size-3.5 animate-spin" /> {{ __('common.updating') }}
         </span>
         @if ($filtersAreActive)
-            <flux:button size="sm" variant="ghost" wire:click="clearFilters">{{ __('common.reset_filters') }}</flux:button>
+            <x-button variant="ghost" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
         @endif
     </div>
 
@@ -137,7 +137,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
             class="rounded-panel border border-panel-border"
         >
             <x-slot:action>
-                @can('create', Modules\Tracking\Models\AnnualPlan::class)<x-ui.button size="sm" tone="primary" icon="plus" wire:click="openCreateModal">{{ __('annual_plans.new_annual_plan') }}</x-ui.button>@endcan
+                @can('create', Modules\Tracking\Models\AnnualPlan::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openCreateModal">{{ __('annual_plans.new_annual_plan') }}</x-button>@endcan
             </x-slot:action>
         </x-ui.empty-state>
     @else

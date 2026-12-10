@@ -9,11 +9,11 @@
                 @endif
             </p>
             @if ($scopeLabel !== null)
-                <x-ui.button tone="inverse" size="sm" class="max-w-full rounded-full" wire:click="clearIndicatorScope" data-test="indicator-scope-chip">
+                <x-button variant="outline" size="sm" class="max-w-full rounded-full" wire:click="clearIndicatorScope" data-test="indicator-scope-chip">
                     <span class="truncate">{{ $scopeLabel }}</span>
                     <flux:icon.x-mark variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
                     <span class="sr-only">{{ __('common.reset_filters') }}</span>
-                </x-ui.button>
+                </x-button>
             @endif
         </div>
 
@@ -25,7 +25,7 @@
             >
                 <x-slot:action>
                     @if ($filtersAreActive)
-                        <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                        <x-button variant="primary" icon="arrow-path" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-button>
                     @endif
                 </x-slot:action>
             </x-ui.empty-state>
@@ -141,13 +141,13 @@
 
                                         <div class="flex items-center gap-1 justify-self-start @4xl/directory:justify-self-end">
                                             @if ($sourceLabel !== null)
-                                                <x-ui.button size="sm" icon="document-plus" class="min-h-11 md:min-h-9" :href="route('reports.index', ['create' => 1, 'target' => $target->id])" wire:navigate :aria-label="__('targets.record_a_report_for', ['indicator' => $targetIndicator->name])" data-test="record-report-{{ $target->id }}">
+                                                <x-button variant="quiet" size="sm" icon="document-plus" class="min-h-11 md:min-h-9" :href="route('reports.index', ['create' => 1, 'target' => $target->id])" wire:navigate :aria-label="__('targets.record_a_report_for', ['indicator' => $targetIndicator->name])" data-test="record-report-{{ $target->id }}">
                                                     {{ __('targets.record_a_report') }}
-                                                </x-ui.button>
+                                                </x-button>
                                             @endif
 
-                                            <x-ui.button
-                                                tone="ghost"
+                                            <x-button
+                                                variant="ghost"
                                                 size="sm"
                                                 :icon="$isExpanded ? 'chevron-up' : 'chevron-down'"
                                                 class="min-h-11 md:min-h-9"
@@ -158,11 +158,11 @@
                                                 data-test="toggle-reports-{{ $target->id }}"
                                             >
                                                 {{ __('targets.details') }}
-                                            </x-ui.button>
+                                            </x-button>
 
                                             @if (auth()->user()->can('targets.update') || auth()->user()->can('targets.delete'))
                                                 <flux:dropdown align="end">
-                                                    <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('targets.more_actions_for_name', ['name' => $targetIndicator->name])" data-test="target-menu-{{ $target->id }}" />
+                                                    <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('targets.more_actions_for_name', ['name' => $targetIndicator->name])" data-test="target-menu-{{ $target->id }}"  />
                                                     <flux:menu>
                                                         @can('targets.update')
                                                             <flux:menu.item icon="pencil-square" wire:click="openEditModal({{ $target->id }})">{{ __('targets.edit_target') }}</flux:menu.item>

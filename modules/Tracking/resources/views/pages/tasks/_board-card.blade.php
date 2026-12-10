@@ -19,9 +19,8 @@
                     <div
                         @class([
                             'group relative flex flex-col gap-2 p-3 transition-shadow duration-150 hover:shadow-md',
-                            'rounded-xl border border-secondary-soft bg-white shadow-hairline dark:border-line dark:bg-surface-1' => ! $hcLook,
                             {{-- hc-hr's card frame (x-card): 12px radius, soft line, card fill, e1 shadow. --}}
-                            'rounded-surface border border-line-soft bg-card shadow-e1' => $hcLook,
+                            'rounded-surface border border-line-soft bg-card shadow-e1',
                             'cursor-grab active:cursor-grabbing' => ! $isDone && $canMove,
                         ])
                         wire:key="task-board-card-{{ $task->id }}"
@@ -35,8 +34,8 @@
                             <div class="absolute -top-3 end-2 z-10 flex items-center gap-0.5 rounded-lg border border-secondary-soft bg-white p-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100 dark:border-line dark:bg-surface-2">
                                 @if ($canMove && ! $isDone)
                                     {{-- Keyboard alternative to dragging: the shared status menu (_task-option-menu). --}}
-                                    <x-ui.button
-                                        tone="ghost"
+                                    <x-button :loading="false"
+                                        variant="ghost"
                                         size="icon"
                                         icon="arrows-right-left"
                                         x-data
@@ -44,7 +43,7 @@
                                         x-on:click="$store.taskMenu.openFor('status', 'board-status-{{ $task->id }}', '{{ $task->status->value }}', $el.getBoundingClientRect(), 'quickSetStatus', [{{ $task->id }}])"
                                         aria-label="{{ __('tasks.change_status') }}: {{ $task->title }}"
                                         data-test="task-quick-status-{{ $task->id }}"
-                                    />
+                                     />
                                 @endif
                                 @if ($canCreate)
                                     {{ FluxMarkup::ghostIconButton('plus', __('tasks.add_subtask'), 'title="'.e(__('tasks.add_subtask')).'" x-on:click="subtasksOpen['.$task->id.'] = true; $nextTick(() => $refs[\'subtaskAddInputBoard'.$task->id.'\']?.focus())" data-test="task-board-add-subtask-'.$task->id.'"', 'size-7!') }}

@@ -71,14 +71,14 @@
 
                     <div class="flex flex-wrap items-start gap-2 sm:justify-end">
                         @if ($key === 'contract' && $step['data']['contract_id'] && $canViewContracts)
-                            <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $step['data']['contract_id'])" wire:navigate>{{ __('hr_journeys.offboarding.open_contract') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $step['data']['contract_id'])" wire:navigate>{{ __('hr_journeys.offboarding.open_contract') }}</x-button>
                         @elseif ($key === 'entitlements' && ! $isDone && filled($step['data']['username']))
-                            <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.employees.show', ['employee' => $step['data']['username'], 'tab' => 'entitlements'])" wire:navigate>{{ __('hr_journeys.offboarding.entitlements_open') }}</x-ui.button>
+                            <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.employees.show', ['employee' => $step['data']['username'], 'tab' => 'entitlements'])" wire:navigate>{{ __('hr_journeys.offboarding.entitlements_open') }}</x-button>
                         @elseif ($key === 'interview')
                             @if ($isDone)
-                                <x-ui.button tone="ghost" size="sm" wire:click="askConfirm('reopen-offboarding', 'interview')">{{ __('hr_journeys.undo') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" wire:click="askConfirm('reopen-offboarding', 'interview')">{{ __('hr_journeys.undo') }}</x-button>
                             @else
-                                <x-ui.button size="sm" icon="check" wire:click="markExitInterviewHeld" data-test="exit-interview-held">{{ __('hr_journeys.offboarding.interview_action') }}</x-ui.button>
+                                <x-button variant="quiet" size="sm" icon="check" wire:click="markExitInterviewHeld" data-test="exit-interview-held">{{ __('hr_journeys.offboarding.interview_action') }}</x-button>
                             @endif
                         @endif
                     </div>

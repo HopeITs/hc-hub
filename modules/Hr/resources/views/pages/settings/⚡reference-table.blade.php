@@ -264,13 +264,13 @@ new class extends Component {
 
         <span class="ms-auto flex flex-wrap items-center gap-2">
             @can('project-basics.export')
-                <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-reference-table">{{ __('common.export_excel') }}</x-ui.button>
+                <x-button variant="outline" icon="arrow-down-tray" wire:click="exportXlsx" target="exportXlsx" data-test="export-reference-table">{{ __('common.export_excel') }}</x-button>
             @endcan
 
             @if ($canCreate)
-                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="hr-settings-add" data-quick-create>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="hr-settings-add" data-quick-create>
                     {{ __('hr_settings.add') }}
-                </x-ui.button>
+                </x-button>
             @endif
         </span>
     </div>
@@ -334,10 +334,10 @@ new class extends Component {
                         <td class="px-3.5 py-2.5">
                             <span class="flex items-center justify-end gap-1">
                                 @if ($canUpdate)
-                                    <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $row->getKey() }})" :aria-label="__('common.edit_name', ['name' => $rowName])" data-test="hr-settings-edit" />
+                                    <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $row->getKey() }})" :aria-label="__('common.edit_name', ['name' => $rowName])" data-test="hr-settings-edit"  />
                                 @endif
                                 @if ($canDelete)
-                                    <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDelete({{ $row->getKey() }})" :aria-label="__('common.delete_name', ['name' => $rowName])" data-test="hr-settings-delete" />
+                                    <x-button variant="danger" size="icon" icon="trash" wire:click="confirmDelete({{ $row->getKey() }})" :aria-label="__('common.delete_name', ['name' => $rowName])" data-test="hr-settings-delete"  />
                                 @endif
                             </span>
                         </td>
@@ -388,7 +388,7 @@ new class extends Component {
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="hr-settings-save">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="hr-settings-save">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

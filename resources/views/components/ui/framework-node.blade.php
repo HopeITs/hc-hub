@@ -87,41 +87,41 @@
                 {{-- Only levels the chain lets this page nest under offer an add button. --}}
                 @if ($acceptsContributions)
                     <flux:tooltip :content="__('results_framework.add_a_contributing_result')">
-                        @can('results.create')<x-ui.button
-                            tone="ghost"
+                        @can('results.create')<x-button
+                            variant="ghost"
                             size="icon"
                             icon="plus"
                             :tooltip="false"
                             wire:click="openCreateModal({{ $result->id }})"
                             :aria-label="__('results_framework.add_a_contributing_result')"
                             data-test="add-child-result-{{ $result->id }}"
-                        />@endcan
+                         />@endcan
                     </flux:tooltip>
                 @endif
 
                 <flux:tooltip :content="__('results_framework.edit_result')">
-                    @can('results.update')<x-ui.button
-                        tone="ghost"
+                    @can('results.update')<x-button
+                        variant="ghost"
                         size="icon"
                         icon="pencil-square"
                         :tooltip="false"
                         wire:click="openEditModal({{ $result->id }})"
                         :aria-label="__('common.edit_name', ['name' => $result->statement])"
                         data-test="edit-result-{{ $result->id }}"
-                    />@endcan
+                     />@endcan
                 </flux:tooltip>
 
                 @if ($editable && $node['deletable'])
                     <flux:tooltip :content="__('results_framework.delete_result')">
-                        @can('results.delete')<x-ui.button
-                            tone="ghost"
+                        @can('results.delete')<x-button
+                            variant="ghost"
                             size="icon"
                             icon="trash"
                             :tooltip="false"
                             wire:click="confirmDelete({{ $result->id }})"
                             :aria-label="__('common.delete_name', ['name' => $result->statement])"
                             data-test="delete-result-{{ $result->id }}"
-                        />@endcan
+                         />@endcan
                     </flux:tooltip>
                 @elseif ($editable)
                     <flux:tooltip :content="__('results_framework.locked_while_it_carries_nested_results_or_indicators')">
@@ -269,15 +269,15 @@
                                     <a href="{{ route('indicators.index', ['inspect' => $indicator->id]) }}" wire:navigate class="truncate text-sm font-semibold text-secondary-dark hover:text-primary dark:hover:text-brand-text hover:underline dark:text-ink">{{ $indicator->name }}</a>
                                     <x-ui.enum-badge :case="$indicator->measure" class="shrink-0" />
                                     @if ($editable)
-                                        @can('indicators.update')<x-ui.button
-                                            tone="ghost"
+                                        @can('indicators.update')<x-button
+                                            variant="ghost"
                                             size="sm"
                                             icon="pencil-square"
                                             class="size-7! shrink-0"
                                             wire:click="$dispatch('edit-indicator', { indicatorId: {{ $indicator->id }} })"
                                             :aria-label="__('common.edit_name', ['name' => $indicator->name])"
                                             data-test="edit-indicator-{{ $indicator->id }}"
-                                        />@endcan
+                                         />@endcan
                                     @endif
                                     {{-- Y-16 (D-93): a scoped instance names the place it was scoped to. --}}
                                     @if ($indicator->location !== null)
@@ -429,12 +429,11 @@
                 <flux:icon.shield-exclamation variant="micro" class="size-4 text-secondary-medium dark:text-ink-muted" aria-hidden="true" />
                 <span class="type-label text-secondary-medium dark:text-ink-muted">{{ __('risks.risks_and_assumptions') }}</span>
                 <span class="inline-flex items-center rounded-md border border-secondary-light px-2 py-0.5 text-xs font-semibold tabular-nums text-secondary-dark dark:border-line-strong dark:text-ink" data-test="risk-count-{{ $result->id }}">{{ trans_choice('risks.node_risk_count', $riskTotal, ['count' => $riskTotal]) }}</span>
-                <x-ui.button
-                    tone="ghost" size="sm" icon="shield-exclamation" class="ms-auto"
-                    wire:click="openRisks({{ $result->id }})"
-                    wire:loading.attr="disabled" wire:target="openRisks({{ $result->id }})"
+                <x-button
+                    variant="ghost" size="sm" icon="shield-exclamation" class="ms-auto"
+                    wire:click="openRisks({{ $result->id }})" target="openRisks({{ $result->id }})"
                     data-test="result-risks-{{ $result->id }}"
-                >{{ __('risks.open_risks') }}</x-ui.button>
+                >{{ __('risks.open_risks') }}</x-button>
             </div>
         @endif
     </article>

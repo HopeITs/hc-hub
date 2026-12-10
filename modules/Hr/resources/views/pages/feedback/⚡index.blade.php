@@ -119,7 +119,7 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.feedback')] class
         />
         <x-ui.form-textarea :label="__('hr_communications.feedback.message')" wire:model="message" rows="5" :maxlength="RecordFeedback::MaxLength" required :help="__('hr_communications.feedback.privacy')" />
         <div>
-            <x-ui.button type="submit" tone="primary" data-test="hr-feedback-send">{{ __('hr_communications.feedback.send') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="hr-feedback-send">{{ __('hr_communications.feedback.send') }}</x-button>
         </div>
     </form>
 
@@ -159,7 +159,7 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.feedback')] class
                             <x-ui.data-table.cell :label="__('hr_communications.feedback.columns.when')">{{ $note->created_at?->diffForHumans() }}</x-ui.data-table.cell>
                             <x-ui.data-table.cell class="@3xl:text-end">
                                 <x-ui.confirm-action :title="__('hr_communications.feedback.remove_confirm')" confirm="remove({{ $note->id }})" :confirm-label="__('common.delete')" tone="danger">
-                                    <flux:button size="xs" variant="ghost" icon="trash" :aria-label="__('common.delete')" />
+                                    <x-button variant="ghost" :loading="false" size="sm" icon="trash" :aria-label="__('common.delete')"  />
                                 </x-ui.confirm-action>
                             </x-ui.data-table.cell>
                         </tr>

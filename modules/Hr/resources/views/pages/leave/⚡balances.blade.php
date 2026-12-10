@@ -179,7 +179,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.balances')] class extends 
 <x-desk.register class="@container" heading-id="hr-leave-balances-heading" :title="__('hr_leave.titles.balances')" :count="$balances->total()" data-hr-leave-balances>
     <x-slot:actions>
         @can('leaves.export')
-            <x-ui.button tone="action" icon="arrow-down-tray" wire:click="export" data-test="export-balances">{{ __('hr_leave.ui.export') }}</x-ui.button>
+            <x-button variant="outline" icon="arrow-down-tray" wire:click="export" data-test="export-balances">{{ __('hr_leave.ui.export') }}</x-button>
         @endcan
     </x-slot:actions>
 
@@ -213,7 +213,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.balances')] class extends 
                     <x-ui.data-table.cell :label="__('hr_leave.balance.remaining')"><span @class(['font-semibold', 'text-status-critical' => $remaining < 0])>{{ \Modules\Hr\Support\Leave\LeaveFormat::hours($remaining, $perDay) }}</span></x-ui.data-table.cell>
                     <td class="px-3.5 py-2.5">
                         <span class="flex items-center justify-end">
-                            <x-ui.button tone="ghost" size="icon" icon="adjustments-horizontal" wire:click="openAdjust({{ $balance->id }})" :aria-label="__('hr_leave.balance.adjust_name', ['name' => (string) $balance->contract?->employee?->name])" data-test="adjust-balance" />
+                            <x-button variant="ghost" size="icon" icon="adjustments-horizontal" wire:click="openAdjust({{ $balance->id }})" :aria-label="__('hr_leave.balance.adjust_name', ['name' => (string) $balance->contract?->employee?->name])" data-test="adjust-balance"  />
                         </span>
                     </td>
                 </tr>
@@ -246,7 +246,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.balances')] class extends 
             </div>
         @endif
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-balance">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-balance">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 </x-desk.register>

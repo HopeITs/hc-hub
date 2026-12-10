@@ -32,7 +32,7 @@
                                 <span class="text-xs tabular-nums {{ $mutedText }}">{{ __('proposals.change.requested_by', ['name' => $changeRequest->requester?->name ?? '—', 'date' => $changeRequest->created_at?->translatedFormat(__('formats.date')) ?? '—']) }}</span>
                             </div>
                             @if ($changeRequest->isPending())
-                                <x-ui.button size="sm" icon="document-magnifying-glass" class="min-h-10 touch-manipulation" wire:click="openChangeRequestModal({{ $changeRequest->id }})" data-test="chapter-open-change-request">{{ __('proposals.change.open_button') }}</x-ui.button>
+                                <x-button variant="quiet" size="sm" icon="document-magnifying-glass" class="min-h-10 touch-manipulation" wire:click="openChangeRequestModal({{ $changeRequest->id }})" data-test="chapter-open-change-request">{{ __('proposals.change.open_button') }}</x-button>
                             @endif
                         </div>
 

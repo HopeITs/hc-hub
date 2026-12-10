@@ -257,11 +257,7 @@ test('the upload check takes the pack list for the media manager, the team list 
         ->and(config('livewire.temporary_file_upload.middleware'))->toContain(AllowPackUploadTypes::class);
 });
 
-test('with the Media switch on, the add button, group cards and file types are hc-hr components', function () {
-    config(['ui-switch.media' => false]);
-    expect(Livewire::actingAs($this->manager)->test(PACK)->html())->not->toContain('hc-btn')->not->toContain('rounded-surface');
-
-    config(['ui-switch.media' => true]);
+test('the add button, group cards and file types are hc-hr components', function () {
     $page = Livewire::actingAs($this->manager)->test(PACK);
     expect($page->html())->toMatch('/<button[^>]*hc-btn--add[^>]*data-test="pack-add"/')->toContain('rounded-surface border border-line-soft bg-card');
 

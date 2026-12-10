@@ -11,7 +11,7 @@
     >
         @can('results.create')
             <x-slot:start>
-                <x-ui.button tone="primary" icon="plus" :href="route('results.index')" wire:navigate>{{ __('results_framework.chain_start') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" :href="route('results.index')" wire:navigate>{{ __('results_framework.chain_start') }}</x-button>
             </x-slot:start>
         @endcan
     </x-ui.logframe>

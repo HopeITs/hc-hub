@@ -80,8 +80,8 @@
                             </div>
 
                             <div class="flex shrink-0 items-center gap-1 self-end @2xl/directory:self-start">
-                                <x-ui.button
-                                    tone="ghost" size="sm" :icon="$isExpanded ? 'chevron-up' : 'chevron-down'" class="min-h-11 md:min-h-9"
+                                <x-button
+                                    variant="ghost" size="sm" :icon="$isExpanded ? 'chevron-up' : 'chevron-down'" class="min-h-11 md:min-h-9"
                                     wire:click="toggleEntry({{ $libraryEntry->id }})"
                                     :aria-expanded="$isExpanded ? 'true' : 'false'"
                                     aria-controls="library-entry-details-{{ $libraryEntry->id }}"
@@ -89,16 +89,16 @@
                                     data-test="toggle-library-entry-{{ $libraryEntry->id }}"
                                 >
                                     {{ __('indicator_library.details') }}
-                                </x-ui.button>
+                                </x-button>
                                 @if ($canUpdate)
-                                    <x-ui.button size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $libraryEntry->id }})" :aria-label="__('common.edit_name', ['name' => $displayName])" data-test="edit-library-entry-{{ $libraryEntry->id }}">
+                                    <x-button variant="quiet" size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $libraryEntry->id }})" :aria-label="__('common.edit_name', ['name' => $displayName])" data-test="edit-library-entry-{{ $libraryEntry->id }}">
                                         {{ __('indicator_library.edit') }}
-                                    </x-ui.button>
+                                    </x-button>
                                 @endif
 
                                 @if ($canUpdate || $canDelete)
                                     <flux:dropdown align="end">
-                                        <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('indicator_library.more_actions_for_name', ['name' => $displayName])" />
+                                        <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('indicator_library.more_actions_for_name', ['name' => $displayName])"  />
                                         <flux:menu>
                                             @if ($canUpdate)
                                                 @if ($libraryEntry->is_active)

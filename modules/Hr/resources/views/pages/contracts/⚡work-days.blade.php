@@ -340,9 +340,9 @@ new class extends Component {
         <x-ui.panel :title="__('hr_contracts.work_days.title')" :subtitle="$variant === 'profile' ? __('hr_contracts.work_days.subtitle') : null">
             @if ($canChange)
                 <x-slot:toolbar>
-                    <x-ui.button size="sm" icon="calendar-days" wire:click="openChange" data-test="edit-work-days">
+                    <x-button variant="quiet" size="sm" icon="calendar-days" wire:click="openChange" data-test="edit-work-days">
                         {{ __($count === 0 ? 'hr_contracts.work_days.set_days' : 'hr_contracts.work_days.change') }}
-                    </x-ui.button>
+                    </x-button>
                 </x-slot:toolbar>
             @endif
 
@@ -462,9 +462,9 @@ new class extends Component {
                                     {{-- Said as soon as the date is picked, with the way out. --}}
                                     <div class="mt-2 rounded-lg border border-ink px-3 py-2 text-sm" role="status" data-test="work-days-date-taken">
                                         <p>{{ __('hr_contracts.work_days.amendment_on_date', ['number' => $amendmentOnDate]) }}</p>
-                                        <x-ui.button size="sm" class="mt-2" wire:click="$set('effectiveFrom', '{{ $freeDate }}')" data-test="work-days-use-date">
+                                        <x-button variant="quiet" size="sm" class="mt-2" wire:click="$set('effectiveFrom', '{{ $freeDate }}')" data-test="work-days-use-date">
                                             {{ __('hr_contracts.work_days.use_date', ['date' => CarbonImmutable::parse($freeDate)->format('d/m/Y')]) }}
-                                        </x-ui.button>
+                                        </x-button>
                                     </div>
                                 @endif
                             </div>

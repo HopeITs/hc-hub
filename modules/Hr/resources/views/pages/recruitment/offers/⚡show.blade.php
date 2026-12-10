@@ -328,15 +328,15 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
         @if ($state['canManage'])
             <x-slot:actions>
                 @if ($offer->isEditable())
-                    <x-ui.button tone="secondary" icon="pencil-square" :href="route('hr.recruitment.offers.edit', ['offerId' => $offer->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.actions.edit') }}</x-ui.button>
-                    <x-ui.button tone="primary" icon="paper-airplane" wire:click="beginSend">{{ __('hr_recruitment.applicant_ui.offers.actions.send') }}</x-ui.button>
+                    <x-button variant="quiet" icon="pencil-square" :href="route('hr.recruitment.offers.edit', ['offerId' => $offer->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.actions.edit') }}</x-button>
+                    <x-button variant="primary" icon="paper-airplane" wire:click="beginSend">{{ __('hr_recruitment.applicant_ui.offers.actions.send') }}</x-button>
                 @endif
                 @if ($offer->status === Status::Sent)
-                    <x-ui.button tone="primary" icon="check" wire:click="beginResponse('{{ Status::Accepted }}')">{{ __('hr_recruitment.applicant_ui.offers.actions.accepted') }}</x-ui.button>
-                    <x-ui.button tone="secondary" icon="x-mark" wire:click="beginResponse('{{ Status::Rejected }}')">{{ __('hr_recruitment.applicant_ui.offers.actions.rejected') }}</x-ui.button>
+                    <x-button variant="primary" icon="check" wire:click="beginResponse('{{ Status::Accepted }}')">{{ __('hr_recruitment.applicant_ui.offers.actions.accepted') }}</x-button>
+                    <x-button variant="quiet" icon="x-mark" wire:click="beginResponse('{{ Status::Rejected }}')">{{ __('hr_recruitment.applicant_ui.offers.actions.rejected') }}</x-button>
                 @endif
                 @if ($state['canRevise'])
-                    <x-ui.button tone="secondary" icon="arrow-path" :href="route('hr.recruitment.offers.revise', ['offerId' => $offer->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.actions.revise') }}</x-ui.button>
+                    <x-button variant="quiet" icon="arrow-path" :href="route('hr.recruitment.offers.revise', ['offerId' => $offer->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.offers.actions.revise') }}</x-button>
                 @endif
             </x-slot:actions>
             {{-- Header rule: at most 1 primary + 2 secondary; cancelling the offer is destructive, so it lives under More. --}}
@@ -401,10 +401,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                             <p>{{ __('hr_recruitment.applicant_ui.conversions.converted_by', ['name' => $name($conversion->convertedBy), 'date' => $dateTime($conversion->converted_at)]) }}</p>
                             <div class="flex flex-wrap gap-2">
                                 @if ($conversion->employee?->username)
-                                    <x-ui.button size="sm" tone="secondary" icon="user" :href="route('hr.employees.show', ['employee' => $conversion->employee->username])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_employee') }}: {{ $conversion->employee->name }}</x-ui.button>
+                                    <x-button size="sm" variant="quiet" icon="user" :href="route('hr.employees.show', ['employee' => $conversion->employee->username])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_employee') }}: {{ $conversion->employee->name }}</x-button>
                                 @endif
                                 @if ($conversion->contract_id)
-                                    <x-ui.button size="sm" tone="secondary" icon="document-text" :href="route('hr.contracts.show', ['contract' => $conversion->contract_id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_contract') }} #{{ $conversion->contract_id }}</x-ui.button>
+                                    <x-button size="sm" variant="quiet" icon="document-text" :href="route('hr.contracts.show', ['contract' => $conversion->contract_id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open_contract') }} #{{ $conversion->contract_id }}</x-button>
                                 @endif
                             </div>
                             @if ($state['campaignsStillOpen'] !== [])
@@ -415,7 +415,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                                 <p>{{ __('hr_recruitment.applicant_ui.conversions.last_failure', ['count' => $conversion->attempt_count, 'reason' => __('hr_recruitment.applicant_ui.conversions.errors.'.$conversion->failure_reason)]) }}</p>
                             @endif
                             @if ($state['canConvert'])
-                                <x-ui.button tone="primary" icon="user-plus" :href="route('hr.recruitment.offers.convert', ['offerId' => $offer->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open') }}</x-ui.button>
+                                <x-button variant="primary" icon="user-plus" :href="route('hr.recruitment.offers.convert', ['offerId' => $offer->id])" wire:navigate>{{ __('hr_recruitment.applicant_ui.conversions.open') }}</x-button>
                             @endif
                         @endif
                     </div>
@@ -461,7 +461,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                 @if ($current?->sent_at)
                     {{-- The sent terms as hc-hr's letter, printed and handed over; nothing is emailed. --}}
                     <div class="border-t border-panel-border p-4">
-                        <x-ui.button size="sm" icon="printer" :href="route('hr.recruitment.offers.letter', ['offerId' => $offer->id])" target="_blank" data-test="offer-letter">{{ __('hr_recruitment.applicant_ui.offers.letter.open') }}</x-ui.button>
+                        <x-button variant="quiet" :wire:navigate="false" size="sm" icon="printer" :href="route('hr.recruitment.offers.letter', ['offerId' => $offer->id])" target="_blank" data-test="offer-letter">{{ __('hr_recruitment.applicant_ui.offers.letter.open') }}</x-button>
                         <p class="mt-2 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.letter.open_hint') }}</p>
                     </div>
                 @endif
@@ -477,7 +477,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                                     {{ $evidence->getCustomProperty('original_name', $evidence->file_name) }}
                                 </a>
                                 <x-ui.confirm-action :title="__('hr_recruitment.applicant_ui.offers.response_evidence.remove_confirm')" confirm="discardResponseEvidence({{ $evidence->id }})" :confirm-label="__('hr_recruitment.applicant_ui.offers.response_evidence.remove')" tone="danger">
-                                    <x-ui.button size="icon" tone="ghost" icon="trash" :aria-label="__('hr_recruitment.applicant_ui.offers.response_evidence.remove')" />
+                                    <x-button :loading="false" size="icon" variant="ghost" icon="trash" :aria-label="__('hr_recruitment.applicant_ui.offers.response_evidence.remove')"  />
                                 </x-ui.confirm-action>
                             </div>
                         @empty
@@ -487,7 +487,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                         @unless ($panelOpen)
                             <x-ui.form-file wire:model="responseEvidence" :label="__('hr_recruitment.applicant_ui.offers.response_evidence.add')" :help="__('hr_recruitment.applicant_ui.offers.response_evidence.hint')" accept=".eml,.msg,.pdf,.jpg,.jpeg,.png,.txt" />
                             <div class="flex justify-end">
-                                <x-ui.button size="sm" tone="secondary" icon="arrow-up-tray" wire:click="uploadResponseEvidence" wire:loading.attr="disabled" wire:target="responseEvidence,uploadResponseEvidence">{{ __('hr_recruitment.applicant_ui.offers.response_evidence.upload') }}</x-ui.button>
+                                <x-button size="sm" variant="quiet" icon="arrow-up-tray" wire:click="uploadResponseEvidence" target="responseEvidence,uploadResponseEvidence">{{ __('hr_recruitment.applicant_ui.offers.response_evidence.upload') }}</x-button>
                             </div>
                         @endunless
                     </div>
@@ -558,7 +558,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
             @endif
 
             <x-slot:actions>
-                <x-ui.button type="submit" :tone="$panel === 'cancel' ? 'inverse' : 'primary'" wire:loading.attr="disabled" wire:target="{{ $action }},responseEvidence">{{ $actionLabel }}</x-ui.button>
+                <x-button type="submit" :variant="$panel === 'cancel' ? 'outline' : 'primary'" target="{{ $action }},responseEvidence">{{ $actionLabel }}</x-button>
             </x-slot:actions>
         </x-ui.modal>
     @endif

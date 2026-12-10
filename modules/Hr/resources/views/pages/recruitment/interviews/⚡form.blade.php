@@ -233,7 +233,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                             <option value="{{ $role }}">{{ __($t.'roles.'.$role) }}</option>
                         @endforeach
                     </x-ui.form-select>
-                    <x-ui.button tone="secondary" icon="plus" wire:click="addParticipant">{{ __($t.'add') }}</x-ui.button>
+                    <x-button variant="quiet" icon="plus" wire:click="addParticipant">{{ __($t.'add') }}</x-button>
                 </div>
                 @error('participants')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
 
@@ -250,7 +250,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                                         <x-ui.enum-badge class="ms-2" case="inactive" :label="__($t.'inactive')" :tone="\App\Enums\StatusTone::Warn" />
                                     @endunless
                                 </div>
-                                <x-ui.button tone="ghost" size="sm" icon="x-mark" wire:click="removeParticipant({{ (int) $userId }})">{{ __($t.'remove') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" icon="x-mark" wire:click="removeParticipant({{ (int) $userId }})">{{ __($t.'remove') }}</x-button>
                             </li>
                         @endforeach
                     </ul>
@@ -273,8 +273,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                 @endif
                 <flux:checkbox wire:model.live="notifyCandidate" :label="$editing ? __($t.'notify_candidate_change') : __($t.'notify_candidate')" :description="__($t.'notify_candidate_hint')" />
                 <div class="flex justify-end gap-2">
-                    <x-ui.button tone="ghost" :href="$backUrl" wire:navigate>{{ __('hr_recruitment.hub.cancel') }}</x-ui.button>
-                    <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="save">{{ $editing ? __($t.'save_changes') : __($t.'schedule') }}</x-ui.button>
+                    <x-button variant="ghost" :href="$backUrl" wire:navigate>{{ __('hr_recruitment.hub.cancel') }}</x-button>
+                    <x-button type="submit" variant="primary" target="save">{{ $editing ? __($t.'save_changes') : __($t.'schedule') }}</x-button>
                 </div>
             </div>
         </x-ui.panel>

@@ -34,7 +34,7 @@
                 <div role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-status-critical/40 p-3 text-sm text-status-critical">
                     <span>{{ $message }}</span>
                     <x-ui.confirm-action :title="__($e.'reload_confirm')" confirm="reloadEvaluation" :confirm-label="__($e.'reload')" tone="neutral">
-                        <x-ui.button tone="ghost" size="sm">{{ __($e.'reload') }}</x-ui.button>
+                        <x-button :loading="false" variant="ghost" size="sm">{{ __($e.'reload') }}</x-button>
                     </x-ui.confirm-action>
                 </div>
             @enderror
@@ -67,7 +67,7 @@
                     <x-ui.form-textarea wire:model="notes" :label="__($e.'notes')" rows="3" maxlength="{{ $state['maxLength'] }}" dir="auto" />
 
                     <div class="flex justify-end">
-                        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="saveEvaluation">{{ $own ? __($e.'update') : __($e.'submit') }}</x-ui.button>
+                        <x-button type="submit" variant="primary" target="saveEvaluation">{{ $own ? __($e.'update') : __($e.'submit') }}</x-button>
                     </div>
                 </form>
             @endif
@@ -91,7 +91,7 @@
     <x-ui.panel :title="__($e.'summary_title')" :subtitle="__($e.'summary_hint')">
         <x-slot:toolbar>
             @if ($state['canClose'])
-                <x-ui.button size="sm" tone="secondary" wire:click="$set('showCloseEvaluations', true)">{{ __($e.'close') }}</x-ui.button>
+                <x-button size="sm" variant="quiet" wire:click="$set('showCloseEvaluations', true)">{{ __($e.'close') }}</x-button>
             @elseif ($interview->evaluations_closed_at)
                 <span class="text-xs {{ $muted }}">{{ __($e.'closed_on', ['date' => $at($interview->evaluations_closed_at)]) }}</span>
             @endif
@@ -188,7 +188,7 @@
                             @endif
 
                             @can('addNote', $evaluation)
-                                <x-ui.button class="mt-3" size="sm" tone="ghost" icon="chat-bubble-left-ellipsis" wire:click="beginNote({{ $evaluation->id }})">{{ __($e.'add_note') }}</x-ui.button>
+                                <x-button class="mt-3" size="sm" variant="ghost" icon="chat-bubble-left-ellipsis" wire:click="beginNote({{ $evaluation->id }})">{{ __($e.'add_note') }}</x-button>
                             @endcan
 
                             @if ($evaluation->revisions->count() > 1)
@@ -211,7 +211,7 @@
             <x-ui.form-textarea wire:model="opinionNote" :label="__($e.'opinion_note')" :help="__($e.'note_hint')" rows="4" required dir="auto" />
         </div>
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled">{{ __($e.'note_confirm') }}</x-ui.button>
+            <x-button type="submit" variant="primary">{{ __($e.'note_confirm') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

@@ -25,7 +25,7 @@
     <x-ui.empty-state :icon="$emptyIcon" :heading="$emptyStateHeading" :body="$emptyStateBody">
         <x-slot:action>
             @if ($filtersAreActive)
-                <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters" data-test="matrix-reset-filters">{{ __('reports.matrix.reset_filters') }}</x-ui.button>
+                <x-button variant="primary" icon="arrow-path" wire:click="clearFilters" data-test="matrix-reset-filters">{{ __('reports.matrix.reset_filters') }}</x-button>
             @endif
         </x-slot:action>
     </x-ui.empty-state>

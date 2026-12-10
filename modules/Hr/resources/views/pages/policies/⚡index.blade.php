@@ -174,7 +174,7 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
                         {{ __('hr_policies.manage') }}
                         <input type="file" wire:model="newPolicy" accept=".pdf,.docx,.txt" class="sr-only">
                     </label>
-                    <x-ui.button tone="neutral" :href="route('hr.onboarding.required-policies')" wire:navigate>{{ __('hr_policies.settings') }}</x-ui.button>
+                    <x-button variant="quiet" :href="route('hr.onboarding.required-policies')" wire:navigate>{{ __('hr_policies.settings') }}</x-button>
                 </div>
             </x-slot:actions>
         @endif
@@ -190,7 +190,7 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
                 <p class="text-sm">{{ __('hr_policies.replace_hint', ['name' => $replacingTitle]) }}</p>
                 <div class="mt-2 flex flex-wrap items-center gap-3">
                     <input type="file" wire:model="replacement" accept=".pdf,.docx,.txt" class="text-sm">
-                    <x-ui.button tone="ghost" size="sm" wire:click="cancelReplace">{{ __('common.cancel') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="cancelReplace">{{ __('common.cancel') }}</x-button>
                 </div>
                 @error('replacement') <p class="mt-2 text-sm text-status-critical" role="alert">{{ $message }}</p> @enderror
             </x-ui.panel>
@@ -209,9 +209,9 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
                                 <span class="{{ $muted }}">{{ __('hr_policies.error.'.($pending->read_error === 'unavailable' ? 'unavailable' : 'unreadable')) }}</span>
                                 <span class="ms-auto flex items-center gap-1">
                                     @if ($pending->media_id)
-                                        <x-ui.button tone="ghost" size="sm" wire:click="startReplace({{ $pending->id }})" data-test="policy-replace-{{ $pending->id }}">{{ __('hr_policies.replace') }}</x-ui.button>
+                                        <x-button variant="ghost" size="sm" wire:click="startReplace({{ $pending->id }})" data-test="policy-replace-{{ $pending->id }}">{{ __('hr_policies.replace') }}</x-button>
                                     @endif
-                                    <x-ui.button tone="ghost" size="sm" wire:click="remove({{ $pending->id }})" wire:confirm="{{ __('hr_policies.remove_confirm') }}" data-test="policy-remove-{{ $pending->id }}">{{ __('hr_policies.remove') }}</x-ui.button>
+                                    <x-button variant="ghost" size="sm" wire:click="remove({{ $pending->id }})" wire:confirm="{{ __('hr_policies.remove_confirm') }}" data-test="policy-remove-{{ $pending->id }}">{{ __('hr_policies.remove') }}</x-button>
                                 </span>
                             @endif
                         </li>
@@ -273,12 +273,12 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
                         @if (in_array($document->id, $outdated, true))
                             <span class="text-sm font-semibold text-status-warn" data-test="policy-new-version">{{ __('hr_policies.new_version') }}</span>
                         @endif
-                        <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('hr.policies.show', $document->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $document->title])" />
+                        <x-button variant="ghost" size="icon" icon="eye" :href="route('hr.policies.show', $document->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $document->title])"  />
                         @if ($canManage)
                             @if ($document->media_id)
-                                <x-ui.button tone="ghost" size="sm" wire:click="startReplace({{ $document->id }})" data-test="policy-replace-{{ $document->id }}">{{ __('hr_policies.replace') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" wire:click="startReplace({{ $document->id }})" data-test="policy-replace-{{ $document->id }}">{{ __('hr_policies.replace') }}</x-button>
                             @endif
-                            <x-ui.button tone="ghost" size="icon" icon="trash" wire:click="remove({{ $document->id }})" wire:confirm="{{ __('hr_policies.remove_confirm') }}" data-test="policy-remove-{{ $document->id }}" :aria-label="__('hr_policies.remove')" />
+                            <x-button variant="ghost" size="icon" icon="trash" wire:click="remove({{ $document->id }})" wire:confirm="{{ __('hr_policies.remove_confirm') }}" data-test="policy-remove-{{ $document->id }}" :aria-label="__('hr_policies.remove')"  />
                         @endif
                     </span>
                 </li>

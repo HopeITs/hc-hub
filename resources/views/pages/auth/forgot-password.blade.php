@@ -36,10 +36,10 @@
                 @enderror
             </div>
 
-            <x-ui.button type="submit" tone="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="forgot-password-button">
+            <x-button type="submit" variant="primary" size="lg" class="w-full" x-bind:disabled="busy" x-bind:aria-busy="busy" data-test="forgot-password-button">
                 <span x-show="! busy">{{ __('authentication.send_reset_link') }}</span>
                 <span x-show="busy" x-cloak>{{ __('authentication.sending_reset_link') }}</span>
-            </x-ui.button>
+            </x-button>
         </form>
 
         <p class="text-center">

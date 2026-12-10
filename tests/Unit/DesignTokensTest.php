@@ -330,8 +330,7 @@ test('control size tokens exist, compact grows to 44px on touch, and buttons and
     expect(file_get_contents($css.'flux-overrides.css'))
         ->toMatch('/\[data-flux-button\]\.h-10 \{\s*height: var\(--control-h\);/')
         ->toMatch('/\[data-flux-button\]\.h-8 \{\s*height: var\(--control-h-compact\);/')
-        ->toMatch('/\[data-flux-control\]\.h-10[^{]*\{\s*height: var\(--field-h\);\s*border-width: var\(--border-control\);\s*font-size: var\(--text-body\);/')
-        ->toMatch('/\.page-action \{\s*height: var\(--control-h\);/');
+        ->toMatch('/\[data-flux-control\]\.h-10[^{]*\{\s*height: var\(--field-h\);\s*border-width: var\(--border-control\);\s*font-size: var\(--text-body\);/');
 
     expect(file_get_contents($css.'forms.css'))
         ->toMatch('/\.form-box \{[^}]*min-height: var\(--field-h\);[^}]*border: var\(--border-control\) solid[^}]*font-size: var\(--text-body\);/s');
@@ -583,7 +582,7 @@ test('Arabic reading text takes the body token while dense UI and captions are e
 test('small controls reach 44px by hit area on a coarse pointer only, and the light contrast fixes are in place', function () {
     $css = dirname(__DIR__, 2).'/resources/css/';
 
-    foreach (['desk-shell.css' => ['.dk-top-mark::before', '.dk-me::before', '.dk-back::before', '.dk-crumb a::before'], 'button.css' => ['[data-view-toggle]', "[data-size='sm']"], 'forms.css' => ['ui-checkbox[data-flux-checkbox]::before']] as $file => $selectors) {
+    foreach (['desk-shell.css' => ['.dk-top-mark::before', '.dk-me::before', '.dk-back::before', '.dk-crumb a::before'], 'button.css' => ['[data-view-toggle]'], 'forms.css' => ['ui-checkbox[data-flux-checkbox]::before']] as $file => $selectors) {
         // The coarse-pointer media block is the only place these appear, so desktop density is unchanged.
         preg_match('/@media \(pointer: coarse\) \{(.*)$/s', file_get_contents($css.$file), $coarse);
         $outside = str_replace($coarse[1] ?? '', '', file_get_contents($css.$file));

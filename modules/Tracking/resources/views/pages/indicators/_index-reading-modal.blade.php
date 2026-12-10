@@ -21,8 +21,8 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-progress-button">
+            <x-button type="submit" variant="primary" data-test="save-progress-button">
                 {{ $editingReadingId === null ? __('indicators.log_reading') : __('common.save_changes') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>

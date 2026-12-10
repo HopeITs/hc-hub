@@ -191,7 +191,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.approvals')] cla
                 <th>{{ __('hr_recruitment.workflow_ui.requester') }}</th>
                 <th>{{ __('hr_recruitment.workflow_ui.your_step') }}</th>
                 <th aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}">
-                    <x-ui.button tone="ghost" size="sm" class="-ms-2" wire:click="toggleDirection" :icon:trailing="$direction === 'asc' ? 'chevron-up' : 'chevron-down'">{{ __('hr_recruitment.workflow_ui.waiting') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" class="-ms-2" wire:click="toggleDirection" :icon:trailing="$direction === 'asc' ? 'chevron-up' : 'chevron-down'">{{ __('hr_recruitment.workflow_ui.waiting') }}</x-button>
                 </th>
                 <th class="w-16"><span class="sr-only">{{ __('hr_recruitment.hub.actions') }}</span></th>
             </x-slot:head>
@@ -223,7 +223,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.approvals')] cla
                     </x-ui.data-table.cell>
                     <td>
                         <span class="flex items-center justify-end">
-                            <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('hr.recruitment.requests.show', ['requestId' => $request->id])" wire:navigate :aria-label="__('hr_recruitment.workflow_ui.review_request', ['number' => $request->request_number])" />
+                            <x-button variant="ghost" size="icon" icon="eye" :href="route('hr.recruitment.requests.show', ['requestId' => $request->id])" wire:navigate :aria-label="__('hr_recruitment.workflow_ui.review_request', ['number' => $request->request_number])"  />
                         </span>
                     </td>
                 </tr>

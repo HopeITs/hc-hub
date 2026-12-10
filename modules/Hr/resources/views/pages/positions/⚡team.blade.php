@@ -247,7 +247,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.team')] class extends 
         <flux:checkbox wire:model.live="openOnly" :label="__('hr_positions.team.open_only')" />
         <x-hr::mail-lists.menu :suggested="$suggestedLists" :people="$this->teamEmails" :people-label="__('hr_positions.team.email_team_directly')" :label="__('hr_positions.team.email_team')" />
         @can('viewAny', \Modules\Hr\Models\Position::class)
-            <x-ui.button icon="briefcase" :href="route('hr.positions.index')" wire:navigate>{{ __('hr_positions.titles.index') }}</x-ui.button>
+            <x-button variant="quiet" icon="briefcase" :href="route('hr.positions.index')" wire:navigate>{{ __('hr_positions.titles.index') }}</x-button>
         @endcan
     </x-slot:actions>
 

@@ -90,8 +90,8 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
         @endphp
         <div class="flex flex-wrap items-center gap-2.5">
             <div class="min-w-0 flex-1">@include('tracking::pages.annual-plans._guide', ['guideKey' => $guideKey])</div>
-            <x-ui.button tone="neutral" size="sm" :href="route('activity-plans.export', [$plan, 'format' => 'pdf'])" target="_blank" rel="noopener" data-test="plan-export-pdf">{{ __('annual_plans.up.export_pdf') }}</x-ui.button>
-            <x-ui.button tone="neutral" size="sm" :href="route('activity-plans.export', [$plan, 'format' => 'xlsx'])" data-test="plan-export-excel">{{ __('annual_plans.up.export_excel') }}</x-ui.button>
+            <x-button :wire:navigate="false" variant="quiet" size="sm" :href="route('activity-plans.export', [$plan, 'format' => 'pdf'])" target="_blank" rel="noopener" data-test="plan-export-pdf">{{ __('annual_plans.up.export_pdf') }}</x-button>
+            <x-button :wire:navigate="false" variant="quiet" size="sm" :href="route('activity-plans.export', [$plan, 'format' => 'xlsx'])" data-test="plan-export-excel">{{ __('annual_plans.up.export_excel') }}</x-button>
         </div>
         <ol class="grid grid-cols-3 gap-2 md:grid-cols-6" aria-label="{{ __('annual_plans.wf.progress') }}" data-plan-rail>
             @foreach ($steps as $index => $label)

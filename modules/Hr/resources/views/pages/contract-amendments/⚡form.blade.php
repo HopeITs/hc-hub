@@ -213,8 +213,8 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.form')] clas
         @include('hr::pages.contracts._form-pay', ['grid' => $grid])
 
         <x-ui.save-bar :watch="['form', 'tiers', 'effective_from', 'reason']">
-            <x-ui.button :href="BackUrl::for(route('hr.contracts.amendments.index', $contract->id))" wire:navigate>{{ __('common.cancel') }}</x-ui.button>
-            <x-ui.button type="submit" tone="primary" icon="check" wire:loading.attr="disabled" wire:target="save" data-test="save-amendment">{{ __('hr_contract_amendments.actions.save') }}</x-ui.button>
+            <x-button variant="quiet" :href="BackUrl::for(route('hr.contracts.amendments.index', $contract->id))" wire:navigate>{{ __('common.cancel') }}</x-button>
+            <x-button type="submit" variant="primary" icon="check" target="save" data-test="save-amendment">{{ __('hr_contract_amendments.actions.save') }}</x-button>
         </x-ui.save-bar>
     </form>
 </section>

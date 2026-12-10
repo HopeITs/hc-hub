@@ -24,10 +24,10 @@
     </div>
     <div class="flex flex-wrap items-center gap-1">
         @can('download', $file)
-            <x-ui.button tone="ghost" size="sm" icon="arrow-down-tray" :href="route('hr.recruitment.applicant-files.download', ['file' => $file->id])">{{ __('hr_recruitment.applicant_ui.download') }}<span class="sr-only">: {{ $typeLabel }}</span></x-ui.button>
+            <x-button :wire:navigate="false" variant="ghost" size="sm" icon="arrow-down-tray" :href="route('hr.recruitment.applicant-files.download', ['file' => $file->id])">{{ __('hr_recruitment.applicant_ui.download') }}<span class="sr-only">: {{ $typeLabel }}</span></x-button>
         @endcan
         @can('archive', $file)
-            <x-ui.button tone="ghost" size="sm" icon="archive-box" wire:click="beginArchive({{ $file->id }})">{{ __('hr_recruitment.applicant_ui.cv_archive.archive') }}<span class="sr-only">: {{ $typeLabel }}</span></x-ui.button>
+            <x-button variant="ghost" size="sm" icon="archive-box" wire:click="beginArchive({{ $file->id }})">{{ __('hr_recruitment.applicant_ui.cv_archive.archive') }}<span class="sr-only">: {{ $typeLabel }}</span></x-button>
         @endcan
     </div>
 </li>

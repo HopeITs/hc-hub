@@ -232,7 +232,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
 
     @if ($canManage)
         <x-slot:actions>
-            <x-ui.button tone="primary" size="sm" icon="plus" wire:click="openAdd" data-test="board-add">{{ __('hr_board.add-meeting') }}</x-ui.button>
+            <x-button variant="primary" size="sm" icon="plus" wire:click="openAdd" data-test="board-add">{{ __('hr_board.add-meeting') }}</x-button>
         </x-slot:actions>
     @endif
 
@@ -261,17 +261,17 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
                             {{ __('hr_board.same-week.ask') }}
                         </p>
                         <div class="flex flex-wrap gap-2">
-                            <x-ui.button tone="primary" size="sm" wire:click="confirmSameWeek">{{ __('hr_board.same-week.confirm') }}</x-ui.button>
-                            <x-ui.button size="sm" wire:click="$set('sameWeek', null)">{{ __('hr_board.same-week.change') }}</x-ui.button>
+                            <x-button variant="primary" size="sm" wire:click="confirmSameWeek">{{ __('hr_board.same-week.confirm') }}</x-button>
+                            <x-button variant="quiet" size="sm" wire:click="$set('sameWeek', null)">{{ __('hr_board.same-week.change') }}</x-button>
                         </div>
                     </div>
                 @endif
 
                 <div class="flex flex-wrap gap-2">
                     @unless ($sameWeek)
-                        <x-ui.button tone="primary" size="sm" type="submit">{{ __('hr_board.save') }}</x-ui.button>
+                        <x-button variant="primary" size="sm" type="submit">{{ __('hr_board.save') }}</x-button>
                     @endunless
-                    <x-ui.button tone="ghost" size="sm" wire:click="$set('adding', false)">{{ __('hr_board.close') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="$set('adding', false)">{{ __('hr_board.close') }}</x-button>
                 </div>
             </form>
         </x-ui.panel>

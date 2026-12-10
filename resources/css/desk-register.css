@@ -106,40 +106,6 @@
     }
 
     /*
-     * The page's own actions (x-ui.button / flux:button, the funding Filters
-     * trigger) read as the Desk's .dk-btn. x-ui.button tones are !important
-     * utilities, so these are too, one frame class more specific.
-     */
-    .dk-scope [data-desk-register-actions] [data-flux-button] {
-        height: var(--control-h-compact) !important;
-        min-height: var(--control-h-compact) !important;
-        border-radius: var(--radius-control) !important;
-        padding-inline: 14px !important;
-        border: 1px solid var(--line-2) !important;
-        background: var(--paper) !important;
-        color: var(--ink) !important;
-        box-shadow: none !important;
-        font-size: 13.5px !important;
-        font-weight: 700 !important;
-    }
-
-    .dk-scope [data-desk-register-actions] [data-flux-button]:hover { background: var(--sunk) !important; }
-
-    .dk-scope [data-desk-register-actions] [data-flux-button][class*="bg-primary!"] {
-        border-color: var(--brand) !important;
-        background: var(--brand) !important;
-        color: var(--on-brand) !important;
-    }
-
-    .dk-scope [data-desk-register-actions] [data-flux-button][class*="bg-primary!"]:hover {
-        border-color: var(--brand-hover) !important;
-        background: var(--brand-hover) !important;
-    }
-
-    .dk-scope [data-desk-register-actions] [data-flux-button].w-10,
-    .dk-scope [data-desk-register-actions] [data-flux-button][class*="size-"] { width: 36px !important; padding-inline: 0 !important; }
-
-    /*
      * The register's tables wear hc-hr's table look: a white card with a
      * hairline border, 12px corners and the e1 shadow; a soft grey heading
      * row in sentence case (text-th, bold, ink-2); rows hover in the same grey.

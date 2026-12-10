@@ -92,7 +92,7 @@
                                 {{-- Deleting a tranche happens inside its edit form. --}}
                                 <span class="flex items-center justify-end">
                                     {{--
-                                        A plain button, not x-ui.button: the Flux one carried ~1,100
+                                        A plain button, not a component: the old Flux one carried ~1,100
                                         bytes of utility classes and a component render on every row.
                                         .register-action does the same job, 44px on a phone included.
                                         The label names the tranche, so a screen reader does not hear

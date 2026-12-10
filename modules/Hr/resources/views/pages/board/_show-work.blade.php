@@ -5,7 +5,7 @@
         <x-ui.tone-badge tone="critical" icon="x-mark">{{ __('hr_board.status.cancelled') }}</x-ui.tone-badge>
         <p class="mt-2">{{ $meeting->cancel_reason }}</p>
         @if ($canManage && ! $started)
-            <x-ui.button class="mt-3" wire:click="restoreMeeting">{{ __('hr_board.cancel.restore') }}</x-ui.button>
+            <x-button variant="quiet" class="mt-3" wire:click="restoreMeeting">{{ __('hr_board.cancel.restore') }}</x-button>
         @endif
     </div>
 @endif
@@ -36,7 +36,7 @@
                 <p class="text-sm {{ $muted }}">{{ __('hr_board.move-tells') }}</p>
             @endunless
             <div>
-                <x-ui.button tone="primary" type="submit">{{ __('hr_board.save') }}</x-ui.button>
+                <x-button variant="primary" type="submit">{{ __('hr_board.save') }}</x-button>
             </div>
         </form>
 
@@ -44,7 +44,7 @@
             <form wire:submit="cancelMeeting" class="flex flex-col gap-3 border-t border-panel-border pt-4">
                 <x-ui.form-textarea :label="__('hr_board.cancel.reason')" required rows="2" wire:model="cancelReason" />
                 <div>
-                    <x-ui.button tone="danger" type="submit">{{ __('hr_board.cancel.action') }}</x-ui.button>
+                    <x-button variant="danger" type="submit">{{ __('hr_board.cancel.action') }}</x-button>
                 </div>
             </form>
         @endif
@@ -77,20 +77,20 @@
         <form wire:submit="requestAbsence" class="flex flex-col gap-3 rounded-panel border border-panel-border p-4" data-testid="board-absence-form">
             <x-ui.form-textarea :label="__('hr_board.absence.ask')" :help="__('hr_board.absence.reason')" rows="2" wire:model="absenceReason" />
             <div>
-                <x-ui.button type="submit">{{ __('hr_board.absence.send') }}</x-ui.button>
+                <x-button variant="quiet" type="submit">{{ __('hr_board.absence.send') }}</x-button>
             </div>
         </form>
     @elseif ($mine?->absence_request === BoardMeetingAttendee::REQUEST_PENDING)
         <div class="flex flex-wrap items-center gap-3 rounded-panel border border-panel-border p-4" data-testid="board-absence-pending">
             <x-ui.tone-badge tone="neutral" icon="clock">{{ __('hr_board.absence.waiting') }}</x-ui.tone-badge>
             <span class="text-sm {{ $muted }}">{{ $mine->absence_reason }}</span>
-            <x-ui.button tone="ghost" size="sm" wire:click="withdrawAbsence">{{ __('hr_board.absence.withdraw') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" wire:click="withdrawAbsence">{{ __('hr_board.absence.withdraw') }}</x-button>
         </div>
     @elseif ($mine?->absence_request === BoardMeetingAttendee::REQUEST_APPROVED && $meeting->isUpcoming() && ! $meeting->isPublished())
         <div class="flex flex-wrap items-center gap-3 rounded-panel border border-panel-border p-4" data-testid="board-absence-approved">
             <x-ui.tone-badge tone="good" icon="check">{{ __('hr_board.absence.approved') }}</x-ui.tone-badge>
             <span class="text-sm {{ $muted }}">{{ $mine->absence_reason }}</span>
-            <x-ui.button tone="ghost" size="sm" wire:click="withdrawAbsence" wire:confirm="{{ __('hr_board.absence.take-back-confirm') }}">{{ __('hr_board.absence.take-back') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" wire:click="withdrawAbsence" wire:confirm="{{ __('hr_board.absence.take-back-confirm') }}">{{ __('hr_board.absence.take-back') }}</x-button>
         </div>
     @endif
     @error('absence')
@@ -117,8 +117,8 @@
                     @if ($attendee->absence_request === BoardMeetingAttendee::REQUEST_PENDING)
                         <x-ui.tone-badge tone="warn" icon="clock">{{ __('hr_board.absence.pending') }}</x-ui.tone-badge>
                         @if ($canManage)
-                            <x-ui.button tone="primary" size="sm" wire:click="decideAbsence({{ $attendee->id }}, true)">{{ __('hr_board.absence.approve') }}</x-ui.button>
-                            <x-ui.button size="sm" wire:click="decideAbsence({{ $attendee->id }}, false)">{{ __('hr_board.absence.reject') }}</x-ui.button>
+                            <x-button variant="primary" size="sm" wire:click="decideAbsence({{ $attendee->id }}, true)">{{ __('hr_board.absence.approve') }}</x-button>
+                            <x-button variant="quiet" size="sm" wire:click="decideAbsence({{ $attendee->id }}, false)">{{ __('hr_board.absence.reject') }}</x-button>
                         @endif
                     @endif
                     @if ($canWrite && $started)
@@ -154,8 +154,8 @@
                         </p>
                     </div>
                     <div class="flex gap-2">
-                        <x-ui.button size="sm" wire:click="markFollowUp({{ $row->id }}, true)">{{ __('hr_board.follow.mark-done') }}</x-ui.button>
-                        <x-ui.button tone="primary" size="sm" wire:click="carryFollowUp({{ $row->id }})">{{ __('hr_board.follow.carry') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" wire:click="markFollowUp({{ $row->id }}, true)">{{ __('hr_board.follow.mark-done') }}</x-button>
+                        <x-button variant="primary" size="sm" wire:click="carryFollowUp({{ $row->id }})">{{ __('hr_board.follow.carry') }}</x-button>
                     </div>
                 </li>
             @endforeach

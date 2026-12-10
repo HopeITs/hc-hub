@@ -35,14 +35,14 @@
     </div>
 
     @if ($canManage)
-        <x-ui.button
+        <x-button
             size="sm"
-            tone="secondary"
+            variant="quiet"
             class="shrink-0"
             wire:click="openMealModal({{ \Illuminate\Support\Js::from($scope) }}, {{ \Illuminate\Support\Js::from($targetId) }})"
             data-test="assign-meal-officer-{{ $scope }}-{{ $targetId }}"
         >
             {{ $officer === null || $inherited ? __('cities.assign_meal_officer') : __('cities.change_meal_officer') }}
-        </x-ui.button>
+        </x-button>
     @endif
 </div>

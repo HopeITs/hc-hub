@@ -43,8 +43,8 @@
                 }">
                 <div class="pp-pk-tools">
                     <span class="pp-pk-sel" role="group" aria-label="{{ __('proposals.picker.select') }}">
-                        <x-ui.button tone="ghost" size="sm" type="button" class="pp-pk-pill" x-on:click="all(true)" x-bind:disabled="! anyNew()">{{ __('proposals.picker.tick_all_new') }}</x-ui.button>
-                        <x-ui.button tone="ghost" size="sm" type="button" class="pp-pk-pill" x-on:click="all(false)">{{ __('proposals.picker.untick_all') }}</x-ui.button>
+                        <x-button :loading="false" variant="ghost" size="sm" type="button" class="pp-pk-pill" x-on:click="all(true)" x-bind:disabled="! anyNew()">{{ __('proposals.picker.tick_all_new') }}</x-button>
+                        <x-button :loading="false" variant="ghost" size="sm" type="button" class="pp-pk-pill" x-on:click="all(false)">{{ __('proposals.picker.untick_all') }}</x-button>
                     </span>
                     <label class="pp-pk-opt" x-show="fillable() > 0">
                         <input type="checkbox" class="pp-pk-box" x-model="targets" data-test="picker-targets">
@@ -90,7 +90,7 @@
             <span class="pp-pk-sum" data-test="picker-summary">{{ __('proposals.picker.will_copy') }} <b x-text="$store.pk?.res ?? 0"></b> {{ __('proposals.picker.results') }} · <b x-text="$store.pk?.ind ?? 0"></b> {{ __('proposals.picker.indicators') }} · <b x-text="$store.pk?.tg ?? 0"></b> {{ __('proposals.picker.targets') }}</span>
         </x-slot:footerMeta>
         <x-slot:actions>
-            <x-ui.button type="button" tone="primary" x-on:click="$store.pk?.copy()" x-bind:disabled="! $store.pk || ($store.pk.res + $store.pk.ind + $store.pk.tg) === 0" data-test="picker-copy">{{ $copyLabel }}</x-ui.button>
+            <x-button :loading="false" type="button" variant="primary" x-on:click="$store.pk?.copy()" x-bind:disabled="! $store.pk || ($store.pk.res + $store.pk.ind + $store.pk.tg) === 0" data-test="picker-copy">{{ $copyLabel }}</x-button>
         </x-slot:actions>
     @endif
 </x-ui.modal>

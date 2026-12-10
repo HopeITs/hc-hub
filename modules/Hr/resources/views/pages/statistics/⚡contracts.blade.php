@@ -104,12 +104,12 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.contracts')] class ex
         </x-ui.header-filter-select>
 
         @if ($hasFilters)
-            <x-ui.button tone="ghost" icon="x-mark" size="sm" wire:click="clearFilters">{{ __('hr_statistics.filters.clear') }}</x-ui.button>
+            <x-button variant="ghost" icon="x-mark" size="sm" wire:click="clearFilters">{{ __('hr_statistics.filters.clear') }}</x-button>
         @endif
     </x-slot:filters>
 
     <x-slot:actions>
-        <x-ui.button icon="chart-pie" :href="route('hr.statistics.general')" wire:navigate>{{ __('hr_statistics.titles.general') }}</x-ui.button>
+        <x-button variant="quiet" icon="chart-pie" :href="route('hr.statistics.general')" wire:navigate>{{ __('hr_statistics.titles.general') }}</x-button>
     </x-slot:actions>
 
     <div wire:loading.class="opacity-60" wire:target="city, program, pickProgram, clearFilters">
@@ -150,10 +150,10 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.contracts')] class ex
 
                         <div class="mt-auto flex items-center justify-end gap-2 border-t border-panel-border px-4 py-2">
                             @if ($byProgram)
-                                <x-ui.button tone="ghost" size="sm" icon="building-office-2" wire:click="pickProgram({{ $card['id'] }})">{{ __('hr_statistics.contracts.show_centers') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" icon="building-office-2" wire:click="pickProgram({{ $card['id'] }})">{{ __('hr_statistics.contracts.show_centers') }}</x-button>
                             @endif
                             @can('contracts.view')
-                                <x-ui.button tone="ghost" size="sm" icon-trailing="arrow-right" class="rtl:[&_svg]:rotate-180" :href="route('hr.contracts.index', array_filter(['program' => $byProgram ? $card['id'] : (int) $program, 'city' => $city]))" wire:navigate>{{ __('hr_statistics.contracts.open_contracts') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" icon-trailing="arrow-right" class="rtl:[&_svg]:rotate-180" :href="route('hr.contracts.index', array_filter(['program' => $byProgram ? $card['id'] : (int) $program, 'city' => $city]))" wire:navigate>{{ __('hr_statistics.contracts.open_contracts') }}</x-button>
                             @endcan
                         </div>
                     </x-ui.panel>

@@ -269,7 +269,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
     @if ($hasConflict)
         <x-ui.panel :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
             <p class="text-sm text-status-critical">{{ __('hr_recruitment.job_post.conflict') }}</p>
-            <x-ui.button tone="secondary" wire:click="reloadLatest">{{ __('hr_recruitment.job_post.reload_latest') }}</x-ui.button>
+            <x-button variant="quiet" wire:click="reloadLatest">{{ __('hr_recruitment.job_post.reload_latest') }}</x-button>
         </x-ui.panel>
     @endif
 
@@ -280,7 +280,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
                     @foreach ($cityOptions as $option)<option value="{{ $option }}">{{ $option }}</option>@endforeach
                 </x-ui.form-select>
                 <x-ui.form-input wire:model.live.debounce.300ms="jobTitle" :label="__('hr_recruitment.job_post.vacancy')" dir="ltr" required />
-                <x-ui.button size="sm" tone="ghost" icon="arrow-path" wire:click="resetFromApprovedRequest">{{ __('hr_recruitment.job_post.reset') }}</x-ui.button>
+                <x-button size="sm" variant="ghost" icon="arrow-path" wire:click="resetFromApprovedRequest">{{ __('hr_recruitment.job_post.reset') }}</x-button>
 
                 <div class="grid grid-cols-2 gap-1 rounded-md border border-panel-border p-1" role="group" aria-label="{{ __('hr_recruitment.job_post.preview') }}">
                     <button type="button" x-on:click="format = 'story'" x-bind:aria-pressed="format === 'story'" class="rounded px-3 py-1.5 text-sm font-semibold aria-pressed:bg-secondary-soft dark:aria-pressed:bg-surface-3">{{ __('hr_recruitment.job_post.story') }}</button>
@@ -288,17 +288,17 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
                 </div>
 
                 <div class="grid gap-2">
-                    <x-ui.button tone="secondary" wire:click="saveDraft" wire:loading.attr="disabled" wire:target="saveDraft">{{ __('hr_recruitment.job_post.save_draft') }}</x-ui.button>
+                    <x-button variant="quiet" wire:click="saveDraft" target="saveDraft">{{ __('hr_recruitment.job_post.save_draft') }}</x-button>
                     @can('publish', $this->jobPostModel())
-                        <x-ui.button tone="primary" wire:click="$set('confirmPublish', true)">{{ __('hr_recruitment.job_post.publish') }}</x-ui.button>
+                        <x-button variant="primary" wire:click="$set('confirmPublish', true)">{{ __('hr_recruitment.job_post.publish') }}</x-button>
                         @if ($publishedVersionId)
-                            <x-ui.button tone="secondary" wire:click="$set('confirmUnpublish', true)">{{ __('hr_recruitment.job_post.unpublish') }}</x-ui.button>
+                            <x-button variant="quiet" wire:click="$set('confirmUnpublish', true)">{{ __('hr_recruitment.job_post.unpublish') }}</x-button>
                         @endif
                     @endcan
-                    <x-ui.button tone="secondary" icon="arrow-down-tray" x-bind:disabled="downloading"
+                    <x-button :loading="false" variant="quiet" icon="arrow-down-tray" x-bind:disabled="downloading"
                         x-on:click="downloading = true; downloadMessage = $root.dataset.exporting; window.HopeCenterJobPostExporter.downloadBoth($root).then(() => downloadMessage = $root.dataset.downloaded).catch(() => downloadMessage = $root.dataset.exportFailed).finally(() => downloading = false)">
                         {{ __('hr_recruitment.job_post.download_both') }}
-                    </x-ui.button>
+                    </x-button>
                 </div>
                 <p class="text-xs {{ $muted }}" x-text="downloadMessage || @js(__('hr_recruitment.job_post.download_help'))" role="status"></p>
             </div>

@@ -49,7 +49,7 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" :disabled="! $showCreateUserModal" data-test="save-user-button">{{ __('users.create_user') }}</x-ui.button>
+            <x-button type="submit" variant="primary" :disabled="! $showCreateUserModal" data-test="save-user-button">{{ __('users.create_user') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

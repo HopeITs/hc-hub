@@ -406,7 +406,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
                                     @endforeach
                                     @if ($canWrite)
                                         <td class="px-2 py-2 align-top">
-                                            <x-ui.button tone="ghost" size="icon" icon="x-mark" wire:click="confirmRemoveIndicator({{ $indicatorId }})" :aria-label="__('strategic_plans.remove_named', ['name' => $indicator->name])" data-test="remove-plan-indicator-{{ $indicatorId }}" />
+                                            <x-button variant="ghost" size="icon" icon="x-mark" wire:click="confirmRemoveIndicator({{ $indicatorId }})" :aria-label="__('strategic_plans.remove_named', ['name' => $indicator->name])" data-test="remove-plan-indicator-{{ $indicatorId }}"  />
                                         </td>
                                     @endif
                                 </tr>
@@ -423,7 +423,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
                             <option value="{{ $indicator->id }}">{{ $indicator->result->type->label() }} · {{ Str::limit($indicator->name, 80) }}</option>
                         @endforeach
                     </x-ui.form-select>
-                    <x-ui.button icon="plus" wire:click="addIndicator" data-test="add-plan-indicator">{{ __('strategic_plans.link') }}</x-ui.button>
+                    <x-button variant="quiet" icon="plus" wire:click="addIndicator" data-test="add-plan-indicator">{{ __('strategic_plans.link') }}</x-button>
                 </div>
             @endif
         </x-ui.panel>
@@ -433,15 +433,15 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
     @if ($canWrite || $this->canReview || $this->canReopen)
         <div class="flex flex-wrap items-center justify-end gap-2" data-test="strategic-plan-actions">
             @if ($canWrite)
-                <x-ui.button wire:click="save" wire:loading.attr="disabled" data-test="save-strategic-plan">{{ __('strategic_plans.save_draft') }}</x-ui.button>
-                <x-ui.button tone="primary" icon="paper-airplane" wire:click="submit" wire:loading.attr="disabled" data-test="submit-strategic-plan">{{ __('strategic_plans.send_to_manager') }}</x-ui.button>
+                <x-button variant="quiet" wire:click="save" data-test="save-strategic-plan">{{ __('strategic_plans.save_draft') }}</x-button>
+                <x-button variant="primary" icon="paper-airplane" wire:click="submit" data-test="submit-strategic-plan">{{ __('strategic_plans.send_to_manager') }}</x-button>
             @endif
             @if ($this->canReview)
-                <x-ui.button wire:click="openSendBack" data-test="send-back-strategic-plan">{{ __('strategic_plans.send_back_action') }}</x-ui.button>
-                <x-ui.button tone="primary" icon="check" wire:click="approve" wire:loading.attr="disabled" data-test="approve-strategic-plan">{{ __('strategic_plans.approve') }}</x-ui.button>
+                <x-button variant="quiet" wire:click="openSendBack" data-test="send-back-strategic-plan">{{ __('strategic_plans.send_back_action') }}</x-button>
+                <x-button variant="primary" icon="check" wire:click="approve" data-test="approve-strategic-plan">{{ __('strategic_plans.approve') }}</x-button>
             @endif
             @if ($this->canReopen)
-                <x-ui.button icon="pencil-square" wire:click="reopen" data-test="reopen-strategic-plan">{{ __('strategic_plans.reopen') }}</x-ui.button>
+                <x-button variant="quiet" icon="pencil-square" wire:click="reopen" data-test="reopen-strategic-plan">{{ __('strategic_plans.reopen') }}</x-button>
             @endif
         </div>
     @endif
@@ -452,7 +452,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="confirm-send-back">{{ __('strategic_plans.send_back_action') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="confirm-send-back">{{ __('strategic_plans.send_back_action') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 <x-ui.confirm-modal

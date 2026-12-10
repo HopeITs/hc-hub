@@ -97,7 +97,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.badges')] class extend
         <x-ui.empty-state icon="star" :heading="__('hr_employees.badges.empty_heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_employees.badges.empty_body')">
             @if ($hasFilters)
                 <x-slot:action>
-                    <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
         </x-ui.empty-state>
@@ -120,7 +120,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.badges')] class extend
                     <td class="max-w-md"><span class="line-clamp-2" dir="auto">{{ $badge->reason ?: '—' }}</span></td>
                     <td>
                         @if ($badge->employee?->username)
-                            <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.employees.show', ['employee' => $badge->employee->username, 'tab' => 'badges'])" wire:navigate :aria-label="__('hr_employees.badges.view')" />
+                            <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.employees.show', ['employee' => $badge->employee->username, 'tab' => 'badges'])" wire:navigate :aria-label="__('hr_employees.badges.view')"  />
                         @endif
                     </td>
                 </tr>

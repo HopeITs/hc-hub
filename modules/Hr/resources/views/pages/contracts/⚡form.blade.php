@@ -203,7 +203,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
                 @endphp
                 @if ($lockedContract?->canBeAmended())
                     @can('amend', $lockedContract)
-                        <x-ui.button size="sm" icon="document-plus" :href="route('hr.contracts.amend', $contractId)" wire:navigate data-test="amend-contract">{{ __('hr_contracts.actions.amend') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="document-plus" :href="route('hr.contracts.amend', $contractId)" wire:navigate data-test="amend-contract">{{ __('hr_contracts.actions.amend') }}</x-button>
                     @endcan
                 @endif
             </div>
@@ -216,8 +216,8 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
         </fieldset>
 
         <x-ui.save-bar :watch="['form', 'tiers']">
-            <x-ui.button :href="BackUrl::for(route('hr.contracts.index'))" wire:navigate>{{ __('common.cancel') }}</x-ui.button>
-            <x-ui.button type="submit" tone="primary" icon="check" wire:loading.attr="disabled" wire:target="save" data-test="save-contract">{{ __('hr_contracts.actions.save') }}</x-ui.button>
+            <x-button variant="quiet" :href="BackUrl::for(route('hr.contracts.index'))" wire:navigate>{{ __('common.cancel') }}</x-button>
+            <x-button type="submit" variant="primary" icon="check" target="save" data-test="save-contract">{{ __('hr_contracts.actions.save') }}</x-button>
         </x-ui.save-bar>
     </form>
 </section>

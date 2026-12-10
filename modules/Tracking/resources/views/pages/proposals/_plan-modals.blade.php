@@ -66,7 +66,7 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-plan-task-button">{{ $editingPlanTaskId === null ? __('department_tasks.add_department_task') : __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-plan-task-button">{{ $editingPlanTaskId === null ? __('department_tasks.add_department_task') : __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 
@@ -88,6 +88,6 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-assignee-button">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-assignee-button">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>

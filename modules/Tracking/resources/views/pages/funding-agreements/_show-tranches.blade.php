@@ -23,7 +23,7 @@
                         <span class="font-bold tabular-nums {{ $inkText }}">{{ $amount($money['unscheduled']) }} {{ $currency }}</span>
                     </p>
                     @can('transfers.create')
-                    <x-ui.button tone="ghost" size="sm" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-the-rest">{{ __('funding_agreements.schedule_the_rest') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" icon="calendar-days" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-the-rest">{{ __('funding_agreements.schedule_the_rest') }}</x-button>
                     @endcan
                 </div>
             @endif

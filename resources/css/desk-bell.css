@@ -114,16 +114,6 @@
     .dark .dk-nb-undo button { background: rgb(0 0 0 / .12); }
     .dk-nb-undo button svg { width: 14px; height: 14px; }
 
-    /* Rows settle in once when the panel first fills; morphed rows keep their node and never replay. */
-    @media (prefers-reduced-motion: no-preference) {
-        .dk-nb-row { animation: dk-nb-in .32s cubic-bezier(.2, .8, .2, 1) both; }
-        .dk-nb-row:nth-child(2) { animation-delay: 30ms; }
-        .dk-nb-row:nth-child(3) { animation-delay: 60ms; }
-        .dk-nb-row:nth-child(4) { animation-delay: 90ms; }
-        .dk-nb-row:nth-child(n+5) { animation-delay: 120ms; }
-    }
-    @keyframes dk-nb-in { from { opacity: 0; transform: translateY(4px); } }
-
     /* Phones: a full-width sheet under the top bar. */
     @media (max-width: 639px) {
         .dk-nb { position: fixed; top: calc(var(--top-h) + 8px); left: 12px; right: 12px; width: auto; translate: none; max-height: calc(100dvh - var(--top-h) - 20px); }

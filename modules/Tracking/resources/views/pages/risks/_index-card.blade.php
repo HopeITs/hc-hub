@@ -2,12 +2,12 @@
 <article class="flex flex-col gap-2 rounded-lg border border-secondary-soft p-3.5 dark:border-line" wire:key="risk-{{ $risk->id }}">
     <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div class="inline-flex shrink-0 items-center gap-1 rounded-full border border-secondary-light p-0.5 dark:border-field-line" role="radiogroup" aria-label="{{ __('common.state') }}" data-test="happened-toggle-{{ $risk->id }}">
-            <x-ui.button size="sm" :tone="$risk->happened ? 'ghost' : 'inverse'" role="radio" aria-checked="{{ $risk->happened ? 'false' : 'true' }}" wire:click="setHappened({{ $risk->id }}, false)" :disabled="! $canUpdate" class="rounded-full">{{ __('risks.potential_risk') }}</x-ui.button>
-            <x-ui.button size="sm" :tone="$risk->happened ? 'primary' : 'ghost'" role="radio" aria-checked="{{ $risk->happened ? 'true' : 'false' }}" wire:click="setHappened({{ $risk->id }}, true)" :disabled="! $canUpdate" class="rounded-full">{{ __('common.materialised') }}</x-ui.button>
+            <x-button size="sm" :variant="$risk->happened ? 'ghost' : 'outline'" role="radio" aria-checked="{{ $risk->happened ? 'false' : 'true' }}" wire:click="setHappened({{ $risk->id }}, false)" :disabled="! $canUpdate" class="rounded-full">{{ __('risks.potential_risk') }}</x-button>
+            <x-button size="sm" :variant="$risk->happened ? 'primary' : 'ghost'" role="radio" aria-checked="{{ $risk->happened ? 'true' : 'false' }}" wire:click="setHappened({{ $risk->id }}, true)" :disabled="! $canUpdate" class="rounded-full">{{ __('common.materialised') }}</x-button>
         </div>
         <div class="ms-auto flex shrink-0 items-center gap-1.5">
-            @if ($canUpdate)<x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $risk->id }})" :aria-label="__('common.edit_name', ['name' => $risk->name])" />@endif
-            @can('delete', $risk)<x-ui.button tone="ghost" size="icon" icon="trash" wire:click="confirmDelete({{ $risk->id }})" :aria-label="__('common.delete_name', ['name' => $risk->name])" />@endcan
+            @if ($canUpdate)<x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $risk->id }})" :aria-label="__('common.edit_name', ['name' => $risk->name])"  />@endif
+            @can('delete', $risk)<x-button variant="ghost" size="icon" icon="trash" wire:click="confirmDelete({{ $risk->id }})" :aria-label="__('common.delete_name', ['name' => $risk->name])"  />@endcan
         </div>
     </div>
 
@@ -39,7 +39,7 @@
                     {{ $risk->solution }}
                 </p>
             @else
-                <x-ui.button size="sm" icon="exclamation-circle" wire:click="openEditModal({{ $risk->id }})" :disabled="! $canUpdate" class="w-fit">{{ __('risks.no_mitigation_recorded') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="exclamation-circle" wire:click="openEditModal({{ $risk->id }})" :disabled="! $canUpdate" class="w-fit">{{ __('risks.no_mitigation_recorded') }}</x-button>
             @endif
         @endif
     </div>

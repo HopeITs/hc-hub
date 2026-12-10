@@ -2,13 +2,13 @@
 @use('Modules\Tracking\Models\Task')
         <x-ui.panel :title="__('common.tasks')" :count="$this->tasks->count()" :subtitle="__('projects.tasks_raised_against_this_project')">
             <x-slot:toolbar>
-                @can('create', Modules\Tracking\Models\Task::class)<x-ui.button tone="primary" size="sm" icon="plus" wire:click="openAddTaskModal" data-test="add-project-task-button">{{ __('tasks.add_task') }}</x-ui.button>@endcan
+                @can('create', Modules\Tracking\Models\Task::class)<x-button variant="primary" size="sm" icon="plus" wire:click="openAddTaskModal" data-test="add-project-task-button">{{ __('tasks.add_task') }}</x-button>@endcan
             </x-slot:toolbar>
 
             @if ($this->tasks->isEmpty())
                 <x-ui.empty-state icon="clipboard-document-list" :heading="__('common.no_tasks_yet')" :body="__('projects.tasks_raised_against_this_project_will_appear_here')">
                     <x-slot:action>
-                        @can('create', Modules\Tracking\Models\Task::class)<x-ui.button size="sm" tone="primary" icon="plus" wire:click="openAddTaskModal">{{ __('tasks.add_task') }}</x-ui.button>@endcan
+                        @can('create', Modules\Tracking\Models\Task::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openAddTaskModal">{{ __('tasks.add_task') }}</x-button>@endcan
                     </x-slot:action>
                 </x-ui.empty-state>
             @else

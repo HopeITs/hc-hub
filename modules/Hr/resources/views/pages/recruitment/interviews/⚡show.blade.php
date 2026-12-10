@@ -453,10 +453,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
         @if ($canManage && $interview->isOpen())
             <x-slot:actions>
                 @if ($state['hasStarted'])
-                    <x-ui.button tone="primary" wire:click="beginOutcome('{{ RecruitmentInterviewStatus::Completed }}')">{{ __($t.'actions.completed') }}</x-ui.button>
-                    <x-ui.button tone="secondary" wire:click="beginOutcome('{{ RecruitmentInterviewStatus::NoShow }}')">{{ __($t.'actions.no_show') }}</x-ui.button>
+                    <x-button variant="primary" wire:click="beginOutcome('{{ RecruitmentInterviewStatus::Completed }}')">{{ __($t.'actions.completed') }}</x-button>
+                    <x-button variant="quiet" wire:click="beginOutcome('{{ RecruitmentInterviewStatus::NoShow }}')">{{ __($t.'actions.no_show') }}</x-button>
                 @endif
-                <x-ui.button tone="secondary" icon="pencil-square" :href="route('hr.recruitment.interviews.edit', ['interviewId' => $interview->id])" wire:navigate>{{ __($t.'actions.edit') }}</x-ui.button>
+                <x-button variant="quiet" icon="pencil-square" :href="route('hr.recruitment.interviews.edit', ['interviewId' => $interview->id])" wire:navigate>{{ __($t.'actions.edit') }}</x-button>
             </x-slot:actions>
             {{-- Header rule: at most 1 primary + 2 secondary; cancelling the interview is destructive, so it lives under More. --}}
             <x-slot:menu>
@@ -485,7 +485,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                             @endif
                             @if ($interview->location_type === \Modules\Hr\Enums\RecruitmentInterviewLocationType::Online)
                                 @if ($state['meetingUrl'] && $interview->isOpen())
-                                    <x-ui.button size="sm" tone="secondary" icon="arrow-top-right-on-square" class="mt-2" :href="$state['meetingUrl']" target="_blank" rel="noopener noreferrer">{{ __($t.'join_meeting') }}</x-ui.button>
+                                    <x-button :wire:navigate="false" size="sm" variant="quiet" icon="arrow-top-right-on-square" class="mt-2" :href="$state['meetingUrl']" target="_blank" rel="noopener noreferrer">{{ __($t.'join_meeting') }}</x-button>
                                     <span class="mt-1 block text-xs font-normal break-all {{ $muted }}" dir="ltr">{{ $state['meetingUrl'] }}</span>
                                 @elseif ($state['meetingUrl'])
                                     <span class="mt-1 block text-xs font-normal break-all {{ $muted }}" dir="ltr">{{ $state['meetingUrl'] }}</span>
@@ -605,10 +605,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                                 <p class="text-xs tabular-nums {{ $muted }}">{{ __('common.file_size_kb', ['size' => number_format($media->size / 1024, 1)]) }} · {{ $media->created_at?->format('Y-m-d H:i') }}</p>
                             </div>
                             <div class="flex items-center gap-1">
-                                <x-ui.button tone="ghost" size="icon" icon="arrow-down-tray" :href="route('hr.recruitment.interview-attachments.download', ['media' => $media->id])" :aria-label="__('hr_recruitment.hub.download')" />
+                                <x-button :wire:navigate="false" variant="ghost" size="icon" icon="arrow-down-tray" :href="route('hr.recruitment.interview-attachments.download', ['media' => $media->id])" :aria-label="__('hr_recruitment.hub.download')"  />
                                 @if ($canManage)
                                     <x-ui.confirm-action :title="__($t.'attachments.remove_confirm')" confirm="discardAttachment({{ $media->id }})" :confirm-label="__($t.'attachments.remove')" tone="danger">
-                                        <x-ui.button tone="ghost" size="icon" icon="trash" :aria-label="__($t.'attachments.remove')" />
+                                        <x-button :loading="false" variant="ghost" size="icon" icon="trash" :aria-label="__($t.'attachments.remove')"  />
                                     </x-ui.confirm-action>
                                 @endif
                             </div>
@@ -623,7 +623,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                             accept="audio/mpeg,audio/mp4,audio/wav,video/mp4,video/webm,application/pdf,image/jpeg,image/png"
                             :help="__($t.'attachments.formats')" />
                         <div class="flex justify-end">
-                            <x-ui.button type="submit" tone="primary" size="sm" wire:loading.attr="disabled" wire:target="attachment,uploadAttachment">{{ __($t.'attachments.upload') }}</x-ui.button>
+                            <x-button type="submit" variant="primary" size="sm" target="attachment,uploadAttachment">{{ __($t.'attachments.upload') }}</x-button>
                         </div>
                     </form>
                 @endif
@@ -683,7 +683,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled">{{ $panel === 'cancel' ? __($t.'confirm_cancel') : __($t.'confirm_outcome') }}</x-ui.button>
+            <x-button type="submit" variant="primary">{{ $panel === 'cancel' ? __($t.'confirm_cancel') : __($t.'confirm_outcome') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 </div>

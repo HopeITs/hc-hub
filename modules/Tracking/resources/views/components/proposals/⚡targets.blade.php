@@ -784,7 +784,7 @@ new class extends Component {
         @if ($this->results->isEmpty())
             <x-ui.empty-state icon="squares-2x2" :heading="__('targets.no_framework_heading')" :body="__('targets.no_framework_body')">
                 <x-slot:action>
-                    <flux:button size="sm" variant="ghost" type="button" wire:click="$parent.$set('tab', 'logframe')" data-test="open-logframe-tab">{{ __('targets.open_logframe') }}</flux:button>
+                    <x-button variant="ghost" size="sm" type="button" wire:click="$parent.$set('tab', 'logframe')" data-test="open-logframe-tab">{{ __('targets.open_logframe') }}</x-button>
                 </x-slot:action>
             </x-ui.empty-state>
         @else
@@ -795,12 +795,12 @@ new class extends Component {
                             $nodeInstances = $instancesByResult->get($result->id, collect());
                         @endphp
                         <li class="px-4 py-3" wire:key="node-{{ $result->id }}" data-node="{{ $result->id }}" x-data="{ open: false }">
-                            <x-ui.button tone="ghost" size="sm" type="button" class="flex w-full cursor-pointer items-start gap-2 text-start" x-on:click="open = ! open" x-bind:aria-expanded="open" data-node-toggle>
+                            <x-button :loading="false" variant="ghost" size="sm" type="button" class="flex w-full cursor-pointer items-start gap-2 text-start" x-on:click="open = ! open" x-bind:aria-expanded="open" data-node-toggle>
                                 <x-ui.enum-badge :case="$result->type" />
                                 <span class="min-w-0 flex-1 text-sm font-semibold {{ $inkText }}" dir="auto">{{ $result->statement }}</span>
                                 <span class="shrink-0 rounded-full bg-secondary-soft px-2 py-0.5 text-xs font-semibold tabular-nums {{ $inkText }} dark:bg-surface-2" data-node-count>{{ $nodeInstances->count() }}</span>
                                 <flux:icon.chevron-down variant="micro" class="mt-0.5 size-4 shrink-0 transition-transform {{ $mutedText }}" x-bind:class="open ? 'rotate-180' : ''" aria-hidden="true" />
-                            </x-ui.button>
+                            </x-button>
 
                             <div x-show="open" x-collapse x-cloak>
                             @if ($nodeInstances->isEmpty())
@@ -823,7 +823,7 @@ new class extends Component {
                                                 @endcan
                                             @endif
                                             @if ($this->canDetach)
-                                                <flux:button size="xs" variant="ghost" icon="x-mark" class="ms-auto" wire:click="confirmDetach({{ $instance->id }})" :aria-label="__('targets.detach_indicator', ['name' => $instance->name])" />
+                                                <x-button variant="ghost" size="sm" icon="x-mark" class="ms-auto" wire:click="confirmDetach({{ $instance->id }})" :aria-label="__('targets.detach_indicator', ['name' => $instance->name])"  />
                                             @endif
                                         </li>
                                     @endforeach
@@ -851,7 +851,7 @@ new class extends Component {
                                 <section wire:key="picker-{{ $group['key'] }}" data-picker-group="{{ $group['key'] }}">
                                     <header class="sticky top-0 z-[1] flex items-center justify-between gap-2 border-b {{ $hairline }} bg-board px-3 py-2 dark:bg-surface-2">
                                         <p class="truncate text-xs font-bold uppercase tracking-wide {{ $inkText }}" dir="auto">{{ $group['label'] }}</p>
-                                        <flux:button size="xs" variant="ghost" icon="plus" wire:click="openLibraryEntryFor('{{ $group['key'] }}')">{{ __('indicators.add_indicator') }}</flux:button>
+                                        <x-button variant="ghost" size="sm" icon="plus" wire:click="openLibraryEntryFor('{{ $group['key'] }}')">{{ __('indicators.add_indicator') }}</x-button>
                                     </header>
 
                                     @forelse ($group['levels'] as $level)
@@ -883,7 +883,7 @@ new class extends Component {
                                                         <span class="shrink-0 text-xs {{ $mutedText }}">{{ __('targets.no_compatible_node') }}</span>
                                                     @else
                                                         <flux:dropdown position="bottom" align="end">
-                                                            <flux:button size="xs" icon="plus" :aria-label="__('targets.attach_entry', ['code' => $entry->code])">{{ __('targets.attach') }}</flux:button>
+                                                            <x-button variant="outline" :loading="false" size="sm" icon="plus" :aria-label="__('targets.attach_entry', ['code' => $entry->code])">{{ __('targets.attach') }}</x-button>
                                                             <flux:menu class="max-w-80">
                                                                 <flux:menu.heading>{{ __('targets.attach_under') }}</flux:menu.heading>
                                                                 @foreach ($nodes as $node)
@@ -913,7 +913,7 @@ new class extends Component {
     <x-ui.panel :title="__('targets.grid_heading')" :subtitle="__('targets.grid_subtitle')" data-tour="proposal-targets-grid">
         @if ($this->canEditGrid && $this->gridRows !== [])
             <x-slot:toolbar>
-                <flux:button size="sm" variant="primary" icon="check" wire:click="saveGrid" wire:target="saveGrid">{{ __('targets.save_grid') }}</flux:button>
+                <x-button variant="primary" size="sm" icon="check" wire:click="saveGrid" target="saveGrid">{{ __('targets.save_grid') }}</x-button>
             </x-slot:toolbar>
         @endif
 
@@ -929,7 +929,7 @@ new class extends Component {
                 <p class="flex items-center gap-1.5 font-semibold"><flux:icon.exclamation-triangle variant="micro" class="size-4 shrink-0" />{{ $message }}</p>
                 @if ($isStale)
                     <p class="mt-1">{{ __('targets.cell_stale') }}
-                        <x-ui.button tone="ghost" size="sm" type="button" class="ms-1 font-semibold underline underline-offset-2" wire:click="reloadGrid">{{ __('targets.reload_grid') }}</x-ui.button>
+                        <x-button variant="ghost" size="sm" type="button" class="ms-1 font-semibold underline underline-offset-2" wire:click="reloadGrid">{{ __('targets.reload_grid') }}</x-button>
                     </p>
                 @endif
             </div>

@@ -325,20 +325,20 @@
                 <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-secondary-soft px-4 py-4 sm:px-9">
                     <div>
                         @if (! $loop->first)
-                            <x-ui.button type="button" tone="neutral" size="lg" data-wizard-previous>
+                            <x-button :loading="false" type="button" variant="quiet" size="lg" data-wizard-previous>
                                 {{ __('hr_recruitment.careers.previous') }}
-                            </x-ui.button>
+                            </x-button>
                         @endif
                     </div>
 
                     @if (! $loop->last)
-                        <x-ui.button type="button" tone="primary" size="lg" data-wizard-next>
+                        <x-button :loading="false" type="button" variant="primary" size="lg" data-wizard-next>
                             {{ __('hr_recruitment.careers.next') }}
-                        </x-ui.button>
+                        </x-button>
                     @else
-                        <x-ui.button type="submit" tone="primary" size="lg" data-career-submit data-busy-label="{{ __('hr_recruitment.careers.submitting') }}">
+                        <x-button type="submit" variant="primary" size="lg" data-career-submit data-busy-label="{{ __('hr_recruitment.careers.submitting') }}">
                             <span data-submit-label>{{ __('hr_recruitment.careers.submit_application') }}</span>
-                        </x-ui.button>
+                        </x-button>
                     @endif
                 </footer>
             </section>

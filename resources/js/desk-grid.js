@@ -698,22 +698,6 @@ function endResize(commit) {
     setTimeout(() => ghost.remove(), reducedMotion() ? 0 : 240);
 }
 
-/* ── Entrance ─────────────────────────────────────────────────────── */
-
-/*
- * The cards rise in once, when the Desk opens (desk.css dk-rise). After that
- * html.dk-desk-settled turns the entrance off, so a card Livewire or a drag
- * moves in the page never fades out and in again.
- */
-function settleEntrance() {
-    clearTimeout(settleEntrance.timer);
-    settleEntrance.timer = setTimeout(() => document.documentElement.classList.add('dk-desk-settled'), 1200);
-}
-
-settleEntrance();
-document.addEventListener('livewire:navigating', () => document.documentElement.classList.remove('dk-desk-settled'));
-document.addEventListener('livewire:navigated', settleEntrance);
-
 /* ── Shared release / cancel ──────────────────────────────────────── */
 
 document.addEventListener('pointerup', () => {

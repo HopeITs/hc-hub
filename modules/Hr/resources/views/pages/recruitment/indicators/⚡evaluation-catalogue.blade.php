@@ -157,9 +157,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.evaluation_indic
                 {{ $t('active') }}
             </label>
             <div class="flex flex-wrap gap-2 sm:col-span-2">
-                <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="save">{{ $t('save') }}</x-ui.button>
+                <x-button type="submit" variant="primary" target="save">{{ $t('save') }}</x-button>
                 @if ($editingId !== null)
-                    <x-ui.button type="button" tone="secondary" wire:click="startNew">{{ $t('new') }}</x-ui.button>
+                    <x-button type="button" variant="quiet" wire:click="startNew">{{ $t('new') }}</x-button>
                 @endif
             </div>
         </form>
@@ -175,7 +175,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.evaluation_indic
                     </div>
                     <div class="flex items-center gap-2">
                         <x-ui.tag :tone="$indicator->is_active ? \App\Enums\StatusTone::Good : \App\Enums\StatusTone::Neutral">{{ $t($indicator->is_active ? 'active' : 'inactive') }}</x-ui.tag>
-                        <x-ui.button type="button" size="sm" tone="ghost" wire:click="edit({{ $indicator->id }})">{{ $t('edit') }}</x-ui.button>
+                        <x-button type="button" size="sm" variant="ghost" wire:click="edit({{ $indicator->id }})">{{ $t('edit') }}</x-button>
                     </div>
                 </li>
             @endforeach

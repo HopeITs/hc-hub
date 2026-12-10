@@ -41,17 +41,17 @@
             @if ($nextStep !== null && $canUpdateTaskStatus)
                 @if ($nextStep['to'] !== null)
                     @if ($this->task->status === TaskStatus::UnderReview && $approvesTask)
-                        <x-ui.button tone="secondary" wire:click="startReturn" wire:loading.attr="disabled" wire:target="startReturn" data-test="task-return-button">{{ __('tasks.show.return') }}</x-ui.button>
+                        <x-button variant="quiet" wire:click="startReturn" target="startReturn" data-test="task-return-button">{{ __('tasks.show.return') }}</x-button>
                     @endif
-                    <x-ui.button tone="primary" wire:click="changeStatus('{{ $nextStep['to']->value }}')" wire:loading.attr="disabled" wire:target="changeStatus" data-test="task-next-step">{{ $nextStep['label'] }}</x-ui.button>
+                    <x-button variant="primary" wire:click="changeStatus('{{ $nextStep['to']->value }}')" target="changeStatus" data-test="task-next-step">{{ $nextStep['label'] }}</x-button>
                 @else
-                    <x-ui.button tone="secondary" disabled data-test="task-next-step">{{ $nextStep['label'] }}</x-ui.button>
+                    <x-button :loading="false" variant="quiet" disabled data-test="task-next-step">{{ $nextStep['label'] }}</x-button>
                 @endif
             @endif
 
             @if ($canEditTask || $canAddSubtask || $canMoveTask)
                 <flux:dropdown align="end">
-                    <flux:button variant="ghost" icon="ellipsis-horizontal" :aria-label="__('tasks.show.more_actions')" data-test="task-more-actions" />
+                    <x-button variant="ghost" :loading="false" icon="ellipsis-horizontal" :aria-label="__('tasks.show.more_actions')" data-test="task-more-actions"  />
                     <flux:menu>
                         @if ($canEditTask)
                             <flux:menu.item icon="pencil-square" x-on:click="$dispatch('task-edit-details')" data-test="task-edit-details-button">{{ $hasDescription ? __('tasks.show.edit_title_description') : __('tasks.show.add_description') }}</flux:menu.item>

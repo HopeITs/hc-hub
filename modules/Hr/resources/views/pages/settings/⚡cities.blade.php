@@ -238,18 +238,18 @@ new class extends Component {
         <span class="text-xs font-semibold tabular-nums {{ $muted }}" data-count-badge>{{ trans_choice('hr_settings.count_rows', $cities->count(), ['count' => $cities->count()]) }}</span>
 
         @if (Route::has('admin.cities.index') && auth()->user()->can('cities.view'))
-            <x-ui.button tone="action" icon="map" :href="route('admin.cities.index')" wire:navigate data-test="hr-settings-cities-coverage">{{ __('hr_settings.cities.coverage') }}</x-ui.button>
+            <x-button variant="outline" icon="map" :href="route('admin.cities.index')" wire:navigate data-test="hr-settings-cities-coverage">{{ __('hr_settings.cities.coverage') }}</x-button>
         @endif
 
         <span class="ms-auto flex flex-wrap items-center gap-2">
             @can('project-basics.export')
-                <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-cities">{{ __('common.export_excel') }}</x-ui.button>
+                <x-button variant="outline" icon="arrow-down-tray" wire:click="exportXlsx" target="exportXlsx" data-test="export-cities">{{ __('common.export_excel') }}</x-button>
             @endcan
 
             @if ($canCreate)
-                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="hr-settings-add-city" data-quick-create>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="hr-settings-add-city" data-quick-create>
                     {{ __('hr_settings.add') }}
-                </x-ui.button>
+                </x-button>
             @endif
         </span>
     </div>
@@ -299,8 +299,8 @@ new class extends Component {
                     @if ($canUpdate)
                         <td class="px-3.5 py-2.5">
                             <span class="flex items-center justify-end gap-1">
-                                <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $city->id }})" :aria-label="__('common.edit_name', ['name' => $city->name])" data-test="hr-settings-edit-city" />
-                                <x-ui.button tone="ghost" size="icon" :icon="$city->is_active ? 'pause-circle' : 'play-circle'" wire:click="confirmToggle({{ $city->id }})" :aria-label="__($city->is_active ? 'hr_settings.cities.deactivate_name' : 'hr_settings.cities.activate_name', ['name' => $city->name])" data-test="hr-settings-toggle-city" />
+                                <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $city->id }})" :aria-label="__('common.edit_name', ['name' => $city->name])" data-test="hr-settings-edit-city"  />
+                                <x-button variant="ghost" size="icon" :icon="$city->is_active ? 'pause-circle' : 'play-circle'" wire:click="confirmToggle({{ $city->id }})" :aria-label="__($city->is_active ? 'hr_settings.cities.deactivate_name' : 'hr_settings.cities.activate_name', ['name' => $city->name])" data-test="hr-settings-toggle-city"  />
                             </span>
                         </td>
                     @endif
@@ -333,7 +333,7 @@ new class extends Component {
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="hr-settings-save-city">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="hr-settings-save-city">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

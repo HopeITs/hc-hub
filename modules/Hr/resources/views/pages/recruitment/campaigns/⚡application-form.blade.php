@@ -374,7 +374,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
     @if ($hasConflict)
         <x-ui.panel :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
             <p class="text-sm text-status-critical">{{ __('hr_recruitment.application_form.conflict') }}</p>
-            <x-ui.button tone="secondary" wire:click="reloadLatest">{{ __('hr_recruitment.job_post.reload_latest') }}</x-ui.button>
+            <x-button variant="quiet" wire:click="reloadLatest">{{ __('hr_recruitment.job_post.reload_latest') }}</x-button>
         </x-ui.panel>
     @endif
 
@@ -404,11 +404,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <p class="text-xs font-semibold {{ $muted }}">{{ Forms::TYPE_CATALOG[$field['type']]['label'][$locale] ?? $field['type'] }}@if ($locked) · {{ __('hr_recruitment.application_form.protected') }}@endif</p>
                                         <div class="flex items-center gap-1">
-                                            <x-ui.button size="sm" tone="ghost" icon="arrow-up" wire:click="moveField({{ $index }}, -1)" :aria-label="__('hr_recruitment.application_form.move_up')" />
-                                            <x-ui.button size="sm" tone="ghost" icon="arrow-down" wire:click="moveField({{ $index }}, 1)" :aria-label="__('hr_recruitment.application_form.move_down')" />
+                                            <x-button size="sm" variant="ghost" icon="arrow-up" wire:click="moveField({{ $index }}, -1)" :aria-label="__('hr_recruitment.application_form.move_up')"  />
+                                            <x-button size="sm" variant="ghost" icon="arrow-down" wire:click="moveField({{ $index }}, 1)" :aria-label="__('hr_recruitment.application_form.move_down')"  />
                                             @unless ($locked)
                                                 <x-ui.confirm-action :title="__('hr_recruitment.application_form.remove_confirm')" confirm="removeField({{ $index }})" :confirm-label="__('hr_recruitment.application_form.remove')" tone="danger">
-                                                    <x-ui.button size="sm" tone="ghost" icon="trash" :aria-label="__('hr_recruitment.application_form.remove')" />
+                                                    <x-button :loading="false" size="sm" variant="ghost" icon="trash" :aria-label="__('hr_recruitment.application_form.remove')"  />
                                                 </x-ui.confirm-action>
                                             @endunless
                                         </div>
@@ -429,10 +429,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                                                 <div class="flex items-end gap-2" wire:key="option-{{ $field['key'] }}-{{ $optionIndex }}">
                                                     <x-ui.form-input class="flex-1" wire:model="fields.{{ $index }}.options.{{ $optionIndex }}.label.en" :label="__('hr_recruitment.application_form.option_en')" dir="ltr" />
                                                     <x-ui.form-input class="flex-1" wire:model="fields.{{ $index }}.options.{{ $optionIndex }}.label.ar" :label="__('hr_recruitment.application_form.option_ar')" dir="rtl" />
-                                                    <x-ui.button size="sm" tone="ghost" icon="x-mark" wire:click="removeOption({{ $index }}, {{ $optionIndex }})" :aria-label="__('hr_recruitment.application_form.remove')" />
+                                                    <x-button size="sm" variant="ghost" icon="x-mark" wire:click="removeOption({{ $index }}, {{ $optionIndex }})" :aria-label="__('hr_recruitment.application_form.remove')"  />
                                                 </div>
                                             @endforeach
-                                            <x-ui.button size="sm" tone="secondary" icon="plus" wire:click="addOption({{ $index }})">{{ __('hr_recruitment.application_form.add_option') }}</x-ui.button>
+                                            <x-button size="sm" variant="quiet" icon="plus" wire:click="addOption({{ $index }})">{{ __('hr_recruitment.application_form.add_option') }}</x-button>
                                         </div>
                                     @endif
                                 </div>
@@ -449,9 +449,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
             <x-ui.panel :clip="false">
                 <div class="grid gap-2 p-4">
                     <x-ui.form-input wire:model="privacyNoticeVersion" :label="__('hr_recruitment.application_form.privacy_version')" :help="__('hr_recruitment.application_form.privacy_help')" required />
-                    <x-ui.button tone="secondary" wire:click="saveDraft" wire:loading.attr="disabled" wire:target="saveDraft">{{ __('hr_recruitment.job_post.save_draft') }}</x-ui.button>
+                    <x-button variant="quiet" wire:click="saveDraft" target="saveDraft">{{ __('hr_recruitment.job_post.save_draft') }}</x-button>
                     @can('publish', $form)
-                        <x-ui.button tone="primary" wire:click="$set('confirmPublish', true)">{{ __('hr_recruitment.job_post.publish') }}</x-ui.button>
+                        <x-button variant="primary" wire:click="$set('confirmPublish', true)">{{ __('hr_recruitment.job_post.publish') }}</x-button>
                     @endcan
                     <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.application_form.safety_note') }}</p>
                 </div>
@@ -467,7 +467,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                                 <option value="{{ $key }}">{{ $definition['label'][$locale] }}</option>
                             @endforeach
                         </x-ui.form-select>
-                        <x-ui.button size="sm" tone="secondary" icon="plus" wire:click="addLibraryField">{{ __('hr_recruitment.application_form.add_question') }}</x-ui.button>
+                        <x-button size="sm" variant="quiet" icon="plus" wire:click="addLibraryField">{{ __('hr_recruitment.application_form.add_question') }}</x-button>
                     @endif
                 </div>
             </x-ui.panel>
@@ -489,7 +489,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                         <x-ui.form-textarea wire:model="customOptionsAr" :label="__('hr_recruitment.application_form.options_ar')" rows="3" dir="rtl" />
                     @endif
                     <flux:checkbox wire:model="customRequired" :label="__('hr_recruitment.application_form.required')" />
-                    <x-ui.button type="submit" size="sm" tone="secondary" icon="plus">{{ __('hr_recruitment.application_form.add_custom_question') }}</x-ui.button>
+                    <x-button type="submit" size="sm" variant="quiet" icon="plus">{{ __('hr_recruitment.application_form.add_custom_question') }}</x-button>
                 </form>
             </x-ui.panel>
 
@@ -504,11 +504,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                             @endforeach
                         </x-ui.form-select>
                         <x-ui.confirm-action :title="__('hr_recruitment.application_form.reuse_confirm')" confirm="applyPublishedTemplate" :confirm-label="__('hr_recruitment.application_form.use_template')" tone="neutral">
-                            <x-ui.button size="sm" tone="secondary">{{ __('hr_recruitment.application_form.use_template') }}</x-ui.button>
+                            <x-button :loading="false" size="sm" variant="quiet">{{ __('hr_recruitment.application_form.use_template') }}</x-button>
                         </x-ui.confirm-action>
                     @endif
                     <x-ui.confirm-action :title="__('hr_recruitment.application_form.template_confirm')" confirm="applyReferenceTemplate" :confirm-label="__('hr_recruitment.application_form.use_pdf_template')" tone="neutral">
-                        <x-ui.button size="sm" tone="ghost">{{ __('hr_recruitment.application_form.use_pdf_template') }}</x-ui.button>
+                        <x-button :loading="false" size="sm" variant="ghost">{{ __('hr_recruitment.application_form.use_pdf_template') }}</x-button>
                     </x-ui.confirm-action>
                 </div>
             </x-ui.panel>

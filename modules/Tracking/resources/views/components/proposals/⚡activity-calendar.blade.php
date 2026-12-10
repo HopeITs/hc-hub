@@ -394,10 +394,10 @@ new class extends Component {
             <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('results_framework.calendar_intro') }}</p>
         </div>
 
-        <x-ui.button tone="ghost" size="sm" type="button" class="dk-btn dk-sm" x-on:click="calendarOpen = ! calendarOpen" x-bind:aria-expanded="calendarOpen.toString()" aria-controls="activity-calendar-body" data-test="calendar-toggle">
+        <x-button :loading="false" variant="ghost" size="sm" type="button" class="dk-btn dk-sm" x-on:click="calendarOpen = ! calendarOpen" x-bind:aria-expanded="calendarOpen.toString()" aria-controls="activity-calendar-body" data-test="calendar-toggle">
             <span x-show="! calendarOpen">{{ __('results_framework.calendar_show', ['count' => collect($groups)->sum(fn (array $group): int => count($group['rows']))]) }}</span>
             <span x-show="calendarOpen" x-cloak>{{ __('results_framework.calendar_hide') }}</span>
-        </x-ui.button>
+        </x-button>
 
         <p class="type-meta text-secondary-medium dark:text-ink-muted" role="status" aria-live="polite" data-test="calendar-save-state">
             <span wire:loading wire:target="{{ $writeTargets }}">{{ __('results_framework.calendar_saving') }}</span>
@@ -439,7 +439,7 @@ new class extends Component {
         <div class="flex flex-wrap items-center gap-3 rounded-lg border border-status-critical px-3 py-2.5 type-meta text-status-critical" role="alert" data-test="calendar-stale">
             <flux:icon.exclamation-triangle variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
             <span class="me-auto">{{ __('results_framework.schedule_stale') }}</span>
-            <x-ui.button size="sm" icon="arrow-path" wire:click="showLatest" wire:loading.attr="disabled" wire:target="showLatest">{{ __('results_framework.calendar_show_latest') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" icon="arrow-path" wire:click="showLatest" target="showLatest">{{ __('results_framework.calendar_show_latest') }}</x-button>
         </div>
     @endif
 
@@ -510,7 +510,7 @@ new class extends Component {
                                                     @if ($row['isOverride'])
                                                         <span class="inline-flex items-center rounded-full border border-secondary-light px-2 py-0.5 text-xs font-semibold text-secondary-dark dark:border-line-strong dark:text-ink" data-test="center-calendar-{{ $row['id'] }}">{{ __('results_framework.calendar_center_own') }}</span>
                                                         @if ($canEdit)
-                                                            <x-ui.button tone="ghost" size="xs" icon="arrow-uturn-left" wire:click="confirmReset({{ $row['id'] }}, '{{ $row['version'] }}')" :aria-label="__('results_framework.calendar_reset_center')" data-test="reset-center-{{ $row['id'] }}" />
+                                                            <x-button variant="ghost" size="sm" icon="arrow-uturn-left" wire:click="confirmReset({{ $row['id'] }}, '{{ $row['version'] }}')" :aria-label="__('results_framework.calendar_reset_center')" data-test="reset-center-{{ $row['id'] }}"  />
                                                         @endif
                                                     @endif
                                                 </span>
@@ -634,13 +634,13 @@ new class extends Component {
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <x-ui.button size="sm" tone="primary" x-on:click="$wire.saveWeeks(pop.id, pop.month, pop.weeks, pop.version); close()">{{ __('results_framework.calendar_save_weeks') }}</x-ui.button>
-                    <x-ui.button size="sm" x-on:click="$wire.saveWeeks(pop.id, pop.month, [], pop.version); close()">{{ __('results_framework.calendar_whole_month') }}</x-ui.button>
+                    <x-button :loading="false" size="sm" variant="primary" x-on:click="$wire.saveWeeks(pop.id, pop.month, pop.weeks, pop.version); close()">{{ __('results_framework.calendar_save_weeks') }}</x-button>
+                    <x-button variant="quiet" :loading="false" size="sm" x-on:click="$wire.saveWeeks(pop.id, pop.month, [], pop.version); close()">{{ __('results_framework.calendar_whole_month') }}</x-button>
                 </div>
 
                 <div class="border-t border-secondary-soft pt-2 dark:border-line">
                     <template x-if="pop.removable">
-                        <x-ui.button size="sm" tone="ghost" icon="x-mark" x-on:click="$wire.removeMonth(pop.id, pop.month, pop.version); close()">{{ __('results_framework.calendar_remove_month') }}</x-ui.button>
+                        <x-button :loading="false" size="sm" variant="ghost" icon="x-mark" x-on:click="$wire.removeMonth(pop.id, pop.month, pop.version); close()">{{ __('results_framework.calendar_remove_month') }}</x-button>
                     </template>
                     <template x-if="! pop.removable">
                         <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('results_framework.calendar_inner_month') }}</p>

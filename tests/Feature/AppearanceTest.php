@@ -17,19 +17,19 @@ test('the application layout leaves light or dark to the stored or system appear
 
     $html = $this->get(route('dashboard'))->assertOk()->getContent();
 
-    expect(openingHtmlTag($html))->toBe('<html lang="en" dir="ltr">');
+    expect(openingHtmlTag($html))->toBe('<html lang="en" dir="ltr" class="ui-hr">');
 });
 
 test('the sign-in layout leaves light or dark to the stored or system appearance', function () {
     $html = $this->get(route('login'))->assertOk()->getContent();
 
-    expect(openingHtmlTag($html))->toBe('<html lang="en" dir="ltr">');
+    expect(openingHtmlTag($html))->toBe('<html lang="en" dir="ltr" class="ui-hr">');
 });
 
 test('error pages leave light or dark to the stored or system appearance', function () {
     $html = (string) $this->view('errors.404');
 
-    expect(openingHtmlTag($html))->toBe('<html lang="en" dir="ltr">');
+    expect(openingHtmlTag($html))->toBe('<html lang="en" dir="ltr" class="ui-hr">');
 });
 
 test('the top bar switches light and dark from one button, with no menu to choose from', function () {

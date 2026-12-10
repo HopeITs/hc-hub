@@ -190,7 +190,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.invites')] class
     <x-ui.detail-header :back="route('hr.recruitment.campaigns.show', ['campaignId' => $campaign->id])" :title="__('hr_recruitment.invites_ui.invites_title')" :subtitle="__('hr_recruitment.invites_ui.invites_description')"
         :breadcrumbs="[['label' => __('hr_recruitment.hub.titles.campaigns'), 'url' => route('hr.recruitment.campaigns.index')], ['label' => $campaign->vacancy?->position?->title ?? '#'.$campaign->id, 'url' => route('hr.recruitment.campaigns.show', ['campaignId' => $campaign->id])], ['label' => __('hr_recruitment.invites_ui.invites_title')]]">
         <x-slot:actions>
-            <x-ui.button tone="secondary" icon="paper-airplane" wire:click="sendPending" wire:loading.attr="disabled" wire:target="sendPending">{{ __('hr_recruitment.invites_ui.invite_send_pending') }}</x-ui.button>
+            <x-button variant="quiet" icon="paper-airplane" wire:click="sendPending" target="sendPending">{{ __('hr_recruitment.invites_ui.invite_send_pending') }}</x-button>
         </x-slot:actions>
     </x-ui.detail-header>
 
@@ -202,7 +202,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.invites')] class
         <form wire:submit="add" class="grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
             <x-ui.form-input wire:model="fullName" :label="__('hr_recruitment.invites_ui.invite_full_name')" required autocomplete="off" />
             <x-ui.form-input type="email" wire:model="email" :label="__('hr_recruitment.invites_ui.invite_email')" required dir="ltr" autocomplete="off" />
-            <x-ui.button type="submit" tone="primary" icon="plus" wire:loading.attr="disabled" wire:target="add">{{ __('hr_recruitment.invites_ui.invite_add') }}</x-ui.button>
+            <x-button type="submit" variant="primary" icon="plus" target="add">{{ __('hr_recruitment.invites_ui.invite_add') }}</x-button>
         </form>
     </x-ui.panel>
 
@@ -248,8 +248,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.invites')] class
                         <td>
                             @if ($open)
                                 <span class="flex flex-wrap items-center justify-end gap-1">
-                                    <x-ui.button size="sm" tone="ghost" wire:click="send({{ $invite->id }})">{{ __($invite->status === RecruitmentCampaignInvite::STATUS_SENT || $failed ? 'hr_recruitment.invites_ui.invite_resend' : 'hr_recruitment.invites_ui.invite_send') }}</x-ui.button>
-                                    <x-ui.button size="sm" tone="ghost" wire:click="askCancel({{ $invite->id }})">{{ __('hr_recruitment.invites_ui.invite_cancel') }}</x-ui.button>
+                                    <x-button size="sm" variant="ghost" wire:click="send({{ $invite->id }})">{{ __($invite->status === RecruitmentCampaignInvite::STATUS_SENT || $failed ? 'hr_recruitment.invites_ui.invite_resend' : 'hr_recruitment.invites_ui.invite_send') }}</x-button>
+                                    <x-button size="sm" variant="ghost" wire:click="askCancel({{ $invite->id }})">{{ __('hr_recruitment.invites_ui.invite_cancel') }}</x-button>
                                 </span>
                             @endif
                         </td>

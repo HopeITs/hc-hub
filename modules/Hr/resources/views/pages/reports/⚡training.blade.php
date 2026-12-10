@@ -131,7 +131,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.training.title')] class
     </x-slot:filters>
 
     <x-slot:actions>
-        <x-ui.button tone="action" icon="arrow-down-tray" wire:click="export" data-test="export-report">{{ __('hr_reports.export') }}</x-ui.button>
+        <x-button variant="outline" icon="arrow-down-tray" wire:click="export" data-test="export-report">{{ __('hr_reports.export') }}</x-button>
     </x-slot:actions>
 
     <div class="grid gap-4" wire:loading.class="opacity-60">

@@ -277,18 +277,18 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
     <x-ui.detail-header :back="$back" :title="__('hr_leave.ui.request_of', ['name' => (string) $employee?->name])" :subtitle="$leaveRequest->leaveBalance?->leaveType?->name">
         <x-slot:actions>
             @if ($canDecide)
-                <x-ui.button tone="primary" icon="check" wire:click="openDecide('accept')" data-test="accept-leave">{{ __('hr_leave.ui.accept') }}</x-ui.button>
-                <x-ui.button tone="secondary" icon="x-mark" wire:click="openDecide('reject')" data-test="reject-leave">{{ __('hr_leave.ui.reject') }}</x-ui.button>
+                <x-button variant="primary" icon="check" wire:click="openDecide('accept')" data-test="accept-leave">{{ __('hr_leave.ui.accept') }}</x-button>
+                <x-button variant="quiet" icon="x-mark" wire:click="openDecide('reject')" data-test="reject-leave">{{ __('hr_leave.ui.reject') }}</x-button>
             @endif
             {{-- Deciding needs a pending request, reviewing a decided one, so these never share the header. --}}
             @if ($canReview)
-                <x-ui.button tone="primary" icon="eye" wire:click="openReview('seen')" data-test="review-leave">{{ __('hr_leave.ui.mark_seen') }}</x-ui.button>
+                <x-button variant="primary" icon="eye" wire:click="openReview('seen')" data-test="review-leave">{{ __('hr_leave.ui.mark_seen') }}</x-button>
             @endif
             @if ($canObject)
-                <x-ui.button :tone="$canReview ? 'secondary' : 'primary'" icon="arrow-uturn-left" wire:click="openReview('object')" data-test="object-leave">{{ __('hr_leave.ui.object') }}</x-ui.button>
+                <x-button :variant="$canReview ? 'quiet' : 'primary'" icon="arrow-uturn-left" wire:click="openReview('object')" data-test="object-leave">{{ __('hr_leave.ui.object') }}</x-button>
             @endif
             @if ($canEdit)
-                <x-ui.button tone="secondary" icon="pencil-square" wire:click="openEditForm({{ $leaveRequest->id }})" data-test="edit-leave">{{ __('hr_leave.ui.edit') }}</x-ui.button>
+                <x-button variant="quiet" icon="pencil-square" wire:click="openEditForm({{ $leaveRequest->id }})" data-test="edit-leave">{{ __('hr_leave.ui.edit') }}</x-button>
             @endif
         </x-slot:actions>
 
@@ -445,7 +445,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
             </div>
         @endif
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="confirm-decision">{{ $decision === 'reject' ? __('hr_leave.ui.reject') : __('hr_leave.ui.accept') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="confirm-decision">{{ $decision === 'reject' ? __('hr_leave.ui.reject') : __('hr_leave.ui.accept') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 
@@ -454,7 +454,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
             <x-ui.form-textarea wire:model="reviewNote" :label="__('hr_leave.ui.note')" :required="$reviewKind === 'object'" maxlength="1000" />
         @endif
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="confirm-review">{{ $reviewKind === 'object' ? __('hr_leave.ui.object') : __('hr_leave.ui.mark_seen') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="confirm-review">{{ $reviewKind === 'object' ? __('hr_leave.ui.object') : __('hr_leave.ui.mark_seen') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

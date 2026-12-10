@@ -2,9 +2,9 @@
         <x-ui.panel :title="__('projects.project_indicators')" :count="$this->projectIndicators->sum(fn (array $group): int => $group['indicators']->count())" :subtitle="__('projects.project_indicators_subtitle')" class="mb-6" data-tour="project-indicators">
             @can('indicators.create')
                 <x-slot:toolbar>
-                    <x-ui.button tone="primary" size="sm" icon="plus" :href="route('indicators.index', ['create' => 1, 'location' => $this->locationId])" wire:navigate data-new-indicator>
+                    <x-button variant="primary" size="sm" icon="plus" :href="route('indicators.index', ['create' => 1, 'location' => $this->locationId])" wire:navigate data-new-indicator>
                         {{ __('projects.new_indicator') }}
-                    </x-ui.button>
+                    </x-button>
                 </x-slot:toolbar>
             @endcan
             @if ($this->projectIndicators->isEmpty())
@@ -43,9 +43,9 @@
                                             </span>
                                         @elseif ($group['proposal'] === null)
                                             @can('indicators.update')
-                                                <flux:button size="xs" icon="map-pin" class="ms-auto" wire:click="scopeIndicator({{ $indicator->id }})" wire:loading.attr="disabled" wire:target="scopeIndicator({{ $indicator->id }})" data-scope-indicator="{{ $indicator->id }}">
+                                                <x-button variant="outline" size="sm" icon="map-pin" class="ms-auto" wire:click="scopeIndicator({{ $indicator->id }})" target="scopeIndicator({{ $indicator->id }})" data-scope-indicator="{{ $indicator->id }}">
                                                     {{ __('projects.scope_to_project') }}
-                                                </flux:button>
+                                                </x-button>
                                             @endcan
                                         @endif
                                     </li>

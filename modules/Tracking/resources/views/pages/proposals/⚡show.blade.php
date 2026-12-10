@@ -452,7 +452,7 @@ new #[Layout('layouts::desk'), Title('titles.proposal')] class extends Component
         </div>
 
         <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-dashed border-secondary-soft pt-4 dark:border-line">
-            <x-ui.button tone="ghost" size="sm" type="button" class="dk-btn dk-sm dk-primary" wire:click="$set('tab', 'status')" data-show-all-details>{{ __('proposals.show_all_details') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" type="button" class="dk-btn dk-sm dk-primary" wire:click="$set('tab', 'status')" data-show-all-details>{{ __('proposals.show_all_details') }}</x-button>
         </div>
     @else
         @if ($this->pendingChangeRequestId !== null)
@@ -462,7 +462,7 @@ new #[Layout('layouts::desk'), Title('titles.proposal')] class extends Component
                     <flux:icon.clock variant="micro" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span>{{ __('proposals.change.pending_notice') }}</span>
                 </p>
-                <x-ui.button size="sm" icon="document-magnifying-glass" class="min-h-10 touch-manipulation" wire:click="openChangeRequestModal" data-test="change-pending-open">{{ __('proposals.change.open_button') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="document-magnifying-glass" class="min-h-10 touch-manipulation" wire:click="openChangeRequestModal" data-test="change-pending-open">{{ __('proposals.change.open_button') }}</x-button>
             </div>
         @endif
 
@@ -480,7 +480,7 @@ new #[Layout('layouts::desk'), Title('titles.proposal')] class extends Component
 
         @if ($embedded)
             <div class="mt-8 flex justify-end">
-                <x-ui.button tone="ghost" size="sm" type="button" class="dk-btn dk-sm" wire:click="$set('compact', true)" data-hide-details>{{ __('proposals.hide_details') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" type="button" class="dk-btn dk-sm" wire:click="$set('compact', true)" data-hide-details>{{ __('proposals.hide_details') }}</x-button>
             </div>
         @endif
 

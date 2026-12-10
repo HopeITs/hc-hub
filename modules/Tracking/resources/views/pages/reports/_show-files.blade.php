@@ -4,9 +4,9 @@
     <x-ui.panel :title="__('reports.supporting_files')" :count="$this->files->count()" :subtitle="__('reports.supporting_files_subtitle')">
         @can('update', $report)
             <x-slot:toolbar>
-                <x-ui.button size="sm" tone="primary" icon="arrow-up-tray" wire:click="openCreateFileModal" data-test="create-file-button">
+                <x-button size="sm" variant="primary" icon="arrow-up-tray" wire:click="openCreateFileModal" data-test="create-file-button">
                     {{ __('reports.upload_file') }}
-                </x-ui.button>
+                </x-button>
             </x-slot:toolbar>
         @endcan
 
@@ -14,7 +14,7 @@
             <x-ui.empty-state icon="paper-clip" :heading="__('common.no_files_recorded')" :body="__('reports.supporting_files_for_this_report_will_appear_here')">
                 @can('update', $report)
                     <x-slot:action>
-                        <x-ui.button size="sm" tone="primary" icon="arrow-up-tray" wire:click="openCreateFileModal">{{ __('reports.upload_file') }}</x-ui.button>
+                        <x-button size="sm" variant="primary" icon="arrow-up-tray" wire:click="openCreateFileModal">{{ __('reports.upload_file') }}</x-button>
                     </x-slot:action>
                 @endcan
             </x-ui.empty-state>
@@ -66,7 +66,7 @@
 
                         <div class="flex shrink-0 items-center gap-1">
                             @if ($isStored)
-                                <x-ui.button tone="ghost" size="icon" icon="eye" wire:click="openPreview({{ $file->id }})" :aria-label="__('reports.preview_name', ['name' => $fileName])" data-test="preview-file-button" />
+                                <x-button variant="ghost" size="icon" icon="eye" wire:click="openPreview({{ $file->id }})" :aria-label="__('reports.preview_name', ['name' => $fileName])" data-test="preview-file-button"  />
                                 <a
                                     href="{{ route('reports.files.download', [$report, $file]) }}"
                                     class="inline-flex size-8 items-center justify-center rounded-lg text-secondary-medium transition-colors hover:bg-secondary-soft hover:text-secondary-dark dark:text-ink-muted dark:hover:bg-surface-2 dark:hover:text-ink"
@@ -78,8 +78,8 @@
                             @endif
 
                             @can('update', $report)
-                                <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditFileModal({{ $file->id }})" :aria-label="__('common.edit_name', ['name' => $fileName])" data-test="edit-file-button" />
-                                <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDeleteFile({{ $file->id }})" :aria-label="__('common.delete_name', ['name' => $fileName])" data-test="delete-file-button" />
+                                <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditFileModal({{ $file->id }})" :aria-label="__('common.edit_name', ['name' => $fileName])" data-test="edit-file-button"  />
+                                <x-button variant="danger" size="icon" icon="trash" wire:click="confirmDeleteFile({{ $file->id }})" :aria-label="__('common.delete_name', ['name' => $fileName])" data-test="delete-file-button"  />
                             @endcan
                         </div>
                     </li>

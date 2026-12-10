@@ -268,10 +268,10 @@ new class extends Component {
                                     class="w-full p-3 bg-transparent outline-none text-stone-900 dark:text-ink"
                                 />
 
-                                <x-ui.button type="button" tone="ghost" size="icon" :label="__('settings.copy_setup_key')" @click="copy()">
+                                <x-button :loading="false" type="button" variant="ghost" size="icon" :label="__('settings.copy_setup_key')" @click="copy()">
                                     <flux:icon.document-duplicate x-show="!copied" variant="outline"></flux:icon>
                                     <flux:icon.check x-show="copied" variant="solid"></flux:icon>
-                                </x-ui.button>
+                                </x-button>
                             @endempty
                         </div>
                     </div>
@@ -281,27 +281,27 @@ new class extends Component {
 
     <x-slot:actions>
         @if ($showVerificationStep)
-            <x-ui.button type="button" wire:click="resetVerification">
+            <x-button variant="quiet" type="button" wire:click="resetVerification">
                 {{ __('settings.back') }}
-            </x-ui.button>
+            </x-button>
 
-            <x-ui.button
+            <x-button
                 type="button"
-                tone="primary"
+                variant="primary"
                 wire:click="confirmTwoFactor"
                 x-bind:disabled="$wire.code.length < 6"
             >
                 {{ __('common.confirm') }}
-            </x-ui.button>
+            </x-button>
         @else
-            <x-ui.button
+            <x-button
                 type="button"
-                tone="primary"
+                variant="primary"
                 :disabled="$errors->has('setupData')"
                 wire:click="showVerificationIfNecessary"
             >
                 {{ $this->modalConfig['buttonText'] }}
-            </x-ui.button>
+            </x-button>
         @endif
     </x-slot:actions>
 </x-ui.modal>

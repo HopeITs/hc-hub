@@ -82,8 +82,8 @@
             <div class="mb-3 flex flex-col gap-3 rounded-lg border border-primary bg-secondary-soft/60 p-3 text-sm sm:flex-row sm:items-center sm:justify-between" role="alert" data-confirm-transfer-delete>
                 <p class="text-secondary-dark dark:text-ink">{{ __('transfers.delete_this_tranche_confirm') }}</p>
                 <div class="flex shrink-0 gap-2">
-                    <x-ui.button type="button" size="sm" wire:click="cancelTransferDelete">{{ __('common.cancel') }}</x-ui.button>
-                    <x-ui.button type="button" size="sm" tone="primary" wire:click="deleteTransfer" data-test="confirm-delete-transfer">{{ __('transfers.delete_tranche') }}</x-ui.button>
+                    <x-button variant="quiet" type="button" size="sm" wire:click="cancelTransferDelete">{{ __('common.cancel') }}</x-button>
+                    <x-button type="button" size="sm" variant="primary" wire:click="deleteTransfer" data-test="confirm-delete-transfer">{{ __('transfers.delete_tranche') }}</x-button>
                 </div>
             </div>
         @endif
@@ -92,14 +92,14 @@
     @if ($editing)
         <x-slot:footerMeta>
             @can('transfers.delete')
-                <x-ui.button type="button" tone="danger" icon="trash" wire:click="confirmTransferDelete" data-test="delete-transfer-button">{{ __('transfers.delete_tranche') }}</x-ui.button>
+                <x-button type="button" variant="danger" icon="trash" wire:click="confirmTransferDelete" data-test="delete-transfer-button">{{ __('transfers.delete_tranche') }}</x-button>
             @endcan
         </x-slot:footerMeta>
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-transfer-button">
+        <x-button type="submit" variant="primary" data-test="save-transfer-button">
             {{ $editing ? __('common.save_changes') : __('transfers.record_transfer') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>

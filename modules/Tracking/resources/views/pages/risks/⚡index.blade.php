@@ -517,7 +517,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
 >
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\Risk::class)
-            <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="create-risk-button" data-quick-create>{{ __('risks.log_risk') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-risk-button" data-quick-create>{{ __('risks.log_risk') }}</x-button>
         @endcan
     </x-slot:actions>
     <x-slot:search>
@@ -533,15 +533,15 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
             @endforeach
         </x-ui.header-filter-select>
 
-        <x-ui.button size="sm" :tone="$materialisedOnly ? 'inverse' : 'neutral'" wire:click="toggleMaterialisedOnly" aria-pressed="{{ $materialisedOnly ? 'true' : 'false' }}" data-test="materialised-toggle">
+        <x-button size="sm" :variant="$materialisedOnly ? 'outline' : 'quiet'" wire:click="toggleMaterialisedOnly" aria-pressed="{{ $materialisedOnly ? 'true' : 'false' }}" data-test="materialised-toggle">
             {{ trans_choice('risks.challenges_count', $this->materialisedCount, ['count' => $this->materialisedCount]) }}
-        </x-ui.button>
-        <x-ui.button size="sm" :tone="$high ? 'inverse' : 'neutral'" wire:click="toggleHigh" aria-pressed="{{ $high ? 'true' : 'false' }}" data-test="high-risk-toggle">
+        </x-button>
+        <x-button size="sm" :variant="$high ? 'outline' : 'quiet'" wire:click="toggleHigh" aria-pressed="{{ $high ? 'true' : 'false' }}" data-test="high-risk-toggle">
             {{ __('risks.high_risks') }}
-        </x-ui.button>
-        <x-ui.button size="sm" :tone="$unmitigated ? 'inverse' : 'neutral'" wire:click="toggleUnmitigated" aria-pressed="{{ $unmitigated ? 'true' : 'false' }}" data-test="unmitigated-toggle">
+        </x-button>
+        <x-button size="sm" :variant="$unmitigated ? 'outline' : 'quiet'" wire:click="toggleUnmitigated" aria-pressed="{{ $unmitigated ? 'true' : 'false' }}" data-test="unmitigated-toggle">
             {{ trans_choice('risks.challenges_without_solution', $this->unmitigatedCount, ['count' => $this->unmitigatedCount]) }}
-        </x-ui.button>
+        </x-button>
     </x-slot:filters>
 
     <p class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-secondary-soft bg-ground px-3 py-2.5 type-meta text-secondary-dark dark:border-line dark:bg-surface-2 dark:text-ink" data-test="risk-register-moved-notice">
@@ -558,7 +558,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
         <x-ui.panel loading-target="search,location,materialisedOnly,unmitigated,high,view,clearFilters,gotoPage,nextPage,previousPage" :subtitle="trans_choice('risks.count_matching_risk', $this->risks->total(), ['count' => $this->risks->total()])">
             <x-slot:toolbar>
                 @if ($filtersAreActive)
-                    <x-ui.button size="sm" tone="ghost" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button size="sm" variant="ghost" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                 @endif
             </x-slot:toolbar>
 
@@ -570,9 +570,9 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
                 >
                     <x-slot:action>
                         @if ($filtersAreActive)
-                            <x-ui.button size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                         @else
-                            @can('create', Modules\Tracking\Models\Risk::class)<x-ui.button size="sm" tone="primary" icon="plus" wire:click="openCreateModal">{{ __('risks.log_risk') }}</x-ui.button>@endcan
+                            @can('create', Modules\Tracking\Models\Risk::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openCreateModal">{{ __('risks.log_risk') }}</x-button>@endcan
                         @endif
                     </x-slot:action>
                 </x-ui.empty-state>

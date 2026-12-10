@@ -73,9 +73,9 @@
         @endif
 
         @if ($isViewable)
-            <x-ui.button
+            <x-button :loading="false"
                 type="button"
-                tone="ghost"
+                variant="ghost"
                 size="icon"
                 :label="__('Toggle password visibility')"
                 x-on:click="shown = ! shown"
@@ -84,7 +84,7 @@
             >
                 <flux:icon.eye variant="micro" class="size-4" x-show="! shown" />
                 <flux:icon.eye-slash variant="micro" class="size-4" x-show="shown" x-cloak />
-            </x-ui.button>
+            </x-button>
         @endif
 
         @if ($isSearch && $clearable)

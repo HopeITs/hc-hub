@@ -10,7 +10,7 @@
                         <label for="new-role-name" class="mb-2 block text-sm font-bold text-secondary-dark dark:text-ink">{{ __('roles.new_role') }}</label>
                         <div class="grid gap-2">
                             <x-ui.input id="new-role-name" wire:model="newRoleName" :placeholder="__('roles.role_name_placeholder')" />
-                            <x-ui.button type="submit" tone="primary">{{ __('roles.create_role') }}</x-ui.button>
+                            <x-button type="submit" variant="primary">{{ __('roles.create_role') }}</x-button>
                         </div>
                         @error('newRoleName') <p class="mt-1.5 text-xs text-status-critical">{{ $message }}</p> @enderror
                     </form>
@@ -63,7 +63,7 @@
                             @unless ($this->selectedRoleIsProtected || $this->selectedRoleIsBuiltIn)
                                 <div class="grid w-full items-end gap-2 sm:w-auto sm:grid-cols-[minmax(13rem,1fr)_auto]">
                                     <x-ui.input id="selected-role-name" wire:model="selectedRoleName" autocomplete="off" spellcheck="false" :label="__('roles.rename_role')" :disabled="! $this->canManageSelectedRole" />
-                                    <x-ui.button type="button" wire:click="renameRole" :disabled="! $this->canManageSelectedRole" :title="$this->canManageSelectedRole ? null : __('roles.admin_only_role_help')">{{ __('roles.rename_role') }}</x-ui.button>
+                                    <x-button variant="quiet" type="button" wire:click="renameRole" :disabled="! $this->canManageSelectedRole" :title="$this->canManageSelectedRole ? null : __('roles.admin_only_role_help')">{{ __('roles.rename_role') }}</x-button>
                                 </div>
                             @endunless
                         @endcan
@@ -75,8 +75,8 @@
                             <h3 class="text-sm font-bold text-secondary-dark dark:text-ink">{{ __('roles.permissions') }}</h3>
                             @can('access-management.manage-permissions')
                                 <div class="flex flex-wrap gap-2">
-                                    <x-ui.button type="button" tone="ghost" wire:click="selectAllRolePermissions" :disabled="! $this->canEditSelectedRolePermissions">{{ __('roles.select_all') }}</x-ui.button>
-                                    <x-ui.button type="button" tone="ghost" wire:click="clearRolePermissions" :disabled="! $this->canEditSelectedRolePermissions">{{ __('roles.clear_all') }}</x-ui.button>
+                                    <x-button type="button" variant="ghost" wire:click="selectAllRolePermissions" :disabled="! $this->canEditSelectedRolePermissions">{{ __('roles.select_all') }}</x-button>
+                                    <x-button type="button" variant="ghost" wire:click="clearRolePermissions" :disabled="! $this->canEditSelectedRolePermissions">{{ __('roles.clear_all') }}</x-button>
                                 </div>
                             @endcan
                         </div>
@@ -106,7 +106,7 @@
 
                         @can('access-management.manage-permissions')
                             <x-ui.save-bar :watch="['rolePermissionIds']" :key="'role-'.$selectedRoleId">
-                                <x-ui.button type="submit" tone="primary" data-test="save-role-permissions" :disabled="! $this->canEditSelectedRolePermissions">{{ __('roles.save_permissions') }}</x-ui.button>
+                                <x-button type="submit" variant="primary" data-test="save-role-permissions" :disabled="! $this->canEditSelectedRolePermissions">{{ __('roles.save_permissions') }}</x-button>
                             </x-ui.save-bar>
                         @endcan
                     </form>

@@ -281,10 +281,10 @@ new #[Layout('layouts::desk'), Title('titles.donor_report_builder')] class exten
             @endif
 
             <div>
-                <x-ui.button type="submit" tone="primary" icon="eye" :disabled="$grantHasNoDates" wire:loading.attr="disabled" wire:target="compose" data-test="compose-preview">
+                <x-button type="submit" variant="primary" icon="eye" :disabled="$grantHasNoDates" target="compose" data-test="compose-preview">
                     <span wire:loading.remove wire:target="compose">{{ __('donor_reports.preview') }}</span>
                     <span wire:loading wire:target="compose">{{ __('donor_reports.composing') }}</span>
-                </x-ui.button>
+                </x-button>
             </div>
         @endif
     </form>
@@ -320,7 +320,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report_builder')] class exten
             <flux:error name="proposalId" />
 
             <div>
-                <x-ui.button type="submit" tone="primary" icon="check" :disabled="! $this->previewHasAgreement" wire:loading.attr="disabled" wire:target="save" data-test="save-donor-report">{{ __('donor_reports.save') }}</x-ui.button>
+                <x-button type="submit" variant="primary" icon="check" :disabled="! $this->previewHasAgreement" target="save" data-test="save-donor-report">{{ __('donor_reports.save') }}</x-button>
             </div>
         </form>
     @endif

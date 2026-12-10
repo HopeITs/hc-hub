@@ -219,10 +219,10 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.index')] class extends
 
     <x-slot:actions>
         @can('contracts.export')
-            <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-contracts">{{ __('common.export_excel') }}</x-ui.button>
+            <x-button variant="outline" icon="arrow-down-tray" wire:click="exportXlsx" target="exportXlsx" data-test="export-contracts">{{ __('common.export_excel') }}</x-button>
         @endcan
         @can('create', \Modules\Hr\Models\Contract::class)
-            <x-ui.button tone="primary" icon="plus" :href="route('hr.contracts.create')" wire:navigate data-test="create-contract" data-quick-create>{{ __('hr_contracts.actions.add') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" :href="route('hr.contracts.create')" wire:navigate data-test="create-contract" data-quick-create>{{ __('hr_contracts.actions.add') }}</x-button>
         @endcan
     </x-slot:actions>
 

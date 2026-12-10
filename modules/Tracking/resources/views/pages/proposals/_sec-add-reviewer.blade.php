@@ -6,7 +6,7 @@
     <div>
         <x-ui.form-select wire:model="reviewerEmployeeId" :label="__('proposals.reviewer_to_add')" :placeholder="__('proposals.choose_a_reviewer')" employees />
     </div>
-    <x-ui.button tone="ghost" size="sm" type="submit" wire:loading.attr="disabled" wire:target="addReviewer" data-test="add-reviewer">
+    <x-button variant="ghost" size="sm" type="submit" target="addReviewer" data-test="add-reviewer">
         <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ __('proposals.add_reviewer') }}
-    </x-ui.button>
+    </x-button>
 </form>

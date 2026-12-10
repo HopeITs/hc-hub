@@ -97,13 +97,13 @@
                                     <div class="pp-item-meta">
                                         <span @class(['pp-when', 'pp-when-soon' => ! $item['late']])>{{ $item['when'] }}</span>
                                         <span class="pp-sp"></span>
-                                        <x-ui.button tone="ghost" size="sm" type="button" class="pp-link" wire:click="hideAttentionItem('{{ $item['key'] }}')" data-test="attention-hide">{{ __('proposals.attention.hide') }}</x-ui.button>
-                                        <x-ui.button tone="ghost" size="sm" type="button" wire:click="showMe('{{ $item['section'] }}')">{{ __('proposals.attention.show_me') }}</x-ui.button>
+                                        <x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click="hideAttentionItem('{{ $item['key'] }}')" data-test="attention-hide">{{ __('proposals.attention.hide') }}</x-button>
+                                        <x-button variant="ghost" size="sm" type="button" wire:click="showMe('{{ $item['section'] }}')">{{ __('proposals.attention.show_me') }}</x-button>
                                         @if ($item['fix'] !== null)
                                             @if (isset($item['fix']['url']))
                                                 <a class="pp-btn pp-btn-sm pp-btn-primary" href="{{ $item['fix']['url'] }}" wire:navigate>{{ $item['fix']['label'] }}</a>
                                             @else
-                                                <x-ui.button tone="primary" size="sm" type="button" wire:click="{{ $item['fix']['call'] }}" data-test="attention-fix">{{ $item['fix']['label'] }}</x-ui.button>
+                                                <x-button variant="primary" size="sm" type="button" wire:click="{{ $item['fix']['call'] }}" data-test="attention-fix">{{ $item['fix']['label'] }}</x-button>
                                             @endif
                                         @endif
                                     </div>
@@ -117,7 +117,7 @@
             <div class="pp-attn-foot">
                 <span class="pp-small">{{ __('proposals.attention.legend') }}</span>
                 @if ($hiddenCount > 0)
-                    <x-ui.button tone="ghost" size="sm" type="button" class="pp-link" wire:click="showHiddenAttention" data-test="attention-unhide">{{ trans_choice('proposals.attention.show_hidden', $hiddenCount, ['count' => $hiddenCount]) }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click="showHiddenAttention" data-test="attention-unhide">{{ trans_choice('proposals.attention.show_hidden', $hiddenCount, ['count' => $hiddenCount]) }}</x-button>
                 @endif
             </div>
         </div>

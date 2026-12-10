@@ -24,14 +24,14 @@
                     <option value="{{ $role }}">{{ __('hr_recruitment.applicant_ui.profile_reviews.roles.'.$role) }}</option>
                 @endforeach
             </x-ui.form-select>
-            <x-ui.button type="submit" tone="secondary" size="sm" icon="user-plus" wire:loading.attr="disabled" wire:target="addParticipant">{{ __('hr_recruitment.applicant_ui.profile_reviews.add') }}</x-ui.button>
+            <x-button type="submit" variant="quiet" size="sm" icon="user-plus" target="addParticipant">{{ __('hr_recruitment.applicant_ui.profile_reviews.add') }}</x-button>
         </form>
         <ul class="divide-y divide-panel-border border-t border-panel-border text-sm">
             @forelse ($profile['participants'] as $participant)
                 <li wire:key="participant-{{ $participant->id }}" class="flex items-center justify-between gap-2 px-4 py-2">
                     <span class="min-w-0"><span class="font-medium" dir="auto">{{ $participant->user?->name ?? '—' }}</span> <span class="{{ $muted }}">· {{ __('hr_recruitment.applicant_ui.profile_reviews.roles.'.$participant->role) }}</span></span>
                     <x-ui.confirm-action :title="__('hr_recruitment.applicant_ui.profile_reviews.remove_confirm')" confirm="removeParticipant({{ $participant->id }})" :confirm-label="__('hr_recruitment.applicant_ui.profile_reviews.remove')" tone="danger">
-                        <x-ui.button tone="ghost" size="sm">{{ __('hr_recruitment.applicant_ui.profile_reviews.remove') }}</x-ui.button>
+                        <x-button :loading="false" variant="ghost" size="sm">{{ __('hr_recruitment.applicant_ui.profile_reviews.remove') }}</x-button>
                     </x-ui.confirm-action>
                 </li>
             @empty
@@ -54,7 +54,7 @@
                 @error('noteApplicationId')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
                 <x-ui.form-textarea wire:model="noteBody" :label="__('hr_recruitment.applicant_ui.notes.body')" rows="3" maxlength="{{ RecruitmentApplicantNoteService::MAX_BODY }}" required dir="auto" />
                 <flux:checkbox wire:model="noteSensitive" :label="__('hr_recruitment.applicant_ui.notes.sensitive')" />
-                <x-ui.button type="submit" tone="secondary" size="sm" wire:loading.attr="disabled" wire:target="addNote">{{ __('hr_recruitment.applicant_ui.notes.add') }}</x-ui.button>
+                <x-button type="submit" variant="quiet" size="sm" target="addNote">{{ __('hr_recruitment.applicant_ui.notes.add') }}</x-button>
             </form>
         @endif
         <ul class="divide-y divide-panel-border border-t border-panel-border text-sm xl:max-h-[32rem] xl:overflow-y-auto">
@@ -74,7 +74,7 @@
                                 <span class="rounded-md border border-primary px-1.5 py-0.5 text-xs text-primary dark:border-brand dark:text-brand-text">{{ __('hr_recruitment.applicant_ui.notes.sensitive_badge') }}</span>
                             @endif
                             @can('delete', $note)
-                                <x-ui.button tone="ghost" size="sm" wire:click="confirmNoteDelete({{ $note->id }})">{{ __('hr_recruitment.applicant_ui.notes.delete') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" wire:click="confirmNoteDelete({{ $note->id }})">{{ __('hr_recruitment.applicant_ui.notes.delete') }}</x-button>
                             @endcan
                         </span>
                     </div>

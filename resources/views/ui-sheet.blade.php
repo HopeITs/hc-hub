@@ -59,17 +59,17 @@
             <div class="flex flex-col gap-3">
                 @foreach (['sm', 'md', 'lg'] as $size)
                     <div class="flex flex-wrap items-center gap-2">
-                        <x-ui.button tone="primary" :size="$size" icon="plus">Primary</x-ui.button>
-                        @foreach (['neutral', 'ghost', 'inverse', 'danger', 'action'] as $tone)
-                            <x-ui.button :tone="$tone" :size="$size">{{ ucfirst($tone) }}</x-ui.button>
+                        <x-button :loading="false" variant="primary" :size="$size" icon="plus">Primary</x-button>
+                        @foreach (['outline', 'quiet', 'ghost', 'ink', 'danger', 'link'] as $variant)
+                            <x-button :loading="false" :variant="$variant" :size="$size">{{ ucfirst($variant) }}</x-button>
                         @endforeach
                     </div>
                 @endforeach
                 <div class="flex flex-wrap items-center gap-2">
-                    <x-ui.button tone="primary" disabled>Disabled</x-ui.button>
-                    <x-ui.button tone="neutral" disabled>Disabled</x-ui.button>
-                    <x-ui.button tone="primary" size="icon" icon="plus" label="Add" />
-                    <x-ui.button tone="neutral" size="icon" icon="pencil-square" label="Edit" />
+                    <x-button :loading="false" variant="primary" disabled>Disabled</x-button>
+                    <x-button :loading="false" variant="quiet" disabled>Disabled</x-button>
+                    <x-button :loading="false" variant="primary" size="icon" icon="plus" label="Add"  />
+                    <x-button :loading="false" variant="quiet" size="icon" icon="pencil-square" label="Edit"  />
                 </div>
             </div>
         </section>
@@ -139,14 +139,14 @@
             <div class="flex flex-col gap-4" x-data data-ui-section="dialogs">
                 <h2 class="{{ $h2 }}">Dialogs</h2>
                 <div class="flex flex-wrap gap-2">
-                    <x-ui.button tone="action" x-on:click="Flux.modal('ui-confirm').show()" data-ui-open="confirm">Open the confirmation</x-ui.button>
-                    <x-ui.button tone="neutral" x-on:click="Flux.modal('ui-form').show()" data-ui-open="form">Open the form</x-ui.button>
+                    <x-button :loading="false" variant="outline" x-on:click="Flux.modal('ui-confirm').show()" data-ui-open="confirm">Open the confirmation</x-button>
+                    <x-button :loading="false" variant="quiet" x-on:click="Flux.modal('ui-form').show()" data-ui-open="form">Open the form</x-button>
                 </div>
                 <x-ui.confirm-modal name="ui-confirm" title="Delete this request?" message="It leaves every list, and the people on it are told." confirm="noop" confirm-label="Delete" />
                 <x-ui.modal name="ui-form" title="New request" description="The team sees it once you send it.">
                     <x-ui.form-input label="Title" wire:model="sheet.title" />
                     <x-slot:actions>
-                        <x-ui.button tone="primary" type="button">Send</x-ui.button>
+                        <x-button :loading="false" variant="primary" type="button">Send</x-button>
                     </x-slot:actions>
                 </x-ui.modal>
             </div>
@@ -156,7 +156,7 @@
                 <h2 class="{{ $h2 }} mb-3">Empty state</h2>
                 <x-ui.empty-state icon="users" heading="No requests yet" body="Requests you send appear here.">
                     <x-slot:action>
-                        <x-ui.button tone="primary" size="icon" icon="plus" label="Add" />
+                        <x-button :loading="false" variant="primary" size="icon" icon="plus" label="Add"  />
                     </x-slot:action>
                 </x-ui.empty-state>
                 <h2 class="{{ $h2 }} mb-3 mt-6">Empty state in a panel</h2>

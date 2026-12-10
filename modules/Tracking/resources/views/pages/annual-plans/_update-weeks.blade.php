@@ -15,7 +15,7 @@
     @unless ($readOnly)
         <div class="flex flex-wrap items-center gap-2.5">
             <p class="min-w-0 flex-1 text-sm text-desk-ink-2">{!! __('annual_plans.up.weeks_help') !!}</p>
-            <x-ui.button tone="neutral" size="sm" type="button" wire:click="fillFromPlan" wire:loading.attr="disabled" wire:target="fillFromPlan" data-test="fill-from-plan">{{ __('annual_plans.up.fill_from_plan') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" type="button" wire:click="fillFromPlan" target="fillFromPlan" data-test="fill-from-plan">{{ __('annual_plans.up.fill_from_plan') }}</x-button>
         </div>
     @endunless
     @forelse ($rows as $row)

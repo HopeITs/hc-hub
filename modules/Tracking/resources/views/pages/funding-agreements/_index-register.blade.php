@@ -78,26 +78,8 @@
                             $health = AgreementHealth::of($agreement);
                         @endphp
                         <td data-label="{{ __('common.status') }}" data-cell="health" data-health="{{ $health }}">
-                            @if (config('ui-switch.tracking'))
-                                {{-- Phase 6: hc-hr's status chip, told by its shape and words. --}}
-                                <x-status :tone="[AgreementHealth::ATTENTION => 'attn', AgreementHealth::MOVING => 'work', AgreementHealth::NOT_STARTED => 'wait'][$health]" :label="AgreementHealth::label($health)" />
-                            @else
-                                <span @class([
-                                    'inline-flex items-center gap-1.5 font-semibold whitespace-nowrap',
-                                    {{-- The text token, not the surface one: this is 14px type. --}}
-                                    'text-status-critical-text' => $health === AgreementHealth::ATTENTION,
-                                    'text-funding' => $health === AgreementHealth::MOVING,
-                                    'text-secondary-medium dark:text-ink-muted' => $health === AgreementHealth::NOT_STARTED,
-                                ])>
-                                    <span @class([
-                                        'size-2 shrink-0 rounded-full',
-                                        'bg-primary dark:bg-status-critical' => $health === AgreementHealth::ATTENTION,
-                                        'bg-funding' => $health === AgreementHealth::MOVING,
-                                        'border border-dashed border-secondary-medium dark:border-ink-faint' => $health === AgreementHealth::NOT_STARTED,
-                                    ]) aria-hidden="true"></span>
-                                    {{ AgreementHealth::label($health) }}
-                                </span>
-                            @endif
+                            {{-- Phase 6: hc-hr's status chip, told by its shape and words. --}}
+                            <x-status :tone="[AgreementHealth::ATTENTION => 'attn', AgreementHealth::MOVING => 'work', AgreementHealth::NOT_STARTED => 'wait'][$health]" :label="AgreementHealth::label($health)" />
                         </td>
                     </x-slot:lead>
 
@@ -105,9 +87,9 @@
                         {{-- No delete here: an agreement is deleted from its edit form, and only while nothing is filed under it. --}}
                         <td>
                             <span class="flex items-center justify-end">
-                                <x-ui.button tone="ghost" size="icon" icon="eye" icon:variant="outline" :href="route('funding-agreements.show', $agreement)" wire:navigate :aria-label="__('common.view_name', ['name' => $agreementName])" />
+                                <x-button variant="ghost" size="icon" icon="eye" :href="route('funding-agreements.show', $agreement)" wire:navigate :aria-label="__('common.view_name', ['name' => $agreementName])"  />
                                 @can('funding-agreements.update')
-                                    <x-ui.button tone="ghost" size="icon" icon="pencil-square" icon:variant="outline" wire:click="openEditModal({{ $agreement->id }})" :aria-label="__('common.edit_name', ['name' => $agreementName])" data-test="edit-agreement-{{ $agreement->id }}" />
+                                    <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditModal({{ $agreement->id }})" :aria-label="__('common.edit_name', ['name' => $agreementName])" data-test="edit-agreement-{{ $agreement->id }}"  />
                                 @endcan
                             </span>
                         </td>

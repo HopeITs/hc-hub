@@ -105,10 +105,10 @@
                 </div>
 
                 <div class="hidden items-center gap-2 @3xl/cal:flex">
-                    <x-ui.button type="button" tone="neutral" size="sm" x-on:click="goToToday()" data-jump-today>
+                    <x-button :loading="false" type="button" variant="quiet" size="sm" x-on:click="goToToday()" data-jump-today>
                         <span class="size-2 rounded-full bg-primary dark:bg-ink" aria-hidden="true"></span>
                         {{ __('common.today') }}
-                    </x-ui.button>
+                    </x-button>
                     <div class="inline-flex rounded-lg bg-board-head p-1 dark:bg-white/5" role="group" aria-label="{{ __('funding_agreements.calendar_zoom') }}">
                         <button type="button" x-on:click="setZoom('month')" :aria-pressed="(zoom === 'month').toString()" class="min-h-7 rounded-md px-3 text-xs font-bold transition-colors {{ $mutedText }} aria-pressed:bg-white aria-pressed:text-secondary-dark aria-pressed:shadow-sm dark:aria-pressed:bg-surface-2 dark:aria-pressed:text-ink">{{ __('funding_agreements.zoom_months') }}</button>
                         <button type="button" x-on:click="setZoom('quarter')" :aria-pressed="(zoom === 'quarter').toString()" class="min-h-7 rounded-md px-3 text-xs font-bold transition-colors {{ $mutedText }} aria-pressed:bg-white aria-pressed:text-secondary-dark aria-pressed:shadow-sm dark:aria-pressed:bg-surface-2 dark:aria-pressed:text-ink">{{ __('funding_agreements.zoom_quarters') }}</button>

@@ -22,6 +22,6 @@
     </x-slot:mark>
 
     <x-slot:actions>
-        <x-ui.button type="button" tone="primary" data-unsaved-discard>{{ __('common.discard') }}</x-ui.button>
+        <x-button :loading="false" type="button" variant="primary" data-unsaved-discard>{{ __('common.discard') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>

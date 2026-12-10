@@ -181,13 +181,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.requests')] clas
     <x-slot:actions>
         <div class="flex flex-wrap items-center justify-end gap-2">
             @if ($this->may('recruitment-requests.manage'))
-                <x-ui.button tone="action" icon="users" :href="route('hr.recruitment.requests.team')" wire:navigate>{{ __('hr_recruitment.hub.team_staffing') }}</x-ui.button>
+                <x-button variant="outline" icon="users" :href="route('hr.recruitment.requests.team')" wire:navigate>{{ __('hr_recruitment.hub.team_staffing') }}</x-button>
             @endif
             @if ($this->may('recruitment-requests.direct-open'))
-                <x-ui.button tone="action" icon="bolt" :href="route('hr.recruitment.requests.direct-open')" wire:navigate>{{ __('hr_recruitment.hub.direct_open') }}</x-ui.button>
+                <x-button variant="outline" icon="bolt" :href="route('hr.recruitment.requests.direct-open')" wire:navigate>{{ __('hr_recruitment.hub.direct_open') }}</x-button>
             @endif
             @if ($this->may('recruitment-requests.manage'))
-                <x-ui.button tone="primary" icon="plus" class="page-action page-action-primary" :href="route('hr.recruitment.requests.create')" wire:navigate data-quick-create>{{ __('hr_recruitment.hub.new_request') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" :href="route('hr.recruitment.requests.create')" wire:navigate data-quick-create>{{ __('hr_recruitment.hub.new_request') }}</x-button>
             @endif
         </div>
     </x-slot:actions>
@@ -267,14 +267,14 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.requests')] clas
                         <x-ui.data-table.cell :label="__('hr_recruitment.campaign_ui.campaign')">
                             <span class="flex flex-wrap gap-1.5">
                                 @foreach ($this->campaignLinks($request) as $link)
-                                    <x-ui.button size="sm" :tone="$link['primary'] ? 'primary' : 'secondary'" :href="$link['url']" wire:navigate>{{ $link['label'] }}</x-ui.button>
+                                    <x-button size="sm" :variant="$link['primary'] ? 'primary' : 'quiet'" :href="$link['url']" wire:navigate>{{ $link['label'] }}</x-button>
                                 @endforeach
                             </span>
                         </x-ui.data-table.cell>
                     @endif
                     <td>
                         <span class="flex items-center justify-end">
-                            <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('hr.recruitment.requests.show', ['requestId' => $request->id])" wire:navigate :aria-label="__('hr_recruitment.hub.view').' '.$request->request_number" />
+                            <x-button variant="ghost" size="icon" icon="eye" :href="route('hr.recruitment.requests.show', ['requestId' => $request->id])" wire:navigate :aria-label="__('hr_recruitment.hub.view').' '.$request->request_number"  />
                         </span>
                     </td>
                 </tr>

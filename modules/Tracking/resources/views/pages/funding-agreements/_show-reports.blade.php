@@ -8,10 +8,10 @@
                 <x-tracking::proposals.partner-note :partner="$proposal->mainPartner" for="reports" class="w-full text-sm" />
                 <div class="flex flex-wrap items-center gap-2">
                     @can('reports.aggregate')
-                        <x-ui.button size="sm" icon="document-chart-bar" :href="route('donor-reports.compose', ['proposal' => $agreement->proposal_id])" wire:navigate data-test="compose-donor-report">{{ __('donor_reports.compose_report') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="document-chart-bar" :href="route('donor-reports.compose', ['proposal' => $agreement->proposal_id])" wire:navigate data-test="compose-donor-report">{{ __('donor_reports.compose_report') }}</x-button>
                     @endcan
                     @can('funding-agreements.update')
-                        <x-ui.button size="sm" icon="plus" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="plus" wire:click="openReportCreate" data-test="add-donor-report">{{ __('funding_agreements.add_report') }}</x-button>
                     @endcan
                 </div>
             </div>
@@ -84,10 +84,10 @@
                             </td>
                             <td>
                                 <span class="flex items-center justify-end gap-1">
-                                    <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('donor-reports.show', $report)" wire:navigate :aria-label="__('common.view_name', ['name' => $report->title])" data-test="view-report-{{ $report->id }}" />
+                                    <x-button variant="ghost" size="icon" icon="eye" :href="route('donor-reports.show', $report)" wire:navigate :aria-label="__('common.view_name', ['name' => $report->title])" data-test="view-report-{{ $report->id }}"  />
                                     @unless ($report->isSubmitted())
                                         @can('submit', $report)
-                                            <x-ui.button size="sm" icon="check" wire:click="openSubmit({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-ui.button>
+                                            <x-button variant="quiet" size="sm" icon="check" wire:click="openSubmit({{ $report->id }})" data-test="submit-report-{{ $report->id }}">{{ __('funding_agreements.mark_submitted') }}</x-button>
                                         @endcan
                                         {{-- Two icons at most in a row (plan 2.15): edit and delete sit in the row's More menu, delete last. --}}
                                         @php

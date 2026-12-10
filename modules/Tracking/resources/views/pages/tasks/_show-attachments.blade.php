@@ -9,9 +9,9 @@
                         <span class="rounded-md border border-primary px-1.5 text-xs font-bold text-primary dark:border-brand-text dark:text-brand-text" data-test="task-proof-badge">{{ __('tasks.show.proof_before_done') }}</span>
                     @endif
                     @if ($canEditAttachments)
-                        <x-ui.button size="sm" tone="primary" icon="arrow-up-tray" wire:click="openCreateFileModal" data-test="create-file-button">
+                        <x-button size="sm" variant="primary" icon="arrow-up-tray" wire:click="openCreateFileModal" data-test="create-file-button">
                             {{ __('tasks.upload_file') }}
-                        </x-ui.button>
+                        </x-button>
                     @endif
                 </div>
             </x-slot:toolbar>
@@ -67,7 +67,7 @@
 
                         <div class="flex shrink-0 items-center gap-1">
                             @if ($isStored)
-                                <x-ui.button tone="ghost" size="icon" icon="eye" wire:click="openPreview({{ $attachment->id }})" :aria-label="__('tasks.preview_name', ['name' => $attachmentName])" data-test="preview-file-button" />
+                                <x-button variant="ghost" size="icon" icon="eye" wire:click="openPreview({{ $attachment->id }})" :aria-label="__('tasks.preview_name', ['name' => $attachmentName])" data-test="preview-file-button"  />
                                 <a
                                     href="{{ route('tasks.files.download', [$this->task, $attachment]) }}"
                                     class="inline-flex size-8 items-center justify-center rounded-lg text-secondary-medium transition-colors hover:bg-secondary-soft hover:text-secondary-dark dark:text-ink-muted dark:hover:bg-surface-2 dark:hover:text-ink"
@@ -79,8 +79,8 @@
                             @endif
 
                             @if ($canEditAttachments)
-                                <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditFileModal({{ $attachment->id }})" :aria-label="__('common.edit_name', ['name' => $attachmentName])" data-test="edit-file-button" />
-                                <x-ui.button tone="ghost" size="icon" icon="trash" class="text-primary! dark:text-brand-text! hover:bg-status-critical-soft!" wire:click="confirmDeleteFile({{ $attachment->id }})" :aria-label="__('common.delete_name', ['name' => $attachmentName])" data-test="delete-file-button" />
+                                <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditFileModal({{ $attachment->id }})" :aria-label="__('common.edit_name', ['name' => $attachmentName])" data-test="edit-file-button"  />
+                                <x-button variant="ghost" size="icon" icon="trash" class="text-primary! dark:text-brand-text! hover:bg-status-critical-soft!" wire:click="confirmDeleteFile({{ $attachment->id }})" :aria-label="__('common.delete_name', ['name' => $attachmentName])" data-test="delete-file-button"  />
                             @endif
                         </div>
                     </li>

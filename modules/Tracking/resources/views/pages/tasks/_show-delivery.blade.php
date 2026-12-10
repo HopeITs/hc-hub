@@ -20,11 +20,11 @@
             @if ($canDeliver || $canReview)
                 <div class="ms-auto flex flex-wrap items-center gap-2">
                     @if ($canDeliver)
-                        <x-ui.button size="sm" tone="primary" icon="arrow-up-tray" :class="$deliveryTapSize" wire:click="openDelivery" wire:loading.attr="disabled" wire:target="openDelivery" data-test="deliver-{{ $this->task->id }}">{{ __('department_tasks.deliver') }}</x-ui.button>
+                        <x-button size="sm" variant="primary" icon="arrow-up-tray" :class="$deliveryTapSize" wire:click="openDelivery" target="openDelivery" data-test="deliver-{{ $this->task->id }}">{{ __('department_tasks.deliver') }}</x-button>
                     @endif
                     @if ($canReview)
-                        <x-ui.button size="sm" icon="check" :class="$deliveryTapSize" wire:click="confirmAccept" data-test="accept-{{ $this->task->id }}">{{ __('department_tasks.accept') }}</x-ui.button>
-                        <x-ui.button size="sm" icon="arrow-uturn-left" :class="$deliveryTapSize" wire:click="confirmReturn" data-test="return-{{ $this->task->id }}">{{ __('department_tasks.return') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="check" :class="$deliveryTapSize" wire:click="confirmAccept" data-test="accept-{{ $this->task->id }}">{{ __('department_tasks.accept') }}</x-button>
+                        <x-button variant="quiet" size="sm" icon="arrow-uturn-left" :class="$deliveryTapSize" wire:click="confirmReturn" data-test="return-{{ $this->task->id }}">{{ __('department_tasks.return') }}</x-button>
                     @endif
                 </div>
             @endif

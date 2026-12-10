@@ -239,10 +239,10 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.index')] cla
         <x-slot:actions>
             <div class="flex flex-wrap items-center gap-2">
                 @can('export', $contract)
-                    <x-ui.button icon="document-text" :href="route('hr.contracts.legal', $contract->id)" target="_blank" data-test="print-contract-legal">{{ __('hr_contract_amendments.actions.print_legal') }}</x-ui.button>
+                    <x-button variant="quiet" :wire:navigate="false" icon="document-text" :href="route('hr.contracts.legal', $contract->id)" target="_blank" data-test="print-contract-legal">{{ __('hr_contract_amendments.actions.print_legal') }}</x-button>
                 @endcan
                 @can('amend', $contract)
-                    <x-ui.button tone="primary" icon="plus" :href="route('hr.contracts.amend', $contract->id)" wire:navigate data-test="add-amendment">{{ __('hr_contract_amendments.actions.add') }}</x-ui.button>
+                    <x-button variant="primary" icon="plus" :href="route('hr.contracts.amend', $contract->id)" wire:navigate data-test="add-amendment">{{ __('hr_contract_amendments.actions.add') }}</x-button>
                 @endcan
             </div>
         </x-slot:actions>
@@ -272,11 +272,11 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.index')] cla
             <x-slot:toolbar>
                 <div class="flex flex-wrap items-center gap-2">
                     @can('exportAmendment', $amendment)
-                        <x-ui.button size="sm" icon="printer" :href="route('hr.contracts.amendments.print', [$contract->id, $amendment->id])" target="_blank">{{ __('hr_contract_amendments.actions.print') }}</x-ui.button>
+                        <x-button variant="quiet" :wire:navigate="false" size="sm" icon="printer" :href="route('hr.contracts.amendments.print', [$contract->id, $amendment->id])" target="_blank">{{ __('hr_contract_amendments.actions.print') }}</x-button>
                     @endcan
                     @if ($hasSigned)
                         @can('exportAmendment', $amendment)
-                            <x-ui.button size="sm" icon="arrow-down-tray" :href="route('hr.contracts.amendments.signed', [$contract->id, $amendment->id])" data-test="download-signed-amendment">{{ __('hr_contract_amendments.actions.download_signed') }}</x-ui.button>
+                            <x-button variant="quiet" :wire:navigate="false" size="sm" icon="arrow-down-tray" :href="route('hr.contracts.amendments.signed', [$contract->id, $amendment->id])" data-test="download-signed-amendment">{{ __('hr_contract_amendments.actions.download_signed') }}</x-button>
                         @endcan
                     @endif
                     @can('attachSignedAmendment', $amendment)
@@ -287,11 +287,11 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.index')] cla
                         </label>
                     @endcan
                     @can('decideAmendment', $amendment)
-                        <x-ui.button size="sm" icon="pencil-square" :href="route('hr.contracts.amendments.edit', [$contract->id, $amendment->id])" wire:navigate>{{ __('hr_contract_amendments.actions.edit') }}</x-ui.button>
-                        <x-ui.button size="sm" tone="primary" icon="check" wire:click="askApprove({{ $amendment->id }})" data-test="approve-amendment">{{ __('hr_contract_amendments.actions.approve') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" icon="pencil-square" :href="route('hr.contracts.amendments.edit', [$contract->id, $amendment->id])" wire:navigate>{{ __('hr_contract_amendments.actions.edit') }}</x-button>
+                        <x-button size="sm" variant="primary" icon="check" wire:click="askApprove({{ $amendment->id }})" data-test="approve-amendment">{{ __('hr_contract_amendments.actions.approve') }}</x-button>
                     @endcan
                     @can('discardAmendment', $amendment)
-                        <x-ui.button size="sm" tone="ghost" icon="trash" wire:click="askDiscard({{ $amendment->id }})" data-test="discard-amendment">{{ $amendment->isDraft() ? __('hr_contract_amendments.actions.discard') : __('hr_contract_amendments.actions.cancel') }}</x-ui.button>
+                        <x-button size="sm" variant="ghost" icon="trash" wire:click="askDiscard({{ $amendment->id }})" data-test="discard-amendment">{{ $amendment->isDraft() ? __('hr_contract_amendments.actions.discard') : __('hr_contract_amendments.actions.cancel') }}</x-button>
                     @endcan
                 </div>
             </x-slot:toolbar>

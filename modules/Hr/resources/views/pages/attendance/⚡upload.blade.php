@@ -199,9 +199,9 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
 <x-desk.register class="@container" heading-id="hr-attendance-upload-heading" :title="__('hr_attendance.upload.title')" data-hr-attendance-upload>
     <x-slot:actions>
         @if (config('attendance.devices_page'))
-            <x-ui.button tone="action" icon="signal" :href="route('hr.attendance.devices')" wire:navigate data-test="attendance-devices-link">{{ __('hr_attendance.devices.title') }}</x-ui.button>
+            <x-button variant="outline" icon="signal" :href="route('hr.attendance.devices')" wire:navigate data-test="attendance-devices-link">{{ __('hr_attendance.devices.title') }}</x-button>
         @endif
-        <x-ui.button tone="action" icon="clock" :href="route('hr.attendance.timesheets')" wire:navigate>{{ __('hr_attendance.upload.then') }}</x-ui.button>
+        <x-button variant="outline" icon="clock" :href="route('hr.attendance.timesheets')" wire:navigate>{{ __('hr_attendance.upload.then') }}</x-button>
     </x-slot:actions>
 
     <div class="grid gap-y-6">
@@ -217,7 +217,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                     <p class="text-sm font-semibold text-primary dark:text-brand-text" role="alert">{{ $message }}</p>
                 @enderror
                 <div>
-                    <x-ui.button type="submit" size="sm" icon="arrow-up-tray">{{ __('hr_attendance.upload.read') }}</x-ui.button>
+                    <x-button variant="quiet" type="submit" size="sm" icon="arrow-up-tray">{{ __('hr_attendance.upload.read') }}</x-button>
                 </div>
             </form>
         </x-ui.panel>
@@ -245,8 +245,8 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                         </span>
                     </div>
                     <div class="flex gap-2">
-                        <x-ui.button size="sm" wire:click="cancel">{{ __('hr_attendance.upload.cancel') }}</x-ui.button>
-                        <x-ui.button tone="primary" size="sm" wire:click="import" wire:loading.attr="disabled" wire:target="import" data-test="attendance-import">{{ __('hr_attendance.upload.import', ['count' => number_format($preview['total'])]) }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" wire:click="cancel">{{ __('hr_attendance.upload.cancel') }}</x-button>
+                        <x-button variant="primary" size="sm" wire:click="import" target="import" data-test="attendance-import">{{ __('hr_attendance.upload.import', ['count' => number_format($preview['total'])]) }}</x-button>
                     </div>
                 </div>
 
@@ -317,7 +317,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                                             <p class="mt-1 text-xs font-semibold text-primary dark:text-brand-text" role="alert">{{ $message }}</p>
                                         @enderror
                                     </div>
-                                    <x-ui.button type="submit" size="sm">{{ __('hr_attendance.upload.link') }}</x-ui.button>
+                                    <x-button variant="quiet" type="submit" size="sm">{{ __('hr_attendance.upload.link') }}</x-button>
                                 </form>
                             </x-ui.data-table.cell>
                         </tr>

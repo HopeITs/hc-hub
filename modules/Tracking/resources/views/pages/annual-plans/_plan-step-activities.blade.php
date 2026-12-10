@@ -14,7 +14,7 @@
                 <h2 class="text-lg font-bold">{{ __('annual_plans.wf.activities_title') }}</h2>
                 <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.activities_question') }}</p>
             </div>
-            <x-ui.button tone="neutral" size="sm" :href="route('proposals.show', [$plan->proposal, 'tab' => 'logframe'])" wire:navigate data-test="open-logframe-link">{{ __('annual_plans.wf.open_logframe') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" :href="route('proposals.show', [$plan->proposal, 'tab' => 'logframe'])" wire:navigate data-test="open-logframe-link">{{ __('annual_plans.wf.open_logframe') }}</x-button>
         </div>
 
         @forelse ($groups as $group)
@@ -31,19 +31,19 @@
             <x-ui.alert tone="warning" data-no-activities>
                 {{ __('annual_plans.wf.no_activities') }}
                 <x-slot:action>
-                    <x-ui.button tone="neutral" size="sm" :href="route('proposals.show', [$plan->proposal, 'tab' => 'logframe'])" wire:navigate data-test="open-logframe">{{ __('annual_plans.wf.open_logframe') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" :href="route('proposals.show', [$plan->proposal, 'tab' => 'logframe'])" wire:navigate data-test="open-logframe">{{ __('annual_plans.wf.open_logframe') }}</x-button>
                 </x-slot:action>
             </x-ui.alert>
         @endforelse
 
         @if ($groups !== [])
             <div class="flex flex-wrap items-center gap-2.5">
-                <x-ui.button tone="neutral" size="sm" type="button" wire:click="selectAllActivities" data-test="select-all-activities">{{ __('annual_plans.wf.select_all') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" type="button" wire:click="selectAllActivities" data-test="select-all-activities">{{ __('annual_plans.wf.select_all') }}</x-button>
                 <span class="min-w-0 flex-1 text-sm text-desk-ink-3">{{ trans_choice('annual_plans.wf.selected', count($picked), ['count' => count($picked)]) }}</span>
                 @if ($picksUnsaved ?? false)
                     <span class="text-sm" data-picks-unsaved>{{ __('annual_plans.wf.activities_unsaved') }}</span>
                 @endif
-                <x-ui.button tone="primary" size="sm" type="button" wire:click="saveActivities" wire:loading.attr="disabled" wire:target="saveActivities" :disabled="$picked === [] || ! ($picksUnsaved ?? true)" data-test="save-activities">{{ __('annual_plans.wf.save_activities') }}</x-ui.button>
+                <x-button variant="primary" size="sm" type="button" wire:click="saveActivities" target="saveActivities" :disabled="$picked === [] || ! ($picksUnsaved ?? true)" data-test="save-activities">{{ __('annual_plans.wf.save_activities') }}</x-button>
             </div>
         @endif
         @error('activities') <p class="text-xs font-bold text-status-critical">{{ $message }}</p> @enderror
@@ -73,14 +73,14 @@
                         :options="collect(\Modules\Tracking\Enums\Period::cases())->map(fn (\Modules\Tracking\Enums\Period $period): array => ['value' => $period->value, 'label' => $period->label()])->all()"
                     />
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <x-ui.button tone="neutral" size="sm" type="button" wire:click="$set('addingActivity', false)">{{ __('annual_plans.wf.cancel') }}</x-ui.button>
-                        <x-ui.button tone="primary" size="sm" type="button" wire:click="addActivity" wire:loading.attr="disabled" wire:target="addActivity" data-test="save-new-activity">{{ __('annual_plans.wf.add_activity') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" type="button" wire:click="$set('addingActivity', false)">{{ __('annual_plans.wf.cancel') }}</x-button>
+                        <x-button variant="primary" size="sm" type="button" wire:click="addActivity" target="addActivity" data-test="save-new-activity">{{ __('annual_plans.wf.add_activity') }}</x-button>
                     </div>
                 </div>
             </x-ui.section>
         @elseif ($parentOptions !== [])
             <div class="flex flex-wrap items-center gap-2.5">
-                <x-ui.button tone="neutral" size="sm" type="button" wire:click="$set('addingActivity', true)" data-test="add-activity">+ {{ __('annual_plans.wf.add_activity') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" type="button" wire:click="$set('addingActivity', true)" data-test="add-activity">+ {{ __('annual_plans.wf.add_activity') }}</x-button>
                 <span class="text-sm text-desk-ink-3">{{ __('annual_plans.wf.missing_activity') }}</span>
             </div>
         @endif

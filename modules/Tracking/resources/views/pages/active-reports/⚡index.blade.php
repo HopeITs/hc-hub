@@ -216,7 +216,7 @@ new #[Layout('layouts::desk'), Title('titles.active_reports')] class extends Com
         </x-ui.header-filter-select>
 
         <div class="contents" x-data="{ open: @js($moreFiltersOn) }">
-            <x-ui.button tone="action" icon="adjustments-horizontal" class="touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('active_reports.more_filters') }}</x-ui.button>
+            <x-button :loading="false" variant="outline" icon="adjustments-horizontal" class="touch-manipulation" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('active_reports.more_filters') }}</x-button>
 
             <div class="contents" x-show="open" x-cloak>
                 <x-ui.header-filter-select :label="__('active_reports.status')" wire:model.live="status" :value="$status">
@@ -253,7 +253,7 @@ new #[Layout('layouts::desk'), Title('titles.active_reports')] class extends Com
     @elseif ($page->isEmpty())
         @if ($tab === 'needs' && $this->counts['needs'] === 0 && $this->filtered->isNotEmpty())
             <x-ui.empty-state icon="check-circle" :heading="__('active_reports.none_needs')" :body="__('active_reports.none_needs_body')">
-                <x-ui.button size="sm" wire:click="$set('tab', 'all')">{{ __('active_reports.show_all') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" wire:click="$set('tab', 'all')">{{ __('active_reports.show_all') }}</x-button>
             </x-ui.empty-state>
         @else
             <x-ui.empty-state icon="document-check" :heading="__('active_reports.no_matching')" :body="__('common.change_the_search_or_filters_and_try_again')" />
@@ -293,7 +293,7 @@ new #[Layout('layouts::desk'), Title('titles.active_reports')] class extends Com
                     </td>
                     <td>
                         <span class="flex items-center justify-end">
-                            <x-ui.button tone="ghost" size="sm" icon="eye" class="size-8!" :href="$row->url" wire:navigate :aria-label="__('common.view_name', ['name' => $row->name])" />
+                            <x-button variant="ghost" size="sm" icon="eye" class="size-8!" :href="$row->url" wire:navigate :aria-label="__('common.view_name', ['name' => $row->name])"  />
                         </span>
                     </td>
                 </tr>

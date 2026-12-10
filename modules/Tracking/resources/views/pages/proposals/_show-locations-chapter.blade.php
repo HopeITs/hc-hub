@@ -13,7 +13,7 @@
         <h3 id="proposal-locations-title" class="type-label {{ $mutedText }}">{{ __('proposals.locations_chapter_title') }}</h3>
 
         @if ($this->canFillCenters)
-            <x-ui.button type="button" tone="secondary" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="openCenterFill" data-test="add-centers">{{ __('proposals.add_centers') }}</x-ui.button>
+            <x-button type="button" variant="quiet" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="openCenterFill" data-test="add-centers">{{ __('proposals.add_centers') }}</x-button>
         @endif
     </div>
 

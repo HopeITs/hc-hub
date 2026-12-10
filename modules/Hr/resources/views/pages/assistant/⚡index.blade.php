@@ -98,7 +98,7 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.assistant')] clas
         <form wire:submit="ask" class="grid gap-3" novalidate>
             <x-ui.form-textarea :label="__('hr_communications.assistant.question')" wire:model="question" rows="3" :maxlength="HrAssistant::MaxQuestion" :help="__('hr_communications.assistant.privacy')" required />
             <div>
-                <x-ui.button type="submit" tone="primary" data-test="hr-assistant-ask">{{ __('hr_communications.assistant.ask') }}</x-ui.button>
+                <x-button type="submit" variant="primary" data-test="hr-assistant-ask">{{ __('hr_communications.assistant.ask') }}</x-button>
             </div>
         </form>
     </div>

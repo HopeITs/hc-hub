@@ -32,9 +32,9 @@
                     :aria-describedby="($invitation['error'] ?? null) ? 'invitee_email_error' : null"
                 />
             </div>
-            <x-ui.button type="submit" tone="primary" size="lg">
+            <x-button type="submit" variant="primary" size="lg">
                 {{ __('hr_recruitment.careers.invitation.check') }}
-            </x-ui.button>
+            </x-button>
         </form>
 
         @if ($invitation['error'] ?? null)

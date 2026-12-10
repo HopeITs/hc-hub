@@ -39,16 +39,16 @@
         <div class="flex flex-wrap gap-2">
             @if ($summary['ready_to_approve'] > 0)
                 <x-ui.confirm-action :title="__('hr_attendance.timesheets.confirm-why')" confirm="approveAllReady" :confirm-label="__('hr_attendance.timesheets.confirm-all', ['count' => $summary['ready_to_approve']])" tone="neutral">
-                    <x-ui.button tone="primary" size="sm" icon="check" data-test="attendance-approve-all">
+                    <x-button :loading="false" variant="primary" size="sm" icon="check" data-test="attendance-approve-all">
                         {{ __('hr_attendance.timesheets.confirm-all', ['count' => $summary['ready_to_approve']]) }}
-                    </x-ui.button>
+                    </x-button>
                 </x-ui.confirm-action>
             @endif
             @if ($summary['ready_to_lock'] > 0)
                 <x-ui.confirm-action :title="__('hr_attendance.workflow.lock-all', ['count' => $summary['ready_to_lock']]) . '?'" confirm="lockAllApproved" :confirm-label="__('hr_attendance.workflow.lock-all', ['count' => $summary['ready_to_lock']])" tone="neutral">
-                    <x-ui.button size="sm" icon="lock-closed" data-test="attendance-lock-all">
+                    <x-button variant="quiet" :loading="false" size="sm" icon="lock-closed" data-test="attendance-lock-all">
                         {{ __('hr_attendance.workflow.lock-all', ['count' => $summary['ready_to_lock']]) }}
-                    </x-ui.button>
+                    </x-button>
                 </x-ui.confirm-action>
             @endif
         </div>
@@ -96,10 +96,10 @@
                     </button>
                     <div class="flex flex-wrap items-center gap-3">
                         @if ($groupList)
-                            <x-ui.button size="sm" icon="envelope" :href="$groupList->mailto()" data-test="attendance-email-group">{{ __('hr_mail_lists.email_group') }}</x-ui.button>
+                            <x-button variant="quiet" :wire:navigate="false" size="sm" icon="envelope" :href="$groupList->mailto()" data-test="attendance-email-group">{{ __('hr_mail_lists.email_group') }}</x-button>
                         @endif
                         @unless ($own || $printBlocked)
-                            <x-ui.button tone="ghost" size="sm" icon="printer" :href="route('hr.attendance.print', $groupParams)" target="_blank" data-test="attendance-print-group">{{ __('hr_attendance.timesheets.print-group') }}</x-ui.button>
+                            <x-button :wire:navigate="false" variant="ghost" size="sm" icon="printer" :href="route('hr.attendance.print', $groupParams)" target="_blank" data-test="attendance-print-group">{{ __('hr_attendance.timesheets.print-group') }}</x-button>
                         @endunless
                     </div>
                 </div>

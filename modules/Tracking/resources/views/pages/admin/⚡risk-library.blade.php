@@ -343,9 +343,9 @@ new #[Layout('layouts::desk'), Title('titles.risk_library')] class extends Compo
 
 <x-desk.register class="@container/directory" heading-id="risk-library-heading" :title="__('titles.risk_library')" :count="$entries->count()" data-tour="risk-library-page">
     <x-slot:actions>
-        <x-ui.button tone="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-risk-library-entry" data-tour="risk-library-create" data-quick-create>
+        <x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-risk-library-entry" data-tour="risk-library-create" data-quick-create>
             {{ __('risk_library.add_entry') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
     <x-slot:search>
         <x-desk.register-search :label="__('risk_library.search')" :placeholder="__('risk_library.search_placeholder')" wire:model.live.debounce.300ms="search" />
@@ -356,7 +356,7 @@ new #[Layout('layouts::desk'), Title('titles.risk_library')] class extends Compo
     @if ($entries->isEmpty())
         <x-ui.empty-state icon="shield-exclamation" :heading="__('risk_library.empty_heading')" :body="__('risk_library.empty_body')">
             <x-slot:action>
-                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-risk-library-entry">{{ __('risk_library.add_entry') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-risk-library-entry">{{ __('risk_library.add_entry') }}</x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @else
@@ -365,7 +365,7 @@ new #[Layout('layouts::desk'), Title('titles.risk_library')] class extends Compo
         @if ($visibleEntries->isEmpty())
             <x-ui.empty-state icon="shield-exclamation" :heading="__('risk_library.no_match')" :body="__('common.change_the_search_or_filters_and_try_again')">
                 <x-slot:action>
-                    <x-ui.button size="sm" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             </x-ui.empty-state>
         @else

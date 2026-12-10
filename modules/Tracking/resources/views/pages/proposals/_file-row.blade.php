@@ -12,9 +12,9 @@
 @endphp
 <li class="flex min-w-0 flex-wrap items-center gap-3 py-3" wire:key="file-{{ $media->mediable_type }}-{{ $media->id }}" data-file="{{ $media->id }}">
     @if ($isStored && in_array($media->type, [\App\Enums\FileType::Jpg, \App\Enums\FileType::Png], true))
-        <x-ui.button tone="ghost" size="sm" type="button" wire:click="openPreview({{ $media->id }})" class="size-10 shrink-0 touch-manipulation overflow-hidden rounded-xl border border-secondary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:border-line" aria-label="{{ __('reports.preview_name', ['name' => $media->original_name]) }}">
+        <x-button variant="ghost" size="sm" type="button" wire:click="openPreview({{ $media->id }})" class="size-10 shrink-0 touch-manipulation overflow-hidden rounded-xl border border-secondary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:border-line" aria-label="{{ __('reports.preview_name', ['name' => $media->original_name]) }}">
             <img src="{{ route('proposals.files.preview', [$proposal, $media]) }}" alt="" loading="lazy" class="size-full object-cover" data-no-dim />
-        </x-ui.button>
+        </x-button>
     @else
         <span class="inline-flex size-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-secondary-soft bg-board-head dark:border-line dark:bg-surface-2" aria-hidden="true">
             <flux:icon :name="$fileIcon" variant="micro" class="size-3.5 {{ $mutedText }}" />
@@ -24,7 +24,7 @@
 
     <div class="min-w-0 flex-1">
         @if ($isStored)
-            <x-ui.button tone="ghost" size="sm" type="button" wire:click="openPreview({{ $media->id }})" class="block max-w-full touch-manipulation truncate text-start text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium {{ $inkText }}" title="{{ $media->original_name }}" data-test="preview-file-name">{{ $media->original_name }}</x-ui.button>
+            <x-button variant="ghost" size="sm" type="button" wire:click="openPreview({{ $media->id }})" class="block max-w-full touch-manipulation truncate text-start text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium {{ $inkText }}" title="{{ $media->original_name }}" data-test="preview-file-name">{{ $media->original_name }}</x-button>
         @else
             <p class="truncate text-sm font-semibold {{ $inkText }}" title="{{ $media->original_name }}">{{ $media->original_name }}</p>
         @endif
@@ -52,7 +52,7 @@
 
     <div class="flex shrink-0 items-center gap-0.5">
         @if ($isStored)
-            <x-ui.button tone="ghost" size="icon" icon="eye" wire:click="openPreview({{ $media->id }})" :aria-label="__('reports.preview_name', ['name' => $media->original_name])" data-test="preview-file-{{ $media->id }}" />
+            <x-button variant="ghost" size="icon" icon="eye" wire:click="openPreview({{ $media->id }})" :aria-label="__('reports.preview_name', ['name' => $media->original_name])" data-test="preview-file-{{ $media->id }}"  />
             <a
                 href="{{ $downloadUrl }}"
                 class="inline-flex size-9 touch-manipulation items-center justify-center rounded-lg transition-colors hover:bg-secondary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:hover:bg-surface-2 {{ $mutedText }}"
@@ -63,8 +63,8 @@
             </a>
         @endif
         @if ($editable)
-            <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openEditFileModal({{ $media->id }})" :aria-label="__('common.edit_name', ['name' => $media->original_name])" data-test="edit-file-{{ $media->id }}" />
-            <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDeleteFile({{ $media->id }})" :aria-label="__('common.delete_name', ['name' => $media->original_name])" data-test="delete-file-{{ $media->id }}" />
+            <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openEditFileModal({{ $media->id }})" :aria-label="__('common.edit_name', ['name' => $media->original_name])" data-test="edit-file-{{ $media->id }}"  />
+            <x-button variant="danger" size="icon" icon="trash" wire:click="confirmDeleteFile({{ $media->id }})" :aria-label="__('common.delete_name', ['name' => $media->original_name])" data-test="delete-file-{{ $media->id }}"  />
         @endif
     </div>
 </li>

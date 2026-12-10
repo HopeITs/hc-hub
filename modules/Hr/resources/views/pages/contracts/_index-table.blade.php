@@ -17,7 +17,7 @@
     <x-ui.empty-state icon="document-text" :heading="__('hr_contracts.empty.heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_contracts.empty.body')">
         @if ($hasFilters)
             <x-slot:action>
-                <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         @endif
     </x-ui.empty-state>
@@ -52,9 +52,9 @@
                 <td><x-hr::contracts.status-badge :status="ContractStatus::for($contract)" :label="ContractStatus::labelFor($contract)" /></td>
                 <td>
                     <span class="flex items-center justify-end gap-1">
-                        <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $contract->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $contract->employee?->name ?? ''])" />
+                        <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $contract->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $contract->employee?->name ?? ''])"  />
                         @if ($canUpdate)
-                            <x-ui.button tone="ghost" size="sm" icon="pencil-square" :href="route('hr.contracts.edit', $contract->id)" wire:navigate :aria-label="__('common.edit_name', ['name' => $contract->employee?->name ?? ''])" />
+                            <x-button variant="ghost" size="sm" icon="pencil-square" :href="route('hr.contracts.edit', $contract->id)" wire:navigate :aria-label="__('common.edit_name', ['name' => $contract->employee?->name ?? ''])"  />
                         @endif
                     </span>
                 </td>

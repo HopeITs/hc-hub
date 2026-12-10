@@ -5,9 +5,8 @@ use App\Support\KeyboardShortcuts;
 use Modules\Core\Models\User;
 
 /**
- * hc-hr's keyboard shortcuts in the hub (UI unification phase 3, behind
- * UI_SWITCH_SHELL): "?" lists them, "g" then a letter opens a page the
- * person's sidebar shows.
+ * hc-hr's keyboard shortcuts in the hub (UI unification phase 3): "?"
+ * lists them, "g" then a letter opens a page the person's sidebar shows.
  */
 test('every go-to letter leads to the first of its pages the person may open', function () {
     $user = User::factory()->role('Super Admin')->create();
@@ -38,13 +37,9 @@ test('a letter whose pages the person may not open is not offered', function () 
     expect($keys)->not->toHaveKey('e');
 });
 
-test('the shortcut list is on every page only while the shell switch is on', function () {
+test('the shortcut list is on every page', function () {
     $this->actingAs(User::factory()->role('Super Admin')->create());
 
-    config(['ui-switch.shell' => false]);
-    $this->get(route('dashboard'))->assertOk()->assertDontSee('data-keyboard-shortcuts', false);
-
-    config(['ui-switch.shell' => true]);
     $this->get(route('dashboard'))->assertOk()
         ->assertSee('data-keyboard-shortcuts', false)
         ->assertSee('data-go-to="d"', false)

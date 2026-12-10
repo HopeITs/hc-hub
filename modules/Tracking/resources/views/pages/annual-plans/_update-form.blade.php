@@ -52,18 +52,18 @@
 </x-ui.panel>
 
 <div class="sticky bottom-0 z-5 flex flex-wrap items-center gap-2.5 rounded-panel border border-panel-border bg-paper p-3 shadow-card" data-update-footer>
-    @if ($step > 0)<x-ui.button tone="neutral" size="sm" type="button" wire:click="goToStep({{ $step - 1 }})">‹ {{ __('annual_plans.wf.back') }}</x-ui.button>@endif
-    <x-ui.button tone="neutral" size="sm" type="button" wire:click="saveDraft" data-test="save-draft">{{ __('annual_plans.up.save_draft') }}</x-ui.button>
+    @if ($step > 0)<x-button variant="quiet" size="sm" type="button" wire:click="goToStep({{ $step - 1 }})">‹ {{ __('annual_plans.wf.back') }}</x-button>@endif
+    <x-button variant="quiet" size="sm" type="button" wire:click="saveDraft" data-test="save-draft">{{ __('annual_plans.up.save_draft') }}</x-button>
     <span class="min-w-0 flex-1"></span>
     @if ($missing !== [])<span class="text-xs font-bold text-status-critical" data-missing>{{ trans_choice('annual_plans.up.fields_need_attention', count($missing), ['count' => count($missing)]) }}</span>@endif
     @if ($readOnly)
         @if ($blockers !== [])
             <span class="max-w-md text-xs font-bold text-status-warn" data-send-blocked>{{ implode(' ', $blockers) }} {{ __('annual_plans.up.save_until') }}</span>
-            <x-ui.button tone="primary" size="sm" type="button" :disabled="true">{{ __('annual_plans.up.send') }} ✓</x-ui.button>
+            <x-button :loading="false" variant="primary" size="sm" type="button" :disabled="true">{{ __('annual_plans.up.send') }} ✓</x-button>
         @else
-            <x-ui.button tone="primary" size="sm" type="button" wire:click="sendUpdate" wire:loading.attr="disabled" wire:target="sendUpdate" data-test="send-update">{{ $record?->status === \Modules\Tracking\Enums\PlanUpdateStatus::Returned ? __('annual_plans.up.send_again') : __('annual_plans.up.send') }} ✓</x-ui.button>
+            <x-button variant="primary" size="sm" type="button" wire:click="sendUpdate" target="sendUpdate" data-test="send-update">{{ $record?->status === \Modules\Tracking\Enums\PlanUpdateStatus::Returned ? __('annual_plans.up.send_again') : __('annual_plans.up.send') }} ✓</x-button>
         @endif
     @else
-        <x-ui.button tone="primary" size="sm" type="button" wire:click="goToStep({{ $step + 1 }})" data-test="update-next">{{ __('annual_plans.up.next', ['step' => $steps[$step + 1]]) }} ›</x-ui.button>
+        <x-button variant="primary" size="sm" type="button" wire:click="goToStep({{ $step + 1 }})" data-test="update-next">{{ __('annual_plans.up.next', ['step' => $steps[$step + 1]]) }} ›</x-button>
     @endif
 </div>

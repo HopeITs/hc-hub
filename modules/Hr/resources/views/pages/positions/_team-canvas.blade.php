@@ -5,9 +5,9 @@
 --}}
 <div class="tc-canvas overflow-hidden rounded-xl border border-panel-border bg-white dark:bg-surface-1" x-data="teamChart" x-bind:class="compact ? 'tc-compact' : ''" wire:key="team-canvas-{{ $scope }}-{{ $city }}-{{ $program }}-{{ (int) $openOnly }}">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-panel-border px-3 py-2" data-no-pan>
-        <x-ui.button size="sm" type="button" x-on:click="compact = ! compact" x-bind:aria-pressed="compact.toString()">
+        <x-button variant="quiet" :loading="false" size="sm" type="button" x-on:click="compact = ! compact" x-bind:aria-pressed="compact.toString()">
             <span x-text="compact ? @js(__('hr_positions.team.comfortable_view')) : @js(__('hr_positions.team.compact_view'))">{{ __('hr_positions.team.compact_view') }}</span>
-        </x-ui.button>
+        </x-button>
 
         <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center overflow-hidden rounded-lg border border-panel-border" role="group" aria-label="{{ __('hr_positions.team.zoom') }}">
@@ -15,9 +15,9 @@
                 <span class="min-w-14 border-x border-panel-border px-2 text-center text-sm font-semibold tabular-nums" x-text="percent + '%'" aria-live="polite">100%</span>
                 <button type="button" class="size-9 text-lg font-bold hover:bg-secondary-soft dark:hover:bg-surface-2" x-on:click="zoomBy(0.1)" aria-label="{{ __('hr_positions.team.zoom_in') }}" title="{{ __('hr_positions.team.zoom_in') }}">+</button>
             </div>
-            <x-ui.button size="sm" type="button" x-on:click="fit()">{{ __('hr_positions.team.fit') }}</x-ui.button>
-            <x-ui.button size="sm" type="button" x-on:click="expandAll()">{{ __('hr_positions.team.expand_all') }}</x-ui.button>
-            <x-ui.button size="sm" type="button" x-on:click="collapseAll()">{{ __('hr_positions.team.collapse_all') }}</x-ui.button>
+            <x-button variant="quiet" :loading="false" size="sm" type="button" x-on:click="fit()">{{ __('hr_positions.team.fit') }}</x-button>
+            <x-button variant="quiet" :loading="false" size="sm" type="button" x-on:click="expandAll()">{{ __('hr_positions.team.expand_all') }}</x-button>
+            <x-button variant="quiet" :loading="false" size="sm" type="button" x-on:click="collapseAll()">{{ __('hr_positions.team.collapse_all') }}</x-button>
         </div>
     </div>
 

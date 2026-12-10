@@ -58,7 +58,7 @@
         <x-ui.empty-state icon="share" :heading="__('results_framework.chain_empty_heading')" :body="auth()->user()?->can('results.create') ? __('results_framework.chain_empty_body_editor') : __('results_framework.chain_empty_body_viewer')">
             <x-slot:action>
                 @can('results.create')
-                    <x-ui.button tone="primary" icon="plus" :href="route('results.index')" wire:navigate>{{ __('results_framework.chain_start') }}</x-ui.button>
+                    <x-button variant="primary" icon="plus" :href="route('results.index')" wire:navigate>{{ __('results_framework.chain_start') }}</x-button>
                 @endcan
             </x-slot:action>
         </x-ui.empty-state>

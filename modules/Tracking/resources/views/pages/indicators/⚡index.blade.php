@@ -305,12 +305,12 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
         </x-slot:filters>
 
         <x-slot:actions>
-            <x-ui.button icon="arrow-down-tray" class="min-h-11 max-sm:h-11! self-end touch-manipulation @sm/directory:min-h-10" wire:click="exportIndicators" data-test="export-indicators-button">
+            <x-button variant="quiet" icon="arrow-down-tray" class="min-h-11 max-sm:h-11! self-end touch-manipulation @sm/directory:min-h-10" wire:click="exportIndicators" data-test="export-indicators-button">
                 {{ __('indicators.export_csv') }}
-            </x-ui.button>
-            @can('indicators.create')<x-ui.button tone="primary" icon="plus" class="min-h-11 max-sm:h-11! self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-indicator-button" data-quick-create>
+            </x-button>
+            @can('indicators.create')<x-button variant="primary" icon="plus" class="min-h-11 max-sm:h-11! self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-indicator-button" data-quick-create>
                 {{ __('indicators.add_indicator') }}
-            </x-ui.button>@endcan
+            </x-button>@endcan
         </x-slot:actions>
     
     @include('tracking::pages.indicators._index-focus-bar')
@@ -324,9 +324,9 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
                 :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('indicators.add_the_first_indicator_against_a_result')"
             >
                 <x-slot:action>
-                    @if ($filtersAreActive || auth()->user()->can('indicators.create'))<x-ui.button tone="primary" :icon="$filtersAreActive ? 'arrow-path' : 'plus'" wire:click="{{ $filtersAreActive ? 'clearFilters' : 'openCreateModal' }}">
+                    @if ($filtersAreActive || auth()->user()->can('indicators.create'))<x-button variant="primary" :icon="$filtersAreActive ? 'arrow-path' : 'plus'" wire:click="{{ $filtersAreActive ? 'clearFilters' : 'openCreateModal' }}">
                         {{ $filtersAreActive ? __('common.reset_filters') : __('indicators.add_indicator') }}
-                    </x-ui.button>@endif
+                    </x-button>@endif
                 </x-slot:action>
             </x-ui.empty-state>
         </x-ui.panel>

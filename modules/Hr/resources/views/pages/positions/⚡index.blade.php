@@ -227,10 +227,10 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
 
     <x-slot:actions>
         @can('positions.view')
-            <x-ui.button icon="users" :href="route('hr.positions.team')" wire:navigate>{{ __('hr_positions.titles.team') }}</x-ui.button>
+            <x-button variant="quiet" icon="users" :href="route('hr.positions.team')" wire:navigate>{{ __('hr_positions.titles.team') }}</x-button>
         @endcan
         @can('positions.view-replacements')
-            <x-ui.button icon="exclamation-triangle" :href="route('hr.positions.critical')" wire:navigate data-test="critical-positions">{{ __('hr_positions.critical.title') }}</x-ui.button>
+            <x-button variant="quiet" icon="exclamation-triangle" :href="route('hr.positions.critical')" wire:navigate data-test="critical-positions">{{ __('hr_positions.critical.title') }}</x-button>
         @endcan
         @can('positions.export')
             <x-ui.action-menu data-test="positions-more">
@@ -238,7 +238,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
             </x-ui.action-menu>
         @endcan
         @can('create', \Modules\Hr\Models\Position::class)
-            <x-ui.button tone="primary" icon="plus" wire:click="openPosition" data-test="create-position" data-quick-create>{{ __('hr_positions.actions.add') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" wire:click="openPosition" data-test="create-position" data-quick-create>{{ __('hr_positions.actions.add') }}</x-button>
         @endcan
     </x-slot:actions>
 
@@ -246,7 +246,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
         <x-ui.empty-state icon="briefcase" :heading="__('hr_positions.empty.heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_positions.empty.body')">
             @if ($hasFilters)
                 <x-slot:action>
-                    <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
         </x-ui.empty-state>
@@ -288,14 +288,14 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
                         <span class="flex items-center justify-end gap-1">
                             @if ($canHire && $position->is_active && $position->exist_emp < $position->max_emp)
                                 {{-- A position with a free seat: straight to the hiring request, position pre-filled. --}}
-                                <x-ui.button tone="ghost" size="sm" icon="user-plus" :href="route('hr.recruitment.requests.create', ['type' => \Modules\Hr\Enums\RecruitmentRequestType::FillVacancy->value, 'position_id' => $position->id])" wire:navigate :aria-label="__('hr_positions.actions.open_vacancy_name', ['name' => $position->title])" :title="__('hr_positions.actions.open_vacancy')" data-open-vacancy="{{ $position->id }}" />
+                                <x-button variant="ghost" size="sm" icon="user-plus" :href="route('hr.recruitment.requests.create', ['type' => \Modules\Hr\Enums\RecruitmentRequestType::FillVacancy->value, 'position_id' => $position->id])" wire:navigate :aria-label="__('hr_positions.actions.open_vacancy_name', ['name' => $position->title])" :title="__('hr_positions.actions.open_vacancy')" data-open-vacancy="{{ $position->id }}"  />
                             @endif
                             @if ($canUpdate)
-                                <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openPosition({{ $position->id }})" :aria-label="__('common.edit_name', ['name' => $position->title])" />
-                                <x-ui.button tone="ghost" size="sm" :icon="$position->is_active ? 'pause' : 'play'" wire:click="confirm('toggle', {{ $position->id }})" :aria-label="__('hr_positions.actions.toggle_name', ['name' => $position->title])" />
+                                <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="openPosition({{ $position->id }})" :aria-label="__('common.edit_name', ['name' => $position->title])"  />
+                                <x-button variant="ghost" size="sm" :icon="$position->is_active ? 'pause' : 'play'" wire:click="confirm('toggle', {{ $position->id }})" :aria-label="__('hr_positions.actions.toggle_name', ['name' => $position->title])"  />
                             @endif
                             @if ($canDelete)
-                                <x-ui.button tone="ghost" size="sm" icon="trash" wire:click="confirm('delete', {{ $position->id }})" :aria-label="__('common.delete_name', ['name' => $position->title])" />
+                                <x-button variant="ghost" size="sm" icon="trash" wire:click="confirm('delete', {{ $position->id }})" :aria-label="__('common.delete_name', ['name' => $position->title])"  />
                             @endif
                         </span>
                     </td>

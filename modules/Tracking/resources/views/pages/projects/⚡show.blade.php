@@ -365,10 +365,10 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="assignment-submit-button">{{ match ($assignmentMode) {
+            <x-button type="submit" variant="primary" data-test="assignment-submit-button">{{ match ($assignmentMode) {
                 'acknowledge' => __('projects.assignment_acknowledge'),
                 default => __('projects.assignment_reject'),
-            } }}</x-ui.button>
+            } }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

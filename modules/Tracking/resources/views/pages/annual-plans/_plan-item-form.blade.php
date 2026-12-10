@@ -47,10 +47,10 @@
             <span class="{{ $label }}">{{ __('annual_plans.wf.how_it_runs') }}</span>
             <div class="inline-flex flex-wrap gap-1 self-start rounded-lg border border-desk-line p-1">
                 @if ($readOnly)
-                    <x-ui.button tone="inverse" size="sm" type="button" aria-pressed="true" disabled>{{ $single ? __('annual_plans.wf.runs_single') : __('annual_plans.wf.runs_weeks') }}</x-ui.button>
+                    <x-button :loading="false" variant="outline" size="sm" type="button" aria-pressed="true" disabled>{{ $single ? __('annual_plans.wf.runs_single') : __('annual_plans.wf.runs_weeks') }}</x-button>
                 @else
-                    <x-ui.button :tone="$single ? 'ghost' : 'inverse'" size="sm" type="button" wire:click="setRunsOnSingleWeek(false)" aria-pressed="{{ $single ? 'false' : 'true' }}">{{ __('annual_plans.wf.runs_weeks') }}</x-ui.button>
-                    <x-ui.button :tone="$single ? 'inverse' : 'ghost'" size="sm" type="button" wire:click="setRunsOnSingleWeek(true)" aria-pressed="{{ $single ? 'true' : 'false' }}" data-test="runs-single">{{ __('annual_plans.wf.runs_single') }}</x-ui.button>
+                    <x-button :variant="$single ? 'ghost' : 'outline'" size="sm" type="button" wire:click="setRunsOnSingleWeek(false)" aria-pressed="{{ $single ? 'false' : 'true' }}">{{ __('annual_plans.wf.runs_weeks') }}</x-button>
+                    <x-button :variant="$single ? 'outline' : 'ghost'" size="sm" type="button" wire:click="setRunsOnSingleWeek(true)" aria-pressed="{{ $single ? 'true' : 'false' }}" data-test="runs-single">{{ __('annual_plans.wf.runs_single') }}</x-button>
                 @endif
             </div>
         </div>
@@ -113,7 +113,7 @@
                     </label>
                 @endif
                 @if (! $readOnly && count($data['batches']) > 1)
-                    <x-ui.button tone="ghost" size="sm" type="button" wire:click="removeBatch({{ $index }})">{{ __('annual_plans.wf.remove') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" type="button" wire:click="removeBatch({{ $index }})">{{ __('annual_plans.wf.remove') }}</x-button>
                 @endif
             </div>
             @error('batches.'.$index) <p class="{{ $error }}">{{ $message }}</p> @enderror
@@ -122,7 +122,7 @@
         @endforeach
         <div class="flex flex-wrap items-center gap-2.5">
             @unless ($readOnly)
-                <x-ui.button tone="neutral" size="sm" type="button" wire:click="addBatch" :title="$single ? null : __('annual_plans.wf.batches_may_overlap')" data-test="add-batch">+ {{ $single ? __('annual_plans.wf.add_week') : __('annual_plans.wf.add_batch') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" type="button" wire:click="addBatch" :title="$single ? null : __('annual_plans.wf.batches_may_overlap')" data-test="add-batch">+ {{ $single ? __('annual_plans.wf.add_week') : __('annual_plans.wf.add_batch') }}</x-button>
             @endunless
             <b class="text-sm" data-item-totals>{{ $this->totalsLine($unit, $otherName, $data['batches']) }}</b>
         </div>
@@ -180,13 +180,13 @@
                         <label class="{{ $chip }}" wire:key="copy-{{ $other->id }}"><input type="checkbox" class="accent-primary" value="{{ $other->id }}" wire:model="copyTargets" data-test="copy-target-{{ $other->id }}"><span dir="auto">{{ $other->activity?->statement }}</span></label>
                     @endforeach
                 </div>
-                <div class="mt-3"><x-ui.button tone="neutral" size="sm" type="button" wire:click="copySettings" data-test="copy-settings">{{ __('annual_plans.wf.copy_button') }}</x-ui.button></div>
+                <div class="mt-3"><x-button variant="quiet" size="sm" type="button" wire:click="copySettings" data-test="copy-settings">{{ __('annual_plans.wf.copy_button') }}</x-button></div>
             </details>
         @endif
         @error('item') <p class="{{ $error }}">{{ $message }}</p> @enderror
         {{-- Done alone: what each batch needs is already said by the unit hint and, on a miss, by the field's own error. --}}
         <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-desk-line pt-3" data-item-foot>
-            <x-ui.button tone="primary" size="sm" type="button" wire:click="finishItem" data-test="item-done">{{ $plan->items->last()?->id !== $item->id ? __('annual_plans.wf.done_next') : __('annual_plans.wf.done') }}</x-ui.button>
+            <x-button variant="primary" size="sm" type="button" wire:click="finishItem" data-test="item-done">{{ $plan->items->last()?->id !== $item->id ? __('annual_plans.wf.done_next') : __('annual_plans.wf.done') }}</x-button>
         </div>
     @endunless
 </div>

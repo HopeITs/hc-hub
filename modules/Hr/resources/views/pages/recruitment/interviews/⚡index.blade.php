@@ -337,7 +337,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
         </div>
         <flux:checkbox wire:model.live="mine" :label="__($t.'mine')" />
         @if ($filtering)
-            <x-ui.button tone="ghost" size="sm" wire:click="clearFilters">{{ __($t.'board.clear') }}</x-ui.button>
+            <x-button variant="ghost" size="sm" wire:click="clearFilters">{{ __($t.'board.clear') }}</x-button>
         @endif
     </x-slot:filters>
 
@@ -381,7 +381,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                                 <p class="font-semibold" dir="auto">{{ $waiting->application?->applicant?->full_name }}</p>
                                 <p class="text-xs {{ $muted }}">{{ __($t.'types.'.$waiting->interview_type) }} · <span class="tabular-nums">{{ $zoned($waiting, $waiting->scheduled_at)->format('Y-m-d H:i') }}</span></p>
                             </div>
-                            <x-ui.button size="sm" tone="secondary" :href="route('hr.recruitment.interviews.show', ['interviewId' => $waiting->id]).'#my-evaluation'" wire:navigate>{{ __($t.'board.evaluate') }}</x-ui.button>
+                            <x-button size="sm" variant="quiet" :href="route('hr.recruitment.interviews.show', ['interviewId' => $waiting->id]).'#my-evaluation'" wire:navigate>{{ __($t.'board.evaluate') }}</x-button>
                         </li>
                     @endforeach
                 </ul>
@@ -413,7 +413,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                         </x-desk.board-card>
                     @endforeach
                     @if ($lanes[$lane]['count'] > $lanes[$lane]['items']->count())
-                        <x-ui.button size="sm" tone="ghost" wire:click="showMore('{{ $lane }}')">{{ __($t.'board.show_more') }}</x-ui.button>
+                        <x-button size="sm" variant="ghost" wire:click="showMore('{{ $lane }}')">{{ __($t.'board.show_more') }}</x-button>
                     @endif
                 </x-desk.board-column>
             @endforeach
@@ -449,7 +449,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                         <x-ui.data-table.cell :label="__($t.'participants')"><span class="tabular-nums">{{ $interview->currentParticipants->count() }}</span></x-ui.data-table.cell>
                         <td>
                             <span class="flex items-center justify-end">
-                                <x-ui.button tone="ghost" size="icon" icon="eye" :href="route('hr.recruitment.interviews.show', ['interviewId' => $interview->id])" wire:navigate :aria-label="__('hr_recruitment.hub.view')" />
+                                <x-button variant="ghost" size="icon" icon="eye" :href="route('hr.recruitment.interviews.show', ['interviewId' => $interview->id])" wire:navigate :aria-label="__('hr_recruitment.hub.view')"  />
                             </span>
                         </td>
                     </tr>

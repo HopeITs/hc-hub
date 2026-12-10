@@ -87,7 +87,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.required_policies.title')] c
                             <flux:checkbox :checked="$document->required_for_onboarding" :disabled="! $document->required_for_onboarding && ! $document->hasText()" wire:click="setRequired({{ $document->id }}, {{ $document->required_for_onboarding ? 'false' : 'true' }})" :label="__('hr_onboarding.required_policies.required')" />
                             @if ($document->required_for_onboarding)
                                 @foreach (\Modules\Hr\Models\PolicyDocument::KINDS as $kind)
-                                    <x-ui.button size="sm" :tone="$document->onboarding_kind === $kind ? 'primary' : 'secondary'" wire:click="setKind({{ $document->id }}, '{{ $kind }}')" data-test="kind-{{ $kind }}">{{ __('hr_onboarding.required_policies.kinds.'.$kind) }}</x-ui.button>
+                                    <x-button size="sm" :variant="$document->onboarding_kind === $kind ? 'primary' : 'quiet'" wire:click="setKind({{ $document->id }}, '{{ $kind }}')" data-test="kind-{{ $kind }}">{{ __('hr_onboarding.required_policies.kinds.'.$kind) }}</x-button>
                                 @endforeach
                             @endif
                         </span>

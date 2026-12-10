@@ -149,9 +149,9 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
     :count="$this->matchingCount"
 >
     <x-slot:actions>
-            @can('targets.create')<x-ui.button tone="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-target-button" data-quick-create>
+            @can('targets.create')<x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-target-button" data-quick-create>
                 {{ __('targets.commit_target') }}
-            </x-ui.button>@endcan
+            </x-button>@endcan
         </x-slot:actions>
     <x-slot:search>
         <x-desk.register-search :label="__('targets.search_targets')" :placeholder="__('common.indicator_name')" wire:model.live.debounce.300ms="search" />
@@ -165,7 +165,7 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
             </x-ui.header-filter-select>
 
             <div class="contents" x-data="{ open: @js($sourceType !== '' || $location !== '' || $period !== '' || $donor !== '' || $year !== '') }">
-                <x-ui.button tone="action" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('targets.more_filters') }}</x-ui.button>
+                <x-button :loading="false" variant="outline" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">{{ __('targets.more_filters') }}</x-button>
 
                 <div class="contents" x-show="open" x-cloak>
                     <x-ui.header-filter-select :label="__('targets.committed_in')" wire:model.live="sourceType" :value="$sourceType">

@@ -151,20 +151,20 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.show')] class extends 
                     <x-hr::employees.message-template-menu :employee="$employee" />
                 @elseif (Route::has('security.edit'))
                     {{-- Their sign-in (password, codes, devices) is the account's own page, behind its password check. --}}
-                    <x-ui.button icon="lock-closed" :href="route('security.edit')" wire:navigate data-test="own-security">{{ __('common.security') }}</x-ui.button>
+                    <x-button variant="quiet" icon="lock-closed" :href="route('security.edit')" wire:navigate data-test="own-security">{{ __('common.security') }}</x-button>
                 @endif
                 @if ($this->dontRenewUrl !== null)
                     {{-- The direct manager asks the city's HR not to renew: a new email, nothing is sent from here. --}}
-                    <x-ui.button icon="envelope" :href="$this->dontRenewUrl" :title="__('hr_journeys.dont_renew.hint')" data-test="dont-renew">{{ __('hr_journeys.dont_renew.action') }}</x-ui.button>
+                    <x-button variant="quiet" :wire:navigate="false" icon="envelope" :href="$this->dontRenewUrl" :title="__('hr_journeys.dont_renew.hint')" data-test="dont-renew">{{ __('hr_journeys.dont_renew.action') }}</x-button>
                 @endif
                 @if ($canEdit)
-                    <x-ui.button icon="pencil-square" :href="route('hr.employees.edit', $employee->id)" wire:navigate data-test="edit-employee">{{ __('hr_employees.actions.edit_record') }}</x-ui.button>
+                    <x-button variant="quiet" icon="pencil-square" :href="route('hr.employees.edit', $employee->id)" wire:navigate data-test="edit-employee">{{ __('hr_employees.actions.edit_record') }}</x-button>
                 @endif
                 @if ($canEdit && ! $employee->isDraft() && $this->contracts->isEmpty())
-                    <x-ui.button icon="bookmark" wire:click="openDraft" data-test="reserve-position">{{ __('hr_employees.actions.reserve_position') }}</x-ui.button>
+                    <x-button variant="quiet" icon="bookmark" wire:click="openDraft" data-test="reserve-position">{{ __('hr_employees.actions.reserve_position') }}</x-button>
                 @endif
                 @if (! $employee->isDraft() && auth()->user()->can('contracts.create') && $canEdit)
-                    <x-ui.button tone="primary" icon="plus" :href="route('hr.contracts.create', ['employee' => $employee->id])" wire:navigate data-test="add-contract">{{ __('hr_employees.actions.add_contract') }}</x-ui.button>
+                    <x-button variant="primary" icon="plus" :href="route('hr.contracts.create', ['employee' => $employee->id])" wire:navigate data-test="add-contract">{{ __('hr_employees.actions.add_contract') }}</x-button>
                 @endif
             </div>
         </x-slot:actions>

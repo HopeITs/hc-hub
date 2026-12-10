@@ -118,7 +118,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-record">{{ __('common.save_changes') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="save-record">{{ __('common.save_changes') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -164,7 +164,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-section">{{ __('common.save_changes') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="save-section">{{ __('common.save_changes') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -226,7 +226,7 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-badge">{{ __('common.save_changes') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="save-badge">{{ __('common.save_changes') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -262,6 +262,6 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="save-draft-position">{{ __('hr_employees.actions.reserve_position') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="save-draft-position">{{ __('hr_employees.actions.reserve_position') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>

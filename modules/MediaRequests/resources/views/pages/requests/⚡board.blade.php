@@ -186,8 +186,6 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.board.title')] class 
 @php
     $columns = $this->columns;
     $lists = app(\Modules\MediaRequests\Support\MediaLists::class);
-    // Phase 7 (UI_SWITCH_MEDIA): status, tags and buttons on hc-hr's own <x-status>, <x-tag> and <x-button>.
-    $hcLook = (bool) config('ui-switch.media');
     $team = app(\Modules\MediaRequests\Support\MediaTeam::class);
     $catalog = app(\Modules\MediaRequests\Support\MediaCatalog::class);
     $skills = $team->skillsOf(auth()->user());
@@ -255,7 +253,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.board.title')] class 
     @if ($hasFilters && $total === 0)
         <x-ui.empty-state icon="inbox" :heading="__('desk.register.nothing_matches')" :body="__('common.change_the_search_or_filters_and_try_again')">
             <x-slot:action>
-                <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @else
@@ -267,53 +265,32 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.board.title')] class 
                             $specialty = $team->specialty($request->service, $request->type);
                             $holder = $request->isOpen() ? $lists->holderName($request) : null;
                         @endphp
-                        <x-desk.board-card :class="$hcLook ? 'mreq-card min-w-0' : 'mreq-card'" wire:key="media-card-{{ $request->id }}" data-test="board-card-{{ $request->id }}">
+                        <x-desk.board-card class="mreq-card min-w-0" wire:key="media-card-{{ $request->id }}" data-test="board-card-{{ $request->id }}">
                             <a href="{{ route('media-requests.show', $request) }}" wire:navigate class="block min-w-0">
                                 <strong dir="auto">{{ $request->title }}</strong>
                                 <span class="dk-is" dir="ltr">{{ $request->reference }}</span>
                             </a>
                             <span class="dk-is">{{ __('media_requests.services.'.$catalog->serviceKey($request->service)) }}@if ($request->needed_by) · {{ $date($request->needed_by) }}@endif</span>
-                            <span @class(['flex flex-wrap items-center gap-1', 'min-w-0' => $hcLook])>
-                                @if ($hcLook)
-                                    <x-status :tone="$request->status->tone()" :label="$request->status->label($request->type)" />
-                                    @if ($request->priority === 'high' || ($request->rush_reason && $request->isOpen()))
-                                        <x-tag variant="rush" :label="__('media_requests_lists.board.rush')" />
-                                    @endif
-                                    @if ($lists->isLate($request))
-                                        <x-tag variant="late" :label="__('media_requests_lists.board.late')" />
-                                    @endif
-                                    @if ($specialty !== null && in_array($specialty, $skills, true) && $request->isOpen())
-                                        <x-tag :label="__('media_requests_lists.board.yours')" />
-                                    @endif
-                                @else
-                                <x-ui.chip :tone="$lists->chipTone($request->status)">{{ $request->status->label($request->type) }}</x-ui.chip>
+                            <span @class(['flex flex-wrap items-center gap-1', 'min-w-0'])>
+                                <x-status :tone="$request->status->tone()" :label="$request->status->label($request->type)" />
                                 @if ($request->priority === 'high' || ($request->rush_reason && $request->isOpen()))
-                                    <x-ui.chip tone="warn" icon="bolt">{{ __('media_requests_lists.board.rush') }}</x-ui.chip>
+                                    <x-tag variant="rush" :label="__('media_requests_lists.board.rush')" />
                                 @endif
                                 @if ($lists->isLate($request))
-                                    <x-ui.chip tone="critical" icon="clock" class="mreq-late">{{ __('media_requests_lists.board.late') }}</x-ui.chip>
+                                    <x-tag variant="late" :label="__('media_requests_lists.board.late')" />
                                 @endif
                                 @if ($specialty !== null && in_array($specialty, $skills, true) && $request->isOpen())
-                                    <x-ui.tag>{{ __('media_requests_lists.board.yours') }}</x-ui.tag>
-                                @endif
+                                    <x-tag :label="__('media_requests_lists.board.yours')" />
                                 @endif
                             </span>
                             @if ($holder !== null)
                                 <span class="dk-is" dir="auto">{{ __('media_requests_lists.board.with', ['name' => $holder]) }}</span>
                             @endif
                             @can('claim', $request)
-                                @if ($hcLook)
-                                    <x-button size="sm" icon="user" wire:click="claim({{ $request->id }})" target="claim({{ $request->id }})" data-test="claim-{{ $request->id }}">{{ __('media_requests_lists.board.claim') }}</x-button>
-                                @else
-                                    <x-ui.button tone="action" size="sm" wire:click="claim({{ $request->id }})" wire:loading.attr="disabled" wire:target="claim({{ $request->id }})" data-test="claim-{{ $request->id }}">{{ __('media_requests_lists.board.claim') }}</x-ui.button>
-                                @endif
+                                <x-button size="sm" icon="user" wire:click="claim({{ $request->id }})" target="claim({{ $request->id }})" data-test="claim-{{ $request->id }}">{{ __('media_requests_lists.board.claim') }}</x-button>
                             @endcan
                             @can('start', $request)
-                                @if ($hcLook)
-                                    <x-button size="sm" icon="play" wire:click="start({{ $request->id }})" target="start({{ $request->id }})" data-test="start-{{ $request->id }}">{{ __('media_requests_lists.board.start') }}</x-button>
-                                @else
-                                    <x-ui.button tone="action" size="sm" wire:click="start({{ $request->id }})" wire:loading.attr="disabled" wire:target="start({{ $request->id }})" data-test="start-{{ $request->id }}">{{ __('media_requests_lists.board.start') }}</x-ui.button>
-                                @endif
+                                <x-button size="sm" icon="play" wire:click="start({{ $request->id }})" target="start({{ $request->id }})" data-test="start-{{ $request->id }}">{{ __('media_requests_lists.board.start') }}</x-button>
                             @endcan
                         </x-desk.board-card>
                     @endforeach

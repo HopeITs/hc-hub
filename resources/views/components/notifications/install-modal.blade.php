@@ -46,9 +46,9 @@
     </x-slot:footerMeta>
 
     <x-slot:actions>
-        <x-ui.button
+        <x-button :loading="false"
             type="button"
-            tone="primary"
+            variant="primary"
             icon="arrow-down-tray"
             x-on:click="install()"
             x-bind:disabled="installing"
@@ -56,6 +56,6 @@
             data-test="install-app-confirm"
         >
             {{ __('notifications.app.install') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>

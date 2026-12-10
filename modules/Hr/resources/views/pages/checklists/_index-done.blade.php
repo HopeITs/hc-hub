@@ -14,7 +14,7 @@
     <x-ui.empty-state icon="clipboard-document-check" :heading="$filtersActive ? __('hr_checklists.empty.no_matching') : __('hr_checklists.empty.done_heading')" :body="$filtersActive ? __('common.change_the_search_or_filters_and_try_again') : __('hr_checklists.empty.done_body')">
         @if ($filtersActive)
             <x-slot:action>
-                <x-ui.button tone="secondary" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         @endif
     </x-ui.empty-state>

@@ -269,13 +269,13 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
 
         <x-slot:actions>
             @if ($employee?->username)
-                <x-ui.button icon="user" :href="route('hr.employees.show', $employee->username)" wire:navigate>{{ __('hr_contracts.actions.open_employee') }}</x-ui.button>
+                <x-button variant="quiet" icon="user" :href="route('hr.employees.show', $employee->username)" wire:navigate>{{ __('hr_contracts.actions.open_employee') }}</x-button>
             @endif
             @can('update', $contract)
-                <x-ui.button icon="pencil-square" :href="route('hr.contracts.edit', $contract->id)" wire:navigate>{{ __('hr_contracts.actions.edit') }}</x-ui.button>
+                <x-button variant="quiet" icon="pencil-square" :href="route('hr.contracts.edit', $contract->id)" wire:navigate>{{ __('hr_contracts.actions.edit') }}</x-button>
             @endcan
             @can('renew', $contract)
-                <x-ui.button tone="primary" icon="arrow-path" wire:click="openRenew" data-test="renew-contract">{{ __('hr_contracts.actions.renew') }}</x-ui.button>
+                <x-button variant="primary" icon="arrow-path" wire:click="openRenew" data-test="renew-contract">{{ __('hr_contracts.actions.renew') }}</x-button>
             @endcan
         </x-slot:actions>
 
@@ -315,7 +315,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
                         {{ $contract->auto_renew ? __('hr_contracts.yes') : __('hr_contracts.no') }}
                         @can('manageAutoRenew', $contract)
                             @if ($contract->auto_renew || $contract->canAutoRenew())
-                                <x-ui.button size="sm" wire:click="toggleAutoRenew" data-test="toggle-auto-renew">{{ $contract->auto_renew ? __('hr_contracts.actions.stop_auto_renew') : __('hr_contracts.actions.start_auto_renew') }}</x-ui.button>
+                                <x-button variant="quiet" size="sm" wire:click="toggleAutoRenew" data-test="toggle-auto-renew">{{ $contract->auto_renew ? __('hr_contracts.actions.stop_auto_renew') : __('hr_contracts.actions.start_auto_renew') }}</x-button>
                             @endif
                         @endcan
                     </span>
@@ -343,7 +343,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
             <div class="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span class="text-sm">{{ $probation->isDecided() ? __('hr_probation.decision.'.$probation->decision) : __('hr_probation.status.waiting') }}</span>
                 @can('view', $probation)
-                    <x-ui.button size="sm" :href="route('hr.probation.show', $probation->id)" wire:navigate data-test="open-probation-review">{{ __('hr_probation.card.open') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" :href="route('hr.probation.show', $probation->id)" wire:navigate data-test="open-probation-review">{{ __('hr_probation.card.open') }}</x-button>
                 @endcan
             </div>
         </x-ui.panel>
@@ -382,8 +382,8 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="button" wire:click="renewWithEdit" icon="pencil-square" data-test="renew-with-edit">{{ __('hr_contracts.actions.renew_with_edit') }}</x-ui.button>
-            <x-ui.button type="button" tone="primary" wire:click="renewAsIs" icon="arrow-path" data-test="renew-as-is">{{ __('hr_contracts.actions.renew_as_is') }}</x-ui.button>
+            <x-button variant="quiet" type="button" wire:click="renewWithEdit" icon="pencil-square" data-test="renew-with-edit">{{ __('hr_contracts.actions.renew_with_edit') }}</x-button>
+            <x-button type="button" variant="primary" wire:click="renewAsIs" icon="arrow-path" data-test="renew-as-is">{{ __('hr_contracts.actions.renew_as_is') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

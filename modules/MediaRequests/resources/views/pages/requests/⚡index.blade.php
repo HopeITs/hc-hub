@@ -170,7 +170,7 @@ new #[Layout('layouts::desk'), Title('media_requests.title')] class extends Comp
 
     <x-slot:actions>
         @can('create', \Modules\MediaRequests\Models\MediaRequest::class)
-            <x-ui.button tone="primary" icon="plus" :href="route('media-requests.create')" wire:navigate data-test="new-media-request" data-quick-create>{{ __('media_requests.actions.new') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" :href="route('media-requests.create')" wire:navigate data-test="new-media-request" data-quick-create>{{ __('media_requests.actions.new') }}</x-button>
         @endcan
     </x-slot:actions>
 

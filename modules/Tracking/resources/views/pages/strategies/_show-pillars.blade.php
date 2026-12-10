@@ -19,7 +19,7 @@
             <p class="dk-build-intro">{{ __('strategies.how_built_intro') }}</p>
         </div>
         @if ($canManagePillars)
-            <x-ui.button icon="plus" wire:click="openCreatePillarModal" wire:loading.attr="disabled" wire:target="openCreatePillarModal" data-test="create-pillar">{{ __('strategies.add_pillar') }}</x-ui.button>
+            <x-button variant="quiet" icon="plus" wire:click="openCreatePillarModal" target="openCreatePillarModal" data-test="create-pillar">{{ __('strategies.add_pillar') }}</x-button>
         @endif
     </header>
 
@@ -27,7 +27,7 @@
         <div class="dk-build-none" data-test="strategy-no-programs">
             <p>{{ __('strategies.no_programs_linked_here') }}</p>
             @if ($this->canLinkPrograms)
-                <x-ui.button wire:click="openProgramsModal({{ $this->strategyId }})" data-test="strategy-empty-link-programs">{{ __('strategies.link_programs') }}</x-ui.button>
+                <x-button variant="quiet" wire:click="openProgramsModal({{ $this->strategyId }})" data-test="strategy-empty-link-programs">{{ __('strategies.link_programs') }}</x-button>
             @endif
         </div>
     @endif
@@ -136,7 +136,7 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-pillar">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-pillar">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 
@@ -158,7 +158,7 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-program-pillar">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-program-pillar">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

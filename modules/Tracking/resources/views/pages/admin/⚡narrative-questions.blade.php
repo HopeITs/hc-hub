@@ -362,9 +362,9 @@ new #[Layout('layouts::desk'), Title('titles.narrative_questions')] class extend
 
 <x-desk.register class="@container/directory" heading-id="narrative-questions-heading" :title="__('titles.narrative_questions')" :count="$this->questions->count()" data-tour="narrative-questions-page">
     <x-slot:actions>
-        <x-ui.button tone="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-narrative-question" data-tour="narrative-questions-create" data-quick-create>
+        <x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-narrative-question" data-tour="narrative-questions-create" data-quick-create>
             {{ __('narrative_questions.add_question') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
     <x-slot:search>
         <x-desk.register-search :label="__('narrative_questions.search')" :placeholder="__('narrative_questions.search_placeholder')" wire:model.live.debounce.300ms="search" />
@@ -375,7 +375,7 @@ new #[Layout('layouts::desk'), Title('titles.narrative_questions')] class extend
     @if ($bankIsEmpty)
         <x-ui.empty-state icon="chat-bubble-bottom-center-text" :heading="__('narrative_questions.empty_heading')" :body="__('narrative_questions.empty_body')">
             <x-slot:action>
-                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-narrative-question">{{ __('narrative_questions.add_question') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-narrative-question">{{ __('narrative_questions.add_question') }}</x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @else
@@ -384,7 +384,7 @@ new #[Layout('layouts::desk'), Title('titles.narrative_questions')] class extend
         @if ($visibleCount === 0)
             <x-ui.empty-state icon="funnel" :heading="__('narrative_questions.no_match')" :body="__('common.change_the_search_or_filters_and_try_again')">
                 <x-slot:action>
-                    <x-ui.button size="sm" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             </x-ui.empty-state>
         @else

@@ -27,9 +27,9 @@
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="newFile,saveFile" data-test="save-file-button">
+            <x-button type="submit" variant="primary" target="newFile,saveFile" data-test="save-file-button">
                 {{ $editingFileId === null ? __('tasks.upload_file') : __('common.save_changes') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     </x-ui.modal>
 

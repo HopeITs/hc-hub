@@ -205,9 +205,9 @@ new #[Layout('layouts::desk'), Title('titles.strategies')] class extends Compone
 
     @if ($this->canCreateStrategies)
         <x-slot:actions>
-            <x-ui.button tone="primary" icon="plus" class="min-h-11 touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-strategy-button" data-quick-create>
+            <x-button variant="primary" icon="plus" class="min-h-11 touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-strategy-button" data-quick-create>
                 {{ __('strategies.new_strategy') }}
-            </x-ui.button>
+            </x-button>
         </x-slot:actions>
     @endif
 
@@ -228,7 +228,7 @@ new #[Layout('layouts::desk'), Title('titles.strategies')] class extends Compone
         >
             @if ($portfolio['filters_active'] && ! $emptyTab)
                 <x-slot:action>
-                    <flux:button size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</flux:button>
+                    <x-button variant="outline" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
         </x-ui.empty-state>

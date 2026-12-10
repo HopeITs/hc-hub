@@ -9,15 +9,15 @@
                 $boardDraftPriority = TaskPriority::from($boardTaskDraft['priority']);
             @endphp
             @unless ($isColumnEmpty)
-                <x-ui.button
-                    tone="ghost"
+                <x-button :loading="false"
+                    variant="ghost"
                     size="sm"
                     icon="plus"
                     x-show="! adding"
                     x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())"
                     class="mx-3 self-start"
                     data-test="task-board-add-toggle-{{ $case->value }}"
-                >{{ __('tasks.add_task') }}</x-ui.button>
+                >{{ __('tasks.add_task') }}</x-button>
             @endunless
             <div x-show="adding" x-cloak x-transition:enter="transition-opacity! ease-out duration-150 motion-reduce:transition-none!" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-on:keydown.escape="adding = false" data-quick-add-row class="mx-3 flex flex-col gap-1.5 rounded-xl border border-dashed border-secondary-light bg-white/60 px-2.5 py-2 transition-colors focus-within:border-secondary-medium hover:border-secondary-medium dark:border-line dark:bg-surface-1" data-test="task-board-add-row-{{ $case->value }}">
                 <label class="flex items-center gap-2">

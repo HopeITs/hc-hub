@@ -20,7 +20,7 @@
         <div class="flex flex-col gap-2 rounded-lg border border-desk-line bg-paper p-3" data-dates-calendar>
             <div class="flex flex-wrap items-center gap-2.5">
                 <h3 class="type-label min-w-0 flex-1 text-desk-ink-3">{{ __('annual_plans.wf.whole_plan') }}</h3>
-                <x-ui.button tone="ghost" size="sm" type="button" wire:click="$toggle('showPlanCalendar')" aria-expanded="{{ $showPlanCalendar ? 'true' : 'false' }}" data-test="toggle-plan-calendar">{{ $showPlanCalendar ? __('annual_plans.wf.hide_calendar') : __('annual_plans.wf.show_calendar') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" type="button" wire:click="$toggle('showPlanCalendar')" aria-expanded="{{ $showPlanCalendar ? 'true' : 'false' }}" data-test="toggle-plan-calendar">{{ $showPlanCalendar ? __('annual_plans.wf.hide_calendar') : __('annual_plans.wf.show_calendar') }}</x-button>
             </div>
             @if ($showPlanCalendar)
                 @include('tracking::pages.annual-plans._plan-gantt')

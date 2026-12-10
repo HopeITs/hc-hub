@@ -20,7 +20,7 @@
         </div>
     @endif
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="framework-done-submit">{{ $openChecks === [] ? __('proposals.framework.mark_done_short') : __('proposals.framework.mark_done_anyway') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="framework-done-submit">{{ $openChecks === [] ? __('proposals.framework.mark_done_short') : __('proposals.framework.mark_done_anyway') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -44,12 +44,12 @@
     @if ($assumptionId !== null)
         <x-slot:footerMeta>
             <x-ui.confirm-action :title="__('proposals.framework.delete_assumption_confirm')" confirm="deleteAssumption" :confirm-label="__('proposals.framework.delete_assumption')" tone="danger">
-                <x-ui.button tone="ghost" size="sm" type="button" class="text-sm font-semibold underline underline-offset-2" data-test="assumption-delete">{{ __('proposals.framework.delete_assumption') }}</x-ui.button>
+                <x-button :loading="false" variant="ghost" size="sm" type="button" class="text-sm font-semibold underline underline-offset-2" data-test="assumption-delete">{{ __('proposals.framework.delete_assumption') }}</x-button>
             </x-ui.confirm-action>
         </x-slot:footerMeta>
     @endif
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="assumption-save">{{ $assumptionId === null ? __('proposals.framework.add_assumption') : __('common.save') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="assumption-save">{{ $assumptionId === null ? __('proposals.framework.add_assumption') : __('common.save') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>
 
@@ -127,7 +127,7 @@
     @endif
     <x-slot:actions>
         @if ($showCentreTargetsModal && ($this->centreTargetIndicator['linked'] ?? false) && $this->centreTargetRows !== [])
-            <x-ui.button type="submit" tone="primary" data-test="centre-targets-save">{{ __('proposals.framework.save_targets') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="centre-targets-save">{{ __('proposals.framework.save_targets') }}</x-button>
         @endif
     </x-slot:actions>
 </x-ui.modal>

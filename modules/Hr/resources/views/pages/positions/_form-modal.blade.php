@@ -63,7 +63,7 @@
                 {{-- HR only: a critical position must never stay without a holder (alerts and suggested replacements). --}}
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-secondary-soft px-3 py-2.5 sm:col-span-2 dark:border-line" data-critical-toggle>
                     <p class="text-sm">{{ $this->criticalMark ? __('hr_positions.critical.is_critical_help') : __('hr_positions.critical.not_critical_help') }}</p>
-                    <x-ui.button type="button" size="sm" wire:click="toggleCritical" data-test="toggle-critical">{{ $this->criticalMark ? __('hr_positions.critical.unmark') : __('hr_positions.critical.mark') }}</x-ui.button>
+                    <x-button variant="quiet" type="button" size="sm" wire:click="toggleCritical" data-test="toggle-critical">{{ $this->criticalMark ? __('hr_positions.critical.unmark') : __('hr_positions.critical.mark') }}</x-button>
                 </div>
             @endif
         </div>

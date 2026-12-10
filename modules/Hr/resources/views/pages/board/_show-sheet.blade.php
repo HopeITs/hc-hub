@@ -28,7 +28,7 @@
 
         @if ($canRemoveArchive)
             <div class="flex justify-end">
-                <x-ui.button tone="danger" size="sm" icon="trash" wire:click="removeArchive" wire:confirm="{{ __('hr_board.archive.remove-confirm') }}">{{ __('hr_board.archive.remove') }}</x-ui.button>
+                <x-button variant="danger" size="sm" icon="trash" wire:click="removeArchive" wire:confirm="{{ __('hr_board.archive.remove-confirm') }}">{{ __('hr_board.archive.remove') }}</x-button>
             </div>
         @endif
     </section>
@@ -56,9 +56,9 @@
                             <x-ui.tone-badge :tone="$tone" :icon="$icon">{{ __('hr_board.follow.status.'.$row->status) }}</x-ui.tone-badge>
                             @if ($row->status !== BoardMeetingFollowUp::CARRIED && $mayTick($row))
                                 @if ($row->isOpen())
-                                    <x-ui.button size="sm" wire:click="markFollowUp({{ $row->id }}, true)">{{ __('hr_board.follow.mark-done') }}</x-ui.button>
+                                    <x-button variant="quiet" size="sm" wire:click="markFollowUp({{ $row->id }}, true)">{{ __('hr_board.follow.mark-done') }}</x-button>
                                 @else
-                                    <x-ui.button tone="ghost" size="sm" wire:click="markFollowUp({{ $row->id }}, false)">{{ __('hr_board.follow.reopen') }}</x-ui.button>
+                                    <x-button variant="ghost" size="sm" wire:click="markFollowUp({{ $row->id }}, false)">{{ __('hr_board.follow.reopen') }}</x-button>
                                 @endif
                             @endif
                         </div>
@@ -77,7 +77,7 @@
             </div>
             <x-ui.form-textarea :label="__('hr_board.reopen.reason')" required rows="2" wire:model="reopenReason" />
             <div>
-                <x-ui.button type="submit" wire:confirm="{{ __('hr_board.reopen.confirm') }}">{{ __('hr_board.reopen.action') }}</x-ui.button>
+                <x-button variant="quiet" type="submit" wire:confirm="{{ __('hr_board.reopen.confirm') }}">{{ __('hr_board.reopen.action') }}</x-button>
             </div>
         </form>
     @endif

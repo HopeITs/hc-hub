@@ -281,6 +281,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private const array BladeOnlyComponents = [
         'resources/views/components/desk/side-personal.blade.php',
+        'resources/views/components/button/_element.blade.php',
         'modules/Hr/resources/views/components/recruitment/careers-layout.blade.php',
         'modules/Hr/resources/views/components/recruitment/request-keywords.blade.php',
         'modules/Hr/resources/views/components/field/error.blade.php',

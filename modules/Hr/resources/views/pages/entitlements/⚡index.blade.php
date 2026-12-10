@@ -337,7 +337,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
     <x-ui.detail-header :breadcrumbs="[['label' => __('hr_entitlements.title')]]" :title="__('hr_entitlements.title')" :subtitle="__('hr_entitlements.lead')">
         <x-slot:actions>
             @unless ($editing)
-                <x-ui.button tone="primary" icon="plus" wire:click="newItem" data-test="entitlement-new">{{ __('hr_entitlements.new') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" wire:click="newItem" data-test="entitlement-new">{{ __('hr_entitlements.new') }}</x-button>
             @endunless
         </x-slot:actions>
     </x-ui.detail-header>
@@ -364,8 +364,8 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
                 <x-ui.form-textarea wire:model="item.description" :label="__('hr_entitlements.description')" rows="2" class="sm:col-span-2" />
                 <flux:checkbox wire:model="item.is_active" :label="__('hr_entitlements.active')" class="sm:col-span-2" />
                 <div class="flex flex-wrap gap-2 sm:col-span-2">
-                    <x-ui.button type="submit" tone="primary" data-test="entitlement-save">{{ __('hr_entitlements.save') }}</x-ui.button>
-                    <x-ui.button type="button" wire:click="cancelEdit">{{ __('hr_entitlements.cancel') }}</x-ui.button>
+                    <x-button type="submit" variant="primary" data-test="entitlement-save">{{ __('hr_entitlements.save') }}</x-button>
+                    <x-button variant="quiet" type="button" wire:click="cancelEdit">{{ __('hr_entitlements.cancel') }}</x-button>
                 </div>
             </form>
         </x-ui.panel>
@@ -402,15 +402,15 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 @if ($open?->id === $entry->id)
-                                    <x-ui.button tone="ghost" size="sm" wire:click="closeItem">{{ __('hr_entitlements.hide_defaults') }}</x-ui.button>
+                                    <x-button variant="ghost" size="sm" wire:click="closeItem">{{ __('hr_entitlements.hide_defaults') }}</x-button>
                                 @else
-                                    <x-ui.button size="sm" wire:click="openItem({{ $entry->id }})" data-test="entitlement-open-{{ $entry->id }}">{{ __('hr_entitlements.defaults') }}</x-ui.button>
+                                    <x-button variant="quiet" size="sm" wire:click="openItem({{ $entry->id }})" data-test="entitlement-open-{{ $entry->id }}">{{ __('hr_entitlements.defaults') }}</x-button>
                                 @endif
-                                <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="edit({{ $entry->id }})">{{ __('hr_entitlements.edit_action') }}</x-ui.button>
-                                <x-ui.button tone="ghost" size="sm" wire:click="toggleActive({{ $entry->id }})">{{ $entry->is_active ? __('hr_entitlements.deactivate') : __('hr_entitlements.activate') }}</x-ui.button>
+                                <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="edit({{ $entry->id }})">{{ __('hr_entitlements.edit_action') }}</x-button>
+                                <x-button variant="ghost" size="sm" wire:click="toggleActive({{ $entry->id }})">{{ $entry->is_active ? __('hr_entitlements.deactivate') : __('hr_entitlements.activate') }}</x-button>
                                 @if ($entry->open_count === 0)
                                     <x-ui.confirm-action :title="__('hr_entitlements.delete_confirm')" confirm="deleteItem({{ $entry->id }})" :confirm-label="__('hr_entitlements.delete_action')" tone="danger">
-                                        <x-ui.button tone="ghost" size="sm" icon="trash">{{ __('hr_entitlements.delete_action') }}</x-ui.button>
+                                        <x-button :loading="false" variant="ghost" size="sm" icon="trash">{{ __('hr_entitlements.delete_action') }}</x-button>
                                     </x-ui.confirm-action>
                                 @endif
                             </div>
@@ -440,7 +440,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
                                                     @endif
                                                 </span>
                                                 @if (in_array($link->id, $touchable, true))
-                                                    <x-ui.button tone="ghost" size="sm" wire:click="removeLink({{ $link->id }})">{{ __('hr_entitlements.unlink') }}</x-ui.button>
+                                                    <x-button variant="ghost" size="sm" wire:click="removeLink({{ $link->id }})">{{ __('hr_entitlements.unlink') }}</x-button>
                                                 @endif
                                             </li>
                                         @endforeach
@@ -456,7 +456,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
                                                     <li wire:key="match-{{ $position->id }}" class="flex items-center justify-between gap-2 px-3 py-2">
                                                         <span class="min-w-0"><span dir="auto">{{ $position->title }}</span>
                                                             <span class="text-sm {{ $muted }}">· {{ $position->center?->name ?? $position->city?->name }}</span></span>
-                                                        <x-ui.button size="sm" wire:click="addPosition({{ $position->id }})">{{ __('hr_entitlements.link') }}</x-ui.button>
+                                                        <x-button variant="quiet" size="sm" wire:click="addPosition({{ $position->id }})">{{ __('hr_entitlements.link') }}</x-button>
                                                     </li>
                                                 @endforeach
                                             </ul>
@@ -473,7 +473,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
                                                 @endforeach
                                             </x-ui.form-select>
                                             <div>
-                                                <x-ui.button size="sm" wire:click="addJobLevel" data-test="entitlement-add-job-level">{{ __('hr_entitlements.link') }}</x-ui.button>
+                                                <x-button variant="quiet" size="sm" wire:click="addJobLevel" data-test="entitlement-add-job-level">{{ __('hr_entitlements.link') }}</x-button>
                                             </div>
                                         </div>
                                     @endif

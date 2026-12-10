@@ -273,14 +273,10 @@ test('an open output lists its risks by score and keeps each card to four rows u
         ->assertSeeHtml('x-show="all" x-cloak');
 });
 
-test('with the Tracking switch on, the framework uses hc-hr\'s buttons and a plain level tag', function () {
+test('the framework uses hc-hr\'s buttons and a plain level tag', function () {
     $impact = frameworkResult(ResultType::Impact);
     frameworkResult(ResultType::Outcome, $impact);
 
-    config(['ui-switch.tracking' => false]);
-    expect(frameworkBox($this->meal)->html())->toContain('pp-lvl pp-lvl-impact')->not->toContain('hc-btn--add');
-
-    config(['ui-switch.tracking' => true]);
     expect(frameworkBox($this->meal)->html())
         ->not->toContain('pp-lvl')
         ->toContain('hc-tag hc-tag--soft')

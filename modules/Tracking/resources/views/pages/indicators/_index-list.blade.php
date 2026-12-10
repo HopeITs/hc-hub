@@ -74,18 +74,18 @@
 
                 <div class="flex items-center gap-1 md:justify-end">
                     @can('indicators.record')
-                        <x-ui.button size="sm" icon="plus" class="min-h-11 md:min-h-9" wire:click="openProgressModal({{ $indicator->id }})" data-test="log-reading-button-{{ $indicator->id }}">
+                        <x-button variant="quiet" size="sm" icon="plus" class="min-h-11 md:min-h-9" wire:click="openProgressModal({{ $indicator->id }})" data-test="log-reading-button-{{ $indicator->id }}">
                             {{ __('indicators.log_reading') }}
-                        </x-ui.button>
+                        </x-button>
                     @endcan
 
-                    <x-ui.button tone="ghost" size="sm" icon="arrows-pointing-out" class="min-h-11 md:min-h-9" wire:click="openInspectModal({{ $indicator->id }})" data-test="inspect-indicator-{{ $indicator->id }}" :aria-label="__('indicators.details').' · '.$indicator->name">
+                    <x-button variant="ghost" size="sm" icon="arrows-pointing-out" class="min-h-11 md:min-h-9" wire:click="openInspectModal({{ $indicator->id }})" data-test="inspect-indicator-{{ $indicator->id }}" :aria-label="__('indicators.details').' · '.$indicator->name">
                         {{ __('indicators.details') }}
-                    </x-ui.button>
+                    </x-button>
 
                     @if ($mayEditLibrary || auth()->user()->can('indicators.update') || auth()->user()->can('indicators.delete'))
                         <flux:dropdown align="end">
-                            <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('indicators.more_actions_for_name', ['name' => $indicator->name])" />
+                            <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('indicators.more_actions_for_name', ['name' => $indicator->name])"  />
                             <flux:menu>
                                 @if ($mayEditLibrary)
                                     <flux:menu.item icon="pencil-square" wire:click="$dispatchTo('indicators.quick-form', 'edit-library-entry', { libraryIndicatorId: {{ $indicator->library_indicator_id }} })">{{ __('indicator_library.edit_entry') }}</flux:menu.item>

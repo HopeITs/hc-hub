@@ -143,7 +143,7 @@
                         <p class="text-xs text-status-critical" data-form-error-sections>{{ __('proposals.form_error_summary_sections', ['sections' => implode(' · ', $failingSections)]) }}</p>
                     @endif
                 </div>
-                <x-ui.button tone="ghost" size="sm" type="button" class="text-sm font-semibold text-secondary-dark underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:text-ink" x-on:click="const field = $el.closest('form').querySelector('[aria-invalid=true]'); field?.scrollIntoView({ block: 'center' }); field?.focus({ preventScroll: true })">{{ __('proposals.go_to_the_first_problem') }}</x-ui.button>
+                <x-button :loading="false" variant="ghost" size="sm" type="button" class="text-sm font-semibold text-secondary-dark underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:text-ink" x-on:click="const field = $el.closest('form').querySelector('[aria-invalid=true]'); field?.scrollIntoView({ block: 'center' }); field?.focus({ preventScroll: true })">{{ __('proposals.go_to_the_first_problem') }}</x-button>
             </div>
         @endif
 
@@ -250,9 +250,9 @@
                         </x-ui.form-select>
 
                         @if ($canAddDonor)
-                            <x-ui.button type="button" tone="secondary" icon="plus" wire:click="$dispatch('open-donor-request')" data-test="add-donor-button">
+                            <x-button type="button" variant="quiet" icon="plus" wire:click="$dispatch('open-donor-request')" data-test="add-donor-button">
                                 {{ __('donors.add_donor') }}
-                            </x-ui.button>
+                            </x-button>
                         @endif
                     </div>
 
@@ -281,9 +281,9 @@
                                 </x-ui.form-select>
 
                                 @if ($canAddDonor)
-                                    <x-ui.button type="button" tone="secondary" icon="plus" wire:click="$dispatch('open-donor-request', { target: 'main' })" data-test="add-main-partner-button">
+                                    <x-button type="button" variant="quiet" icon="plus" wire:click="$dispatch('open-donor-request', { target: 'main' })" data-test="add-main-partner-button">
                                         {{ __('donors.add_donor') }}
-                                    </x-ui.button>
+                                    </x-button>
                                 @endif
                             </div>
 
@@ -293,9 +293,9 @@
                                 </div>
 
                                 @if ($canAddDonor)
-                                    <x-ui.button type="button" tone="secondary" icon="plus" class="mt-6" wire:click="$dispatch('open-donor-request', { target: 'partner' })" data-test="add-partner-button">
+                                    <x-button type="button" variant="quiet" icon="plus" class="mt-6" wire:click="$dispatch('open-donor-request', { target: 'partner' })" data-test="add-partner-button">
                                         {{ __('donors.add_donor') }}
-                                    </x-ui.button>
+                                    </x-button>
                                 @endif
                             </div>
                         @endif
@@ -361,7 +361,7 @@
                                         {{ __('proposals.location_row_title', ['number' => $index + 1]) }}
                                     </p>
                                     @unless ($isLinked)
-                                        <x-ui.button type="button" tone="ghost" size="icon" icon="x-mark" class="shrink-0" wire:click="removeLocationRow({{ $index }})" :aria-label="__('proposals.remove_location', ['number' => $index + 1])" data-test="remove-location" />
+                                        <x-button type="button" variant="ghost" size="icon" icon="x-mark" class="shrink-0" wire:click="removeLocationRow({{ $index }})" :aria-label="__('proposals.remove_location', ['number' => $index + 1])" data-test="remove-location"  />
                                     @endunless
                                 </div>
 
@@ -415,7 +415,7 @@
                     </ol>
 
                     <div>
-                        <x-ui.button type="button" tone="secondary" size="sm" icon="plus" wire:click="addLocationRow" data-test="add-location">{{ __('proposals.add_location') }}</x-ui.button>
+                        <x-button type="button" variant="quiet" size="sm" icon="plus" wire:click="addLocationRow" data-test="add-location">{{ __('proposals.add_location') }}</x-button>
                     </div>
                 @endunless
 
@@ -512,7 +512,7 @@
                     @if ($skipping)
                         <x-ui.form-textarea wire:model="skipReason" :label="__('proposals.skip_reason')" required rows="2" dir="auto" />
                         <div>
-                            <x-ui.button type="button" size="sm" icon="document-text" wire:click="useSkipPreset" data-test="use-skip-preset">{{ __('proposals.use_the_standard_reason') }}</x-ui.button>
+                            <x-button variant="quiet" type="button" size="sm" icon="document-text" wire:click="useSkipPreset" data-test="use-skip-preset">{{ __('proposals.use_the_standard_reason') }}</x-button>
                         </div>
                     @endif
                 </div>
@@ -527,9 +527,9 @@
 
     <x-slot:actions>
         @if ($changeRequest && $changeSummary !== null)
-            <x-ui.button type="button" wire:click="backToChangeForm" wire:loading.attr="disabled" wire:target="sendChangeRequest" data-test="change-back-button">{{ __('proposals.change.back') }}</x-ui.button>
+            <x-button variant="quiet" type="button" wire:click="backToChangeForm" target="sendChangeRequest" data-test="change-back-button">{{ __('proposals.change.back') }}</x-button>
         @endif
-        <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" :wire:target="$submitAction" data-test="save-proposal-button">
+        <x-button type="submit" variant="primary" :wire:target="$submitAction" data-test="save-proposal-button">
             <span wire:loading.remove wire:target="{{ $submitAction }}">{{ match ($submitAction) {
                 'previewChangeRequest' => __('proposals.change.review_step'),
                 'sendChangeRequest' => __('proposals.change.send'),
@@ -539,6 +539,6 @@
                 <flux:icon.loading variant="micro" class="size-4" aria-hidden="true" />
                 {{ $submitAction === 'sendChangeRequest' ? __('proposals.change.sending') : __('proposals.saving') }}
             </span>
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>

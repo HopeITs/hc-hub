@@ -275,7 +275,7 @@ new class extends Component {
                                     <x-hr::checklists.status :delivered="$isReturned ? 'delivered' : $row['delivered_status']" :returned="$isReturned ? 'received' : $row['returned_status']" />
                                 @endif
                                 @if ($isReturned)
-                                    <x-ui.button tone="ghost" size="sm" icon="archive-box-x-mark" wire:click="confirmClose({{ (int) $row['checklist_id'] }})">{{ __('hr_checklists.employee.close_cycle') }}</x-ui.button>
+                                    <x-button variant="ghost" size="sm" icon="archive-box-x-mark" wire:click="confirmClose({{ (int) $row['checklist_id'] }})">{{ __('hr_checklists.employee.close_cycle') }}</x-button>
                                 @endif
                             </div>
 
@@ -299,7 +299,7 @@ new class extends Component {
                 </ul>
 
                 <div class="flex justify-end border-t border-panel-border px-4 py-3">
-                    <x-ui.button type="submit" tone="primary" data-test="save-employee-checklist">{{ __('hr_checklists.employee.save_checklist') }}</x-ui.button>
+                    <x-button type="submit" variant="primary" data-test="save-employee-checklist">{{ __('hr_checklists.employee.save_checklist') }}</x-button>
                 </div>
             </form>
         @endif
@@ -307,7 +307,7 @@ new class extends Component {
 
     <x-ui.panel :title="__('hr_checklists.employee.items_title')" :count="$items->count()">
         <x-slot:toolbar>
-            <x-ui.button tone="secondary" size="sm" icon="plus" wire:click="openItemModal" data-test="add-employee-item">{{ __('hr_checklists.employee.add_item') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" icon="plus" wire:click="openItemModal" data-test="add-employee-item">{{ __('hr_checklists.employee.add_item') }}</x-button>
         </x-slot:toolbar>
 
         @if ($items->isEmpty())
@@ -326,8 +326,8 @@ new class extends Component {
                             @endif
                         </div>
                         <div class="ms-auto flex shrink-0 items-center gap-1">
-                            <x-ui.button tone="ghost" size="icon" icon="pencil-square" wire:click="openItemModal({{ $item->id }})" :aria-label="__('common.edit_name', ['name' => $item->item])" />
-                            <x-ui.button tone="danger" size="icon" icon="trash" wire:click="confirmDeleteItem({{ $item->id }})" :aria-label="__('common.delete_name', ['name' => $item->item])" />
+                            <x-button variant="ghost" size="icon" icon="pencil-square" wire:click="openItemModal({{ $item->id }})" :aria-label="__('common.edit_name', ['name' => $item->item])"  />
+                            <x-button variant="danger" size="icon" icon="trash" wire:click="confirmDeleteItem({{ $item->id }})" :aria-label="__('common.delete_name', ['name' => $item->item])"  />
                         </div>
                     </li>
                 @endforeach
@@ -355,7 +355,7 @@ new class extends Component {
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-employee-item">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-employee-item">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

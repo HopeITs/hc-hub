@@ -109,7 +109,7 @@
                     @endif
                 </h3>
                 @if ($canPlanTasks)
-                    <x-ui.button size="sm" icon="plus" wire:click="openPlanTaskForm(null, '{{ $group['kind'] }}')" data-test="add-plan-task-{{ $group['key'] }}">{{ $group['add'] }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="plus" wire:click="openPlanTaskForm(null, '{{ $group['kind'] }}')" data-test="add-plan-task-{{ $group['key'] }}">{{ $group['add'] }}</x-button>
                 @endif
             </header>
 

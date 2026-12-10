@@ -173,8 +173,8 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
 
 <x-desk.register class="@container" heading-id="hr-message-templates-heading" :title="__('hr_messages.title')" :count="$templates->count()" data-hr-message-templates>
     <x-slot:actions>
-        <x-ui.button icon="envelope" x-on:click="Livewire.dispatch('announcement-compose')" data-test="open-announcements">{{ __('hr_messages.announcements.title') }}</x-ui.button>
-        <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="create-message-template" data-quick-create>{{ __('hr_messages.new') }}</x-ui.button>
+        <x-button variant="quiet" :loading="false" icon="envelope" x-on:click="Livewire.dispatch('announcement-compose')" data-test="open-announcements">{{ __('hr_messages.announcements.title') }}</x-button>
+        <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-message-template" data-quick-create>{{ __('hr_messages.new') }}</x-button>
     </x-slot:actions>
 
     <p class="mb-3 text-sm text-secondary-medium dark:text-ink-muted">{{ __('hr_messages.lead') }}</p>
@@ -182,7 +182,7 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
     @if ($templates->isEmpty())
         <x-ui.empty-state icon="chat-bubble-left-right" :heading="__('hr_messages.empty')" :body="__('hr_messages.empty_help')">
             <x-slot:action>
-                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_messages.new') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_messages.new') }}</x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @else
@@ -207,8 +207,8 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
                     </td>
                     <td>
                         <span class="flex items-center justify-end gap-1">
-                            <x-ui.button tone="ghost" size="sm" icon="pencil-square" wire:click="openEditModal({{ $template->id }})" :aria-label="__('common.edit_name', ['name' => $template->name])" />
-                            <x-ui.button tone="danger" size="sm" icon="trash" wire:click="confirmDelete({{ $template->id }})" :aria-label="__('common.delete_name', ['name' => $template->name])" />
+                            <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="openEditModal({{ $template->id }})" :aria-label="__('common.edit_name', ['name' => $template->name])"  />
+                            <x-button variant="danger" size="sm" icon="trash" wire:click="confirmDelete({{ $template->id }})" :aria-label="__('common.delete_name', ['name' => $template->name])"  />
                         </span>
                     </td>
                 </tr>
@@ -243,7 +243,7 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-message-template">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-message-template">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 

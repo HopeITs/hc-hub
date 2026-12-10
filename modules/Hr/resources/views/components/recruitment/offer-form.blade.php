@@ -72,7 +72,7 @@
             @endif
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.draft_hint') }}</p>
-                <x-ui.button type="submit" tone="primary" wire:loading.attr="disabled" wire:target="save">{{ __('hr_recruitment.applicant_ui.offers.save.'.$mode) }}</x-ui.button>
+                <x-button type="submit" variant="primary" target="save">{{ __('hr_recruitment.applicant_ui.offers.save.'.$mode) }}</x-button>
             </div>
         </div>
     </x-ui.panel>

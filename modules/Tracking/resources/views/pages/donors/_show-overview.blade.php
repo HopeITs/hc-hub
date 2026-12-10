@@ -175,7 +175,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="agreements-heading" class="text-lg font-bold {{ $inkText }}">{{ __('donors.agreements_and_what_they_fund') }}</h2>
                 @can('funding-agreements.create')
-                <x-ui.button size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-button>
                 @endcan
             </div>
 

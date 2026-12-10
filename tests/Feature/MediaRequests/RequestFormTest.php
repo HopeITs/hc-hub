@@ -197,12 +197,7 @@ test('a request that is being worked on cannot be edited, nor by someone else', 
     $this->actingAs($this->requester)->get(route('media-requests.edit', $other))->assertForbidden();
 });
 
-test('with the Media switch on, the save bar uses hc-hr buttons and still sends the request', function () {
-    config(['ui-switch.media' => false]);
-    expect(formAtLastStep(Livewire::actingAs($this->requester)->test(FORM), $this, '001', 'new', ['format' => 'social', 'socialKind' => ['post'], 'langs' => ['ar']])->html())
-        ->not->toContain('hc-btn');
-
-    config(['ui-switch.media' => true]);
+test('the save bar uses hc-hr buttons and still sends the request', function () {
     $form = formAtLastStep(Livewire::actingAs($this->requester)->test(FORM), $this, '001', 'new', ['format' => 'social', 'socialKind' => ['post'], 'langs' => ['ar']]);
     expect($form->html())->toMatch('/<button[^>]*hc-btn--primary[^>]*data-test="form-save"/')
         ->toMatch('/<button[^>]*hc-btn--outline[^>]*data-test="form-back"/');

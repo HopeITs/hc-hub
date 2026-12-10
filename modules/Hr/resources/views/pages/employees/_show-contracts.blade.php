@@ -54,7 +54,7 @@
                 <td><x-hr::contracts.status-badge :status="ContractStatus::for($contract)" :label="ContractStatus::labelFor($contract)" /></td>
                 <td>
                     @if ($canOpenContracts)
-                        <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $contract->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $contract->position?->title ?? ''])" />
+                        <x-button variant="ghost" size="sm" icon="eye" :href="route('hr.contracts.show', $contract->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $contract->position?->title ?? ''])"  />
                     @endif
                 </td>
             </tr>

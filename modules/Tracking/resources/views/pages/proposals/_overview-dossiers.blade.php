@@ -59,22 +59,22 @@
                                 </div>
 
                                 <div class="flex shrink-0 flex-wrap items-center gap-1">
-                                    <x-ui.button tone="ghost" size="icon" icon="eye" class="touch-manipulation" :href="route('proposals.show', $proposal)" wire:navigate :aria-label="__('common.view_name', ['name' => $proposal->name])" />
+                                    <x-button variant="ghost" size="icon" icon="eye" class="touch-manipulation" :href="route('proposals.show', $proposal)" wire:navigate :aria-label="__('common.view_name', ['name' => $proposal->name])"  />
                                     @can('update', $proposal)
                                     @if ($nextStatus !== null)
-                                        <x-ui.button size="sm" icon:trailing="arrow-right" class="min-h-10 touch-manipulation rtl:[&_svg]:rotate-180" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
+                                        <x-button variant="quiet" size="sm" icon:trailing="arrow-right" class="min-h-10 touch-manipulation rtl:[&_svg]:rotate-180" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
                                             {{ __('proposals.move_to_status', ['status' => $nextStatus->label()]) }}
-                                        </x-ui.button>
+                                        </x-button>
                                     @elseif ($statusTargets !== [])
-                                        <x-ui.button size="sm" tone="ghost" icon="arrows-right-left" class="min-h-10 touch-manipulation" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
+                                        <x-button size="sm" variant="ghost" icon="arrows-right-left" class="min-h-10 touch-manipulation" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
                                             {{ __('proposals.change_status') }}
-                                        </x-ui.button>
+                                        </x-button>
                                     @endif
-                                    <x-ui.button tone="ghost" size="icon" icon="pencil-square" class="touch-manipulation" wire:click="openEditModal({{ $proposal->id }})" :aria-label="__('common.edit_name', ['name' => $proposal->name])" />
+                                    <x-button variant="ghost" size="icon" icon="pencil-square" class="touch-manipulation" wire:click="openEditModal({{ $proposal->id }})" :aria-label="__('common.edit_name', ['name' => $proposal->name])"  />
                                     @endcan
                                     @can('delete', $proposal)
                                     @if ($proposal->donor_proposals_count === 0)
-                                        <x-ui.button tone="ghost" size="icon" icon="trash" class="touch-manipulation" wire:click="confirmDelete({{ $proposal->id }})" :aria-label="__('common.delete_name', ['name' => $proposal->name])" />
+                                        <x-button variant="ghost" size="icon" icon="trash" class="touch-manipulation" wire:click="confirmDelete({{ $proposal->id }})" :aria-label="__('common.delete_name', ['name' => $proposal->name])"  />
                                     @else
                                         <flux:tooltip :content="__('proposals.funded_proposals_cannot_be_deleted_remove_the_funding_agreem')">
                                             <span class="inline-flex size-10 cursor-not-allowed items-center justify-center rounded-lg text-secondary-light focus-visible:outline-2 focus-visible:outline-secondary-medium" aria-disabled="true" tabindex="0" aria-label="{{ __('proposals.funded_proposals_cannot_be_deleted_remove_the_funding_agreem') }}">

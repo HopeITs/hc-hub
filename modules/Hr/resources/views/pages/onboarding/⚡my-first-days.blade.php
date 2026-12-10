@@ -116,7 +116,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.first_days.title')] class ex
                         <li class="flex flex-wrap items-center justify-between gap-2" wire:key="yours-{{ $step['key'] }}">
                             <span>{{ __('hr_onboarding.first_days.step.'.$step['key']) }}</span>
                             @if ($step['view']['action'])
-                                <x-ui.button tone="primary" size="sm" :href="$step['view']['action']['url']" wire:navigate>{{ $step['view']['action']['label'] }}</x-ui.button>
+                                <x-button variant="primary" size="sm" :href="$step['view']['action']['url']" wire:navigate>{{ $step['view']['action']['label'] }}</x-button>
                             @endif
                         </li>
                     @endforeach

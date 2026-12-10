@@ -156,14 +156,9 @@ test('the assignee starts assigned work, and a stale or forbidden step changes n
         ->and($taken->fresh()->status)->toBe(S::Assigned);
 });
 
-test('with the Media switch on, the cards use hc-hr status chips and the claim button', function () {
+test('the cards use hc-hr status chips and the claim button', function () {
     $request = boardRequest(S::ToClaim, 'In The Pool');
 
-    config(['ui-switch.media' => false]);
-    expect(Livewire::actingAs($this->people['member'])->test(BOARD)->html())
-        ->not->toContain('hc-chip')->not->toContain('hc-btn');
-
-    config(['ui-switch.media' => true]);
     Livewire::actingAs($this->people['member'])->test(BOARD)
         ->assertSeeHtml('hc-chip hc-chip--wait')
         ->assertSeeHtml('data-test="claim-'.$request->id.'"')

@@ -447,7 +447,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
                     </label>
                 @endif
                 @if ($canManageHere)
-                    <x-ui.button tone="primary" icon="folder-plus" wire:click="openFolderModal" data-test="new-folder">{{ __('hr_employees.archives.new_folder') }}</x-ui.button>
+                    <x-button variant="primary" icon="folder-plus" wire:click="openFolderModal" data-test="new-folder">{{ __('hr_employees.archives.new_folder') }}</x-button>
                 @endif
             </div>
         </x-slot:actions>

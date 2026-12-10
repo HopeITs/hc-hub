@@ -27,7 +27,7 @@
                     @endif
                 @endforeach
                 @if ($filtering)
-                    <x-ui.button tone="ghost" size="sm" wire:click="resetEmployeeFilters" data-test="assignment-filters-reset">{{ __('hr_settings.people.reset') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="resetEmployeeFilters" data-test="assignment-filters-reset">{{ __('hr_settings.people.reset') }}</x-button>
                 @endif
             </div>
         </x-slot:toolbar>

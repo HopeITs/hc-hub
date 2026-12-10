@@ -59,6 +59,6 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" data-test="task-move-confirm">{{ __('tasks.move_here') }}</x-ui.button>
+        <x-button type="submit" variant="primary" data-test="task-move-confirm">{{ __('tasks.move_here') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>

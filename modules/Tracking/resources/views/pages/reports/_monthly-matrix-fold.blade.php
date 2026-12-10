@@ -44,12 +44,12 @@
         @if ($progress['lastMissing'] !== null)
             <p class="mm-panel-text">{{ __('reports.matrix.next_missing', ['month' => $nextMonth->translatedFormat($monthFormat)]) }}</p>
             @if ($nextUrl !== null)
-                <x-ui.button tone="primary" size="sm" :href="$nextUrl" wire:navigate>{{ __('reports.matrix.next_missing_action', ['month' => $nextMonth->translatedFormat($monthFormat)]) }}</x-ui.button>
+                <x-button variant="primary" size="sm" :href="$nextUrl" wire:navigate>{{ __('reports.matrix.next_missing_action', ['month' => $nextMonth->translatedFormat($monthFormat)]) }}</x-button>
             @endif
         @elseif ($progress['lastWaiting'] !== null)
             <p class="mm-panel-text">{{ __('reports.matrix.next_waiting', ['month' => $nextMonth->translatedFormat($monthFormat)]) }}</p>
             @if ($nextUrl !== null)
-                <x-ui.button tone="primary" size="sm" :href="$nextUrl" wire:navigate>{{ __('reports.matrix.next_waiting_action', ['month' => $nextMonth->translatedFormat($monthFormat)]) }}</x-ui.button>
+                <x-button variant="primary" size="sm" :href="$nextUrl" wire:navigate>{{ __('reports.matrix.next_waiting_action', ['month' => $nextMonth->translatedFormat($monthFormat)]) }}</x-button>
             @endif
         @else
             <p class="mm-panel-text">{{ __('reports.matrix.next_none') }}</p>

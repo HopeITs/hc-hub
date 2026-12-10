@@ -132,7 +132,7 @@
             <input type="search" wire:model.live.debounce.300ms="taskSearch" placeholder="{{ __('programs.tasks_find') }}" data-test="program-task-search" />
         </label>
         @if ($canCreate)
-            <x-ui.button tone="primary" size="sm" icon="plus" wire:click="openAddTaskModal" data-test="add-program-task-button">{{ __('tasks.add_task') }}</x-ui.button>
+            <x-button variant="primary" size="sm" icon="plus" wire:click="openAddTaskModal" data-test="add-program-task-button">{{ __('tasks.add_task') }}</x-button>
         @endif
     </header>
 

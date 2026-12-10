@@ -262,7 +262,7 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component 
         >
             @can('update', $program)
                 <x-slot:actions>
-                    <x-ui.button icon="link" wire:click="openLinkModal" data-test="link-program-button">{{ __('programs.link_strategy_and_manager') }}</x-ui.button>
+                    <x-button variant="quiet" icon="link" wire:click="openLinkModal" data-test="link-program-button">{{ __('programs.link_strategy_and_manager') }}</x-button>
                 </x-slot:actions>
             @endcan
 
@@ -449,7 +449,7 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component 
         @endif
 
         <x-slot:actions>
-            <x-ui.button type="submit" tone="primary" data-test="save-program-button">{{ __('common.save_changes') }}</x-ui.button>
+            <x-button type="submit" variant="primary" data-test="save-program-button">{{ __('common.save_changes') }}</x-button>
         </x-slot:actions>
     </x-ui.modal>
 </section>

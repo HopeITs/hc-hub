@@ -27,12 +27,12 @@
         <h2 class="text-lg font-semibold">{{ __('activity.report.title') }}</h2>
         <div class="flex flex-wrap items-center gap-2">
             @foreach (ActivityReport::PERIODS as $period)
-                <x-ui.button size="sm" :tone="$r['days'] === $period ? 'neutral' : 'secondary'" wire:click="setReportDays({{ $period }})" aria-pressed="{{ $r['days'] === $period ? 'true' : 'false' }}" data-activity-report-days="{{ $period }}">
+                <x-button size="sm" :variant="$r['days'] === $period ? 'quiet' : 'quiet'" wire:click="setReportDays({{ $period }})" aria-pressed="{{ $r['days'] === $period ? 'true' : 'false' }}" data-activity-report-days="{{ $period }}">
                     {{ __('activity.report.days_count', ['n' => $period]) }}
-                </x-ui.button>
+                </x-button>
             @endforeach
-            <x-ui.button size="sm" icon="arrow-down-tray" wire:click="exportReport" data-activity-report-export>{{ __('activity.report.export') }}</x-ui.button>
-            <x-ui.button size="sm" icon="table-cells" wire:click="exportReportXlsx" wire:loading.attr="disabled" wire:target="exportReportXlsx" data-activity-report-export-xlsx>{{ __('common.export_excel') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" icon="arrow-down-tray" wire:click="exportReport" data-activity-report-export>{{ __('activity.report.export') }}</x-button>
+            <x-button variant="quiet" size="sm" icon="table-cells" wire:click="exportReportXlsx" target="exportReportXlsx" data-activity-report-export-xlsx>{{ __('common.export_excel') }}</x-button>
         </div>
     </div>
 

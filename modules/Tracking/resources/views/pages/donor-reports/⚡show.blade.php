@@ -292,9 +292,9 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
                 && ($proposal = $report->donorProposal?->proposal)?->status->isApprovedByDonor()
                 && ! $proposal->isPayroll()
                 && $proposal->donor?->is_internal === false)
-                <x-ui.button icon="document-plus" :href="route('donor-reports.compose', ['proposal' => $proposal->id])" wire:navigate data-test="compose-assigned-donor-report">
+                <x-button variant="quiet" icon="document-plus" :href="route('donor-reports.compose', ['proposal' => $proposal->id])" wire:navigate data-test="compose-assigned-donor-report">
                     {{ __('navigation.donor_report_builder') }}
-                </x-ui.button>
+                </x-button>
             @endif
             @if ($report->isSubmitted())
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-status-good-soft px-3 py-1 text-sm font-semibold text-status-good" data-report-submitted>
@@ -308,15 +308,15 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
                 </span>
             @endif
             @if ($report->isComposed())
-                <x-ui.button icon="printer" :href="route('donor-reports.print', $report)" target="_blank" data-test="print-link">{{ __('donor_reports.print') }}</x-ui.button>
-                <x-ui.button icon="arrow-down-tray" :href="route('donor-reports.export', $report)" data-test="export-link">{{ __('donor_reports.export_csv') }}</x-ui.button>
+                <x-button variant="quiet" :wire:navigate="false" icon="printer" :href="route('donor-reports.print', $report)" target="_blank" data-test="print-link">{{ __('donor_reports.print') }}</x-button>
+                <x-button variant="quiet" :wire:navigate="false" icon="arrow-down-tray" :href="route('donor-reports.export', $report)" data-test="export-link">{{ __('donor_reports.export_csv') }}</x-button>
             @endif
             @can('regenerate', $report)
-                <x-ui.button icon="arrow-path" wire:click="openRegenerate" data-test="regenerate-donor-report">{{ __('donor_reports.regenerate') }}</x-ui.button>
+                <x-button variant="quiet" icon="arrow-path" wire:click="openRegenerate" data-test="regenerate-donor-report">{{ __('donor_reports.regenerate') }}</x-button>
             @endcan
             @if (! $report->isSubmitted())
                 @can('submit', $report)
-                    <x-ui.button tone="primary" icon="check" wire:click="openSubmit({{ $report->id }})" data-test="submit-donor-report" data-tour="donor-report-submit">{{ __('donor_reports.mark_submitted') }}</x-ui.button>
+                    <x-button variant="primary" icon="check" wire:click="openSubmit({{ $report->id }})" data-test="submit-donor-report" data-tour="donor-report-submit">{{ __('donor_reports.mark_submitted') }}</x-button>
                 @endcan
             @endif
         </x-slot:actions>
@@ -332,7 +332,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
             <div class="flex items-center justify-between gap-2">
                 <h2 class="text-sm font-semibold">{{ __('donor_reports.responsible') }}</h2>
                 @can('assign', $report)
-                    <x-ui.button size="sm" wire:click="openAssign" data-test="assign-responsible">{{ $responsible === null ? __('donor_reports.assign') : __('donor_reports.change') }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" wire:click="openAssign" data-test="assign-responsible">{{ $responsible === null ? __('donor_reports.assign') : __('donor_reports.change') }}</x-button>
                 @endcan
             </div>
             <x-ui.employee-chip link :employee="$responsible['employee'] ?? null" class="mt-2" />
@@ -361,11 +361,11 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
                             <span class="min-w-0 truncate" dir="auto">{{ $file->original_name }}</span>
                             <span class="flex shrink-0 items-center gap-1">
                                 @can('downloadFile', $report)
-                                    <x-ui.button tone="ghost" size="icon" icon="arrow-down-tray" :href="route('donor-reports.files.download', [$report, $file->id])" :aria-label="__('donor_reports.download_name', ['name' => $file->original_name])" />
+                                    <x-button :wire:navigate="false" variant="ghost" size="icon" icon="arrow-down-tray" :href="route('donor-reports.files.download', [$report, $file->id])" :aria-label="__('donor_reports.download_name', ['name' => $file->original_name])"  />
                                 @endcan
                                 @if (! $report->isSubmitted())
                                     @can('deleteFile', $report)
-                                        <x-ui.button tone="ghost" size="icon" icon="trash" wire:click="confirmFileDelete({{ $file->id }})" :aria-label="__('donor_reports.remove_name', ['name' => $file->original_name])" />
+                                        <x-button variant="ghost" size="icon" icon="trash" wire:click="confirmFileDelete({{ $file->id }})" :aria-label="__('donor_reports.remove_name', ['name' => $file->original_name])"  />
                                     @endcan
                                 @endif
                             </span>
@@ -385,7 +385,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
                         />
                         <flux:error name="report" />
                         <div>
-                            <x-ui.button type="submit" size="sm" icon="arrow-up-tray" wire:loading.attr="disabled" wire:target="newFile,uploadFile" data-test="upload-donor-report-file">{{ __('donor_reports.upload') }}</x-ui.button>
+                            <x-button variant="quiet" type="submit" size="sm" icon="arrow-up-tray" target="newFile,uploadFile" data-test="upload-donor-report-file">{{ __('donor_reports.upload') }}</x-button>
                         </div>
                     </form>
                 @endcan
@@ -458,7 +458,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
             @endif
 
             <x-slot:actions>
-                <x-ui.button type="submit" tone="primary" data-test="save-responsible">{{ __('common.save_changes') }}</x-ui.button>
+                <x-button type="submit" variant="primary" data-test="save-responsible">{{ __('common.save_changes') }}</x-button>
             </x-slot:actions>
         </x-ui.modal>
     @endcan

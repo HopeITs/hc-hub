@@ -106,9 +106,9 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
     </x-slot:filters>
 
     <x-slot:actions>
-        <x-ui.button icon="chart-bar" :href="route('hr.statistics.contracts')" wire:navigate>{{ __('hr_statistics.titles.contracts') }}</x-ui.button>
+        <x-button variant="quiet" icon="chart-bar" :href="route('hr.statistics.contracts')" wire:navigate>{{ __('hr_statistics.titles.contracts') }}</x-button>
         @if ($figures['salary'] !== null)
-            <x-ui.button icon="banknotes" :href="route('hr.statistics.salaries')" wire:navigate>{{ __('hr_statistics.titles.salaries') }}</x-ui.button>
+            <x-button variant="quiet" icon="banknotes" :href="route('hr.statistics.salaries')" wire:navigate>{{ __('hr_statistics.titles.salaries') }}</x-button>
         @endif
     </x-slot:actions>
 

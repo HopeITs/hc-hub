@@ -488,13 +488,13 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
                     @unless ($emailTwoFactorRequired)
                         <x-slot:actions>
                             @if ($emailTwoFactorEnabled)
-                                <x-ui.button size="sm" wire:click="askToConfirm('email-off')" data-test="email-2fa-disable" class="border">
+                                <x-button variant="quiet" size="sm" wire:click="askToConfirm('email-off')" data-test="email-2fa-disable" class="border">
                                     {{ __('settings.email_2fa_disable') }}
-                                </x-ui.button>
+                                </x-button>
                             @else
-                                <x-ui.button :tone="$signInCheck === 'password' ? 'primary' : 'secondary'" size="sm" wire:click="setEmailTwoFactor(true)" data-test="email-2fa-enable" class="border">
+                                <x-button :variant="$signInCheck === 'password' ? 'primary' : 'quiet'" size="sm" wire:click="setEmailTwoFactor(true)" data-test="email-2fa-enable" class="border">
                                     {{ __('settings.email_2fa_enable') }}
-                                </x-ui.button>
+                                </x-button>
                             @endif
                         </x-slot:actions>
                     @endunless
@@ -525,19 +525,19 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
                         @if (! $twoFactorEnabled || ! $twoFactorRequired)
                             <x-slot:actions>
                                 @if ($twoFactorEnabled)
-                                    <x-ui.button size="sm" wire:click="askToConfirm('app-off')" data-test="app-2fa-disable" class="border">
+                                    <x-button variant="quiet" size="sm" wire:click="askToConfirm('app-off')" data-test="app-2fa-disable" class="border">
                                         {{ __('settings.disable_2fa') }}
-                                    </x-ui.button>
+                                    </x-button>
                                 @else
                                     <flux:modal.trigger name="two-factor-setup-modal">
-                                        <x-ui.button
-                                            :tone="$twoFactorRequired ? 'primary' : 'secondary'"
+                                        <x-button
+                                            :variant="$twoFactorRequired ? 'primary' : 'quiet'"
                                             size="sm"
                                             wire:click="$dispatch('start-two-factor-setup')"
                                             class="border"
                                         >
                                             {{ __('settings.enable_2fa') }}
-                                        </x-ui.button>
+                                        </x-button>
                                     </flux:modal.trigger>
                                 @endif
                             </x-slot:actions>
@@ -597,15 +597,13 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
                                     </p>
                                 </div>
 
-                                <flux:button
-                                    variant="ghost"
+                                <x-button variant="ghost"
                                     size="sm"
                                     icon="trash"
-                                    icon:variant="outline"
                                     wire:click="confirmDelete({{ $passkey['id'] }})"
                                     :aria-label="__('settings.remove_passkey')"
                                     class="text-primary hover:bg-secondary-soft/60 dark:text-ink dark:hover:bg-white/10"
-                                />
+                                 />
                             </li>
                         @endforeach
                     </ul>
@@ -632,9 +630,9 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
                         </div>
 
                         @if (collect($signedInDevices)->contains('current', false))
-                            <x-ui.button size="sm" icon="arrow-right-start-on-rectangle" wire:click="askToConfirm('sign-out-others')" data-test="sign-out-other-devices" class="border">
+                            <x-button variant="quiet" size="sm" icon="arrow-right-start-on-rectangle" wire:click="askToConfirm('sign-out-others')" data-test="sign-out-other-devices" class="border">
                                 {{ __('settings.sign_out_other_devices') }}
-                            </x-ui.button>
+                            </x-button>
                         @endif
                     </div>
 
@@ -683,9 +681,9 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
                     </div>
 
                     @if ($trustedDevices !== [])
-                        <x-ui.button size="sm" icon="shield-exclamation" wire:click="askToConfirm('forget-trusted')" data-test="forget-trusted-devices" class="border">
+                        <x-button variant="quiet" size="sm" icon="shield-exclamation" wire:click="askToConfirm('forget-trusted')" data-test="forget-trusted-devices" class="border">
                             {{ __('settings.forget_trusted_devices') }}
-                        </x-ui.button>
+                        </x-button>
                     @endif
                 </div>
 

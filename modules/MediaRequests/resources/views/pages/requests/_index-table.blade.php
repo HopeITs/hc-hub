@@ -10,18 +10,16 @@
     $lists = app(MediaLists::class);
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $date = fn (?\DateTimeInterface $value): string => $value?->translatedFormat(__('formats.date')) ?? '—';
-    // Phase 7 (UI_SWITCH_MEDIA): status, rush and late on hc-hr's own <x-status> and <x-tag>.
-    $hcLook = (bool) config('ui-switch.media');
 @endphp
 
 @if ($requests->isEmpty())
     <x-ui.empty-state icon="inbox" :heading="__('media_requests.empty.heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('media_requests.empty.body')">
         <x-slot:action>
             @if ($hasFilters)
-                <x-ui.button tone="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             @else
                 @can('create', \Modules\MediaRequests\Models\MediaRequest::class)
-                    <x-ui.button tone="primary" icon="plus" :href="route('media-requests.create')" wire:navigate>{{ __('media_requests.actions.new') }}</x-ui.button>
+                    <x-button variant="primary" icon="plus" :href="route('media-requests.create')" wire:navigate>{{ __('media_requests.actions.new') }}</x-button>
                 @endcan
             @endif
         </x-slot:action>
@@ -49,11 +47,7 @@
                         <span class="block text-xs {{ $muted }}" dir="ltr">{{ $request->reference }}</span>
                     </span>
                     @if ($request->rush_reason && $request->isOpen())
-                        @if ($hcLook)
-                            <x-tag variant="rush" class="mt-1" :label="__('media_requests_lists.index.rush')" />
-                        @else
-                            <x-ui.chip tone="warn" icon="bolt" class="mt-1">{{ __('media_requests_lists.index.rush') }}</x-ui.chip>
-                        @endif
+                        <x-tag variant="rush" class="mt-1" :label="__('media_requests_lists.index.rush')" />
                     @endif
                 </td>
                 <td>
@@ -63,19 +57,12 @@
                     @endif
                 </td>
                 <td>
-                    @if ($hcLook)
-                        <span class="flex flex-wrap items-center gap-1">
-                            <x-status :tone="$request->status->tone()" :label="$request->status->label($request->type)" data-test="request-status" />
-                            @if ($lists->isLate($request))
-                                <x-tag variant="late" :label="__('media_requests_lists.index.late')" />
-                            @endif
-                        </span>
-                    @else
-                        <x-ui.chip :tone="$lists->chipTone($request->status)" data-test="request-status">{{ $request->status->label($request->type) }}</x-ui.chip>
+                    <span class="flex flex-wrap items-center gap-1">
+                        <x-status :tone="$request->status->tone()" :label="$request->status->label($request->type)" data-test="request-status" />
                         @if ($lists->isLate($request))
-                            <x-ui.chip tone="critical" icon="clock" class="mreq-late ms-1">{{ __('media_requests_lists.index.late') }}</x-ui.chip>
+                            <x-tag variant="late" :label="__('media_requests_lists.index.late')" />
                         @endif
-                    @endif
+                    </span>
                 </td>
                 <td>
                     @if ($holder !== null)
@@ -87,7 +74,7 @@
                 <td>{{ $date($request->needed_by) }}</td>
                 <td>
                     <span class="flex items-center justify-end gap-1">
-                        <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('media-requests.show', $request)" wire:navigate :aria-label="__('common.view_name', ['name' => $request->title])" />
+                        <x-button variant="ghost" size="sm" icon="eye" :href="route('media-requests.show', $request)" wire:navigate :aria-label="__('common.view_name', ['name' => $request->title])"  />
                     </span>
                 </td>
             </tr>

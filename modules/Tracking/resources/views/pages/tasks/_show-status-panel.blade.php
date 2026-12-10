@@ -36,8 +36,8 @@
                 <p class="text-sm font-bold text-secondary-dark dark:text-ink">{{ __('tasks.show.return_title', ['status' => $returnTo->label()]) }}</p>
                 <flux:textarea wire:model="reviewNote" :label="__('tasks.show.return_reason')" :placeholder="__('tasks.show.return_reason_placeholder')" rows="2" maxlength="200" required data-test="task-review-note" />
                 <div class="flex justify-end gap-2">
-                    <x-ui.button type="button" tone="ghost" size="sm" wire:click="cancelStatusChange" data-test="task-cancel-send-back-button">{{ __('common.cancel') }}</x-ui.button>
-                    <x-ui.button type="button" tone="primary" size="sm" wire:click="sendBack" wire:loading.attr="disabled" wire:target="sendBack" data-test="task-send-back-button">{{ __('tasks.show.return_confirm', ['status' => $returnTo->label()]) }}</x-ui.button>
+                    <x-button type="button" variant="ghost" size="sm" wire:click="cancelStatusChange" data-test="task-cancel-send-back-button">{{ __('common.cancel') }}</x-button>
+                    <x-button type="button" variant="primary" size="sm" wire:click="sendBack" target="sendBack" data-test="task-send-back-button">{{ __('tasks.show.return_confirm', ['status' => $returnTo->label()]) }}</x-button>
                 </div>
             </div>
         @endif

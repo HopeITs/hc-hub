@@ -329,6 +329,6 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" :data-test="$saveTest">{{ $editing ? __('common.save_changes') : __('tasks.create_task') }}</x-ui.button>
+        <x-button type="submit" variant="primary" :data-test="$saveTest">{{ $editing ? __('common.save_changes') : __('tasks.create_task') }}</x-button>
     </x-slot:actions>
 </x-ui.modal>

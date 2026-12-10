@@ -213,10 +213,10 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.team_calendar')] 
 
     <x-slot:actions>
         @if ($calendar['canManageHolidays'])
-            <x-ui.button tone="secondary" icon="plus" wire:click="openCreateHoliday" data-test="calendar-add-holiday">{{ __('hr_leave.calendar.add_holiday') }}</x-ui.button>
+            <x-button variant="quiet" icon="plus" wire:click="openCreateHoliday" data-test="calendar-add-holiday">{{ __('hr_leave.calendar.add_holiday') }}</x-button>
         @endif
         @if ($calendar['canRequestLeave'])
-            <x-ui.button tone="primary" icon="plus" wire:click="requestLeave" data-test="calendar-request-leave">{{ __('hr_leave.calendar.request_leave') }}</x-ui.button>
+            <x-button variant="primary" icon="plus" wire:click="requestLeave" data-test="calendar-request-leave">{{ __('hr_leave.calendar.request_leave') }}</x-button>
         @endif
     </x-slot:actions>
 
@@ -248,9 +248,9 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.team_calendar')] 
     </x-slot:filters>
 
     <div class="mb-3 flex flex-wrap items-center gap-2" data-calendar-toolbar>
-        <x-ui.button tone="ghost" size="icon" icon="chevron-left" class="rtl:rotate-180" wire:click="move(-1)" :aria-label="__('hr_leave.calendar.nav_buttons.previous')" />
-        <x-ui.button tone="secondary" size="sm" wire:click="goToday">{{ __('hr_leave.calendar.nav_buttons.today') }}</x-ui.button>
-        <x-ui.button tone="ghost" size="icon" icon="chevron-right" class="rtl:rotate-180" wire:click="move(1)" :aria-label="__('hr_leave.calendar.nav_buttons.next')" />
+        <x-button variant="ghost" size="icon" icon="chevron-left" class="rtl:rotate-180" wire:click="move(-1)" :aria-label="__('hr_leave.calendar.nav_buttons.previous')"  />
+        <x-button variant="quiet" size="sm" wire:click="goToday">{{ __('hr_leave.calendar.nav_buttons.today') }}</x-button>
+        <x-button variant="ghost" size="icon" icon="chevron-right" class="rtl:rotate-180" wire:click="move(1)" :aria-label="__('hr_leave.calendar.nav_buttons.next')"  />
         <h2 class="ms-1 text-base font-bold text-secondary-dark dark:text-ink" aria-live="polite">{{ $periodLabel }}</h2>
         <span wire:loading.delay.flex class="hidden items-center gap-1.5 text-xs {{ $muted }}">
             <flux:icon.arrow-path class="size-3.5 animate-spin" />{{ __('common.updating') }}

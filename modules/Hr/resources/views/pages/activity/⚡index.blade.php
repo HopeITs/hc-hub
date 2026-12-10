@@ -212,8 +212,8 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
 
     {{-- Back to the hub's own log: the two share one sidebar link. --}}
     <x-slot:actions>
-        <x-ui.button icon="clock" :href="route('activity.index')" wire:navigate data-activity-current-log>{{ __('hr_communications.activity.current_log') }}</x-ui.button>
-        <x-ui.button tone="action" icon="arrow-down-tray" wire:click="exportXlsx" wire:loading.attr="disabled" wire:target="exportXlsx" data-test="export-hr-activity">{{ __('common.export_excel') }}</x-ui.button>
+        <x-button variant="quiet" icon="clock" :href="route('activity.index')" wire:navigate data-activity-current-log>{{ __('hr_communications.activity.current_log') }}</x-button>
+        <x-button variant="outline" icon="arrow-down-tray" wire:click="exportXlsx" target="exportXlsx" data-test="export-hr-activity">{{ __('common.export_excel') }}</x-button>
     </x-slot:actions>
 
     <x-slot:search>
@@ -250,7 +250,7 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
         <x-ui.empty-state icon="clock" :heading="__('hr_communications.activity.empty')">
             @if ($this->hasFilters())
                 <x-slot:action>
-                    <x-ui.button tone="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-ui.button>
+                    <x-button variant="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
         </x-ui.empty-state>

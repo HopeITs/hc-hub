@@ -28,7 +28,7 @@
                 @endif
             </p>
             @if ($this->canCreateStrategies)
-                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="start-next-strategy">{{ __('strategies.start_next_strategy') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="start-next-strategy">{{ __('strategies.start_next_strategy') }}</x-button>
             @endif
         </div>
     @endif

@@ -279,7 +279,7 @@ new #[Layout('layouts::desk'), Title('titles.strategy')] class extends Component
 
         @if ($this->canEditStrategies)
             <x-slot:actions>
-                <x-ui.button icon="pencil-square" wire:click="openEditModal({{ $strategy->id }})" data-test="edit-strategy-button">{{ __('strategies.edit_details') }}</x-ui.button>
+                <x-button variant="quiet" icon="pencil-square" wire:click="openEditModal({{ $strategy->id }})" data-test="edit-strategy-button">{{ __('strategies.edit_details') }}</x-button>
             </x-slot:actions>
         @endif
 

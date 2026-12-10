@@ -5,14 +5,11 @@
     Included by ⚡monthly-matrix.blade.php, whose top PHP block defines
     $windowMonths, $paged and $monthFormat.
 --}}
-@php
-    // Phase 6 (UI_SWITCH_TRACKING): each card on hc-hr's card frame, its counts as hc-hr's <x-tag>
-    // (a neutral count, "behind pace" as rush, missing reports as late: red only where something is due).
-    $hcLook = (bool) config('ui-switch.tracking');
-@endphp
-<div @class(['mm-cards', 'mm-hc' => $hcLook]) data-matrix-cards>
+{{-- Each card on hc-hr's card frame, its counts as hc-hr's <x-tag> (a neutral count, "behind pace" as rush,
+     missing reports as late: red only where something is due). --}}
+<div class="mm-cards mm-hc" data-matrix-cards>
     @forelse ($this->matrixCards as $card)
-        <section @class(['mm-card', 'rounded-surface! border-line-soft! shadow-e1' => $hcLook]) wire:key="card-{{ $card['key'] }}" x-data="{ open: false }" data-matrix-card>
+        <section class="mm-card rounded-surface! border-line-soft! shadow-e1" wire:key="card-{{ $card['key'] }}" x-data="{ open: false }" data-matrix-card>
             <button type="button" class="mm-card-head" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-expanded="false" aria-label="{{ __('reports.matrix.toggle_card', ['name' => $card['title']]) }}">
                 <span class="mm-card-title">
                     <b dir="auto">{{ $card['title'] }}</b>
@@ -21,22 +18,12 @@
                     @endif
                 </span>
                 <span class="mm-card-badges">
-                    @if ($hcLook)
-                        <x-tag variant="soft">{{ trans_choice('reports.matrix.card_rows', count($card['rows']), ['count' => count($card['rows'])]) }}</x-tag>
-                        @if ($card['behind'] > 0)
-                            <x-tag variant="rush">{{ __('reports.matrix.card_behind', ['count' => $card['behind']]) }}</x-tag>
-                        @endif
-                        @if ($card['missing'] > 0)
-                            <x-tag variant="late">{{ trans_choice('reports.matrix.card_missing', $card['missing'], ['count' => $card['missing']]) }}</x-tag>
-                        @endif
-                    @else
-                        <span class="mm-badge">{{ trans_choice('reports.matrix.card_rows', count($card['rows']), ['count' => count($card['rows'])]) }}</span>
-                        @if ($card['behind'] > 0)
-                            <span class="mm-badge mm-badge-line">{{ __('reports.matrix.card_behind', ['count' => $card['behind']]) }}</span>
-                        @endif
-                        @if ($card['missing'] > 0)
-                            <span class="mm-badge mm-badge-red">{{ trans_choice('reports.matrix.card_missing', $card['missing'], ['count' => $card['missing']]) }}</span>
-                        @endif
+                    <x-tag variant="soft">{{ trans_choice('reports.matrix.card_rows', count($card['rows']), ['count' => count($card['rows'])]) }}</x-tag>
+                    @if ($card['behind'] > 0)
+                        <x-tag variant="rush">{{ __('reports.matrix.card_behind', ['count' => $card['behind']]) }}</x-tag>
+                    @endif
+                    @if ($card['missing'] > 0)
+                        <x-tag variant="late">{{ trans_choice('reports.matrix.card_missing', $card['missing'], ['count' => $card['missing']]) }}</x-tag>
                     @endif
                 </span>
                 <flux:icon.chevron-down class="mm-chev size-5" x-bind:class="open ? 'rotate-180' : ''" aria-hidden="true" />
@@ -70,7 +57,7 @@
     @empty
         <div class="mm-none" data-matrix-none>
             <b>{{ __('reports.matrix.no_matching_indicators') }}</b>
-            <x-ui.button size="sm" wire:click="clearFilters" data-test="matrix-none-reset">{{ __('reports.matrix.reset_filters') }}</x-ui.button>
+            <x-button variant="quiet" size="sm" wire:click="clearFilters" data-test="matrix-none-reset">{{ __('reports.matrix.reset_filters') }}</x-button>
         </div>
     @endforelse
 

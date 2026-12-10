@@ -248,9 +248,9 @@ new #[Layout('layouts::desk'), Title('titles.evidence_types')] class extends Com
 --}}
 <x-desk.register heading-id="evidence-types-heading" :title="__('titles.evidence_types')" :count="$evidenceTypes->count()" data-tour="evidence-types-page">
     <x-slot:actions>
-        <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="create-evidence-type" data-tour="evidence-types-create" data-quick-create>
+        <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="create-evidence-type" data-tour="evidence-types-create" data-quick-create>
             {{ __('evidence_types.add_evidence_type') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ $announcement }}</p>
@@ -258,7 +258,7 @@ new #[Layout('layouts::desk'), Title('titles.evidence_types')] class extends Com
     @if ($evidenceTypes->isEmpty())
         <x-ui.empty-state icon="paper-clip" :heading="__('evidence_types.empty_heading')" :body="__('evidence_types.empty_body')">
             <x-slot:action>
-                <x-ui.button tone="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-evidence-type">{{ __('evidence_types.add_evidence_type') }}</x-ui.button>
+                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-evidence-type">{{ __('evidence_types.add_evidence_type') }}</x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @else

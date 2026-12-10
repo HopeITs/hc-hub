@@ -9,8 +9,6 @@
 @use('Modules\Tracking\Support\AgreementHealth')
 @php
     $counts = $this->healthCounts;
-    // Phase 6 (UI_SWITCH_TRACKING): each figure on hc-hr's card frame, its state as hc-hr's <x-status> (shape and words).
-    $hcLook = (bool) config('ui-switch.tracking');
     $hcTone = [AgreementHealth::ATTENTION => 'attn', AgreementHealth::MOVING => 'work', AgreementHealth::NOT_STARTED => 'wait'];
     $matching = array_sum($counts);
 
@@ -66,24 +64,14 @@
                     aria-pressed="{{ $isActive ? 'true' : 'false' }}"
                     @class([
                         'group flex w-full min-h-[4.5rem] flex-col justify-center rounded-xl border p-4 text-start transition-colors duration-150 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:border-line',
-                        'border-secondary-soft hover:bg-board-head dark:hover:bg-white/5' => ! $hcLook && ! $isActive && ! $isUnavailable,
-                        'border-secondary-dark bg-board-head dark:border-ink dark:bg-white/5' => ! $hcLook && $isActive,
-                        'border-secondary-soft cursor-default opacity-60' => ! $hcLook && $isUnavailable,
-                        'rounded-surface! bg-card shadow-e1' => $hcLook,
-                        'border-line-soft hover:bg-hover' => $hcLook && ! $isActive && ! $isUnavailable,
-                        'border-ink' => $hcLook && $isActive,
-                        'border-line-soft cursor-default opacity-60' => $hcLook && $isUnavailable,
+                        'rounded-surface! bg-card shadow-e1',
+                        'border-line-soft hover:bg-hover' => ! $isActive && ! $isUnavailable,
+                        'border-ink' => $isActive,
+                        'border-line-soft cursor-default opacity-60' => $isUnavailable,
                     ])
                     data-headline="{{ $headline['key'] }}"
                 >
-                    @if ($hcLook)
-                        <span><x-status :tone="$hcTone[$headline['key']]" :label="$headline['label']" /></span>
-                    @else
-                        <span class="flex items-center gap-1.5 text-xs font-semibold text-secondary-medium dark:text-ink-muted">
-                            <span class="size-2 shrink-0 rounded-full {{ $headline['dot'] }}" aria-hidden="true"></span>
-                            {{ $headline['label'] }}
-                        </span>
-                    @endif
+                    <span><x-status :tone="$hcTone[$headline['key']]" :label="$headline['label']" /></span>
                     <span class="mt-1.5 flex items-baseline gap-2">
                         <span @class(['text-3xl leading-none font-extrabold tracking-tight tabular-nums', $headline['tone']])>{{ $count }}</span>
                         <span class="text-xs tabular-nums text-secondary-medium dark:text-ink-muted">{{ trans_choice('funding_agreements.of_count_agreements', $matching, ['count' => $matching]) }}</span>

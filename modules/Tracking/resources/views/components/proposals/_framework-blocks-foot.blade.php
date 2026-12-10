@@ -10,7 +10,7 @@
 @endif
 <div class="pp-fw-ft">
     @if ($cap !== null && $total > $cap)
-        <flux:button variant="ghost"  type="button" class="pp-link" x-on:click="all = ! all" x-text="all ? @js(__('proposals.framework.show_fewer')) : @js(__('proposals.framework.show_all', ['count' => $total]))">{{ __('proposals.framework.show_all', ['count' => $total]) }}</flux:button>
+        <flux:button variant="ghost"  type="button" class="pp-link" x-on:click="all = ! all" x-text="all ? {{ \Illuminate\Support\Js::from(__('proposals.framework.show_fewer')) }} : {{ \Illuminate\Support\Js::from(__('proposals.framework.show_all', ['count' => $total])) }}">{{ __('proposals.framework.show_all', ['count' => $total]) }}</flux:button>
     @endif
     @if ($board)
         <flux:button variant="ghost"  type="button" class="pp-link pp-link-mute pp-fw-board" wire:click="setLayout('board')">{{ __('proposals.framework.edit_on_board') }}</flux:button>

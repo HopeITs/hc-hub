@@ -48,7 +48,7 @@
             </label>
         @endif
         @if ($canCreatePlan)
-            <x-ui.button tone="primary" size="sm" icon="plus" :href="$createUrl($plan === null ? $shownYear : null)" wire:navigate data-test="add-program-plan-button">{{ __('annual_plans.new_annual_plan') }}</x-ui.button>
+            <x-button variant="primary" size="sm" icon="plus" :href="$createUrl($plan === null ? $shownYear : null)" wire:navigate data-test="add-program-plan-button">{{ __('annual_plans.new_annual_plan') }}</x-button>
         @endif
     </header>
 
@@ -84,7 +84,7 @@
                     <p>{{ $shownYear < $currentYear ? __('programs.plans_gap_past') : __('programs.plans_gap_body') }}</p>
                 </div>
                 @if ($canCreatePlan)
-                    <x-ui.button tone="primary" size="sm" icon="plus" :href="$createUrl($shownYear)" wire:navigate data-test="plan-gap-create">{{ __('programs.plans_write_plan', ['year' => $shownYear]) }}</x-ui.button>
+                    <x-button variant="primary" size="sm" icon="plus" :href="$createUrl($shownYear)" wire:navigate data-test="plan-gap-create">{{ __('programs.plans_write_plan', ['year' => $shownYear]) }}</x-button>
                 @endif
             </div>
         @else

@@ -349,7 +349,7 @@ new #[Layout('layouts::desk'), Title('titles.report_templates')] class extends C
     @if ($this->rows !== [] && $rows === [])
         <x-ui.empty-state icon="clipboard-document-check" :heading="__('desk.register.nothing_matches')" :body="__('report_templates.queue.empty_body')">
             <x-slot:action>
-                <x-ui.button tone="ghost" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         </x-ui.empty-state>
     @elseif ($rows !== [])
@@ -382,8 +382,8 @@ new #[Layout('layouts::desk'), Title('titles.report_templates')] class extends C
                         <x-ui.data-table.cell :label="__('report_templates.queue.proposals')"><span dir="auto">{{ $row['name'] }}</span></x-ui.data-table.cell>
                         <x-ui.data-table.cell>
                             <div class="flex flex-wrap gap-2">
-                                <x-ui.button tone="primary" size="sm" wire:click="openPlacement({{ $row['placement']->id }})" wire:loading.attr="disabled">{{ __('report_templates.placement_join') }}</x-ui.button>
-                                <x-ui.button size="sm" wire:click="askCreatePlacement({{ $row['placement']->id }})" wire:loading.attr="disabled">{{ __('report_templates.placement_create') }}</x-ui.button>
+                                <x-button variant="primary" size="sm" wire:click="openPlacement({{ $row['placement']->id }})">{{ __('report_templates.placement_join') }}</x-button>
+                                <x-button variant="quiet" size="sm" wire:click="askCreatePlacement({{ $row['placement']->id }})">{{ __('report_templates.placement_create') }}</x-button>
                             </div>
                         </x-ui.data-table.cell>
                     </tr>
@@ -443,7 +443,7 @@ new #[Layout('layouts::desk'), Title('titles.report_templates')] class extends C
                     </x-ui.data-table.cell>
                     <x-ui.data-table.cell>
                         <span class="flex items-center justify-end">
-                            <x-ui.button
+                            <x-button variant="quiet"
                                 size="sm"
                                 icon="eye"
                                 class="min-h-8 touch-manipulation"
@@ -451,7 +451,7 @@ new #[Layout('layouts::desk'), Title('titles.report_templates')] class extends C
                                 wire:navigate
                                 data-queue-open
                                 :aria-label="__('report_templates.queue.open', ['name' => $row['name']])"
-                            >{{ __('report_templates.queue.review') }}</x-ui.button>
+                            >{{ __('report_templates.queue.review') }}</x-button>
                         </span>
                     </x-ui.data-table.cell>
                 </tr>
@@ -479,7 +479,7 @@ new #[Layout('layouts::desk'), Title('titles.report_templates')] class extends C
                 <flux:error name="selectedPlacementTargets" />
                 <flux:error name="placement" />
             </div>
-            <x-slot:actions><x-ui.button type="submit" tone="primary">{{ __('common.next') }}</x-ui.button></x-slot:actions>
+            <x-slot:actions><x-button type="submit" variant="primary">{{ __('common.next') }}</x-button></x-slot:actions>
         </x-ui.modal>
         <x-ui.confirm-modal wire:model="showPlacementConfirm" tone="neutral"
             :title="$this->placementContext"

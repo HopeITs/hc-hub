@@ -43,8 +43,8 @@
     @endif
 
     <x-slot:actions>
-        <x-ui.button type="submit" tone="primary" icon="check" wire:loading.attr="disabled" wire:target="submissionFile,submitReport" data-test="confirm-submit-donor-report">
+        <x-button type="submit" variant="primary" icon="check" target="submissionFile,submitReport" data-test="confirm-submit-donor-report">
             {{ __('donor_reports.mark_submitted') }}
-        </x-ui.button>
+        </x-button>
     </x-slot:actions>
 </x-ui.modal>

@@ -75,7 +75,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.title')] class exten
                     <td class="text-sm {{ $muted }}" dir="auto">{{ $position->activeContracts->map(fn ($contract) => $contract->employee?->name)->filter()->implode(', ') ?: '—' }}</td>
                     <td>
                         <span class="flex items-center justify-end">
-                            <x-ui.button size="sm" :href="route('hr.positions.replacements', $position->id)" wire:navigate data-test="open-replacements">{{ __('hr_positions.critical.suggested_replacements') }}</x-ui.button>
+                            <x-button variant="quiet" size="sm" :href="route('hr.positions.replacements', $position->id)" wire:navigate data-test="open-replacements">{{ __('hr_positions.critical.suggested_replacements') }}</x-button>
                         </span>
                     </td>
                 </tr>

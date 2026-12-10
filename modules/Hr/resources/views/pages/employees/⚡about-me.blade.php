@@ -261,7 +261,7 @@ new class extends Component {
         <x-ui.panel :title="__('hr_about_me.title')" :subtitle="$isSelf ? __('hr_about_me.lead') : null" data-section="about-me">
             @if ($isSelf && ! $editing)
                 <x-slot:toolbar>
-                    <x-ui.button size="sm" icon="pencil-square" wire:click="edit" data-test="edit-about-me">{{ __('common.edit_name', ['name' => __('hr_about_me.title')]) }}</x-ui.button>
+                    <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="edit" data-test="edit-about-me">{{ __('common.edit_name', ['name' => __('hr_about_me.title')]) }}</x-button>
                 </x-slot:toolbar>
             @endif
 
@@ -280,7 +280,7 @@ new class extends Component {
                                 <div class="min-w-0 flex-1">
                                     <x-ui.form-input wire:model="newTag" wire:keydown.enter.prevent="addTag" :label="__('hr_about_me.fields.interests')" maxlength="60" :placeholder="__('hr_about_me.fields.interests_placeholder')" data-test="about-me-new-tag" />
                                 </div>
-                                <x-ui.button type="button" wire:click="addTag">{{ __('hr_about_me.add') }}</x-ui.button>
+                                <x-button variant="quiet" type="button" wire:click="addTag">{{ __('hr_about_me.add') }}</x-button>
                             </div>
 
                             <div class="mt-3 flex flex-wrap gap-2" data-test="about-me-tags">
@@ -309,8 +309,8 @@ new class extends Component {
                         </div>
 
                         <div class="flex flex-wrap gap-2">
-                            <x-ui.button type="submit" tone="primary" data-test="save-about-me">{{ __('common.save') }}</x-ui.button>
-                            <x-ui.button type="button" tone="ghost" wire:click="cancel">{{ __('common.cancel') }}</x-ui.button>
+                            <x-button type="submit" variant="primary" data-test="save-about-me">{{ __('common.save') }}</x-button>
+                            <x-button type="button" variant="ghost" wire:click="cancel">{{ __('common.cancel') }}</x-button>
                         </div>
                     </form>
                 @else

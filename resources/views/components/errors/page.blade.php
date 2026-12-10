@@ -16,7 +16,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Enums\Locale::current()->direction() }}"@if (config('ui-switch.foundation')) class="ui-hr"@endif>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Enums\Locale::current()->direction() }}" class="ui-hr">
     <head>
         @include('partials.head', ['title' => $heading])
     </head>
@@ -49,9 +49,9 @@
                     @endif
                 </div>
 
-                <x-ui.button tone="primary" :href="route('dashboard')" class="!px-6 !py-3 !text-base">
+                <x-button :wire:navigate="false" variant="primary" :href="route('dashboard')" class="!px-6 !py-3 !text-base">
                     {{ __('errors.back_to_dashboard') }}
-                </x-ui.button>
+                </x-button>
 
                 <p class="text-center text-xs text-secondary-medium dark:text-ink-muted">
                     {{ __('authentication.copyright_notice', ['year' => now()->year]) }}

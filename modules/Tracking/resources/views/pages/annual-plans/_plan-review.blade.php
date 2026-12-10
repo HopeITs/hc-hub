@@ -32,7 +32,7 @@
                 <span class="text-sm text-desk-ink-2">{{ $followUp->trigger->label() }}</span>
                 <span class="text-sm" dir="auto">→ {{ $followUp->description }}</span>
                 <span class="min-w-0 flex-1"></span>
-                <x-ui.button tone="ghost" size="sm" type="button" wire:click="confirmRemoveFollowUp({{ $followUp->id }})">{{ __('annual_plans.wf.remove') }}</x-ui.button>
+                <x-button variant="ghost" size="sm" type="button" wire:click="confirmRemoveFollowUp({{ $followUp->id }})">{{ __('annual_plans.wf.remove') }}</x-button>
             </div>
         @endforeach
         {{-- The three fields stay behind their own button, the way a missing activity is added on step 2. --}}
@@ -52,14 +52,14 @@
                     </x-ui.form-select>
                     <x-ui.form-input wire:model="followUpText" :label="__('annual_plans.wf.task_text')" maxlength="255" :placeholder="__('annual_plans.wf.follow_up_placeholder')" dir="auto" data-test="follow-up-text" autofocus />
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <x-ui.button tone="neutral" size="sm" type="button" wire:click="$set('addingFollowUp', false)">{{ __('annual_plans.wf.cancel') }}</x-ui.button>
-                        <x-ui.button tone="primary" size="sm" type="button" wire:click="addFollowUp" wire:loading.attr="disabled" wire:target="addFollowUp" data-test="add-follow-up">{{ __('annual_plans.wf.add_task') }}</x-ui.button>
+                        <x-button variant="quiet" size="sm" type="button" wire:click="$set('addingFollowUp', false)">{{ __('annual_plans.wf.cancel') }}</x-button>
+                        <x-button variant="primary" size="sm" type="button" wire:click="addFollowUp" target="addFollowUp" data-test="add-follow-up">{{ __('annual_plans.wf.add_task') }}</x-button>
                     </div>
                 </div>
             </x-ui.section>
         @else
             <div class="flex flex-wrap items-center gap-2.5">
-                <x-ui.button tone="neutral" size="sm" type="button" wire:click="$set('addingFollowUp', true)" data-test="open-follow-up">+ {{ __('annual_plans.wf.add_task') }}</x-ui.button>
+                <x-button variant="quiet" size="sm" type="button" wire:click="$set('addingFollowUp', true)" data-test="open-follow-up">+ {{ __('annual_plans.wf.add_task') }}</x-button>
             </div>
         @endif
     </div>
@@ -69,9 +69,9 @@
 </x-ui.panel>
 
 <div class="sticky bottom-0 z-5 flex flex-wrap items-center gap-2.5 rounded-panel border border-panel-border bg-paper p-3 shadow-card" data-plan-footer>
-    <x-ui.button tone="neutral" size="sm" type="button" wire:click="sendBackPlan" data-test="send-back">↩︎ {{ __('annual_plans.wf.send_back_button') }}</x-ui.button>
+    <x-button variant="quiet" size="sm" type="button" wire:click="sendBackPlan" data-test="send-back">↩︎ {{ __('annual_plans.wf.send_back_button') }}</x-button>
     <span class="min-w-0 flex-1"></span>
-    <x-ui.button tone="primary" size="sm" type="button" wire:click="$set('confirmingApproval', true)" data-test="approve-plan">{{ __('annual_plans.wf.approve_button') }} ✓</x-ui.button>
+    <x-button variant="primary" size="sm" type="button" wire:click="$set('confirmingApproval', true)" data-test="approve-plan">{{ __('annual_plans.wf.approve_button') }} ✓</x-button>
 </div>
 
 {{-- The app's own confirmation, never the browser's (user report 2026-11-12). --}}
