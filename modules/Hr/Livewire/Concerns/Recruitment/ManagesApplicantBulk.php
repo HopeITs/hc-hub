@@ -232,7 +232,10 @@ trait ManagesApplicantBulk
             ->all();
     }
 
-    /** @param list<int> $ids @return list<string> */
+    /**
+     * @param  list<int>  $ids
+     * @return list<string>
+     */
     private function bulkTags(RecruitmentTagService $tags, array $ids): array
     {
         Gate::authorize('bulkTag', RecruitmentApplication::class);
@@ -248,7 +251,10 @@ trait ManagesApplicantBulk
         return [__('hr_recruitment.applicant_ui.tags.bulk_'.$this->bulkMode.'_done', $outcome)];
     }
 
-    /** @param list<int> $ids @return list<string> */
+    /**
+     * @param  list<int>  $ids
+     * @return list<string>
+     */
     private function bulkReject(RecruitmentApplicationStatusService $statuses, array $ids): array
     {
         Gate::authorize('bulkReject', RecruitmentApplication::class);
@@ -265,7 +271,10 @@ trait ManagesApplicantBulk
         return $lines;
     }
 
-    /** @param list<int> $ids @return list<string> */
+    /**
+     * @param  list<int>  $ids
+     * @return list<string>
+     */
     private function bulkAccess(RecruitmentApplicationParticipantService $participants, array $ids): array
     {
         Gate::authorize('bulkManageReviewParticipants', RecruitmentApplication::class);

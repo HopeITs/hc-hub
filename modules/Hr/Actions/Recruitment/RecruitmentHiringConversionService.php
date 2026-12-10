@@ -159,7 +159,7 @@ class RecruitmentHiringConversionService
      * nothing, so it is no match on its own. A national number is only known
      * once HR types it.
      *
-     * @return Collection<int, array{employee: Employee, reasons: array<int, string>, kind: string}>
+     * @return Collection<int, array{employee: Employee, reasons: non-empty-list<string>, kind: string}>
      */
     public function matches(Conversion $conversion, ?string $nationalNumber = null): Collection
     {
@@ -205,23 +205,29 @@ class RecruitmentHiringConversionService
             trim((string) $applicant?->full_name),
         ])));
 
-        return collect($found)
-            ->filter(fn (array $reasons, int $id): bool => $employees->has($id))
-            ->map(function (array $reasons, int $id) use ($employees, $names): array {
-                $employee = $employees->get($id);
-                $reasons = array_values(array_unique($reasons));
+        $matches = [];
 
-                return [
-                    'employee' => $employee,
-                    'reasons' => $reasons,
-                    'kind' => match (true) {
-                        in_array(self::MATCH_INTERNAL, $reasons, true), $this->nameMatches($employee, $names) => self::MATCH_LINKABLE,
-                        in_array(self::MATCH_NATIONAL_NUMBER, $reasons, true) => self::MATCH_ID_CONFLICT,
-                        default => self::MATCH_WARNING,
-                    },
-                ];
-            })
-            ->values();
+        foreach ($found as $id => $foundReasons) {
+            $employee = $employees->get($id);
+
+            if ($employee === null) {
+                continue;
+            }
+
+            $reasons = array_values(array_unique($foundReasons));
+
+            $matches[] = [
+                'employee' => $employee,
+                'reasons' => $reasons,
+                'kind' => match (true) {
+                    in_array(self::MATCH_INTERNAL, $reasons, true), $this->nameMatches($employee, $names) => self::MATCH_LINKABLE,
+                    in_array(self::MATCH_NATIONAL_NUMBER, $reasons, true) => self::MATCH_ID_CONFLICT,
+                    default => self::MATCH_WARNING,
+                },
+            ];
+        }
+
+        return collect($matches);
     }
 
     /**
@@ -337,7 +343,7 @@ class RecruitmentHiringConversionService
         $person = (array) ($input['employee'] ?? []);
         $employee = $mode === self::MODE_CREATE ? $this->validateEmployee($person) : null;
         $sessionDuration = filter_var($input['sessionDuration'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
-        $electronics = array_key_exists('electronics', $input) ? array_values((array) $input['electronics']) : null;
+        $electronics = array_key_exists('electronics', $input) ? array_map(fn (mixed $id): int => (int) $id, array_values((array) $input['electronics'])) : null;
 
         try {
             return DB::transaction(fn (): Conversion => $this->run(
@@ -365,7 +371,10 @@ class RecruitmentHiringConversionService
         }
     }
 
-    /** @param  array<string, mixed>|null  $person  validated new-employee attributes */
+    /**
+     * @param  array<string, mixed>|null  $person  validated new-employee attributes
+     * @param  list<int>|null  $electronics
+     */
     private function run(
         User $actor,
         Conversion $conversion,
@@ -491,7 +500,7 @@ class RecruitmentHiringConversionService
     private function notifyRequester(User $actor, Vacancy $vacancy, Offer $offer, Employee $employee): void
     {
         $request = $vacancy->createdFromRequest()->first();
-        $requesterId = $request?->actual_requester_user_id ?? $request?->requester_user_id;
+        $requesterId = $request->actual_requester_user_id ?? $request?->requester_user_id;
 
         if ($requesterId === null || (int) $requesterId === (int) $actor->getKey()) {
             return;
@@ -570,7 +579,7 @@ class RecruitmentHiringConversionService
 
     /**
      * @param  array<string, mixed>  $person
-     * @param  Collection<int, array{employee: Employee, reasons: array<int, string>, kind: string}>  $matches
+     * @param  Collection<int, array{employee: Employee, reasons: non-empty-list<string>, kind: string}>  $matches
      */
     private function createEmployee(User $actor, Position $position, array $person, Collection $matches, bool $confirmNotDuplicate): Employee
     {
@@ -607,7 +616,7 @@ class RecruitmentHiringConversionService
     }
 
     /**
-     * @param  Collection<int, array{employee: Employee, reasons: array<int, string>, kind: string}>  $matches
+     * @param  Collection<int, array{employee: Employee, reasons: non-empty-list<string>, kind: string}>  $matches
      * @return array{0: Employee, 1: bool} the employee, and whether they were reactivated
      */
     private function linkEmployee(User $actor, Position $position, mixed $employeeId, Collection $matches): array
@@ -1009,6 +1018,9 @@ class RecruitmentHiringConversionService
         return trim($slug($first).'.'.$slug($last), '.');
     }
 
+    /**
+     * @param  array<string, mixed>  $properties
+     */
     private function log(User $actor, Conversion $conversion, string $event, array $properties): void
     {
         $this->activity->log(

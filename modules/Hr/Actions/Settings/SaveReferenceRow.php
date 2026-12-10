@@ -16,6 +16,8 @@ use Modules\Hr\Support\Settings\ReferenceTables;
  * Create or edit one row of an HR reference table (ReferenceTables): the
  * fields, rules and uniqueness come from the table's definition, the right
  * to write from the model's policy (project-basics.create / .update).
+ *
+ * @phpstan-import-type Definition from ReferenceTables
  */
 final class SaveReferenceRow
 {
@@ -47,7 +49,7 @@ final class SaveReferenceRow
     }
 
     /**
-     * @param  array<string, mixed>  $definition
+     * @param  Definition  $definition
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */

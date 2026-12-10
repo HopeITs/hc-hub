@@ -333,7 +333,7 @@ class ContractAmendmentService
                 $this->addTier($amendment, ContractAmendmentPayTier::SIDE_BEFORE, $tier->condition_en, $tier->condition_ar, $tier->amount, (int) $tier->sort_order);
             }
 
-            $tiersAfter = array_key_exists('pay_tiers', $changes)
+            $tiersAfter = array_key_exists('pay_tiers', $changes) && is_array($changes['pay_tiers'])
                 ? collect($changes['pay_tiers'])->values()->map(fn (array $tier, int $i): array => [$tier['condition_en'] ?? '', $tier['condition_ar'] ?? '', $tier['amount'] ?? null, $i])
                 : $tiersBefore->map(fn ($tier): array => [$tier->condition_en, $tier->condition_ar, $tier->amount, (int) $tier->sort_order]);
 

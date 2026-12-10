@@ -50,7 +50,7 @@ class CheckBoardAccessCommand extends Command
         $user = $user->fresh();
 
         $employee = $user->employee;
-        $this->line('employee: '.($employee?->name ?? '— none —').'; is_board_member='.(int) $employee?->is_board_member
+        $this->line('employee: '.($employee->name ?? '— none —').'; is_board_member='.(int) $employee?->is_board_member
             .'; started='.($employee?->board_member_started_at?->toDateString() ?? '—').'; ended='.($employee?->board_member_end_at?->toDateString() ?? '—'));
         $this->line('current board member: '.($access->isMember($user) ? 'yes' : 'no'));
         $this->line('chair (manage): '.($access->canManage($user) ? 'yes' : 'no').'; secretary (write minutes): '.($access->canWrite($user) ? 'yes' : 'no'));

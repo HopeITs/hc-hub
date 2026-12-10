@@ -107,6 +107,8 @@ class RecruitmentRequestSubmissionService
      * is why the draft's own field names are mapped here rather than stored
      * loosely: a field that never lands in a column is a change that silently
      * invalidates nothing.
+     *
+     * @param  array<string, mixed>  $payload
      */
     public function freezeVersion(RecruitmentRequest $request, User $actor, array $payload): RecruitmentRequestVersion
     {
@@ -300,6 +302,8 @@ class RecruitmentRequestSubmissionService
      *
      * The lists come straight from the request type matrix. A draft may be
      * missing any of them; a submission may not.
+     *
+     * @param  array<string, mixed>  $payload
      */
     private function assertComplete(RecruitmentRequest $request, array $payload): void
     {
@@ -357,6 +361,8 @@ class RecruitmentRequestSubmissionService
      * of the approval path, so carrying it would be an unclassified field under
      * RV-1.
      *
+     *
+     * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
     private function positionDetails(RecruitmentRequest $request, array $payload): array
@@ -406,7 +412,11 @@ class RecruitmentRequestSubmissionService
         ];
     }
 
-    /** D8: the timeline must not be able to roll back the thing it describes. */
+    /**
+     * D8: the timeline must not be able to roll back the thing it describes.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
     private function record(RecruitmentRequest $request, User $actor, array $attributes): void
     {
         try {

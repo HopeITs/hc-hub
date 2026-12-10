@@ -105,7 +105,10 @@ class RecruitmentApplicationParticipantService
         );
     }
 
-    /** @param iterable<mixed> $applicationIds @return array{changed: int, skipped: int} */
+    /**
+     * @param  iterable<mixed>  $applicationIds
+     * @return array{changed: int, skipped: int}
+     */
     public function bulkAssign(User $actor, iterable $applicationIds, mixed $userId, mixed $role): array
     {
         Gate::forUser($actor)->authorize('bulkManageReviewParticipants', RecruitmentApplication::class);

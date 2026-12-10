@@ -332,7 +332,7 @@ class RecruitmentApplicationFormService
                 'request_version_id' => $request->latestVersion?->getKey(),
                 'event_type' => RecruitmentEventType::FormVersionPublished->value,
                 'actor_user_id' => $actor->getKey(),
-                'actor_role' => Access::myRole($actor)?->name ?? 'unknown',
+                'actor_role' => Access::myRole($actor) ?? 'unknown',
                 'comment' => 'Application form version '.$draft->version_no.' published.',
                 'meta' => [
                     'campaign_id' => $campaign->getKey(),
@@ -428,17 +428,17 @@ class RecruitmentApplicationFormService
             ->map(function (ApplicationForm $form): array {
                 $version = $form->currentVersion;
                 $position = $form->campaign?->vacancy?->position;
-                $city = $position?->city ?? $position?->center?->city;
+                $city = $position->city ?? $position?->center?->city;
 
                 return [
                     'id' => $version->getKey(),
                     'title' => [
-                        'en' => (string) ($position?->title_en ?? ''),
-                        'ar' => (string) ($position?->title_ar ?? ''),
+                        'en' => (string) ($position->title_en ?? ''),
+                        'ar' => (string) ($position->title_ar ?? ''),
                     ],
                     'city' => [
-                        'en' => (string) ($city?->name_en ?? ''),
-                        'ar' => (string) ($city?->name_ar ?? ''),
+                        'en' => (string) ($city->name_en ?? ''),
+                        'ar' => (string) ($city->name_ar ?? ''),
                     ],
                     'version' => $version->version_no,
                     'published_at' => $version->published_at?->toDateString(),
@@ -476,7 +476,10 @@ class RecruitmentApplicationFormService
         ];
     }
 
-    /** @param array<string, mixed> $answers @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $answers
+     * @return array<string, mixed>
+     */
     public function validateSubmission(ApplicationFormVersion $version, array $answers): array
     {
         if ($version->status !== 'published') {
@@ -549,7 +552,10 @@ class RecruitmentApplicationFormService
         ));
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
     public function makeCustomField(
         string $type,
         string $section,
@@ -581,7 +587,10 @@ class RecruitmentApplicationFormService
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
-    /** @param array<int, array<string, mixed>> $fields @return array<int, array<string, mixed>> */
+    /**
+     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<int, array<string, mixed>>
+     */
     public function normalizeFields(array $fields): array
     {
         $normalized = [];
@@ -633,7 +642,7 @@ class RecruitmentApplicationFormService
         }
 
         foreach (self::FIELD_CATALOG as $key => $catalog) {
-            if (($catalog['locked'] ?? false) && ! isset($normalized[$key])) {
+            if ($catalog['locked'] && ! isset($normalized[$key])) {
                 $type = (string) $catalog['type'];
                 $normalized[$key] = [
                     'key' => $key,
@@ -642,10 +651,8 @@ class RecruitmentApplicationFormService
                     'locked' => true,
                     'section' => (string) $catalog['section'],
                     'label' => $this->localizedText((array) $catalog['label'], [], 180),
-                    'help' => $this->localizedText((array) ($catalog['help'] ?? []), [], 500),
-                    'options' => in_array($type, ['select', 'radio'], true)
-                        ? $this->normalizeOptions((array) ($catalog['options'] ?? []), [])
-                        : [],
+                    'help' => $this->localizedText((array) $catalog['help'], [], 500),
+                    'options' => [],
                     'accept' => $type === 'file'
                         ? $this->normalizeAccept((array) ($catalog['accept'] ?? self::SAFE_UPLOAD_EXTENSIONS))
                         : [],
@@ -658,7 +665,15 @@ class RecruitmentApplicationFormService
         // The names stay together, in their order, where "Full name" was: just before the email. A form
         // published before them gets them there too, not appended after its last field.
         $names = array_intersect_key($normalized, array_flip(self::NAME_FIELDS));
-        $names = array_replace(array_intersect_key(array_flip(self::NAME_FIELDS), $names), $names);
+        $orderedNames = [];
+
+        foreach (self::NAME_FIELDS as $nameField) {
+            if (isset($names[$nameField])) {
+                $orderedNames[$nameField] = $names[$nameField];
+            }
+        }
+
+        $names = $orderedNames;
         $rest = array_diff_key($normalized, $names);
         $at = array_search('email', array_keys($rest), true);
         $at = $at === false ? 0 : $at;
@@ -666,7 +681,10 @@ class RecruitmentApplicationFormService
         return array_values([...array_slice($rest, 0, $at, true), ...$names, ...array_slice($rest, $at, null, true)]);
     }
 
-    /** @param array<int, array<string, mixed>> $fields @return array<int, array<string, mixed>> */
+    /**
+     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<int, array<string, mixed>>
+     */
     private function publicSections(array $fields): array
     {
         $used = array_flip(array_column($fields, 'section'));
@@ -678,7 +696,7 @@ class RecruitmentApplicationFormService
             ->all();
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{application_form: ApplicationForm, version: ApplicationFormVersion, fingerprint: string, fields: array<int, array<string, mixed>>, privacy_notice_version: string} */
     private function state(ApplicationForm $form, ApplicationFormVersion $version): array
     {
         return [
@@ -727,7 +745,7 @@ class RecruitmentApplicationFormService
 
     private function lockForm(ApplicationForm $form): ApplicationForm
     {
-        return ApplicationForm::query()->with('campaign')->lockForUpdate()->findOrFail($form->getKey());
+        return ApplicationForm::query()->with('campaign')->lockForUpdate()->findOrFail($form->id);
     }
 
     private function loadSource(HiringCampaign $campaign): HiringCampaign
@@ -805,7 +823,11 @@ class RecruitmentApplicationFormService
             && (int) $target->job_level_id === (int) $source->job_level_id;
     }
 
-    /** @param array<string, mixed> $value @param array<string, mixed> $fallback @return array{en: string, ar: string} */
+    /**
+     * @param  array<string, mixed>  $value
+     * @param  array<string, mixed>  $fallback
+     * @return array{en: string, ar: string}
+     */
     private function localizedText(array $value, array $fallback, int $limit): array
     {
         return [
@@ -814,7 +836,11 @@ class RecruitmentApplicationFormService
         ];
     }
 
-    /** @param array<int, mixed> $options @param array<int, mixed> $fallback @return array<int, array<string, mixed>> */
+    /**
+     * @param  array<int, mixed>  $options
+     * @param  array<int, mixed>  $fallback
+     * @return array<int, array<string, mixed>>
+     */
     private function normalizeOptions(array $options, array $fallback): array
     {
         if ($options === []) {
@@ -842,7 +868,10 @@ class RecruitmentApplicationFormService
         return array_values($normalized);
     }
 
-    /** @param array<int, mixed> $accept @return array<int, string> */
+    /**
+     * @param  array<int, mixed>  $accept
+     * @return array<int, string>
+     */
     private function normalizeAccept(array $accept): array
     {
         $safe = array_values(array_intersect(

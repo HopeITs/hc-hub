@@ -157,7 +157,7 @@ class ContractAutoRenewalService
             ]);
 
             // The days worked at the end of the old term, a day off moved since included.
-            if ($source->end_date !== null && ($lastDays = $source->workWeekdaysOn($source->end_date)) !== null) {
+            if (($lastDays = $source->workWeekdaysOn($source->end_date)) !== null) {
                 $renewal->forceFill([
                     'work_weekdays' => implode(',', $lastDays),
                     'work_day_from' => null,

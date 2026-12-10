@@ -38,6 +38,9 @@ class CvTextExtractor
         };
     }
 
+    /**
+     * @return array{status: string, method: ?string, text: string, error: ?string}
+     */
     private function pdf(string $path): array
     {
         $text = $this->run('pdftotext', ['-enc', 'UTF-8', '-layout', $path, '-'], 'pdftotext');
@@ -65,6 +68,9 @@ class CvTextExtractor
         return $text['status'] !== RecruitmentCvAnalysis::COMPLETED ? $text : $ocr;
     }
 
+    /**
+     * @return array{status: string, method: ?string, text: string, error: ?string}
+     */
     private function ocr(string $path): array
     {
         $dir = storage_path('app/private/cv-ocr/'.Str::uuid());
@@ -107,6 +113,9 @@ class CvTextExtractor
         }
     }
 
+    /**
+     * @return array{status: string, method: ?string, text: string, error: ?string}
+     */
     private function docx(string $path): array
     {
         $zip = new ZipArchive;
@@ -139,7 +148,10 @@ class CvTextExtractor
             : $this->result(RecruitmentCvAnalysis::COMPLETED, 'docx', $text, null);
     }
 
-    /** @param  array<int, string>  $arguments */
+    /**
+     * @param  array<int, string>  $arguments
+     * @return array{status: string, method: ?string, text: string, error: ?string}
+     */
     private function run(string $tool, array $arguments, string $method): array
     {
         $binary = (string) RecruitmentConfig::get('recruitment.cv_analysis.binaries.'.$tool, $tool);
@@ -165,6 +177,9 @@ class CvTextExtractor
         return $this->result(RecruitmentCvAnalysis::COMPLETED, $method, $text, null);
     }
 
+    /**
+     * @return array{status: string, method: ?string, text: string, error: ?string}
+     */
     private function result(string $status, ?string $method, string $text, ?string $error): array
     {
         return ['status' => $status, 'method' => $method, 'text' => $text, 'error' => $error === null ? null : mb_substr($error, 0, 191)];

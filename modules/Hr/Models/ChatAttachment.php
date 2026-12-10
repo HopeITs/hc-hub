@@ -8,6 +8,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A file sent in a chat. The file on disk is encrypted (ChatFileVault) and
  * stored under a random name; the original name is encrypted in the table.
+ *
+ * @property int $id
+ * @property int $message_id
+ * @property string $path
+ * @property string $original_name
+ * @property string $mime
+ * @property int $size
+ * @property int|null $width
+ * @property int|null $height
+ * @property string|null $thumbnail_path
  */
 class ChatAttachment extends Model
 {
@@ -22,6 +32,9 @@ class ChatAttachment extends Model
         'height' => 'integer',
     ];
 
+    /**
+     * @return BelongsTo<ChatMessage, $this>
+     */
     public function message(): BelongsTo
     {
         return $this->belongsTo(ChatMessage::class, 'message_id');

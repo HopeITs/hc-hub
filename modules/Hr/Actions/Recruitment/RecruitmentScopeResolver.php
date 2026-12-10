@@ -5,18 +5,27 @@ namespace Modules\Hr\Actions\Recruitment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
+use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Enums\RecruitmentRequestStatus;
 use Modules\Hr\Enums\RecruitmentScopeType;
 use Modules\Hr\Enums\WorkflowInstanceStatus;
+use Modules\Hr\Models\ApplicationForm;
 use Modules\Hr\Models\Contract;
+use Modules\Hr\Models\HiringCampaign;
 use Modules\Hr\Models\JobLevel;
+use Modules\Hr\Models\JobPost;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Models\PublicRecruitmentLink;
 use Modules\Hr\Models\RecruitmentApplicant;
+use Modules\Hr\Models\RecruitmentApplicantNote;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentRequest;
+use Modules\Hr\Models\RecruitmentRequestEvent;
 use Modules\Hr\Models\RecruitmentWorkflowInstanceStep;
+use Modules\Hr\Models\Vacancy;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 
@@ -184,6 +193,9 @@ class RecruitmentScopeResolver
      * it on the detail screen is the classic way this kind of module leaks, so
      * canAccessRequest() below is this same query with a key on it rather than
      * a second set of rules that can drift.
+     *
+     * @param  Builder<RecruitmentRequest>  $query
+     * @return Builder<RecruitmentRequest>
      */
     public function scopeRequests(Builder $query, User $user): Builder
     {
@@ -234,6 +246,9 @@ class RecruitmentScopeResolver
      * A vacancy exists because a request was approved, and a campaign exists
      * because of a vacancy. Re-deriving scope at each level would let the two
      * answers drift apart, so each one reaches back to the request instead.
+     *
+     * @param  Builder<Vacancy>  $query
+     * @return Builder<Vacancy>
      */
     public function scopeVacancies(Builder $query, User $user): Builder
     {
@@ -243,6 +258,10 @@ class RecruitmentScopeResolver
         );
     }
 
+    /**
+     * @param  Builder<HiringCampaign>  $query
+     * @return Builder<HiringCampaign>
+     */
     public function scopeCampaigns(Builder $query, User $user): Builder
     {
         return $query->whereHas(
@@ -251,6 +270,10 @@ class RecruitmentScopeResolver
         );
     }
 
+    /**
+     * @param  Builder<JobPost>  $query
+     * @return Builder<JobPost>
+     */
     public function scopeJobPosts(Builder $query, User $user): Builder
     {
         return $query->whereHas(
@@ -259,6 +282,10 @@ class RecruitmentScopeResolver
         );
     }
 
+    /**
+     * @param  Builder<ApplicationForm>  $query
+     * @return Builder<ApplicationForm>
+     */
     public function scopeApplicationForms(Builder $query, User $user): Builder
     {
         return $query->whereHas(
@@ -267,6 +294,10 @@ class RecruitmentScopeResolver
         );
     }
 
+    /**
+     * @param  Builder<PublicRecruitmentLink>  $query
+     * @return Builder<PublicRecruitmentLink>
+     */
     public function scopePublicLinks(Builder $query, User $user): Builder
     {
         return $query->whereHas(
@@ -275,6 +306,10 @@ class RecruitmentScopeResolver
         );
     }
 
+    /**
+     * @param  Builder<RecruitmentRequestEvent>  $query
+     * @return Builder<RecruitmentRequestEvent>
+     */
     public function scopeRequestEvents(Builder $query, User $user): Builder
     {
         return $query->whereHas(
@@ -283,7 +318,12 @@ class RecruitmentScopeResolver
         );
     }
 
-    /** An application belongs to its campaign's request, like everything else. */
+    /**
+     * An application belongs to its campaign's request, like everything else.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function scopeApplications(Builder $query, User $user): Builder
     {
         return $query->whereHas(
@@ -299,6 +339,9 @@ class RecruitmentScopeResolver
      * The city branch exists for talent-pool records with nothing to inherit
      * scope from. It deliberately stops once any application exists: a Homs
      * applicant who applied to a Damascus campaign is Damascus's to see.
+     *
+     * @param  Builder<RecruitmentApplicant>  $query
+     * @return Builder<RecruitmentApplicant>
      */
     public function scopeApplicants(Builder $query, User $user): Builder
     {
@@ -332,6 +375,9 @@ class RecruitmentScopeResolver
      * An applicant can be visible to two governorates through two campaigns;
      * each sees only the notes on its own application. A note on the applicant
      * alone belongs to the applicant's own record (see ownsApplicantRecord()).
+     *
+     * @param  Builder<RecruitmentApplicantNote>  $query
+     * @return Builder<RecruitmentApplicantNote>
      */
     public function scopeApplicantNotes(Builder $query, User $user): Builder
     {
@@ -512,6 +558,10 @@ class RecruitmentScopeResolver
         return $ids;
     }
 
+    /**
+     * @param  Builder<Position>  $query
+     * @return Builder<Position>
+     */
     public function scopeManageablePositions(Builder $query, User $user, bool $includeSelf = false): Builder
     {
         return $query->whereIn($query->qualifyColumn('id'), $this->manageablePositionIds($user, $includeSelf));
@@ -525,6 +575,9 @@ class RecruitmentScopeResolver
      * Program managers use their programme as the boundary for existing
      * positions, because a programme can span governorates. General management
      * remains the explicit organisation-wide exception.
+     *
+     * @param  Builder<Position>  $query
+     * @return Builder<Position>
      */
     public function scopeRequestablePositions(Builder $query, User $user, bool $includeSelf = false): Builder
     {
@@ -635,6 +688,10 @@ class RecruitmentScopeResolver
         });
     }
 
+    /**
+     * @param  Builder<Position>  $query
+     * @return Builder<Position>
+     */
     public function scopeProposedManagers(Builder $query, User $user): Builder
     {
         // A new position still needs an administrative parent in the
@@ -692,13 +749,21 @@ class RecruitmentScopeResolver
                 RecruitmentConfig::get('recruitment.program_wide_target_grades'), true);
     }
 
+    /**
+     * @param  Builder<Program>  $query
+     * @return Builder<Program>
+     */
     public function scopeCreatablePrograms(Builder $query, User $user): Builder
     {
         return $query->where('is_active', true)
             ->when($this->hasProgramCreationScope($user), fn (Builder $programs) => $programs
-                ->whereKey($this->position($user)?->program_id ?? 0));
+                ->whereKey($this->position($user)->program_id ?? 0));
     }
 
+    /**
+     * @param  Builder<City>  $query
+     * @return Builder<City>
+     */
     public function scopeCreatableCities(Builder $query, User $user): Builder
     {
         $query->where('is_active', true);
@@ -725,6 +790,9 @@ class RecruitmentScopeResolver
      * to a programme is a position sitting in both, and a centre the programme
      * had not staffed yet vanished from the list — which is exactly the centre
      * someone opening the first position there needs to pick.
+     *
+     * @param  Builder<Center>  $query
+     * @return Builder<Center>
      */
     public function scopeCreatableCenters(Builder $query, User $user, ?int $cityId): Builder
     {
@@ -817,6 +885,9 @@ class RecruitmentScopeResolver
         return in_array((int) $user->getKey(), array_map('intval', $this->financeApproverUserIds()), true);
     }
 
+    /**
+     * @return array<int, int>
+     */
     public function financeApproverUserIds(): array
     {
         $positionTitle = (string) RecruitmentConfig::get('recruitment.finance_approver_position_title', '');
@@ -974,9 +1045,7 @@ class RecruitmentScopeResolver
             return null;
         }
 
-        return $position->city_id !== null
-            ? (int) $position->city_id
-            : ($position->center?->city_id !== null ? (int) $position->center->city_id : null);
+        return (int) $position->city_id;
     }
 
     // --------------------------------------------

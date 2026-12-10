@@ -30,7 +30,7 @@ class RecruitmentRequestStateMachine
      * absent on purpose: it creates the row rather than moving one. T5 is
      * retired and its number is never reused.
      *
-     * @var array<string, array{0: array<int, int>, 1: int}>
+     * @var array<string, array{0: array<int, int>, 1: int|null}>
      */
     private const TRANSITIONS = [
         // T2 · T10 — the requester reworks what is still his to rework.
@@ -160,6 +160,9 @@ class RecruitmentRequestStateMachine
         return $target;
     }
 
+    /**
+     * @param  array<string, mixed>  $replace
+     */
     private function refuse(string $message, array $replace = []): ValidationException
     {
         return ValidationException::withMessages(['request' => __($message, $replace)]);

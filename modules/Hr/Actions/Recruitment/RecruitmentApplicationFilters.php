@@ -58,6 +58,7 @@ class RecruitmentApplicationFilters
      * @param  array<string, mixed>  $filters  campaign, status, city, tag, source, cv,
      *                                         previous, endorsement_group, evaluation, match,
      *                                         submitted_from, submitted_to, search
+     * @return Builder<RecruitmentApplication>
      */
     public function query(User $user, array $filters = []): Builder
     {
@@ -85,6 +86,10 @@ class RecruitmentApplicationFilters
     // Narrowing — each assumes an already scoped query
     // --------------------------------------------
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function campaign(Builder $query, mixed $value): Builder
     {
         $ids = $this->ids($value);
@@ -92,6 +97,10 @@ class RecruitmentApplicationFilters
         return $ids === [] ? $query : $query->whereIn($query->qualifyColumn('campaign_id'), $ids);
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function status(Builder $query, mixed $value): Builder
     {
         $statuses = array_values(array_intersect(
@@ -102,7 +111,12 @@ class RecruitmentApplicationFilters
         return $statuses === [] ? $query : $query->whereIn($query->qualifyColumn('status'), $statuses);
     }
 
-    /** The vacancy's governorate: the city on the request the campaign came from. */
+    /**
+     * The vacancy's governorate: the city on the request the campaign came from.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function city(Builder $query, mixed $value): Builder
     {
         $ids = $this->ids($value);
@@ -118,7 +132,12 @@ class RecruitmentApplicationFilters
             ->whereIn('recruitment_requests.scope_city_id', $ids));
     }
 
-    /** Any of the given tags. A deleted tag matches nothing. */
+    /**
+     * Any of the given tags. A deleted tag matches nothing.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function tag(Builder $query, mixed $value): Builder
     {
         $ids = $this->ids($value);
@@ -134,6 +153,10 @@ class RecruitmentApplicationFilters
             ->select('recruitment_application_tags.application_id'));
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function flagType(Builder $query, mixed $value): Builder
     {
         if (! is_string($value) || ! in_array($value, RecruitmentApplicationFlag::types(), true)) {
@@ -146,6 +169,10 @@ class RecruitmentApplicationFilters
             ->where('type', $value));
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function flagCategory(Builder $query, mixed $value): Builder
     {
         if (! is_string($value) || ! array_key_exists($value, RecruitmentApplicationFlag::reasons())) {
@@ -158,6 +185,10 @@ class RecruitmentApplicationFilters
             ->where('category', $value));
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function source(Builder $query, mixed $value): Builder
     {
         $sources = array_values(array_filter(
@@ -177,6 +208,9 @@ class RecruitmentApplicationFilters
     /**
      * 'available' — a clean CV that is not archived; 'none' — no CV at all.
      * Pending and blocked files are neither, and are left to the CV column.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
      */
     public function cv(Builder $query, mixed $value): Builder
     {
@@ -189,7 +223,12 @@ class RecruitmentApplicationFilters
         };
     }
 
-    /** M4: the stored match score, by band: 75 and up, 50-74, under 50, not scored yet. */
+    /**
+     * M4: the stored match score, by band: 75 and up, 50-74, under 50, not scored yet.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function matchScore(Builder $query, mixed $value): Builder
     {
         $column = $query->qualifyColumn('match_score');
@@ -203,7 +242,12 @@ class RecruitmentApplicationFilters
         };
     }
 
-    /** A flag, never a decision: this narrows a list, it rejects nobody. */
+    /**
+     * A flag, never a decision: this narrows a list, it rejects nobody.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function previousApplicant(Builder $query, mixed $value): Builder
     {
         // filter_var() reads null and '' as false, which would silently turn
@@ -223,6 +267,9 @@ class RecruitmentApplicationFilters
      * Applications with at least one active reviewer recommendation of the
      * selected value, or with no active evaluation at all. Conflicting
      * reviewers remain visible under each recommendation they submitted.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
      */
     public function evaluationRecommendation(Builder $query, mixed $value): Builder
     {
@@ -241,6 +288,10 @@ class RecruitmentApplicationFilters
         return $query->whereExists($evaluations->where('evaluations.recommendation', $value));
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function submittedBetween(Builder $query, mixed $from, mixed $to): Builder
     {
         if (($start = $this->date($from)) !== null) {
@@ -254,7 +305,12 @@ class RecruitmentApplicationFilters
         return $query;
     }
 
-    /** Name or e-mail, as a literal substring: % and _ typed in are not wildcards. */
+    /**
+     * Name or e-mail, as a literal substring: % and _ typed in are not wildcards.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
+     */
     public function search(Builder $query, mixed $value): Builder
     {
         $term = is_scalar($value) ? mb_substr(trim((string) $value), 0, self::MAX_SEARCH) : '';
@@ -290,13 +346,17 @@ class RecruitmentApplicationFilters
             ->get()
             ->mapWithKeys(fn (HiringCampaign $campaign): array => [
                 $campaign->getKey() => __('hr_recruitment.applicant_ui.campaign_number', ['number' => $campaign->getKey()])
-                    .' · '.($campaign->vacancy?->position?->title ?? '—')
+                    .' · '.($campaign->vacancy?->position->title ?? '—')
                     .($campaign->starts_at ? ' · '.$campaign->starts_at->format('Y-m-d') : ''),
             ])
             ->all();
     }
 
-    /** Governorates the user has at least one visible request in. */
+    /**
+     * Governorates the user has at least one visible request in.
+     *
+     * @return array<int, string>
+     */
     public function cityOptions(User $user): array
     {
         return City::query()
@@ -330,7 +390,11 @@ class RecruitmentApplicationFilters
             ->all();
     }
 
-    /** Tag names are an HR-wide vocabulary; which applications carry them is scoped. */
+    /**
+     * Tag names are an HR-wide vocabulary; which applications carry them is scoped.
+     *
+     * @return array<int, string>
+     */
     public function tagOptions(): array
     {
         return RecruitmentTag::query()->orderBy('name')->pluck('name', 'id')->all();
@@ -369,7 +433,7 @@ class RecruitmentApplicationFilters
             ->all();
     }
 
-    /** @return array<string, string> */
+    /** @return array<int, string> */
     public function previousOptions(): array
     {
         return [
@@ -407,6 +471,8 @@ class RecruitmentApplicationFilters
      * Did this applicant apply to anything before this application — in any
      * campaign, in scope or not? Only the yes/no leaves the query; which
      * campaign it was stays behind the scope.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
      */
     public function earlierApplication(Builder $query): QueryBuilder
     {
@@ -428,6 +494,9 @@ class RecruitmentApplicationFilters
      * (one side only), 'unvoted' (neither side).
      *
      * Uses a distinct-role subquery so two HR votes never count as preferred.
+     *
+     * @param  Builder<RecruitmentApplication>  $query
+     * @return Builder<RecruitmentApplication>
      */
     public function endorsementGroup(Builder $query, mixed $group): Builder
     {
@@ -435,17 +504,20 @@ class RecruitmentApplicationFilters
             return $query;
         }
 
-        $endorsementCount = RecruitmentApplicationEndorsement::query()
-            ->selectRaw('count(distinct voter_role)')
-            ->whereColumn('application_id', $query->qualifyColumn('id'));
+        $voted = fn () => RecruitmentApplicationEndorsement::query()
+            ->select('application_id')
+            ->groupBy('application_id');
 
         return match ($group) {
-            'preferred' => $query->whereRaw('('.$endorsementCount->toSql().') >= 2', $endorsementCount->getBindings()),
-            'alternative' => $query->whereRaw('('.$endorsementCount->toSql().') = 1', $endorsementCount->getBindings()),
-            'unvoted' => $query->whereRaw('('.$endorsementCount->toSql().') = 0', $endorsementCount->getBindings()),
+            'preferred' => $query->whereIn($query->qualifyColumn('id'), $voted()->havingRaw('count(distinct voter_role) >= 2')),
+            'alternative' => $query->whereIn($query->qualifyColumn('id'), $voted()->havingRaw('count(distinct voter_role) = 1')),
+            'unvoted' => $query->whereNotIn($query->qualifyColumn('id'), $voted()),
         };
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     */
     private function cvFiles(Builder $query): QueryBuilder
     {
         return DB::table('recruitment_applicant_files')
@@ -454,6 +526,9 @@ class RecruitmentApplicationFilters
             ->where('recruitment_applicant_files.file_type', RecruitmentApplicantFile::TYPE_CV);
     }
 
+    /**
+     * @param  Builder<RecruitmentApplication>  $query
+     */
     private function activeEvaluations(Builder $query): QueryBuilder
     {
         return DB::table('recruitment_interview_evaluations as evaluations')
@@ -490,6 +565,6 @@ class RecruitmentApplicationFilters
         }
 
         // createFromFormat() rolls 2026-13-45 over into 2027; refuse it instead.
-        return $date !== false && $date->format('Y-m-d') === $value ? $date : null;
+        return $date !== null && $date->format('Y-m-d') === $value ? $date : null;
     }
 }

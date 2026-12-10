@@ -93,7 +93,11 @@ return new class extends Migration
      */
     public function down(): void {}
 
-    /** Contract::termsDays(), as a string, frozen here. */
+    /**
+     * Contract::termsDays(), as a string, frozen here.
+     *
+     * @param  array<string, mixed>  $terms
+     */
     private function days(array $terms): ?string
     {
         if ((int) ($terms['schedule_mode'] ?? 1) === self::FLEXIBLE) {

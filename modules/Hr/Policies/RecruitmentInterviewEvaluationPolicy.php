@@ -4,6 +4,7 @@ namespace Modules\Hr\Policies;
 
 use Illuminate\Support\Facades\Gate;
 use Modules\Core\Models\User;
+use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentInterviewEvaluation;
 use Modules\Hr\Support\Recruitment\Access;
 
@@ -49,7 +50,7 @@ class RecruitmentInterviewEvaluationPolicy
             && Gate::forUser($user)->allows('viewEvaluations', $this->interview($evaluation));
     }
 
-    private function interview(RecruitmentInterviewEvaluation $evaluation)
+    private function interview(RecruitmentInterviewEvaluation $evaluation): ?RecruitmentInterview
     {
         return $evaluation->relationLoaded('interview') ? $evaluation->interview : $evaluation->interview()->first();
     }

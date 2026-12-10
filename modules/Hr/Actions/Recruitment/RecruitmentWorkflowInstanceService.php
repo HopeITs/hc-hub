@@ -126,7 +126,7 @@ class RecruitmentWorkflowInstanceService
 
             $currentOrder = (int) ($steps
                 ->first(fn (RecruitmentWorkflowStep $step): bool => ! in_array((int) $step->step_key, $skipped, true))
-                ?->step_order ?? (int) $steps->first()->step_order);
+                ->step_order ?? (int) $steps->first()->step_order);
 
             $instance = RecruitmentWorkflowInstance::query()->create([
                 'request_id' => $request->getKey(),

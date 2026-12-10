@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Core\Models\User;
@@ -9,6 +10,22 @@ use Modules\Core\Models\User;
 /**
  * One person's membership of a chat: their role, their administrator rights
  * in a group, how far they have read, and their own settings (mute, pin).
+ *
+ * @property int $id
+ * @property int $conversation_id
+ * @property int $user_id
+ * @property string $role
+ * @property bool $can_change_info
+ * @property bool $can_delete_messages
+ * @property bool $can_remove_members
+ * @property bool $can_add_members
+ * @property bool $can_add_admins
+ * @property int|null $promoted_by
+ * @property int|null $last_read_message_id
+ * @property CarbonImmutable|null $muted_until
+ * @property CarbonImmutable|null $pinned_at
+ * @property CarbonImmutable|null $joined_at
+ * @property CarbonImmutable|null $left_at
  */
 class ChatParticipant extends Model
 {
@@ -47,16 +64,25 @@ class ChatParticipant extends Model
         'left_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<ChatConversation, $this>
+     */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(ChatConversation::class, 'conversation_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function promoter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'promoted_by');

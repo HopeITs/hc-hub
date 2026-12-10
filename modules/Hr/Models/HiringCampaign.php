@@ -189,6 +189,10 @@ class HiringCampaign extends Model
             'starts_at' => 'datetime', 'ends_at' => 'datetime'];
     }
 
+    /**
+     * @param  Builder<HiringCampaign>  $query
+     * @return Builder<HiringCampaign>
+     */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return app(RecruitmentScopeResolver::class)->scopeCampaigns($query, $user);

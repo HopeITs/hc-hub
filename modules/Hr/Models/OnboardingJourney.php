@@ -129,7 +129,7 @@ class OnboardingJourney extends Model
      */
     public function dueAfterStart(int $days): ?CarbonInterface
     {
-        $start = $this->contract?->start_date ?? $this->started_at;
+        $start = $this->contract->start_date ?? $this->started_at;
 
         return $start?->copy()->startOfDay()->addDays($days);
     }

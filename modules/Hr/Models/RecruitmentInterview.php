@@ -348,6 +348,9 @@ class RecruitmentInterview extends Model
      * of a position they requested, plus — for anyone who can read
      * applicants — every interview of an application in their recruitment
      * scope. The three add up; none takes away from another.
+     *
+     * @param  Builder<RecruitmentInterview>  $query
+     * @return Builder<RecruitmentInterview>
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
@@ -371,6 +374,9 @@ class RecruitmentInterview extends Model
     /**
      * Interviews of a position this user requested (PositionRequester). He
      * follows them read-only; what he may do is the policy's call.
+     *
+     * @param  Builder<RecruitmentInterview>  $query
+     * @return Builder<RecruitmentInterview>
      */
     public function scopeRequestedBy(Builder $query, User $user): Builder
     {

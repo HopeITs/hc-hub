@@ -46,6 +46,8 @@ class HiringCampaignService
      * It starts as a draft: nothing is public until the advert and the form
      * exist and somebody publishes it. A vacancy may have several campaigns
      * over time, but only one may be in progress at once.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     public function create(User $actor, Vacancy $vacancy, array $attributes = []): HiringCampaign
     {
@@ -97,6 +99,8 @@ class HiringCampaignService
      * Once it is expired or disabled the window is history, and rewriting
      * history is what would let a closed campaign quietly accept a late
      * application.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     public function setWindow(User $actor, HiringCampaign $campaign, array $attributes): HiringCampaign
     {
@@ -621,7 +625,7 @@ class HiringCampaignService
         array $meta = [],
     ): void {
         try {
-            $requestId = $campaign->vacancy?->created_from_request_id
+            $requestId = $campaign->vacancy->created_from_request_id
                 ?? Vacancy::query()->whereKey($campaign->vacancy_id)->value('created_from_request_id');
 
             if ($requestId === null) {

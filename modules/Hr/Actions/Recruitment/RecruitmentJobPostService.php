@@ -62,16 +62,16 @@ class RecruitmentJobPostService
         $city = $request->scopeCity;
 
         if ($city?->slug === 'SYR') {
-            $city = $position?->city ?? $position?->center?->city ?? $city;
+            $city = $position->city ?? $position?->center->city ?? $city;
         }
 
-        $titleEn = $detail?->role_title_en ?? $position?->title_en ?? '';
-        $titleAr = $detail?->role_title_ar ?? $position?->title_ar ?? $titleEn;
+        $titleEn = $detail->role_title_en ?? $position->title_en ?? '';
+        $titleAr = $detail->role_title_ar ?? $position->title_ar ?? $titleEn;
 
         // The ad carries "We Are Hiring", the city and the job title only:
         // no program and no body.
         return $this->normalize([
-            'city' => $city?->name_en ?? $position?->city?->name_en ?? $position?->center?->city?->name_en ?? '',
+            'city' => $city->name_en ?? $position?->city->name_en ?? $position?->center?->city->name_en ?? '',
             'job_title' => $titleEn,
             'title_en' => "We're Hiring — {$titleEn}",
             'title_ar' => "مطلوب متطوع — {$titleAr}",
@@ -123,7 +123,7 @@ class RecruitmentJobPostService
                 'request_version_id' => $request->latestVersion?->getKey(),
                 'event_type' => RecruitmentEventType::JobPostPublished->value,
                 'actor_user_id' => $actor->getKey(),
-                'actor_role' => Access::myRole($actor)?->name ?? 'unknown',
+                'actor_role' => Access::myRole($actor) ?? 'unknown',
                 'comment' => 'Job post version '.$draft->version_no.' published.',
                 'meta' => [
                     'campaign_id' => $campaign->getKey(),
@@ -196,7 +196,7 @@ class RecruitmentJobPostService
     {
         $match = City::query()->whereRaw('UPPER(TRIM(name_en)) = ?', [mb_strtoupper(trim($city))])->first();
 
-        return ['en' => $match?->name_en ?? $city, 'ar' => $match?->name_ar ?: $city];
+        return ['en' => $match->name_en ?? $city, 'ar' => $match?->name_ar ?: $city];
     }
 
     public function fingerprint(JobPostVersion $version): string
@@ -263,7 +263,7 @@ class RecruitmentJobPostService
 
     private function lockPost(JobPost $jobPost): JobPost
     {
-        return JobPost::query()->with('campaign')->lockForUpdate()->findOrFail($jobPost->getKey());
+        return JobPost::query()->with('campaign')->lockForUpdate()->findOrFail($jobPost->id);
     }
 
     private function loadSource(HiringCampaign $campaign): HiringCampaign
@@ -285,7 +285,10 @@ class RecruitmentJobPostService
         }
     }
 
-    /** @param array<string, mixed> $values @return array<string, string> */
+    /**
+     * @param  array<string, mixed>  $values
+     * @return array<string, string>
+     */
     private function normalize(array $values): array
     {
         $jobTitle = trim((string) ($values['job_title'] ?? ''));
@@ -306,7 +309,10 @@ class RecruitmentJobPostService
         ];
     }
 
-    /** @param array<string, string> $values @return array<string, mixed> */
+    /**
+     * @param  array<string, string>  $values
+     * @return array<string, mixed>
+     */
     private function versionAttributes(int $versionNumber, array $values, string $status): array
     {
         return [

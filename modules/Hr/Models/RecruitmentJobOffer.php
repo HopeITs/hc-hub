@@ -191,6 +191,9 @@ class RecruitmentJobOffer extends Model
      * their recruitment scope; and the manager who requested the position,
      * read-only. The recruitment scope alone is not enough — for a manager it
      * also covers his direct reports' requests.
+     *
+     * @param  Builder<RecruitmentJobOffer>  $query
+     * @return Builder<RecruitmentJobOffer>
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
@@ -202,7 +205,12 @@ class RecruitmentJobOffer extends Model
             ->orWhere(fn (Builder $requested): Builder => $requested->requestedBy($user)));
     }
 
-    /** Offers of a position this user requested (PositionRequester). */
+    /**
+     * Offers of a position this user requested (PositionRequester).
+     *
+     * @param  Builder<RecruitmentJobOffer>  $query
+     * @return Builder<RecruitmentJobOffer>
+     */
     public function scopeRequestedBy(Builder $query, User $user): Builder
     {
         return $query->whereHas('vacancy.createdFromRequest', fn (Builder $requests): Builder => PositionRequester::constrain($requests, $user));

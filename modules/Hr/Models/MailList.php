@@ -149,9 +149,17 @@ class MailList extends Model
         $lists = self::query()->orderBy('position')->orderBy('name')->get()
             ->groupBy(fn (self $list): string => self::categoryOf($list->address));
 
-        return collect([...self::CATEGORIES, 'other'])
-            ->filter(fn (string $key): bool => $lists->has($key))
-            ->mapWithKeys(fn (string $key): array => [$key => $lists->get($key)]);
+        $groups = [];
+
+        foreach ([...self::CATEGORIES, 'other'] as $key) {
+            $group = $lists->get($key);
+
+            if ($group !== null) {
+                $groups[$key] = collect($group->values()->all());
+            }
+        }
+
+        return collect($groups);
     }
 
     /**

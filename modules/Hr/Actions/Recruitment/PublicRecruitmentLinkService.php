@@ -66,7 +66,7 @@ class PublicRecruitmentLinkService
                     'vacancy.createdFromRequest.latestVersion',
                 ])
                 ->lockForUpdate()
-                ->findOrFail($campaign->getKey());
+                ->findOrFail($campaign->id);
 
             $jobVersion = $lockedCampaign->jobPost?->currentVersion;
             $formVersion = $lockedCampaign->applicationForm?->currentVersion;
@@ -152,7 +152,7 @@ class PublicRecruitmentLinkService
     public function refreshVersions(PublicRecruitmentLink $link, User $actor): PublicRecruitmentLink
     {
         return DB::transaction(function () use ($link, $actor): PublicRecruitmentLink {
-            $lockedLink = PublicRecruitmentLink::query()->lockForUpdate()->findOrFail($link->getKey());
+            $lockedLink = PublicRecruitmentLink::query()->lockForUpdate()->findOrFail($link->id);
             $campaign = HiringCampaign::query()
                 ->with(['jobPost.currentVersion', 'applicationForm.currentVersion', 'vacancy.createdFromRequest.latestVersion'])
                 ->findOrFail($lockedLink->campaign_id);
@@ -211,7 +211,7 @@ class PublicRecruitmentLinkService
             $lockedLink = PublicRecruitmentLink::query()
                 ->with('campaign.vacancy.createdFromRequest.latestVersion')
                 ->lockForUpdate()
-                ->findOrFail($link->getKey());
+                ->findOrFail($link->id);
 
             if ($lockedLink->status === PublicRecruitmentLink::STATUS_DISABLED) {
                 return $lockedLink;
@@ -242,7 +242,7 @@ class PublicRecruitmentLinkService
             $lockedCampaign = HiringCampaign::query()
                 ->with('vacancy.createdFromRequest.latestVersion')
                 ->lockForUpdate()
-                ->findOrFail($campaign->getKey());
+                ->findOrFail($campaign->id);
 
             if (! $lockedCampaign->isInvitationOnly()) {
                 throw new DomainException(__('hr_recruitment.public_link.errors.invitation_mode_required'));
@@ -270,7 +270,7 @@ class PublicRecruitmentLinkService
     public function cancelInvite(RecruitmentCampaignInvite $invite, User $actor): RecruitmentCampaignInvite
     {
         return DB::transaction(function () use ($invite, $actor): RecruitmentCampaignInvite {
-            $lockedInvite = RecruitmentCampaignInvite::query()->lockForUpdate()->findOrFail($invite->getKey());
+            $lockedInvite = RecruitmentCampaignInvite::query()->lockForUpdate()->findOrFail($invite->id);
             $lockedInvite->forceFill(['status' => RecruitmentCampaignInvite::STATUS_CANCELLED])->save();
             $this->activityLogger->log('recruitment_campaign_invite_cancelled', $lockedInvite, $actor, [
                 'campaign_id' => $lockedInvite->campaign_id,
@@ -414,9 +414,9 @@ class PublicRecruitmentLinkService
         $campaignId = (int) $link->campaign_id;
         if (
             $link->jobPostVersion?->status !== 'published'
-            || (int) $link->jobPostVersion?->jobPost?->campaign_id !== $campaignId
+            || (int) $link->jobPostVersion->jobPost?->campaign_id !== $campaignId
             || $link->formVersion?->status !== 'published'
-            || (int) $link->formVersion?->applicationForm?->campaign_id !== $campaignId
+            || (int) $link->formVersion->applicationForm?->campaign_id !== $campaignId
         ) {
             throw new PublicRecruitmentUnavailableException;
         }

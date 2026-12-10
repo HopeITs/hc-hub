@@ -92,6 +92,10 @@ class PublicRecruitmentLink extends Model
         return $query->where(fn (Builder $dates): Builder => $dates->whereNull('expires_at')->orWhere('expires_at', '>', now()));
     }
 
+    /**
+     * @param  Builder<PublicRecruitmentLink>  $query
+     * @return Builder<PublicRecruitmentLink>
+     */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return app(RecruitmentScopeResolver::class)->scopePublicLinks($query, $user);

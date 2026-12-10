@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -56,6 +57,10 @@ class JobPost extends Model
         return $this->belongsTo(User::class, 'created_by_user_id');
     }
 
+    /**
+     * @param  Builder<JobPost>  $query
+     * @return Builder<JobPost>
+     */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return app(RecruitmentScopeResolver::class)->scopeJobPosts($query, $user);

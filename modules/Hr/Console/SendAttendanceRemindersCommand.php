@@ -78,7 +78,7 @@ class SendAttendanceRemindersCommand extends Command
 
             $user = User::query()->find((int) $managerUserId);
 
-            if ($user !== null && $this->send($ledger, self::LEDGER_APPROVE, $user, $group->pluck('employee_id')->all(), $day, $this->payload('approve', $label, $ready, $waiting))) {
+            if ($user !== null && $this->send($ledger, self::LEDGER_APPROVE, $user, array_values($group->map(fn (array $person): int => $person['employee_id'])->all()), $day, $this->payload('approve', $label, $ready, $waiting))) {
                 $sent++;
             }
         }
@@ -86,7 +86,7 @@ class SendAttendanceRemindersCommand extends Command
         // HR of each city: approved, waiting to be locked.
         foreach ($people->where('approved', true)->groupBy('city_slug') as $slug => $group) {
             foreach ($this->hrUsers((string) $slug) as $user) {
-                if ($this->send($ledger, self::LEDGER_LOCK, $user, $group->pluck('employee_id')->all(), $day, $this->payload('lock', $label, $group->count()))) {
+                if ($this->send($ledger, self::LEDGER_LOCK, $user, array_values($group->map(fn (array $person): int => $person['employee_id'])->all()), $day, $this->payload('lock', $label, $group->count()))) {
                     $sent++;
                 }
             }
@@ -122,7 +122,7 @@ class SendAttendanceRemindersCommand extends Command
     /**
      * Everyone with a contract in the month, with where their month stands.
      *
-     * @return Collection<int, array{employee_id: int, city_slug: string, manager_user_id: ?int, to_decide: int, ready_to_approve: bool, approved: bool}>
+     * @return Collection<int, array{employee_id: int, city_slug: uppercase-string, manager_user_id: ?int, to_decide: int, ready_to_approve: bool, approved: bool}>
      */
     private function people(CarbonImmutable $month, Timesheet $timesheet, Roster $roster): Collection
     {
@@ -170,7 +170,7 @@ class SendAttendanceRemindersCommand extends Command
             return collect();
         }
 
-        $roles = collect(config('access-control.hr_role_cities', []))
+        $roles = collect(config()->array('access-control.hr_role_cities', []))
             ->filter(fn (mixed $slugs): bool => is_array($slugs) && in_array($slug, $slugs, true))
             ->keys()
             ->map(fn (mixed $name): string => (string) $name)

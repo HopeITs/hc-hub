@@ -106,7 +106,10 @@ class RecruitmentIndicatorRules
         return $this->overrides ??= (array) RecruitmentIndicatorSetting::query()->value('overrides_json');
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
     private function validated(array $input): array
     {
         $errors = [];
@@ -185,6 +188,9 @@ class RecruitmentIndicatorRules
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $properties
+     */
     private function log(string $event, User $actor, array $properties): void
     {
         $this->activity->log($event, causer: $actor, properties: $properties + ['role' => Access::myRole($actor)], logName: self::AUDIT_LOG);

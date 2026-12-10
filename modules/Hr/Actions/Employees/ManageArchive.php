@@ -68,7 +68,7 @@ class ManageArchive
      * refused, not silently dropped. Who was just given access is told.
      *
      * @param  array<int, string>  $people  user id => role
-     * @param  list<array{type: string, id: int, role: string}>  $groups
+     * @param  list<array{type?: string, id?: int, role?: string}>  $groups
      *
      * @throws ValidationException
      */
@@ -90,8 +90,13 @@ class ManageArchive
         }
 
         $wantedGroups = collect($groups)
-            ->filter(fn (array $group): bool => in_array($group['type'] ?? null, FolderAccess::GROUP_TYPES, true) && (int) ($group['id'] ?? 0) > 0)
-            ->keyBy(fn (array $group): string => $group['type'].':'.(int) $group['id']);
+            ->map(fn (array $group): array => [
+                'type' => (string) ($group['type'] ?? ''),
+                'id' => (int) ($group['id'] ?? 0),
+                'role' => $group['role'] ?? null,
+            ])
+            ->filter(fn (array $group): bool => in_array($group['type'], FolderAccess::GROUP_TYPES, true) && $group['id'] > 0)
+            ->keyBy(fn (array $group): string => $group['type'].':'.$group['id']);
 
         $told = DB::transaction(function () use ($actor, $folder, $wantedPeople, $wantedGroups): Collection {
             $before = $folder->users()->pluck('users.id')->map(fn (mixed $id): int => (int) $id);
@@ -105,12 +110,12 @@ class ManageArchive
 
             foreach ($wantedGroups as $key => $group) {
                 FolderGroupShare::query()->updateOrCreate(
-                    ['folder_id' => $folder->id, 'group_type' => $group['type'], 'group_id' => (int) $group['id']],
-                    ['role' => $this->shareRole($group['role'] ?? null), 'shared_by_user_id' => $existing->get($key)?->shared_by_user_id ?? $actor->id],
+                    ['folder_id' => $folder->id, 'group_type' => $group['type'], 'group_id' => $group['id']],
+                    ['role' => $this->shareRole($group['role']), 'shared_by_user_id' => $existing->get($key)->shared_by_user_id ?? $actor->id],
                 );
 
                 if (! $existing->has($key)) {
-                    $told = $told->merge($this->access->members($group['type'], (int) $group['id'])->pluck('users.id'));
+                    $told = $told->merge($this->access->members($group['type'], $group['id'])->pluck('users.id'));
                 }
             }
 

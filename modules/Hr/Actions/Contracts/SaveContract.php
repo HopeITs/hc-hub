@@ -106,7 +106,7 @@ class SaveContract
             if ($this->mayWriteAutoRenew($actor, $contract, $renewalSource)) {
                 $payload['auto_renew'] = (bool) ($data['auto_renew'] ?? false);
             } elseif ($contract === null) {
-                $payload['auto_renew'] = $renewalSource?->auto_renew ?? true;
+                $payload['auto_renew'] = $renewalSource->auto_renew ?? true;
             }
 
             $isEdit = $contract !== null;
@@ -196,7 +196,7 @@ class SaveContract
             'place' => ['required', 'integer', Rule::in([ContractPlace::Onsite->value, ContractPlace::Online->value])],
             'is_active' => ['boolean'],
             'start_date' => ['required', 'date'],
-            'end_date' => array_values(array_filter(['required', 'date', 'after_or_equal:start_date', $maxEnd ? 'before_or_equal:'.$maxEnd : null])),
+            'end_date' => array_filter(['required', 'date', 'after_or_equal:start_date', $maxEnd ? 'before_or_equal:'.$maxEnd : null]),
             'terminated_at' => ['nullable', 'date', 'after_or_equal:start_date'],
             'termination_reason_id' => ['nullable', 'integer', Rule::exists('termination_reasons', 'id')],
             'reason_of_termination' => ['nullable', 'string', 'max:2000'],
@@ -353,7 +353,7 @@ class SaveContract
             return;
         }
 
-        foreach (array_values($tiers) as $index => $tier) {
+        foreach ($tiers as $index => $tier) {
             $contract->payTiers()->create([
                 'condition_en' => trim((string) $tier['condition_en']),
                 'condition_ar' => trim((string) $tier['condition_ar']),
@@ -406,7 +406,7 @@ class SaveContract
         $payHidden = ! HrAccess::canViewSalary($actor);
 
         $data = [
-            ...$this->termsOf($source, $source->getFillable()),
+            ...$this->termsOf($source, array_values($source->getFillable())),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'is_active' => true,
@@ -458,11 +458,11 @@ class SaveContract
      */
     private function tiersOf(Contract $contract): array
     {
-        return $contract->payTiers()
+        return array_values($contract->payTiers()
             ->orderBy('sort_order')
             ->get(['condition_en', 'condition_ar', 'amount'])
             ->map(fn ($tier): array => ['condition_en' => (string) $tier->condition_en, 'condition_ar' => (string) $tier->condition_ar, 'amount' => (string) $tier->amount])
-            ->all();
+            ->all());
     }
 
     private function mayWriteAutoRenew(User $actor, ?Contract $contract, ?Contract $renewalSource): bool

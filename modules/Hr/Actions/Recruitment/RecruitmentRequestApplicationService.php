@@ -194,7 +194,7 @@ class RecruitmentRequestApplicationService
             ? $request->latestVersion
             : $request->versions()->orderByDesc('version_no')->first();
 
-        return (array) ($version?->snapshot_json ?? $request->draft_payload_json ?? []);
+        return (array) ($version->snapshot_json ?? $request->draft_payload_json ?? []);
     }
 
     private function handlerFor(int $type): AppliesRecruitmentRequest

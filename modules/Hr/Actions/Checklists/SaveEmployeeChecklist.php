@@ -41,7 +41,7 @@ final class SaveEmployeeChecklist
 
         $actorEmployeeId = Auth::user()?->employee_id;
 
-        $rows = Validator::make(['rows' => array_values($rows)], [
+        $rows = Validator::make(['rows' => $rows], [
             'rows' => ['array'],
             'rows.*.item_id' => ['required', 'integer', 'exists:checklist_items,id'],
             'rows.*.is_selected' => ['boolean'],

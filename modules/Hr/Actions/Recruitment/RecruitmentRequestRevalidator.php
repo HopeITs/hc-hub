@@ -26,6 +26,8 @@ use Modules\Hr\Models\Vacancy;
 class RecruitmentRequestRevalidator
 {
     /**
+     * @param  array<string, mixed>  $payload
+     *
      * @throws ValidationException naming the field that no longer holds
      */
     public function assert(RecruitmentRequest $request, array $payload): void
@@ -92,7 +94,11 @@ class RecruitmentRequestRevalidator
         $this->assertVacancyRules($request, $type);
     }
 
-    /** True when every rule still holds, for callers that only need to ask. */
+    /**
+     * True when every rule still holds, for callers that only need to ask.
+     *
+     * @param  array<string, mixed>  $payload
+     */
     public function passes(RecruitmentRequest $request, array $payload): bool
     {
         try {

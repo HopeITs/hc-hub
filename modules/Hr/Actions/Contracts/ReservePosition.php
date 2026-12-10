@@ -39,7 +39,7 @@ class ReservePosition
             throw ValidationException::withMessages(['draftPositionId' => __('validation.exists', ['attribute' => __('hr_employees.fields.position')])]);
         }
 
-        $annualTypeId = collect(config('contracts.map_by_id', ContractType::CATEGORY_BY_ID))->search('annual');
+        $annualTypeId = array_search('annual', config('contracts.map_by_id', ContractType::CATEGORY_BY_ID));
 
         return Contract::create([
             'employee_id' => $employee->id,

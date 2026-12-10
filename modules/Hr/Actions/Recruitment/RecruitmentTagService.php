@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Actions\Recruitment;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -454,7 +455,10 @@ class RecruitmentTagService
         return (string) RecruitmentConfig::get('recruitment.tags.scope_key', 'organization');
     }
 
-    private function log(string $event, $subject, User $actor, array $properties): void
+    /**
+     * @param  array<string, mixed>  $properties
+     */
+    private function log(string $event, Model $subject, User $actor, array $properties): void
     {
         $this->activity->log($event, subject: $subject, causer: $actor, properties: $properties + ['role' => Access::myRole($actor)], logName: self::AUDIT_LOG);
     }

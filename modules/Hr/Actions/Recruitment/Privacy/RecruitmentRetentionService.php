@@ -45,7 +45,7 @@ class RecruitmentRetentionService
         return $stats;
     }
 
-    /** @param array<string, int> $stats */
+    /** @param array{stamped: int, cleared: int, anonymized: int, blocked: int, due_held: int, failed: int} $stats */
     private function stampRetentionDates(bool $dryRun, array &$stats): void
     {
         RecruitmentApplicant::query()
@@ -72,7 +72,7 @@ class RecruitmentRetentionService
             });
     }
 
-    /** @param array<string, int> $stats */
+    /** @param array{stamped: int, cleared: int, anonymized: int, blocked: int, due_held: int, failed: int} $stats */
     private function anonymizeDue(bool $dryRun, array &$stats): void
     {
         $enforce = (bool) RecruitmentConfig::get('recruitment-privacy.retention.enforce');
@@ -101,7 +101,7 @@ class RecruitmentRetentionService
             });
     }
 
-    /** @param array<string, int> $stats */
+    /** @param array{stamped: int, cleared: int, anonymized: int, blocked: int, due_held: int, failed: int} $stats */
     private function anonymizeOne(RecruitmentApplicant $applicant, bool $dryRun, array &$stats): void
     {
         try {

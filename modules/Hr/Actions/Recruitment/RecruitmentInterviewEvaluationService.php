@@ -337,7 +337,7 @@ class RecruitmentInterviewEvaluationService
         }
 
         $catalogue = $this->applicableIndicators($interview)->keyBy('key');
-        $previous = $evaluation?->indicator_answers ?? [];
+        $previous = $evaluation->indicator_answers ?? [];
         $answers = $previous;
 
         foreach ($submitted as $key => $answer) {
@@ -395,7 +395,11 @@ class RecruitmentInterviewEvaluationService
         return $application === null ? new Collection : $this->indicators->forApplication($application);
     }
 
-    /** Applies $content, bumps the version and records the revision. */
+    /**
+     * Applies $content, bumps the version and records the revision.
+     *
+     * @param  array<string, mixed>  $content
+     */
     private function change(User $actor, RecruitmentInterview $interview, Evaluation $locked, array $content, string $action, ?string $reason): Evaluation
     {
         $changed = $this->changedFields($locked, $content);
@@ -416,7 +420,10 @@ class RecruitmentInterviewEvaluationService
         return $locked;
     }
 
-    /** @return array<int, string> */
+    /**
+     * @param  array<string, mixed>  $content
+     * @return array<int, string>
+     */
     private function changedFields(Evaluation $evaluation, array $content): array
     {
         return array_values(array_filter(
@@ -425,7 +432,11 @@ class RecruitmentInterviewEvaluationService
         ));
     }
 
-    /** The revision row (content after the change) and the activity entry (no content). */
+    /**
+     * The revision row (content after the change) and the activity entry (no content).
+     *
+     * @param  array<int, string>  $changedFields
+     */
     private function record(User $actor, RecruitmentInterview $interview, Evaluation $evaluation, string $action, array $changedFields, ?string $reason): void
     {
         Revision::query()->forceCreate([

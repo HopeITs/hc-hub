@@ -31,7 +31,11 @@ class Dock extends Component
     /** Tabs side by side; the rest wait behind "+N". */
     public const VISIBLE_TABS = 3;
 
-    /** All tabs, most recent first. @var list<array{id: int, open: bool}> */
+    /**
+     * All tabs, most recent first.
+     *
+     * @var list<array{id: int, open: bool}>
+     */
     public array $tabs = [];
 
     public bool $launcherOpen = false;
@@ -43,7 +47,11 @@ class Dock extends Component
 
     public string $peopleSearch = '';
 
-    /** The browser hands back the tabs it remembered. */
+    /**
+     * The browser hands back the tabs it remembered.
+     *
+     * @param  array<int|string, mixed>  $saved
+     */
     public function restore(array $saved): void
     {
         $tabs = [];
