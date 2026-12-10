@@ -272,3 +272,19 @@ test('an open output lists its risks by score and keeps each card to four rows u
         ->assertDontSee(__('proposals.framework.show_all', ['count' => 2]))
         ->assertSeeHtml('x-show="all" x-cloak');
 });
+
+test('with the Tracking switch on, the framework uses hc-hr\'s buttons and a plain level tag', function () {
+    $impact = frameworkResult(ResultType::Impact);
+    frameworkResult(ResultType::Outcome, $impact);
+
+    config(['ui-switch.tracking' => false]);
+    expect(frameworkBox($this->meal)->html())->toContain('pp-lvl pp-lvl-impact')->not->toContain('hc-btn--add');
+
+    config(['ui-switch.tracking' => true]);
+    expect(frameworkBox($this->meal)->html())
+        ->not->toContain('pp-lvl')
+        ->toContain('hc-tag hc-tag--soft')
+        ->toContain('data-level="impact"')
+        ->toMatch('/hc-btn--add hc-btn--reveal"[^>]*data-test="create-logframe-result"|data-test="create-logframe-result"[^>]*hc-btn--add/')
+        ->toContain('hc-btn--quiet hc-btn--sm');
+});

@@ -6,6 +6,8 @@
     /** @var \Illuminate\Database\Eloquent\Collection<int, \Modules\Tracking\Models\Task> $allTasks */
     $allTasks = $this->boardTasks;
     $canCreateTask = auth()->user()->can('create', Modules\Tracking\Models\Task::class);
+    // Phase 6 (UI_SWITCH_TRACKING): the board on hc-hr's own components and card frame.
+    $hcLook = (bool) config('ui-switch.tracking');
 
     $columnAccent = fn (TaskStatus $case): string => $case->tone()->dotClass();
 
@@ -48,7 +50,9 @@
 
         <div
             @class([
-                'flex min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-secondary-soft bg-secondary-soft/20 pb-3 transition-shadow @2xl/directory:basis-[calc(50%-0.5rem)] dark:border-line dark:bg-white/[0.03]',
+                'flex min-w-0 flex-col gap-3 overflow-hidden pb-3 transition-shadow @2xl/directory:basis-[calc(50%-0.5rem)]',
+                'rounded-2xl border border-secondary-soft bg-secondary-soft/20 dark:border-line dark:bg-white/[0.03]' => ! $hcLook,
+                'rounded-surface bg-surface pt-3' => $hcLook,
                 'self-start @6xl/directory:min-h-48 @6xl/directory:self-stretch' => $isColumnEmpty,
             ])
             wire:key="task-board-column-{{ $case->value }}"
@@ -73,7 +77,9 @@
                 collapsed && ! adding ? '@6xl/directory:w-12 @6xl/directory:flex-none @6xl/directory:pb-0' : '@6xl/directory:basis-0 @6xl/directory:flex-1',
             ]"
         >
-            <div class="h-1 w-full shrink-0 {{ $columnAccent($case) }}"></div>
+            @unless ($hcLook)
+                <div class="h-1 w-full shrink-0 {{ $columnAccent($case) }}"></div>
+            @endunless
 
             @if ($isColumnEmpty)
                 {{-- Wide layout only: the empty column as a narrow vertical strip. --}}
@@ -83,10 +89,22 @@
                     @if ($canCreateTask)
                         {{ FluxMarkup::ghostIconButton('plus', __('tasks.add_task_to_status', ['status' => $case->label()]), 'x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())" data-test="task-board-strip-add-'.$case->value.'"', 'size-7!') }}
                     @endif
-                    <span class="text-xs font-bold tracking-wide whitespace-nowrap text-secondary-dark uppercase [writing-mode:vertical-rl] dark:text-ink">{{ $case->label() }}</span>
+                    <span @class(['whitespace-nowrap [writing-mode:vertical-rl]', 'text-xs font-bold tracking-wide text-secondary-dark uppercase dark:text-ink' => ! $hcLook, 'text-base font-semibold text-ink' => $hcLook])>{{ $case->label() }}</span>
                 </div>
             @endif
 
+            @if ($hcLook)
+                {{-- hc-hr's card heading: the status in plain words (16/600) with its count beside it in grey, and hc-hr's "add" (a red square that opens to show its words). --}}
+                <div class="flex items-center justify-between gap-2 px-3.5" :class="collapsed && ! adding ? '@6xl/directory:hidden' : ''">
+                    <h3 class="flex min-w-0 items-baseline gap-2 text-base font-semibold text-ink">
+                        <span class="truncate">{{ $case->label() }}</span>
+                        <span class="shrink-0 font-normal tabular-nums text-ink-2" data-test="task-board-count-{{ $case->value }}">{{ $columnTotal }}</span>
+                    </h3>
+                    @if ($canCreateTask)
+                        <x-button icon="plus" size="sm" :loading="false" x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())" data-test="task-board-header-add-{{ $case->value }}">{{ __('tasks.add_task_to_status', ['status' => $case->label()]) }}</x-button>
+                    @endif
+                </div>
+            @else
             <div class="flex items-center justify-between gap-2 px-3.5" :class="collapsed && ! adding ? '@6xl/directory:hidden' : ''">
                 <div class="flex min-w-0 items-center gap-1.5">
                     {{ FluxMarkup::icon($columnIcon($case), 'micro', 'size-4 shrink-0 '.$columnAccent($case).' rounded-full text-white') }}
@@ -97,6 +115,7 @@
                     {{ FluxMarkup::ghostIconButton('plus', __('tasks.add_task_to_status', ['status' => $case->label()]), 'x-on:click="adding = true; $nextTick(() => $refs.boardQuickAdd?.focus())" data-test="task-board-header-add-'.$case->value.'"', 'size-7!') }}
                 @endif
             </div>
+            @endif
 
             @unless ($isColumnEmpty)
                 {{-- Side by side, a long column scrolls on its own (thin scrollbar) so the header and "+ Add task" stay in view; stacked on a phone it grows with the page. --}}

@@ -18,7 +18,10 @@
                     @endphp
                     <div
                         @class([
-                            'group relative flex flex-col gap-2 rounded-xl border border-secondary-soft bg-white p-3 shadow-hairline transition-shadow duration-150 hover:shadow-md dark:border-line dark:bg-surface-1',
+                            'group relative flex flex-col gap-2 p-3 transition-shadow duration-150 hover:shadow-md',
+                            'rounded-xl border border-secondary-soft bg-white shadow-hairline dark:border-line dark:bg-surface-1' => ! $hcLook,
+                            {{-- hc-hr's card frame (x-card): 12px radius, soft line, card fill, e1 shadow. --}}
+                            'rounded-surface border border-line-soft bg-card shadow-e1' => $hcLook,
                             'cursor-grab active:cursor-grabbing' => ! $isDone && $canMove,
                         ])
                         wire:key="task-board-card-{{ $task->id }}"

@@ -50,7 +50,7 @@
             @continue($groupOutputs === [])
             <div class="pp-ogroup">
                 @if ($group['outcome'] !== null)
-                    <div class="pp-og-h"><span class="pp-lvl pp-lvl-outcome">{{ __('proposals.board.outcome') }}</span><span dir="auto">{{ $fw['results'][$group['outcome']]['statement'] }}</span></div>
+                    <div class="pp-og-h">@include('tracking::components.proposals._framework-level', ['level' => 'outcome', 'label' => __('proposals.board.outcome')])<span dir="auto">{{ $fw['results'][$group['outcome']]['statement'] }}</span></div>
                 @endif
                 @foreach ($groupOutputs as $outputId)
                     @php
@@ -64,7 +64,7 @@
                         x-on:dragover.prevent="$el.classList.add('pp-over')" x-on:dragleave="if (! $el.contains($event.relatedTarget)) $el.classList.remove('pp-over')"
                         x-on:drop.prevent="$el.classList.remove('pp-over'); dragging && $wire.linkActivity(dragging, {{ $outputId }})" data-test="board-output-{{ $outputId }}">
                         <x-ui.button tone="ghost" size="sm" type="button" class="pp-orow-h" wire:click="toggleOutput({{ $outputId }})" aria-expanded="{{ $isOpenRow ? 'true' : 'false' }}">
-                            <span class="pp-lvl pp-lvl-output">{{ __('proposals.board.output') }}</span>
+                            @include('tracking::components.proposals._framework-level', ['level' => 'output', 'label' => __('proposals.board.output')])
                             <span class="pp-orow-t" dir="auto">{{ $output['statement'] }}</span>
                             <span class="pp-bcount">{{ count($list) }}</span>
                             @if ($missing > 0)<span class="pp-mini pp-mini-red">{{ trans_choice('proposals.board.n_unfinished', $missing, ['count' => $missing]) }}</span>@endif

@@ -18,9 +18,9 @@
 @endphp
 
 @if (in_array($resultId, $visible, true))
-    <div @class(['pp-node', 'pp-issue' => $node['issues'] !== []]) id="n-{{ $resultId }}" wire:key="node-{{ $resultId }}" data-result-type="{{ $typeKey }}">
+    <div @class(['pp-node', 'pp-issue' => $node['issues'] !== [], 'shadow-e1' => config('ui-switch.tracking'), 'border-line-soft' => config('ui-switch.tracking') && $node['issues'] === []]) id="n-{{ $resultId }}" wire:key="node-{{ $resultId }}" data-result-type="{{ $typeKey }}">
         <div class="pp-node-h" role="button" tabindex="0" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" wire:click="toggleOpen({{ $resultId }})" x-on:keydown.enter.prevent="$wire.toggleOpen({{ $resultId }})" x-on:keydown.space.prevent="$wire.toggleOpen({{ $resultId }})" data-test="node-toggle-{{ $resultId }}">
-            <span class="pp-lvl pp-lvl-{{ $typeKey }}">{{ $node['type']->label() }}</span>
+            @include('tracking::components.proposals._framework-level', ['level' => $typeKey, 'label' => $node['type']->label()])
             <span class="pp-node-txt" dir="auto">{{ $node['statement'] }}</span>
             <span class="pp-node-sum">
                 @foreach ($countFor as $layer => $n)

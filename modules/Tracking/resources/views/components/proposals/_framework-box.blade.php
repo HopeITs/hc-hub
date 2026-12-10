@@ -8,6 +8,8 @@
     $canEdit = $this->canEdit;
     $canEditTargets = $this->canEditCentreTargets;
     $canCreate = $canEdit && auth()->user()->can('results.create');
+    // Phase 6 (UI_SWITCH_TRACKING): hc-hr's own buttons, the icon beside the words.
+    $hcLook = (bool) config('ui-switch.tracking');
     $task = $this->logframeTask;
     $checks = $this->checks;
     $readyCount = count(array_filter($checks, fn (array $check): bool => $check['ok']));
@@ -49,7 +51,11 @@
             </div>
             <div class="pp-lf-tools">
                 @if ($canCreate)
-                    <x-ui.button tone="ghost" size="sm" type="button" wire:click="openPicker" data-test="start-from-program-framework">{!! $svg('tree') !!} {{ __('proposals.framework.start_from_program') }}</x-ui.button>
+                    @if ($hcLook)
+                        <x-button variant="quiet" size="sm" icon="layout" wire:click="openPicker" data-test="start-from-program-framework">{{ __('proposals.framework.start_from_program') }}</x-button>
+                    @else
+                        <x-ui.button tone="ghost" size="sm" type="button" wire:click="openPicker" data-test="start-from-program-framework">{!! $svg('tree') !!} {{ __('proposals.framework.start_from_program') }}</x-ui.button>
+                    @endif
                 @endif
                 <span class="pp-switch" role="group" aria-label="{{ __('proposals.framework.layout') }}">
                     <button type="button" @class(['pp-on' => $layout === 'chain']) wire:click="setLayout('chain')" aria-pressed="{{ $layout === 'chain' ? 'true' : 'false' }}" data-test="layout-chain">{!! $svg('tree') !!} {{ __('proposals.framework.layout_chain') }}</button>
@@ -101,7 +107,11 @@
             </span>
             <span class="pp-lf-bar-r">
                 @if ($canCreate)
-                    <x-ui.button tone="primary" size="sm" type="button" wire:click="openCreateModal" data-test="create-logframe-result">{!! $svg('plus') !!} {{ __('proposals.framework.add_result') }}</x-ui.button>
+                    @if ($hcLook)
+                        <x-button icon="plus" wire:click="openCreateModal" data-test="create-logframe-result">{{ __('proposals.framework.add_result') }}</x-button>
+                    @else
+                        <x-ui.button tone="primary" size="sm" type="button" wire:click="openCreateModal" data-test="create-logframe-result">{!! $svg('plus') !!} {{ __('proposals.framework.add_result') }}</x-ui.button>
+                    @endif
                 @endif
             </span>
         </div>

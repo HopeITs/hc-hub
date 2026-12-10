@@ -34,7 +34,7 @@
                 <tr wire:key="mx-{{ $id }}">
                     <td>
                         <div class="pp-mx-res" style="padding-inline-start: {{ $depth * 16 }}px">
-                            <span class="pp-lvl pp-lvl-{{ $node['type']->value }}">{{ $node['type']->label() }}</span>
+                            @include('tracking::components.proposals._framework-level', ['level' => $node['type']->value, 'label' => $node['type']->label()])
                             <button type="button" class="pp-mx-item pp-mx-strong" @if ($canEdit) wire:click="openEditModal({{ $id }})" @endif dir="auto">{{ $node['statement'] }}</button>
                         </div>
                     </td>

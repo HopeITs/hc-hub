@@ -17,9 +17,14 @@
 | not the sidebar, the header or the home page (phase 3; those three are
 | ported straight onto main, decided 2026-12-10).
 |
+| tracking: the Tracking pages moved onto hc-hr's own components (x-button,
+| x-card, x-status, x-tag, x-ic), page by page (phase 6). Each moved page
+| reads this switch and keeps its old markup while it is off.
+|
 */
 
 return [
     'foundation' => (bool) env('UI_SWITCH_FOUNDATION', false),
     'shell' => (bool) env('UI_SWITCH_SHELL', false),
+    'tracking' => (bool) env('UI_SWITCH_TRACKING', false),
 ];

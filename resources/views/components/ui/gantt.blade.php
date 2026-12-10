@@ -181,6 +181,18 @@
     $menuItem = 'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10';
     $menuHeading = 'px-2.5 pt-2 pb-1 type-label text-secondary-medium dark:text-ink-muted';
     $inspectorLabel = 'type-label text-secondary-medium dark:text-ink-muted';
+
+    // Phase 6 (UI_SWITCH_TRACKING): hc-hr's toolbar. The chosen zoom or outline is a white tab on a soft
+    // shadow inside a surface track, as hc-hr's tab lists; the plain actions are hc-hr's own <x-button>.
+    $hcLook = (bool) config('ui-switch.tracking');
+
+    if ($hcLook) {
+        $segment = 'inline-flex items-center rounded-control bg-surface p-0.5';
+        $segmentOn = 'bg-card text-ink shadow-e1';
+        $segmentOff = 'text-ink-2 hover:text-ink';
+        $chipOn = 'border-ink bg-card text-ink';
+        $chipOff = 'border-line text-ink-2 hover:text-ink';
+    }
 @endphp
 
 <div
@@ -332,14 +344,21 @@
             @endforeach
         </div>
 
-        <div class="flex items-center gap-1">
-            <button type="button" x-on:click="goToToday()" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10">
-                <span class="size-2 rounded-full bg-secondary-dark ring-2 ring-secondary-dark/20 dark:bg-ink dark:ring-white/25" aria-hidden="true"></span>{{ __('ui.today') }}
-            </button>
-            <button type="button" x-on:click="zoomToFit()" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10">
-                <flux:icon.arrows-pointing-in variant="micro" class="size-3.5" />{{ __('gantt.fit') }}
-            </button>
-        </div>
+        @if ($hcLook)
+            <div class="flex items-center gap-1">
+                <x-button variant="quiet" size="sm" icon="calendar" :loading="false" x-on:click="goToToday()" data-test="gantt-today">{{ __('ui.today') }}</x-button>
+                <x-button variant="quiet" size="sm" icon="expand" :loading="false" x-on:click="zoomToFit()" data-test="gantt-fit">{{ __('gantt.fit') }}</x-button>
+            </div>
+        @else
+            <div class="flex items-center gap-1">
+                <button type="button" x-on:click="goToToday()" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10">
+                    <span class="size-2 rounded-full bg-secondary-dark ring-2 ring-secondary-dark/20 dark:bg-ink dark:ring-white/25" aria-hidden="true"></span>{{ __('ui.today') }}
+                </button>
+                <button type="button" x-on:click="zoomToFit()" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-secondary-dark hover:bg-board-head dark:text-ink dark:hover:bg-white/10">
+                    <flux:icon.arrows-pointing-in variant="micro" class="size-3.5" />{{ __('gantt.fit') }}
+                </button>
+            </div>
+        @endif
 
         <span class="h-5 w-px bg-board-line" aria-hidden="true"></span>
 
@@ -491,9 +510,13 @@
 
             {{-- Export --}}
             <div class="relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.stop="open = false">
-                <button type="button" x-on:click="open = ! open" class="inline-flex h-8 items-center gap-1.5 {{ $control }} font-semibold hover:border-secondary-light" x-bind:aria-expanded="open">
-                    <flux:icon.arrow-down-tray variant="micro" class="size-3.5" />{{ __('gantt.export') }}
-                </button>
+                @if ($hcLook)
+                    <x-button variant="outline" size="sm" icon="file" :loading="false" x-on:click="open = ! open" x-bind:aria-expanded="open" data-test="gantt-export">{{ __('gantt.export') }}</x-button>
+                @else
+                    <button type="button" x-on:click="open = ! open" class="inline-flex h-8 items-center gap-1.5 {{ $control }} font-semibold hover:border-secondary-light" x-bind:aria-expanded="open">
+                        <flux:icon.arrow-down-tray variant="micro" class="size-3.5" />{{ __('gantt.export') }}
+                    </button>
+                @endif
                 <div x-show="open" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from" x-transition:leave="dk-menu-out" x-transition:leave-end="dk-menu-from" class="{{ $menu }} w-48">
                     <button type="button" x-on:click="open = false; exportCsv()" class="{{ $menuItem }}">{{ __('gantt.export_csv') }}</button>
                     <button type="button" x-on:click="open = false; printChart()" class="{{ $menuItem }}">{{ __('gantt.export_pdf') }}</button>

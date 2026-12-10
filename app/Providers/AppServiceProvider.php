@@ -302,6 +302,7 @@ class AppServiceProvider extends ServiceProvider
         'modules/Tracking/resources/views/components/proposals/_framework-activity-row.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-blocks.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-blocks-foot.blade.php',
+        'modules/Tracking/resources/views/components/proposals/_framework-level.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-board.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-box.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-matrix.blade.php',

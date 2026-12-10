@@ -78,21 +78,26 @@
                             $health = AgreementHealth::of($agreement);
                         @endphp
                         <td data-label="{{ __('common.status') }}" data-cell="health" data-health="{{ $health }}">
-                            <span @class([
-                                'inline-flex items-center gap-1.5 font-semibold whitespace-nowrap',
-                                {{-- The text token, not the surface one: this is 14px type. --}}
-                                'text-status-critical-text' => $health === AgreementHealth::ATTENTION,
-                                'text-funding' => $health === AgreementHealth::MOVING,
-                                'text-secondary-medium dark:text-ink-muted' => $health === AgreementHealth::NOT_STARTED,
-                            ])>
+                            @if (config('ui-switch.tracking'))
+                                {{-- Phase 6: hc-hr's status chip, told by its shape and words. --}}
+                                <x-status :tone="[AgreementHealth::ATTENTION => 'attn', AgreementHealth::MOVING => 'work', AgreementHealth::NOT_STARTED => 'wait'][$health]" :label="AgreementHealth::label($health)" />
+                            @else
                                 <span @class([
-                                    'size-2 shrink-0 rounded-full',
-                                    'bg-primary dark:bg-status-critical' => $health === AgreementHealth::ATTENTION,
-                                    'bg-funding' => $health === AgreementHealth::MOVING,
-                                    'border border-dashed border-secondary-medium dark:border-ink-faint' => $health === AgreementHealth::NOT_STARTED,
-                                ]) aria-hidden="true"></span>
-                                {{ AgreementHealth::label($health) }}
-                            </span>
+                                    'inline-flex items-center gap-1.5 font-semibold whitespace-nowrap',
+                                    {{-- The text token, not the surface one: this is 14px type. --}}
+                                    'text-status-critical-text' => $health === AgreementHealth::ATTENTION,
+                                    'text-funding' => $health === AgreementHealth::MOVING,
+                                    'text-secondary-medium dark:text-ink-muted' => $health === AgreementHealth::NOT_STARTED,
+                                ])>
+                                    <span @class([
+                                        'size-2 shrink-0 rounded-full',
+                                        'bg-primary dark:bg-status-critical' => $health === AgreementHealth::ATTENTION,
+                                        'bg-funding' => $health === AgreementHealth::MOVING,
+                                        'border border-dashed border-secondary-medium dark:border-ink-faint' => $health === AgreementHealth::NOT_STARTED,
+                                    ]) aria-hidden="true"></span>
+                                    {{ AgreementHealth::label($health) }}
+                                </span>
+                            @endif
                         </td>
                     </x-slot:lead>
 

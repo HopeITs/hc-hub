@@ -31,7 +31,7 @@
     @foreach ($impacts as $entry)
         @php $impact = $fw['results'][$entry['id']]; @endphp
         <div @class(['pp-ot-impact', 'pp-issue' => $impact['issues'] !== []]) wire:key="impact-{{ $entry['id'] }}">
-            <span class="pp-lvl pp-lvl-impact">{{ $impact['type']->label() }}</span>
+            @include('tracking::components.proposals._framework-level', ['level' => 'impact', 'label' => $impact['type']->label()])
             <span class="pp-ot-impact-t" dir="auto">{{ $impact['statement'] }}</span>
             <span class="pp-ot-meta">
                 {{ trans_choice('proposals.framework.count_indicators', count($impact['indicators']), ['count' => count($impact['indicators'])]) }}

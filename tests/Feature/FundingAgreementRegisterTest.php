@@ -450,3 +450,17 @@ test('the register is sized for the columns it actually has, so it does not scro
         ->assertSeeHtml('register-sm')
         ->assertDontSeeHtml('register-2xl');
 });
+
+test('with the Tracking switch on, the register shows its states as hc-hr status chips on hc-hr cards', function () {
+    registerMixedAgreement();
+
+    config(['ui-switch.tracking' => false]);
+    expect(agreementRegister()->html())->not->toContain('hc-chip')->toContain('type-label text-secondary-medium');
+
+    config(['ui-switch.tracking' => true]);
+    expect(agreementRegister()->html())
+        ->toContain('hc-chip hc-chip--wait')
+        ->toContain('rounded-surface! bg-card shadow-e1')
+        ->toContain('text-small text-ink-2')
+        ->not->toContain('type-label text-secondary-medium');
+});

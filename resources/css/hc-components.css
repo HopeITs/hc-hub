@@ -1,0 +1,321 @@
+/*
+ * hc-hr's shared component classes (UI unification, component port: docs/hub-unification/08-ui-unification.md),
+ * copied from hc-hr resources/css/components.css: the status chip (<x-status>), the tag (<x-tag>), the button
+ * (<x-button>) and its spinner. Not behind a switch: only the hc-hr components and the pages moved onto them
+ * use these classes. Every value is a token tokens.css already maps to hc-hr's names.
+ */
+@layer components {
+
+    /* ---------- status chip: <x-status> ---------- */
+    .hc-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        padding: 2px 10px;
+        border: 1.5px solid var(--color-line);
+        border-radius: var(--radius-round);
+        background: var(--color-card);
+        color: var(--color-ink);
+        font-size: var(--text-small);
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    .hc-chip > svg,
+    .hc-tag > svg {
+        width: 1em;
+        height: 1em;
+        flex: none;
+    }
+
+    /* in progress: solid ink */
+    .hc-chip--work {
+        background: var(--color-ink);
+        border-color: var(--color-ink);
+        color: var(--color-on-ink);
+    }
+
+    /* done: quiet surface fill */
+    .hc-chip--done {
+        background: var(--color-surface);
+        border-color: var(--color-surface);
+    }
+
+    /* needs you: ink outline */
+    .hc-chip--attn {
+        border-color: var(--color-ink);
+    }
+
+    /* stopped: dashed, secondary text */
+    .hc-chip--stop {
+        border-style: dashed;
+        border-color: var(--color-ink-2);
+        color: var(--color-ink-2);
+    }
+
+    /* waiting: the base chip (card fill, line outline) */
+
+    /* ---------- tag: <x-tag> ---------- */
+    .hc-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 1px 8px;
+        border: 1.5px solid transparent;
+        border-radius: var(--radius-inset);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .hc-tag--act,
+    .hc-tag--late {
+        background: var(--color-primary);
+        color: var(--color-on-brand);
+    }
+
+    .hc-tag--rush {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+
+        /* Brand red text on a dark card is below 4.5:1; the red stays on the edge. */
+        @variant dark {
+            color: var(--color-ink);
+        }
+    }
+
+    .hc-tag--soft {
+        background: var(--color-surface);
+        color: var(--color-ink);
+    }
+
+    /* ---------- buttons: <x-button> and the legacy button components ---------- */
+    .hc-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 1.5px solid transparent;
+        border-radius: var(--radius-control);
+        font-size: var(--text-body);
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: opacity 0.15s, background-color 0.15s, transform 0.1s;
+    }
+
+    .hc-btn:active {
+        transform: scale(0.98);
+    }
+
+    .hc-btn--primary {
+        background: var(--color-primary);
+        color: var(--color-on-brand);
+    }
+
+    .hc-btn--primary:hover {
+        opacity: 0.9;
+    }
+
+    .hc-btn--outline {
+        background: var(--color-card);
+        border-color: var(--color-ink);
+        color: var(--color-ink);
+    }
+
+    .hc-btn--outline:hover {
+        background: var(--color-hover);
+    }
+
+    .hc-btn--quiet {
+        background: var(--color-surface);
+        color: var(--color-ink);
+    }
+
+    .hc-btn--quiet:hover {
+        background: var(--color-line-soft);
+        opacity: 0.85;
+    }
+
+    .hc-btn--link {
+        padding: 0 8px;
+        background: transparent;
+        color: var(--color-ink);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .hc-btn--link:hover {
+        background: var(--color-hover);
+    }
+
+    .hc-btn--sm {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: var(--text-small);
+    }
+
+    /* A finger needs the full 44px even where the small button is drawn smaller. */
+    @media (pointer: coarse) {
+        .hc-btn--sm {
+            min-height: 44px;
+        }
+    }
+
+    .hc-btn--lg {
+        min-height: 52px;
+        padding: 0 24px;
+        font-size: 1.0625rem;
+    }
+
+    /* Every "add" in the site (2026-11-09): a red square with "+" that opens on hover or
+       keyboard focus to show its words, like hc-btn--reveal below (the same motion, so it
+       always comes with that class). <x-button icon="plus"> draws it; hand-written ones use
+       the same classes. Square at rest at each size: 44, 38 (44 on touch) and 52px. */
+    .hc-btn--add {
+        border-color: transparent;
+        background: var(--color-primary);
+        color: var(--color-on-brand);
+    }
+
+    .hc-btn--add:hover {
+        opacity: 0.9;
+    }
+
+    /* One size for every square button in the site (2026-11-09), the size of "Add to dashboard":
+       38px at rest whatever the button's own size, small text when it opens; 44px on touch
+       screens, the site's finger target. */
+    .hc-btn--add.hc-btn--reveal {
+        min-width: 38px;
+        min-height: 38px;
+        padding-inline: 9px;
+        font-size: var(--text-small);
+    }
+
+    .hc-btn--add.hc-btn--reveal > svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .hc-btn--add.hc-btn--reveal:hover,
+    .hc-btn--add.hc-btn--reveal:focus-visible {
+        padding-inline: 14px;
+    }
+
+    @media (pointer: coarse) {
+        .hc-btn--add.hc-btn--reveal {
+            min-width: 44px;
+            min-height: 44px;
+            padding-inline: 12px;
+        }
+    }
+
+    /* A button that is a square with its icon at rest and opens on hover or keyboard focus to
+       show its words (2026-11-09), e.g. a decision card's "→ Review the change". The words stay
+       in the page for screen readers; on touch screens (no hover) it is always open. */
+    .hc-btn--reveal {
+        position: relative;
+        z-index: 1;
+        gap: 0;
+        padding-inline: 11px;
+        overflow: hidden;
+        transition: padding 0.84s cubic-bezier(.16, 1, .3, 1), gap 0.84s cubic-bezier(.16, 1, .3, 1),
+            opacity 0.15s, transform 0.1s;
+    }
+
+    .hc-btn--reveal > svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+    }
+
+    .hc-btn--reveal .hc-reveal-label {
+        display: inline-block;
+        max-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        opacity: 0;
+        transition: max-width 0.84s cubic-bezier(.16, 1, .3, 1), opacity 0.4s ease-out;
+    }
+
+    .hc-btn--reveal:hover,
+    .hc-btn--reveal:focus-visible {
+        gap: 8px;
+        padding-inline: 14px;
+    }
+
+    .hc-btn--reveal:hover .hc-reveal-label,
+    .hc-btn--reveal:focus-visible .hc-reveal-label {
+        max-width: 16rem;
+        opacity: 1;
+        transition: max-width 0.84s cubic-bezier(.16, 1, .3, 1), opacity 0.5s ease-out 0.16s;
+    }
+
+    @media (hover: none) {
+        .hc-btn--reveal {
+            gap: 8px;
+            padding-inline: 14px;
+        }
+
+        .hc-btn--reveal .hc-reveal-label {
+            max-width: 16rem;
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hc-btn--reveal,
+        .hc-btn--reveal .hc-reveal-label {
+            transition: none;
+        }
+    }
+
+    .hc-btn:disabled,
+    .hc-btn[aria-disabled="true"] {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Faded, the red read as pink, and red is never tinted into a pale fill (HR-023):
+       a disabled primary goes neutral instead. */
+    .hc-btn--primary:disabled,
+    .hc-btn--primary[aria-disabled="true"] {
+        opacity: 1;
+        background: var(--color-surface);
+        border-color: var(--color-surface);
+        color: var(--color-ink-3);
+    }
+
+    .hc-spin {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        flex: none;
+        border: 2px solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 50%;
+        animation: hc-spin 0.7s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hc-spin {
+            animation-duration: 2s;
+        }
+    }
+
+}
+
+@keyframes hc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
