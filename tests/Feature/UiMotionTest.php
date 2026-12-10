@@ -57,3 +57,10 @@ test('the sidebar eases open and closed only while its toggle moves it, and not 
         ->and($script)->toContain("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
         ->toContain("root.remove('dk-nav-closing', 'dk-nav-moving')");
 });
+
+test('the sidebar shows page names by default and stays a rail only for people who chose it', function () {
+    $head = file_get_contents(resource_path('views/partials/head.blade.php'));
+
+    expect($head)->toContain("localStorage.getItem('hc-nav') !== 'rail'")
+        ->not->toContain("localStorage.getItem('hc-nav') === 'open'");
+});

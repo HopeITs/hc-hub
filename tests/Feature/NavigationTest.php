@@ -342,3 +342,15 @@ test('the Checklists page is named Equipment, العهد in Arabic, at the addre
     'English' => ['en', 'Equipment'],
     'Arabic' => ['ar', 'العهد'],
 ]);
+
+test('every page under a sidebar group carries its own icon, like hc-hr', function () {
+    $user = User::factory()->role('Team Member')->create();
+    $grouped = collect(app(Destinations::class)->sidebarFor($user))
+        ->reject(fn (array $group): bool => in_array($group['group'], ['overview', 'you'], true))
+        ->sum(fn (array $group): int => count($group['items']));
+
+    $html = $this->actingAs($user)->get(route('tasks.index'))->assertOk()->getContent();
+
+    expect($grouped)->toBeGreaterThan(0)
+        ->and(substr_count($html, 'dk-side-sub-ic'))->toBe($grouped);
+});

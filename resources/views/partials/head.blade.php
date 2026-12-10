@@ -35,7 +35,7 @@
 <script>try { if (window.top !== window.self && window.parent.location.origin === window.location.origin && window.parent.document.querySelector('[data-desk-tabs]')) { document.documentElement.classList.add('dk-in-tab'); } } catch (e) {}</script>
 
 {{-- Restores the sidebar's expanded/rail choice before first paint (resources/js/side-nav.js). --}}
-<script>try { if (localStorage.getItem('hc-nav') === 'open') { document.documentElement.classList.add('dk-nav-open'); } } catch (e) {}</script>
+<script>try { if (localStorage.getItem('hc-nav') !== 'rail') { document.documentElement.classList.add('dk-nav-open'); } } catch (e) { document.documentElement.classList.add('dk-nav-open'); }</script>
 
 {{-- Chromium fires beforeinstallprompt once, often before any module has loaded, so it is kept here as early as possible: window.__hcInstallPrompt holds the deferred event (null once used or installed) and window events announce each change. resources/js/notifications.js reads it (window.hcApp), so a late page or a wire:navigate visit never misses it. The flag stops a second copy of this script adding the listeners twice. --}}
 <script data-install-capture>

@@ -514,6 +514,8 @@
  }
 .dk-hello h1{ max-width:none }
 .dk-hello .dk-lede{ font-size:15.5px }
+/* The viewer's position under the greeting, as on hc-hr's home (2026-12-09). */
+.dk-hello .dk-hello-position{ margin-top:4px;font-size:14px;font-weight:600;color:var(--ink-3) }
 /* Every panel is the same height (--panel-h), so rows and columns stay aligned whatever is resized or moved */
 /* Panels are a fixed height each (body never spills), measured in row units: a panel spans --rows units of --row-unit plus the gaps between them, so --panel-h is always its real height */
 :root{ --row-unit:104px;--grid-gap:20px;--panel-r:var(--radius-surface);--panel-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent),0 6px 18px -8px color-mix(in srgb,var(--ink) 14%,transparent);--panel-h:calc(4 * var(--row-unit) + 3 * var(--grid-gap)) }

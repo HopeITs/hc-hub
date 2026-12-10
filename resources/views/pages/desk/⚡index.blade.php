@@ -14,6 +14,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Modules\Hr\Models\Employee;
 
 /**
  * The Desk: one sentence that says what needs the viewer today, then the
@@ -43,6 +44,24 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     public function layout(): array
     {
         return app(Panels::class)->layoutFor(auth()->user());
+    }
+
+    /**
+     * Where the viewer works, shown under the greeting as hc-hr's home does
+     * («position · job level · department · center»); null for an account
+     * without an employee, without an active contract or without HR.
+     */
+    #[Computed]
+    public function position(): ?string
+    {
+        $employeeId = auth()->user()->employee_id;
+
+        /* Core does not depend on HR (User's doc): without the HR module there is no line. */
+        if ($employeeId === null || ! class_exists(Employee::class)) {
+            return null;
+        }
+
+        return Employee::positionSummary((int) $employeeId);
     }
 
     /**
@@ -211,6 +230,9 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         <div class="dk-hello-main">
             <p class="dk-eyebrow">{{ now()->translatedFormat(__('formats.date_long')) }}</p>
             <h1 class="page-title">{{ rtrim($this->greeting(), '.!') }}</h1>
+            @if ($this->position !== null)
+                <p class="dk-lede dk-hello-position" data-desk-position>{{ $this->position }}</p>
+            @endif
         </div>
     </section>
 

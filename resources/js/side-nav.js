@@ -1,7 +1,7 @@
 /**
  * The application sidebar (components/desk/side-nav).
  *
- * Desktop: an icon rail that expands to labels. The state lives on
+ * Desktop: expanded with labels unless the person chose the icon rail. The state lives on
  * <html class="dk-nav-open"> (set before first paint by partials/head from
  * localStorage "hc-nav"), so wire:navigate, which keeps <html>, never
  * flashes the other state. On the rail, hovering a group shows its links in a

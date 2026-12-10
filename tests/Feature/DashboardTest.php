@@ -34,6 +34,20 @@ test('the home page is the desk: greeting, the role layout and the add tile', fu
         ->assertDontSee('data-desk-customize-trigger', false);
 });
 
+test('the greeting says where the viewer works, as on the hc-hr home, and nothing for an account without a contract', function () {
+    $me = userWithRole('Team Member', insertHrEmployee(firstNameEn: 'Rana'));
+    insertHrContract($me->employee_id, insertHrPosition(insertHrDepartment('Media'), titleEn: 'Media Officer'));
+
+    $this->actingAs($me)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-desk-position', false)
+        ->assertSee('Media Officer');
+
+    $this->actingAs(User::factory()->role('Team Member')->create())->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('data-desk-position', false);
+});
+
 test('the add tile is gone once every panel the viewer may open is on the desk', function () {
     $user = User::factory()->role('General Manager')->create();
     $user->forceFill(['desk_layout' => array_map(fn (string $panel): array => ['panel' => $panel, 'size' => 'M'], array_keys(app(Panels::class)->availableTo($user)))])->save();

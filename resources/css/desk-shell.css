@@ -97,6 +97,18 @@
     .dk-side-sub { height: 34px; font-size: 13.5px; font-weight: 500; padding-inline: 10px; }
     .dk-side-sub.dk-on { font-weight: 700; }
 
+    /* Expanded, the sidebar reads like hc-hr (user decision 2026-12-09): a group is a small uppercase heading
+       without its icon, and every page under it carries its own icon. The rail keeps the group icons. */
+    html.dk-nav-open .dk-side-gb { height: 30px; margin-top: 6px; font-size: var(--text-caption); font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+    html.dk-nav-open[lang="ar"] .dk-side-gb { letter-spacing: 0; font-size: 12px; }
+    html.dk-nav-open .dk-side-gb.dk-has-on { color: var(--ink-2); font-weight: 800; }
+    html.dk-nav-open .dk-side-gb .dk-side-icw { display: none; }
+    html.dk-nav-open .dk-side-g:not(.dk-side-flat):not(.dk-side-me) > ul { padding-inline-start: 0; margin-inline-start: 0; border-inline-start: 0; }
+    html.dk-nav-open .dk-side-sub { height: 36px; gap: 11px; padding-inline-start: 12px; font-size: 14px; font-weight: 600; }
+    html.dk-nav-open .dk-side-sub.dk-on::before { inset-inline-start: -10px; }
+    .dk-side-sub-ic { width: 18px !important; height: 18px !important; flex: none; color: var(--ink-3); }
+    .dk-side-a:hover .dk-side-sub-ic, .dk-side-a.dk-on .dk-side-sub-ic { color: inherit; }
+
     /* Current page: a soft brand tint with a brand edge marker, the same at every width */
     .dk-side-a.dk-on { background: var(--brand-soft); color: var(--brand-ink); }
     .dk-side-a.dk-on::before { content: ""; position: absolute; inset-block: 8px; inset-inline-start: -10px; width: 3px; border-radius: var(--radius-inset); background: var(--brand); }
@@ -645,6 +657,24 @@
     .dk-scope main { padding-top: 28px; }
     .dk-side-scroll, html:not(.dk-nav-open) .dk-side-scroll { padding-top: 28px; }
     .dk-top { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+/*
+ * The top bar reads like hc-hr's header: a flat bar on a hairline, a 36px soft pill for search, flat 36px
+ * tool buttons with 14px corners (no floating dock, no lift shadows) and a 40px avatar with a hairline ring.
+ */
+@layer components {
+    .dk-top-find .dk-panels-btn { box-shadow: none; }
+    @media (min-width: 721px) {
+        .dk-top-find .dk-ask, .dk-panels-btn { height: 36px; background: var(--sunk); border-color: var(--line); box-shadow: none; }
+        .dk-top-find .dk-ask:hover, .dk-panels-btn:hover { background: var(--sunk); border-color: var(--line-2); box-shadow: none; }
+        .dk-top-find .dk-ask { padding-inline: 14px; }
+        .dk-panels-btn { padding-inline: 12px 14px; }
+    }
+    .dk-tools { height: auto; padding: 0; gap: 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    .dk-top .dk-tools .dk-iconbtn, .dk-tools [data-notification-bell] > button { width: 36px !important; min-width: 36px !important; height: 36px !important; border-radius: 14px !important; }
+    .dk-tools [data-unread-count], .dk-tools .dk-fresh { top: 7px !important; inset-inline-end: 7px !important; }
+    .dk-usermenu { margin-inline-start: 8px; }
+    .dk-top .dk-me .dk-avatar { width: 40px; height: 40px; border: 1px solid var(--line); }
 }
 
 /* ---------- Panel body: content fits the fixed card and fills it (desk-filters.js fit) ---------- */

@@ -50,7 +50,7 @@
 
 {{--
     The application sidebar: every page the viewer's role may open (App\Support\Desk\Destinations).
-    It rests as an icon rail; the toggle expands it to labels, kept in localStorage (hc-nav)
+    It shows page and group names by default; the toggle folds it to an icon rail, kept in localStorage (hc-nav = rail)
     and on <html class="dk-nav-open"> before first paint. On the rail a group's links fly out on hover;
     expanded, each group folds open in place. Above the groups sit the viewer's pinned pages and the
     records they opened last; inside a project the sidebar leads with that project's sections.
@@ -146,9 +146,7 @@
                                     data-side-link="{{ $item['route'] }}"
                                     data-desk-route="{{ $item['route'] }}"
                                 >
-                                    @if ($flat)
-                                        <flux:icon :name="$item['hero']" variant="outline" class="dk-side-ic" />
-                                    @endif
+                                    <flux:icon :name="$item['hero']" variant="outline" @class(['dk-side-ic', 'dk-side-sub-ic' => ! $flat]) />
                                     <span class="dk-side-l">{{ $item['label'] }}</span>
                                     @if ($count > 0)
                                         <span class="dk-side-badge dk-num" data-side-badge>{{ $badge($count) }}</span>
