@@ -16,7 +16,7 @@
 
 {{--
     The top bar, as hc-hr's header: the menu button and logo mark (narrow screens only),
-    the Ask bar (with the Panels button on My desk), then the other language, hc-hr's icon island (chat, bell,
+    the Ask bar, then the other language, hc-hr's icon island (chat, bell,
     Help menu, theme) and the avatar menu. Below 560px the language
     and theme pair moves into the avatar menu. The bar gains a shadow once the page scrolls (top-bar.js).
 --}}
@@ -40,14 +40,6 @@
                     <span class="dk-ph">{{ __('desk.ask_placeholder') }}</span>
                 </span>
             </button>
-
-            {{-- Panels belong to My desk only (user decision 2026-10-28). --}}
-            @if ($showsInbox && request()->routeIs('dashboard'))
-                <button type="button" class="dk-btn dk-panels-btn" x-data x-on:click="$dispatch('dk-panels-open')" aria-haspopup="dialog" data-panels-trigger>
-                    <flux:icon.squares-2x2 variant="outline" class="size-5" />
-                    <span class="dk-panels-l">{{ __('navigation.panels') }}</span>
-                </button>
-            @endif
         </div>
 
         <div class="dk-top-end">

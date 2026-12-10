@@ -26,7 +26,6 @@ test('every page renders the sidebar and the top bar with its tools', function (
         ->assertSee('data-side-nav', false)
         ->assertSee('data-desk-top-bar', false)
         ->assertSee('data-desk-ask', false)
-        ->assertSee('data-panels-trigger', false)
         ->assertSee('data-notification-bell', false)
         ->assertSee('data-user-menu', false);
 });
@@ -48,9 +47,9 @@ test('the phone bottom bar offers up to four shortcuts the viewer may open aroun
     }
 });
 
-test('the panels button sits on My desk only', function () {
+test('the top bar has no panels button, as hc-hr\'s header: the home screen\'s Customise does that job', function () {
     $this->actingAs(User::factory()->role('General Manager')->create())
-        ->get(route('projects.index'))
+        ->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('data-panels-trigger', false);
 });

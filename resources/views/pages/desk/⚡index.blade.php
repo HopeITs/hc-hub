@@ -156,15 +156,16 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
          data-home="{{ json_encode($home, JSON_UNESCAPED_UNICODE) }}"
          x-on:keydown.escape.window="escape($event)">
 
-        {{-- One row: the greeting and the clock, and while customising: Reset, Add, Done. --}}
-        <section class="dk-hello" data-desk-hello>
-            <div class="dk-hello-main">
-                <h1 class="page-title">{{ rtrim($this->greeting(), '.!') }}</h1>
+        {{-- One row, as hc-hr's dashboard: the greeting (large, in the soft ink) and the job title, and while
+             customising: Reset, Add, Done. The time is a tile of its own (hr-clock), not part of this row. --}}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3" data-desk-hello>
+            <section class="hc-hello min-w-0 flex-[1_1_16rem]">
+                <h1 class="hc-hello-greeting">{{ rtrim($this->greeting(), '.!') }}</h1>
                 @if ($this->position !== null)
-                    <p class="dk-lede dk-hello-position" data-desk-position>{{ $this->position }}</p>
+                    <p class="text-small text-ink-2" data-desk-position>{{ $this->position }}</p>
                 @endif
                 <p class="text-small text-ink-2" aria-live="polite" x-show="editing" x-cloak>{{ __('home.edit_lead') }}</p>
-            </div>
+            </section>
 
             <div class="flex flex-wrap items-center gap-2">
                 <span class="flex flex-wrap items-center gap-2" x-show="editing" x-cloak>
@@ -181,15 +182,8 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
                         <x-home.ic name="check" class="size-4" />{{ __('home.done') }}
                     </button>
                 </span>
-
-                {{-- The time and the date: drawn by the server, then ticking in the browser only. Latin digits in both languages. --}}
-                <div class="dk-hello-clock" x-show="! editing" role="timer" aria-label="{{ __('desk.hello.clock') }}" data-hello-clock
-                     x-data="{ time: @js(now()->format('H:i')), timer: null, tick() { this.time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: @js(config('app.timezone')) }).format(new Date()) }, init() { this.tick(); this.timer = setInterval(() => this.tick(), 15000) }, destroy() { clearInterval(this.timer) } }">
-                    <span class="dk-hello-time" x-text="time" dir="ltr">{{ now()->format('H:i') }}</span>
-                    <span class="dk-hello-date">{{ now()->translatedFormat(__('formats.date_long')) }}</span>
-                </div>
             </div>
-        </section>
+        </div>
 
         {{-- Late work, as hc-hr's late strip: loads after the page paints and shows only when something is late. --}}
         <livewire:desk.late-alert defer />

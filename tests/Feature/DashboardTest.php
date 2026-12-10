@@ -50,10 +50,10 @@ test('the greeting says where the viewer works, as on the hc-hr home, and nothin
         ->assertDontSee('data-desk-position', false);
 });
 
-test('the greeting carries the time and the late strip, as on the hc-hr home', function () {
+test('the greeting row leaves the time to its tile and carries the late strip, as on the hc-hr home', function () {
     $this->actingAs(User::factory()->role('General Manager')->create())->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('data-hello-clock', false)
+        ->assertDontSee('data-hello-clock', false)
         ->assertSeeLivewire('desk.late-alert');
 });
 

@@ -221,28 +221,22 @@
     .dk-top-find .dk-ask { margin-inline: 0; max-width: none; box-shadow: 0 1px 2px rgb(16 24 40 / .05); transition: border-color .15s, box-shadow .15s, background .15s, transform .08s; }
     .dk-top-find .dk-ask:hover { border-color: var(--ink-3); box-shadow: 0 2px 8px -2px rgb(16 24 40 / .12); }
     .dk-top-find .dk-ask:active { transform: scale(.992); }
-    .dk-panels-btn { height: 44px; border-radius: var(--radius-round); padding-inline: 16px; flex: none; transition: border-color .15s, background .15s, transform .08s; }
-    .dk-panels-btn:hover { border-color: var(--ink-3); }
-    .dk-panels-btn:active { transform: scale(.96); }
 
     /*
-     * From 721px (below it Ask is desk.css's bottom bar) Ask and Panels share the tools dock's look: 42px paper capsules,
+     * From 721px (below it Ask is desk.css's bottom bar) Ask shares the tools dock's look: 42px paper capsules,
      * a hairline border and the same soft lift, so the bar reads as one family.
      */
     @media (min-width: 721px) {
-        .dk-top-find .dk-ask, .dk-panels-btn { height: 36px; border: 1px solid var(--line); background: var(--sunk); box-shadow: none; }
-        .dark .dk-top-find .dk-ask, .dark .dk-panels-btn { box-shadow: none; }
+        .dk-top-find .dk-ask { height: 36px; border: 1px solid var(--line); background: var(--sunk); box-shadow: none; }
+        .dark .dk-top-find .dk-ask { box-shadow: none; }
         .dk-top-find .dk-ask { gap: 10px; padding-inline: 16px; color: var(--ink-3); }
         /* !important: the icons' size-5 utility sits in a later layer. */
         .dk-top-find .dk-ask svg { width: 16px !important; height: 16px !important; stroke-width: 1.8; transition: color .15s; }
         /* .dk-ph is also the panel header class (desk-cards.css), whose 52px min-height and 12px/4px padding pushed the text down. */
         .dk-top-find .dk-ask .dk-ph { min-height: 0; padding: 0; font-size: 14px; font-weight: 500; line-height: 1.2; }
-        .dk-top-find .dk-ask:hover, .dk-panels-btn:hover { border-color: var(--line-2); background: var(--paper); box-shadow: none; }
-        .dark .dk-top-find .dk-ask:hover, .dark .dk-panels-btn:hover { box-shadow: none; }
-        .dk-top-find .dk-ask:hover svg, .dk-panels-btn:hover svg { color: var(--ink); }
-        .dk-panels-btn { gap: 8px; padding-inline: 12px 15px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
-        .dk-panels-btn svg { width: 16px !important; height: 16px !important; stroke-width: 1.8; transition: color .15s; }
-        .dk-panels-btn:hover { background: var(--paper); }
+        .dk-top-find .dk-ask:hover { border-color: var(--line-2); background: var(--paper); box-shadow: none; }
+        .dark .dk-top-find .dk-ask:hover { box-shadow: none; }
+        .dk-top-find .dk-ask:hover svg { color: var(--ink); }
     }
 
     /* Tools: hc-hr's icon island: a soft grey rounded track (no border, no lift) holding 36px rounded-square
@@ -313,8 +307,6 @@
     .dk-narrow-tools { display: none; }
 
     @media (max-width: 1099px) {
-        .dk-panels-l { display: none; }
-        .dk-panels-btn { width: auto; aspect-ratio: 1; padding-inline: 0; }
     }
 
     /* ---------- Narrow screens: no rail, the menu button lays the sidebar over the page ---------- */
@@ -560,10 +552,9 @@
 
 }
 
-/* ---------- Top bar: Ask and Panels icons ---------- */
+/* ---------- Top bar: Ask icon ---------- */
 @layer components {
-    .dk-top-find .dk-ask svg, .dk-panels-btn svg { color: var(--ink-3); flex: none; }
-    @media (max-width: 720px) { .dk-panels-btn { background: var(--sunk); } }
+    .dk-top-find .dk-ask svg { color: var(--ink-3); flex: none; }
 }
 
 /* ---------- Panel filter button and popup ---------- */
@@ -651,7 +642,6 @@
  * 14px corners that rise as a white tile on hover) and a 40px avatar with a hairline ring.
  */
 @layer components {
-    .dk-top-find .dk-panels-btn { box-shadow: none; }
     .dk-tools { height: auto; padding: 4px; gap: 2px; border: 0; border-radius: 18px; background: var(--sunk); box-shadow: none; }
     .dk-tools [data-unread-count], .dk-tools .dk-fresh { top: 7px !important; inset-inline-end: 7px !important; }
     .dk-usermenu { margin-inline-start: 12px; }
