@@ -1,51 +1,98 @@
 {{--
-    One position in the team chart and, folded beneath it, its direct reports.
-    Reads $chart, $positions, $nodeId and $depth; includes itself per child.
+    One position in the team chart: the photo cards of the people holding it, a
+    card per open seat, and beneath it a toggle that opens its direct reports.
+    Reads $chart, $positions, $nodeId, $depth, $openOnly, $canRequestHire; includes itself per child.
 --}}
 @php
     $node = $positions->get($nodeId);
     $kids = array_values(array_filter($chart['children'][$nodeId] ?? [], fn (int $id): bool => $positions->has($id)));
     $people = $chart['holders'][$nodeId] ?? [];
     $open = max(0, (int) $node?->max_emp - (int) $node?->exist_emp);
+    $shownVacant = min($open, 3);
+    $programName = $node === null ? '' : \Modules\Core\Models\Program::nameOf($node->program_id);
+    $cityName = $node === null ? '' : \Modules\Core\Models\City::nameOf($node->city_id);
 @endphp
 
 @if ($node !== null && $depth < 25)
-    <li role="treeitem" wire:key="team-{{ $nodeId }}" data-team-position="{{ $nodeId }}">
-        <details @if ($depth < 1) open @endif class="group">
-            <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-panel-border bg-white px-3 py-2 dark:bg-surface-1">
-                @if ($kids !== [])
-                    <flux:icon.chevron-right class="size-4 shrink-0 transition group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90" />
-                @else
-                    <span class="size-4 shrink-0"></span>
+    <li role="treeitem" class="tc-node" wire:key="team-{{ $nodeId }}" data-team-position="{{ $nodeId }}" @if ($isTop ?? false) data-tc-top @endif
+        x-data="{ open: {{ $kids !== [] && ($depth < 1 || $openOnly) ? 'true' : 'false' }} }"
+        x-on:team-chart-expand.window="open = true"
+        x-on:team-chart-collapse.window="open = false"
+        @if ($kids !== []) x-bind:aria-expanded="open.toString()" @endif>
+        <div class="tc-box">
+            <div class="tc-people">
+                @foreach ($people as $person)
+                    @php
+                        $tag = $person['username'] ? 'a' : 'div';
+                    @endphp
+                    <{{ $tag }} class="tc-card" @if ($person['username']) href="{{ route('hr.employees.show', $person['username']) }}" wire:navigate aria-label="{{ $person['name'] }}" @endif data-team-person>
+                        <div class="tc-photo"><img src="{{ $person['avatar'] }}" alt="" loading="lazy" draggable="false"></div>
+                        <div class="tc-info">
+                            <span class="tc-name" dir="auto">{{ $person['first'] }}</span>
+                            <span class="tc-name" dir="auto">{{ $person['last'] }}</span>
+                            <span class="tc-title" dir="auto">{{ $node->title }}</span>
+                            @if ($programName !== '')
+                                <span class="tc-meta">{{ $programName }}</span>
+                            @endif
+                            @if ($cityName !== '')
+                                <span class="tc-meta font-semibold">{{ $cityName }}</span>
+                            @endif
+                        </div>
+                    </{{ $tag }}>
+                @endforeach
+
+                @for ($seat = 0; $seat < $shownVacant; $seat++)
+                    <div class="tc-card tc-card--vacant" data-open-seats>
+                        <div class="tc-photo"><span class="tc-photo-empty"><flux:icon.user class="size-1/2" /></span></div>
+                        <div class="tc-info">
+                            <span class="tc-name">{{ __('hr_positions.team.vacant') }}</span>
+                            <span class="tc-title" dir="auto">{{ $node->title }}</span>
+                            @if ($programName !== '')
+                                <span class="tc-meta">{{ $programName }}</span>
+                            @endif
+                            @if ($cityName !== '')
+                                <span class="tc-meta font-semibold">{{ $cityName }}</span>
+                            @endif
+                            @if ($canRequestHire ?? false)
+                                <a href="{{ route('hr.recruitment.requests.create', ['type' => \Modules\Hr\Enums\RecruitmentRequestType::FillVacancy->value, 'position_id' => $nodeId]) }}" wire:navigate class="tc-hire" data-request-hire="{{ $nodeId }}">{{ __('hr_positions.team.request_hire') }}</a>
+                            @endif
+                        </div>
+                    </div>
+                @endfor
+
+                @if ($people === [] && $open === 0)
+                    {{-- Nobody holds it, yet its seat count says full: drawn as an empty seat, as hc-hr does. --}}
+                    <div class="tc-card tc-card--vacant">
+                        <div class="tc-photo"><span class="tc-photo-empty"><flux:icon.user class="size-1/2" /></span></div>
+                        <div class="tc-info">
+                            <span class="tc-name">{{ __('hr_positions.team.vacant') }}</span>
+                            <span class="tc-title" dir="auto">{{ $node->title }}</span>
+                            @if ($programName !== '')
+                                <span class="tc-meta">{{ $programName }}</span>
+                            @endif
+                        </div>
+                    </div>
                 @endif
-                <span class="font-semibold" dir="auto">{{ $node->title }}</span>
-                <span class="text-xs text-secondary-medium dark:text-ink-muted">{{ \Modules\Core\Models\Program::nameOf($node->program_id) }}</span>
-                <span class="flex flex-wrap gap-1">
-                    @foreach ($people as $person)
-                        @if ($person['username'])
-                            <a href="{{ route('hr.employees.show', $person['username']) }}" wire:navigate class="rounded-md bg-secondary-soft px-1.5 py-0.5 text-xs font-semibold dark:bg-surface-2" dir="auto">{{ $person['name'] }}</a>
-                        @else
-                            <span class="rounded-md bg-secondary-soft px-1.5 py-0.5 text-xs font-semibold dark:bg-surface-2" dir="auto">{{ $person['name'] }}</span>
-                        @endif
-                    @endforeach
-                    @if ($open > 0)
-                        <span class="rounded-md bg-status-warn-soft px-1.5 py-0.5 text-xs font-semibold text-status-warn" data-open-seats>{{ trans_choice('hr_positions.team.open_count', $open, ['count' => $open]) }}</span>
-                        @if ($canRequestHire ?? false)
-                            <a href="{{ route('hr.recruitment.requests.create', ['type' => \Modules\Hr\Enums\RecruitmentRequestType::FillVacancy->value, 'position_id' => $nodeId]) }}" wire:navigate class="rounded-md px-1.5 py-0.5 text-xs font-semibold underline underline-offset-4" data-request-hire="{{ $nodeId }}">{{ __('hr_positions.team.request_hire') }}</a>
-                        @endif
-                    @endif
-                </span>
-                @if ($kids !== [])
-                    <span class="ms-auto text-xs text-secondary-medium dark:text-ink-muted">{{ trans_choice('hr_positions.team.reports', count($kids), ['count' => count($kids)]) }}</span>
-                @endif
-            </summary>
-            @if ($kids !== [])
-                <ul class="ms-4 mt-2 flex flex-col gap-2 border-s border-panel-border ps-4" role="group">
-                    @foreach ($kids as $childId)
-                        @include('hr::pages.positions._team-node', ['nodeId' => $childId, 'depth' => $depth + 1])
-                    @endforeach
-                </ul>
+            </div>
+
+            @if ($open > $shownVacant)
+                <p class="mt-1 text-center text-xs font-semibold text-status-warn">{{ trans_choice('hr_positions.team.open_count', $open, ['count' => $open]) }}</p>
             @endif
-        </details>
+
+            @if ($kids !== [])
+                <button type="button" class="tc-toggle" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" x-bind:title="open ? @js(__('hr_positions.team.collapse')) : @js(__('hr_positions.team.expand'))">
+                    <span>{{ trans_choice('hr_positions.team.reports', count($kids), ['count' => count($kids)]) }}</span>
+                    <flux:icon.chevron-down class="size-4 shrink-0 transition-transform" x-bind:class="open ? 'rotate-180' : ''" />
+                </button>
+            @endif
+        </div>
+
+        @if ($kids !== [])
+            <ul class="tc-children" role="group" x-show="open" x-cloak>
+                @foreach ($kids as $childId)
+                    @include('hr::pages.positions._team-node', ['nodeId' => $childId, 'depth' => $depth + 1, 'isTop' => false])
+                @endforeach
+            </ul>
+        @endif
     </li>
 @endif

@@ -36,6 +36,7 @@ import './task-board';
 import './theme-color';
 import './theme-transition';
 import './top-bar';
+import './team-chart';
 import './tour';
 import './unsaved';
 

@@ -1,0 +1,197 @@
+/* The team chart (HR, /hr/team): ID cards on a pannable canvas joined by connector lines.
+   Own classes in @layer components, tokens only. Connectors use logical properties and
+   a symmetrical 50% split, so the same rules draw correctly in right-to-left pages. */
+
+@layer components {
+    .tc-canvas {
+        --tc-card: 8rem;
+        --tc-v: 1.25rem;
+        --tc-line: var(--color-desk-line-2);
+    }
+
+    .tc-canvas.tc-compact {
+        --tc-card: 6rem;
+        --tc-v: 1rem;
+    }
+
+    .tc-canvas [x-cloak] { display: none !important; }
+
+    .tc-viewport {
+        background-image: radial-gradient(circle at center, var(--color-desk-line) 1px, transparent 1px);
+        background-size: 22px 22px;
+        touch-action: none;
+        overscroll-behavior: none;
+        user-select: none;
+    }
+
+    .tc-tree, .tc-children {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .tc-tree { gap: 1.5rem; padding: 1.5rem 3rem 3rem; }
+
+    .tc-node {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .tc-children {
+        position: relative;
+        padding-top: var(--tc-v);
+    }
+
+    /* The drop from a manager's box to the line that joins its reports. */
+    .tc-children::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        inset-inline-start: 50%;
+        height: var(--tc-v);
+        border-inline-start: 1px solid var(--tc-line);
+    }
+
+    .tc-children > .tc-node {
+        padding: var(--tc-v) 0.5rem 0;
+    }
+
+    /* The two halves of the horizontal line across the top of each report. */
+    .tc-children > .tc-node::before,
+    .tc-children > .tc-node::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        width: 50%;
+        border-top: 1px solid var(--tc-line);
+    }
+
+    .tc-children > .tc-node::before { inset-inline-start: 0; }
+    .tc-children > .tc-node::after { inset-inline-end: 0; }
+    .tc-children > .tc-node:first-child::before,
+    .tc-children > .tc-node:last-child::after { border-top-color: transparent; }
+
+    .tc-children > .tc-node > .tc-box::before {
+        content: '';
+        position: absolute;
+        top: calc(var(--tc-v) * -1);
+        height: var(--tc-v);
+        inset-inline-start: 50%;
+        border-inline-start: 1px solid var(--tc-line);
+    }
+
+    .tc-box {
+        position: relative;
+        border: 1px solid var(--color-desk-line);
+        border-radius: 0.75rem;
+        background: var(--color-paper);
+        padding: 0.5rem;
+        box-shadow: 0 1px 2px rgb(65 64 66 / 12%);
+    }
+
+    .tc-people {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        max-width: calc(var(--tc-card) * 3 + 1rem);
+    }
+
+    .tc-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: var(--tc-card);
+        overflow: hidden;
+        border: 1px solid var(--color-desk-line);
+        border-radius: 0.5rem;
+        background: var(--color-paper);
+        text-align: center;
+        color: var(--color-desk-ink);
+        transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    a.tc-card:hover { border-color: var(--color-desk-ink-3); transform: translateY(-2px); }
+    a.tc-card:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+    .tc-card--vacant { border-style: dashed; background: color-mix(in srgb, var(--color-sunk) 60%, var(--color-paper)); }
+
+    .tc-photo {
+        position: relative;
+        aspect-ratio: 1;
+        background: var(--color-sunk);
+    }
+
+    .tc-photo::before {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        top: 0;
+        z-index: 1;
+        height: 0.25rem;
+        background: var(--color-brand);
+    }
+
+    .tc-card--vacant .tc-photo::before { background: var(--color-status-warn); }
+
+    .tc-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .tc-photo-empty {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-desk-ink-3);
+    }
+
+    .tc-info { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.5rem 0.375rem 0.625rem; }
+
+    .tc-name { font-size: 0.8125rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+    .tc-title { margin-top: 0.25rem; font-size: 0.6875rem; font-weight: 600; line-height: 1.25; color: var(--color-desk-ink-2); }
+    .tc-meta { font-size: 0.625rem; line-height: 1.25; letter-spacing: 0.02em; text-transform: uppercase; color: var(--color-desk-ink-3); }
+
+    .tc-compact .tc-name { font-size: 0.6875rem; }
+    .tc-compact .tc-title { font-size: 0.625rem; }
+    .tc-compact .tc-meta { font-size: 0.5625rem; }
+    .tc-compact .tc-info { padding: 0.375rem 0.25rem 0.5rem; }
+
+    .tc-hire {
+        margin-top: 0.375rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        color: var(--color-desk-ink);
+    }
+
+    .tc-hire:hover { color: var(--color-brand-ink); }
+
+    .tc-toggle {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+        border-radius: 0.375rem;
+        background: var(--color-sunk);
+        padding: 0.375rem 0.5rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: var(--color-desk-ink-2);
+    }
+
+    .tc-toggle:hover { color: var(--color-brand-ink); }
+    .tc-toggle:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tc-card { transition: none; }
+        a.tc-card:hover { transform: none; }
+    }
+}

@@ -11,6 +11,7 @@ use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Hr\Enums\ContractType as ContractTypeEnum;
 use Modules\Hr\Models\Contract;
+use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\MailList;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Employees\HrAccess;
@@ -66,7 +67,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.team')] class extends 
     /**
      * The positions in view and who holds them.
      *
-     * @return array{positions: \Illuminate\Support\Collection<int, Position>, children: array<int, list<int>>, roots: list<int>, holders: array<int, list<array{name: string, username: ?string}>>}
+     * @return array{positions: \Illuminate\Support\Collection<int, Position>, children: array<int, list<int>>, roots: list<int>, holders: array<int, list<array{name: string, first: string, last: string, username: ?string, avatar: string}>>}
      */
     #[Computed]
     public function chart(): array
@@ -142,7 +143,13 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.team')] class extends 
             ->with('employee:id,first_name_en,last_name_en,first_name_ar,last_name_ar,username')
             ->get()
             ->each(function (Contract $contract) use (&$holders): void {
-                $holders[$contract->position_id][] = ['name' => (string) $contract->employee?->name, 'username' => $contract->employee?->username];
+                $holders[$contract->position_id][] = [
+                    'name' => (string) $contract->employee?->name,
+                    'first' => (string) $contract->employee?->first_name,
+                    'last' => (string) $contract->employee?->last_name,
+                    'username' => $contract->employee?->username,
+                    'avatar' => Employee::avatarUrl($contract->employee_id),
+                ];
             });
 
         return ['positions' => $positions, 'children' => $children, 'roots' => $roots, 'holders' => $holders];
@@ -247,10 +254,6 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.team')] class extends 
     @if ($chart['roots'] === [])
         <x-ui.empty-state icon="users" :heading="__('hr_positions.team.empty_heading')" :body="__('hr_positions.team.empty_body')" />
     @else
-        <ul class="flex flex-col gap-2" role="tree" data-team-chart>
-            @foreach ($chart['roots'] as $rootId)
-                @include('hr::pages.positions._team-node', ['nodeId' => $rootId, 'depth' => 0])
-            @endforeach
-        </ul>
+        @include('hr::pages.positions._team-canvas')
     @endif
 </x-desk.register>
