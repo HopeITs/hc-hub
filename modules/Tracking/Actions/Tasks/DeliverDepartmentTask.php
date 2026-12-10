@@ -203,7 +203,7 @@ final class DeliverDepartmentTask
     private function allowedFileTypes(array $kinds): array
     {
         if (in_array(DeliverableKind::File, $kinds, true)) {
-            return array_values(FileType::values());
+            return FileType::values();
         }
 
         if (in_array(DeliverableKind::Photos, $kinds, true)) {

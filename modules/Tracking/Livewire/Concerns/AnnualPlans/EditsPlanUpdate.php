@@ -40,6 +40,9 @@ use Modules\Tracking\Support\PlanExecution;
  * @property-read CarbonImmutable $monthStart
  * @property-read PlanExecution $execution
  * @property-read PlanUpdate|null $record
+ * @property-read string $mode
+ * @property-read list<array{item: ActivityPlanItem, batch: ActivityPlanBatch, index: int}> $rows
+ * @property-read list<CarbonImmutable> $mondays
  */
 trait EditsPlanUpdate
 {
@@ -163,8 +166,8 @@ trait EditsPlanUpdate
     public function mountEditsPlanUpdate(): void
     {
         $this->loadDraft();
-        $this->accountability = (string) ($this->record?->accountability ?? '');
-        $this->pmNote = (string) ($this->record?->program_manager_note ?? '');
+        $this->accountability = (string) ($this->record->accountability ?? '');
+        $this->pmNote = (string) ($this->record->program_manager_note ?? '');
     }
 
     // ---- project manager --------------------------------------------------------
@@ -360,7 +363,7 @@ trait EditsPlanUpdate
         $weeks = [];
         $numbers = [];
 
-        foreach ($update?->weeks ?? [] as $week) {
+        foreach ($update->weeks ?? [] as $week) {
             $weeks[$week->activity_plan_batch_id.'|'.$week->week->toDateString()] = [
                 'status' => $week->status->value,
                 'reason' => (string) $week->reason,
@@ -368,16 +371,16 @@ trait EditsPlanUpdate
             ];
         }
 
-        foreach ($update?->numbers ?? [] as $number) {
+        foreach ($update->numbers ?? [] as $number) {
             $numbers[$number->activity_plan_batch_id] = (string) $number->done_count;
         }
 
         $this->draft = [
             'weeks' => $weeks,
             'numbers' => $numbers,
-            'activities_implemented' => (string) ($update?->activities_implemented ?? ''),
-            'challenges' => (string) ($update?->challenges ?? ''),
-            'next_month' => (string) ($update?->next_month ?? ''),
+            'activities_implemented' => (string) ($update->activities_implemented ?? ''),
+            'challenges' => (string) ($update->challenges ?? ''),
+            'next_month' => (string) ($update->next_month ?? ''),
             'males' => $update?->males === null ? '' : (string) $update->males,
             'females' => $update?->females === null ? '' : (string) $update->females,
             'with_disability' => $update?->with_disability === null ? '' : (string) $update->with_disability,

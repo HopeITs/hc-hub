@@ -32,19 +32,19 @@ final class UsersCard extends PageCard
         // active and good share one grey in both themes, so neighbouring segments step through distinct greys instead.
         $tones = ['active', 'warn', 'neutral', 'active'];
 
-        return $this->parts(Role::query()->withCount('users')->orderByDesc('users_count')->limit(4)->get()
+        return $this->parts(array_values(Role::query()->withCount('users')->orderByDesc('users_count')->limit(4)->get()
             ->values()
             ->map(fn (Role $role, int $i): array => ['label' => (string) $role->name, 'count' => (int) $role->users_count, 'tone' => $tones[$i] ?? 'neutral'])
-            ->all());
+            ->all()));
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $tones = ['active', 'warn', 'neutral'];
-        $faces = User::query()->orderByName()->limit(5)->get()->map(fn (User $person): array => [
+        $faces = array_values(User::query()->orderByName()->limit(5)->get()->map(fn (User $person): array => [
             'label' => $this->initials($person->name !== '' ? $person->name : $person->email),
             'tone' => 'tone-'.($person->id % 6),
-        ])->all();
+        ])->all());
 
         return [
             'kind' => 'faces',
@@ -52,8 +52,8 @@ final class UsersCard extends PageCard
             'caption' => (string) __('desk-workspace.card.figure.accounts'),
             'tone' => 'active',
             'faces' => $faces,
-            'items' => Role::query()->withCount('users')->orderByDesc('users_count')->limit(3)->get()->values()
-                ->map(fn (Role $role, int $i): array => ['label' => (string) $role->name, 'value' => $this->number((int) $role->users_count), 'tone' => $tones[$i] ?? 'neutral'])->all(),
+            'items' => array_values(Role::query()->withCount('users')->orderByDesc('users_count')->limit(3)->get()->values()
+                ->map(fn (Role $role, int $i): array => ['label' => (string) $role->name, 'value' => $this->number((int) $role->users_count), 'tone' => $tones[$i] ?? 'neutral'])->all()),
         ];
     }
 

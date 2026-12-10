@@ -35,6 +35,7 @@ use Modules\Tracking\Models\Proposal;
  * so a tampered payload cannot file the agreement against another record.
  *
  * @property-read string|null $agreementDeleteBlocker  #[Computed] agreementDeleteBlocker()
+ * @property-read Collection<int, Proposal> $proposalOptions  #[Computed] proposalOptions()
  */
 trait ManagesAgreementForm
 {
@@ -182,7 +183,7 @@ trait ManagesAgreementForm
 
         return $status === null || $status->isApprovedByDonor()
             ? null
-            : __('funding_agreements.proposal_status_inconsistent_with_agreement');
+            : (string) __('funding_agreements.proposal_status_inconsistent_with_agreement');
     }
 
     /**
@@ -212,8 +213,11 @@ trait ManagesAgreementForm
 
     public function removeInstallment(int $index): void
     {
-        unset($this->installments[$index]);
-        $this->installments = array_values($this->installments);
+        $this->installments = array_values(array_filter(
+            $this->installments,
+            fn (int $position): bool => $position !== $index,
+            ARRAY_FILTER_USE_KEY,
+        ));
         $this->confirmInstallmentSum = false;
     }
 
@@ -256,7 +260,7 @@ trait ManagesAgreementForm
         }
 
         $this->budget = $proposal->requested_budget === null ? '' : (string) $proposal->requested_budget;
-        $this->agreementCurrency = $proposal->requested_currency?->value ?? 'USD';
+        $this->agreementCurrency = $proposal->requested_currency->value ?? 'USD';
         unset($this->agreementDonorName);
     }
 
@@ -319,10 +323,10 @@ trait ManagesAgreementForm
         $this->budget = (string) $agreement->budget;
         $this->agreementCurrency = $agreement->currency->value;
         $this->externalProjectNumber = $agreement->external_project_number ?? '';
-        $this->installments = $agreement->installments()
+        $this->installments = array_values($agreement->installments()
             ->get(['id', 'funding_agreement_id', 'sequence', 'amount', 'scheduled_date'])
             ->map(fn ($installment): array => ['amount' => (string) $installment->amount, 'scheduled_date' => $installment->scheduled_date->toDateString()])
-            ->all();
+            ->all());
         $this->confirmInstallmentSum = false;
         unset($this->agreementDonorName, $this->agreementStatusWarning, $this->agreementProposalLabel, $this->proposalOptions);
         $this->showAgreementModal = true;
@@ -421,12 +425,12 @@ trait ManagesAgreementForm
     {
         $rows = [];
 
-        foreach (array_values($this->installments) as $index => $row) {
+        foreach ($this->installments as $index => $row) {
             $rows[] = [
                 'sequence' => $index + 1,
-                'amount' => trim((string) ($row['amount'] ?? '')),
+                'amount' => trim((string) $row['amount']),
                 'currency' => $currency,
-                'scheduled_date' => trim((string) ($row['scheduled_date'] ?? '')),
+                'scheduled_date' => trim((string) $row['scheduled_date']),
             ];
         }
 

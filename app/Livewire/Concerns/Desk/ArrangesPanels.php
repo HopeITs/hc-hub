@@ -33,7 +33,7 @@ trait ArrangesPanels
 
         $panels = app(Panels::class);
 
-        $this->storeLayout(array_map(fn (array $entry): array => $entry['panel'] === $panel ? $panels->sized($panel, $size, Panels::Sizes[$size], $entry['rows'] ?? null) : $entry, $this->layout));
+        $this->storeLayout(array_map(fn (array $entry): array => $entry['panel'] === $panel ? $panels->sized($panel, $size, Panels::Sizes[$size], $entry['rows']) : $entry, $this->layout));
     }
 
     /**
@@ -190,7 +190,7 @@ trait ArrangesPanels
 
         $layout = $this->layout;
         array_splice($layout, max(0, min($position, count($layout))), 0, [app(Panels::class)->sized($panel, isset(Panels::Sizes[$size]) ? $size : $library[$panel]['size'], $cols, $rows)]);
-        $this->storeLayout(array_values($layout));
+        $this->storeLayout($layout);
     }
 
     /**

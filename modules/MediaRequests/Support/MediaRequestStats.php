@@ -132,7 +132,7 @@ final class MediaRequestStats
      */
     private function createdByType(?CarbonInterface $since): array
     {
-        return MediaRequest::query()
+        $rows = MediaRequest::query()
             ->when($since, fn ($query) => $query->where('created_at', '>=', $since))
             ->selectRaw('service, type, COUNT(*) AS n')
             ->groupBy('service', 'type')
@@ -145,6 +145,8 @@ final class MediaRequestStats
                 'count' => (int) $row->getAttribute('n'),
             ])
             ->all();
+
+        return array_values($rows);
     }
 
     /**
@@ -321,6 +323,6 @@ final class MediaRequestStats
     {
         arsort($counts);
 
-        return array_values(array_map(fn (string $key, int $count): array => ['key' => $key, 'count' => $count], array_keys($counts), $counts));
+        return array_map(fn (string $key, int $count): array => ['key' => $key, 'count' => $count], array_keys($counts), $counts);
     }
 }

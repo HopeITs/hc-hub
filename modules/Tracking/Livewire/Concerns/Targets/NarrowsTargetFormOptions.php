@@ -158,7 +158,7 @@ trait NarrowsTargetFormOptions
             ->get();
         $labels = ProposalLocation::placeLabels($rows);
 
-        return $rows->map(fn (ProposalLocation $row): array => ['id' => $row->id, 'label' => $labels[$row->id]])->values()->all();
+        return array_values($rows->map(fn (ProposalLocation $row): array => ['id' => $row->id, 'label' => $labels[$row->id]])->all());
     }
 
     /**
@@ -191,13 +191,12 @@ trait NarrowsTargetFormOptions
         $rows = ProposalLocation::query()->with(['proposal:id,name', 'program'])->get();
         $labels = ProposalLocation::placeLabels($rows);
 
-        return $rows
+        return array_values($rows
             ->sortBy(fn (ProposalLocation $row): string => ($row->proposal->name ?? '').' '.$labels[$row->id])
             ->map(fn (ProposalLocation $row): array => [
                 'id' => $row->id,
                 'label' => ($row->proposal->name ?? '').' · '.$labels[$row->id],
             ])
-            ->values()
-            ->all();
+            ->all());
     }
 }

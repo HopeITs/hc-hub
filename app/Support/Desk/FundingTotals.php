@@ -20,7 +20,7 @@ use Modules\Tracking\Models\TransfersTracking;
 final class FundingTotals
 {
     /**
-     * @return array{committed: Collection<string, mixed>, received: Collection<string, mixed>, pending: Collection<string, object>}
+     * @return array{committed: Collection<int|string, mixed>, received: Collection<int|string, mixed>, pending: Collection<int|string, TransfersTracking>}
      */
     public static function read(): array
     {

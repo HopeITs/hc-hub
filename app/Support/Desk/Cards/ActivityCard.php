@@ -38,7 +38,7 @@ final class ActivityCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $today = CarbonImmutable::today();
         $counts = $this->visibleTo($user)->where('created_at', '>=', $today->subDays(13))->toBase()
@@ -50,12 +50,12 @@ final class ActivityCard extends PageCard
             'big' => $this->number((int) ($counts[$today->toDateString()] ?? 0)),
             'caption' => (string) __('desk-workspace.card.figure.today'),
             'tone' => 'active',
-            'items' => collect(range(13, 0))->map(function (int $back) use ($today, $counts, $most): array {
+            'items' => array_values(collect(range(13, 0))->map(function (int $back) use ($today, $counts, $most): array {
                 $day = $today->subDays($back);
                 $count = (int) ($counts[$day->toDateString()] ?? 0);
 
                 return ['label' => $day->translatedFormat('D j M'), 'value' => (string) $count, 'share' => $this->share($count, $most), 'tone' => 'active', 'on' => $back === 0];
-            })->all(),
+            })->all()),
         ];
     }
 

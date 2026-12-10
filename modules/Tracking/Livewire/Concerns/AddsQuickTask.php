@@ -27,6 +27,8 @@ use Modules\Tracking\Models\Task;
  * field listing every place in the program (the program itself and its
  * projects), pre-filled with quickTaskTarget(), so it is
  * always visible where the new task will land.
+ *
+ * @property-read array{program: array{id: int, name: string}, projects: list<array{id: int, name: string}>}|null $quickTaskPlaces  #[Computed] quickTaskPlaces()
  */
 trait AddsQuickTask
 {

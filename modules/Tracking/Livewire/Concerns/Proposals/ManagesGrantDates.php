@@ -49,8 +49,8 @@ trait ManagesGrantDates
         Gate::authorize('update', $proposal);
 
         $this->resetValidation();
-        $this->grantDateBegin = ($proposal->actual_date_begin ?? $proposal->planned_date_begin)?->toDateString() ?? '';
-        $this->grantDateEnd = $proposal->planned_date_end?->toDateString() ?? '';
+        $this->grantDateBegin = ($proposal->actual_date_begin ?? $proposal->planned_date_begin)->toDateString();
+        $this->grantDateEnd = $proposal->planned_date_end->toDateString();
         $this->showGrantDatesModal = true;
     }
 

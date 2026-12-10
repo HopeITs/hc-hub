@@ -40,7 +40,7 @@ final class ReportsCard extends PageCard
         ], ReportStatus::cases()));
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $counts = Report::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $late = Report::query()->overdue()->count();
@@ -73,8 +73,8 @@ final class ReportsCard extends PageCard
                 return $this->shaped(
                     $this->row(
                         'rp-'.$report->id,
-                        (string) ($report->planIndicator?->indicator?->name ?? '—'),
-                        (string) ($report->planIndicator?->project?->name ?? ''),
+                        (string) ($report->planIndicator?->indicator->name ?? '—'),
+                        (string) ($report->planIndicator?->project->name ?? ''),
                         $badge,
                         route('reports.show', $report),
                     ),

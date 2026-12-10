@@ -149,7 +149,7 @@ trait ManagesProgramTasks
         $newStatus = TaskStatus::tryFrom($status);
         $task = $newStatus === null ? null : $this->programTask($taskId);
 
-        if ($task === null || $newStatus === null) {
+        if ($task === null) {
             return;
         }
 
@@ -175,7 +175,7 @@ trait ManagesProgramTasks
         $newPriority = TaskPriority::tryFrom($priority);
         $task = $newPriority === null ? null : $this->programTask($taskId);
 
-        if ($task === null || $newPriority === null) {
+        if ($task === null) {
             return;
         }
 

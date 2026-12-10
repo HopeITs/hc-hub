@@ -49,8 +49,8 @@ final class WorkingHours
                 continue;
             }
 
-            $start = max($day->copy()->setTime($startHour, $startMinute)->timestamp, $from->timestamp);
-            $end = min($day->copy()->setTime($endHour, $endMinute)->timestamp, $to->timestamp);
+            $start = max($day->copy()->setTime($startHour, $startMinute)->getTimestamp(), $from->getTimestamp());
+            $end = min($day->copy()->setTime($endHour, $endMinute)->getTimestamp(), $to->getTimestamp());
             $minutes += max(0, intdiv($end - $start, 60));
         }
 

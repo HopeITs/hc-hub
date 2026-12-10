@@ -21,6 +21,8 @@ use Modules\Tracking\Models\ProposalLocation;
  *
  * Rows are always read through the proposal's own relation, so an id the
  * browser invents is ignored. Used by a page that provides forgetReadings().
+ *
+ * @property-read list<array{id: int, cityId: int, fillable: bool}> $centerFillRows  #[Computed] centerFillRows()
  */
 trait FillsProposalCenters
 {
@@ -59,7 +61,7 @@ trait FillsProposalCenters
     #[Computed]
     public function centerFillRows(): array
     {
-        return $this->proposal->locations()
+        return array_values($this->proposal->locations()
             ->with('centers')
             ->orderBy('sort')
             ->orderBy('id')
@@ -68,7 +70,7 @@ trait FillsProposalCenters
                 'id' => $row->id,
                 'cityId' => (int) $row->city_id,
                 'fillable' => $this->isFillableLocation($row),
-            ])->all();
+            ])->all());
     }
 
     /**
@@ -150,10 +152,10 @@ trait FillsProposalCenters
 
             if ($this->isFillableLocation($row) && isset($this->centerFill[$row->id])) {
                 $fill = $this->centerFill[$row->id];
-                $cityWide = (bool) ($fill['city_wide'] ?? false);
+                $cityWide = $fill['city_wide'];
 
                 $payload['city_wide'] = $cityWide;
-                $payload['center_ids'] = $cityWide ? [] : array_values(array_map('strval', (array) ($fill['center_ids'] ?? [])));
+                $payload['center_ids'] = $cityWide ? [] : array_map('strval', $fill['center_ids']);
             }
 
             $locations[] = $payload;
@@ -162,8 +164,8 @@ trait FillsProposalCenters
         app(SaveProposal::class)->handle($proposal, [
             'name' => $proposal->name,
             'donorId' => $proposal->donor_id,
-            'plannedDateBegin' => $proposal->planned_date_begin?->toDateString(),
-            'plannedDateEnd' => $proposal->planned_date_end?->toDateString(),
+            'plannedDateBegin' => $proposal->planned_date_begin->toDateString(),
+            'plannedDateEnd' => $proposal->planned_date_end->toDateString(),
             'notes' => $proposal->notes,
             'locations' => $locations,
         ], auth()->user());

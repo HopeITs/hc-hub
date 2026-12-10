@@ -53,8 +53,8 @@ final class StrategiesCard extends PageCard
             'caption' => (string) __($current !== null ? 'desk-workspace.card.figure.in_force' : 'desk-workspace.card.figure.strategies'),
             'tone' => 'good',
             'now' => $at($year + now()->dayOfYear / 366),
-            'ticks' => collect(range($first, $last, $step))->map(fn (int $tick): array => ['label' => (string) $tick, 'at' => $at($tick)])->all(),
-            'items' => $strategies->map(fn (Strategy $strategy): array => [
+            'ticks' => array_values(collect(range($first, $last, $step))->map(fn (int $tick): array => ['label' => (string) $tick, 'at' => $at($tick)])->all()),
+            'items' => array_values($strategies->map(fn (Strategy $strategy): array => [
                 'label' => $strategy->start_year.'–'.$strategy->end_year,
                 'from' => $at($strategy->start_year),
                 'to' => $at($strategy->end_year + 1),
@@ -63,7 +63,7 @@ final class StrategiesCard extends PageCard
                     $strategy->end_year < $year => 'neutral',
                     default => 'good',
                 },
-            ])->all(),
+            ])->all()),
         ];
     }
 

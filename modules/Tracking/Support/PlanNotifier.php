@@ -129,7 +129,7 @@ final class PlanNotifier
     {
         $sent = 0;
         $actor ??= $plan->submitted_by === null ? null : User::query()->find($plan->submitted_by);
-        $stamp = $plan->submitted_at?->timestamp ?? 0;
+        $stamp = $plan->submitted_at->timestamp ?? 0;
 
         foreach (self::recipients($plan, null, ['meal']) as $user) {
             if ($user->id === $actor?->id || ! Cache::add("plan-review-waiting:{$plan->id}:{$stamp}:{$user->id}", true, now()->addDays(120))) {

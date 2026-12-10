@@ -108,7 +108,7 @@ final class SaveActivity
         return app(SaveResult::class)->handle($activity, [
             'statement' => $activity->statement,
             'type' => $activity->type->value,
-            'activity_kind' => $activity->activity_kind?->value ?? 'continuous',
+            'activity_kind' => $activity->activity_kind->value ?? 'continuous',
             'checkout_period' => $activity->checkout_period->value,
             'program_id' => (string) ($activity->program_id ?? ''),
             'parent_id' => (string) ($activity->parent_id ?? ''),

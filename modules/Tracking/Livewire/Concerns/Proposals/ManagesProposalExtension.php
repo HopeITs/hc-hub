@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Modules\Tracking\Actions\Proposals\ExtendProposal;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\StatusNoteKind;
@@ -34,6 +35,7 @@ trait ManagesProposalExtension
 
     public string $extensionReason = '';
 
+    /** @var TemporaryUploadedFile|null */
     public $extensionFile = null;
 
     /**

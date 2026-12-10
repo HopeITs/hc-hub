@@ -35,7 +35,7 @@ final class ActivitySearch
      * A where-closure: rows where every typed word is found somewhere in the
      * entry. People and wording are looked up once per word, ahead of the query.
      *
-     * @return Closure(EloquentBuilder<*>|QueryBuilder): void
+     * @return Closure(EloquentBuilder<*>): void
      */
     public static function matching(string $search): Closure
     {
@@ -47,11 +47,11 @@ final class ActivitySearch
             $events[$word] = self::eventsSaying($word);
         }
 
-        return Like::everyWord($search, fn (EloquentBuilder|QueryBuilder $query, string $word) => $query
+        return Like::everyWord($search, fn (EloquentBuilder $query, string $word) => $query
             ->where(Like::word('event', $word))
             ->orWhere(self::propertiesContain($word))
-            ->when(($actorIds[$word] ?? []) !== [], fn (EloquentBuilder|QueryBuilder $query) => $query->orWhereIn('actor_id', $actorIds[$word]))
-            ->when(($events[$word] ?? []) !== [], fn (EloquentBuilder|QueryBuilder $query) => $query->orWhereIn('event', $events[$word])));
+            ->when(($actorIds[$word] ?? []) !== [], fn (EloquentBuilder $query) => $query->orWhereIn('actor_id', $actorIds[$word]))
+            ->when(($events[$word] ?? []) !== [], fn (EloquentBuilder $query) => $query->orWhereIn('event', $events[$word])));
     }
 
     /**
@@ -98,7 +98,7 @@ final class ActivitySearch
      * case-sensitive collation, so an English word is compared lower-cased
      * (an Arabic word is already folded and lower-cased by Like::word()).
      *
-     * @return Closure(EloquentBuilder<*>|QueryBuilder): void
+     * @return Closure(EloquentBuilder<*>): void
      */
     private static function propertiesContain(string $word): Closure
     {

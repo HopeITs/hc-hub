@@ -256,8 +256,8 @@ final class SaveProposal
         return [
             'name' => $proposal->name,
             'donorId' => $proposal->donor_id,
-            'plannedDateBegin' => $proposal->planned_date_begin?->toDateString(),
-            'plannedDateEnd' => $proposal->planned_date_end?->toDateString(),
+            'plannedDateBegin' => $proposal->planned_date_begin->toDateString(),
+            'plannedDateEnd' => $proposal->planned_date_end->toDateString(),
             'notes' => $proposal->notes,
             // Read as the stored pair so a request that sends only one of them validates; a
             // reader without money never has them compared or written (canSeeMoney()).
@@ -284,8 +284,8 @@ final class SaveProposal
 
         $pairs = [
             'name' => [trim((string) $proposal->name), trim((string) $input['name'])],
-            'plannedDateBegin' => [$proposal->planned_date_begin?->toDateString(), $date($input['plannedDateBegin'] ?? null)],
-            'plannedDateEnd' => [$proposal->planned_date_end?->toDateString(), $date($input['plannedDateEnd'] ?? null)],
+            'plannedDateBegin' => [$proposal->planned_date_begin->toDateString(), $date($input['plannedDateBegin'] ?? null)],
+            'plannedDateEnd' => [$proposal->planned_date_end->toDateString(), $date($input['plannedDateEnd'] ?? null)],
             'notes' => [$text($proposal->notes), $text($input['notes'] ?? null)],
         ];
 

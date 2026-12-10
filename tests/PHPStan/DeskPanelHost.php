@@ -9,6 +9,7 @@ use App\Livewire\Concerns\Dashboard\ReadsDashboardAttention;
 use App\Livewire\Concerns\Dashboard\ReadsDashboardWork;
 use App\Livewire\Concerns\Desk\IsDeskPanel;
 use App\Livewire\Concerns\Desk\ReadsDeskAgenda;
+use App\Livewire\Concerns\Desk\ReadsDeskOverdue;
 use Livewire\Component;
 
 /**
@@ -23,4 +24,5 @@ abstract class DeskPanelHost extends Component
     use ReadsDashboardAttention;
     use ReadsDashboardWork;
     use ReadsDeskAgenda;
+    use ReadsDeskOverdue;
 }

@@ -49,7 +49,7 @@ class BackfillProjectMembers extends Command
         $this->components->info($apply ? 'Applying the inferred project teams.' : 'Dry run: nothing will be written.');
 
         $projects = Project::query()->orderBy('id')->get(['id', 'name', 'status', 'owner_employee_id']);
-        $evidence = $this->evidence($projects->pluck('id')->all());
+        $evidence = $this->evidence(array_values($projects->map(fn (Project $project): int => $project->id)->all()));
         $activeEmployees = collect(app(EmployeeLookup::class)->activeIds())->flip();
         $names = collect(app(EmployeeRecipients::class)->names($this->employeeIdsIn($projects, $evidence)))->map(fn (array $name): string => $name['en']);
         $open = ProjectMember::query()->current()->get(['project_id', 'employee_id', 'role'])
@@ -193,7 +193,7 @@ class BackfillProjectMembers extends Command
      */
     private function writeReport(array $lines, bool $apply): string
     {
-        $handle = fopen('php://temp', 'r+');
+        $handle = fopen('php://temp', 'r+') ?: throw new \RuntimeException('Cannot open a temporary stream for the report.');
         fputcsv($handle, ['project_id', 'project', 'project_status', 'employee_id', 'employee', 'role', 'evidence', 'outcome', 'review'], escape: '\\');
 
         foreach ($lines as $line) {

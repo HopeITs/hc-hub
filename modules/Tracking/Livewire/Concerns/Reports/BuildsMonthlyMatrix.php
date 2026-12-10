@@ -66,7 +66,8 @@ use stdClass;
  * @property-read array{proposal: ?int, donor: ?int, city: ?int, program: ?int, indicator: ?int, pillar: ?int} $resolvedFilters
  * @property-read ExtractionFilter $extractionFilter
  * @property-read list<CarbonImmutable> $months
- * @property-read array{months: list<CarbonImmutable>, rows: list<array<string, mixed>>, isDonorView: bool} $matrix
+ * @property-read array{months: list<CarbonImmutable>, rows: list<array<string, mixed>>, isDonorView: bool, counts: array{missing: int, waiting: int, current: int}} $matrix
+ * @property-read string $resolvedFocus
  * @property-read array{begin: CarbonImmutable, end: CarbonImmutable}|null $proposalPeriod
  * @property-read bool $hasWholeGrant
  * @property-read string $resolvedView
@@ -209,10 +210,8 @@ trait BuildsMonthlyMatrix
             }
         }
 
-        $counts = ['missing' => 0, 'waiting' => 0, 'current' => 0];
-        foreach ($rows as $row) {
-            $counts[$this->rowFocus($row)]++;
-        }
+        $tally = array_count_values(array_map($this->rowFocus(...), $rows));
+        $counts = ['missing' => $tally['missing'] ?? 0, 'waiting' => $tally['waiting'] ?? 0, 'current' => $tally['current'] ?? 0];
 
         $focus = $this->resolvedFocus;
         if ($focus !== '') {

@@ -16,9 +16,9 @@ use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalAttentionDismissal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\Result;
@@ -41,11 +41,13 @@ use Modules\Tracking\Models\Risk;
  * @property-read Proposal $proposal  #[Computed] proposal()
  * @property-read list<array{key: string, kind: string, date: CarbonImmutable, title: string, detail: string, state: string, days: int, url: string|null, tab: string}> $deadlines  #[Computed] deadlines()
  * @property-read array<string, array{committed: float, received: float, pending: float, unscheduled: float, percent: int, overdue: float, overdueCount: int, failedCount: int, nextDue: CarbonImmutable|null}> $moneyByCurrency  #[Computed] moneyByCurrency()
- * @property-read Collection<int, Project> $projects  #[Computed] projects()
+ * @property-read Collection<int, ProposalLocation> $projects  #[Computed] projects()
  * @property-read Collection<int, PlanIndicator> $targets  #[Computed] targets()
  * @property-read Collection<int, ProposalStatusNote> $statusNotes  #[Computed] statusNotes()
- * @property-read array<int, array{missingNetCount: int}> $agreementMoney  #[Computed] agreementMoney()
- * @property-read list<array{key: string, cat: string, late: bool, text: string, when: string, fix: array{label: string, call?: string, url?: string, go?: bool}|null, section: string}> $attentionItems  #[Computed] attentionItems()
+ * @property-read array<int, array{budget: float, received: float, pending: float, unscheduled: float, overdue: float, overdueCount: int, failedCount: int, foreignCount: int, missingNetCount: int, nextDue: CarbonImmutable|null}> $agreementMoney  #[Computed] agreementMoney()
+ * @property-read list<array{key: string, cat: string, late: bool, text: string, when: string, fix: array<string, string|true>|null, section: string}> $attentionItems  #[Computed] attentionItems()
+ * @property-read bool $canFillCenters  #[Computed] canFillCenters()
+ * @property-read Collection<int, Media> $needAssessments  #[Computed] needAssessments()
  * @property-read list<string> $hiddenAttentionKeys  #[Computed] hiddenAttentionKeys()
  */
 trait ReadsProposalAttention
@@ -153,7 +155,7 @@ trait ReadsProposalAttention
     /**
      * Every item, hidden ones included; the view filters the hidden out.
      *
-     * @return list<array{key: string, cat: string, late: bool, text: string, when: string, fix: array{label: string, call?: string, url?: string, go?: bool}|null, section: string}>
+     * @return list<array{key: string, cat: string, late: bool, text: string, when: string, fix: array<string, string|true>|null, section: string}>
      */
     #[Computed]
     public function attentionItems(): array
@@ -217,7 +219,7 @@ trait ReadsProposalAttention
             $push('agreement-status-inconsistent', 'money', true, __('funding_agreements.proposal_status_inconsistent_with_agreement'), __('proposals.attention.when_mismatch'), null, 'history');
         }
 
-        if ($proposal->donor_id !== null && Donor::query()->pending()->whereKey($proposal->donor_id)->exists()) {
+        if (Donor::query()->pending()->whereKey($proposal->donor_id)->exists()) {
             $push('donor-pending', 'money', false, __('proposals.donor_request_pending'), __('proposals.attention.when_waiting'), null, 'card');
         }
 
@@ -225,7 +227,7 @@ trait ReadsProposalAttention
             $grantEnd = $proposal->effectiveDateEnd() ?? $proposal->planned_date_end;
 
             foreach ($this->projects as $project) {
-                if ($grantEnd !== null && $project->end_date !== null && $project->end_date->gt($grantEnd)) {
+                if ($project->end_date !== null && $project->end_date->gt($grantEnd)) {
                     $over = (int) $grantEnd->diffInDays($project->end_date);
                     $push('project-outrun-'.$project->id, 'projects', true, __('proposals.attention.project_outrun', ['project' => $project->headline(), 'end' => $project->end_date->translatedFormat(__('formats.date')), 'grant' => $grantEnd->translatedFormat(__('formats.date'))]), trans_choice('proposals.attention.days_over', $over, ['count' => $over]), ['label' => __('proposals.attention.fix_open'), 'url' => route('projects.show', $project)], 'card');
                 }
@@ -239,15 +241,15 @@ trait ReadsProposalAttention
             }
 
             foreach ($this->targets as $target) {
-                if ($target->reports->isEmpty() && $proposal->status->isApprovedByDonor() && $proposal->planned_date_begin !== null && $proposal->planned_date_begin->lte($today)) {
-                    $push('unreported-'.$target->id, 'results', true, __('proposals.attention.unreported', ['indicator' => str($target->indicator->name)->limit(50)]), __('proposals.attention.when_unreported'), null, 'logframe');
+                if ($target->reports->isEmpty() && $proposal->status->isApprovedByDonor() && $proposal->planned_date_begin->lte($today)) {
+                    $push('unreported-'.$target->id, 'results', true, __('proposals.attention.unreported', ['indicator' => str($target->indicator->name)->limit(50)->toString()]), __('proposals.attention.when_unreported'), null, 'logframe');
                 }
             }
 
             $framework = $this->attentionFramework();
 
             foreach ($framework['unmeasured'] as $result) {
-                $push('no-indicator-'.$result->id, 'results', true, __('proposals.attention.no_indicator', ['level' => $result->type->label(), 'statement' => str($result->statement)->limit(50)]), __('proposals.attention.when_not_measured'), self::frameworkGo('ind', __('proposals.attention.fix_add_indicator')), 'logframe');
+                $push('no-indicator-'.$result->id, 'results', true, __('proposals.attention.no_indicator', ['level' => $result->type->label(), 'statement' => str($result->statement)->limit(50)->toString()]), __('proposals.attention.when_not_measured'), self::frameworkGo('ind', __('proposals.attention.fix_add_indicator')), 'logframe');
             }
 
             foreach ($framework['happened'] as $risk) {
@@ -259,7 +261,7 @@ trait ReadsProposalAttention
 
         $termEnd = $proposal->effectiveDateEnd() ?? $proposal->planned_date_end;
 
-        if ($isLive && $proposal->actual_date_end === null && $termEnd !== null && $termEnd->lt($today) && $proposal->status->isApprovedByDonor()) {
+        if ($isLive && $proposal->actual_date_end === null && $termEnd->lt($today) && $proposal->status->isApprovedByDonor()) {
             $push('term-over', 'grant', true, __('proposals.attention.term_over'), $whenFor((int) $today->diffInDays($termEnd, false)), $proposal->status === ProposalStatus::Active ? ['label' => __('proposals.extend_proposal'), 'call' => 'openExtensionModal'] : null, 'history');
         }
 
@@ -297,7 +299,7 @@ trait ReadsProposalAttention
     /**
      * The "before it goes to review" items.
      *
-     * @param  callable(string, string, bool, string, string, ?array<string, string>, string): void  $push
+     * @param  callable(string, string, bool, string, string, ?array<string, string|true>, string): void  $push
      * @param  callable(int): string  $whenFor
      */
     private function pushReadinessItems(callable $push, callable $whenFor): void
@@ -306,7 +308,7 @@ trait ReadsProposalAttention
         $before = __('proposals.attention.when_before_review');
 
         if (($returned = $this->returnedFromReview()) !== null) {
-            $push('returned-'.$returned->id, 'ready', true, __('proposals.attention.returned', ['reason' => str((string) $returned->context)->squish()->limit(160)]), __('proposals.attention.when_sent_back'), null, 'status');
+            $push('returned-'.$returned->id, 'ready', true, __('proposals.attention.returned', ['reason' => str((string) $returned->context)->squish()->limit(160)->toString()]), __('proposals.attention.when_sent_back'), null, 'status');
         }
 
         if (! $proposal->isPayroll()) {
@@ -355,7 +357,7 @@ trait ReadsProposalAttention
      */
     private function returnedFromReview(): ?ProposalStatusNote
     {
-        $moves = $this->statusNotes->filter(fn (ProposalStatusNote $note): bool => $note->status !== null)->values();
+        $moves = $this->statusNotes->values();
         $latest = $moves->get(0);
         $previous = $moves->get(1);
 

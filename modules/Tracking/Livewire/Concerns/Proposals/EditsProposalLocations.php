@@ -251,7 +251,7 @@ trait EditsProposalLocations
     {
         $locationId = $this->locations[$index]['location_id'] ?? null;
 
-        if ($locationId === null || $locationId === '' || $this->editingProposalId === null) {
+        if ($locationId === null || $this->editingProposalId === null) {
             return null;
         }
 

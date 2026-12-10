@@ -77,7 +77,7 @@ trait TracksProgramHealth
      * One row per project with everything a tracker checks.
      *
      * @return array<int, array{
-     *     project: Project,
+     *     project: ProposalLocation,
      *     progress: int|null,
      *     elapsed: float|null,
      *     pace: string,
@@ -295,7 +295,6 @@ trait TracksProgramHealth
     protected function programAgreements(SupportCollection $rows): array
     {
         $links = $rows
-            ->filter(fn (ProposalLocation $row): bool => $row->proposal_id !== null)
             ->map(fn (ProposalLocation $row): object => (object) ['project_id' => $row->id, 'proposal_id' => $row->proposal_id])
             ->groupBy('proposal_id');
 

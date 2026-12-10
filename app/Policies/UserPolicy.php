@@ -126,7 +126,7 @@ class UserPolicy
      */
     private function heldPermissionIds(User $user): array
     {
-        return $user->getAllPermissions()->map(fn (SpatiePermission $permission): int => (int) $permission->getKey())->values()->all();
+        return array_values($user->getAllPermissions()->map(fn (SpatiePermission $permission): int => (int) $permission->getKey())->all());
     }
 
     /**

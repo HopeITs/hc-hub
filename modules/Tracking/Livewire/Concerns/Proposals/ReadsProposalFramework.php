@@ -27,8 +27,11 @@ use Modules\Tracking\Models\Risk;
  * targets and reports) and adds risks, assumptions and the activities'
  * statuses in three more queries. Nothing here queries per row.
  *
+ * @phpstan-type IndicatorRow array{id: int, name: string, unit: string|null, target: float|null, actual: float|null, percent: float|null, frequency: string, centres: list<array{name: string, target: float}>, unreported: bool}
+ * @phpstan-type ActivityRow array{id: int, name: string, parent: int|null, mode: string, starts: CarbonImmutable|null, ends: CarbonImmutable|null, status: string, indicators: list<IndicatorRow>}
+ *
  * @property-read Collection<int, Result> $allResults  #[Computed] allResults()
- * @property-read array{results: array<int, array<string, mixed>>, activities: array<int, array<string, mixed>>, roots: list<int>, children: array<int, list<int>>, counts: array<string, int>} $framework  #[Computed] framework()
+ * @property-read array{results: array<int, array<string, mixed>>, activities: array<int, ActivityRow>, roots: list<int>, children: array<int, list<int>>, counts: array<string, int>} $framework  #[Computed] framework()
  */
 trait ReadsProposalFramework
 {
@@ -36,7 +39,7 @@ trait ReadsProposalFramework
     public const LAYERS = ['indicators', 'targets', 'activities', 'risks', 'assumptions'];
 
     /**
-     * @return array{results: array<int, array<string, mixed>>, activities: array<int, array<string, mixed>>, roots: list<int>, children: array<int, list<int>>, counts: array<string, int>}
+     * @return array{results: array<int, array<string, mixed>>, activities: array<int, ActivityRow>, roots: list<int>, children: array<int, list<int>>, counts: array<string, int>}
      */
     #[Computed]
     public function framework(): array
@@ -55,7 +58,7 @@ trait ReadsProposalFramework
         $counts = ['indicators' => 0, 'targets' => 0, 'activities' => 0, 'risks' => 0, 'assumptions' => 0];
 
         foreach ($all as $result) {
-            $indicators = $result->indicators->map(fn (Indicator $indicator): array => $this->describeIndicator($indicator))->values()->all();
+            $indicators = array_values($result->indicators->map(fn (Indicator $indicator): array => $this->describeIndicator($indicator))->all());
 
             if ($result->type === ResultType::Activity) {
                 $activities[$result->id] = $this->describeActivity($result, $indicators, $statuses->get($result->id), $today);
@@ -104,7 +107,7 @@ trait ReadsProposalFramework
     }
 
     /**
-     * @return array{id: int, name: string, unit: string|null, target: float|null, actual: float|null, percent: float|null, frequency: string, centres: list<array{name: string, target: float}>, unreported: bool}
+     * @return IndicatorRow
      */
     private function describeIndicator(Indicator $indicator): array
     {
@@ -118,10 +121,10 @@ trait ReadsProposalFramework
             'actual' => $indicator->progress->last()?->value === null ? null : (float) $indicator->progress->last()->value,
             'percent' => $indicator->percentAchieved(),
             'frequency' => $indicator->frequency->label(),
-            'centres' => $proposalTargets
+            'centres' => array_values($proposalTargets
                 ->filter(fn (PlanIndicator $target): bool => $target->center_id !== null)
-                ->map(fn (PlanIndicator $target): array => ['name' => Center::remembered($target->center_id)?->name ?? '#'.$target->center_id, 'target' => (float) $target->target])
-                ->values()->all(),
+                ->map(fn (PlanIndicator $target): array => ['name' => Center::remembered($target->center_id)->name ?? '#'.$target->center_id, 'target' => (float) $target->target])
+                ->all()),
             'unreported' => $proposalTargets->isNotEmpty() && $proposalTargets->every(fn (PlanIndicator $target): bool => $target->reports->isEmpty()),
         ];
     }
@@ -131,13 +134,13 @@ trait ReadsProposalFramework
      * Done once any project finished it, In progress once any started it,
      * Late when its own end date passed before it was done.
      *
-     * @param  list<array<string, mixed>>  $indicators
+     * @param  list<IndicatorRow>  $indicators
      * @param  \Illuminate\Support\Collection<int, ProjectActivityStatus>|null  $rows
-     * @return array<string, mixed>
+     * @return ActivityRow
      */
     private function describeActivity(Result $result, array $indicators, $rows, CarbonImmutable $today): array
     {
-        $values = collect($rows ?? [])->map(fn (ProjectActivityStatus $row): ?ActivityStatus => $row->status);
+        $values = collect($rows ?? [])->map(fn (ProjectActivityStatus $row): ActivityStatus => $row->status);
         $done = $values->contains(fn (?ActivityStatus $status): bool => in_array($status, [ActivityStatus::Completed, ActivityStatus::Conducted], true));
         $started = $values->contains(fn (?ActivityStatus $status): bool => in_array($status, [ActivityStatus::Started, ActivityStatus::Ongoing], true));
 
@@ -164,7 +167,7 @@ trait ReadsProposalFramework
      * The red chips on a result's header.
      *
      * @param  array<string, mixed>  $result
-     * @param  array<int, array<string, mixed>>  $activities
+     * @param  array<int, ActivityRow>  $activities
      * @return list<string>
      */
     private function issuesOf(array $result, array $activities): array

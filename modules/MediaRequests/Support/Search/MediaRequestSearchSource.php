@@ -7,7 +7,6 @@ namespace Modules\MediaRequests\Support\Search;
 use App\Support\Like;
 use App\Support\Modules\Contracts\SearchSource;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Core\Models\User;
 use Modules\MediaRequests\Models\MediaRequest;
 
@@ -51,7 +50,7 @@ final class MediaRequestSearchSource implements SearchSource
 
         $requests = MediaRequest::query()
             ->visibleTo($user)
-            ->where(Like::everyWord($term, fn (Builder|QueryBuilder $fields, string $word) => $fields
+            ->where(Like::everyWord($term, fn (Builder $fields, string $word) => $fields
                 ->where(Like::word('reference', $word))
                 ->orWhere(Like::word('title', $word)), acrossLayouts: false))
             ->orderByDesc('id')

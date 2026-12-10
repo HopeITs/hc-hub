@@ -6,6 +6,7 @@ namespace App\Support\Notes;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use stdClass;
 
 /**
  * One-off copy of the old HR-only `employee_notes` into the shared tables:
@@ -56,7 +57,7 @@ final class CopyEmployeeNotes
         return $result;
     }
 
-    private function copyNote(object $row, int $userId, string $content): bool
+    private function copyNote(stdClass $row, int $userId, string $content): bool
     {
         $exists = DB::table('notes')
             ->where('author_id', $userId)
@@ -83,7 +84,7 @@ final class CopyEmployeeNotes
         return true;
     }
 
-    private function copyTodo(object $row, int $userId, string $content): bool
+    private function copyTodo(stdClass $row, int $userId, string $content): bool
     {
         $exists = DB::table('user_todos')
             ->where('user_id', $userId)

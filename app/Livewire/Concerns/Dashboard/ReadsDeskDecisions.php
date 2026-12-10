@@ -211,9 +211,9 @@ trait ReadsDeskDecisions
             ->map(fn (ActivityPlan $plan): array => $this->decision(
                 key: 'plan-'.$plan->id,
                 kind: 'plan',
-                title: $plan->proposal?->name ?? '—',
+                title: $plan->proposal->name ?? '—',
                 context: __('desk.decision.plan'),
-                who: $plan->submitter?->name ?? '',
+                who: $plan->submitter->name ?? '',
                 since: $plan->submitted_at,
                 due: null,
                 href: route('activity-plans.show', $plan),
@@ -240,9 +240,9 @@ trait ReadsDeskDecisions
             ->map(fn (ActivityPlan $plan): array => $this->decision(
                 key: 'plan-fix-'.$plan->id,
                 kind: 'plan_fix',
-                title: $plan->proposal?->name ?? '—',
+                title: $plan->proposal->name ?? '—',
                 context: __('desk.decision.plan_fix'),
-                who: $plan->sentBackBy?->name ?? '',
+                who: $plan->sentBackBy->name ?? '',
                 since: $plan->sent_back_at,
                 due: null,
                 href: route('activity-plans.show', $plan),

@@ -22,13 +22,15 @@ use Modules\Tracking\Enums\ProposalStatus;
  * A payroll proposal (D-55b, W-32) has its own, shorter table: it never sits
  * at a concept note or in a review. Its one `concept note` row is the hop
  * SaveProposal makes at creation, in the same transaction.
+ *
+ * @phpstan-type Requirement 'locations'|'locations_complete'|'donor'|'planned_dates'|'budget'|'target_beneficiaries'|'final_report'|'narrative'|'reason'|'reason_min_10'|'effective_date'
  */
 final class ProposalTransitions
 {
     /**
      * from => [to => requirement keys] for project proposals.
      *
-     * @var array<string, array<string, list<string>>>
+     * @var array<string, array<string, list<Requirement>>>
      */
     private const array Map = [
         'concept note' => [
@@ -62,7 +64,7 @@ final class ProposalTransitions
     /**
      * from => [to => requirement keys] for payroll proposals (W-32).
      *
-     * @var array<string, array<string, list<string>>>
+     * @var array<string, array<string, list<Requirement>>>
      */
     private const array PayrollMap = [
         'concept note' => [
@@ -98,7 +100,7 @@ final class ProposalTransitions
     /**
      * The TransitionProposal table of a kind, keyed by status value.
      *
-     * @return array<string, array<string, list<string>>>
+     * @return array<string, array<string, list<Requirement>>>
      */
     public static function map(ProposalKind $kind = ProposalKind::Project): array
     {
@@ -125,7 +127,7 @@ final class ProposalTransitions
      * The requirement keys of one move, or null when TransitionProposal may
      * not make it.
      *
-     * @return list<string>|null
+     * @return list<Requirement>|null
      */
     public static function requirements(ProposalStatus $from, ProposalStatus $to, ProposalKind $kind = ProposalKind::Project): ?array
     {

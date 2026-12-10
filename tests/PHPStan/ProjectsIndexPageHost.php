@@ -11,6 +11,7 @@ use Modules\Tracking\Livewire\Concerns\Projects\FiltersProjectDirectory;
 use Modules\Tracking\Livewire\Concerns\Projects\ManagesProjectForm;
 use Modules\Tracking\Livewire\Concerns\Projects\PresentsProjectDirectory;
 use Modules\Tracking\Livewire\Concerns\Projects\SummarisesProjectFunding;
+use Modules\Tracking\Livewire\Concerns\Projects\UnblocksProjects;
 
 /**
  * Stands in for projects/index, with every trait that page uses.
@@ -27,5 +28,6 @@ abstract class ProjectsIndexPageHost extends Component
     use ManagesProjectForm;
     use PresentsProjectDirectory;
     use SummarisesProjectFunding;
+    use UnblocksProjects;
     use WithPagination;
 }

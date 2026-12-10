@@ -8,7 +8,6 @@ use App\Enums\Locale;
 use App\Support\Like;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Modules\Hr\Models\Employee;
@@ -278,7 +277,7 @@ trait FiltersTaskDirectory
                 'subtasks.taskAssignees.employee:id,first_name_en,last_name_en,first_name_ar,last_name_ar',
             ])
             ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(Like::everyWord($search, fn (Builder|QueryBuilder $query, string $word) => $query
+                $query->where(Like::everyWord($search, fn (Builder $query, string $word) => $query
                     ->where(Like::word('title', $word))
                     ->orWhere(Like::word('description', $word))
                     ->orWhereIn('tasks.id', TaskAssignee::query()->select('task_assignees.task_id')->whereIn('task_assignees.employee_id', Employee::query()->select('employees.id')->whereNameLike($word, false)))));

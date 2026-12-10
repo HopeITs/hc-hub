@@ -55,7 +55,7 @@ class DeskShowcaseSeeder extends Seeder
         Model::unguarded(fn () => Activity::withoutRecording(function (): void {
             $today = CarbonImmutable::today();
             $admins = User::query()->role(config('access-control.administrator_roles', []))->whereNotNull('employee_id')->get();
-            $employees = User::query()->whereNotNull('employee_id')->whereNotIn('id', $admins->pluck('id'))->limit(12)->pluck('employee_id')->map(fn ($id): int => (int) $id)->all();
+            $employees = array_values(User::query()->whereNotNull('employee_id')->whereNotIn('id', $admins->pluck('id'))->limit(12)->pluck('employee_id')->map(fn ($id): int => (int) $id)->all());
             $projects = ProposalLocation::query()->with('centers')->orderBy('id')->limit(12)->get();
             $proposals = Proposal::query()->limit(8)->get();
 
@@ -153,7 +153,7 @@ class DeskShowcaseSeeder extends Seeder
 
             $this->seedDecisionsAndWaiting($admins, $employees, $projects, $underReview, $today);
             $this->seedTransfers($today);
-            $this->seedTargetsBehind($admins->first()?->id ?? $preparer, $today);
+            $this->seedTargetsBehind($admins->first()->id ?? $preparer, $today);
 
             // Installments on agreements that have none.
             foreach (DonorProposal::query()->whereDoesntHave('installments')->limit(6)->get() as $agreement) {
@@ -189,7 +189,7 @@ class DeskShowcaseSeeder extends Seeder
 
         foreach ($admins->values() as $n => $admin) {
             $owned = $projects->slice(6 + $n * 2, 2);
-            ProposalLocation::query()->whereKey($owned->modelKeys())->update(['responsible_employee_id' => $admin->employee_id]);
+            ProposalLocation::query()->whereKey($owned->pluck('id')->all())->update(['responsible_employee_id' => $admin->employee_id]);
 
             // Their proposal reviews still unread by colleagues.
             foreach ($owned as $i => $project) {
@@ -211,17 +211,7 @@ class DeskShowcaseSeeder extends Seeder
                 );
             }
 
-            $tasks = [
-                ['Showcase: Collect the attendance sheets', TaskStatus::InProgress, -6, null, null],
-                ['Showcase: Photograph the new classrooms', TaskStatus::Todo, -2, null, null],
-                ['Showcase: Draft the beneficiary survey', TaskStatus::UnderReview, 1, null, null],
-                ['Showcase: Update the distribution list', TaskStatus::UnderReview, -1, null, null],
-                ['Showcase: Field visit video', TaskStatus::InProgress, 4, TaskKind::MediaDeliverable, DeliveryState::Requested],
-                ['Showcase: Success story photos', TaskStatus::UnderReview, -1, TaskKind::MediaDeliverable, DeliveryState::Delivered],
-                ['Showcase: Donor visit brochure', TaskStatus::InProgress, 9, TaskKind::MediaDeliverable, DeliveryState::Returned],
-                ['Showcase: Budget variance note', TaskStatus::Todo, 6, TaskKind::Financial, null],
-                ['Showcase: Bank statement reconciliation', TaskStatus::InProgress, -3, TaskKind::Financial, null],
-            ];
+            $tasks = $this->showcaseTasks();
 
             foreach ($tasks as $i => [$title, $status, $offset, $kind, $state]) {
                 $title .= " ({$admin->id})";
@@ -251,6 +241,27 @@ class DeskShowcaseSeeder extends Seeder
                 $task->taskAssignees()->create(['employee_id' => $employees[$i % count($employees)]]);
             }
         }
+    }
+
+    /**
+     * The tasks seeded for each administrator: title, status, due offset in
+     * days, kind and delivery state.
+     *
+     * @return list<array{string, TaskStatus, int, TaskKind|null, DeliveryState|null}>
+     */
+    private function showcaseTasks(): array
+    {
+        return [
+            ['Showcase: Collect the attendance sheets', TaskStatus::InProgress, -6, null, null],
+            ['Showcase: Photograph the new classrooms', TaskStatus::Todo, -2, null, null],
+            ['Showcase: Draft the beneficiary survey', TaskStatus::UnderReview, 1, null, null],
+            ['Showcase: Update the distribution list', TaskStatus::UnderReview, -1, null, null],
+            ['Showcase: Field visit video', TaskStatus::InProgress, 4, TaskKind::MediaDeliverable, DeliveryState::Requested],
+            ['Showcase: Success story photos', TaskStatus::UnderReview, -1, TaskKind::MediaDeliverable, DeliveryState::Delivered],
+            ['Showcase: Donor visit brochure', TaskStatus::InProgress, 9, TaskKind::MediaDeliverable, DeliveryState::Returned],
+            ['Showcase: Budget variance note', TaskStatus::Todo, 6, TaskKind::Financial, null],
+            ['Showcase: Bank statement reconciliation', TaskStatus::InProgress, -3, TaskKind::Financial, null],
+        ];
     }
 
     /**

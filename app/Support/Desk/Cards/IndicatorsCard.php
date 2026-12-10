@@ -38,11 +38,11 @@ final class IndicatorsCard extends PageCard
         return $this->parts(array_map(fn (IndicatorMeasure $measure): array => [
             'label' => (string) $measure->label(),
             'count' => (int) ($counts[$measure->value] ?? 0),
-            'tone' => self::Tones[$measure->value] ?? 'neutral',
+            'tone' => self::Tones[$measure->value],
         ], IndicatorMeasure::cases()));
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $all = Indicator::query()->count();
         $withTarget = Indicator::query()->whereNotNull('target')->where('target', '!=', '')->count();
@@ -72,8 +72,8 @@ final class IndicatorsCard extends PageCard
             ->map(fn (Indicator $indicator): array => $this->row(
                 'in-'.$indicator->id,
                 collect([$indicator->code, $indicator->name])->filter()->implode(' · '),
-                (string) ($indicator->project?->name ?? $indicator->result?->statement ?? ''),
-                ['label' => (string) $indicator->measure->label(), 'tone' => self::Tones[$indicator->measure->value] ?? 'neutral'],
+                (string) ($indicator->project->name ?? $indicator->result->statement ?? ''),
+                ['label' => (string) $indicator->measure->label(), 'tone' => self::Tones[$indicator->measure->value]],
                 route('indicators.index', ['inspect' => $indicator->id]),
             ));
     }

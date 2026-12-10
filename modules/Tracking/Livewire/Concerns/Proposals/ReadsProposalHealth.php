@@ -32,7 +32,7 @@ use Modules\Tracking\Models\Task;
  * @property-read Collection<int, DonorProposal> $agreements  #[Computed] agreements()
  * @property-read array<int, array{budget: float, received: float, pending: float, unscheduled: float, overdue: float, overdueCount: int, failedCount: int, foreignCount: int, missingNetCount: int, nextDue: CarbonImmutable|null}> $agreementMoney  #[Computed] agreementMoney()
  * @property-read array<string, array{committed: float, received: float, pending: float, unscheduled: float, percent: int, overdue: float, overdueCount: int, failedCount: int, nextDue: CarbonImmutable|null}> $moneyByCurrency  #[Computed] moneyByCurrency()
- * @property-read Collection<int, Project> $projects  #[Computed] projects()
+ * @property-read Collection<int, ProposalLocation> $projects  #[Computed] projects()
  * @property-read Collection<int, Task> $tasks  #[Computed] tasks()
  * @property-read Collection<int, PlanIndicator> $targets  #[Computed] targets()
  * @property-read \Illuminate\Support\Collection<int, Report> $reports  #[Computed] reports()

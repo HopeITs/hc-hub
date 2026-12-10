@@ -32,7 +32,7 @@ return new class extends Migration
             $table->string('reply', 500)->nullable();
             $table->foreignId('program_id')->nullable()->constrained('programs')->nullOnDelete();
             $table->foreignId('city_id')->nullable()->constrained('cities')->nullOnDelete();
-            $table->foreignId('employee_id')->nullable()->constrained('employees')->nullOnDelete()->comment('Who taught it');
+            $table->foreignId('employee_id')->nullable()->comment('Who taught it')->constrained('employees')->nullOnDelete();
             $table->timestamps();
         });
     }

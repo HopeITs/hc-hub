@@ -174,12 +174,13 @@ trait ReadsProjectDelivery
 
         return $indicators
             ->groupBy(fn (Indicator $indicator): string => $indicator->result->proposal_id === null ? 'program' : 'proposal-'.$indicator->result->proposal_id)
+            ->toBase()
             ->map(fn (Collection $group, string $key): array => [
                 'key' => $key,
                 'proposal' => $group->first()->result->proposal,
                 'indicators' => $group->sortBy(fn (Indicator $indicator): array => [$indicator->result->type->rank(), $indicator->result_id, $indicator->id])->values(),
             ])
-            ->sortBy(fn (array $group): array => [$group['proposal'] === null ? 1 : 0, $group['proposal']?->name ?? ''])
+            ->sortBy(fn (array $group): array => [$group['proposal'] === null ? 1 : 0, $group['proposal']->name ?? ''])
             ->values();
     }
 

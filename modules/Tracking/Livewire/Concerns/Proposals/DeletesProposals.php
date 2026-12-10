@@ -18,6 +18,8 @@ use Modules\Tracking\Support\TargetCounts;
  * guards and the framework clean-up live in DeleteProposal.
  *
  * Used by proposals/index only. The page uses WithPagination (resetPage).
+ *
+ * @property-read Proposal|null $deletingProposal  #[Computed] deletingProposal()
  */
 trait DeletesProposals
 {

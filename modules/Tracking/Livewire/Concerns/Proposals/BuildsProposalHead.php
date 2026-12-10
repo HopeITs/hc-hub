@@ -70,8 +70,8 @@ trait BuildsProposalHead
             // A move the transition table does not open (approved → active
             // happens through the agreement) is not offered at all.
             $why = match (true) {
-                $proposal->isOnHold() => __('proposals.page.why_on_hold'),
-                $next === ProposalStatus::Completed && $proposal->final_report_accepted_on === null => __('proposals.page.why_final_first'),
+                $proposal->isOnHold() => (string) __('proposals.page.why_on_hold'),
+                $next === ProposalStatus::Completed && $proposal->final_report_accepted_on === null => (string) __('proposals.page.why_final_first'),
                 default => null,
             };
 

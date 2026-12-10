@@ -14,7 +14,6 @@ use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -31,7 +30,7 @@ use Modules\Tracking\Support\ProposalLocationRows;
  * @property int $proposalId
  * @property-read Proposal $proposal  #[Computed] proposal()
  * @property-read Collection<int, DonorProposal> $agreements  #[Computed] agreements()
- * @property-read Collection<int, Project> $projects  #[Computed] projects()
+ * @property-read Collection<int, ProposalLocation> $projects  #[Computed] projects()
  * @property-read list<array{id: int, city: string, program: string|null, responsible: string|null, centers: list<string>, fieldWork: bool, status: string, project: string|null}> $locationRows  #[Computed] locationRows()
  * @property-read Collection<int, PlanIndicator> $targets  #[Computed] targets()
  */
@@ -62,7 +61,7 @@ trait ReadsProposalDelivery
 
         $incomplete = array_flip(ProposalLocationRows::incompleteRowIds($this->proposal));
         $cities = City::query()->whereKey($rows->pluck('city_id')->unique()->all())->get()->keyBy('id');
-        $employees = EmployeeProfile::namesByIds($rows->pluck('responsible_employee_id')->filter()->unique()->values()->all());
+        $employees = EmployeeProfile::namesByIds(array_values(array_unique(array_filter($rows->map(fn (ProposalLocation $row): ?int => $row->responsible_employee_id)->all()))));
 
         return array_values($rows->map(function (ProposalLocation $row) use ($incomplete, $cities, $employees): array {
             $status = match (true) {
@@ -74,10 +73,10 @@ trait ReadsProposalDelivery
 
             return [
                 'id' => $row->id,
-                'city' => $cities->get($row->city_id)?->name ?? __('common.unknown_city'),
+                'city' => $cities->get($row->city_id)->name ?? __('common.unknown_city'),
                 'program' => $row->program?->name,
                 'responsible' => $row->responsible_employee_id === null ? null : ($employees[$row->responsible_employee_id] ?? '#'.$row->responsible_employee_id),
-                'centers' => $row->city_wide ? [] : array_map(fn (int $centerId): string => Center::remembered($centerId)?->name ?? '#'.$centerId, $row->centerIds()),
+                'centers' => $row->city_wide ? [] : array_map(fn (int $centerId): string => Center::remembered($centerId)->name ?? '#'.$centerId, $row->centerIds()),
                 'fieldWork' => $row->city_wide,
                 'status' => $status,
                 'project' => $row->project?->name,

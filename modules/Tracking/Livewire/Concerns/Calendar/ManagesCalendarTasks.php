@@ -101,7 +101,7 @@ trait ManagesCalendarTasks
     /**
      * The pickable sources for the currently selected source type.
      *
-     * @return Collection<int, Proposal>|Collection<int, Project>|Collection<int, Program>|Collection<int, Department>
+     * @return Collection<int, Proposal>|Collection<int, ProposalLocation>|Collection<int, Program>|Collection<int, Department>
      */
     #[Computed]
     public function sourceOptions(): Collection

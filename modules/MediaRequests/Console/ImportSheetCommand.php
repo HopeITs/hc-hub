@@ -6,6 +6,7 @@ namespace Modules\MediaRequests\Console;
 
 use App\Models\Activity;
 use App\Support\EmployeeLookup;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -340,7 +341,7 @@ final class ImportSheetCommand extends Command
             ->mapWithKeys(fn (mixed $to, mixed $from): array => [$this->key((string) $from) => (string) $to])->all();
 
         $this->map = [
-            'drop' => array_map(fn (mixed $name): string => $this->key((string) $name), (array) ($map['drop'] ?? [])),
+            'drop' => array_values(array_map(fn (mixed $name): string => $this->key((string) $name), (array) ($map['drop'] ?? []))),
             'people' => $lower($map['people'] ?? []),
             'officers' => $lower($map['officers'] ?? []),
             'programs' => $lower($map['programs'] ?? []),
@@ -570,9 +571,9 @@ final class ImportSheetCommand extends Command
     /**
      * A sheet time in the application's zone, as it is stored.
      */
-    private function stored(Carbon $at): Carbon
+    private function stored(Carbon $at): CarbonImmutable
     {
-        return $at->copy()->setTimezone((string) config('app.timezone'));
+        return CarbonImmutable::instance($at)->setTimezone((string) config('app.timezone'));
     }
 
     /**

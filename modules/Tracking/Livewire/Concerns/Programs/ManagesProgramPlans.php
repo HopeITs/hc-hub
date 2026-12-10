@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
+use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Enums\ResultType;
@@ -22,7 +23,16 @@ use Modules\Tracking\Models\PlanIndicator;
  * Reads the page's annualPlans() (ReadsProgramDelivery) and
  * program(). Targets are read in one query for the picked plan only.
  *
- * @property-read \Illuminate\Database\Eloquent\Collection<int, AnnualPlan> $annualPlans */
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, AnnualPlan> $annualPlans
+ * @property-read Program $program
+ * @property-read list<array{year: int, plan: AnnualPlan|null, targets: int}> $planStripYears  #[Computed] planStripYears()
+ * @property-read int $shownPlanYear  #[Computed] shownPlanYear()
+ * @property-read AnnualPlan|null $shownPlan  #[Computed] shownPlan()
+ * @property-read Collection<int, PlanTargetRow>|null $planTargetRows  #[Computed] planTargetRows()
+ *
+ * @phpstan-type PlanTargetRow array{id: int, indicator_id: int, name: string, is_percent: bool, unit: string|null, result: string|null, level: ResultType|null, project_id: int|null, project: string|null, city: string|null, target: float, achieved: float, percent: float|null, reached: bool, behind: bool, late: int, review: int, drafts: int, approved: int, next: CarbonImmutable|null, late_days: int, status: string}
+ * @phpstan-type PlanBucket array{key: string, label: string, short: string|null, href: string|null, level: ResultType|null, rows: Collection<int, PlanTargetRow>, count: int, late: int, reached: int, progress: int|null, next: CarbonImmutable|null, city: string|null, projects: int}
+ */
 trait ManagesProgramPlans
 {
     /** The tab's filters, in the order the stat cards show them; the first is the default. */
@@ -92,7 +102,7 @@ trait ManagesProgramPlans
         return array_map(function (int $year) use ($plans): array {
             $plan = $plans->get($year);
 
-            return ['year' => $year, 'plan' => $plan, 'targets' => (int) ($plan?->plan_indicators_count ?? 0)];
+            return ['year' => $year, 'plan' => $plan, 'targets' => (int) ($plan->plan_indicators_count ?? 0)];
         }, [$currentYear - 1, $currentYear, $currentYear + 1]);
     }
 
@@ -135,7 +145,7 @@ trait ManagesProgramPlans
      * "Late" is a draft report whose planned date has passed (nobody has
      * submitted it); "review" is a submitted report waiting for approval.
      *
-     * @return Collection<int, array<string, mixed>>|null
+     * @return Collection<int, PlanTargetRow>|null
      */
     #[Computed]
     public function planTargetRows(): ?Collection
@@ -171,54 +181,66 @@ trait ManagesProgramPlans
                 'project.city:id,name_en,name_ar',
             ])
             ->get()
-            ->map(function (PlanIndicator $target) use ($elapsed, $today): array {
-                $goal = (float) $target->target;
-                $achieved = (float) $target->getAttribute('achieved');
-                $percent = $goal > 0 ? $achieved / $goal * 100 : null;
-                $reached = $goal > 0 ? $achieved >= $goal : $achieved > 0;
-                $late = (int) $target->getAttribute('late_count');
-                $review = (int) $target->getAttribute('review_count');
-                $drafts = (int) $target->getAttribute('draft_count');
-                $approved = (int) $target->getAttribute('approved_count');
-                $nextDate = $target->getAttribute('next_date');
-                $next = $nextDate === null ? null : CarbonImmutable::parse($nextDate)->startOfDay();
-                $indicator = $target->indicator;
-
-                return [
-                    'id' => $target->id,
-                    'indicator_id' => $target->indicator_id,
-                    'name' => $indicator?->name ?? __('programs.plans_indicator_removed'),
-                    'is_percent' => $indicator?->measure === IndicatorMeasure::Percentage,
-                    'unit' => $indicator?->measure === IndicatorMeasure::Percentage || blank($indicator?->unit) ? null : $indicator->unit,
-                    'result' => $indicator?->result?->statement,
-                    'level' => $indicator?->result?->type,
-                    'project_id' => $target->project_id,
-                    'project' => $target->project?->name,
-                    'city' => $target->project?->city?->name,
-                    'target' => $goal,
-                    'achieved' => $achieved,
-                    'percent' => $percent,
-                    'reached' => $reached,
-                    'behind' => ! $reached && $percent !== null && $percent + self::PLAN_PACE_GRACE < $elapsed,
-                    'late' => $late,
-                    'review' => $review,
-                    'drafts' => $drafts,
-                    'approved' => $approved,
-                    'next' => $next,
-                    'late_days' => $next !== null && $next->lt($today) ? (int) $next->diffInDays($today) : 0,
-                    'status' => match (true) {
-                        $late > 0 => 'late',
-                        $review > 0 => 'review',
-                        $drafts > 0 => 'draft',
-                        $approved === 0 => 'none',
-                        default => 'approved',
-                    },
-                ];
-            })
+            ->map(fn (PlanIndicator $target): array => $this->planTargetRow($target, $elapsed, $today))
             ->values();
     }
 
-    /** Whether a target row passes a filter (the picked one by default). */
+    /**
+     * One target of the plan as a row: its progress, pace and reporting state.
+     *
+     * @return PlanTargetRow
+     */
+    protected function planTargetRow(PlanIndicator $target, int $elapsed, CarbonImmutable $today): array
+    {
+        $goal = (float) $target->target;
+        $achieved = (float) $target->getAttribute('achieved');
+        $percent = $goal > 0 ? $achieved / $goal * 100 : null;
+        $reached = $goal > 0 ? $achieved >= $goal : $achieved > 0;
+        $late = (int) $target->getAttribute('late_count');
+        $review = (int) $target->getAttribute('review_count');
+        $drafts = (int) $target->getAttribute('draft_count');
+        $approved = (int) $target->getAttribute('approved_count');
+        $nextDate = $target->getAttribute('next_date');
+        $next = $nextDate === null ? null : CarbonImmutable::parse($nextDate)->startOfDay();
+        $indicator = $target->indicator;
+
+        return [
+            'id' => $target->id,
+            'indicator_id' => $target->indicator_id,
+            'name' => (string) ($indicator->name ?? __('programs.plans_indicator_removed')),
+            'is_percent' => $indicator?->measure === IndicatorMeasure::Percentage,
+            'unit' => $indicator?->measure === IndicatorMeasure::Percentage || blank($indicator?->unit) ? null : $indicator->unit,
+            'result' => $indicator?->result?->statement,
+            'level' => $indicator?->result?->type,
+            'project_id' => $target->project_id,
+            'project' => $target->project?->name,
+            'city' => $target->project?->city?->name,
+            'target' => $goal,
+            'achieved' => $achieved,
+            'percent' => $percent,
+            'reached' => $reached,
+            'behind' => ! $reached && $percent !== null && $percent + self::PLAN_PACE_GRACE < $elapsed,
+            'late' => $late,
+            'review' => $review,
+            'drafts' => $drafts,
+            'approved' => $approved,
+            'next' => $next,
+            'late_days' => $next !== null && $next->lt($today) ? (int) $next->diffInDays($today) : 0,
+            'status' => match (true) {
+                $late > 0 => 'late',
+                $review > 0 => 'review',
+                $drafts > 0 => 'draft',
+                $approved === 0 => 'none',
+                default => 'approved',
+            },
+        ];
+    }
+
+    /**
+     * Whether a target row passes a filter (the picked one by default).
+     *
+     * @param  PlanTargetRow  $row
+     */
     public function planTargetPassesFilter(array $row, ?string $filter = null): bool
     {
         return match ($filter ?? $this->planFilter) {
@@ -234,7 +256,7 @@ trait ManagesProgramPlans
      * Everything the tab draws: the filter counts and the group cards with
      * their targets. Null when the viewer may not see targets.
      *
-     * @return array{counts: array<string, int>, total: int, searching: bool, shown: int, groups: Collection<int, array<string, mixed>>, progress: int|null}|null
+     * @return array{counts: array<string, int>, total: int, searching: bool, shown: int, groups: Collection<int, PlanBucket>, progress: int|null}|null
      */
     #[Computed]
     public function planBoard(): ?array
@@ -279,24 +301,24 @@ trait ManagesProgramPlans
      * pass the filter. Status and level keep their own fixed order; projects
      * and indicators put the ones with late reports first, then the biggest.
      *
-     * @param  Collection<int, array<string, mixed>>  $rows
-     * @return Collection<int, array<string, mixed>>
+     * @param  Collection<int, PlanTargetRow>  $rows
+     * @return Collection<int, PlanBucket>
      */
     protected function planBuckets(Collection $rows): Collection
     {
         return match ($this->planGroupBy) {
             'status' => collect(self::PLAN_STATUSES)
                 ->map(fn (string $status): array => $this->planBucketFor($status, __('programs.plans_status_'.$status), $rows->where('status', $status)))
-                ->filter(fn (array $bucket): bool => $bucket['count'] > 0)
+                ->filter($this->planBucketHasTargets(...))
                 ->values(),
             'level' => collect([...ResultType::cases(), null])
                 ->map(fn (?ResultType $type): array => $this->planBucketFor(
-                    $type?->value ?? 'unlevelled',
+                    $type->value ?? 'unlevelled',
                     $type?->label() ?? __('programs.plans_no_level'),
-                    $rows->filter(fn (array $row): bool => $row['level'] === $type),
+                    $rows->where('level', $type),
                     level: $type,
                 ))
-                ->filter(fn (array $bucket): bool => $bucket['count'] > 0)
+                ->filter($this->planBucketHasTargets(...))
                 ->values(),
             'indicator' => $rows->groupBy('indicator_id')
                 ->map(fn (Collection $group, int|string $indicatorId): array => $this->planBucketFor('indicator-'.$indicatorId, $group->first()['name'], $group->values()))
@@ -311,11 +333,19 @@ trait ManagesProgramPlans
     }
 
     /**
+     * @param  PlanBucket  $bucket
+     */
+    protected function planBucketHasTargets(array $bucket): bool
+    {
+        return $bucket['count'] > 0;
+    }
+
+    /**
      * One group per project, with the program-wide targets last. Projects
      * usually repeat their program's name, so the cards drop it.
      *
-     * @param  Collection<int, array<string, mixed>>  $rows
-     * @return Collection<int, array<string, mixed>>
+     * @param  Collection<int, PlanTargetRow>  $rows
+     * @return Collection<int, PlanBucket>
      */
     protected function planProjectBuckets(Collection $rows): Collection
     {
@@ -343,8 +373,8 @@ trait ManagesProgramPlans
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $rows
-     * @return array{key: string, label: string, short: string|null, href: string|null, level: ResultType|null, rows: Collection<int, array<string, mixed>>, count: int, late: int, reached: int, progress: int|null, next: CarbonImmutable|null, city: string|null, projects: int}
+     * @param  Collection<int, PlanTargetRow>  $rows
+     * @return PlanBucket
      */
     protected function planBucketFor(string $key, string $label, Collection $rows, ?string $short = null, ?string $href = null, ?ResultType $level = null): array
     {

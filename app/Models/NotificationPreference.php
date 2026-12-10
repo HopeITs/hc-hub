@@ -122,7 +122,7 @@ class NotificationPreference extends Model
      */
     public function workingDays(): array
     {
-        return $this->working_days === null ? range(0, 6) : array_values(array_map('intval', $this->working_days));
+        return $this->working_days === null ? range(0, 6) : array_map('intval', $this->working_days);
     }
 
     /**

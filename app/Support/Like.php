@@ -60,13 +60,13 @@ final class Like
      * wrong-layout reading of real text is gibberish, so it adds no rows of
      * its own. Pass it to where() or orWhere().
      *
-     * @return Closure(EloquentBuilder<*>|QueryBuilder): void
+     * @return Closure(EloquentBuilder<*>): void
      */
     public static function matches(string $column, string $search, bool $acrossLayouts = true): Closure
     {
         return self::everyWord(
             $search,
-            fn (EloquentBuilder|QueryBuilder $query, string $word) => $query->where(self::word($column, $word)),
+            fn (mixed $query, string $word) => $query->where(self::word($column, $word)),
             $acrossLayouts,
         );
     }
@@ -79,8 +79,10 @@ final class Like
      * Words are folded and «ال» is optional (ArabicText::searchWords); from
      * three letters the search is also read on the other keyboard layout.
      *
-     * @param  Closure(EloquentBuilder<*>|QueryBuilder, string): mixed  $anyField
-     * @return Closure(EloquentBuilder<*>|QueryBuilder): void
+     * @template TBuilder of EloquentBuilder<*>|QueryBuilder = EloquentBuilder<*>
+     *
+     * @param  Closure(TBuilder, string): mixed  $anyField
+     * @return Closure(TBuilder): void
      */
     public static function everyWord(string $search, Closure $anyField, bool $acrossLayouts = true): Closure
     {
@@ -93,15 +95,17 @@ final class Like
 
         // One bracketed group, so the readings' orWhere never escapes into the
         // caller's own conditions (a whereHas() link, other filters).
-        return fn (EloquentBuilder|QueryBuilder $query) => $query->where(function (EloquentBuilder|QueryBuilder $readings) use ($wordSets, $anyField): void {
-            foreach ($wordSets as $words) {
-                $readings->orWhere(function (EloquentBuilder|QueryBuilder $reading) use ($words, $anyField): void {
-                    foreach ($words === '' ? [''] : explode(' ', $words) as $word) {
-                        $reading->where(fn (EloquentBuilder|QueryBuilder $fields) => $anyField($fields, $word));
-                    }
-                });
-            }
-        });
+        return function (mixed $query) use ($wordSets, $anyField): void {
+            $query->where(function (mixed $readings) use ($wordSets, $anyField): void {
+                foreach ($wordSets as $words) {
+                    $readings->orWhere(function (mixed $reading) use ($words, $anyField): void {
+                        foreach ($words === '' ? [''] : explode(' ', $words) as $word) {
+                            $reading->where(fn (mixed $fields) => $anyField($fields, $word));
+                        }
+                    });
+                }
+            });
+        };
     }
 
     /**

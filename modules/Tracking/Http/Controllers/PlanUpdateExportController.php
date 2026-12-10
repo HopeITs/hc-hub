@@ -59,7 +59,7 @@ class PlanUpdateExportController extends Controller
             yield [__('annual_plans.up.col_batch'), '', __('annual_plans.up.col_planned_batch'), __('annual_plans.up.col_done', ['month' => $monthStart->translatedFormat('F')])];
 
             foreach ($rows as $row) {
-                yield [(string) $row['item']->activity?->statement, $row['index'] + 1, (int) $row['batch']->planned_count, (int) ($update->numbers->firstWhere('activity_plan_batch_id', $row['batch']->id)?->done_count ?? 0)];
+                yield [(string) $row['item']->activity?->statement, $row['index'] + 1, (int) $row['batch']->planned_count, (int) ($update->numbers->firstWhere('activity_plan_batch_id', $row['batch']->id)->done_count ?? 0)];
             }
 
             yield [];

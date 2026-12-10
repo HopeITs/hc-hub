@@ -89,10 +89,10 @@ class MealCoverageAssignment extends Model implements TracksActivity
     public function activityLabel(): string
     {
         if ($this->activityAttribute('scope_type') === MealCoverageScope::Place) {
-            $program = Program::query()->find($this->activityAttribute('program_id'))?->name;
+            $program = Program::query()->whereKey($this->activityAttribute('program_id'))->first()?->name;
             $site = $this->activityAttribute('city_wide')
-                ? __('cities.meal_field_work')
-                : Center::query()->find($this->activityAttribute('center_id'))?->name;
+                ? (string) __('cities.meal_field_work')
+                : Center::query()->whereKey($this->activityAttribute('center_id'))->first()?->name;
 
             return implode(' · ', array_filter([$program, $site]));
         }

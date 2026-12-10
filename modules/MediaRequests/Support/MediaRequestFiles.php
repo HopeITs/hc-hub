@@ -48,7 +48,6 @@ final class MediaRequestFiles
     {
         Gate::forUser($actor)->authorize(self::ABILITIES[$group], $request);
 
-        $uploads = array_values(array_filter($uploads, fn (mixed $file): bool => $file instanceof UploadedFile));
         $hubTypes = FileType::values();
         $allowed = implode(',', self::extensionsFor($group));
         $rules = ['files' => ['array', 'max:'.(int) config('media-requests.files.max_per_upload', 10)]];
@@ -139,6 +138,9 @@ final class MediaRequestFiles
         return array_values(array_intersect((array) config('media-requests.open_files', []), $sources));
     }
 
+    /**
+     * @param  'brief'|'draft'|'result'  $group
+     */
     public static function collectionFor(string $group): MediaCollection
     {
         return match ($group) {

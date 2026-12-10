@@ -22,6 +22,9 @@ use Modules\MediaRequests\Models\MediaPackFile;
  *
  * Where a file is there in more than one version ("logo.svg" and "logo (2).svg",
  * "… v2", "… new", "… 2024"), only the newest is offered.
+ *
+ * @phpstan-type PackFile array{path: string, size: int, name: string, dir: string, group: string, ext: string, low: string, id: int|null, changed: \Carbon\CarbonInterface|null, removed: bool, older: int}
+ * @phpstan-type PackHit array{path: string, size: int, name: string, dir: string, group: string, ext: string, low: string, id: int|null, changed: \Carbon\CarbonInterface|null, removed: bool, older: int, score: int<1, max>}
  */
 final class HcPack
 {
@@ -74,26 +77,35 @@ final class HcPack
 
     private const EXT_RANK = ['svg' => 0, 'png' => 1, 'pdf' => 2, 'jpg' => 3, 'docx' => 4, 'idml' => 5, 'indd' => 6, 'ai' => 7, 'cdr' => 8];
 
+    /** @var Collection<int, PackFile>|null */
     private ?Collection $memo = null;
 
-    /** @var Collection<int, array{path: string, size: int, name: string, dir: string, group: string, ext: string, low: string}>|null */
+    /** @var Collection<int, PackFile>|null */
     private ?Collection $files = null;
 
-    /** @return Collection<int, array{path: string, size: int, name: string, dir: string, group: string, ext: string, low: string}> */
+    /** @return Collection<int, PackFile> */
     public function all(): Collection
     {
         if ($this->files !== null) {
             return $this->files;
         }
 
-        return $this->files = $this->newestOnly($this->everything()->reject(fn (array $f) => $f['removed']));
+        return $this->files = $this->newestOnly($this->everything()->filter(fn (array $f): bool => ! $this->isRemoved($f)));
+    }
+
+    /**
+     * @param  PackFile  $file
+     */
+    private function isRemoved(array $file): bool
+    {
+        return $file['removed'];
     }
 
     /**
      * Every file the pack has had: the drive's index with the app's changes over it (a removed
      * one marked so; requests made earlier still name it).
      *
-     * @return Collection<int, array>
+     * @return Collection<int, PackFile>
      */
     public function everything(): Collection
     {
@@ -118,6 +130,7 @@ final class HcPack
         return $this->memo = collect(array_values($files));
     }
 
+    /** @return PackFile */
     private function entry(string $path, int $size, ?MediaPackFile $change = null): array
     {
         $parts = explode('/', $path);
@@ -144,6 +157,9 @@ final class HcPack
      * Only a real set: the plain name beside a marked one, or names with marks other than "(n)";
      * a numbered series with no plain name ("Xmas (1)" … "Xmas (12)") is twelve different files.
      * Newest: changed in the app most recently, else the highest mark.
+     *
+     * @param  Collection<int, PackFile>  $files
+     * @return Collection<int, PackFile>
      */
     private function newestOnly(Collection $files): Collection
     {
@@ -163,9 +179,9 @@ final class HcPack
             $newest = $set->sortByDesc(fn (array $f) => [
                 $f['changed']?->getTimestamp() ?? 0,
                 $this->versionMark(pathinfo($f['name'], PATHINFO_FILENAME))['rank'],
-            ])->first();
+            ])->firstOrFail();
 
-            return collect([['older' => $set->count() - 1] + $newest]);
+            return collect([[...$newest, 'older' => $set->count() - 1]]);
         })->values();
     }
 
@@ -200,10 +216,11 @@ final class HcPack
     {
         foreach (self::VERSION_MARKS as $kind => $re) {
             if (preg_match($re, $stem, $m)) {
-                $n = (int) ($m[1] ?? 1);
+                $digits = $m[1] ?? null;
+                $n = (int) ($digits ?? 1);
                 // A date written month-year (042024) compares by year, then month.
-                if ($kind === 'date' && strlen($m[1]) === 6) {
-                    $n = (int) (substr($m[1], 2).substr($m[1], 0, 2));
+                if ($kind === 'date' && $digits !== null && strlen($digits) === 6) {
+                    $n = (int) (substr($digits, 2).substr($digits, 0, 2));
                 }
 
                 return ['kind' => $kind, 'rank' => $n + 1];
@@ -219,7 +236,10 @@ final class HcPack
         return $this->all()->countBy('group')->all();
     }
 
-    /** @param  array<int, string>  $paths */
+    /**
+     * @param  array<int, string>  $paths
+     * @return Collection<int, PackFile>
+     */
     public function find(array $paths): Collection
     {
         $wanted = array_flip($paths);
@@ -234,6 +254,7 @@ final class HcPack
      * and not every logo in the pack.
      *
      * @param  Collection<int, Program>|null  $programs
+     * @return Collection<int, PackHit>
      */
     public function search(string $query, ?string $group = null, ?Collection $programs = null, int $limit = 150): Collection
     {
@@ -305,7 +326,7 @@ final class HcPack
                     $s = 1;
                 }
 
-                return $f + ['score' => $s];
+                return [...$f, 'score' => $s];
             })
             ->filter(fn (array $f): bool => $f['score'] >= $need)
             ->sort(function (array $a, array $b): int {
@@ -319,6 +340,9 @@ final class HcPack
     /**
      * A few varied suggestions for the request assistant: at most two per
      * folder so one program's twenty logo variants do not fill the list.
+     *
+     * @param  Collection<int, Program>|null  $programs
+     * @return Collection<int, PackHit>
      */
     public function suggest(string $query, ?Collection $programs = null, int $total = 6): Collection
     {
@@ -368,7 +392,10 @@ final class HcPack
             ->all();
     }
 
-    /** @return array{slug: string, code: string}|null */
+    /**
+     * @param  Collection<int, Program>|null  $programs
+     * @return array{slug: string, code: string}|null
+     */
     public function detectProgram(string $text, ?Collection $programs = null): ?array
     {
         foreach (config('media-requests.aliases.programs', []) as $slug => $pattern) {

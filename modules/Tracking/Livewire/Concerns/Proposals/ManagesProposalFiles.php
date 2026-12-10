@@ -17,7 +17,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Modules\Tracking\Actions\Proposals\DeleteProposalFile;
 use Modules\Tracking\Actions\Proposals\SaveProposalFile;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 
@@ -33,7 +32,7 @@ use Modules\Tracking\Models\ProposalLocation;
  * @property int $proposalId
  * @property-read Proposal $proposal  #[Computed] proposal()
  * @property-read array<int, array{key: string, label: string, count: int}> $tabs  #[Computed] tabs()
- * @property-read Collection<int, Project> $projects  #[Computed] projects()
+ * @property-read Collection<int, ProposalLocation> $projects  #[Computed] projects()
  * @property-read Collection<int, Media> $proposalFiles  #[Computed] proposalFiles()
  * @property-read Collection<int, Media> $conceptNoteFiles  #[Computed] conceptNoteFiles()
  * @property-read Collection<int, Media> $projectFiles  #[Computed] projectFiles()

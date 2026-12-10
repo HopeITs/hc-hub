@@ -42,7 +42,7 @@ final class NarrativeQuestionsCard extends PageCard
         ], NarrativeQuestionFrequency::cases()));
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $counts = NarrativeQuestion::query()->active()->toBase()->selectRaw('frequency, count(*) as total')->groupBy('frequency')->pluck('total', 'frequency');
 

@@ -30,6 +30,7 @@ use Modules\Tracking\Support\ResultsChain;
  * @property-read Collection<int, PlanIndicator> $targets  #[Computed] targets()
  * @property-read array<value-of<ReportStatus>, int> $reportStatusCounts  #[Computed] reportStatusCounts()
  * @property-read array<string, mixed> $chain  #[Computed] chain()
+ * @property-read SupportCollection<int, array{key: string, name: string, city: string}> $linkedPlaces  #[Computed] linkedPlaces()
  *
  * @method array{indicator: string, center: string, donor: string} chainFilters() FiltersResultsChain
  */
@@ -215,18 +216,30 @@ trait ReadsAnnualPlanSummary
             ->keyBy('id');
 
         return $placed
-            ->map(fn (PlanIndicator $target): array => [
-                'key' => implode(':', [$target->city_id, $target->program_id, $target->center_id ?? ($target->city_wide ? 'field' : ($target->all_centers ? 'all' : 'unset'))]),
-                'name' => match (true) {
-                    $target->center_id !== null => (string) (Center::remembered((int) $target->center_id)->name ?? __('monthly_reports.place_center_not_set')),
-                    $target->city_wide => (string) __('monthly_reports.place_field_work'),
-                    default => (string) __('monthly_reports.place_center_not_set'),
-                },
-                'city' => (string) ($cities->get($target->city_id)->name ?? __('common.unknown_city')),
-            ])
+            ->map(
+                /** @return array{key: string, name: string, city: string} */
+                fn (PlanIndicator $target): array => [
+                    'key' => $this->linkedPlaceKey($target),
+                    'name' => match (true) {
+                        $target->center_id !== null => (string) (Center::remembered((int) $target->center_id)->name ?? __('monthly_reports.place_center_not_set')),
+                        $target->city_wide => (string) __('monthly_reports.place_field_work'),
+                        default => (string) __('monthly_reports.place_center_not_set'),
+                    },
+                    'city' => (string) ($cities->get($target->city_id)->name ?? __('common.unknown_city')),
+                ],
+            )
             ->unique('key')
             ->sortBy(fn (array $place): string => $place['city'].' '.$place['name'], SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
+    }
+
+    /**
+     * One place's identity: its city, programme and centre (or what stands
+     * in for one).
+     */
+    private function linkedPlaceKey(PlanIndicator $target): string
+    {
+        return implode(':', [$target->city_id, $target->program_id, $target->center_id ?? ($target->city_wide ? 'field' : ($target->all_centers ? 'all' : 'unset'))]);
     }
 
     /**

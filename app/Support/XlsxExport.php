@@ -46,7 +46,7 @@ final class XlsxExport
             $heading = new Style(fontBold: true);
             $used = [];
 
-            foreach (array_values($sheets) as $index => $sheet) {
+            foreach ($sheets as $index => $sheet) {
                 $current = $index === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
                 $name = self::sheetName($sheet['title'], $index + 1);
 

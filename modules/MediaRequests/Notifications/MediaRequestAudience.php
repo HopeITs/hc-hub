@@ -50,7 +50,7 @@ final class MediaRequestAudience
             default => [[], []],
         };
 
-        return $this->distinct($direct, $copies);
+        return $this->distinct(array_values($direct), $copies);
     }
 
     /**
@@ -80,7 +80,7 @@ final class MediaRequestAudience
             'requester' => $this->requester($request),
             'program_manager' => $this->approver($request),
             'media_manager', 'pr', 'publisher' => $this->managers(),
-            'team' => $this->team->members()->all(),
+            'team' => array_values($this->team->members()->all()),
             'assignee' => $this->assignee($request),
             default => [],
         };
@@ -140,8 +140,8 @@ final class MediaRequestAudience
         $managers = $this->team->managers();
 
         return $managers->isNotEmpty()
-            ? $managers->all()
-            : User::role((array) config('access-control.administrator_roles', []))->get()->all();
+            ? array_values($managers->all())
+            : array_values(User::role((array) config('access-control.administrator_roles', []))->get()->all());
     }
 
     /**
@@ -166,6 +166,6 @@ final class MediaRequestAudience
         $direct = collect($direct)->unique('id')->values();
         $copies = collect($copies)->unique('id')->reject(fn (User $user): bool => $direct->contains('id', $user->id))->values();
 
-        return ['direct' => $direct->all(), 'copies' => $copies->all()];
+        return ['direct' => array_values($direct->all()), 'copies' => array_values($copies->all())];
     }
 }

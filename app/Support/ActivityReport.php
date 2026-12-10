@@ -85,7 +85,7 @@ final class ActivityReport
         $users = User::query()->select(['id', 'email', 'employee_id'])->whereIn('id', $rows->pluck('actor_id'))->get()->keyBy('id');
 
         return $rows->map(fn (Activity $row): array => [
-            'name' => (string) ($users->get($row->actor_id)?->name ?? '-'),
+            'name' => (string) ($users->get($row->actor_id)->name ?? '-'),
             'actions' => (int) $row->getAttribute('actions'),
             'last' => $row->getAttribute('last_action') === null ? null : (string) $row->getAttribute('last_action'),
         ])->values();

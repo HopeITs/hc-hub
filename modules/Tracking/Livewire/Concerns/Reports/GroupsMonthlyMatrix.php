@@ -20,6 +20,8 @@ use Modules\Tracking\Enums\MatrixCellState;
  * excluded and counted), never an average of percentages. The month cells
  * fold the rows' own figures. A group of ratio rows with different targets
  * has no target (so no achieved %). `centers_count` = distinct places.
+ *
+ * @phpstan-type MatrixCell array{state: MatrixCellState, value: ?float, numerator: ?float, denominator: ?float, not_measured: bool}
  */
 trait GroupsMonthlyMatrix
 {
@@ -32,8 +34,14 @@ trait GroupsMonthlyMatrix
     {
         $groups = [];
 
-        foreach (collect($rows)->groupBy('library_id') as $libraryId => $children) {
-            $groups[] = $this->groupOf('group-'.$libraryId, $children->values()->all(), $months);
+        foreach (collect($rows)->groupBy('library_id') as $libraryId => $libraryRows) {
+            $children = array_values($libraryRows->all());
+
+            if ($children === []) {
+                continue;
+            }
+
+            $groups[] = $this->groupOf('group-'.$libraryId, $children, $months);
         }
 
         usort($groups, fn (array $a, array $b): int => strcmp((string) $a['code'], (string) $b['code']));
@@ -60,7 +68,7 @@ trait GroupsMonthlyMatrix
     /**
      * One group row from its (place, library) or target rows.
      *
-     * @param  list<array<string, mixed>>  $children
+     * @param  non-empty-list<array<string, mixed>>  $children
      * @param  list<CarbonImmutable>  $months
      * @return array<string, mixed>
      */
@@ -72,7 +80,8 @@ trait GroupsMonthlyMatrix
 
         $cells = [];
         foreach ($months as $month) {
-            $cells[$month->format('Y-m')] = $this->groupCell(array_map(fn (array $child): array => $child['cells'][$month->format('Y-m')], $children), $first['measure']);
+            $cellOf = fn (array $child): array => $this->monthCellOf($child, $month->format('Y-m'));
+            $cells[$month->format('Y-m')] = $this->groupCell(array_map($cellOf, $children), $first['measure']);
         }
 
         $raw = [];
@@ -114,12 +123,23 @@ trait GroupsMonthlyMatrix
     }
 
     /**
+     * One row's cell for a month.
+     *
+     * @param  array<string, mixed>  $child
+     * @return MatrixCell
+     */
+    private function monthCellOf(array $child, string $month): array
+    {
+        return $child['cells'][$month];
+    }
+
+    /**
      * One month of a group: the strongest state of its rows, and the figures
      * of the rows in that state added up (ratios from their numerators and
      * denominators).
      *
-     * @param  list<array{state: MatrixCellState, value: ?float, numerator: ?float, denominator: ?float, not_measured: bool}>  $cells
-     * @return array{state: MatrixCellState, value: ?float, numerator: ?float, denominator: ?float, not_measured: bool}
+     * @param  non-empty-list<MatrixCell>  $cells
+     * @return MatrixCell
      */
     private function groupCell(array $cells, IndicatorMeasure $measure): array
     {

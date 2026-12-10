@@ -232,7 +232,7 @@ final class AskEngine
 
         usort($scored, fn (array $a, array $b): int => [$b['score'], $a['order']] <=> [$a['score'], $b['order']]);
 
-        return array_values(array_map(fn (array $row): array => $row['page'], array_slice($scored, 0, $limit)));
+        return array_map(fn (array $row): array => $row['page'], array_slice($scored, 0, $limit));
     }
 
     /**

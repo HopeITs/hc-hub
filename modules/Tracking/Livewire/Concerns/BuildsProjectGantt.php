@@ -199,8 +199,9 @@ trait BuildsProjectGantt
         $this->rollUp($rows, $groupAt);
 
         if ($series !== null) {
-            for ($at = $groupAt; $at < $rows->count(); $at++) {
-                $rows->put($at, [...$rows->get($at), 'series' => $series]);
+            foreach ($rows->slice($groupAt) as $at => $row) {
+                $row['series'] = $series;
+                $rows->put($at, $row);
             }
         }
     }

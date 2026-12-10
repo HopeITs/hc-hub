@@ -109,7 +109,7 @@ class FortifyServiceProvider extends ServiceProvider
         // Password reset finds only accounts that may still sign in
         // (config/auth.php, providers.active_users), and sets the new
         // password with the same rules as user:create.
-        Auth::provider('active-accounts', fn (Application $app, array $config): ActiveAccountUserProvider => new ActiveAccountUserProvider($app['hash'], $config['model']));
+        Auth::provider('active-accounts', fn (Application $app, array $config): ActiveAccountUserProvider => new ActiveAccountUserProvider($app->make('hash'), $config['model']));
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
     }
 

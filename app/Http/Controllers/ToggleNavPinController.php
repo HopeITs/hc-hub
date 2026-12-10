@@ -26,7 +26,7 @@ class ToggleNavPinController extends Controller
             'route' => ['required', 'string', Rule::in($offered)],
         ]);
 
-        $pins = collect($user->nav_pins ?? [])->filter(fn (mixed $pin): bool => is_string($pin) && in_array($pin, $offered, true))->values();
+        $pins = collect($user->nav_pins ?? [])->filter(fn (mixed $pin): bool => in_array($pin, $offered, true))->values();
 
         $pins = $pins->contains($validated['route'])
             ? $pins->reject(fn (string $pin): bool => $pin === $validated['route'])->values()

@@ -36,7 +36,7 @@ return new class extends Migration
 
         if ($managers !== null) {
             $managers->revokePermissionTo(
-                Permission::query()->whereIn('name', self::ManagersLose)->where('guard_name', 'web')->get(),
+                Permission::query()->whereIn('name', self::ManagersLose)->where('guard_name', 'web')->get()->all(),
             );
         }
 

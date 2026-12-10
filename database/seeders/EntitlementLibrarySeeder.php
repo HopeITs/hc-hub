@@ -53,12 +53,10 @@ class EntitlementLibrarySeeder extends Seeder
         }
 
         // One staff group per city that has positions.
-        $byCity = $positions->groupBy(fn (Position $position): ?int => $this->cityOf($position));
-
         foreach ($cities as $city) {
-            $inCity = $byCity->get($city->id);
+            $inCity = $positions->filter(fn (Position $position): bool => $this->cityOf($position) === $city->id)->values();
 
-            if ($inCity === null || $inCity->isEmpty()) {
+            if ($inCity->isEmpty()) {
                 continue;
             }
 
@@ -101,7 +99,7 @@ class EntitlementLibrarySeeder extends Seeder
             $hit = $this->titleMatches($position, $titles)
                 || in_array($position->department?->code, $departments, true)
                 || ($position->program !== null && in_array(mb_strtolower(trim($position->program->name)), $programs, true))
-                || collect($centers)->contains(fn (string $word): bool => $position->center !== null && stripos($position->center->name_en, $word) !== false);
+                || array_any($centers, fn (string $word): bool => $position->center !== null && stripos($position->center->name_en, $word) !== false);
 
             return $hit
                 && ($cityId === null || $this->cityOf($position) === $cityId)

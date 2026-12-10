@@ -30,7 +30,7 @@ final class CitiesCard extends PageCard
         ];
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $projects = $this->projectsByCity();
         $top = collect($projects)->filter()->sortDesc()->take(3);
@@ -42,12 +42,12 @@ final class CitiesCard extends PageCard
             'big' => $this->number((int) collect($projects)->filter()->count()),
             'caption' => (string) __('desk-workspace.card.figure.cities_with_work'),
             'tone' => 'active',
-            'items' => $top->map(fn (int|string $count, int|string $id): array => [
-                'label' => (string) ($names[$id]?->name ?? '—'),
+            'items' => array_values($top->map(fn (int|string $count, int|string $id): array => [
+                'label' => (string) ($names[$id]->name ?? '—'),
                 'value' => $this->number((int) $count),
                 'share' => $this->share((int) $count, $most),
                 'tone' => 'active',
-            ])->values()->all(),
+            ])->values()->all()),
         ];
     }
 

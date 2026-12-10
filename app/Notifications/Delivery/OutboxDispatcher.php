@@ -97,7 +97,7 @@ final class OutboxDispatcher
         Cache::lock("notification-outbox:{$user->getKey()}:{$channel}", 120)
             ->block(10, function () use ($user, $channel, $entries): void {
                 $pending = NotificationOutboxEntry::query()
-                    ->whereKey($entries->modelKeys())
+                    ->whereKey($entries->pluck('id')->all())
                     ->where('user_id', $user->getKey())
                     ->whereNull('sent_at')
                     ->whereNull('failed_at')
@@ -236,7 +236,7 @@ final class OutboxDispatcher
             return;
         }
 
-        $modules = $entries->pluck('category')->values()->all();
+        $modules = array_values($entries->map(fn (NotificationOutboxEntry $entry): string => $entry->category)->all());
         $urgent = $entries->contains(fn (NotificationOutboxEntry $entry): bool => $entry->urgent);
         $payload = $entries->count() === 1
             ? $this->renderAll($user, $entries)[0]
@@ -306,11 +306,11 @@ final class OutboxDispatcher
             ->get()
             ->keyBy('id');
 
-        return $entries->map(fn (NotificationOutboxEntry $entry): array => $this->render(
+        return array_values($entries->map(fn (NotificationOutboxEntry $entry): array => $this->render(
             $user,
             $entry,
             $entry->notification_id === null ? null : $inboxRows->get($entry->notification_id),
-        ))->values()->all();
+        ))->all());
     }
 
     /**

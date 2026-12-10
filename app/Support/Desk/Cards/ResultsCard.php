@@ -40,11 +40,11 @@ final class ResultsCard extends PageCard
         return $this->parts(array_map(fn (ResultType $type): array => [
             'label' => (string) $type->label(),
             'count' => (int) ($counts[$type->value] ?? 0),
-            'tone' => self::Tones[$type->value] ?? 'neutral',
+            'tone' => self::Tones[$type->value],
         ], ResultType::cases()));
     }
 
-    public function hero(User $user): ?array
+    public function hero(User $user): array
     {
         $counts = $this->counts();
         $most = max(1, (int) max($counts ?: [0]));
@@ -58,7 +58,7 @@ final class ResultsCard extends PageCard
                 'label' => (string) $type->label(),
                 'value' => $this->number((int) ($counts[$type->value] ?? 0)),
                 'share' => max(46.0, $this->share((int) ($counts[$type->value] ?? 0), $most)),
-                'tone' => self::Tones[$type->value] ?? 'neutral',
+                'tone' => self::Tones[$type->value],
             ], ResultType::cases()),
         ];
     }
@@ -74,8 +74,8 @@ final class ResultsCard extends PageCard
             ->map(fn (Result $result): array => $this->row(
                 'rs-'.$result->id,
                 $result->statement,
-                (string) ($result->program?->name ?? ''),
-                ['label' => (string) $result->type->label(), 'tone' => self::Tones[$result->type->value] ?? 'neutral'],
+                (string) ($result->program->name ?? ''),
+                ['label' => (string) $result->type->label(), 'tone' => self::Tones[$result->type->value]],
                 route('results.index'),
             ));
     }

@@ -567,7 +567,7 @@ trait ReadsMonthlyReport
     {
         $question = $answer->question;
 
-        return [$question === null ? 1 : 0, $question?->frequency->value ?? '', $question?->sort_order ?? 0, $answer->id];
+        return [$question === null ? 1 : 0, $question?->frequency->value ?? '', $question->sort_order ?? 0, $answer->id];
     }
 
     /**

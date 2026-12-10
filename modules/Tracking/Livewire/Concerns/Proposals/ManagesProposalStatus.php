@@ -358,7 +358,7 @@ trait ManagesProposalStatus
     {
         $from = ProposalStatus::tryFrom($this->statusExpectedFrom);
 
-        return $from === null ? [] : ProposalTransitions::correctionTargets($from, $this->statusSubject?->kind ?? ProposalKind::Project);
+        return $from === null ? [] : ProposalTransitions::correctionTargets($from, $this->statusSubject->kind ?? ProposalKind::Project);
     }
 
     /**

@@ -575,7 +575,7 @@ final class Panels
         $entry = $this->sized($id, $available[$id]['size']);
         array_splice($layout, $position === null ? count($layout) : max(0, min($position, count($layout))), 0, [$entry]);
 
-        return $this->flush(array_values($layout));
+        return $this->flush($layout);
     }
 
     /**
@@ -655,7 +655,7 @@ final class Panels
         unset($pages[$route]);
 
         if ($layout !== null) {
-            $pages[$route] = array_values($layout);
+            $pages[$route] = $layout;
         }
 
         $user->page_panels = $pages === [] ? null : array_slice($pages, -self::MaxStoredPages, preserve_keys: true);
@@ -666,13 +666,13 @@ final class Panels
      * A page's starting set: the panels that complement it, by full route
      * name or else its first segment (projects.show uses "projects").
      *
-     * @return list<array{panel: string, size: string, cols: int, rows: int}>
+     * @return list<array{panel: string, size: string}>
      */
     public function defaultPageLayoutFor(string $route): array
     {
         $entries = self::PageLayouts[$route] ?? self::PageLayouts[Str::before($route, '.')] ?? self::PageLayouts['*'];
 
-        return array_values(array_map(fn (array $entry): array => ['panel' => $entry[0], 'size' => $entry[1]], $entries));
+        return array_map(fn (array $entry): array => ['panel' => $entry[0], 'size' => $entry[1]], $entries);
     }
 
     /**
@@ -771,7 +771,7 @@ final class Panels
     {
         $total = array_sum($cols);
 
-        if ($total === self::MaxCols || $total === 0) {
+        if ($cols === [] || $total === self::MaxCols || $total === 0) {
             return $cols;
         }
 
@@ -788,7 +788,7 @@ final class Panels
             $fitted[array_search(max($over), $over, true)]--;
         }
 
-        return $fitted;
+        return array_values($fitted);
     }
 
     /**
@@ -826,7 +826,7 @@ final class Panels
     /**
      * The layout of the first of the user's roles that has one.
      *
-     * @return list<array{panel: string, size: string, cols: int, rows: int}>
+     * @return list<array{panel: string, size: string}>
      */
     public function defaultLayoutFor(User $user): array
     {
@@ -839,10 +839,10 @@ final class Panels
             $role = 'General Manager';
         }
 
-        return array_values(array_map(
+        return array_map(
             fn (array $entry): array => ['panel' => $entry[0], 'size' => $entry[1]],
             $layouts[$role ?? self::FallbackRole],
-        ));
+        );
     }
 
     /**

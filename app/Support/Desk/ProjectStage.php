@@ -74,15 +74,14 @@ final class ProjectStage
      */
     public static function locationIdsAt(int $stage): array
     {
-        return ProposalLocation::query()
+        return array_values(ProposalLocation::query()
             ->select(['id', 'status', 'end_date', 'proposal_id'])
             ->with('proposal:id,status')
             ->get()
             ->filter(fn (ProposalLocation $row): bool => self::stage($row, self::leadOf($row)) === $stage)
             ->pluck('id')
             ->map(fn (mixed $id): int => (int) $id)
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**

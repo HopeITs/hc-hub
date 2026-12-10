@@ -8,7 +8,6 @@ use App\Support\Desk\ProjectStage;
 use App\Support\Like;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Livewire\Attributes\Computed;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
@@ -43,6 +42,7 @@ use Modules\Tracking\Models\Sector;
  * @property string $sort
  * @property string $lens
  * @property string $stage
+ * @property-read list<int> $stageProjectIds  #[Computed] stageProjectIds()
  */
 trait FiltersProjectDirectory
 {
@@ -229,7 +229,7 @@ trait FiltersProjectDirectory
 
         return $query
             ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(Like::everyWord($search, fn (Builder|QueryBuilder $query, string $word) => $query
+                $query->where(Like::everyWord($search, fn (Builder $query, string $word) => $query
                     // A row is named by its proposal, its place and its programme.
                     ->whereHas('proposal', fn (Builder $proposal) => $proposal->where(Like::word('proposals.name', $word)))
                     ->orWhereIn('proposal_locations.city_id', City::query()->select('cities.id')->where(fn (Builder $names) => $names->where(Like::word('cities.name_en', $word))->orWhere(Like::word('cities.name_ar', $word))))

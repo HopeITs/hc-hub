@@ -65,7 +65,7 @@ final class MediaCatalog
     public function fields(?string $service, ?string $type): array
     {
         // The keys are "001.new" etc.; config() would read the dot as nesting.
-        return (array) (config('media-requests.fields', [])[$service.'.'.$type] ?? []);
+        return array_values(array_filter((array) (config('media-requests.fields', [])[$service.'.'.$type] ?? []), 'is_array'));
     }
 
     /**

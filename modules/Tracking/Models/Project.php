@@ -55,7 +55,7 @@ use Modules\Tracking\Observers\ProjectOwnerMemberObserver;
  * @property int|null $host_center_id
  * @property int $program_id
  * @property int $user_id Legacy copy of owner_employee_id, dropped in the contract step.
- * @property int $owner_employee_id
+ * @property int|null $owner_employee_id
  * @property string $schedule_weekend
  * @property list<int>|null $working_days
  * @property CarbonImmutable|null $created_at

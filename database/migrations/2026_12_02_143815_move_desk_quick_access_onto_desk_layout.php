@@ -8,6 +8,7 @@ use App\Support\Desk\Shortcuts;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\User;
+use stdClass;
 
 return new class extends Migration
 {
@@ -41,7 +42,7 @@ return new class extends Migration
      */
     public function down(): void {}
 
-    private function moveOnto(object $user): void
+    private function moveOnto(stdClass $user): void
     {
         $buttons = $this->buttonsFrom(json_decode((string) $user->desk_quick_access, true));
         $stored = json_decode((string) $user->desk_layout, true);

@@ -48,6 +48,8 @@ use Modules\Tracking\Models\Task;
  * Used by proposals/index and proposals/show (Edit details). The page
  * implements proposalSaved(); a page pinned to one proposal overrides
  * proposalFormScope().
+ *
+ * @property-read Collection<int, Donor> $proposalDonors  #[Computed] proposalDonors()
  */
 trait ManagesProposalForm
 {
@@ -275,14 +277,14 @@ trait ManagesProposalForm
             return [];
         }
 
-        return Proposal::query()
+        return array_values(Proposal::query()
             ->select(['id', 'name', 'internal_project_number'])
             ->whereIn('status', array_map(fn (ProposalStatus $status): string => $status->value, CloneProposalForRenewal::RenewableStatuses))
             ->orderByDesc('id')
             ->limit(200)
             ->get()
             ->map(fn (Proposal $proposal): array => ['id' => $proposal->id, 'label' => $proposal->internal_project_number.' — '.$proposal->name])
-            ->all();
+            ->all());
     }
 
     /**
@@ -409,7 +411,7 @@ trait ManagesProposalForm
         $this->donorId = (string) $proposal->donor_id;
         $this->hasMainPartner = $proposal->main_partner_id !== null;
         $this->mainPartnerId = (string) ($proposal->main_partner_id ?? '');
-        $this->partnerIds = $proposal->partners()->pluck('donors.id')->map(fn (int $id): string => (string) $id)->all();
+        $this->partnerIds = array_values($proposal->partners()->pluck('donors.id')->map(fn (int $id): string => (string) $id)->all());
         $this->plannedDateBegin = $proposal->planned_date_begin->toDateString();
         $this->plannedDateEnd = $proposal->planned_date_end->toDateString();
         $this->notes = $proposal->notes ?? '';
@@ -734,7 +736,7 @@ trait ManagesProposalForm
                 'name' => $row->label(),
                 'place' => implode(' · ', array_values(array_filter([
                     $this->programName($row->program_id),
-                    $row->city->name ?? __('common.unknown_city'),
+                    $row->city->name ?? (string) __('common.unknown_city'),
                 ], fn (?string $part): bool => $part !== null))),
                 'hosted' => null,
                 'centerInactive' => $row->hasInactiveCenter(),

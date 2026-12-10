@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Arr;
 use Modules\Hr\Models\MessageTemplate;
 
 /**
@@ -18,7 +19,7 @@ class MessageTemplateFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => ucfirst(fake()->words(2, true)),
+            'name' => ucfirst(implode(' ', Arr::wrap(fake()->words(2, true)))),
             'channel' => MessageTemplate::EMAIL,
             'subject' => fake()->sentence(4),
             'body' => 'Dear {first_name}, '.fake()->sentence(),
