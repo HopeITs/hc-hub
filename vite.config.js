@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/passkeys.js',
+                'resources/js/home/home-screen.js',
             ],
             // Module views and routes reload the page in dev like resources/views does.
             refresh: [...refreshPaths, 'modules/*/resources/views/**', 'modules/*/routes/**'],
