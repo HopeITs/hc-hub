@@ -18,6 +18,10 @@
         ['reply', 'paper-airplane', 'primary'],
         ['resume', 'play', 'primary'],
     ];
+    $hcIcon = [
+        'check' => 'check', 'hand-raised' => 'user', 'play' => 'play', 'eye' => 'eye', 'paper-airplane' => 'send',
+        'arrow-uturn-left' => 'return', 'pencil-square' => 'pen', 'archive-box' => 'box', 'check-badge' => 'check-circle', 'megaphone' => 'send',
+    ];
     $available = collect($primary)->filter(fn (array $step): bool => \Illuminate\Support\Facades\Gate::allows($step[3] ?? $step[0], $r));
 @endphp
 
@@ -26,7 +30,12 @@
         @forelse ($available as [$step, $icon, $tone])
             <div class="flex flex-col gap-1" wire:key="action-{{ $step }}">
                 <p class="text-xs text-secondary-medium dark:text-ink-muted">{{ __('media_requests.steps.'.$step.'.intro') }}</p>
-                <x-ui.button :tone="$tone" :icon="$icon" wire:click="act('{{ $step }}')" wire:loading.attr="disabled" wire:target="act('{{ $step }}')" data-test="act-{{ $step }}">{{ __('media_requests.steps.'.$step.'.title') }}</x-ui.button>
+                @if ($hcLook)
+                    {{-- hc-hr: the main step on the red primary button, the others outlined; icons from hc-hr's own set. --}}
+                    <x-button :variant="$tone === 'primary' ? 'primary' : 'outline'" :icon="$hcIcon[$icon] ?? null" wire:click="act('{{ $step }}')" target="act('{{ $step }}')" data-test="act-{{ $step }}">{{ __('media_requests.steps.'.$step.'.title') }}</x-button>
+                @else
+                    <x-ui.button :tone="$tone" :icon="$icon" wire:click="act('{{ $step }}')" wire:loading.attr="disabled" wire:target="act('{{ $step }}')" data-test="act-{{ $step }}">{{ __('media_requests.steps.'.$step.'.title') }}</x-ui.button>
+                @endif
             </div>
         @empty
             <p class="text-sm text-secondary-medium dark:text-ink-muted" data-test="no-action">

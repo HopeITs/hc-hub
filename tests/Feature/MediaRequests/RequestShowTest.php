@@ -225,3 +225,31 @@ test('no message form once the request is closed', function () {
     Livewire::actingAs($this->people['requester'])->test(SHOW, ['mediaRequest' => showRequest(S::Cancelled)])
         ->assertDontSeeHtml('data-test="comment-form"');
 });
+
+test('with the Media switch on, the status and the steps are hc-hr components and still work', function () {
+    $request = showRequest(S::ToClaim);
+
+    config(['ui-switch.media' => false]);
+    expect(Livewire::actingAs($this->people['member'])->test(SHOW, ['mediaRequest' => $request])->html())
+        ->not->toContain('hc-chip')->not->toContain('hc-btn');
+
+    config(['ui-switch.media' => true]);
+    Livewire::actingAs($this->people['member'])->test(SHOW, ['mediaRequest' => $request])
+        ->assertSeeHtml('hc-chip hc-chip--wait')
+        ->assertSeeHtml('hc-btn hc-btn--primary')
+        ->assertSeeHtml('data-test="act-claim"')
+        ->call('act', 'claim');
+
+    expect($request->fresh()->status)->toBe(S::Assigned);
+});
+
+test('with the Media switch on, the message form sends with an hc-hr button', function () {
+    $request = showRequest(S::MediaApproval);
+
+    config(['ui-switch.media' => true]);
+    $page = Livewire::actingAs($this->people['requester'])->test(SHOW, ['mediaRequest' => $request]);
+    expect($page->html())->toMatch('/<button[^>]*hc-btn--primary[^>]*data-test="send-comment"/');
+
+    $page->set('body', 'Any news?')->call('sendComment')->assertHasNoErrors();
+    expect($request->comments()->count())->toBe(1);
+});

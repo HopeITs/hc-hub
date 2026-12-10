@@ -272,7 +272,11 @@ new #[Layout('layouts::desk'), Title('media_requests_drive.title')] class extend
         <div class="flex flex-col gap-4" data-test="drive-request">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-base font-semibold" dir="auto">{{ $openRequest->title }}</h2>
+                @if (config('ui-switch.media'))
+                    <x-status :tone="$openRequest->status->tone()" :label="$openRequest->status->label($openRequest->type)" />
+                @else
                 <x-ui.chip :tone="app(\Modules\MediaRequests\Support\MediaLists::class)->chipTone($openRequest->status)">{{ $openRequest->status->label($openRequest->type) }}</x-ui.chip>
+                @endif
                 <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('media-requests.show', $openRequest)" wire:navigate>{{ __('media_requests_drive.open_request') }}</x-ui.button>
             </div>
 

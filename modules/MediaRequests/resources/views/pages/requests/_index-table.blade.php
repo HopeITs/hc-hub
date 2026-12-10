@@ -10,6 +10,8 @@
     $lists = app(MediaLists::class);
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $date = fn (?\DateTimeInterface $value): string => $value?->translatedFormat(__('formats.date')) ?? '—';
+    // Phase 7 (UI_SWITCH_MEDIA): status, rush and late on hc-hr's own <x-status> and <x-tag>.
+    $hcLook = (bool) config('ui-switch.media');
 @endphp
 
 @if ($requests->isEmpty())
@@ -47,7 +49,11 @@
                         <span class="block text-xs {{ $muted }}" dir="ltr">{{ $request->reference }}</span>
                     </span>
                     @if ($request->rush_reason && $request->isOpen())
-                        <x-ui.chip tone="warn" icon="bolt" class="mt-1">{{ __('media_requests_lists.index.rush') }}</x-ui.chip>
+                        @if ($hcLook)
+                            <x-tag variant="rush" class="mt-1" :label="__('media_requests_lists.index.rush')" />
+                        @else
+                            <x-ui.chip tone="warn" icon="bolt" class="mt-1">{{ __('media_requests_lists.index.rush') }}</x-ui.chip>
+                        @endif
                     @endif
                 </td>
                 <td>
@@ -57,9 +63,18 @@
                     @endif
                 </td>
                 <td>
-                    <x-ui.chip :tone="$lists->chipTone($request->status)" data-test="request-status">{{ $request->status->label($request->type) }}</x-ui.chip>
-                    @if ($lists->isLate($request))
-                        <x-ui.chip tone="critical" icon="clock" class="mreq-late ms-1">{{ __('media_requests_lists.index.late') }}</x-ui.chip>
+                    @if ($hcLook)
+                        <span class="flex flex-wrap items-center gap-1">
+                            <x-status :tone="$request->status->tone()" :label="$request->status->label($request->type)" data-test="request-status" />
+                            @if ($lists->isLate($request))
+                                <x-tag variant="late" :label="__('media_requests_lists.index.late')" />
+                            @endif
+                        </span>
+                    @else
+                        <x-ui.chip :tone="$lists->chipTone($request->status)" data-test="request-status">{{ $request->status->label($request->type) }}</x-ui.chip>
+                        @if ($lists->isLate($request))
+                            <x-ui.chip tone="critical" icon="clock" class="mreq-late ms-1">{{ __('media_requests_lists.index.late') }}</x-ui.chip>
+                        @endif
                     @endif
                 </td>
                 <td>

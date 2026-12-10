@@ -35,6 +35,8 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.approvals.title')] cl
     $total = collect($groups)->sum(fn ($requests): int => $requests->count());
     $lists = app(\Modules\MediaRequests\Support\MediaLists::class);
     $muted = 'text-secondary-medium dark:text-ink-muted';
+    // Phase 7 (UI_SWITCH_MEDIA): the waiting time on hc-hr's own <x-tag>.
+    $hcLook = (bool) config('ui-switch.media');
     $date = fn (?\DateTimeInterface $value): string => $value?->translatedFormat(__('formats.date')) ?? '—';
 @endphp
 
@@ -64,7 +66,10 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.approvals.title')] cl
                                     @if ($request->needed_by)
                                         <span class="text-xs {{ $muted }}">{{ __('media_requests.fields.needed_by') }}: {{ $date($request->needed_by) }}</span>
                                     @endif
-                                    @if ($request->status_changed_at)
+                                    @if ($request->status_changed_at && $hcLook)
+                                        {{-- hc-hr: late waits are the red "late" tag; the rest a neutral tag with the clock. --}}
+                                        <x-tag :variant="$lists->isLate($request) ? 'late' : 'soft'" :icon="$lists->isLate($request) ? null : 'clock'" :label="__('media_requests_lists.approvals.waiting_since', ['time' => $request->status_changed_at->diffForHumans(null, true)])" data-test="approval-waiting" />
+                                    @elseif ($request->status_changed_at)
                                         <x-ui.chip :tone="$lists->isLate($request) ? 'critical' : 'neutral'" icon="clock" :class="$lists->isLate($request) ? 'mreq-late' : ''">{{ __('media_requests_lists.approvals.waiting_since', ['time' => $request->status_changed_at->diffForHumans(null, true)]) }}</x-ui.chip>
                                     @endif
                                     <x-ui.button tone="ghost" size="sm" icon="eye" :href="route('media-requests.show', $request)" wire:navigate :aria-label="__('common.view_name', ['name' => $request->title])" />

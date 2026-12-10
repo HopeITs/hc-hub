@@ -17,7 +17,11 @@
             <form wire:submit="sendComment" class="flex flex-col gap-2" data-test="comment-form">
                 <x-ui.form-textarea wire:model="body" :label="__('media_requests.fields.message')" :help="__('media_requests.show.comment_hint')" rows="3" maxlength="2000" />
                 <div class="flex justify-end">
-                    <x-ui.button type="submit" tone="primary" icon="paper-airplane" wire:loading.attr="disabled" wire:target="sendComment" data-test="send-comment">{{ __('media_requests.actions.send') }}</x-ui.button>
+                    @if (config('ui-switch.media'))
+                        <x-button type="submit" icon="send" target="sendComment" data-test="send-comment">{{ __('media_requests.actions.send') }}</x-button>
+                    @else
+                        <x-ui.button type="submit" tone="primary" icon="paper-airplane" wire:loading.attr="disabled" wire:target="sendComment" data-test="send-comment">{{ __('media_requests.actions.send') }}</x-ui.button>
+                    @endif
                 </div>
             </form>
         @endcan

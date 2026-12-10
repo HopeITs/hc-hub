@@ -319,3 +319,45 @@
         transform: rotate(360deg);
     }
 }
+
+/*
+ * Inside Desk-framed pages (.dk-scope), desk.css's ".dk-scope button { font: inherit; color: inherit }"
+ * (one class and a type) outranks the one-class button rules above, so an <x-button> there lost its
+ * type and its colour (dark words on the red primary). Restated two classes deep; desk.css is not ours.
+ */
+@layer components {
+    .dk-scope .hc-btn {
+        font-size: var(--text-body);
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .dk-scope .hc-btn--sm,
+    .dk-scope .hc-btn--add.hc-btn--reveal {
+        font-size: var(--text-small);
+    }
+
+    .dk-scope .hc-btn--lg {
+        font-size: 1.0625rem;
+    }
+
+    .dk-scope .hc-btn--link {
+        font-weight: 600;
+    }
+
+    .dk-scope .hc-btn--primary,
+    .dk-scope .hc-btn--add {
+        color: var(--color-on-brand);
+    }
+
+    .dk-scope .hc-btn--outline,
+    .dk-scope .hc-btn--quiet,
+    .dk-scope .hc-btn--link {
+        color: var(--color-ink);
+    }
+
+    .dk-scope .hc-btn--primary:disabled,
+    .dk-scope .hc-btn--primary[aria-disabled="true"] {
+        color: var(--color-ink-3);
+    }
+}

@@ -117,3 +117,15 @@ test('a person who can never have such items is refused and a guest sent to logi
     auth()->logout();
     $this->get(route('media-requests.approvals'))->assertRedirect(route('login'));
 });
+
+test('with the Media switch on, the waiting time is an hc-hr tag', function () {
+    waitingRequest(S::MediaApproval, 'Waiting');
+
+    config(['ui-switch.media' => false]);
+    expect(Livewire::actingAs($this->people['manager'])->test(APPROVALS)->html())->not->toContain('hc-tag');
+
+    config(['ui-switch.media' => true]);
+    Livewire::actingAs($this->people['manager'])->test(APPROVALS)
+        ->assertSeeHtml('data-test="approval-waiting"')
+        ->assertSeeHtml('hc-tag hc-tag--');
+});

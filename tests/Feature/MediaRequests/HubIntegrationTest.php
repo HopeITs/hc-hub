@@ -160,3 +160,15 @@ test('a notification or activity row for a request or its comment opens the requ
         ->and($links->routeFor('media_request', 999999))->toBeNull()
         ->and(app(MediaRequestNotices::class)->link($request))->toBe(['route' => 'media-requests.show', 'parameters' => ['mediaRequest' => $request->id]]);
 });
+
+test('with the Media switch on, a Desk card row shows the request status as an hc-hr status chip', function () {
+    hubRequest(S::InProgress, 'Being designed');
+
+    config(['ui-switch.media' => false]);
+    expect(Livewire::actingAs($this->people['requester'])->test('media-requests::desk.card', ['card' => 'media-mine'])->html())->not->toContain('hc-chip');
+
+    config(['ui-switch.media' => true]);
+    Livewire::actingAs($this->people['requester'])->test('media-requests::desk.card', ['card' => 'media-mine'])
+        ->assertSee('Being designed')
+        ->assertSeeHtml('hc-chip hc-chip--work');
+});

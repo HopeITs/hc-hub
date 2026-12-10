@@ -21,10 +21,14 @@
 | x-card, x-status, x-tag, x-ic), page by page (phase 6). Each moved page
 | reads this switch and keeps its old markup while it is off.
 |
+| media: the Media Requests pages moved onto the same hc-hr components
+| (phase 7), page by page, in the same way.
+|
 */
 
 return [
     'foundation' => (bool) env('UI_SWITCH_FOUNDATION', false),
     'shell' => (bool) env('UI_SWITCH_SHELL', false),
     'tracking' => (bool) env('UI_SWITCH_TRACKING', false),
+    'media' => (bool) env('UI_SWITCH_MEDIA', false),
 ];

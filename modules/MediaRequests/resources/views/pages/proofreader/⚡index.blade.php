@@ -221,13 +221,18 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
 
 @php
     $changed = $result !== null && $result['corrected'] !== $result['original'];
-    $tabClass = fn (bool $on): string => 'rounded-md px-3 py-1.5 text-sm font-semibold '.($on ? 'bg-primary text-white' : 'text-secondary-dark hover:bg-board-head dark:text-ink');
+    // Phase 7 (UI_SWITCH_MEDIA): hc-hr's tab list (the chosen tab white on a soft shadow inside a surface track,
+    // not red) and hc-hr's own <x-button>. Icon-only buttons stay on x-ui.button: hc-hr has no icon-only <x-button>.
+    $hcLook = (bool) config('ui-switch.media');
+    $tabClass = $hcLook
+        ? fn (bool $on): string => 'rounded-md px-3 py-1.5 text-sm font-semibold '.($on ? 'bg-card text-ink shadow-e1' : 'text-ink-2 hover:text-ink')
+        : fn (bool $on): string => 'rounded-md px-3 py-1.5 text-sm font-semibold '.($on ? 'bg-primary text-white' : 'text-secondary-dark hover:bg-board-head dark:text-ink');
 @endphp
 
 <x-desk.register heading-id="media-proofreader-heading" :title="__('media_requests_proofreader.title')">
     <x-slot:figures>{{ __('media_requests_proofreader.lead') }}</x-slot:figures>
 
-    <div class="mb-4 flex flex-wrap gap-2" role="group" data-test="proofreader-tabs">
+    <div @class(['mb-4 flex flex-wrap', 'gap-2' => ! $hcLook, 'w-fit gap-0.5 rounded-control bg-surface p-0.5' => $hcLook]) role="group" data-test="proofreader-tabs">
         <button type="button" class="{{ $tabClass($tab === 'check') }}" wire:click="$set('tab', 'check')" aria-pressed="{{ $tab === 'check' ? 'true' : 'false' }}" data-test="tab-check">{{ __('media_requests_proofreader.tabs.check') }}</button>
         <button type="button" class="{{ $tabClass($tab === 'history') }}" wire:click="$set('tab', 'history')" aria-pressed="{{ $tab === 'history' ? 'true' : 'false' }}" data-test="tab-history">
             {{ __('media_requests_proofreader.tabs.history') }} ({{ $this->history->count() }})
@@ -249,7 +254,11 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
                                 <p class="truncate type-meta text-secondary-medium dark:text-ink-muted" dir="auto">{{ Str::limit($saved->original, 120) }}</p>
                             </div>
                             <span class="shrink-0 type-meta text-secondary-medium dark:text-ink-muted">{{ $saved->created_at?->diffForHumans() }}</span>
-                            <x-ui.button tone="ghost" size="sm" wire:click="openSaved({{ $saved->id }})" data-test="check-open">{{ __('media_requests_proofreader.history.open') }}</x-ui.button>
+                            @if ($hcLook)
+                                <x-button variant="outline" size="sm" wire:click="openSaved({{ $saved->id }})" target="openSaved({{ $saved->id }})" data-test="check-open">{{ __('media_requests_proofreader.history.open') }}</x-button>
+                            @else
+                                <x-ui.button tone="ghost" size="sm" wire:click="openSaved({{ $saved->id }})" data-test="check-open">{{ __('media_requests_proofreader.history.open') }}</x-ui.button>
+                            @endif
                             <x-ui.confirm-action :title="__('media_requests_proofreader.history.delete_title')" :message="__('media_requests_proofreader.history.delete_confirm')" confirm="deleteSaved({{ $saved->id }})" :confirm-label="__('media_requests_proofreader.history.delete')" tone="danger">
                                 <x-ui.button tone="ghost" size="sm" icon="trash" :aria-label="__('media_requests_proofreader.history.delete')" data-test="check-delete" />
                             </x-ui.confirm-action>
@@ -270,12 +279,19 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
                 <x-ui.form-file :label="__('media_requests_proofreader.file')" :help="__('media_requests_proofreader.file_help')" wire:model="file" accept=".docx" :types="__('media_requests_proofreader.file_types')" max-size="5 MB" />
 
                 <div class="flex flex-wrap items-center gap-3">
+                    @if ($hcLook)
+                        <x-button type="submit" icon="check-circle" target="check" :disabled="! $this->available" data-test="proofreader-check">{{ __('media_requests_assistant.check') }}</x-button>
+                        @if ($result !== null || $text !== '')
+                            <x-button variant="outline" wire:click="again">{{ __('media_requests_proofreader.again') }}</x-button>
+                        @endif
+                    @else
                     <x-ui.button type="submit" tone="primary" icon="check-circle" wire:loading.attr="disabled" wire:target="check" :disabled="! $this->available" data-test="proofreader-check">
                         <span wire:loading.remove wire:target="check">{{ __('media_requests_assistant.check') }}</span>
                         <span wire:loading wire:target="check">{{ __('media_requests_assistant.checking') }}</span>
                     </x-ui.button>
                     @if ($result !== null || $text !== '')
                         <x-ui.button type="button" tone="ghost" wire:click="again">{{ __('media_requests_proofreader.again') }}</x-ui.button>
+                    @endif
                     @endif
                     <span class="type-meta text-secondary-medium dark:text-ink-muted">{{ trans_choice('media_requests_assistant.left', $this->remaining) }}</span>
                 </div>
@@ -328,14 +344,23 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
                         @endif
 
                         <div class="flex flex-wrap items-center gap-2">
-                            @if ($changed)
+                            @if ($changed && $hcLook)
+                                <x-button variant="outline" size="sm" icon="file" :loading="false" x-on:click="navigator.clipboard.writeText($refs.corrected.innerText); copied = true; setTimeout(() => copied = false, 2000)">
+                                    <span x-show="! copied">{{ __('media_requests_proofreader.copy') }}</span>
+                                    <span x-show="copied" x-cloak>{{ __('media_requests_proofreader.copied') }}</span>
+                                </x-button>
+                            @elseif ($changed)
                                 <x-ui.button type="button" tone="ghost" size="sm" icon="clipboard" x-on:click="navigator.clipboard.writeText($refs.corrected.innerText); copied = true; setTimeout(() => copied = false, 2000)">
                                     <span x-show="! copied">{{ __('media_requests_proofreader.copy') }}</span>
                                     <span x-show="copied" x-cloak>{{ __('media_requests_proofreader.copied') }}</span>
                                 </x-ui.button>
                             @endif
                             @if ($savedId !== null)
-                                <x-ui.button type="button" tone="ghost" size="sm" icon="arrow-down-tray" wire:click="download" data-test="proofreader-download">{{ __('media_requests_proofreader.download') }}</x-ui.button>
+                                @if ($hcLook)
+                                    <x-button variant="outline" size="sm" icon="file" wire:click="download" data-test="proofreader-download">{{ __('media_requests_proofreader.download') }}</x-button>
+                                @else
+                                    <x-ui.button type="button" tone="ghost" size="sm" icon="arrow-down-tray" wire:click="download" data-test="proofreader-download">{{ __('media_requests_proofreader.download') }}</x-ui.button>
+                                @endif
                             @endif
                         </div>
                     </div>

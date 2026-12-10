@@ -181,3 +181,19 @@ test('past the daily limit the check ends in the limit message and is not saved'
 
     expect(MediaProofread::query()->count())->toBe(1);
 });
+
+test('with the Media switch on, the tabs and the buttons follow hc-hr and the check still runs', function () {
+    config(['ui-switch.media' => false]);
+    expect(Livewire::actingAs($this->me)->test(PROOFREADER_PAGE)->html())->not->toContain('hc-btn')->toContain('bg-primary text-white');
+
+    config(['ui-switch.media' => true]);
+    ProofreaderAgent::fake([pageAnswer()]);
+    $page = Livewire::actingAs($this->me)->test(PROOFREADER_PAGE);
+    expect($page->html())->toMatch('/<button[^>]*hc-btn--primary[^>]*data-test="proofreader-check"/')
+        ->toContain('bg-card text-ink shadow-e1')
+        ->not->toContain('bg-primary text-white');
+
+    $page->set('text', 'We need poster for event')->call('check')
+        ->assertSee('We need a poster for the event.');
+    expect($page->html())->toMatch('/<button[^>]*hc-btn--outline[^>]*data-test="proofreader-download"/');
+});

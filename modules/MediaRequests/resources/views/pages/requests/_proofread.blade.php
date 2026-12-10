@@ -1,13 +1,24 @@
-@php($proofreader = app(\Modules\MediaRequests\Support\Assistant\Proofreader::class))
+@php
+    $proofreader = app(\Modules\MediaRequests\Support\Assistant\Proofreader::class);
+    // Phase 7 (UI_SWITCH_MEDIA): the check, use and dismiss buttons on hc-hr's own <x-button>.
+    $hcLook = (bool) config('ui-switch.media');
+@endphp
 
 {{-- Text check for one field: the result is shown escaped and only fills the field when accepted. --}}
 @if ($proofreader->isAvailable())
     <div class="mt-1 space-y-2">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            @if ($hcLook)
+                <x-button variant="quiet" size="sm" icon="check-circle" wire:click="proofread('{{ $field }}')" target="proofread">
+                    <span wire:loading.remove wire:target="proofread">{{ __('media_requests_assistant.check') }}</span>
+                    <span wire:loading wire:target="proofread">{{ __('media_requests_assistant.checking') }}</span>
+                </x-button>
+            @else
             <flux:button type="button" size="sm" variant="ghost" icon="check-circle" wire:click="proofread('{{ $field }}')" wire:loading.attr="disabled" wire:target="proofread">
                 <span wire:loading.remove wire:target="proofread">{{ __('media_requests_assistant.check') }}</span>
                 <span wire:loading wire:target="proofread">{{ __('media_requests_assistant.checking') }}<span class="mreq-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
             </flux:button>
+            @endif
             <flux:text size="sm">{{ __('media_requests_assistant.privacy') }}</flux:text>
         </div>
 
@@ -55,10 +66,17 @@
                 @endif
 
                 <div class="flex flex-wrap items-center gap-2">
+                    @if ($hcLook)
+                        @if ($proofreadResult['corrected'] !== $proofreadResult['original'])
+                            <x-button size="sm" wire:click="acceptProofread">{{ __('media_requests_assistant.use') }}</x-button>
+                        @endif
+                        <x-button variant="quiet" size="sm" wire:click="dismissProofread">{{ __('media_requests_assistant.dismiss') }}</x-button>
+                    @else
                     @if ($proofreadResult['corrected'] !== $proofreadResult['original'])
                         <flux:button type="button" size="sm" variant="primary" wire:click="acceptProofread">{{ __('media_requests_assistant.use') }}</flux:button>
                     @endif
                     <flux:button type="button" size="sm" variant="ghost" wire:click="dismissProofread">{{ __('media_requests_assistant.dismiss') }}</flux:button>
+                    @endif
                     <flux:text size="sm">{{ trans_choice('media_requests_assistant.left', $proofreader->remaining(auth()->user())) }}</flux:text>
                 </div>
             </div>

@@ -213,6 +213,9 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
     $counts = app(HcPack::class)->groupCounts();
     $files = $this->files;
     $size = fn (int $bytes): string => $bytes < 1048576 ? max(1, (int) round($bytes / 1024)).' KB' : number_format($bytes / 1048576, 1).' MB';
+    // Phase 7 (UI_SWITCH_MEDIA): buttons, the file type and the group cards on hc-hr's own components and card frame.
+    // Icon-only buttons stay on x-ui.button: hc-hr has no icon-only <x-button>.
+    $hcLook = (bool) config('ui-switch.media');
 @endphp
 
 <x-desk.register class="@container" heading-id="media-pack-heading" :title="__('media_requests_reports.pack.title')" :count="$this->searching ? $files->count() : array_sum($counts)">
@@ -220,7 +223,11 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
 
     @if ($this->manages)
         <x-slot:actions>
-            <x-ui.button tone="action" icon="plus" wire:click="$toggle('adding')" aria-expanded="{{ $adding ? 'true' : 'false' }}" data-test="pack-add">{{ __('media_requests_reports.pack.manage.add') }}</x-ui.button>
+            @if ($hcLook)
+                <x-button icon="plus" :loading="false" wire:click="$toggle('adding')" aria-expanded="{{ $adding ? 'true' : 'false' }}" data-test="pack-add">{{ __('media_requests_reports.pack.manage.add') }}</x-button>
+            @else
+                <x-ui.button tone="action" icon="plus" wire:click="$toggle('adding')" aria-expanded="{{ $adding ? 'true' : 'false' }}" data-test="pack-add">{{ __('media_requests_reports.pack.manage.add') }}</x-ui.button>
+            @endif
         </x-slot:actions>
     @endif
 
@@ -251,8 +258,13 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                     <x-ui.form-file :label="__('media_requests_reports.pack.manage.file')" wire:model="newFile" required :types="strtoupper(implode(', ', config('media-requests.pack_extensions')))" />
                 </div>
                 <div class="flex justify-end gap-2 @3xl:col-span-2">
+                    @if ($hcLook)
+                        <x-button variant="outline" :loading="false" wire:click="$set('adding', false)">{{ __('common.cancel') }}</x-button>
+                        <x-button type="submit" target="addFile" data-test="pack-add-submit">{{ __('media_requests_reports.pack.manage.add') }}</x-button>
+                    @else
                     <x-ui.button type="button" tone="ghost" wire:click="$set('adding', false)">{{ __('common.cancel') }}</x-ui.button>
                     <x-ui.button type="submit" tone="primary" data-test="pack-add-submit">{{ __('media_requests_reports.pack.manage.add') }}</x-ui.button>
+                    @endif
                 </div>
             </form>
         </x-ui.panel>
@@ -261,8 +273,12 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
     @if (! $this->searching)
         <div class="grid grid-cols-2 gap-3 @3xl:grid-cols-4 @5xl:grid-cols-6" data-test="pack-groups">
             @foreach ($groups as $key)
-                <button type="button" wire:click="pick('{{ $key }}')" wire:key="group-{{ $key }}" class="rounded-xl border border-secondary-soft bg-white p-3.5 text-start shadow-card hover:bg-board-head focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:border-transparent dark:bg-surface-1 dark:shadow-raised">
-                    <span class="block text-sm font-semibold text-secondary-dark dark:text-ink">{{ __('media_requests_reports.pack.groups.'.$key) }}</span>
+                <button type="button" wire:click="pick('{{ $key }}')" wire:key="group-{{ $key }}" @class([
+                    'p-3.5 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium',
+                    'rounded-xl border border-secondary-soft bg-white shadow-card hover:bg-board-head dark:border-transparent dark:bg-surface-1 dark:shadow-raised' => ! $hcLook,
+                    'rounded-surface border border-line-soft bg-card shadow-e1 hover:bg-hover' => $hcLook,
+                ])>
+                    <span @class(['block text-sm font-semibold', 'text-secondary-dark dark:text-ink' => ! $hcLook, 'text-ink' => $hcLook])>{{ __('media_requests_reports.pack.groups.'.$key) }}</span>
                     <span class="type-meta text-secondary-medium dark:text-ink-muted">{{ trans_choice('media_requests_reports.pack.files_count', $counts[$key] ?? 0, ['n' => $counts[$key] ?? 0]) }}</span>
                 </button>
             @endforeach
@@ -282,7 +298,11 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                                 <span class="block truncate text-sm font-semibold text-secondary-dark dark:text-ink">{{ $file['name'] }}</span>
                                 <span class="block truncate type-meta text-secondary-medium dark:text-ink-muted" dir="ltr">{{ $file['dir'] }}@if ($file['older'] > 0) · {{ trans_choice('media_requests_reports.pack.older', $file['older'], ['n' => $file['older']]) }}@endif</span>
                             </span>
-                            <x-ui.tag>{{ strtoupper($file['ext']) }}</x-ui.tag>
+                            @if ($hcLook)
+                                <x-tag :label="strtoupper($file['ext'])" />
+                            @else
+                                <x-ui.tag>{{ strtoupper($file['ext']) }}</x-ui.tag>
+                            @endif
                             <span class="shrink-0 type-meta tabular-nums text-secondary-medium dark:text-ink-muted">{{ $size($file['size']) }}</span>
                         </label>
                         @if ($this->manages || ($this->downloads && $file['id']))
@@ -303,8 +323,13 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                             <form wire:submit="replaceFile" class="grid gap-3 border-t border-panel-border bg-board-head p-4" data-test="pack-replace-form">
                                 <x-ui.form-file :label="__('media_requests_reports.pack.manage.replace_with')" wire:model="replacement" required :types="strtoupper(implode(', ', config('media-requests.pack_extensions')))" />
                                 <div class="flex justify-end gap-2">
+                                    @if ($hcLook)
+                                        <x-button variant="outline" wire:click="cancelReplace">{{ __('common.cancel') }}</x-button>
+                                        <x-button type="submit" target="replaceFile" data-test="pack-replace-submit">{{ __('media_requests_reports.pack.manage.replace') }}</x-button>
+                                    @else
                                     <x-ui.button type="button" tone="ghost" wire:click="cancelReplace">{{ __('common.cancel') }}</x-ui.button>
                                     <x-ui.button type="submit" tone="primary" data-test="pack-replace-submit">{{ __('media_requests_reports.pack.manage.replace') }}</x-ui.button>
+                                    @endif
                                 </div>
                             </form>
                         @endif
@@ -325,8 +350,13 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                 <div class="min-w-48 flex-1">
                     <x-ui.input :label="__('media_requests_reports.pack.note')" wire:model="note" maxlength="500" />
                 </div>
+                @if ($hcLook)
+                    <x-button variant="outline" wire:click="clearSelection">{{ __('media_requests_reports.pack.clear') }}</x-button>
+                    <x-button type="submit" icon="send" target="requestFiles" data-test="pack-request-submit">{{ __('media_requests_reports.pack.request') }}</x-button>
+                @else
                 <x-ui.button type="button" tone="ghost" wire:click="clearSelection">{{ __('media_requests_reports.pack.clear') }}</x-ui.button>
                 <x-ui.button type="submit" tone="primary" icon="arrow-down-tray" data-test="pack-request-submit">{{ __('media_requests_reports.pack.request') }}</x-ui.button>
+                @endif
             </form>
         </x-ui.panel>
     @endif
