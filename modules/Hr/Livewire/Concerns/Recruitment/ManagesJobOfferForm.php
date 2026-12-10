@@ -58,7 +58,7 @@ trait ManagesJobOfferForm
 
     public int|string $weeklyHours = '';
 
-    /** Typed by HR as they see fit; not checked beyond a number. */
+    /** Starts at the contract rule (trial months × 30); HR may change it. */
     public int|string $probationDays = '';
 
     public int|string $employmentType = '';
@@ -80,13 +80,19 @@ trait ManagesJobOfferForm
     #[Locked]
     public array $approved = [];
 
-    /** A contract type that allows one work type only sets it at once (a service contract is freelance). */
+    /** A new offer opened with values filled in (from the request, or the defaults of a direct opening): the hint says so. */
+    #[Locked]
+    public bool $prefilled = false;
+
+    /** A contract type that allows one work type only sets it at once (a service contract is freelance); otherwise an empty work type starts at full time. */
     public function updatedContractTypeId(): void
     {
         $allowed = $this->employmentTypesFor($this->contractTypeId);
 
         if (count($allowed) === 1) {
             $this->employmentType = $allowed[0]->value;
+        } elseif ($this->employmentType === '' && $this->contractTypeId !== '') {
+            $this->employmentType = EmploymentType::FullTime->value;
         } elseif (! in_array((int) $this->employmentType, array_map(fn (EmploymentType $type): int => $type->value, $allowed), true)) {
             $this->employmentType = '';
         }
@@ -183,10 +189,15 @@ trait ManagesJobOfferForm
     protected function startFromApprovedRequest(RecruitmentApplication $application): void
     {
         $this->approved = ApprovedRequestTerms::forApplication($application);
+        // A direct opening has no request: the same fields start from the
+        // contract rules' defaults (not marked "differs": nothing was approved).
+        $prefill = $this->approved !== [] ? $this->approved : ApprovedRequestTerms::defaults();
 
-        foreach ($this->approved as $field => $value) {
+        foreach ($prefill as $field => $value) {
             $this->{$field} = $value;
         }
+
+        $this->prefilled = $prefill !== [];
     }
 
     /**

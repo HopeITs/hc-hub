@@ -1603,6 +1603,7 @@ return [
             'revision_reason' => 'Reason for this version',
             'revision_reason_hint' => 'Required. Kept with the version; internal.',
             'draft_hint' => 'Saved as a draft. Nothing reaches the candidate until you send it.',
+            'from_request_hint' => 'Filled in from the approved recruitment request, or from the position and contract type. Every value can be changed; a term you change from the request is marked and recorded.',
             'differs_from_request' => 'Differs from the approved request:',
             'form_title' => [
                 'create' => 'Create job offer',
