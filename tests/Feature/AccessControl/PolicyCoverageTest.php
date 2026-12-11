@@ -3,6 +3,7 @@
 use App\Models\AccessGrant;
 use App\Models\Activity;
 use App\Models\AiRequest;
+use App\Models\HomeLayout;
 use App\Models\KnownDevice;
 use App\Models\Media;
 use App\Models\NotificationMute;
@@ -181,6 +182,7 @@ function modelsGuardedWithoutPolicy(): array
         BoardMeetingSection::class => [null, 'Part of its board meeting: written only from the board pages under BoardAccess::canWrite.'],
         ContractWorkPattern::class => ['contracts', 'Part of its contract: written only by ContractWorkPatterns from the work-days page under ContractPolicy::changeWorkDays.'],
         UserRoleSuspension::class => [null, 'Written only by OrgRoleSync (sign-in listener and access:sync-org-roles), never from a page.'],
+        HomeLayout::class => [null, 'One person\'s own home-screen tiles: read and written only for the signed-in user (HasHomeLayout, App\\Support\\Home\\HomeLayout), keyed by their own user id.'],
         Interest::class => [null, 'A shared interest tag (About me): written only by InterestSync when an employee saves their own About me section; the people behind it are read under Employee::about_shared.'],
         FolderGroupShare::class => [null, 'Part of its folder: written only by ManageArchive under FolderPolicy::share, read by FolderAccess.'],
         ChatAttachment::class => [null, 'Part of its chat message: written only by ChatService under ChatConversationPolicy::send, downloaded through ChatFileController under ChatConversationPolicy::view.'],

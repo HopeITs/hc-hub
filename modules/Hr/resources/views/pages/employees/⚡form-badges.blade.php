@@ -261,9 +261,9 @@ new class extends Component {
                 @if ($showsKind && BadgeSubtype::isFinancial($subtype))
                     <x-hr::field.input wire:model="rows.{{ $index }}.amount" :label="__('hr_employees.badges.amount')" type="number" step="0.01" min="0" required />
                     <x-hr::field.select wire:model="rows.{{ $index }}.currency" :label="__('common.currency')" :placeholder="__('common.select')" required>
-                        <option value="1">SYP</option>
-                        <option value="2">USD</option>
-                        <option value="3">EUR</option>
+                        @foreach ([\Modules\Hr\Enums\Currency::SYP, \Modules\Hr\Enums\Currency::USD, \Modules\Hr\Enums\Currency::EUR] as $currency)
+                            <option value="{{ $currency->value }}">{{ \Modules\Hr\Enums\Currency::getLocalizedName($currency->value)[app()->getLocale()] ?? $currency->name }}</option>
+                        @endforeach
                     </x-hr::field.select>
                 @endif
 
@@ -300,9 +300,9 @@ new class extends Component {
                         <x-hr::field.input wire:model="rows.{{ $index }}.new_salary" :label="__('hr_employees.badges.new_salary')" type="number" step="0.01" min="0" />
                         <x-hr::field.select wire:model="rows.{{ $index }}.currency" :label="__('common.currency')">
                             <option value="0">{{ __('hr_employees.form_tabs.equipment.currency_unknown') }}</option>
-                            <option value="1">SYP</option>
-                            <option value="2">USD</option>
-                            <option value="3">EUR</option>
+                            @foreach ([\Modules\Hr\Enums\Currency::SYP, \Modules\Hr\Enums\Currency::USD, \Modules\Hr\Enums\Currency::EUR] as $currency)
+                                <option value="{{ $currency->value }}">{{ \Modules\Hr\Enums\Currency::getLocalizedName($currency->value)[app()->getLocale()] ?? $currency->name }}</option>
+                            @endforeach
                         </x-hr::field.select>
                     @endif
                 @endif

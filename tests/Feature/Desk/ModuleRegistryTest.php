@@ -18,8 +18,12 @@ test('the HR module registers its pages and Desk cards once, from its own provid
     $registry->addDestinations(HrDestinations::class);
     $registry->addDeskPanels(HrPanels::class);
 
-    expect(array_map(get_class(...), $registry->destinationSources()))->toBe([HrDestinations::class])
-        ->and(array_map(get_class(...), $registry->deskPanelSources()))->toBe([HrPanels::class])
+    // Other modules (Media Requests) register their own sources beside HR's.
+    $destinations = array_map(get_class(...), $registry->destinationSources());
+    $panels = array_map(get_class(...), $registry->deskPanelSources());
+
+    expect(array_count_values($destinations)[HrDestinations::class] ?? 0)->toBe(1)
+        ->and(array_count_values($panels)[HrPanels::class] ?? 0)->toBe(1)
         ->and($registry->deskPanelSourceFor('hr-news'))->toBeInstanceOf(HrPanels::class)
         ->and($registry->deskPanelSourceFor('needs'))->toBeNull();
 });

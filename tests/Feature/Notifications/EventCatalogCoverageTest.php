@@ -99,8 +99,16 @@ test('every domain event dispatched after commit is a catalog event', function (
         $events[] = 'Modules\\'.basename(dirname($file, 2)).'\\Events\\'.basename($file, '.php');
     }
 
+    // Modules whose sender picks every recipient from the record itself
+    // (config notifications.open_modules) send their own notices, not catalog ones.
+    $ownNoticesNamespace = 'Modules\\MediaRequests\\';
+
     foreach ($events as $class) {
         $reflection = new ReflectionClass($class);
+
+        if (str_starts_with($class, $ownNoticesNamespace)) {
+            continue;
+        }
 
         if ($reflection->isFinal() && $reflection->implementsInterface(ShouldDispatchAfterCommit::class)) {
             expect($catalogEvents)->toContain($class);

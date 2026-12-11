@@ -2,6 +2,7 @@
 
 use App\Support\Desk\Destinations;
 use App\Support\Desk\PageCards;
+use App\Support\Home\HomeLayout;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
 
@@ -12,10 +13,13 @@ use Modules\Core\Models\User;
 */
 
 test('the desk page draws its panels as placeholders and leaves their data for later', function () {
-    $this->actingAs(User::factory()->role('General Manager')->create())
+    $user = User::factory()->role('General Manager')->create();
+    app(HomeLayout::class)->store($user, [['key' => 'needs']]);
+
+    $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('id="dk-panel-needs"', false)
+        ->assertSee('wire:name="desk.panels.needs"', false)
         ->assertSee('data-desk-pending', false)
         ->assertSee('$wire.__lazyLoad(', false)
         ->assertSee(__('desk.panel.needs.title'))
@@ -27,14 +31,14 @@ test('a placeholder sits on the same grid cells as its panel and offers Retry, h
     $size = ['size' => 'L', 'gridCols' => 5, 'gridRows' => 3, 'index' => 2, 'total' => 4];
 
     Livewire::actingAs($user)
-        ->test('desk.panels.needs', ['defer' => true, ...$size])
-        ->assertSeeHtml('id="dk-panel-needs" style="--span:5;--rows:3;--i:2;--narrow:var(--narrow-needs)" data-cols="5" data-rows="3" data-panel="needs" data-idx="2" data-desk-pending')
+        ->test('desk.panels.needs', ['lazy' => true, ...$size])
+        ->assertSeeHtml('id="dk-panel-needs" style="--span:5;--rows:3;--i:2;--narrow:var(--narrow-needs)" data-cols="5" data-rows="3" data-idx="2"  data-panel="needs" data-desk-pending')
         ->assertSeeHtml('role="alert" hidden data-desk-failed')
         ->assertSeeHtml('data-desk-retry');
 
     Livewire::actingAs($user)
         ->test('desk.panels.needs', $size)
-        ->assertSeeHtml('style="--span:5;--rows:3;--i:2;--narrow:var(--narrow-needs)" data-cols="5" data-rows="3" data-panel="needs"')
+        ->assertSeeHtml('style="--span:5;--rows:3;--i:2;--narrow:var(--narrow-needs)" data-cols="5" data-rows="3" data-idx="2"  data-panel="needs"')
         ->assertDontSeeHtml('data-desk-pending');
 });
 

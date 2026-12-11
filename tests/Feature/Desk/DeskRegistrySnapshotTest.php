@@ -96,6 +96,8 @@ test('the sidebar and the Desk match the recorded snapshot for every kind of vie
     ];
 
     $json = json_encode($snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+    // The site's address differs per machine (APP_URL): the snapshot records links from the root.
+    $json = str_replace(rtrim(url('/'), '/'), '{APP_URL}', $json);
     $path = __DIR__.'/fixtures/desk-registry-snapshot.json';
 
     if (! is_file($path) || env('DESK_SNAPSHOT_UPDATE')) {

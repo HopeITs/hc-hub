@@ -60,7 +60,8 @@ test('direct manager emails are read for a whole list, and a vacant manager seat
     Contract::factory()->for($orphan)->create(['is_active' => true]);
 
     expect(Employee::directManagerEmails([$this->rami['employee'], $this->mai['employee'], $this->boss['employee'], $orphan]))
-        ->toBe([
+        // Keyed by employee id; the order of the keys does not matter.
+        ->toEqual([
             $this->rami['employee']->id => 'mai@hcsyria.org',
             $this->mai['employee']->id => 'boss@hcsyria.org',
         ]);

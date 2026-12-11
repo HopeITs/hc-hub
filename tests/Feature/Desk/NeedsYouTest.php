@@ -90,8 +90,11 @@ test('this week is the default view, late narrows it and all shows later decisio
     $panel->call('setFilter', 'all')
         ->assertSee('Next month approval');
 
-    Livewire::actingAs($me)->test('pages::desk.index')
-        ->assertSet('needsCount', ['total' => 2, 'late' => 1]);
+    // The tile counts every decision, later ones included.
+    $decisions = $panel->instance()->decisions;
+
+    expect($decisions)->toHaveCount(3)
+        ->and($decisions->where('late', true))->toHaveCount(1);
 });
 
 test('a delivered deliverable I requested can be accepted from the row', function () {

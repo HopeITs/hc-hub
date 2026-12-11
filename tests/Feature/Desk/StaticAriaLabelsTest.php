@@ -21,7 +21,8 @@ test('the strategy page prints its menu and row labels instead of handing PHP to
 
     Livewire::actingAs(User::factory()->role('Super Admin')->create())
         ->test('tracking::strategies.show', ['strategy' => $strategy])
-        ->assertSeeHtml('aria-label="'.e(__('strategies.more_actions')).'"')
+        // The shared header's More menu names itself in visible text.
+        ->assertSee(__('ui.more_actions'))
         ->assertSeeHtml('aria-label="'.e(__('strategies.choose_pillar_for', ['program' => $program->name])).'"')
         ->assertDontSeeHtml(':aria-label="__(');
 });

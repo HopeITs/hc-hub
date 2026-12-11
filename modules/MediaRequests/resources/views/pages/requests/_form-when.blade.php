@@ -36,7 +36,7 @@
 
         <div class="@2xl/form:col-span-2">
             <x-ui.form-input
-                wire:model.blur="requestName"
+                wire:model.live.blur="requestName"
                 :label="__('media_requests.fields.name')"
                 :help="__('media_requests.form.name_hint')"
                 :prefix="$prefix !== null ? $prefix.'_' : null"
@@ -60,7 +60,7 @@
         @if ($rush)
             <div class="@2xl/form:col-span-2 flex flex-col gap-3" data-test="rush-box">
                 <x-ui.alert tone="warning" :title="__('media_requests.form.rush_title')">{{ __('media_requests.form.rush_text') }}</x-ui.alert>
-                <x-ui.form-textarea wire:model.blur="rushReason" :label="__('media_requests.fields.rush_reason')" rows="2" maxlength="1000" required />
+                <x-ui.form-textarea wire:model.live.blur="rushReason" :label="__('media_requests.fields.rush_reason')" rows="2" maxlength="1000" required />
             </div>
         @endif
     </div>

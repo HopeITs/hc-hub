@@ -57,8 +57,10 @@ test('someone without the HR right does not see it', function () {
 test('the Desk count includes the HR decision', function () {
     ($this->decidedLeave)();
 
-    Livewire::actingAs($this->hr)->test('pages::desk.index')
-        ->assertSet('needsCount', ['total' => 1, 'late' => 0]);
+    $decisions = Livewire::actingAs($this->hr)->test('desk.panels.needs', ['size' => 'L'])->instance()->decisions;
+
+    expect($decisions)->toHaveCount(1)
+        ->and($decisions->where('late', true))->toHaveCount(0);
 });
 
 test('the HR agenda never reaches back before today, so nothing is overdue from it', function () {

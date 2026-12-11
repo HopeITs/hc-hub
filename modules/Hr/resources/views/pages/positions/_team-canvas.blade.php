@@ -30,7 +30,8 @@
          x-on:pointercancel="onPointerUp($event)">
         <p class="pointer-events-none absolute bottom-3 start-3 z-10 max-w-[80%] rounded-lg border border-panel-border bg-white/90 px-2 py-1 text-xs font-medium text-secondary-medium dark:bg-surface-1/90 dark:text-ink-muted">{{ __('hr_positions.team.nav_hint') }}</p>
 
-        <div x-ref="content" class="absolute left-0 top-0 w-max origin-top-left will-change-transform" x-bind:style="transformStyle()">
+        {{-- Physical left on purpose, in both directions: the pan and zoom maths (transformStyle) counts from the top left corner. --}}
+        <div x-ref="content" class="absolute [left:0] top-0 w-max origin-top-left will-change-transform" x-bind:style="transformStyle()">
             <ul class="tc-tree" role="tree" aria-label="{{ __('hr_positions.titles.team') }}" data-team-chart>
                 @foreach ($chart['roots'] as $rootId)
                     @include('hr::pages.positions._team-node', ['nodeId' => $rootId, 'depth' => 0, 'isTop' => $loop->first])

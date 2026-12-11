@@ -85,6 +85,8 @@ test('no page renders the whole employee list into server-side options', functio
         'projects/⚡index.blade.php' => 'the city filter, not people',
         'projects/_index-project-modal.blade.php' => 'only the program managers a project owner may be picked from',
         'checklists/⚡default-deliverables.blade.php' => 'only service-department staff of the governorate picked in the form',
+        'requests/⚡board.blade.php' => 'only the media team members a request may be assigned to',
+        'admin/_cities-meal-modal.blade.php' => 'active employees only: an inactive MEAL officer can be replaced but never picked again, which the shared list cannot do',
     ];
 
     $offenders = [];

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Recruitment;
 
-use Modules\Core\Models\City;
+use App\Support\Access\ViewAsRole;
 
 /**
  * The few text helpers the old HR app kept as global functions.
@@ -35,21 +35,11 @@ final class Text
 
     /**
      * City-scoped HR roles show the city's own name ("HR-ALP" becomes "HR · Aleppo"),
-     * or its code when no city has that slug.
+     * or its code when no city has that slug (ViewAsRole::nameLabel).
      */
     public static function roleLabel(?string $role): string
     {
-        if ($role === null || $role === '') {
-            return '';
-        }
-
-        if (preg_match('/^HR-([A-Z]+)$/', $role, $m) !== 1) {
-            return $role;
-        }
-
-        $cityName = City::nameOf(City::idsBySlug()[$m[1]] ?? null);
-
-        return 'HR · '.($cityName !== '' ? $cityName : $m[1]);
+        return ViewAsRole::nameLabel($role);
     }
 
     /**

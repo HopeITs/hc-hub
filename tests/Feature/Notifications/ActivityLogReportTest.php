@@ -90,5 +90,6 @@ test('the report opens on the page, follows the period and exports the same figu
 });
 
 test('someone without the activity log permission cannot export the report', function () {
-    Livewire::actingAs(userWithRole('Media Team'))->test('pages::activity.index')->call('exportReport')->assertForbidden();
+    // The Media Manager opens the log for media requests only (media-requests.view-log).
+    Livewire::actingAs(userWithRole('Media Manager'))->test('pages::activity.index')->call('exportReport')->assertForbidden();
 });

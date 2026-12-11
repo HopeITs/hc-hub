@@ -29,6 +29,9 @@
         @if ($this->proposal->isPayroll())
             <span class="pp-pill pp-pill-ink" data-test="payroll-kind-chip">{{ $this->proposal->kind->label() }}</span>
         @endif
+        @if (app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'proposal', $this->proposal->id))
+            <span class="inline-block size-2.5 rounded-full bg-primary dark:bg-ink" data-unread-dot title="{{ __('notifications.has_unread') }}"><span class="sr-only">{{ __('notifications.has_unread') }}</span></span>
+        @endif
     </nav>
 
     <h1 class="sr-only">{{ $this->proposal->name }}</h1>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Home\HomeLayout;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
@@ -178,7 +179,8 @@ function seedDashboardMoney(): array
 function fullDeskAs(string|User $role): TestResponse
 {
     $user = $role instanceof User ? $role : userWithRole($role);
-    $user->forceFill(['desk_layout' => array_map(fn (string $panel): array => ['panel' => $panel, 'size' => 'L'], ['glance', 'needs', 'waiting', 'coming', 'projects', 'pipeline', 'money', 'transfers', 'matrix', 'validate', 'templates', 'reviews', 'tasks', 'deliverables', 'myteam', 'targets', 'duties', 'plans', 'donors'])])->save();
+    // Every panel on the home screen; clean() drops the ones this person may not have.
+    app(HomeLayout::class)->store($user, array_map(fn (string $panel): array => ['key' => $panel], ['glance', 'needs', 'waiting', 'coming', 'projects', 'pipeline', 'money', 'transfers', 'matrix', 'validate', 'templates', 'reviews', 'tasks', 'deliverables', 'myteam', 'targets', 'duties', 'plans', 'donors']));
 
     Livewire::withoutLazyLoading();
 

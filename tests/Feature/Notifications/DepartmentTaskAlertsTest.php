@@ -178,7 +178,7 @@ test('a new department task tells its department; a delivery tells the requester
         'department_id' => $this->media,
         'kind' => TaskKind::MediaDeliverable->value,
         'media_kinds' => [DeliverableKind::Text->value],
-        'due_date' => '2026-12-01',
+        'due_date' => now()->addWeek()->toDateString(),
         'assignee_employee_id' => $this->assigneeEmployee,
     ]);
 

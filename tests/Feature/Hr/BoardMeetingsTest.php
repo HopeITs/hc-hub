@@ -58,6 +58,7 @@ beforeEach(function () {
 test('the scheduler opens the thursday noon meeting once and a cancelled week stays cancelled', function () {
     // A Monday: the coming Thursday at 12:00 is the slot.
     $monday = CarbonImmutable::parse('2026-12-07 07:30');
+    $this->travelTo($monday);
     $service = app(BoardMeetingService::class);
 
     $first = $service->ensureNext($monday);
@@ -99,6 +100,8 @@ test('the reminder goes out the day before and only once', function () {
 
 test('moving a meeting tells the board and earns a new reminder', function () {
     Notification::fake();
+    // Both dates lie ahead: a meeting that has begun keeps its date.
+    $this->travelTo(CarbonImmutable::parse('2026-12-07 09:00'));
     $service = app(BoardMeetingService::class);
     $meeting = $service->schedule(['starts_at' => CarbonImmutable::parse('2026-12-10 12:00')], notify: false);
     $meeting->update(['reminded_at' => now()]);

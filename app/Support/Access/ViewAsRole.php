@@ -6,8 +6,8 @@ namespace App\Support\Access;
 
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Collection;
+use Modules\Core\Models\City;
 use Modules\Core\Models\User;
-use Modules\Hr\Support\Recruitment\Text;
 use WeakMap;
 
 /**
@@ -137,7 +137,26 @@ final class ViewAsRole
         /** @var list<string> $hubNames */
         $hubNames = (array) config('access-control.role_aliases.'.$role->name, []);
 
-        return Text::roleLabel($hubNames === [] ? $role->name : (string) end($hubNames));
+        return self::nameLabel($hubNames === [] ? $role->name : (string) end($hubNames));
+    }
+
+    /**
+     * A role name as people read it: a city HR role shows the city's own name
+     * ("HR-ALP" becomes "HR · Aleppo"), or its code when no city has that slug.
+     */
+    public static function nameLabel(?string $role): string
+    {
+        if ($role === null || $role === '') {
+            return '';
+        }
+
+        if (preg_match('/^HR-([A-Z]+)$/', $role, $m) !== 1) {
+            return $role;
+        }
+
+        $cityName = City::nameOf(City::idsBySlug()[$m[1]] ?? null);
+
+        return 'HR · '.($cityName !== '' ? $cityName : $m[1]);
     }
 
     /**

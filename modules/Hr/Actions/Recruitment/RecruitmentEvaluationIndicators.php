@@ -28,6 +28,10 @@ class RecruitmentEvaluationIndicators
             $scopes[] = 'leadership';
         }
 
+        if ($position->program_id === null && $position->department_id !== null) {
+            $scopes[] = 'department';
+        }
+
         $titles = array_map(
             $this->normalizeTitle(...),
             RecruitmentConfig::get('recruitment.no_application_position_titles', ['Center Keeper', 'مدبرة مركز']),
@@ -45,9 +49,11 @@ class RecruitmentEvaluationIndicators
             ->where(function ($query) use ($scopes, $position): void {
                 $query->whereIn('scope', $scopes);
 
-                $query->orWhere(fn ($programme) => $programme
-                    ->where('scope', 'programme')
-                    ->where('program_id', $position->program_id));
+                if ($position->program_id !== null) {
+                    $query->orWhere(fn ($programme) => $programme
+                        ->where('scope', 'programme')
+                        ->where('program_id', $position->program_id));
+                }
             })
             ->orderBy('sort_order')
             ->orderBy('id')

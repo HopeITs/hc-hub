@@ -43,14 +43,26 @@ class BoardAccess
             && $this->currentMembers()->whereKey($user->employee_id)->exists();
     }
 
+    /**
+     * The chair's rights: given by name (a person-only permission, never a
+     * role's), or an administrator role, as in hc-hr.
+     */
     public function canManage(?User $user): bool
     {
-        return $user !== null && $user->can(self::MANAGE);
+        return $user !== null && ($this->isAdministrator($user) || $user->can(self::MANAGE));
     }
 
+    /**
+     * The secretary's rights: given by name, or an administrator role.
+     */
     public function canWrite(?User $user): bool
     {
-        return $user !== null && $user->can(self::WRITE);
+        return $user !== null && ($this->isAdministrator($user) || $user->can(self::WRITE));
+    }
+
+    private function isAdministrator(User $user): bool
+    {
+        return $user->hasAnyRole(config('access-control.administrator_roles', []));
     }
 
     public function canView(?User $user): bool
