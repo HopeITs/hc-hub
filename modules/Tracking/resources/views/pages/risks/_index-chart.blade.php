@@ -1,6 +1,6 @@
 @php $chart = $this->locationRiskChart; $landscape = $this->riskLandscape; @endphp
 @if (count($chart['categories']) > 0)
-    <x-ui.panel :title="__('risks.risks_by_project')" :subtitle="__('risks.risks_by_project_hint')">
+    <x-card flush :title="__('risks.risks_by_project')" :subtitle="__('risks.risks_by_project_hint')">
         <div class="px-2 pt-3 pb-2">
             <div class="flex flex-wrap items-center gap-4 px-2 pb-2" role="group" aria-label="{{ __('risks.risks_by_project') }}">
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-dark dark:text-ink">
@@ -23,5 +23,5 @@
                 :height="max(count($chart['categories']) * 44, 160)"
             />
         </div>
-    </x-ui.panel>
+    </x-card>
 @endif

@@ -249,9 +249,9 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.index')] cla
     </x-ui.detail-header>
 
     @if ($amendments->isEmpty())
-        <x-ui.panel>
+        <x-card flush>
             <p class="p-4 text-sm text-secondary-medium dark:text-ink-muted">{{ __('hr_contract_amendments.none') }}</p>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @foreach ($amendments as $amendment)
@@ -268,7 +268,7 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.index')] cla
             $hasSigned = isset($signedCopies[$amendment->id]);
         @endphp
 
-        <x-ui.panel wire:key="amendment-{{ $amendment->id }}" data-amendment="{{ $amendment->id }}">
+        <x-card flush wire:key="amendment-{{ $amendment->id }}" data-amendment="{{ $amendment->id }}">
             <x-slot:toolbar>
                 <div class="flex flex-wrap items-center gap-2">
                     @can('exportAmendment', $amendment)
@@ -344,7 +344,7 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.index')] cla
                     </dl>
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
     @endforeach
 
     <x-ui.confirm-modal

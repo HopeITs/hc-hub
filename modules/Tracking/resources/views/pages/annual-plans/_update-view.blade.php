@@ -49,7 +49,7 @@
     @endif
     @if ($record->resent)<p class="text-xs text-desk-ink-3">{{ __('annual_plans.up.sent_again_note') }}</p>@endif
 
-    <x-ui.panel data-update-read>
+    <x-card flush data-update-read>
         <div class="flex flex-col gap-4 p-5">
             <div class="type-label border-t border-desk-line pt-3.5 text-brand-ink">{{ __('annual_plans.up.part1') }}</div>
             @include('tracking::pages.annual-plans._update-weeks', ['readOnly' => true])
@@ -86,10 +86,10 @@
                 <x-button :wire:navigate="false" variant="quiet" size="sm" :href="route('plan-updates.export', [$plan, $location, $this->month, 'format' => 'xlsx'])">{{ __('annual_plans.up.export_excel') }}</x-button>
             </div>
         </div>
-    </x-ui.panel>
+    </x-card>
 
     @if ($mode === 'officer')
-        <x-ui.panel data-decision="officer">
+        <x-card flush data-decision="officer">
             <div class="flex flex-col gap-4 p-5">
                 <div>
                     <h2 class="text-lg font-bold">{{ __('annual_plans.up.your_decision') }}</h2>
@@ -102,9 +102,9 @@
                     <x-button :loading="false" variant="quiet" size="sm" type="button" x-on:click="$wire.question = $wire.reason; $wire.askQuestion()" data-test="officer-ask">{{ __('annual_plans.up.ask') }}</x-button>
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @elseif ($mode === 'meal')
-        <x-ui.panel data-decision="meal">
+        <x-card flush data-decision="meal">
             <div class="flex flex-col gap-4 p-5">
                 <div>
                     <h2 class="text-lg font-bold">{{ __('annual_plans.up.your_review') }}</h2>
@@ -122,21 +122,21 @@
                     <x-button :loading="false" variant="quiet" size="sm" type="button" x-on:click="$wire.question = $wire.reason; $wire.askQuestion()" data-test="meal-ask">{{ __('annual_plans.up.ask') }}</x-button>
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @elseif ($mode === 'program')
-        <x-ui.panel data-decision="program">
+        <x-card flush data-decision="program">
             <div class="flex flex-col gap-4 p-5">
                 <h2 class="text-lg font-bold">{{ __('annual_plans.up.mark_seen_title') }}</h2>
                 <x-ui.form-textarea wire:model="pmNote" :label="__('annual_plans.up.pm_note_heading')" :placeholder="__('annual_plans.up.pm_note_placeholder')" dir="auto" data-test="pm-note" />
                 <div class="flex flex-wrap items-center gap-2.5"><x-button variant="primary" size="sm" type="button" wire:click="markSeen" target="markSeen" data-test="mark-seen">{{ __('annual_plans.up.mark_seen') }} ✓</x-button></div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @elseif ($mode === 'answer')
-        <x-ui.panel data-decision="answer">
+        <x-card flush data-decision="answer">
             <div class="flex flex-col gap-4 p-5">
                 <x-ui.form-textarea wire:model="answer" :label="__('annual_plans.up.answer_title')" dir="auto" data-test="answer" />
                 <div class="flex flex-wrap items-center gap-2.5"><x-button variant="primary" size="sm" type="button" wire:click="sendAnswer" target="sendAnswer" data-test="send-answer">{{ __('annual_plans.up.send_answer') }}</x-button></div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 @endif

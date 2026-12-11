@@ -355,7 +355,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-6">
             {{-- The offer document: the current version's terms. --}}
-            <x-ui.panel :title="__('hr_recruitment.applicant_ui.offers.document_title').' · v'.$current?->version_no">
+            <x-card flush :title="__('hr_recruitment.applicant_ui.offers.document_title').' · v'.$current?->version_no">
                 <div class="space-y-4 p-4">
                     @if ($current)
                         <x-hr::recruitment.offer-terms :version="$current" :can-see-salary="Gate::allows('viewSalary', [$offer, $current])" />
@@ -390,11 +390,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                         </p>
                     @endif
                 </div>
-            </x-ui.panel>
+            </x-card>
 
             {{-- The hire: once the candidate accepted. --}}
             @if ($offer->status === Status::Accepted && $conversion)
-                <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.title')">
+                <x-card flush :title="__('hr_recruitment.applicant_ui.conversions.title')">
                     <div class="space-y-3 p-4 text-sm">
                         <p class="font-semibold">{{ __('hr_recruitment.applicant_ui.conversions.statuses.'.$conversion->status) }}</p>
                         @if ($conversion->isConverted())
@@ -419,11 +419,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                             @endif
                         @endif
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
 
             {{-- History: every version exactly as it was offered. --}}
-            <x-ui.panel :title="__('hr_recruitment.applicant_ui.offers.history')" :count="$offer->versions->count()">
+            <x-card flush :title="__('hr_recruitment.applicant_ui.offers.history')" :count="$offer->versions->count()">
                 <ol class="divide-y divide-panel-border">
                     @foreach ($offer->versions as $version)
                         <li class="space-y-2 px-4 py-3 text-sm" wire:key="version-{{ $version->id }}">
@@ -441,11 +441,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                         </li>
                     @endforeach
                 </ol>
-            </x-ui.panel>
+            </x-card>
         </div>
 
         <aside class="space-y-4 xl:sticky xl:top-24">
-            <x-ui.panel :title="__('hr_recruitment.hub.details')">
+            <x-card flush :title="__('hr_recruitment.hub.details')">
                 <dl class="space-y-3 p-4 text-sm">
                     <div><dt class="{{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.created_by') }}</dt>
                         <dd class="font-medium" dir="auto">{{ $name($offer->creator) }} · <span class="tabular-nums">{{ $date($offer->created_at) }}</span></dd></div>
@@ -465,11 +465,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                         <p class="mt-2 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.letter.open_hint') }}</p>
                     </div>
                 @endif
-            </x-ui.panel>
+            </x-card>
 
             {{-- The candidate's answer, as HR received it: private to HR who manage offers. --}}
             @if ($state['canManage'] && in_array($offer->status, [Status::Accepted, Status::Rejected], true))
-                <x-ui.panel :title="__('hr_recruitment.applicant_ui.offers.response_evidence.title')" :clip="false">
+                <x-card flush :title="__('hr_recruitment.applicant_ui.offers.response_evidence.title')" :clip="false">
                     <div class="space-y-3 p-4 text-sm">
                         @forelse ($state['evidence'] as $evidence)
                             <div class="flex items-center justify-between gap-2" wire:key="offer-evidence-{{ $evidence->id }}">
@@ -491,7 +491,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
                             </div>
                         @endunless
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
         </aside>
     </div>

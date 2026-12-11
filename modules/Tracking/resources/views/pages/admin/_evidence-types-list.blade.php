@@ -19,7 +19,7 @@
     reached an end), so a keyboard user can keep pressing Enter. Flux re-enables
     the clicked button only after the request, hence the deferred focus.
 --}}
-<x-ui.panel
+<x-card flush
     as="ol"
     :clip="false"
     class="divide-y divide-secondary-soft dark:divide-line"
@@ -92,4 +92,4 @@
             </div>
         </li>
     @endforeach
-</x-ui.panel>
+</x-card>

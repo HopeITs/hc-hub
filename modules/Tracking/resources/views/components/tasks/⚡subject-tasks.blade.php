@@ -60,7 +60,7 @@ new class extends Component {
 ?>
 
 <div data-test="subject-tasks">
-    <x-ui.panel :title="__('tasks.subject_tasks_title')" :count="$this->subjectTasks->count()">
+    <x-card flush :title="__('tasks.subject_tasks_title')" :count="$this->subjectTasks->count()">
         <x-slot:toolbar>
             @can('create', Modules\Tracking\Models\Task::class)<x-button variant="primary" size="sm" icon="plus" wire:click="openAddTaskModal" data-test="add-subject-task-button">{{ __('tasks.add_task') }}</x-button>@endcan
         </x-slot:toolbar>
@@ -89,7 +89,7 @@ new class extends Component {
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>
 
     <x-tracking::tasks.add-task-modal :open="$showAddTaskModal" test-prefix="new-subject-task" />
 </div>

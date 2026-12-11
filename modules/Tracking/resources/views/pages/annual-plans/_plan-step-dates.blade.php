@@ -4,7 +4,7 @@
     $readyCount = $items->where('is_ready', true)->count();
 @endphp
 
-<x-ui.panel data-plan-step="dates">
+<x-card flush data-plan-step="dates">
     <div class="flex flex-col gap-4 p-5">
         <div>
             <h2 class="text-lg font-bold">{{ __('annual_plans.wf.dates_title') }}</h2>
@@ -41,4 +41,4 @@
             @endforeach
         </div>
     </div>
-</x-ui.panel>
+</x-card>

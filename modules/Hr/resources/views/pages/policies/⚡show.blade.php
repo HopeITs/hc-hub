@@ -122,15 +122,15 @@ new #[Layout('layouts::desk')] class extends Component {
     </x-ui.detail-header>
 
     @if ($agreementDue)
-        <x-ui.panel class="p-4" data-test="policy-agreement">
+        <x-card flush class="p-4" data-test="policy-agreement">
             <p class="text-sm">{{ $standing === 'outdated' ? __('hr_policies.agree_again_lead') : __('hr_policies.agree_lead') }}</p>
             <div class="mt-3">
                 <x-button variant="primary" wire:click="agree" data-test="policy-agree">{{ __('hr_policies.agree') }}</x-button>
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 
-    <x-ui.panel>
+    <x-card flush>
         <article dir="{{ $direction }}" class="policy-text flex flex-col gap-4 px-5 py-4 leading-7" data-test="policy-text">
             @foreach ($passages as $index => $html)
                 <div id="policy-passage-{{ $index }}" @class(['scroll-mt-24', 'rounded-lg bg-primary/5 p-2' => $target === $index]) wire:key="passage-{{ $index }}">
@@ -141,7 +141,7 @@ new #[Layout('layouts::desk')] class extends Component {
                 </div>
             @endforeach
         </article>
-    </x-ui.panel>
+    </x-card>
 </section>
 
 @if ($target !== null)

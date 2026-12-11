@@ -242,7 +242,7 @@ new #[Layout('layouts::desk'), Title('titles.evidence_types')] class extends Com
 
 {{--
     The reference Settings page (UI plan task 3.4): x-desk.register → the list
-    partial (x-ui.panel rows, at most two visible icons, the rest in a row
+    partial (x-card flush rows, at most two visible icons, the rest in a row
     More menu with delete last) → empty state → the create/edit modal partial
     → the confirm modals partial. Shared components only.
 --}}

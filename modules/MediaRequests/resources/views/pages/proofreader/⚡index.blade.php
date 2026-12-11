@@ -236,7 +236,7 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
     </div>
 
     @if ($tab === 'history')
-        <x-ui.panel :title="__('media_requests_proofreader.tabs.history')" :count="$this->history->count()">
+        <x-card flush :title="__('media_requests_proofreader.tabs.history')" :count="$this->history->count()">
             <p class="px-4 pt-3 type-meta text-secondary-medium dark:text-ink-muted">{{ __('media_requests_proofreader.history.lead', ['n' => \Modules\MediaRequests\Models\MediaProofread::KEEP]) }}</p>
 
             @if ($this->history->isEmpty())
@@ -258,7 +258,7 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
                     @endforeach
                 </ul>
             @endif
-        </x-ui.panel>
+        </x-card>
     @else
         <div class="space-y-4">
             @if (! $this->available)
@@ -281,7 +281,7 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
             </form>
 
             @if ($result !== null)
-                <x-ui.panel :title="__('media_requests_assistant.corrected')" data-test="proofreader-result">
+                <x-card flush :title="__('media_requests_assistant.corrected')" data-test="proofreader-result">
                     <div class="space-y-3 p-4" x-data="{ copied: false }">
                         @if ($result['error'] !== null)
                             <p class="text-sm" role="status">{{ __('media_requests_assistant.error.'.$result['error']) }}</p>
@@ -337,7 +337,7 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
                             @endif
                         </div>
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
         </div>
     @endif

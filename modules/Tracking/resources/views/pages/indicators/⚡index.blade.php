@@ -317,7 +317,7 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
 
     <div class="relative" wire:loading.delay.attr="aria-busy" wire:target="search,program,donor,result,level,measure,rag,focus,clearFilters,gotoPage,nextPage,previousPage" data-loading-region>
     @if ($paged->isEmpty())
-        <x-ui.panel>
+        <x-card flush>
             <x-ui.empty-state
                 icon="chart-bar"
                 :heading="$filtersAreActive ? __('indicators.no_matching_indicators') : __('indicators.no_indicators_yet')"
@@ -329,7 +329,7 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
                     </x-button>@endif
                 </x-slot:action>
             </x-ui.empty-state>
-        </x-ui.panel>
+        </x-card>
     @else
         @include('tracking::pages.indicators._index-list')
     @endif

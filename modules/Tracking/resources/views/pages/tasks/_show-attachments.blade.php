@@ -1,7 +1,7 @@
 {{-- The attachments panel on ⚡show.blade.php: the file list with preview, download, edit and delete. --}}
 @use('App\Enums\FileType')
 @use('Illuminate\Support\Str')
-    <x-ui.panel :title="__('tasks.show.files')" :count="$this->attachments->count() ?: null">
+    <x-card flush :title="__('tasks.show.files')" :count="$this->attachments->count() ?: null">
         @if ($canEditAttachments || ($this->task->evidence_required && $this->attachments->isEmpty()))
             <x-slot:toolbar>
                 <div class="flex items-center gap-2">
@@ -87,4 +87,4 @@
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>

@@ -3,7 +3,7 @@
     for holders of donors.approve: pendingRequests is empty for everyone else.
 --}}
 @if ($this->pendingRequests->isNotEmpty())
-    <x-ui.panel :title="__('donors.pending_requests')" data-pending-requests>
+    <x-card flush :title="__('donors.pending_requests')" data-pending-requests>
         <ul class="divide-y divide-secondary-soft dark:divide-line" role="list">
             @foreach ($this->pendingRequests as $request)
                 <li class="flex flex-wrap items-center justify-between gap-3 py-2.5" wire:key="pending-donor-{{ $request->id }}">
@@ -24,5 +24,5 @@
                 </li>
             @endforeach
         </ul>
-    </x-ui.panel>
+    </x-card>
 @endif

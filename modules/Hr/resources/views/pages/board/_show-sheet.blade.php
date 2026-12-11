@@ -3,7 +3,7 @@
 @if ($meeting->isArchive())
     {{-- Minutes from before the system: the signed original, shown as it is. --}}
     <section class="mx-auto flex w-full max-w-4xl flex-col gap-3" data-testid="board-archive">
-        <x-ui.panel class="flex flex-wrap items-center gap-3 p-4">
+        <x-card flush class="flex flex-wrap items-center gap-3 p-4">
             <x-ui.tone-badge tone="good" icon="check">{{ __('hr_board.status.held') }}</x-ui.tone-badge>
             <x-ui.tone-badge tone="neutral" icon="inbox">{{ __('hr_board.archive.badge') }}</x-ui.tone-badge>
             <span class="text-sm {{ $muted }}">
@@ -14,7 +14,7 @@
                 @if ($meeting->location) · {{ $meeting->location }}@endif
                 @if ($meeting->led_by) · {{ __('hr_board.fields.led-by') }}: {{ $meeting->led_by }}@endif
             </span>
-        </x-ui.panel>
+        </x-card>
 
         @if ($archiveIsPdf)
             <iframe src="{{ route('hr.board.meetings.archive', $meeting->id) }}" title="{{ $title }}"
@@ -40,7 +40,7 @@
 
     {{-- Where each follow-up stands now: not part of the signed sheet, so it lives beside it. --}}
     @if ($meeting->isPublished() && $followUps->isNotEmpty())
-        <x-ui.panel class="mx-auto flex w-full max-w-3xl flex-col gap-3 p-5" aria-labelledby="board-track-title" data-testid="board-follow-track">
+        <x-card flush class="mx-auto flex w-full max-w-3xl flex-col gap-3 p-5" aria-labelledby="board-track-title" data-testid="board-follow-track">
             <h2 id="board-track-title" class="font-semibold">{{ __('hr_board.follow.track-title') }}</h2>
             <ul class="divide-y divide-panel-border">
                 @foreach ($followUps as $row)
@@ -65,7 +65,7 @@
                     </li>
                 @endforeach
             </ul>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     {{-- The chair alone may take published minutes back to correct them; the reason is kept. --}}

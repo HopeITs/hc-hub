@@ -10,7 +10,7 @@
     $packFiles = $r->isPack() ? app(\Modules\MediaRequests\Support\HcPack::class)->find($r->pack_files ?? []) : collect();
 @endphp
 
-<x-ui.panel :title="__('media_requests.show.files')" data-test="request-files">
+<x-card flush :title="__('media_requests.show.files')" data-test="request-files">
     <div class="flex flex-col gap-4 p-4">
         @foreach ($groups as $group)
             @php
@@ -60,4 +60,4 @@
             <p class="text-sm text-secondary-medium dark:text-ink-muted">{{ __('media_requests.files.none') }}</p>
         @endif
     </div>
-</x-ui.panel>
+</x-card>

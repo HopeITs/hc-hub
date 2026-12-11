@@ -343,7 +343,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
 
     {{-- The briefing: what is next, and what is waiting on the viewer. --}}
     <div class="mb-6 grid gap-4 lg:grid-cols-2">
-        <x-ui.panel :title="__($t.'board.'.($briefing['nextIsMine'] || ! $briefing['next'] ? 'next_mine' : 'next_scope'))">
+        <x-card flush :title="__($t.'board.'.($briefing['nextIsMine'] || ! $briefing['next'] ? 'next_mine' : 'next_scope'))">
             @if ($next = $briefing['next'])
                 @php
                     $start = $zoned($next, $next->scheduled_at);
@@ -365,9 +365,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                     <p class="{{ $muted }}">{{ __($t.'board.none_ahead_hint') }}</p>
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__($t.'board.waiting_title')" :subtitle="__($t.'board.waiting_hint')" :count="$briefing['waitingCount']">
+        <x-card flush :title="__($t.'board.waiting_title')" :subtitle="__($t.'board.waiting_hint')" :count="$briefing['waitingCount']">
             @if ($briefing['waiting']->isEmpty())
                 <div class="p-4 text-sm">
                     <p class="font-medium">{{ __($t.'board.caught_up') }}</p>
@@ -389,7 +389,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                     <p class="border-t border-panel-border px-4 py-2 text-xs {{ $muted }}">{{ trans_choice($t.'board.waiting_more', $briefing['waitingCount'] - 3, ['count' => $briefing['waitingCount'] - 3]) }}</p>
                 @endif
             @endif
-        </x-ui.panel>
+        </x-card>
     </div>
 
     @if ($view === 'calendar')

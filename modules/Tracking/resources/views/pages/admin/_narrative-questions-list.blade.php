@@ -60,7 +60,7 @@
                 <p class="type-meta basis-full text-secondary-medium dark:text-ink-muted">{{ __('narrative_questions.frequency_help.'.$frequencyValue) }}</p>
             </div>
 
-            <x-ui.panel
+            <x-card flush
                 as="ol"
                 :clip="false"
                 class="divide-y divide-secondary-soft dark:divide-line"
@@ -131,7 +131,7 @@
                         </div>
                     </li>
                 @endforeach
-            </x-ui.panel>
+            </x-card>
         </section>
     @endforeach
 </div>

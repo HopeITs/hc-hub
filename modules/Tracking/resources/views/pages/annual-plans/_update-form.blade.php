@@ -32,7 +32,7 @@
     @endforeach
 </div>
 
-<x-ui.panel :data-update-step="$step">
+<x-card flush :data-update-step="$step">
     <div class="flex flex-col gap-4 p-5">
         @if ($readOnly)<div class="type-label border-t border-desk-line pt-3.5 text-brand-ink">{{ __('annual_plans.up.part1') }}</div>@endif
         @if ($step === 0 || $readOnly)
@@ -49,7 +49,7 @@
             <x-ui.alert tone="info">{{ __('annual_plans.up.send_info') }}</x-ui.alert>
         @endif
     </div>
-</x-ui.panel>
+</x-card>
 
 <div class="sticky bottom-0 z-5 flex flex-wrap items-center gap-2.5 rounded-panel border border-panel-border bg-paper p-3 shadow-card" data-update-footer>
     @if ($step > 0)<x-button variant="quiet" size="sm" type="button" wire:click="goToStep({{ $step - 1 }})">‹ {{ __('annual_plans.wf.back') }}</x-button>@endif

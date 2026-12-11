@@ -177,7 +177,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.program')] class extend
     </div>
 
     <div class="grid gap-5 lg:grid-cols-2">
-        <x-ui.panel :title="__('hr_settings.programs.by_city')" :count="count($breakdown['cities'])">
+        <x-card flush :title="__('hr_settings.programs.by_city')" :count="count($breakdown['cities'])">
             @if ($breakdown['cities'] === [])
                 <x-ui.empty-state icon="map-pin" :heading="__('hr_settings.programs.no_positions')" class="min-h-40!" />
             @else
@@ -190,9 +190,9 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.program')] class extend
                     @endforeach
                 </ul>
             @endif
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__('hr_settings.programs.by_center')" :count="count($breakdown['centers'])">
+        <x-card flush :title="__('hr_settings.programs.by_center')" :count="count($breakdown['centers'])">
             @if ($breakdown['centers'] === [])
                 <x-ui.empty-state icon="building-office-2" :heading="__('hr_settings.programs.no_positions')" class="min-h-40!" />
             @else
@@ -212,7 +212,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.program')] class extend
                     @endforeach
                 </ul>
             @endif
-        </x-ui.panel>
+        </x-card>
     </div>
 
     @include('hr::pages.settings._assignments', ['show' => 'center'])

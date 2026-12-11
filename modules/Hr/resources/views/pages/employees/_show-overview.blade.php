@@ -23,7 +23,7 @@
 @endphp
 
 <div class="grid gap-5 @4xl/directory:grid-cols-[18rem_minmax(0,1fr)]">
-    <x-ui.panel class="self-start">
+    <x-card flush class="self-start">
         <div class="flex flex-col items-center gap-3 p-5 text-center">
             <x-ui.avatar :src="Employee::photoUrl($employee->id)" class="size-28 rounded-full" />
             <div class="min-w-0">
@@ -54,7 +54,7 @@
                 </div>
             @endif
         </dl>
-    </x-ui.panel>
+    </x-card>
 
     <div class="flex min-w-0 flex-col gap-5">
         {{-- "About me": the person's own space, first in the main column; it decides itself who may see it. --}}
@@ -62,7 +62,7 @@
             <livewire:hr::employees.about-me :employee-id="$employee->id" :key="'about-me-'.$employee->id" />
         @endunless
 
-        <x-ui.panel :title="__('hr_employees.profile.work')">
+        <x-card flush :title="__('hr_employees.profile.work')">
             <dl class="grid gap-4 p-4 @2xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
                 <x-hr::employees.fact :label="__('hr_employees.fields.position')" :value="$position?->title" />
                 <x-hr::employees.fact :label="__('common.program')" :value="$position ? Program::nameOf($position->program_id) : null" />
@@ -80,7 +80,7 @@
                     <x-hr::employees.fact :label="__('hr_employees.fields.years_of_service')" :value="trans_choice('hr_employees.count_years', $serviceYears, ['count' => $serviceYears])" />
                 @endif
             </dl>
-        </x-ui.panel>
+        </x-card>
 
         {{-- The current contract's work days & hours: its readers, the person, their direct or technical manager. --}}
         @can('viewWorkDays', $employee)
@@ -88,7 +88,7 @@
         @endcan
 
         @if ($canViewPrivate)
-            <x-ui.panel :title="__('hr_employees.profile.personal')">
+            <x-card flush :title="__('hr_employees.profile.personal')">
                 <x-slot:toolbar>
                     @if ($this->canEditSection('family-status'))
                         <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openSection('family-status')" data-test="edit-family-status">{{ __('common.edit_name', ['name' => __('hr_employees.profile.sections.family_status')]) }}</x-button>
@@ -108,9 +108,9 @@
                     <x-hr::employees.fact :label="__('hr_employees.fields.civil_registry_office')" :value="$employee->civil_registry_office" />
                     <x-hr::employees.fact :label="__('hr_employees.fields.civil_registry_number')" :value="$employee->civil_registry_number" ltr />
                 </dl>
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :title="__('hr_employees.profile.personal_contact')">
+            <x-card flush :title="__('hr_employees.profile.personal_contact')">
                 <x-slot:toolbar>
                     @if ($this->canEditSection('personal-contact'))
                         <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openSection('personal-contact')" data-test="edit-personal-contact">{{ __('common.edit_name', ['name' => __('hr_employees.profile.personal_contact')]) }}</x-button>
@@ -122,11 +122,11 @@
                     <x-hr::employees.fact :label="__('hr_employees.fields.address_ar')" :value="$employee->address_ar" />
                     <x-hr::employees.fact :label="__('hr_employees.fields.address_en')" :value="$employee->address_en" />
                 </dl>
-            </x-ui.panel>
+            </x-card>
         @endif
 
         @if ($canViewRecords)
-            <x-ui.panel :title="__('hr_employees.profile.skills')">
+            <x-card flush :title="__('hr_employees.profile.skills')">
                 <x-slot:toolbar>
                     @if ($this->canEditSection('skills'))
                         <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openSection('skills')" data-test="edit-skills">{{ __('common.edit_name', ['name' => __('hr_employees.profile.skills')]) }}</x-button>
@@ -146,7 +146,7 @@
                         </div>
                     @endforeach
                 </div>
-            </x-ui.panel>
+            </x-card>
         @endif
 
         @can('view', $employee)

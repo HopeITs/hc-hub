@@ -27,7 +27,7 @@
                     $timelineColumns = '@4xl/directory:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)_7rem]';
                 @endphp
 
-                <x-ui.panel>
+                <x-card flush>
                     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-secondary-soft px-4 py-3 text-xs text-secondary-medium dark:border-line dark:text-ink-muted" aria-hidden="true">
                         <span class="inline-flex items-center gap-1.5"><span class="h-3.5 w-0.5 bg-primary dark:bg-ink"></span>{{ __('programs.timeline_today') }}</span>
                     </div>
@@ -127,4 +127,4 @@
                             </li>
                         @endforeach
                     </ol>
-                </x-ui.panel>
+                </x-card>

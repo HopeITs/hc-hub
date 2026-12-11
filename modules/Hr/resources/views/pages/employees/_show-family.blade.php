@@ -8,7 +8,7 @@
 @use('Modules\Hr\Support\Employees\HrMedia')
 
 <div class="grid gap-5 @4xl/directory:grid-cols-2">
-    <x-ui.panel :title="__('hr_employees.records.relatives')" :count="$this->relatives->count()" class="self-start">
+    <x-card flush :title="__('hr_employees.records.relatives')" :count="$this->relatives->count()" class="self-start">
         <x-slot:toolbar>
             @if ($canEdit || $this->canAddOwnRecord('relative'))
                 <x-button variant="quiet" size="sm" icon="plus" wire:click="openRecord('relative')" data-test="add-relative">{{ __('common.add') }}</x-button>
@@ -29,9 +29,9 @@
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>
 
-    <x-ui.panel :title="__('hr_employees.records.attachments')" :count="$this->attachments->count()" class="self-start">
+    <x-card flush :title="__('hr_employees.records.attachments')" :count="$this->attachments->count()" class="self-start">
         <x-slot:toolbar>
             @if ($canEdit)
                 <x-button variant="quiet" size="sm" icon="plus" wire:click="openRecord('attachment')" data-test="add-attachment">{{ __('common.add') }}</x-button>
@@ -59,5 +59,5 @@
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>
 </div>

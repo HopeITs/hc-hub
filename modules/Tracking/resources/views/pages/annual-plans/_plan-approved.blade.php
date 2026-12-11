@@ -1,5 +1,5 @@
 {{-- Step 6: the approved plan, live. The calendar, MEAL's follow-up tasks, and what happens next. --}}
-<x-ui.panel data-plan-step="approved">
+<x-card flush data-plan-step="approved">
     <div class="flex flex-col gap-4 p-5">
         <div>
             <h2 class="text-lg font-bold">✓ {{ __('annual_plans.wf.approved_title') }}</h2>
@@ -30,7 +30,7 @@
             @endforeach
         </ol>
     </div>
-</x-ui.panel>
+</x-card>
 
 @include('tracking::pages.annual-plans._plan-live')
 

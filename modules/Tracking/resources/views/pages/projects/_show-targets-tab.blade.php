@@ -1,5 +1,5 @@
 @use('Modules\Tracking\Models\PlanIndicator')
-        <x-ui.panel :title="__('projects.project_indicators')" :count="$this->projectIndicators->sum(fn (array $group): int => $group['indicators']->count())" :subtitle="__('projects.project_indicators_subtitle')" class="mb-6" data-tour="project-indicators">
+        <x-card flush :title="__('projects.project_indicators')" :count="$this->projectIndicators->sum(fn (array $group): int => $group['indicators']->count())" :subtitle="__('projects.project_indicators_subtitle')" class="mb-6" data-tour="project-indicators">
             @can('indicators.create')
                 <x-slot:toolbar>
                     <x-button variant="primary" size="sm" icon="plus" :href="route('indicators.index', ['create' => 1, 'location' => $this->locationId])" wire:navigate data-new-indicator>
@@ -60,9 +60,9 @@
                     </p>
                 @enderror
             @endif
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__('projects.targets_naming_this_project')" :count="$this->targets->count()" :subtitle="__('projects.targets_linked_by_indicator_result_source_and_period')">
+        <x-card flush :title="__('projects.targets_naming_this_project')" :count="$this->targets->count()" :subtitle="__('projects.targets_linked_by_indicator_result_source_and_period')">
             @if ($this->targets->isEmpty())
                 <x-ui.empty-state icon="chart-bar" :heading="__('common.no_targets_yet')" :body="__('projects.indicator_targets_that_name_this_project_will_appear_here')" />
             @else
@@ -82,4 +82,4 @@
                     <x-ui.target-lineage :groups="$this->targetsByResult" :format="fn (PlanIndicator $target): string => $this->formatTargetValue($target)" />
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>

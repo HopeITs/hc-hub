@@ -1,5 +1,5 @@
     {{-- The logframe connection: every result this plan measures, and the targets committed under it, one aligned row per target. --}}
-    <x-ui.panel :title="__('annual_plans.results_and_targets')" :count="$summary['targets']" :subtitle="__('annual_plans.how_this_plans_targets_connect_to_the_logframe')">
+    <x-card flush :title="__('annual_plans.results_and_targets')" :count="$summary['targets']" :subtitle="__('annual_plans.how_this_plans_targets_connect_to_the_logframe')">
         <x-slot:toolbar>
             <a href="{{ route('targets.index', ['sourceType' => 'annual_plan']) }}" wire:navigate class="text-xs font-semibold text-secondary-medium hover:underline dark:text-ink-muted">
                 {{ __('annual_plans.all_annual_plan_targets') }}
@@ -76,4 +76,4 @@
                 @endforeach
             </div>
         @endif
-    </x-ui.panel>
+    </x-card>

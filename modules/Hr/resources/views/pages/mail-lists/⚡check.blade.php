@@ -214,7 +214,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.check.title')] class extends
                     default => __('hr_mail_lists.check.no_rule'),
                 };
             @endphp
-            <x-ui.panel class="p-4" wire:key="check-{{ $list->id }}" data-mail-list-check="{{ $list->address }}">
+            <x-card flush class="p-4" wire:key="check-{{ $list->id }}" data-mail-list-check="{{ $list->address }}">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="min-w-0">
                         <h2 class="truncate font-semibold" dir="auto">{{ $list->name }}</h2>
@@ -277,7 +277,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.check.title')] class extends
                         @endforeach
                     </div>
                 @endif
-            </x-ui.panel>
+            </x-card>
         @endforeach
     </div>
 

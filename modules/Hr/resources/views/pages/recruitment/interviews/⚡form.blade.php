@@ -160,7 +160,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
     <form wire:submit="save" class="space-y-6">
         <x-ui.unsaved-guard :watch="['type', 'startsAt', 'duration', 'locationType', 'locationValue', 'meetingUrl', 'participants', 'requiredParticipants', 'reason', 'notifyCandidate']" />
 
-        <x-ui.panel :title="__($t.'details')" :clip="false">
+        <x-card flush :title="__($t.'details')" :clip="false">
             <div class="grid gap-5 p-4 md:grid-cols-3">
                 <x-ui.form-select wire:model="type" :label="__($t.'type')" :help="__($t.'type_hint')" required>
                     @foreach (RecruitmentInterviewType::values() as $value)
@@ -186,9 +186,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                     <x-ui.form-input class="md:col-span-2" wire:model="locationValue" :label="__($t.'address')" required dir="auto" />
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__($t.'participants')" :subtitle="__($t.'participants_hint')" :clip="false">
+        <x-card flush :title="__($t.'participants')" :subtitle="__($t.'participants_hint')" :clip="false">
             <div class="space-y-5 p-4">
                 <div class="rounded-md border border-panel-border p-4">
                     <h3 class="text-sm font-semibold">{{ __($t.'required_panel') }}</h3>
@@ -256,9 +256,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                     </ul>
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel>
+        <x-card flush>
             <div class="space-y-4 p-4">
                 @if ($shortNoticeReschedule)
                     <p role="status" data-short-notice class="rounded-control border border-line bg-soft p-3 text-small text-ink">
@@ -277,6 +277,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                     <x-button type="submit" variant="primary" target="save">{{ $editing ? __($t.'save_changes') : __($t.'schedule') }}</x-button>
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
     </form>
 </div>

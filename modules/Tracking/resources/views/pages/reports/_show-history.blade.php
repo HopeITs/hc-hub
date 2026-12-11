@@ -1,5 +1,5 @@
 {{-- The report-history panel on ⚡show.blade.php: the trend chart and the list of reports against the same target. Shown when the target has more than one report. --}}
-        <x-ui.panel :title="__('reports.report_history')" :count="$this->history->count()" :subtitle="__('reports.every_report_against_this_same_target_newest_first')">
+        <x-card flush :title="__('reports.report_history')" :count="$this->history->count()" :subtitle="__('reports.every_report_against_this_same_target_newest_first')">
             @php $trendRows = $this->history->sortBy('planned_date')->values(); @endphp
             <div class="px-4 pt-4 pb-2">
                 <x-ui.chart
@@ -33,4 +33,4 @@
                     </li>
                 @endforeach
             </ul>
-        </x-ui.panel>
+        </x-card>

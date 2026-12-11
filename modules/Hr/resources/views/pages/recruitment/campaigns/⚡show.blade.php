@@ -322,7 +322,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-6">
             {{-- Details: the window, the audience and the age range. --}}
-            <x-ui.panel :title="__('hr_recruitment.campaign_ui.page.step_details')" :subtitle="__('hr_recruitment.campaign_ui.page.step_details_help')" :clip="false">
+            <x-card flush :title="__('hr_recruitment.campaign_ui.page.step_details')" :subtitle="__('hr_recruitment.campaign_ui.page.step_details_help')" :clip="false">
                 @if ($state['mayEdit'])
                     <x-slot:toolbar>
                         @unless ($editingDetails)
@@ -371,10 +371,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                         @endif
                     </dl>
                 @endif
-            </x-ui.panel>
+            </x-card>
 
             {{-- The publishing checklist. --}}
-            <x-ui.panel :title="__('hr_recruitment.campaign_ui.page.checklist')" :subtitle="__('hr_recruitment.campaign_ui.page.ready_count', ['done' => $state['readyCount'], 'total' => 4])">
+            <x-card flush :title="__('hr_recruitment.campaign_ui.page.checklist')" :subtitle="__('hr_recruitment.campaign_ui.page.ready_count', ['done' => $state['readyCount'], 'total' => 4])">
                 <ol class="divide-y divide-panel-border">
                     @foreach ($steps as $step)
                         <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="step-{{ $step['key'] }}">
@@ -410,11 +410,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                         @endif
                     </div>
                 @endif
-            </x-ui.panel>
+            </x-card>
         </div>
 
         <aside class="space-y-4 xl:sticky xl:top-24">
-            <x-ui.panel :title="__('hr_recruitment.campaign_ui.page.status_title')">
+            <x-card flush :title="__('hr_recruitment.campaign_ui.page.status_title')">
                 <div class="space-y-2 p-4 text-sm">
                     <p>{{ __('hr_recruitment.campaign_ui.page.status_'.$statusKey, ['start' => $fmt($campaign->starts_at), 'end' => $fmt($campaign->ends_at)]) }}</p>
                     @if ($state['startsInFuture'] && $campaign->starts_at)
@@ -424,7 +424,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                         <p class="{{ $muted }}">{{ __('hr_recruitment.remaining_slots', ['count' => $campaign->vacancy->needed_count - $campaign->vacancy->filled_count]) }}</p>
                     @endif
                 </div>
-            </x-ui.panel>
+            </x-card>
         </aside>
     </div>
 

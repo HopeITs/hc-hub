@@ -21,7 +21,7 @@
 
 @if ($executions !== [])
     @if ($isCeo)
-        <x-ui.panel data-ceo-summary>
+        <x-card flush data-ceo-summary>
             <div class="flex flex-col gap-4 p-5">
                 <div>
                     <h2 class="text-lg font-bold">{{ __('annual_plans.grid.ceo_title') }}</h2>
@@ -74,9 +74,9 @@
                     @endforeach
                 </x-ui.data-table>
             </div>
-        </x-ui.panel>
+        </x-card>
     @else
-        <x-ui.panel data-updates-grid>
+        <x-card flush data-updates-grid>
             <div class="flex flex-col gap-4 p-5">
                 <div>
                     <h2 class="text-lg font-bold">{{ __('annual_plans.grid.title') }}</h2>
@@ -117,6 +117,6 @@
                     </div>
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 @endif

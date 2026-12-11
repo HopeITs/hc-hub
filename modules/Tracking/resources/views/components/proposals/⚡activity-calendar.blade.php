@@ -447,7 +447,7 @@ new class extends Component {
     @if ($groups === [])
         <p class="type-meta text-secondary-medium dark:text-ink-muted" data-test="calendar-empty">{{ __('results_framework.calendar_empty') }}</p>
     @else
-        <x-ui.panel>
+        <x-card flush>
             <div class="overflow-x-auto" x-on:keydown="move($event)" x-on:scroll="pop && close(false)">
                 <table class="w-max min-w-full border-separate border-spacing-0 text-sm" role="grid" aria-labelledby="activity-calendar-heading">
                     <thead>
@@ -602,7 +602,7 @@ new class extends Component {
                     @endforeach
                 </table>
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
     </div>
 

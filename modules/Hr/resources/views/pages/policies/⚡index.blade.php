@@ -186,18 +186,18 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
         @error('uploads') <p class="text-sm text-status-critical" role="alert">{{ $message }}</p> @enderror
 
         @if ($replacingId !== null)
-            <x-ui.panel data-test="policy-replace" class="p-4">
+            <x-card flush data-test="policy-replace" class="p-4">
                 <p class="text-sm">{{ __('hr_policies.replace_hint', ['name' => $replacingTitle]) }}</p>
                 <div class="mt-2 flex flex-wrap items-center gap-3">
                     <input type="file" wire:model="replacement" accept=".pdf,.docx,.txt" class="text-sm">
                     <x-button variant="ghost" size="sm" wire:click="cancelReplace">{{ __('common.cancel') }}</x-button>
                 </div>
                 @error('replacement') <p class="mt-2 text-sm text-status-critical" role="alert">{{ $message }}</p> @enderror
-            </x-ui.panel>
+            </x-card>
         @endif
 
         @if ($unfinished->isNotEmpty())
-            <x-ui.panel :title="__('hr_policies.unfinished')" data-test="policies-unfinished">
+            <x-card flush :title="__('hr_policies.unfinished')" data-test="policies-unfinished">
                 <ul class="flex flex-col divide-y divide-panel-border text-sm">
                     @foreach ($unfinished as $pending)
                         <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2" wire:key="pending-{{ $pending->id }}">
@@ -217,7 +217,7 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
                         </li>
                     @endforeach
                 </ul>
-            </x-ui.panel>
+            </x-card>
         @endif
     @endif
 
@@ -229,7 +229,7 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
     </div>
 
     @if (mb_strlen($term) >= 2)
-        <x-ui.panel :title="__('hr_policies.results')" data-test="policies-results" aria-live="polite">
+        <x-card flush :title="__('hr_policies.results')" data-test="policies-results" aria-live="polite">
             <ul class="flex flex-col divide-y divide-panel-border">
                 @forelse ($hits as $hit)
                     <li class="px-4 py-3" wire:key="hit-{{ $hit['id'] }}">
@@ -253,10 +253,10 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
                     <li class="px-4 py-3 text-sm {{ $muted }}">{{ __('hr_policies.no_results', ['term' => $term]) }}</li>
                 @endforelse
             </ul>
-        </x-ui.panel>
+        </x-card>
     @endif
 
-    <x-ui.panel :title="__('hr_policies.all')" :count="$documents->count()" data-test="policies-list">
+    <x-card flush :title="__('hr_policies.all')" :count="$documents->count()" data-test="policies-list">
         <ul class="flex flex-col divide-y divide-panel-border">
             @forelse ($documents as $document)
                 <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3" wire:key="doc-{{ $document->id }}">
@@ -286,5 +286,5 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
                 <li class="px-4 py-3 text-sm {{ $muted }}">{{ __('hr_policies.none') }}</li>
             @endforelse
         </ul>
-    </x-ui.panel>
+    </x-card>
 </section>

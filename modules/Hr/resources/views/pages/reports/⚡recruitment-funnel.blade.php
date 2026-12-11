@@ -109,7 +109,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.recruitment-funnel.titl
             &middot; {{ __('hr_reports.funnel.offers_expired_n', ['n' => $r['offersExpired']]) }}
         </p>
 
-        <x-ui.panel :title="__('hr_reports.funnel.where')">
+        <x-card flush :title="__('hr_reports.funnel.where')">
             <div class="p-4">
                 @foreach ($r['stages'] as $stage)
                     <div class="mb-3 last:mb-0" data-testid="funnel-stage" wire:key="funnel-stage-{{ $stage['key'] }}">
@@ -121,17 +121,17 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.recruitment-funnel.titl
                     </div>
                 @endforeach
             </div>
-        </x-ui.panel>
+        </x-card>
 
         <div class="grid gap-4 @3xl:grid-cols-3">
             <x-ui.stat-tile :label="__('hr_reports.funnel.days_to_interview')" :value="$dash($r['times']['toInterview'])" icon="clock" />
             <x-ui.stat-tile :label="__('hr_reports.funnel.days_to_offer')" :value="$dash($r['times']['toOffer'])" icon="clock" />
-            <x-ui.panel :title="__('hr_reports.funnel.by_status')">
+            <x-card flush :title="__('hr_reports.funnel.by_status')">
                 <div class="p-4"><x-hr::report.bars :rows="$r['byStatus']" /></div>
-            </x-ui.panel>
+            </x-card>
         </div>
 
-        <x-ui.panel :title="__('hr_reports.funnel.positions')">
+        <x-card flush :title="__('hr_reports.funnel.positions')">
             @if ($r['byPosition']->isEmpty())
                 <p class="p-4 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.nothing') }}</p>
             @else
@@ -160,6 +160,6 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.recruitment-funnel.titl
                     </table>
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>
     </div>
 </x-desk.register>

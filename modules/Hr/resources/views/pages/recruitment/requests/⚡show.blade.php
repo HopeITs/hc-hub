@@ -456,7 +456,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
 
     @if ($pendingStep)
         {{-- Only for the approver this step waits on; the service asks again, so this is a convenience, not a guard. --}}
-        <x-ui.panel :clip="false" class="p-4" data-decision-panel>
+        <x-card flush :clip="false" class="p-4" data-decision-panel>
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="text-base font-semibold">{{ __('hr_recruitment.your_decision') }}</h2>
@@ -505,11 +505,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                     </div>
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($this->unlockedFields && $status === RecruitmentRequestStatus::ChangesRequested->value)
-        <x-ui.panel :clip="false" class="p-4">
+        <x-card flush :clip="false" class="p-4">
             <h2 class="text-sm font-semibold">{{ __('hr_recruitment.fields_you_may_edit') }}</h2>
             <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.fields_you_may_edit_hint') }}</p>
             <ul class="mt-2 flex flex-wrap gap-1.5">
@@ -517,11 +517,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                     <li class="rounded-md bg-secondary-soft px-2 py-0.5 text-sm dark:bg-surface-2">{{ \Modules\Hr\Support\Recruitment\Labels::field($unlocked) }}</li>
                 @endforeach
             </ul>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($awaitingExecution)
-        <x-ui.panel :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4">
+        <x-card flush :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4">
             <div>
                 <h2 class="text-sm font-semibold">{{ __('hr_recruitment.awaiting_execution') }}</h2>
                 @if ($effectiveDate)
@@ -531,7 +531,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
             @if ($this->may('recruitment-requests.manage'))
                 <x-button variant="quiet" wire:click="$set('showExecuteModal', true)">{{ __('hr_recruitment.execute_now') }}</x-button>
             @endif
-        </x-ui.panel>
+        </x-card>
     @endif
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -540,7 +540,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
 
             <x-hr::recruitment.request-content :request="$request" :version="$version" :draft-context="$this->draftContext" />
 
-            <x-ui.panel :title="__('hr_recruitment.comments')" :count="$request->comments->count()">
+            <x-card flush :title="__('hr_recruitment.comments')" :count="$request->comments->count()">
                 <div class="space-y-3 p-4">
                     @forelse ($request->comments as $comment)
                         <article wire:key="comment-{{ $comment->id }}">
@@ -561,10 +561,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                         </form>
                     @endcan
                 </div>
-            </x-ui.panel>
+            </x-card>
 
             @if ((int) $request->mode === \Modules\Hr\Enums\RecruitmentRequestMode::DirectHr->value)
-                <x-ui.panel :title="__('hr_recruitment.external_confirmations')">
+                <x-card flush :title="__('hr_recruitment.external_confirmations')">
                     <div class="p-4">
                         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.external_description') }}</p>
                         @if (filled($request->direct_open_reason))
@@ -586,12 +586,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                             @endforelse
                         </ul>
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
         </div>
 
         <aside class="space-y-4 xl:sticky xl:top-24">
-            <x-ui.panel :title="__('hr_recruitment.details')">
+            <x-card flush :title="__('hr_recruitment.details')">
                 <dl class="divide-y divide-panel-border px-4 text-sm">
                     @foreach ([
                         'type' => Labels::enum('RecruitmentRequestType', $request->request_type),
@@ -608,10 +608,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                         </div>
                     @endforeach
                 </dl>
-            </x-ui.panel>
+            </x-card>
 
             @if ($this->previousRejections->isNotEmpty())
-                <x-ui.panel :title="__('hr_recruitment.previous_rejections')" :count="$this->previousRejections->count()" role="note">
+                <x-card flush :title="__('hr_recruitment.previous_rejections')" :count="$this->previousRejections->count()" role="note">
                     <div class="space-y-2 p-4">
                         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.previous_rejections_help') }}</p>
                         @foreach ($this->previousRejections as $rejected)
@@ -626,7 +626,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                             </div>
                         @endforeach
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
         </aside>
     </div>

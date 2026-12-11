@@ -70,7 +70,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.required_policies.title')] c
 <section class="flex flex-col gap-5" data-required-policies>
     <x-ui.detail-header :breadcrumbs="[['label' => __('hr_onboarding.required_policies.title')]]" :title="__('hr_onboarding.required_policies.title')" :subtitle="__('hr_onboarding.required_policies.lead')" />
 
-    <x-ui.panel :title="__('hr_onboarding.required_policies.title')" :count="$documents->count()">
+    <x-card flush :title="__('hr_onboarding.required_policies.title')" :count="$documents->count()">
         @if ($documents->isEmpty())
             <p class="p-4 text-sm {{ $muted }}">{{ __('hr_onboarding.required_policies.none') }}</p>
         @else
@@ -95,5 +95,5 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.required_policies.title')] c
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>
 </section>

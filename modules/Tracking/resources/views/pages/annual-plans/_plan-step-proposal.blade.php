@@ -3,7 +3,7 @@
     $proposal = $plan->proposal;
 @endphp
 
-<x-ui.panel data-plan-step="proposal">
+<x-card flush data-plan-step="proposal">
     <div class="flex flex-col gap-4 p-5">
         <div>
             <h2 class="text-lg font-bold">{{ __('annual_plans.wf.proposal_title') }}</h2>
@@ -19,4 +19,4 @@
         </div>
         <x-ui.alert tone="info">{!! __('annual_plans.wf.own_program_only') !!}</x-ui.alert>
     </div>
-</x-ui.panel>
+</x-card>

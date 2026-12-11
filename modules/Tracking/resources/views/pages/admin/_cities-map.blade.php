@@ -28,7 +28,7 @@
     class="grid grid-cols-1 items-start gap-4 @3xl/directory:grid-cols-[minmax(0,1fr)_300px]"
     x-data="{ selected: {{ \Illuminate\Support\Js::from($defaultSelectedCityId) }} }"
 >
-    <x-ui.panel :title="__('cities.coverage_map')" :subtitle="__('cities.tap_a_city_hint')">
+    <x-card flush :title="__('cities.coverage_map')" :subtitle="__('cities.tap_a_city_hint')">
         <div class="bg-board-head p-4 pt-16">
             <div class="relative mx-auto w-full max-w-xl" style="aspect-ratio: 670.92236 / 590.26318;">
                 {{-- Syria's real governorate boundaries — see City::MapOutlinePath for source and licence. Each governorate strokes with the wrapper's own background colour, so borders read as a gap rather than a drawn line. --}}
@@ -117,7 +117,7 @@
                 <span class="ms-auto italic">{{ __('cities.schematic_note') }}</span>
             </div>
         </x-slot:footer>
-    </x-ui.panel>
+    </x-card>
 
     {{--
         One fully server-rendered detail panel per mapped city, stacked in the

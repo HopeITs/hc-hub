@@ -59,7 +59,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.policies.title')] class exte
     <x-ui.detail-header :breadcrumbs="[['label' => __('hr_onboarding.policies.title')]]" :title="__('hr_onboarding.policies.title')" :subtitle="__('hr_onboarding.policies.lead')" />
 
     @foreach ($sections as $kind => $status)
-        <x-ui.panel :title="__('hr_onboarding.policies.sections.'.$kind)" data-policies-section="{{ $kind }}">
+        <x-card flush :title="__('hr_onboarding.policies.sections.'.$kind)" data-policies-section="{{ $kind }}">
             @if ($status['required']->isEmpty())
                 <p class="p-4 text-sm {{ $muted }}">{{ __('hr_onboarding.policies.none') }}</p>
             @else
@@ -83,6 +83,6 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.policies.title')] class exte
                     @endforeach
                 </ul>
             @endif
-        </x-ui.panel>
+        </x-card>
     @endforeach
 </section>

@@ -5,7 +5,7 @@
     Included by ⚡index.blade.php, whose top PHP block defines $paged.
 --}}
 @use('Modules\Tracking\Enums\IndicatorMeasure')
-<x-ui.panel>
+<x-card flush>
     <ul class="divide-y divide-secondary-soft dark:divide-line" data-test="indicator-list">
         @foreach ($paged as $row)
             @php
@@ -107,12 +107,12 @@
             </li>
         @endforeach
     </ul>
-</x-ui.panel>
+</x-card>
 
 @if ($paged->hasPages())
-    <x-ui.panel>
+    <x-card flush>
         <div class="px-4 py-2">
             <flux:pagination :paginator="$paged" class="text-secondary-medium! dark:text-ink-muted!" scroll-to="#indicator-directory-heading" />
         </div>
-    </x-ui.panel>
+    </x-card>
 @endif

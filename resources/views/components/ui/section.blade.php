@@ -5,7 +5,7 @@
     $headingId = $title !== null && $key !== null ? 'section-'.$key.'-heading' : null;
 @endphp
 
-{{-- A borderless group (W-29): an uppercase heading over a divider, then the content. A region that needs a card is an x-ui.panel instead. --}}
+{{-- A borderless group (W-29): an uppercase heading over a divider, then the content. A region that needs a card is an x-card flush instead. --}}
 <section @if ($key !== null) data-section="{{ $key }}" @endif @if ($headingId !== null) aria-labelledby="{{ $headingId }}" @endif {{ $attributes->class('min-w-0') }}>
     @if ($title !== null || isset($actions))
         <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-panel-border pb-2">

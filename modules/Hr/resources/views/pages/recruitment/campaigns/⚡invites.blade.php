@@ -198,13 +198,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.invites')] class
         <p class="text-sm {{ $muted }}" role="status">{{ __('hr_recruitment.invites_ui.invite_not_invitation_only') }}</p>
     @endunless
 
-    <x-ui.panel :clip="false">
+    <x-card flush :clip="false">
         <form wire:submit="add" class="grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
             <x-ui.form-input wire:model="fullName" :label="__('hr_recruitment.invites_ui.invite_full_name')" required autocomplete="off" />
             <x-ui.form-input type="email" wire:model="email" :label="__('hr_recruitment.invites_ui.invite_email')" required dir="ltr" autocomplete="off" />
             <x-button type="submit" variant="primary" icon="plus" target="add">{{ __('hr_recruitment.invites_ui.invite_add') }}</x-button>
         </form>
-    </x-ui.panel>
+    </x-card>
 
     <x-desk.register heading-id="recruitment-invites-heading" :title="__('hr_recruitment.invites_ui.invites_title')" :count="$rows->total()">
         <x-slot:search>

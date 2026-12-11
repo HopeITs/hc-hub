@@ -6,7 +6,7 @@
     @unless ($hasDescription) x-show="editing" x-cloak @endunless
     data-test="task-description"
 >
-    <x-ui.panel :clip="false" class="p-4">
+    <x-card flush :clip="false" class="p-4">
         <h2 class="mb-2 text-base font-bold">{{ __('common.description') }}</h2>
 
         @if ($hasDescription)
@@ -33,5 +33,5 @@
                 </div>
             </form>
         @endif
-    </x-ui.panel>
+    </x-card>
 </div>

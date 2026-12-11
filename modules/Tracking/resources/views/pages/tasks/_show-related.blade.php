@@ -67,7 +67,7 @@
     $taskKind = $this->task->kind;
 @endphp
 
-<x-ui.panel :clip="false" class="mt-4" data-test="task-related-card">
+<x-card flush :clip="false" class="mt-4" data-test="task-related-card">
     <h2 class="px-4 pt-3.5 pb-1.5 text-base font-bold text-secondary-dark dark:text-ink">{{ __('tasks.source_type') }}</h2>
 
     <div class="grid gap-1 px-4 pb-3">
@@ -115,4 +115,4 @@
             </div>
         @endif
     </dl>
-</x-ui.panel>
+</x-card>

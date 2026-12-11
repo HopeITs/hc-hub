@@ -1,6 +1,6 @@
 {{-- The workflow panel on ⚡show.blade.php: the three-step progress, status chips and the workflow action buttons. --}}
 @use('Modules\Tracking\Enums\ReportStatus')
-    <x-ui.panel :title="__('reports.workflow')" :subtitle="__('reports.each_action_moves_the_report_through_draft_reviewed_and_appr')">
+    <x-card flush :title="__('reports.workflow')" :subtitle="__('reports.each_action_moves_the_report_through_draft_reviewed_and_appr')">
         <div class="flex flex-col gap-4 p-3.5">
             @php
                 $steps = [ReportStatus::Draft, ReportStatus::Reviewed, ReportStatus::Approved];
@@ -90,4 +90,4 @@
                 </div>
             </div>
         </div>
-    </x-ui.panel>
+    </x-card>

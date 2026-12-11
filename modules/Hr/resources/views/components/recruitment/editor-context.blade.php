@@ -22,8 +22,8 @@
 </x-ui.detail-header>
 
 @if ($next)
-    <x-ui.panel :clip="false" class="flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-primary p-4 dark:border-s-brand" role="status">
+    <x-card flush :clip="false" class="flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-primary p-4 dark:border-s-brand" role="status">
         <p class="text-sm">{{ $next['message'] }}</p>
         <x-button variant="primary" :href="$next['url']" wire:navigate>{{ $next['label'] }}</x-button>
-    </x-ui.panel>
+    </x-card>
 @endif

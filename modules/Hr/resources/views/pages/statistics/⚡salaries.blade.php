@@ -96,7 +96,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.salaries')] class ext
     </x-slot:actions>
 
     @if (! $this->mayReadPay)
-        <x-ui.panel>
+        <x-card flush>
             <div class="flex items-start gap-3 p-6">
                 <flux:icon.lock-closed class="size-5 shrink-0 text-secondary-medium dark:text-ink-muted" />
                 <div>
@@ -104,7 +104,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.salaries')] class ext
                     <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_statistics.salaries.hidden_body') }}</p>
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @else
         <div class="grid gap-6" wire:loading.class="opacity-60" wire:target="city">
             <div class="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
@@ -115,7 +115,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.salaries')] class ext
             </div>
 
             <div class="grid gap-6 @5xl:grid-cols-3">
-                <x-ui.panel :title="__('hr_statistics.salaries.by_period')" :subtitle="__('hr_statistics.salaries.hint')">
+                <x-card flush :title="__('hr_statistics.salaries.by_period')" :subtitle="__('hr_statistics.salaries.hint')">
                     <div class="p-4" wire:key="salary-donut-{{ $city }}">
                         <x-ui.chart
                             type="donut"
@@ -128,9 +128,9 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.salaries')] class ext
                             :empty="__('hr_statistics.empty')"
                         />
                     </div>
-                </x-ui.panel>
+                </x-card>
 
-                <x-ui.panel :title="__('hr_statistics.salaries.by_program')" class="@5xl:col-span-2">
+                <x-card flush :title="__('hr_statistics.salaries.by_program')" class="@5xl:col-span-2">
                     <div class="p-4" wire:key="salary-programs-{{ $city }}">
                         <x-ui.chart
                             type="bar"
@@ -143,11 +143,11 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.salaries')] class ext
                             :empty="__('hr_statistics.empty')"
                         />
                     </div>
-                </x-ui.panel>
+                </x-card>
             </div>
 
             @if ($programs !== [])
-                <x-ui.panel :title="__('hr_statistics.salaries.table')">
+                <x-card flush :title="__('hr_statistics.salaries.table')">
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
                             <thead>
@@ -172,7 +172,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.salaries')] class ext
                             </tbody>
                         </table>
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
         </div>
     @endif

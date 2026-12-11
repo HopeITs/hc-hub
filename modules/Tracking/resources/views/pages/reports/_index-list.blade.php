@@ -5,7 +5,7 @@
     only for drafts. Included by ⚡index.blade.php, which defines $achievement*
     and $unitOf and $sourceLabel in its top PHP block.
 --}}
-        <x-ui.panel :subtitle="trans_choice('reports.count_matching_report', $this->reports->total(), ['count' => $this->reports->total()])">
+        <x-card flush :subtitle="trans_choice('reports.count_matching_report', $this->reports->total(), ['count' => $this->reports->total()])">
             <x-slot:toolbar>
                 @if ($filtersAreActive)
                     <x-button variant="ghost" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-button>
@@ -128,4 +128,4 @@
             <x-slot:footer>
                 <flux:pagination :paginator="$this->reports" class="text-secondary-medium! dark:text-ink-muted!" scroll-to="#report-directory-heading" />
             </x-slot:footer>
-        </x-ui.panel>
+        </x-card>

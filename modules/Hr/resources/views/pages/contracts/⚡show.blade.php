@@ -300,7 +300,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
     </x-ui.detail-header>
 
     <div class="grid gap-5 @4xl/record:grid-cols-2">
-        <x-ui.panel :title="__('hr_contracts.form.identity')">
+        <x-card flush :title="__('hr_contracts.form.identity')">
             <dl class="grid gap-4 p-4 @2xl/record:grid-cols-2">
                 <x-hr::employees.fact :label="__('hr_contracts.fields.position_id')" :value="$contract->position?->title" />
                 <x-hr::employees.fact :label="__('common.program')" :value="$contract->position ? Program::nameOf($contract->position->program_id) : null" />
@@ -327,7 +327,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
                     <x-hr::employees.fact class="@2xl/record:col-span-2" :label="__('hr_contracts.fields.reason_of_termination')" :value="$contract->reason_of_termination" />
                 @endif
             </dl>
-        </x-ui.panel>
+        </x-card>
 
         @include('hr::pages.contracts._show-terms')
     </div>
@@ -339,14 +339,14 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
     @if ($contract->isTrial() && $contract->probationReview !== null)
         {{-- The last-third review of the trial: where it stands, never pay. --}}
         @php($probation = $contract->probationReview)
-        <x-ui.panel :title="__('hr_probation.card.title')" data-contract-probation>
+        <x-card flush :title="__('hr_probation.card.title')" data-contract-probation>
             <div class="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span class="text-sm">{{ $probation->isDecided() ? __('hr_probation.decision.'.$probation->decision) : __('hr_probation.status.waiting') }}</span>
                 @can('view', $probation)
                     <x-button variant="quiet" size="sm" :href="route('hr.probation.show', $probation->id)" wire:navigate data-test="open-probation-review">{{ __('hr_probation.card.open') }}</x-button>
                 @endcan
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     <x-notes.record :subject="$contract" />

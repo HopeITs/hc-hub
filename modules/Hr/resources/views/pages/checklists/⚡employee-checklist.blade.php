@@ -253,7 +253,7 @@ new class extends Component {
 @endphp
 
 <div class="grid gap-6" data-hr-employee-checklist>
-    <x-ui.panel :title="__('hr_checklists.employee.checklist_title')" :subtitle="__('hr_checklists.employee.checklist_subtitle')" :clip="false">
+    <x-card flush :title="__('hr_checklists.employee.checklist_title')" :subtitle="__('hr_checklists.employee.checklist_subtitle')" :clip="false">
         @if ($rows === [])
             <x-ui.empty-state icon="clipboard-document-check" :heading="__('hr_checklists.employee.no_items_heading')" :body="__('hr_checklists.employee.no_items_body')" class="min-h-40!" />
         @else
@@ -303,9 +303,9 @@ new class extends Component {
                 </div>
             </form>
         @endif
-    </x-ui.panel>
+    </x-card>
 
-    <x-ui.panel :title="__('hr_checklists.employee.items_title')" :count="$items->count()">
+    <x-card flush :title="__('hr_checklists.employee.items_title')" :count="$items->count()">
         <x-slot:toolbar>
             <x-button variant="quiet" size="sm" icon="plus" wire:click="openItemModal" data-test="add-employee-item">{{ __('hr_checklists.employee.add_item') }}</x-button>
         </x-slot:toolbar>
@@ -333,7 +333,7 @@ new class extends Component {
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>
 
     <x-ui.modal
         wire:model="showItemModal"

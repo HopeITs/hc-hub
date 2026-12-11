@@ -4,7 +4,7 @@
     $parentOptions = $this->activityParentOptions;
 @endphp
 
-<x-ui.panel data-plan-step="activities">
+<x-card flush data-plan-step="activities">
     <div class="flex flex-col gap-4 p-5">
         {{-- A standing link to the proposal's Logical Framework: activities are added and
              edited there, so the program manager always needs a way back to it, not only
@@ -85,4 +85,4 @@
             </div>
         @endif
     </div>
-</x-ui.panel>
+</x-card>

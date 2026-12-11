@@ -258,7 +258,7 @@ new class extends Component {
 
 <div data-test="about-me">
     @if ($canSee)
-        <x-ui.panel :title="__('hr_about_me.title')" :subtitle="$isSelf ? __('hr_about_me.lead') : null" data-section="about-me">
+        <x-card flush :title="__('hr_about_me.title')" :subtitle="$isSelf ? __('hr_about_me.lead') : null" data-section="about-me">
             @if ($isSelf && ! $editing)
                 <x-slot:toolbar>
                     <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="edit" data-test="edit-about-me">{{ __('common.edit_name', ['name' => __('hr_about_me.title')]) }}</x-button>
@@ -386,6 +386,6 @@ new class extends Component {
                     @endif
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 </div>

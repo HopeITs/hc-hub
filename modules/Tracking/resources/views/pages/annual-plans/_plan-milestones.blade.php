@@ -1,7 +1,7 @@
 @php
     $canManageMilestones = app(\Modules\Tracking\Actions\AnnualPlans\ManagePlanMilestones::class)->mayManage(auth()->user(), $plan);
 @endphp
-<x-ui.panel data-plan-milestones>
+<x-card flush data-plan-milestones>
 <div class="flex flex-col gap-4 p-5">
     <div class="flex flex-wrap items-center justify-between gap-2.5">
         <h2 class="text-lg font-bold">{{ __('annual_plans.milestones.title') }}</h2>
@@ -40,7 +40,7 @@
         <p class="text-sm text-desk-ink-2">{{ __('annual_plans.milestones.empty') }}</p>
     @endforelse
 </div>
-</x-ui.panel>
+</x-card>
 
 <x-ui.modal wire:model="showMilestoneModal" :title="__('annual_plans.milestones.form_title')" submit="saveMilestone">
     @if ($showMilestoneModal)

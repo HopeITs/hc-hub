@@ -153,7 +153,7 @@ new class extends Component {
 
 <div>
     @if ($this->allowed)
-        <x-ui.panel :title="__('hr_entitlements.panel_title')" :subtitle="__('hr_entitlements.panel_lead')" :count="$this->rows->count()" data-entitlements-panel>
+        <x-card flush :title="__('hr_entitlements.panel_title')" :subtitle="__('hr_entitlements.panel_lead')" :count="$this->rows->count()" data-entitlements-panel>
             @if ($this->rows->isEmpty())
                 <p class="p-4 text-sm {{ $muted }}">{{ __('hr_entitlements.panel_empty') }}</p>
             @else
@@ -221,6 +221,6 @@ new class extends Component {
                     <x-button variant="quiet" type="submit" data-test="ent-add-submit">{{ __('hr_entitlements.add') }}</x-button>
                 </form>
             @endif
-        </x-ui.panel>
+        </x-card>
     @endif
 </div>

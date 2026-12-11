@@ -8,7 +8,7 @@
     @php
         $t = 'hr_recruitment.applicant_ui.conversions.onboarding.';
     @endphp
-    <x-ui.panel :title="__($t.'title')" data-onboarding>
+    <x-card flush :title="__($t.'title')" data-onboarding>
         <div class="space-y-2 p-4 text-sm">
             <p class="{{ $muted }}">{{ __($t.'hint') }}</p>
             <ol class="divide-y divide-panel-border">
@@ -48,5 +48,5 @@
                 @endforeach
             </ol>
         </div>
-    </x-ui.panel>
+    </x-card>
 @endif

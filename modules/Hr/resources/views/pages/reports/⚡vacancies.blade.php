@@ -155,7 +155,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.vacancies.title')] clas
 
         <div class="grid gap-4 @3xl:grid-cols-2">
             @foreach ([['by_city', $r['byCity']], ['by_department', $r['byDepartment']]] as [$heading, $groups])
-                <x-ui.panel :title="__('hr_reports.vacancies.'.$heading)" wire:key="vacancy-group-{{ $heading }}">
+                <x-card flush :title="__('hr_reports.vacancies.'.$heading)" wire:key="vacancy-group-{{ $heading }}">
                     <div class="p-4">
                         @forelse ($groups as $g)
                             <div class="mb-3 last:mb-0">
@@ -169,11 +169,11 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.vacancies.title')] clas
                             <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.nothing') }}</p>
                         @endforelse
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endforeach
         </div>
 
-        <x-ui.panel :title="__('hr_reports.vacancies.positions')" :count="$r['listTotal']">
+        <x-card flush :title="__('hr_reports.vacancies.positions')" :count="$r['listTotal']">
             @if ($r['list']->isEmpty())
                 <p class="p-4 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.nothing') }}</p>
             @else
@@ -207,6 +207,6 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.vacancies.title')] clas
                     <p class="px-4 pb-3 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.showing', ['a' => $limit, 'b' => $r['listTotal']]) }}</p>
                 @endif
             @endif
-        </x-ui.panel>
+        </x-card>
     </div>
 </x-desk.register>

@@ -311,7 +311,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
     <p class="mb-4 text-sm {{ $muted }}">{{ __('hr_mail_lists.lead') }} {{ trans_choice('hr_mail_lists.summary', $people, ['lists' => $listCount, 'people' => $people]) }}</p>
 
     @if ($canConfirm)
-        <x-ui.panel class="mb-6 p-4" data-mail-lists-pending>
+        <x-card flush class="mb-6 p-4" data-mail-lists-pending>
             <h2 class="font-semibold">{{ __('hr_mail_lists.pending_title') }}</h2>
             <p class="mt-1 text-sm {{ $muted }}">{{ __('hr_mail_lists.pending_help') }}</p>
             @if ($pending->isEmpty())
@@ -330,11 +330,11 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                     @endforeach
                 </ul>
             @endif
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($canConfirm && $leaving->isNotEmpty())
-        <x-ui.panel class="mb-6 p-4" data-mail-lists-leaving>
+        <x-card flush class="mb-6 p-4" data-mail-lists-leaving>
             <h2 class="font-semibold">{{ __('hr_mail_lists.leaving_title') }}</h2>
             <p class="mt-1 text-sm {{ $muted }}">{{ __('hr_mail_lists.leaving_help') }}</p>
             <ul class="mt-3 divide-y divide-panel-border">
@@ -349,7 +349,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                     </li>
                 @endforeach
             </ul>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($listCount === 0)
@@ -363,7 +363,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                     $list = $row['list'];
                 @endphp
                 <li wire:key="mail-list-{{ $list->id }}" data-mail-list="{{ $list->address }}">
-                    <x-ui.panel class="flex h-full flex-col gap-3 p-4">
+                    <x-card flush class="flex h-full flex-col gap-3 p-4">
                         <div class="min-w-0">
                             <h2 class="truncate font-semibold" dir="auto">{{ $list->name }}</h2>
                             <span class="block truncate text-sm {{ $muted }}" dir="ltr">{{ $list->address }}</span>
@@ -376,7 +376,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
                             <x-button variant="quiet" :wire:navigate="false" size="sm" icon="envelope" :href="$list->mailto()">{{ __('hr_mail_lists.email_list') }}</x-button>
                             <x-button variant="ghost" size="sm" icon="users" wire:click="openList({{ $list->id }})" data-test="mail-list-open">{{ __('hr_mail_lists.members_button') }}</x-button>
                         </div>
-                    </x-ui.panel>
+                    </x-card>
                 </li>
             @endforeach
         </ul>

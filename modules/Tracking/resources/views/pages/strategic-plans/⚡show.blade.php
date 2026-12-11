@@ -339,7 +339,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
 
         <div class="grid gap-4 @3xl/detail:grid-cols-2">
             @foreach ($this->years as $year)
-                <x-ui.panel wire:key="plan-year-{{ $year }}" class="p-4" data-test="plan-year-{{ $year }}">
+                <x-card flush wire:key="plan-year-{{ $year }}" class="p-4" data-test="plan-year-{{ $year }}">
                     <p class="mb-2 text-sm font-bold tabular-nums text-secondary-dark dark:text-ink">{{ $year }}</p>
                     @if ($canWrite)
                         <x-ui.form-textarea wire:model="goals.{{ $year }}" :label="__('strategic_plans.goals_for_year', ['year' => $year])" rows="4" />
@@ -348,7 +348,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
                     @else
                         <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('strategic_plans.no_goals_yet') }}</p>
                     @endif
-                </x-ui.panel>
+                </x-card>
             @endforeach
         </div>
     </section>
@@ -360,7 +360,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
             <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('strategic_plans.indicators_intro') }}</p>
         </div>
 
-        <x-ui.panel>
+        <x-card flush>
             @if ($linkedIndicators === [])
                 <p class="px-4 py-5 text-sm text-secondary-medium dark:text-ink-muted" data-test="no-linked-indicators">
                     {{ $this->programIndicators->isEmpty() ? __('strategic_plans.program_has_no_indicators') : __('strategic_plans.no_linked_indicators') }}
@@ -426,7 +426,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
                     <x-button variant="quiet" icon="plus" wire:click="addIndicator" data-test="add-plan-indicator">{{ __('strategic_plans.link') }}</x-button>
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>
     </section>
 
     {{-- What the viewer can do next. --}}

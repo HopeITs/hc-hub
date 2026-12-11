@@ -235,8 +235,8 @@ test('the empty state carries different copy when filters are active', function 
         ->and($filtered)->not->toBe($unfiltered);
 });
 
-test('the panel renders its title and body', function () {
-    $html = Blade::render('<x-ui.panel title="Risks">Body text</x-ui.panel>');
+test('a flush card renders its title and body', function () {
+    $html = Blade::render('<x-card flush title="Risks">Body text</x-card>');
 
     expect($html)->toContain('Risks')->and($html)->toContain('Body text');
 });
@@ -251,19 +251,37 @@ test('the chart keeps its screen-reader table inside a one-pixel box so it never
         ->and(trim($xpath->query('//figure[@data-chart]//table//th')->item(0)->textContent))->toBe('Challenges · A very long project name');
 });
 
-test('the panel draws its radius and border from the shared panel tokens', function () {
-    $root = formXPath(Blade::render('<x-ui.panel>Body</x-ui.panel>'))->query('//*[@data-panel]')->item(0);
+test('a flush card is a clipped section on hc-hr\'s card frame with its body unpadded', function () {
+    $root = formXPath(Blade::render('<x-card flush>Body</x-card>'))->query('//*[@data-panel]')->item(0);
     $classes = explode(' ', $root->getAttribute('class'));
 
     expect($root->nodeName)->toBe('section')
-        ->and($classes)->toContain('rounded-panel', 'border', 'border-panel-border', 'overflow-hidden')
-        ->and($classes)->not->toContain('rounded-xl')
-        ->and($classes)->not->toContain('border-secondary-soft')
-        ->and($classes)->not->toContain('dark:border-transparent');
+        ->and($classes)->toContain('rounded-surface', 'border', 'border-line-soft', 'bg-card', 'shadow-e1', 'overflow-hidden')
+        ->and($classes)->not->toContain('p-5');
 });
 
-test('a panel can render as another element and leave its overflow unclipped for sticky children', function () {
-    $root = formXPath(Blade::render('<x-ui.panel as="aside" :clip="false" data-test="roles">Body</x-ui.panel>'))->query('//*[@data-panel]')->item(0);
+test('a flush card heads its title, count and toolbar in hc-hr\'s card heading', function () {
+    $xpath = formXPath(Blade::render('<x-card flush title="Risks" :count="3" subtitle="Open ones"><x-slot:toolbar><button type="button">Add</button></x-slot:toolbar>Body</x-card>'));
+    $title = $xpath->query('//*[@data-panel-title]')->item(0);
+
+    expect(trim($title->textContent))->toBe('Risks')
+        ->and(explode(' ', $title->getAttribute('class')))->toContain('text-h4', 'font-extrabold', 'text-ink')
+        ->and($xpath->query('//*[@data-panel-head]//span')->item(0)->textContent)->toBe('3')
+        ->and($xpath->query('//*[@data-panel-head]//button')->length)->toBe(1)
+        ->and($xpath->query('//*[@data-panel-head]')->item(0)->textContent)->toContain('Open ones');
+});
+
+test('a padded card keeps hc-hr\'s own padding and is not clipped', function () {
+    $root = formXPath(Blade::render('<x-card title="Leave">Body</x-card>'))->query('//*[@data-panel]')->item(0);
+    $classes = explode(' ', $root->getAttribute('class'));
+
+    expect($root->nodeName)->toBe('div')
+        ->and($classes)->toContain('p-5')
+        ->and($classes)->not->toContain('overflow-hidden');
+});
+
+test('a flush card can render as another element and leave its overflow unclipped for sticky children', function () {
+    $root = formXPath(Blade::render('<x-card flush as="aside" :clip="false" data-test="roles">Body</x-card>'))->query('//*[@data-panel]')->item(0);
 
     expect($root->nodeName)->toBe('aside')
         ->and($root->getAttribute('data-test'))->toBe('roles')
@@ -989,9 +1007,9 @@ test('the skeleton shows in a data table only when a loading target is set', fun
         ->and($without)->not->toContain('data-data-table-loading');
 });
 
-test('the skeleton overlay in a panel is opt in and marks the panel busy while loading', function () {
-    $with = Blade::render('<x-ui.panel loading-target="search">Body</x-ui.panel>');
-    $without = Blade::render('<x-ui.panel>Body</x-ui.panel>');
+test('the skeleton overlay in a card is opt in and marks the card busy while loading', function () {
+    $with = Blade::render('<x-card flush loading-target="search">Body</x-card>');
+    $without = Blade::render('<x-card flush>Body</x-card>');
 
     expect($with)->toContain('data-ui-panel-loading')
         ->and($with)->toContain('wire:loading.delay.attr="aria-busy"')

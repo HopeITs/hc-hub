@@ -11,14 +11,14 @@
 @endif
 
 @if ($meeting->reopened_at && ! $meeting->isPublished() && ($canWrite || $canManage))
-    <x-ui.panel class="p-4" data-testid="board-reopened">
+    <x-card flush class="p-4" data-testid="board-reopened">
         <x-ui.tone-badge tone="warn" icon="clock">{{ __('hr_board.reopen.badge') }}</x-ui.tone-badge>
         <p class="mt-2 text-sm">{{ __('hr_board.reopen.when', ['date' => $meeting->reopened_at->translatedFormat('j F Y H:i')]) }} {{ $meeting->reopen_reason }}</p>
-    </x-ui.panel>
+    </x-card>
 @endif
 
 {{-- 1. The meeting: shown to all; the chair edits it. --}}
-<x-ui.panel class="flex flex-col gap-4 p-5" aria-labelledby="board-details-title">
+<x-card flush class="flex flex-col gap-4 p-5" aria-labelledby="board-details-title">
     <h2 id="board-details-title" class="font-semibold">{{ __('hr_board.details') }}</h2>
     @if ($canManage)
         <form wire:submit="saveDetails" class="flex flex-col gap-4">
@@ -66,10 +66,10 @@
             @endforeach
         </dl>
     @endif
-</x-ui.panel>
+</x-card>
 
 {{-- 2. Who is coming. A member asks to miss it (and may take it back); the chair answers; the secretary records it from the meeting's time. --}}
-<x-ui.panel class="flex flex-col gap-3 p-5" aria-labelledby="board-attendance-title">
+<x-card flush class="flex flex-col gap-3 p-5" aria-labelledby="board-attendance-title">
     <h2 id="board-attendance-title" class="font-semibold">{{ __('hr_board.attendance.title') }}</h2>
 
     @if ($mayAskAbsence && $meeting->isUpcoming() && ! $meeting->isPublished()
@@ -135,11 +135,11 @@
             </li>
         @endforeach
     </ul>
-</x-ui.panel>
+</x-card>
 
 {{-- Open rows from earlier minutes: the secretary closes them or carries them into this meeting's table. --}}
 @if ($earlier->isNotEmpty())
-    <x-ui.panel class="flex flex-col gap-3 border-2 border-primary p-5" aria-labelledby="board-earlier-title" data-testid="board-earlier-follow-ups">
+    <x-card flush class="flex flex-col gap-3 border-2 border-primary p-5" aria-labelledby="board-earlier-title" data-testid="board-earlier-follow-ups">
         <div>
             <h2 id="board-earlier-title" class="font-semibold">{{ __('hr_board.follow.earlier-title') }}</h2>
             <p class="mt-1 text-sm {{ $muted }}">{{ __('hr_board.follow.earlier-help') }}</p>
@@ -160,5 +160,5 @@
                 </li>
             @endforeach
         </ul>
-    </x-ui.panel>
+    </x-card>
 @endif

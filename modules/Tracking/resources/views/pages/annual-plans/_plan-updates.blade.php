@@ -9,7 +9,7 @@
     $months = array_reverse($execution->startedMonths($today));
 @endphp
 
-<x-ui.panel data-plan-updates>
+<x-card flush data-plan-updates>
     <div class="flex flex-col gap-4 p-5">
         <div>
             <h2 class="text-lg font-bold">{{ __('annual_plans.up.updates_title') }}</h2>
@@ -46,4 +46,4 @@
             @endif
         @endforeach
     </div>
-</x-ui.panel>
+</x-card>

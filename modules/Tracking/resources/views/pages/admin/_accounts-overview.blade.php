@@ -33,7 +33,7 @@
                     <x-ui.stat-tile :label="__('accounts.total_transfers')" :value="$summary['transfers']" tone="funding" icon="arrows-right-left" />
                 </div>
 
-                <x-ui.panel :title="__('accounts.funds_received')" :subtitle="__('accounts.funds_received_hint')" class="min-w-0">
+                <x-card flush :title="__('accounts.funds_received')" :subtitle="__('accounts.funds_received_hint')" class="min-w-0">
                     <div class="flex flex-col gap-4 p-4 @xl/directory:flex-row @xl/directory:items-center">
                         <x-ui.chart
                             type="donut"
@@ -71,7 +71,7 @@
                             </div>
                         </div>
                     </div>
-                </x-ui.panel>
+                </x-card>
             </div>
 
     @if ($this->accounts->isEmpty())

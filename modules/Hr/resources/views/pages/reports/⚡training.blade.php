@@ -145,10 +145,10 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.training.title')] class
         <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ $r['coveragePercent'] === null ? '-' : __('hr_reports.training.coverage_of', ['n' => $r['coveragePercent'], 'm' => $r['people']]) }}</p>
 
         <div class="grid gap-4 @3xl:grid-cols-2">
-            <x-ui.panel :title="__('hr_reports.training.by_category')"><div class="p-4"><x-hr::report.bars :rows="$r['byCategory']" /></div></x-ui.panel>
-            <x-ui.panel :title="__('hr_reports.training.by_status')"><div class="p-4"><x-hr::report.bars :rows="$r['byStatus']" /></div></x-ui.panel>
-            <x-ui.panel :title="__('hr_reports.training.by_city')"><div class="p-4"><x-hr::report.bars :rows="$r['byCity']" /></div></x-ui.panel>
-            <x-ui.panel :title="__('hr_reports.training.providers')">
+            <x-card flush :title="__('hr_reports.training.by_category')"><div class="p-4"><x-hr::report.bars :rows="$r['byCategory']" /></div></x-card>
+            <x-card flush :title="__('hr_reports.training.by_status')"><div class="p-4"><x-hr::report.bars :rows="$r['byStatus']" /></div></x-card>
+            <x-card flush :title="__('hr_reports.training.by_city')"><div class="p-4"><x-hr::report.bars :rows="$r['byCity']" /></div></x-card>
+            <x-card flush :title="__('hr_reports.training.providers')">
                 <div class="px-4 py-2">
                     @forelse ($r['byOrganization'] as $name => $count)
                         <div class="flex items-baseline justify-between gap-2 border-b border-panel-border py-2 text-sm last:border-0">
@@ -158,16 +158,16 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.training.title')] class
                         <p class="py-2 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.nothing') }}</p>
                     @endforelse
                 </div>
-            </x-ui.panel>
+            </x-card>
         </div>
 
         @if ($r['byMonth']->isNotEmpty())
-            <x-ui.panel :title="__('hr_reports.training.by_month')">
+            <x-card flush :title="__('hr_reports.training.by_month')">
                 <div class="p-4"><x-hr::report.months :months="$r['byMonth']" /></div>
-            </x-ui.panel>
+            </x-card>
         @endif
 
-        <x-ui.panel :title="__('hr_reports.training.untrained')" :count="$r['untrainedCount']">
+        <x-card flush :title="__('hr_reports.training.untrained')" :count="$r['untrainedCount']">
             <div class="px-4 py-2" data-testid="training-untrained-count">
                 @foreach ($r['untrained']->take($limit) as $p)
                     <div class="flex items-baseline justify-between gap-2 border-b border-panel-border py-2 text-sm last:border-0" wire:key="untrained-{{ $loop->index }}">
@@ -183,6 +183,6 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.training.title')] class
                     <p class="py-2 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.showing', ['a' => $limit, 'b' => $r['untrainedCount']]) }}</p>
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
     </div>
 </x-desk.register>

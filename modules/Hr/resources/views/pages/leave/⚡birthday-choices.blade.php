@@ -100,7 +100,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.birthday_choices'
 
 <x-desk.register heading-id="hr-birthday-heading" :title="__('hr_leave.calendar.titles.birthday_choices')" data-hr-birthday>
     <div class="grid gap-4 lg:grid-cols-2">
-        <x-ui.panel :title="__('hr_leave.calendar.birthday.card_title')" data-birthday-own>
+        <x-card flush :title="__('hr_leave.calendar.birthday.card_title')" data-birthday-own>
             <div class="space-y-3 px-4 py-3">
                 @if (! $this->hasContract)
                     <p class="text-sm {{ $muted }}">{{ __('hr_leave.calendar.birthday.no_contract') }}</p>
@@ -139,9 +139,9 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.birthday_choices'
                     </div>
                 @endforeach
             </div>
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__('hr_leave.calendar.birthday.team_title')" :count="$team->count()" data-birthday-team>
+        <x-card flush :title="__('hr_leave.calendar.birthday.team_title')" :count="$team->count()" data-birthday-team>
             @if ($team->isEmpty())
                 <p class="px-4 py-3 text-sm {{ $muted }}">{{ __('hr_leave.calendar.birthday.team_empty') }}</p>
             @else
@@ -157,6 +157,6 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.birthday_choices'
                     @endforeach
                 </ul>
             @endif
-        </x-ui.panel>
+        </x-card>
     </div>
 </x-desk.register>

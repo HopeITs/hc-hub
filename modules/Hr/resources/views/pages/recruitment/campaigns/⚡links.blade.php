@@ -183,7 +183,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.public_link.title')] class 
         @endif
     </x-ui.detail-header>
 
-    <x-ui.panel :title="__('hr_recruitment.public_link.title')" :subtitle="__('hr_recruitment.public_link.help')" :clip="false">
+    <x-card flush :title="__('hr_recruitment.public_link.title')" :subtitle="__('hr_recruitment.public_link.help')" :clip="false">
         <div class="space-y-4 p-4">
             @if ($activeLink)
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -247,7 +247,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.public_link.title')] class 
                 </div>
             @endif
         </div>
-    </x-ui.panel>
+    </x-card>
 
     <x-ui.confirm-modal wire:model="confirmRegenerate" tone="neutral" :title="__('hr_recruitment.public_link.regenerate')" :message="__('hr_recruitment.public_link.regenerate_confirm')" confirm="generate" :confirm-label="__('hr_recruitment.public_link.regenerate')" />
     <x-ui.confirm-modal wire:model="confirmDisable" :title="__('hr_recruitment.public_link.disable')" :message="__('hr_recruitment.public_link.disable_confirm')" confirm="disable" :confirm-label="__('hr_recruitment.public_link.disable')" />

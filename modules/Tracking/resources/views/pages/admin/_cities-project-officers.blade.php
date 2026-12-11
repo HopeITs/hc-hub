@@ -7,7 +7,7 @@
     @var bool $canManage
 --}}
 
-<x-ui.panel :title="__('cities.meal_place_officers')" :subtitle="__('cities.meal_place_hint')">
+<x-card flush :title="__('cities.meal_place_officers')" :subtitle="__('cities.meal_place_hint')">
     <x-slot:toolbar>
         <div class="w-full @xl/directory:w-64">
             <x-ui.input
@@ -47,4 +47,4 @@
             @endforeach
         </ul>
     @endif
-</x-ui.panel>
+</x-card>

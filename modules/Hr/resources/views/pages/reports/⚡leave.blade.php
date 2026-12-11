@@ -133,7 +133,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leave.title')] class ex
         </p>
 
         <div class="grid gap-4 @3xl:grid-cols-2">
-            <x-ui.panel :title="__('hr_reports.leave.by_department')">
+            <x-card flush :title="__('hr_reports.leave.by_department')">
                 <div class="px-4 py-2">
                     @forelse ($r['byDepartment'] as $row)
                         <div class="flex items-baseline justify-between gap-2 border-b border-panel-border py-2 text-sm last:border-0">
@@ -144,16 +144,16 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leave.title')] class ex
                         <p class="py-2 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.nothing') }}</p>
                     @endforelse
                 </div>
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :title="__('hr_reports.leave.by_type')">
+            <x-card flush :title="__('hr_reports.leave.by_type')">
                 <div class="p-4"><x-hr::report.bars :rows="$r['byType']" /></div>
-            </x-ui.panel>
+            </x-card>
         </div>
 
         <div class="grid gap-4 @3xl:grid-cols-2">
             @foreach ([['most_owed', $r['mostOwed']], ['idle', $r['idle']]] as [$heading, $people])
-                <x-ui.panel :title="__('hr_reports.leave.'.$heading)" wire:key="leave-people-{{ $heading }}">
+                <x-card flush :title="__('hr_reports.leave.'.$heading)" wire:key="leave-people-{{ $heading }}">
                     <div class="px-4 py-2">
                         @forelse ($people as $p)
                             <div class="flex items-baseline justify-between gap-2 border-b border-panel-border py-2 text-sm last:border-0">
@@ -171,14 +171,14 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leave.title')] class ex
                             <p class="py-2 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.nothing') }}</p>
                         @endforelse
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endforeach
         </div>
 
         @if ($r['byMonth']->isNotEmpty())
-            <x-ui.panel :title="__('hr_reports.leave.by_month')">
+            <x-card flush :title="__('hr_reports.leave.by_month')">
                 <div class="p-4"><x-hr::report.months :months="$r['byMonth']" /></div>
-            </x-ui.panel>
+            </x-card>
         @endif
     </div>
 </x-desk.register>

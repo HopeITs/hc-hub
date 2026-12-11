@@ -3,7 +3,7 @@
     a task's due date. Included by ⚡index.blade.php, whose top PHP block
     defines $calendar.
 --}}
-        <x-ui.panel :title="__('tasks.unscheduled')" :count="$calendar['unscheduledTasks']->count()" :subtitle="__('tasks.unscheduled_tasks_have_no_due_date_drag_one_onto_a_day_to_sch')">
+        <x-card flush :title="__('tasks.unscheduled')" :count="$calendar['unscheduledTasks']->count()" :subtitle="__('tasks.unscheduled_tasks_have_no_due_date_drag_one_onto_a_day_to_sch')">
             <div class="flex min-h-24 flex-col gap-2 p-2" x-data="taskDropList('my-calendar', (wire, id) => wire.rescheduleTask(id, ''))" data-test="calendar-unscheduled">
                 @forelse ($calendar['unscheduledTasks'] as $task)
                     <div
@@ -20,4 +20,4 @@
                     <p class="px-1 py-6 text-center text-xs text-secondary-medium dark:text-ink-faint">{{ __('tasks.drop_a_task_here_to_unschedule_it') }}</p>
                 @endforelse
             </div>
-        </x-ui.panel>
+        </x-card>

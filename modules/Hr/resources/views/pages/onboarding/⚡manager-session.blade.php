@@ -84,14 +84,14 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.manager_session.title')] cla
         :subtitle="__('hr_onboarding.manager_session.lead', ['name' => (string) $employee->name])"
     />
 
-    <x-ui.panel :title="__('hr_onboarding.manager_session.agenda_intro')">
+    <x-card flush :title="__('hr_onboarding.manager_session.agenda_intro')">
         <ul class="grid gap-1 p-4 text-sm">
             <li>{{ __('hr_onboarding.manager_session.agenda_programs') }}</li>
             <li>{{ __('hr_onboarding.manager_session.agenda_workflow') }}</li>
         </ul>
-    </x-ui.panel>
+    </x-card>
 
-    <x-ui.panel :title="__('hr_onboarding.manager_session.date')">
+    <x-card flush :title="__('hr_onboarding.manager_session.date')">
         @if ($journey?->manager_orientation_completed_at !== null)
             <p class="p-4 text-sm {{ $muted }}" data-manager-session-done>{{ __('hr_onboarding.manager_session.done_on', ['date' => $date($journey->manager_orientation_scheduled_for)]) }}</p>
         @else
@@ -106,5 +106,5 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.manager_session.title')] cla
                 <p class="px-4 pb-4 form-error">{{ $message }}</p>
             @enderror
         @endif
-    </x-ui.panel>
+    </x-card>
 </section>

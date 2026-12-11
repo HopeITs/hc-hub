@@ -106,7 +106,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
         @elseif ($plan->status === ActivityPlanStatus::Approved)
             @include('tracking::pages.annual-plans._plan-approved')
         @elseif ($plan->status === ActivityPlanStatus::InReview)
-            <x-ui.panel data-plan-waiting>
+            <x-card flush data-plan-waiting>
                 <div class="flex flex-col gap-4 p-5">
                     <div>
                         <h2 class="text-lg font-bold">{{ $mode === 'wait' ? __('annual_plans.wf.with_meal_title') : __('annual_plans.wf.in_review_title') }}</h2>
@@ -114,9 +114,9 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
                     </div>
                     @include('tracking::pages.annual-plans._plan-gantt')
                 </div>
-            </x-ui.panel>
+            </x-card>
         @else
-            <x-ui.panel data-plan-preparing>
+            <x-card flush data-plan-preparing>
                 <div class="flex flex-col gap-4 p-5">
                     <div>
                         <h2 class="text-lg font-bold">{{ __('annual_plans.wf.preparing_title') }}</h2>
@@ -129,7 +129,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
                         @include('tracking::pages.annual-plans._plan-gantt')
                     @endif
                 </div>
-            </x-ui.panel>
+            </x-card>
         @endif
     </div>
 </section>

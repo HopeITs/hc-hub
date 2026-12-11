@@ -291,7 +291,7 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
         @include('tracking::pages.reports._show-history')
     @endif
 
-    <x-ui.panel :title="__('reports.narrative_window')">
+    <x-card flush :title="__('reports.narrative_window')">
         <div class="flex flex-wrap gap-x-8 gap-y-4 p-4">
             <div class="min-w-28">
                 <p class="type-label text-secondary-medium dark:text-ink-muted">{{ __('reports.window_start') }}</p>
@@ -306,7 +306,7 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
         @if ($this->report->narrative_report_notes !== null)
             <p class="border-t border-secondary-soft p-4 text-sm text-secondary-medium dark:border-line dark:text-ink-muted">{{ $this->report->narrative_report_notes }}</p>
         @endif
-    </x-ui.panel>
+    </x-card>
 
     @php
         $narrativeSections = [

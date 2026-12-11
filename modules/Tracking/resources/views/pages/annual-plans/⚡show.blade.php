@@ -242,7 +242,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
         "
     >
         {{-- Connections: the program, strategy, manager and projects this plan ties together. --}}
-        <x-ui.panel x-ref="connectionsCard" :title="__('annual_plans.connections')" :subtitle="__('annual_plans.connections_hint')">
+        <x-card flush x-ref="connectionsCard" :title="__('annual_plans.connections')" :subtitle="__('annual_plans.connections_hint')">
             <ul class="divide-y divide-board-line">
                 <li class="flex items-center gap-3 p-3.5">
                     <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary-soft text-secondary-dark dark:bg-surface-2 dark:text-ink">
@@ -300,10 +300,10 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
                     @endforeach
                 @endif
             </ul>
-        </x-ui.panel>
+        </x-card>
 
         {{-- Recent activity: the latest reports landing against this plan. Height-locked to the Connections card via matchHeight; the list scrolls internally past that point. --}}
-        <x-ui.panel
+        <x-card flush
             :title="__('annual_plans.recent_activity')"
             :subtitle="__('annual_plans.recent_activity_hint')"
             class="flex flex-col overflow-hidden"
@@ -350,7 +350,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
                     @endforeach
                 </ol>
             @endif
-        </x-ui.panel>
+        </x-card>
     </div>
 
     <x-ui.modal

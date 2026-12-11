@@ -49,7 +49,7 @@ new class extends Component {
 @endphp
 
 <div data-test="employee-projects">
-    <x-ui.panel :title="__('projects.employee_projects.title')" :subtitle="__('projects.employee_projects.subtitle')" :count="$current->count()">
+    <x-card flush :title="__('projects.employee_projects.title')" :subtitle="__('projects.employee_projects.subtitle')" :count="$current->count()">
         <div class="flex flex-col gap-4 p-4">
             @foreach ([['current', $current, __('projects.employee_projects.current')], ['past', $past, __('projects.employee_projects.past')]] as [$group, $rows, $heading])
                 @if ($group === 'current' || $rows->isNotEmpty())
@@ -85,5 +85,5 @@ new class extends Component {
                 @endif
             @endforeach
         </div>
-    </x-ui.panel>
+    </x-card>
 </div>

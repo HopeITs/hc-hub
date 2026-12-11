@@ -24,7 +24,7 @@
 @endphp
 
 @if ($state['canEvaluate'])
-    <x-ui.panel id="my-evaluation" class="scroll-mt-24" :title="__($e.'my_title')" :subtitle="__($e.'my_hint')">
+    <x-card flush id="my-evaluation" class="scroll-mt-24" :title="__($e.'my_title')" :subtitle="__($e.'my_hint')">
         <div class="space-y-4 p-4">
             @if ($own && ! $own->isWithdrawn() && $closedReason === null)
                 <p role="status" class="text-sm {{ $muted }}">{{ __($e.'saved_on', ['date' => $at($own->updated_at)]) }}</p>
@@ -79,7 +79,7 @@
                 </details>
             @endif
         </div>
-    </x-ui.panel>
+    </x-card>
 @endif
 
 @if ($state['canViewEvaluations'])
@@ -88,7 +88,7 @@
         $roles = $interview->participants->pluck('role', 'user_id');
         $noteEvaluation = $noteEvaluationId !== null ? $state['evaluations']->firstWhere('id', $noteEvaluationId) : null;
     @endphp
-    <x-ui.panel :title="__($e.'summary_title')" :subtitle="__($e.'summary_hint')">
+    <x-card flush :title="__($e.'summary_title')" :subtitle="__($e.'summary_hint')">
         <x-slot:toolbar>
             @if ($state['canClose'])
                 <x-button size="sm" variant="quiet" wire:click="$set('showCloseEvaluations', true)">{{ __($e.'close') }}</x-button>
@@ -202,7 +202,7 @@
                 </ul>
             @endif
         </div>
-    </x-ui.panel>
+    </x-card>
 
     {{-- HR's separate opinion note never changes the participant's evaluation. --}}
     <x-ui.modal wire:model="showNote" size="sm" close="closeNote" submit="addNote" :title="__($e.'note_title')" :description="$noteEvaluation ? $who($noteEvaluation->reviewer_user_id) : null">

@@ -12,7 +12,7 @@
     $cardEnabled = (bool) $employee->digital_id_enabled;
 @endphp
 
-<x-ui.panel :title="__('hr_employees.card.title')" class="max-w-3xl">
+<x-card flush :title="__('hr_employees.card.title')" class="max-w-3xl">
     <div class="flex flex-col gap-4 p-4">
         <dl class="grid gap-4 @2xl/directory:grid-cols-3">
             <x-hr::employees.fact :label="__('hr_employees.card.kind')" :value="$cardIndex > DigitalId::CARDBOARD_INDEX ? __('hr_employees.card.plastic', ['index' => $cardIndex]) : __('hr_employees.card.cardboard')" />
@@ -53,4 +53,4 @@
             @endcan
         </div>
     </div>
-</x-ui.panel>
+</x-card>

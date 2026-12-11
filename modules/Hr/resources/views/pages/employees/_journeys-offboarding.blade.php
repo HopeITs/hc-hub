@@ -13,7 +13,7 @@
     $required = collect($exitSteps)->whereIn('key', OffboardingJourneys::requiredKeys($exitSteps));
 @endphp
 
-<x-ui.panel :title="__('hr_journeys.offboarding.title')" data-journey="offboarding">
+<x-card flush :title="__('hr_journeys.offboarding.title')" data-journey="offboarding">
     <x-slot:toolbar>
         <span class="text-xs {{ $muted }}">
             @if ($journey?->completed_at)
@@ -86,4 +86,4 @@
             @endforeach
         </ol>
     @endif
-</x-ui.panel>
+</x-card>

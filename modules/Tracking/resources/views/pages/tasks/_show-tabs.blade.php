@@ -20,11 +20,11 @@
         @include('tracking::pages.tasks._show-subtasks')
     @elseif ($tab === 'activity' && $approvesTask)
         {{-- The history is for whoever approves the task (its creator, or an editor not doing the work); assignees see only the work. --}}
-        <x-ui.panel :clip="false">
+        <x-card flush :clip="false">
             <div id="task-activity-body" class="p-4" data-tab-panel="activity">
                 <livewire:activity.timeline :subjects="['task' => [$this->task->id]]" :key="'task-activity-'.$this->task->id" />
             </div>
-        </x-ui.panel>
+        </x-card>
     @else
         @include('tracking::pages.tasks._show-attachments')
     @endif

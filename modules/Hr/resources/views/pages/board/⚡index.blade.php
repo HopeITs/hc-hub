@@ -239,7 +239,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
     <p class="mb-4 text-sm {{ $muted }}">{{ __('hr_board.lead') }}</p>
 
     @if ($canManage && $adding)
-        <x-ui.panel class="mb-6 p-4">
+        <x-card flush class="mb-6 p-4">
             <form wire:submit="saveMeeting" class="grid gap-4" data-testid="board-new-meeting">
                 <div>
                     <h2 class="font-semibold">{{ __('hr_board.add-meeting') }}</h2>
@@ -274,7 +274,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
                     <x-button variant="ghost" size="sm" wire:click="$set('adding', false)">{{ __('hr_board.close') }}</x-button>
                 </div>
             </form>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($canImport)
@@ -288,10 +288,10 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
             <h2 id="board-found-title" class="font-semibold">{{ __('hr_board.search.results', ['count' => $found->count()]) }}</h2>
             @forelse ($found as $meeting)
                 <a href="{{ route('hr.board.meetings.show', $meeting->id) }}" wire:navigate wire:key="found-{{ $meeting->id }}">
-                    <x-ui.panel class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-secondary-soft/40 dark:hover:bg-surface-2">
+                    <x-card flush class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-secondary-soft/40 dark:hover:bg-surface-2">
                         <span class="font-semibold">{{ __('hr_board.meeting-number', ['number' => $meeting->number]) }}</span>
                         <span class="text-sm {{ $muted }}"><bdi>{{ $meeting->starts_at->translatedFormat('l j F Y') }}</bdi></span>
-                    </x-ui.panel>
+                    </x-card>
                 </a>
             @empty
                 <x-ui.empty-state icon="magnifying-glass" :heading="__('hr_board.search.none')" />
@@ -306,7 +306,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
                 [$tone, $icon, $label] = $state($meeting);
             @endphp
             <a href="{{ route('hr.board.meetings.show', $meeting->id) }}" wire:navigate wire:key="up-{{ $meeting->id }}">
-                <x-ui.panel class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-secondary-soft/40 dark:hover:bg-surface-2">
+                <x-card flush class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-secondary-soft/40 dark:hover:bg-surface-2">
                     <div class="min-w-0">
                         <p class="font-semibold">{{ __('hr_board.meeting-number', ['number' => $meeting->number]) }}</p>
                         <p class="text-sm {{ $muted }}"><bdi>{{ $meeting->starts_at->translatedFormat('l j F Y') }} · {{ $meeting->starts_at->format('H:i') }}</bdi></p>
@@ -315,10 +315,10 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
                         @endif
                     </div>
                     <x-ui.tone-badge :tone="$tone" :icon="$icon">{{ $label }}</x-ui.tone-badge>
-                </x-ui.panel>
+                </x-card>
             </a>
         @empty
-            <x-ui.panel class="p-4 text-sm {{ $muted }}">{{ __('hr_board.none-upcoming') }}</x-ui.panel>
+            <x-card flush class="p-4 text-sm {{ $muted }}">{{ __('hr_board.none-upcoming') }}</x-card>
         @endforelse
     </section>
 
@@ -329,7 +329,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
                 [$tone, $icon, $label] = $state($meeting);
             @endphp
             <a href="{{ route('hr.board.meetings.show', $meeting->id) }}" wire:navigate wire:key="past-{{ $meeting->id }}">
-                <x-ui.panel class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-secondary-soft/40 dark:hover:bg-surface-2">
+                <x-card flush class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-secondary-soft/40 dark:hover:bg-surface-2">
                     <div class="min-w-0">
                         <p class="font-semibold">{{ __('hr_board.meeting-number', ['number' => $meeting->number]) }}</p>
                         <p class="text-sm {{ $muted }}"><bdi>{{ $meeting->starts_at->translatedFormat('l j F Y') }}</bdi></p>
@@ -344,10 +344,10 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
                         @endif
                         <x-ui.tone-badge :tone="$tone" :icon="$icon">{{ $label }}</x-ui.tone-badge>
                     </div>
-                </x-ui.panel>
+                </x-card>
             </a>
         @empty
-            <x-ui.panel class="p-4 text-sm {{ $muted }}">{{ __('hr_board.none-earlier') }}</x-ui.panel>
+            <x-card flush class="p-4 text-sm {{ $muted }}">{{ __('hr_board.none-earlier') }}</x-card>
         @endforelse
     </section>
 </x-desk.register>

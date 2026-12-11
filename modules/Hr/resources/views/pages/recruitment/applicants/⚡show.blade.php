@@ -79,7 +79,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicant')] cla
     @endif
 
     {{-- Identity on one side, "where are they and what do I do next" on the other. --}}
-    <x-ui.panel>
+    <x-card flush>
         <div class="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
             <dl class="grid gap-x-6 gap-y-4 p-5 text-sm sm:grid-cols-2 xl:grid-cols-3" aria-label="{{ __('hr_recruitment.applicant_ui.profile.contact_information') }}">
                 <div class="min-w-0"><dt class="{{ $muted }}">{{ __('hr_recruitment.hub.applicants.email') }}</dt>
@@ -124,7 +124,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicant')] cla
                 @endif
             </aside>
         </div>
-    </x-ui.panel>
+    </x-card>
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section id="applications" aria-labelledby="applications-title" class="min-w-0 space-y-4">
@@ -138,18 +138,18 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicant')] cla
             @forelse ($applications as $application)
                 @include('hr::pages.recruitment.applicants._show-application', ['application' => $application, 'state' => $profile['per'][$application->id], 'open' => $loop->first])
             @empty
-                <x-ui.panel><x-ui.empty-state icon="document-text" :heading="__('hr_recruitment.applicant_ui.no_applications')" /></x-ui.panel>
+                <x-card flush><x-ui.empty-state icon="document-text" :heading="__('hr_recruitment.applicant_ui.no_applications')" /></x-card>
             @endforelse
 
             {{-- Files with no application behind them: a talent-pool record, or an application since removed. --}}
             @if ($profile['orphans']->isNotEmpty())
-                <x-ui.panel :title="__('hr_recruitment.applicant_ui.unattached_files')" :subtitle="__('hr_recruitment.applicant_ui.unattached_files_hint')">
+                <x-card flush :title="__('hr_recruitment.applicant_ui.unattached_files')" :subtitle="__('hr_recruitment.applicant_ui.unattached_files_hint')">
                     <ul class="divide-y divide-panel-border px-4 text-sm">
                         @foreach ($profile['orphans'] as $file)
                             @include('hr::pages.recruitment.applicants._show-file', ['file' => $file])
                         @endforeach
                     </ul>
-                </x-ui.panel>
+                </x-card>
             @endif
         </section>
 

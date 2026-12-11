@@ -13,7 +13,7 @@
 @if ($listDays->isEmpty())
     <x-ui.empty-state icon="calendar-days" :heading="__('hr_leave.calendar.empty')" />
 @else
-    <x-ui.panel as="ol" class="divide-y divide-secondary-soft dark:divide-line" data-calendar-list>
+    <x-card flush as="ol" class="divide-y divide-secondary-soft dark:divide-line" data-calendar-list>
         @foreach ($listDays as $day)
             @php
                 $date = $day['date'];
@@ -67,5 +67,5 @@
                 </div>
             </li>
         @endforeach
-    </x-ui.panel>
+    </x-card>
 @endif

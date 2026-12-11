@@ -123,7 +123,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
             @endif
         </div>
 
-        <x-ui.panel :title="__('hr_statistics.traffic.title')" :subtitle="__('hr_statistics.traffic.modes.'.$traffic)">
+        <x-card flush :title="__('hr_statistics.traffic.title')" :subtitle="__('hr_statistics.traffic.modes.'.$traffic)">
             <div class="p-4" wire:key="traffic-{{ $traffic }}-{{ $city }}">
                 <x-ui.chart
                     type="bar"
@@ -144,11 +144,11 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
                     @endforeach
                 </ul>
             </div>
-        </x-ui.panel>
+        </x-card>
 
         <div class="grid gap-6 @5xl:grid-cols-3">
             @foreach ($bars as $key => $rows)
-                <x-ui.panel :title="__('hr_statistics.general.'.$key)" :count="array_sum(array_column($rows, 'count'))">
+                <x-card flush :title="__('hr_statistics.general.'.$key)" :count="array_sum(array_column($rows, 'count'))">
                     <div class="p-4" wire:key="bar-{{ $key }}-{{ $city }}">
                         <x-ui.chart
                             type="bar"
@@ -161,10 +161,10 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
                             :empty="__('hr_statistics.empty')"
                         />
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endforeach
 
-            <x-ui.panel :title="__('hr_statistics.general.by_contract_type')">
+            <x-card flush :title="__('hr_statistics.general.by_contract_type')">
                 <div class="p-4" wire:key="types-{{ $city }}">
                     <x-ui.chart
                         type="donut"
@@ -181,12 +181,12 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
                         @endforeach
                     </dl>
                 </div>
-            </x-ui.panel>
+            </x-card>
         </div>
 
         <div class="grid gap-6 @5xl:grid-cols-3">
             @if ($figures['salary'] !== null)
-                <x-ui.panel :title="__('hr_statistics.salaries.by_period')" :subtitle="__('hr_statistics.salaries.hint')">
+                <x-card flush :title="__('hr_statistics.salaries.by_period')" :subtitle="__('hr_statistics.salaries.hint')">
                     <div class="p-4" wire:key="salary-{{ $city }}">
                         <x-ui.chart
                             type="donut"
@@ -198,10 +198,10 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
                             :empty="__('hr_statistics.empty')"
                         />
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
 
-            <x-ui.panel :title="__('hr_statistics.general.no_leaves')" :subtitle="__('hr_statistics.general.no_leaves_hint')" :count="count($figures['none'])" class="{{ $figures['salary'] !== null ? '@5xl:col-span-2' : '@5xl:col-span-3' }}">
+            <x-card flush :title="__('hr_statistics.general.no_leaves')" :subtitle="__('hr_statistics.general.no_leaves_hint')" :count="count($figures['none'])" class="{{ $figures['salary'] !== null ? '@5xl:col-span-2' : '@5xl:col-span-3' }}">
                 <div class="p-4">
                     @if ($figures['none'] === [])
                         <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_statistics.empty') }}</p>
@@ -213,7 +213,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
                         </ul>
                     @endif
                 </div>
-            </x-ui.panel>
+            </x-card>
         </div>
     </div>
 </x-desk.register>

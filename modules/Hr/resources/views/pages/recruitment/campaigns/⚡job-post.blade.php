@@ -267,14 +267,14 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
         :version-number="$versionNumber" :version-status="$versionStatus" :published-version-number="$publishedVersionNumber" :next="$this->nextStep()" />
 
     @if ($hasConflict)
-        <x-ui.panel :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
+        <x-card flush :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
             <p class="text-sm text-status-critical">{{ __('hr_recruitment.job_post.conflict') }}</p>
             <x-button variant="quiet" wire:click="reloadLatest">{{ __('hr_recruitment.job_post.reload_latest') }}</x-button>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     <div class="grid items-start gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <x-ui.panel :title="__('hr_recruitment.job_post.title')" :subtitle="__('hr_recruitment.job_post.source_hint')" :clip="false">
+        <x-card flush :title="__('hr_recruitment.job_post.title')" :subtitle="__('hr_recruitment.job_post.source_hint')" :clip="false">
             <div class="space-y-4 p-4">
                 <x-ui.form-select wire:model.live="city" :label="__('hr_recruitment.job_post.city')" required>
                     @foreach ($cityOptions as $option)<option value="{{ $option }}">{{ $option }}</option>@endforeach
@@ -302,9 +302,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
                 </div>
                 <p class="text-xs {{ $muted }}" x-text="downloadMessage || @js(__('hr_recruitment.job_post.download_help'))" role="status"></p>
             </div>
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__('hr_recruitment.job_post.preview')" :subtitle="__('hr_recruitment.job_post.exact_template')">
+        <x-card flush :title="__('hr_recruitment.job_post.preview')" :subtitle="__('hr_recruitment.job_post.exact_template')">
             <div class="flex min-h-[32rem] items-center justify-center bg-secondary-soft/40 p-4 dark:bg-surface-2">
                 <div x-show="format === 'story'" x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="flex w-full justify-center">
                     <x-hr::recruitment.job-post-svg id="hc-story-svg" format="story" :city="$city" :job-title="$jobTitle" class="block max-h-[72vh] w-auto max-w-full shadow-raised" />
@@ -313,7 +313,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.job_post')] clas
                     <x-hr::recruitment.job-post-svg id="hc-post-svg" format="post" :city="$city" :job-title="$jobTitle" class="block max-h-[72vh] w-auto max-w-full shadow-raised" />
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
     </div>
 
     <x-ui.confirm-modal wire:model="confirmPublish" tone="neutral" :title="__('hr_recruitment.job_post.publish')" :message="__('hr_recruitment.job_post.publish_confirm')" confirm="publish" :confirm-label="__('hr_recruitment.job_post.publish')" />

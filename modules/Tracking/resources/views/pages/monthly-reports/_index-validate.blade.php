@@ -1,6 +1,6 @@
 {{-- "To validate" on ⚡index.blade.php: the MEAL queue (MonthlyReport::validatableBy()), filtered in memory and grouped by report template (D-76), named by its place and proposals, so a validator reads one template's months together and two reports of one place are told apart. The filters' one way back is the register bar's Clear; this panel used to repeat it as "Reset filters". --}}
 @use('Modules\Tracking\Enums\MonthlyReportStatus')
-<x-ui.panel>
+<x-card flush>
     @if ($this->filteredQueue->isEmpty())
         <x-ui.empty-state
             icon="check-badge"
@@ -66,4 +66,4 @@
             @endforeach
         </div>
     @endif
-</x-ui.panel>
+</x-card>

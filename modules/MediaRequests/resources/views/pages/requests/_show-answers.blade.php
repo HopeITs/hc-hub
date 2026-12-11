@@ -4,7 +4,7 @@
 @endphp
 
 @if ($summary !== [] || $r->description)
-    <x-ui.panel :title="__('media_requests.show.answers')" data-test="request-answers">
+    <x-card flush :title="__('media_requests.show.answers')" data-test="request-answers">
         <dl class="grid gap-4 p-4 @2xl/record:grid-cols-2">
             @foreach ($summary as $row)
                 <div class="min-w-0">
@@ -20,5 +20,5 @@
                 </div>
             @endif
         </dl>
-    </x-ui.panel>
+    </x-card>
 @endif

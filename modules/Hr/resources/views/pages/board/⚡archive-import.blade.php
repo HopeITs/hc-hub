@@ -189,7 +189,7 @@ new class extends Component {
     @elseif (! $open)
         <x-button variant="quiet" size="sm" icon="inbox-arrow-down" wire:click="$set('open', true)" data-test="board-archive-open">{{ __('hr_board.archive.open') }}</x-button>
     @else
-        <x-ui.panel class="grid gap-4 p-4" data-testid="board-archive-import" aria-labelledby="board-archive-title">
+        <x-card flush class="grid gap-4 p-4" data-testid="board-archive-import" aria-labelledby="board-archive-title">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     <h2 id="board-archive-title" class="font-semibold">{{ __('hr_board.archive.title') }}</h2>
@@ -250,6 +250,6 @@ new class extends Component {
                     </div>
                 @endif
             @endif
-        </x-ui.panel>
+        </x-card>
     @endif
 </div>

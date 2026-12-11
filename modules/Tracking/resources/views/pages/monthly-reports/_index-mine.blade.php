@@ -10,13 +10,13 @@
             <section class="flex flex-col gap-3" aria-labelledby="needs-you-heading" data-needs-you>
                 <h2 id="needs-you-heading" class="text-lg font-bold">{{ __('monthly_reports.needs_you') }}</h2>
 
-                <x-ui.panel>
+                <x-card flush>
                     <ul class="flex flex-col divide-y divide-secondary-soft dark:divide-line" role="list">
                         @foreach ($this->needsYou as $item)
                             @include('tracking::pages.monthly-reports._index-month-row', ['row' => $item['row'], 'rowGroup' => $item['group'], 'inThread' => false, 'projectHasIndicators' => true])
                         @endforeach
                     </ul>
-                </x-ui.panel>
+                </x-card>
             </section>
         @endif
 

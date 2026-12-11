@@ -4,7 +4,7 @@
     defines $focusedType and $typeTextClasses.
 --}}
         @if ($focusedType !== null)
-            <x-ui.panel :title="__('calendar.related_dates')" :count="$this->focusedItems->count()">
+            <x-card flush :title="__('calendar.related_dates')" :count="$this->focusedItems->count()">
                 <div class="flex max-h-96 flex-col gap-2 overflow-y-auto p-2" data-test="calendar-focused-list">
                     @forelse ($this->focusedItems as $item)
                         <div class="flex items-start gap-2 rounded-xl border border-secondary-soft bg-white p-2.5 shadow-hairline dark:border-line dark:bg-surface-1" wire:key="calendar-focused-item-{{ $item['kind'] }}-{{ $item['id'] }}-{{ $item['date']->toDateString() }}">
@@ -59,5 +59,5 @@
                         <p class="px-1 py-6 text-center text-xs text-secondary-medium dark:text-ink-faint">{{ __('calendar.no_related_dates') }}</p>
                     @endforelse
                 </div>
-            </x-ui.panel>
+            </x-card>
         @endif

@@ -89,26 +89,26 @@ new #[Layout('layouts::desk'), Title('hr_probation.title')] class extends Compon
         :subtitle="__('hr_probation.lead', ['name' => (string) $employee?->name])"
     />
 
-    <x-ui.panel :title="__('hr_probation.title')">
+    <x-card flush :title="__('hr_probation.title')">
         <dl class="grid gap-4 p-4 sm:grid-cols-2">
             <x-hr::employees.fact :label="__('hr_probation.fields.employee')" :value="$employee?->name" />
             <x-hr::employees.fact :label="__('hr_probation.fields.position')" :value="$contract->position?->title" />
             <x-hr::employees.fact :label="__('hr_probation.fields.last_third')" :value="$date($lastThirdStart)" />
             <x-hr::employees.fact :label="__('hr_probation.fields.ends')" :value="$date($contract->end_date)" />
         </dl>
-    </x-ui.panel>
+    </x-card>
 
     @if ($review->isDecided())
-        <x-ui.panel :title="__('hr_probation.status.requested')" data-probation-decided>
+        <x-card flush :title="__('hr_probation.status.requested')" data-probation-decided>
             <div class="grid gap-3 p-4 text-sm">
                 <p><span class="font-semibold">{{ __('hr_probation.fields.decision') }}:</span> {{ __('hr_probation.decision.'.$review->decision) }}</p>
                 <p><span class="font-semibold">{{ __('hr_probation.fields.reason') }}:</span> <span dir="auto">{{ $review->reason }}</span></p>
                 <p class="text-secondary-medium dark:text-ink-muted">{{ __('hr_probation.by', ['name' => (string) ($review->decidedBy?->employee?->name ?? '—'), 'date' => $date($review->decided_at)]) }}</p>
                 <p class="text-secondary-medium dark:text-ink-muted">{{ __('hr_probation.nothing_applied') }}</p>
             </div>
-        </x-ui.panel>
+        </x-card>
     @elseif ($canDecide)
-        <x-ui.panel :title="__('hr_probation.send')">
+        <x-card flush :title="__('hr_probation.send')">
             <form wire:submit="send" class="grid gap-4 p-4" data-probation-form>
                 <p class="text-sm text-secondary-medium dark:text-ink-muted">{{ __('hr_probation.form_hint') }}</p>
 
@@ -124,10 +124,10 @@ new #[Layout('layouts::desk'), Title('hr_probation.title')] class extends Compon
                     <x-button type="submit" variant="primary" data-test="send-probation-request">{{ __('hr_probation.send') }}</x-button>
                 </div>
             </form>
-        </x-ui.panel>
+        </x-card>
     @else
-        <x-ui.panel :title="__('hr_probation.status.waiting')" data-probation-waiting>
+        <x-card flush :title="__('hr_probation.status.waiting')" data-probation-waiting>
             <p class="p-4 text-sm text-secondary-medium dark:text-ink-muted">{{ __('hr_probation.waiting_hint') }}</p>
-        </x-ui.panel>
+        </x-card>
     @endif
 </section>

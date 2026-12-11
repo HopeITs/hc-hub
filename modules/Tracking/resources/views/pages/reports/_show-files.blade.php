@@ -1,7 +1,7 @@
 {{-- The supporting-files panel on ⚡show.blade.php: the file list with preview, download, edit and delete. --}}
 @use('App\Enums\FileType')
 @use('Illuminate\Support\Str')
-    <x-ui.panel :title="__('reports.supporting_files')" :count="$this->files->count()" :subtitle="__('reports.supporting_files_subtitle')">
+    <x-card flush :title="__('reports.supporting_files')" :count="$this->files->count()" :subtitle="__('reports.supporting_files_subtitle')">
         @can('update', $report)
             <x-slot:toolbar>
                 <x-button size="sm" variant="primary" icon="arrow-up-tray" wire:click="openCreateFileModal" data-test="create-file-button">
@@ -86,4 +86,4 @@
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>

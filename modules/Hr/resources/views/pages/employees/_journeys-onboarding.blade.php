@@ -10,7 +10,7 @@
     $mug = $journey !== null ? app(\Modules\Hr\Support\Journeys\OnboardingJourneys::class)->mug($this->employee) : null;
 @endphp
 
-<x-ui.panel :title="__('hr_journeys.onboarding.title')" data-journey="onboarding">
+<x-card flush :title="__('hr_journeys.onboarding.title')" data-journey="onboarding">
     <x-slot:toolbar>
         <span class="text-xs {{ $muted }}">
             @if ($journey?->completed_at)
@@ -138,4 +138,4 @@
             {{ $mug['delivered'] ? __('hr_journeys.onboarding.mug_done') : ($mug['due'] ? __('hr_journeys.onboarding.mug_due') : __('hr_journeys.onboarding.mug_not_due')) }}
         </p>
     @endif
-</x-ui.panel>
+</x-card>

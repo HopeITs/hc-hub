@@ -124,15 +124,15 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.profile-completeness.ti
         </div>
 
         <div class="grid gap-4 @3xl:grid-cols-2">
-            <x-ui.panel :title="__('hr_reports.completeness.by_item')">
+            <x-card flush :title="__('hr_reports.completeness.by_item')">
                 <div class="p-4"><x-hr::report.bars :rows="$r['byItem']" /></div>
-            </x-ui.panel>
-            <x-ui.panel :title="__('hr_reports.completeness.by_city')">
+            </x-card>
+            <x-card flush :title="__('hr_reports.completeness.by_city')">
                 <div class="p-4"><x-hr::report.bars :rows="$r['byCity']" /></div>
-            </x-ui.panel>
+            </x-card>
         </div>
 
-        <x-ui.panel :title="__('hr_reports.completeness.files')" :count="$r['listTotal']">
+        <x-card flush :title="__('hr_reports.completeness.files')" :count="$r['listTotal']">
             @if ($r['list']->isEmpty())
                 <p class="p-4 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.nothing') }}</p>
             @else
@@ -155,6 +155,6 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.profile-completeness.ti
                     <p class="px-4 pb-3 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.showing', ['a' => $limit, 'b' => $r['listTotal']]) }}</p>
                 @endif
             @endif
-        </x-ui.panel>
+        </x-card>
     </div>
 </x-desk.register>

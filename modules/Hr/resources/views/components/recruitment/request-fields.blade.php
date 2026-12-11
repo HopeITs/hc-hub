@@ -68,7 +68,7 @@
 
 <div class="space-y-6">
     {{-- Overview --}}
-    <x-ui.panel :title="__('hr_recruitment.form_ui.overview')" :subtitle="__('hr_recruitment.form_ui.overview_lead')" :clip="false">
+    <x-card flush :title="__('hr_recruitment.form_ui.overview')" :subtitle="__('hr_recruitment.form_ui.overview_lead')" :clip="false">
         <div class="space-y-5 p-4">
             @if ($editing)
                 <div>
@@ -133,10 +133,10 @@
                 @endif
             </div>
         </div>
-    </x-ui.panel>
+    </x-card>
 
     @if ($newPosition)
-        <x-ui.panel :title="__('hr_recruitment.proposed_position')" :subtitle="__('hr_recruitment.form_ui.proposed_lead')" :clip="false">
+        <x-card flush :title="__('hr_recruitment.proposed_position')" :subtitle="__('hr_recruitment.form_ui.proposed_lead')" :clip="false">
             <div class="{{ $grid }}">
                 <x-ui.form-input wire:model="data.title_en" :label="__('hr_recruitment.title_en')" required dir="ltr" :disabled="$locked('title_en')" />
                 <x-ui.form-input wire:model="data.title_ar" :label="__('hr_recruitment.title_ar')" required dir="rtl" :disabled="$locked('title_ar')" />
@@ -159,11 +159,11 @@
                 <div class="min-w-0 md:col-span-2"><x-ui.form-textarea wire:model="data.qualifications" :label="__('hr_recruitment.qualifications')" rows="4" required dir="auto" :disabled="$locked('qualifications')" /></div>
                 <div class="min-w-0 md:col-span-2"><x-ui.form-textarea wire:model="data.responsibilities" :label="__('hr_recruitment.responsibilities')" rows="4" required dir="auto" :disabled="$locked('responsibilities')" /></div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($hires)
-        <x-ui.panel :title="__('hr_recruitment.form_ui.requirements')" :subtitle="__('hr_recruitment.form_ui.requirements_lead')" :clip="false">
+        <x-card flush :title="__('hr_recruitment.form_ui.requirements')" :subtitle="__('hr_recruitment.form_ui.requirements_lead')" :clip="false">
             <div class="{{ $grid }}">
                 <div @class([$askedRing => $asked('recruitment_reason')])>
                     <x-ui.form-select wire:model.live="data.recruitment_reason" :label="__('hr_recruitment.recruitment_reason')" :placeholder="__('hr_recruitment.hub.select')" required :disabled="$locked('recruitment_reason')" :locked-reason="$locked('recruitment_reason') ? $lockedReason : null">
@@ -203,9 +203,9 @@
                     <x-ui.form-textarea wire:model="data.detailed_explanation" :label="__('hr_recruitment.detailed_explanation')" rows="5" required dir="auto" :placeholder="__('hr_recruitment.form_ui.justification_placeholder')" :help="__('hr_recruitment.detailed_explanation_help')" :disabled="$locked('detailed_explanation')" />
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__('hr_recruitment.form_ui.arrangement')" :subtitle="__('hr_recruitment.form_ui.arrangement_lead')" :clip="false">
+        <x-card flush :title="__('hr_recruitment.form_ui.arrangement')" :subtitle="__('hr_recruitment.form_ui.arrangement_lead')" :clip="false">
             <div class="{{ $grid }}">
                 <div @class([$askedRing => $asked('volunteer_type')])>
                     <x-ui.form-segmented wire:model.live="data.volunteer_type" :label="__('hr_recruitment.volunteer_type')" :options="$choices('volunteer_types', 'volunteer_type_')" required :disabled="$locked('volunteer_type')" />
@@ -225,10 +225,10 @@
                     </x-ui.form-select>
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
 
         {{-- The amount, its currency and what it is paid per are one figure. --}}
-        <x-ui.panel :title="__('hr_recruitment.form_ui.compensation')" :subtitle="__('hr_recruitment.form_ui.compensation_lead')" :clip="false">
+        <x-card flush :title="__('hr_recruitment.form_ui.compensation')" :subtitle="__('hr_recruitment.form_ui.compensation_lead')" :clip="false">
             <div class="{{ $grid }}">
                 <div @class([$askedRing => $asked('salary_amount') || $asked('currency')])>
                     <x-ui.form-input wire:model="data.salary_amount" :label="__('hr_recruitment.salary_amount')" type="number" min="0" step="1" inputmode="numeric" required dir="ltr" :help="__('hr_recruitment.form_ui.salary_help')" :disabled="$locked('salary_amount')" />
@@ -242,11 +242,11 @@
                         :options="collect([1, 2, 3])->map(fn ($value) => ['value' => $value, 'label' => \Modules\Hr\Enums\SalaryPer::getLocalizedName($value)['value']])->all()" />
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($closes)
-        <x-ui.panel :title="__('hr_recruitment.form_ui.closure')" :subtitle="__('hr_recruitment.form_ui.closure_lead')" :clip="false">
+        <x-card flush :title="__('hr_recruitment.form_ui.closure')" :subtitle="__('hr_recruitment.form_ui.closure_lead')" :clip="false">
             <div class="{{ $grid }}">
                 @if ($type === $Type::DecreaseHeadcount->value)
                     <x-ui.form-input wire:model="data.reduce_by" :label="__('hr_recruitment.reduce_by')" type="number" min="1" step="1" inputmode="numeric" required :disabled="$locked('reduce_by')" />
@@ -256,6 +256,6 @@
                     <x-ui.form-textarea wire:model="data.reason" :label="__('hr_recruitment.reason')" rows="4" required dir="auto" :placeholder="__('hr_recruitment.form_ui.closure_reason_placeholder')" :disabled="$locked('reason')" />
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 </div>

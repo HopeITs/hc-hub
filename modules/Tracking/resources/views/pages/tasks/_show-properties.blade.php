@@ -18,7 +18,7 @@
         : 0;
 @endphp
 
-<x-ui.panel :clip="false">
+<x-card flush :clip="false">
     <h2 id="task-properties-heading" class="px-4 pt-3.5 pb-1.5 text-base font-bold text-secondary-dark dark:text-ink">{{ __('tasks.show.details') }}</h2>
 
     <dl class="divide-y divide-secondary-soft pb-1 dark:divide-line">
@@ -163,7 +163,7 @@
         </div>
 
     </dl>
-</x-ui.panel>
+</x-card>
 
 <x-ui.confirm-modal
     wire:model="showRemoveAssigneeModal"

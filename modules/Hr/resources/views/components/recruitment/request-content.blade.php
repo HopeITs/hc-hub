@@ -60,7 +60,7 @@
         $current = $detail->current_headcount;
         $requested = $detail->requested_headcount;
     @endphp
-    <x-ui.panel :title="__('hr_recruitment.version', ['number' => $version->version_no])">
+    <x-card flush :title="__('hr_recruitment.version', ['number' => $version->version_no])">
         <div class="divide-y divide-panel-border">
             @if ($current !== null || $requested !== null || isset($snapshot['volunteers_required']) || isset($snapshot['additional_count']))
                 <div class="grid gap-4 p-4 sm:grid-cols-3">
@@ -111,14 +111,14 @@
                 @endif
             @endforeach
         </div>
-    </x-ui.panel>
+    </x-card>
 @endif
 
 @if ($isDraft)
     @php
         $payload = (array) ($request->draft_payload_json ?? []);
     @endphp
-    <x-ui.panel :title="__('hr_recruitment.draft_content')">
+    <x-card flush :title="__('hr_recruitment.draft_content')">
         <dl class="grid gap-x-8 gap-y-4 p-4 sm:grid-cols-2">
             @foreach ($slugLabels as $draftField => $prefix)
                 @if (! empty($payload[$draftField]))
@@ -140,7 +140,7 @@
                 @endif
             @endforeach
         </dl>
-    </x-ui.panel>
+    </x-card>
 @elseif (! $version)
     <x-ui.empty-state :heading="__('hr_recruitment.no_versions')" />
 @endif

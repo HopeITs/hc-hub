@@ -132,7 +132,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.evaluation_indic
         <a href="{{ route('hr.recruitment.indicator-rules') }}" wire:navigate class="text-sm font-semibold underline-offset-4 hover:underline">{{ __('hr_recruitment.hub.titles.indicator_rules') }}</a>
     </header>
 
-    <x-ui.panel :title="$editingId === null ? $t('new') : $t('edit')" :clip="false">
+    <x-card flush :title="$editingId === null ? $t('new') : $t('edit')" :clip="false">
         <form wire:submit="save" class="grid gap-4 p-4 sm:grid-cols-2">
             <x-ui.form-input wire:model="labelEn" :label="$t('label_en')" maxlength="255" dir="ltr" required />
             <x-ui.form-input wire:model="labelAr" :label="$t('label_ar')" maxlength="255" dir="rtl" required />
@@ -163,9 +163,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.evaluation_indic
                 @endif
             </div>
         </form>
-    </x-ui.panel>
+    </x-card>
 
-    <x-ui.panel :title="$t('title')">
+    <x-card flush :title="$t('title')">
         <ul class="divide-y divide-panel-border">
             @foreach ($indicators as $indicator)
                 <li wire:key="catalogue-{{ $indicator->id }}" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -180,5 +180,5 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.evaluation_indic
                 </li>
             @endforeach
         </ul>
-    </x-ui.panel>
+    </x-card>
 </div>

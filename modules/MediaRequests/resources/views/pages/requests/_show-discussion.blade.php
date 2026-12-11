@@ -1,5 +1,5 @@
 {{-- The conversation between the requester, the media team and the program manager. --}}
-<x-ui.panel :title="__('media_requests.show.discussion')" :count="$r->comments->count()" data-test="request-discussion">
+<x-card flush :title="__('media_requests.show.discussion')" :count="$r->comments->count()" data-test="request-discussion">
     <div class="flex flex-col gap-4 p-4">
         @forelse ($r->comments as $comment)
             <article class="flex flex-col gap-1" wire:key="comment-{{ $comment->id }}">
@@ -22,4 +22,4 @@
             </form>
         @endcan
     </div>
-</x-ui.panel>
+</x-card>

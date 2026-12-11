@@ -46,7 +46,7 @@
         : __('annual_plans.live.stat_people', ['month' => ($people['months'] === [] ? null : reset($people['months']))?->translatedFormat('F') ?? '—', 'm' => $people['m'], 'f' => $people['f'], 'd' => $people['d']]);
 @endphp
 
-<x-ui.panel data-live-plan>
+<x-card flush data-live-plan>
 <div class="flex flex-col gap-4 p-5">
     <div class="flex flex-wrap items-center gap-2.5">
         <div class="min-w-0 flex-1"><h2 class="text-lg font-bold">{{ __('annual_plans.live.title') }}</h2><p class="text-sm text-desk-ink-2">{{ __('annual_plans.live.intro') }}</p></div>
@@ -125,4 +125,4 @@
         @endforelse
     </div>
 </div>
-</x-ui.panel>
+</x-card>

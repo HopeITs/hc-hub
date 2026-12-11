@@ -3,7 +3,7 @@
 @php
     $doneSubtaskCount = $this->subtasks->where('status', TaskStatus::Done)->count();
 @endphp
-<x-ui.panel :clip="false" class="p-4" data-test="task-subtasks-panel">
+<x-card flush :clip="false" class="p-4" data-test="task-subtasks-panel">
     <h2 class="mb-1 flex items-center gap-2 text-base font-bold">
         {{ __('tasks.subtasks') }}
         <span class="text-sm font-medium tabular-nums text-secondary-medium dark:text-ink-muted">{{ $doneSubtaskCount }}/{{ $this->subtasks->count() }}</span>
@@ -32,4 +32,4 @@
             </li>
         @endforeach
     </ul>
-</x-ui.panel>
+</x-card>

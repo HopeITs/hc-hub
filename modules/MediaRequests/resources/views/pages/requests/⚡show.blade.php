@@ -524,11 +524,11 @@ new #[Layout('layouts::desk'), Title('media_requests.show.title')] class extends
         </div>
     </div>
 
-    <x-ui.panel :title="__('media_requests.show.history')">
+    <x-card flush :title="__('media_requests.show.history')">
         <div class="p-4">
             <livewire:activity.timeline :subjects="['media_request' => [$r->id]]" :key="'media-request-activity-'.$r->id" />
         </div>
-    </x-ui.panel>
+    </x-card>
 
     <x-ui.modal wire:model="showStepModal" size="md" :title="$step !== null ? __('media_requests.steps.'.$step.'.title') : ''" :description="$step !== null ? __('media_requests.steps.'.$step.'.intro') : null" submit="takeStep" close="closeStep">
         @if ($showStepModal && $step !== null)

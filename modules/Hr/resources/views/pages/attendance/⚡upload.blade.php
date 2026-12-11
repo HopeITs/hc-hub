@@ -205,7 +205,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
     </x-slot:actions>
 
     <div class="grid gap-y-6">
-        <x-ui.panel class="p-4">
+        <x-card flush class="p-4">
             <p class="mb-3 text-sm {{ $muted }}">{{ __('hr_attendance.upload.lead') }}</p>
             <form method="POST" action="{{ route('hr.attendance.upload.store') }}" enctype="multipart/form-data" class="grid gap-y-2" data-attendance-upload-form>
                 @csrf
@@ -220,10 +220,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                     <x-button variant="quiet" type="submit" size="sm" icon="arrow-up-tray">{{ __('hr_attendance.upload.read') }}</x-button>
                 </div>
             </form>
-        </x-ui.panel>
+        </x-card>
 
         @if ($preview)
-            <x-ui.panel class="p-4" data-attendance-preview>
+            <x-card flush class="p-4" data-attendance-preview>
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div class="grid gap-y-1">
                         <span class="font-semibold" dir="auto">{{ $preview['name'] }}</span>
@@ -275,11 +275,11 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                 @if (count($preview['numbers']) > 40)
                     <p class="mt-2 text-xs {{ $muted }}">{{ __('hr_attendance.upload.more', ['count' => count($preview['numbers']) - 40]) }}</p>
                 @endif
-            </x-ui.panel>
+            </x-card>
         @endif
 
         @if ($importedId)
-            <x-ui.panel class="p-4" data-attendance-imported>
+            <x-card flush class="p-4" data-attendance-imported>
                 <p class="font-semibold">{{ __('hr_attendance.upload.imported', ['new' => $imports->firstWhere('id', $importedId)?->punches_new ?? 0]) }}</p>
                 @php
                     $lockedCount = (int) ($imports->firstWhere('id', $importedId)?->punches_locked ?? 0);
@@ -287,10 +287,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                 @if ($lockedCount > 0)
                     <p class="mt-1 text-sm {{ $muted }}">{{ trans_choice('hr_attendance.upload.locked-skipped', $lockedCount, ['count' => $lockedCount]) }}</p>
                 @endif
-            </x-ui.panel>
+            </x-card>
         @endif
 
-        <x-ui.panel class="p-4" data-attendance-unlinked>
+        <x-card flush class="p-4" data-attendance-unlinked>
             <h2 class="font-semibold">{{ __('hr_attendance.upload.unlinked-title') }}</h2>
             <p class="mt-1 text-sm {{ $muted }}">{{ __('hr_attendance.upload.unlinked-lead') }}</p>
 
@@ -324,10 +324,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                     @endforeach
                 </x-ui.data-table>
             @endif
-        </x-ui.panel>
+        </x-card>
 
         @if ($imports->isNotEmpty())
-            <x-ui.panel class="p-4" data-attendance-imports>
+            <x-card flush class="p-4" data-attendance-imports>
                 <h2 class="font-semibold">{{ __('hr_attendance.upload.recent') }}</h2>
                 <x-ui.data-table class="mt-3" :caption="__('hr_attendance.upload.recent')">
                     <x-slot:head>
@@ -347,7 +347,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.titles.upload')] class exten
                         </tr>
                     @endforeach
                 </x-ui.data-table>
-            </x-ui.panel>
+            </x-card>
         @endif
     </div>
 </x-desk.register>

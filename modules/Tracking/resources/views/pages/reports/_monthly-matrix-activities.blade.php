@@ -25,7 +25,7 @@
 @else
     <p class="text-xs text-secondary-medium dark:text-ink-muted" data-matrix-legend>{{ __('reports.matrix.activities_legend') }}</p>
 
-    <x-ui.panel class="min-w-0">
+    <x-card flush class="min-w-0">
         <div class="relative max-h-[75vh] overflow-auto" data-matrix-table data-matrix-activities tabindex="0" role="region" aria-label="{{ __('reports.matrix.tab_activities') }}">
             <table class="w-max min-w-full table-fixed border-separate border-spacing-0 text-sm">
                 <thead class="sticky top-0 z-20">
@@ -90,5 +90,5 @@
                 @endforeach
             </table>
         </div>
-    </x-ui.panel>
+    </x-card>
 @endif

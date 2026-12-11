@@ -21,7 +21,7 @@
     }
 @endphp
 
-<x-ui.panel data-matrix-empty :data-matrix-empty-reason="$emptyReason">
+<x-card flush data-matrix-empty :data-matrix-empty-reason="$emptyReason">
     <x-ui.empty-state :icon="$emptyIcon" :heading="$emptyStateHeading" :body="$emptyStateBody">
         <x-slot:action>
             @if ($filtersAreActive)
@@ -29,4 +29,4 @@
             @endif
         </x-slot:action>
     </x-ui.empty-state>
-</x-ui.panel>
+</x-card>

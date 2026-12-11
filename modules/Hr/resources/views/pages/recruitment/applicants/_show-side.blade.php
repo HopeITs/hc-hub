@@ -11,7 +11,7 @@
 @endphp
 
 @if ($profile['mayManageAccess'])
-    <x-ui.panel :title="__('hr_recruitment.applicant_ui.profile_reviews.title')" :subtitle="__('hr_recruitment.applicant_ui.profile_reviews.hint')" :clip="false">
+    <x-card flush :title="__('hr_recruitment.applicant_ui.profile_reviews.title')" :subtitle="__('hr_recruitment.applicant_ui.profile_reviews.hint')" :clip="false">
         <form wire:submit="addParticipant" class="space-y-3 p-4">
             <x-ui.form-select wire:model="newParticipantId" :label="__('hr_recruitment.applicant_ui.profile_reviews.person')" :placeholder="__('hr_recruitment.choose')" searchable>
                 @foreach ($this->accessCandidates as $id => $name)
@@ -38,12 +38,12 @@
                 <li class="px-4 py-3 {{ $muted }}">{{ __('hr_recruitment.applicant_ui.profile_reviews.no_participants') }}</li>
             @endforelse
         </ul>
-    </x-ui.panel>
+    </x-card>
 @endif
 
 @if ($profile['canViewNotes'])
     {{-- Internal only. Nothing in this panel can change an application's status. --}}
-    <x-ui.panel id="internal-notes" :title="__('hr_recruitment.applicant_ui.notes.title')" :subtitle="__('hr_recruitment.applicant_ui.notes.internal_hint')" :clip="false">
+    <x-card flush id="internal-notes" :title="__('hr_recruitment.applicant_ui.notes.title')" :subtitle="__('hr_recruitment.applicant_ui.notes.internal_hint')" :clip="false">
         @if ($mayAddNote)
             <form wire:submit="addNote" class="space-y-3 p-4">
                 <x-ui.form-select wire:model="noteApplicationId" :label="__('hr_recruitment.applicant_ui.notes.about')" :required="! $mayAddUnattached" :placeholder="$mayAddUnattached ? __('hr_recruitment.applicant_ui.notes.about_applicant') : '—'">
@@ -84,5 +84,5 @@
                 <li class="px-4 py-3 {{ $muted }}">{{ __('hr_recruitment.applicant_ui.notes.empty') }}</li>
             @endforelse
         </ul>
-    </x-ui.panel>
+    </x-card>
 @endif

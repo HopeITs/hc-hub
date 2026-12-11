@@ -467,7 +467,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div class="min-w-0 space-y-6">
-            <x-ui.panel :title="__($t.'details')">
+            <x-card flush :title="__($t.'details')">
                 <dl class="grid gap-4 p-4 text-sm sm:grid-cols-2">
                     <div>
                         <dt class="{{ $muted }}">{{ __($t.'when') }}</dt>
@@ -536,13 +536,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                 @if ($canManage && $interview->isOpen() && ! $state['hasStarted'])
                     <p class="border-t border-panel-border px-4 py-2 text-xs {{ $muted }}">{{ __($t.'outcome_after_start') }}</p>
                 @endif
-            </x-ui.panel>
+            </x-card>
 
             @include('hr::pages.recruitment.interviews._show-evaluations')
 
             {{-- Reschedule history --}}
             @if ($interview->reschedules->isNotEmpty())
-                <x-ui.panel id="reschedule-history" class="scroll-mt-24" :title="__($t.'history')">
+                <x-card flush id="reschedule-history" class="scroll-mt-24" :title="__($t.'history')">
                     <ol class="space-y-3 p-4 text-sm">
                         @foreach ($interview->reschedules as $change)
                             <li class="border-s-2 border-panel-border ps-3" wire:key="reschedule-{{ $change->id }}">
@@ -560,13 +560,13 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                             </li>
                         @endforeach
                     </ol>
-                </x-ui.panel>
+                </x-card>
             @endif
         </div>
 
         <aside class="space-y-4 xl:sticky xl:top-24">
             {{-- The interview's staff. Removed participants stay listed, struck through, so the history reads true. --}}
-            <x-ui.panel :title="__($t.'participants')" :count="$interview->participants->whereNull('removed_at')->count()">
+            <x-card flush :title="__($t.'participants')" :count="$interview->participants->whereNull('removed_at')->count()">
                 @if ($interview->participants->isEmpty())
                     <p class="p-4 text-sm {{ $muted }}">{{ __($t.'no_participants') }}</p>
                 @else
@@ -594,9 +594,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                         @endforeach
                     </ul>
                 @endif
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :title="__($t.'attachments.title')" :subtitle="__($t.'attachments.hint')">
+            <x-card flush :title="__($t.'attachments.title')" :subtitle="__($t.'attachments.hint')">
                 <ul class="divide-y divide-panel-border text-sm">
                     @forelse ($state['attachments'] as $media)
                         <li wire:key="interview-attachment-{{ $media->id }}" class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
@@ -627,11 +627,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                         </div>
                     </form>
                 @endif
-            </x-ui.panel>
+            </x-card>
 
             {{-- Candidate emails: HR only. --}}
             @if ($canManage)
-                <x-ui.panel :title="__($t.'candidate_emails')">
+                <x-card flush :title="__($t.'candidate_emails')">
                     @if ($state['notices']->isEmpty())
                         <p class="p-4 text-sm {{ $muted }}">{{ __($t.'no_candidate_emails') }}</p>
                     @else
@@ -644,7 +644,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                             @endforeach
                         </ul>
                     @endif
-                </x-ui.panel>
+                </x-card>
             @endif
         </aside>
     </div>

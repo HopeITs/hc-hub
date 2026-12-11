@@ -238,7 +238,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
     </x-slot:filters>
 
     @if ($this->manages && $adding)
-        <x-ui.panel :title="__('media_requests_reports.pack.manage.add')" data-test="pack-add-form">
+        <x-card flush :title="__('media_requests_reports.pack.manage.add')" data-test="pack-add-form">
             <form wire:submit="addFile" class="grid gap-4 p-4 @3xl:grid-cols-2">
                 <x-ui.form-select :label="__('media_requests_reports.pack.group')" wire:model="newGroup" :value="$newGroup" required>
                     <option value="">{{ __('media_requests_reports.pack.manage.pick_group') }}</option>
@@ -255,7 +255,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                     <x-button type="submit" target="addFile" data-test="pack-add-submit">{{ __('media_requests_reports.pack.manage.add') }}</x-button>
                 </div>
             </form>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if (! $this->searching)
@@ -274,7 +274,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
     @elseif ($files->isEmpty())
         <x-ui.empty-state icon="magnifying-glass" :heading="__('media_requests_reports.pack.none')" />
     @else
-        <x-ui.panel :title="__('media_requests_reports.pack.pick')" :count="$files->count()">
+        <x-card flush :title="__('media_requests_reports.pack.pick')" :count="$files->count()">
             <ul class="divide-y divide-panel-border" data-test="pack-files">
                 @foreach ($files as $file)
                     <li wire:key="pack-{{ md5($file['path']) }}">
@@ -314,7 +314,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                     </li>
                 @endforeach
             </ul>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @error('selected')
@@ -322,7 +322,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
     @enderror
 
     @if ($this->chosen->isNotEmpty())
-        <x-ui.panel class="sticky bottom-3" :clip="false" data-test="pack-request-bar">
+        <x-card flush class="sticky bottom-3" :clip="false" data-test="pack-request-bar">
             <form wire:submit="requestFiles" class="flex flex-wrap items-end gap-3 p-3">
                 <p class="text-sm font-semibold text-secondary-dark dark:text-ink">{{ trans_choice('media_requests_reports.pack.selected', $this->chosen->count(), ['n' => $this->chosen->count()]) }}</p>
                 <div class="min-w-48 flex-1">
@@ -331,6 +331,6 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
                 <x-button variant="outline" wire:click="clearSelection">{{ __('media_requests_reports.pack.clear') }}</x-button>
                 <x-button type="submit" icon="send" target="requestFiles" data-test="pack-request-submit">{{ __('media_requests_reports.pack.request') }}</x-button>
             </form>
-        </x-ui.panel>
+        </x-card>
     @endif
 </x-desk.register>

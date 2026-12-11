@@ -9,7 +9,7 @@
     ];
 @endphp
 
-<x-ui.panel data-plan-step="send">
+<x-card flush data-plan-step="send">
     <div class="flex flex-col gap-4 p-5">
         <div>
             <h2 class="text-lg font-bold">{{ __('annual_plans.wf.send_title') }}</h2>
@@ -27,4 +27,4 @@
         <x-ui.alert tone="info">{{ __('annual_plans.wf.send_info') }}</x-ui.alert>
         @error('plan') <p class="text-xs font-bold text-status-critical">{{ $message }}</p> @enderror
     </div>
-</x-ui.panel>
+</x-card>

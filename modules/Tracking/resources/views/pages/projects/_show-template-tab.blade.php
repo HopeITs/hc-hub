@@ -17,7 +17,7 @@
         </x-ui.form-select>
     @endif
     @if ($templateItems !== null)
-        <x-ui.panel :title="__('report_templates.tab.title')" :subtitle="__('report_templates.tab.subtitle')" :count="$templateItems['template']['lineCount']">
+        <x-card flush :title="__('report_templates.tab.title')" :subtitle="__('report_templates.tab.subtitle')" :count="$templateItems['template']['lineCount']">
             <x-slot:toolbar>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('report_templates.tab.template_status') }}</span>
@@ -209,7 +209,7 @@
                     @endforeach
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>
 
         @php
             $calendar = $this->templateCalendar;
@@ -218,7 +218,7 @@
             $calendarScope = $this->reportTemplate->city_wide ? 'adjusted_field' : 'adjusted_center';
         @endphp
 
-        <x-ui.panel :title="__('report_templates.calendar.title')" :subtitle="__('report_templates.calendar.subtitle')" data-activity-calendar>
+        <x-card flush :title="__('report_templates.calendar.title')" :subtitle="__('report_templates.calendar.subtitle')" data-activity-calendar>
             @if (! $calendarHasActivities)
                 <p class="px-4 py-3 text-sm text-secondary-medium dark:text-ink-muted" data-calendar-empty>
                     {{ __('report_templates.calendar.empty') }}
@@ -293,7 +293,7 @@
                     </table>
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>
 
         @include('tracking::pages.projects._show-template-questions')
     @endif

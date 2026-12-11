@@ -10,7 +10,7 @@
     $canDeleteBadge = auth()->user()->can('badges.delete') && $canAddBadge;
 @endphp
 
-<x-ui.panel :title="__('hr_employees.tabs.badges')" :count="$this->badges->count()">
+<x-card flush :title="__('hr_employees.tabs.badges')" :count="$this->badges->count()">
     <x-slot:toolbar>
         @if ($canAddBadge)
             <x-button variant="quiet" size="sm" icon="plus" wire:click="openBadge" data-test="add-badge">{{ __('hr_employees.badges.add') }}</x-button>
@@ -38,4 +38,4 @@
             @endforeach
         </ul>
     @endif
-</x-ui.panel>
+</x-card>

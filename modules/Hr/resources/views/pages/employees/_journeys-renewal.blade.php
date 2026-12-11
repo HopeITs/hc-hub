@@ -10,7 +10,7 @@
     $settled = collect($renewalSteps)->whereIn('state', ['done', 'skipped'])->count();
 @endphp
 
-<x-ui.panel
+<x-card flush
     :title="__('hr_journeys.renewal.title', ['position' => $contract->position?->title ?? __('hr_journeys.unknown'), 'date' => $date($contract->end_date)])"
     data-journey="renewal"
     wire:key="renewal-journey-{{ $journey->id }}"
@@ -84,4 +84,4 @@
             </li>
         @endforeach
     </ol>
-</x-ui.panel>
+</x-card>

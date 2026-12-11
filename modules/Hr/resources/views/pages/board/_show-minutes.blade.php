@@ -1,6 +1,6 @@
 {{-- 3. The minutes: free narrative sections, then the follow-up table. Draft for the writers until published. Drawn inside hr::board.show. --}}
 @if ($minutesVisible && ! $meeting->isCancelled())
-    <x-ui.panel class="flex flex-col gap-4 p-5" aria-labelledby="board-minutes-title" data-testid="board-minutes">
+    <x-card flush class="flex flex-col gap-4 p-5" aria-labelledby="board-minutes-title" data-testid="board-minutes">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 id="board-minutes-title" class="font-semibold">{{ __('hr_board.minutes.title') }}</h2>
             @if ($meeting->isPublished())
@@ -169,5 +169,5 @@
                 @endif
             </div>
         @endif
-    </x-ui.panel>
+    </x-card>
 @endif

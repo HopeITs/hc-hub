@@ -119,14 +119,14 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign_create'
     />
 
     @if ($vacancies->isEmpty())
-        <x-ui.panel>
+        <x-card flush>
             <x-ui.empty-state icon="briefcase" :heading="__('hr_recruitment.campaign_ui.no_open_vacancies')" />
-        </x-ui.panel>
+        </x-card>
     @else
         <form wire:submit="save" novalidate class="space-y-6">
             <x-ui.unsaved-guard :watch="['vacancyId', 'linkMode', 'startsAt', 'endsAt', 'minimumAge', 'maximumAge']" />
 
-            <x-ui.panel :title="__('hr_recruitment.campaign_ui.vacancy')" :clip="false">
+            <x-card flush :title="__('hr_recruitment.campaign_ui.vacancy')" :clip="false">
                 <div class="space-y-2 p-4" role="radiogroup" aria-label="{{ __('hr_recruitment.campaign_ui.vacancy') }}">
                     @foreach ($vacancies as $vacancy)
                         <label class="block cursor-pointer" wire:key="vacancy-{{ $vacancy->id }}">
@@ -144,9 +144,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign_create'
                     @error('vacancyId')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
                     @error('vacancy')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
                 </div>
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :clip="false">
+            <x-card flush :clip="false">
                 <div class="grid gap-5 p-4 sm:grid-cols-2">
                     <div class="sm:col-span-2">
                         <x-ui.form-select wire:model="linkMode" :label="__('hr_recruitment.campaign_ui.link_mode')" :help="__('hr_recruitment.campaign_ui.link_mode_hint')" required>
@@ -160,7 +160,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign_create'
                     <x-ui.form-input wire:model="minimumAge" :label="__('hr_recruitment.campaign_ui.minimum_age')" type="number" min="15" max="100" inputmode="numeric" />
                     <x-ui.form-input wire:model="maximumAge" :label="__('hr_recruitment.campaign_ui.maximum_age')" type="number" min="15" max="100" inputmode="numeric" :help="__('hr_recruitment.campaign_ui.age_range_hint')" />
                 </div>
-            </x-ui.panel>
+            </x-card>
 
             <div class="flex flex-wrap justify-end gap-2">
                 <x-button variant="quiet" :href="route('hr.recruitment.campaigns.index')" wire:navigate>{{ __('hr_recruitment.campaign_ui.cancel') }}</x-button>

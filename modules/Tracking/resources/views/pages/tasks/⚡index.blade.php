@@ -193,7 +193,7 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
                 default => __('tasks.add_the_first_task_against_a_proposal'),
             };
         @endphp
-        <x-ui.panel>
+        <x-card flush>
             <x-ui.empty-state icon="clipboard-document-check" :heading="$emptyHeading" :body="$emptyBody">
                 <x-slot:action>
                     @if ($filtersAreActive)
@@ -205,7 +205,7 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
                     @endif
                 </x-slot:action>
             </x-ui.empty-state>
-        </x-ui.panel>
+        </x-card>
     @else
         @switch ($view)
             @case ('board')

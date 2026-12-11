@@ -337,7 +337,7 @@ new class extends Component {
 
 <div data-work-days="{{ $variant }}">
     @if ($visible)
-        <x-ui.panel :title="__('hr_contracts.work_days.title')" :subtitle="$variant === 'profile' ? __('hr_contracts.work_days.subtitle') : null">
+        <x-card flush :title="__('hr_contracts.work_days.title')" :subtitle="$variant === 'profile' ? __('hr_contracts.work_days.subtitle') : null">
             @if ($canChange)
                 <x-slot:toolbar>
                     <x-button variant="quiet" size="sm" icon="calendar-days" wire:click="openChange" data-test="edit-work-days">
@@ -408,7 +408,7 @@ new class extends Component {
                     </details>
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
 
         @if ($canChange)
             <x-ui.modal wire:model="showChange" size="md" :title="__('hr_contracts.work_days.change')" submit="save" close="close">

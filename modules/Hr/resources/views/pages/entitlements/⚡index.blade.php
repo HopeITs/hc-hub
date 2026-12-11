@@ -343,7 +343,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
     </x-ui.detail-header>
 
     @if ($editing)
-        <x-ui.panel :title="$item['id'] ? __('hr_entitlements.edit') : __('hr_entitlements.new')" data-entitlement-form>
+        <x-card flush :title="$item['id'] ? __('hr_entitlements.edit') : __('hr_entitlements.new')" data-entitlement-form>
             <form wire:submit="save" class="grid gap-x-4 gap-y-3 p-4 sm:grid-cols-2">
                 <x-ui.form-input wire:model="item.name_en" :label="__('hr_entitlements.name_en')" maxlength="255" dir="ltr" required />
                 <x-ui.form-input wire:model="item.name_ar" :label="__('hr_entitlements.name_ar')" maxlength="255" dir="rtl" required />
@@ -368,7 +368,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
                     <x-button variant="quiet" type="button" wire:click="cancelEdit">{{ __('hr_entitlements.cancel') }}</x-button>
                 </div>
             </form>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @if ($items->isEmpty())
@@ -377,7 +377,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
         <ul class="flex flex-col gap-3" data-entitlement-list>
             @foreach ($items as $entry)
                 <li wire:key="entitlement-{{ $entry->id }}">
-                    <x-ui.panel>
+                    <x-card flush>
                         <div class="flex flex-wrap items-start justify-between gap-3 p-4">
                             <div class="min-w-0">
                                 <h2 class="flex flex-wrap items-center gap-2 font-semibold">
@@ -480,7 +480,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
                                 </div>
                             </div>
                         @endif
-                    </x-ui.panel>
+                    </x-card>
                 </li>
             @endforeach
         </ul>

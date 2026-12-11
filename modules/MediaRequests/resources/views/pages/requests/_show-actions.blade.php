@@ -25,7 +25,7 @@
     $available = collect($primary)->filter(fn (array $step): bool => \Illuminate\Support\Facades\Gate::allows($step[3] ?? $step[0], $r));
 @endphp
 
-<x-ui.panel :title="__('media_requests.show.your_action')" data-test="request-actions">
+<x-card flush :title="__('media_requests.show.your_action')" data-test="request-actions">
     <div class="flex flex-col gap-3 p-4">
         @forelse ($available as [$step, $icon, $tone])
             <div class="flex flex-col gap-1" wire:key="action-{{ $step }}">
@@ -47,9 +47,9 @@
             <p class="text-xs text-secondary-medium dark:text-ink-muted">{{ __('media_requests.show.held_by', ['who' => __('media_requests.owners.'.$r->held_by)]) }}</p>
         @endif
     </div>
-</x-ui.panel>
+</x-card>
 
-<x-ui.panel :title="__('media_requests.show.approvals')" data-test="request-approvals">
+<x-card flush :title="__('media_requests.show.approvals')" data-test="request-approvals">
     <dl class="flex flex-col gap-3 p-4 text-sm">
         <div>
             <dt class="text-xs font-semibold text-secondary-medium dark:text-ink-muted">{{ __('media_requests.owners.program_manager') }}</dt>
@@ -74,4 +74,4 @@
             </dd>
         </div>
     </dl>
-</x-ui.panel>
+</x-card>

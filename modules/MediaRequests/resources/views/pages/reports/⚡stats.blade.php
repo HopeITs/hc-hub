@@ -97,7 +97,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.stats.title')] clas
         </section>
 
         <div class="grid gap-4 @3xl:grid-cols-2">
-            <x-ui.panel :title="__('media_requests_reports.stats.timing')">
+            <x-card flush :title="__('media_requests_reports.stats.timing')">
                 <div class="grid gap-3 p-4" data-panel-timing>
                     @if ($timed === 0)
                         <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('media_requests_reports.stats.no_deliveries') }}</p>
@@ -110,9 +110,9 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.stats.title')] clas
                         <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('media_requests_reports.stats.unknown_timing', ['n' => $s['timing']['unknown']]) }}</p>
                     @endif
                 </div>
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :title="__('media_requests_reports.stats.by_specialty')" :count="$s['requests']['created']">
+            <x-card flush :title="__('media_requests_reports.stats.by_specialty')" :count="$s['requests']['created']">
                 <div class="p-4" wire:key="specialty-{{ $days }}">
                     <x-ui.chart
                         type="bar"
@@ -125,10 +125,10 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.stats.title')] clas
                         :empty="__('media_requests_reports.stats.none')"
                     />
                 </div>
-            </x-ui.panel>
+            </x-card>
         </div>
 
-        <x-ui.panel :title="__('media_requests_reports.stats.by_type')" :count="count($s['byType'])">
+        <x-card flush :title="__('media_requests_reports.stats.by_type')" :count="count($s['byType'])">
             <div class="p-4" wire:key="types-{{ $days }}">
                 <x-ui.chart
                     type="bar"
@@ -141,7 +141,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.stats.title')] clas
                     :empty="__('media_requests_reports.stats.none')"
                 />
             </div>
-        </x-ui.panel>
+        </x-card>
 
         <section class="grid gap-3" aria-labelledby="media-stats-people">
             <h2 id="media-stats-people" class="type-label text-secondary-medium dark:text-ink-muted">{{ __('media_requests_reports.stats.people') }}</h2>

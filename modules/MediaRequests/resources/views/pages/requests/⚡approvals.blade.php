@@ -44,7 +44,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.approvals.title')] cl
     @else
         <div class="flex flex-col gap-5">
             @foreach ($groups as $groupKey => $requests)
-                <x-ui.panel :title="__('media_requests_lists.approvals.groups.'.$groupKey)" :count="$requests->count()" wire:key="approvals-{{ $groupKey }}" data-approval-group="{{ $groupKey }}">
+                <x-card flush :title="__('media_requests_lists.approvals.groups.'.$groupKey)" :count="$requests->count()" wire:key="approvals-{{ $groupKey }}" data-approval-group="{{ $groupKey }}">
                     <ul class="divide-y divide-panel-border">
                         @foreach ($requests as $request)
                             <li class="mreq-slide flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="approval-{{ $groupKey }}-{{ $request->id }}" data-media-request="{{ $request->id }}">
@@ -73,7 +73,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.approvals.title')] cl
                             </li>
                         @endforeach
                     </ul>
-                </x-ui.panel>
+                </x-card>
             @endforeach
         </div>
     @endif

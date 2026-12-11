@@ -56,7 +56,7 @@ new #[Layout('layouts::desk'), Title('hr_about_me.browse.title')] class extends 
 
     @if ($interest)
         @if ($people->isEmpty())
-            <x-ui.panel><p class="p-4 text-sm {{ $muted }}">{{ __('hr_about_me.browse.nobody') }}</p></x-ui.panel>
+            <x-card flush><p class="p-4 text-sm {{ $muted }}">{{ __('hr_about_me.browse.nobody') }}</p></x-card>
         @else
             <ul class="grid gap-3 sm:grid-cols-2" data-test="interest-people">
                 @foreach ($people as $person)

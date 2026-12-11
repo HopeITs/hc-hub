@@ -309,7 +309,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
         {{ $nextStep->describe($leaveRequest, $user) }}
     </div>
 
-    <x-ui.panel :title="__('hr_leave.ui.details')" data-section="leave-details">
+    <x-card flush :title="__('hr_leave.ui.details')" data-section="leave-details">
         <dl class="grid gap-x-6 gap-y-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
                 <dt class="type-label {{ $muted }}">{{ __('hr_leave.fields.employee') }}</dt>
@@ -358,9 +358,9 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
                 </div>
             @endif
         </dl>
-    </x-ui.panel>
+    </x-card>
 
-    <x-ui.panel :title="__('hr_leave.ui.notes')" :count="$leaveRequest->notes->count()" data-section="leave-notes">
+    <x-card flush :title="__('hr_leave.ui.notes')" :count="$leaveRequest->notes->count()" data-section="leave-notes">
         @if ($leaveRequest->notes->isEmpty())
             <p class="p-4 text-sm {{ $muted }}">{{ __('hr_leave.ui.no_notes') }}</p>
         @else
@@ -377,7 +377,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
                 @endforeach
             </ul>
         @endif
-    </x-ui.panel>
+    </x-card>
 
     @include('hr::pages.leave._request-form-modal')
 

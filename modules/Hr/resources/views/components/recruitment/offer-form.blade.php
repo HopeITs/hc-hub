@@ -22,7 +22,7 @@
         </p>
     @endif
 
-    <x-ui.panel :title="__('hr_recruitment.applicant_ui.offers.pay')" :subtitle="__('hr_recruitment.applicant_ui.offers.salary_confidential')" :clip="false">
+    <x-card flush :title="__('hr_recruitment.applicant_ui.offers.pay')" :subtitle="__('hr_recruitment.applicant_ui.offers.salary_confidential')" :clip="false">
         <div class="grid gap-5 p-4 sm:grid-cols-3">
             <x-ui.form-input wire:model="salary" :label="__('hr_recruitment.applicant_ui.offers.salary')" type="number" step="0.01" min="0" inputmode="decimal" required />
             <x-ui.form-select wire:model="currency" :label="__('hr_recruitment.applicant_ui.offers.currency')" required>
@@ -36,9 +36,9 @@
                 @endforeach
             </x-ui.form-select>
         </div>
-    </x-ui.panel>
+    </x-card>
 
-    <x-ui.panel :title="__('hr_recruitment.applicant_ui.offers.contract_details')" :clip="false">
+    <x-card flush :title="__('hr_recruitment.applicant_ui.offers.contract_details')" :clip="false">
         <div class="grid gap-5 p-4 sm:grid-cols-2 lg:grid-cols-3">
             <x-ui.form-select wire:model.live="contractTypeId" :label="__('hr_recruitment.applicant_ui.offers.contract_type')" :placeholder="__('hr_recruitment.choose')" required>
                 @foreach ($options['contractTypes'] as $value => $label)
@@ -63,9 +63,9 @@
                 <x-ui.form-textarea wire:model="notes" :label="__('hr_recruitment.applicant_ui.offers.other_terms')" rows="3" required dir="auto" />
             </div>
         </div>
-    </x-ui.panel>
+    </x-card>
 
-    <x-ui.panel :clip="false">
+    <x-card flush :clip="false">
         <div class="space-y-4 p-4">
             @if ($mode === 'revise')
                 <x-ui.form-textarea wire:model="reason" :label="__('hr_recruitment.applicant_ui.offers.revision_reason')" :help="__('hr_recruitment.applicant_ui.offers.revision_reason_hint')" rows="2" required dir="auto" />
@@ -75,5 +75,5 @@
                 <x-button type="submit" variant="primary" target="save">{{ __('hr_recruitment.applicant_ui.offers.save.'.$mode) }}</x-button>
             </div>
         </div>
-    </x-ui.panel>
+    </x-card>
 </form>

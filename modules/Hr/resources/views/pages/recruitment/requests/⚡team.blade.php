@@ -254,9 +254,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.team')] class ex
     />
 
     @if ($team['root'] === null)
-        <x-ui.panel>
+        <x-card flush>
             <x-ui.empty-state icon="user-group" :heading="__('hr_recruitment.team_staffing.no_position')" :body="__('hr_recruitment.team_staffing.no_position_help')" />
-        </x-ui.panel>
+        </x-card>
     @else
         <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="{{ __('hr_recruitment.team_staffing.summary') }}">
             <x-ui.stat-tile :label="__('hr_recruitment.team_staffing.positions')" :value="$summary['positions']" />
@@ -265,7 +265,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.team')] class ex
             <x-ui.stat-tile :label="__('hr_recruitment.team_staffing.open_capacity')" :value="$summary['vacancies']" :tone="$summary['vacancies'] > 0 ? 'warn' : null" />
         </dl>
 
-        <x-ui.panel :title="__('hr_recruitment.team_staffing.tree_heading')" :subtitle="__('hr_recruitment.team_staffing.tree_help')" :clip="false">
+        <x-card flush :title="__('hr_recruitment.team_staffing.tree_heading')" :subtitle="__('hr_recruitment.team_staffing.tree_help')" :clip="false">
             <x-slot:toolbar>
                 <div class="flex flex-wrap items-center gap-2">
                     <x-button size="sm" :variant="$vacantOnly ? 'primary' : 'quiet'" wire:click="toggleVacantOnly" aria-pressed="{{ $vacantOnly ? 'true' : 'false' }}">
@@ -283,6 +283,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.team')] class ex
                     <x-hr::recruitment.staffing-node :node="$team['root']" :collapsed="$collapsed" />
                 </ul>
             </div>
-        </x-ui.panel>
+        </x-card>
     @endif
 </div>

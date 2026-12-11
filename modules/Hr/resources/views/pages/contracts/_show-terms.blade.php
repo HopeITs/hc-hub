@@ -16,7 +16,7 @@
     $fixedSchedule = (int) $contract->schedule_mode !== ScheduleMode::Flexible->value;
 @endphp
 
-<x-ui.panel :title="__('hr_contracts.form.schedule')">
+<x-card flush :title="__('hr_contracts.form.schedule')">
     <dl class="grid gap-4 p-4 @2xl/record:grid-cols-2">
         <x-hr::employees.fact :label="__('hr_contracts.fields.schedule_mode')" :value="$fixedSchedule ? __('hr_contracts.schedule.fixed') : __('hr_contracts.schedule.flexible')" />
         <x-hr::employees.fact :label="__('hr_contracts.fields.weekly_hours')" :value="$contract->weekly_hours" />
@@ -70,4 +70,4 @@
             </dl>
         </div>
     @endif
-</x-ui.panel>
+</x-card>

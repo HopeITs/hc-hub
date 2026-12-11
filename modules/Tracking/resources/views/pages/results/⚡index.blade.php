@@ -174,7 +174,7 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
     @endif
 
     @if ($groups->isEmpty() && $proposalFrameworks->isEmpty())
-        <x-ui.panel>
+        <x-card flush>
             <x-ui.empty-state
                 icon="chart-bar"
                 :heading="$filtersAreActive ? __('results_framework.no_matching_results') : __('common.no_results_yet')"
@@ -186,7 +186,7 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
                     </x-button>@endif
                 </x-slot:action>
             </x-ui.empty-state>
-        </x-ui.panel>
+        </x-card>
     @else
         <div class="relative" wire:loading.delay.attr="aria-busy" wire:target="search,program,clearFilters" data-loading-region>
             @include('tracking::pages.results._index-cascade')

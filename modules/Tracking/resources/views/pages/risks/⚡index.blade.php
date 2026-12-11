@@ -555,7 +555,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
     @if ($view === 'board')
         @include('tracking::pages.risks._index-board')
     @else
-        <x-ui.panel loading-target="search,location,materialisedOnly,unmitigated,high,view,clearFilters,gotoPage,nextPage,previousPage" :subtitle="trans_choice('risks.count_matching_risk', $this->risks->total(), ['count' => $this->risks->total()])">
+        <x-card flush loading-target="search,location,materialisedOnly,unmitigated,high,view,clearFilters,gotoPage,nextPage,previousPage" :subtitle="trans_choice('risks.count_matching_risk', $this->risks->total(), ['count' => $this->risks->total()])">
             <x-slot:toolbar>
                 @if ($filtersAreActive)
                     <x-button size="sm" variant="ghost" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
@@ -588,7 +588,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
             <x-slot:footer>
                 <x-ui.pager :paginator="$this->risks" scroll-to="#risk-register-heading" />
             </x-slot:footer>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     @include('tracking::pages.risks._index-modals')

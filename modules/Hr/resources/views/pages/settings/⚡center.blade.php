@@ -176,7 +176,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.center')] class extends
     </div>
 
     <div class="grid gap-5 lg:grid-cols-3">
-        <x-ui.panel :title="__('hr_settings.centers.details')">
+        <x-card flush :title="__('hr_settings.centers.details')">
             <dl class="divide-y divide-panel-border">
                 @foreach ($facts as $label => $value)
                     <div class="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
@@ -185,10 +185,10 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.center')] class extends
                     </div>
                 @endforeach
             </dl>
-        </x-ui.panel>
+        </x-card>
 
         @foreach ([['title' => __('hr_settings.centers.by_contract_type'), 'rows' => $this->byContractType, 'key' => 'type'], ['title' => __('hr_settings.centers.by_program'), 'rows' => $this->byProgram, 'key' => 'program']] as $group)
-            <x-ui.panel :title="$group['title']" wire:key="center-group-{{ $group['key'] }}">
+            <x-card flush :title="$group['title']" wire:key="center-group-{{ $group['key'] }}">
                 @if ($group['rows'] === [])
                     <x-ui.empty-state icon="users" :heading="__('hr_settings.people.none')" class="min-h-40!" />
                 @else
@@ -201,7 +201,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.center')] class extends
                         @endforeach
                     </ul>
                 @endif
-            </x-ui.panel>
+            </x-card>
         @endforeach
     </div>
 

@@ -390,7 +390,7 @@ new #[Layout('layouts::desk'), Title('titles.projects')] class extends Component
     @include('tracking::pages.projects._index-summary')
 
     @if ($projects->isEmpty())
-        <x-ui.panel>
+        <x-card flush>
             <x-ui.empty-state
                 icon="rectangle-stack"
                 :heading="$filtersAreActive ? __('projects.no_matching_projects') : __('common.no_projects_yet')"
@@ -402,7 +402,7 @@ new #[Layout('layouts::desk'), Title('titles.projects')] class extends Component
                     @endif
                 </x-slot:action>
             </x-ui.empty-state>
-        </x-ui.panel>
+        </x-card>
     @else
         <div class="flex flex-col gap-4 transition-opacity motion-reduce:transition-none" wire:loading.class="opacity-60" wire:target="{{ $loadingTargets }}">
             @if ($view === 'timeline')

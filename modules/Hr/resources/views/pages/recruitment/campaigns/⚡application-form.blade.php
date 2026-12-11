@@ -372,10 +372,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
         :version-number="$versionNumber" :version-status="$versionStatus" :published-version-number="$publishedVersionNumber" :next="$next" />
 
     @if ($hasConflict)
-        <x-ui.panel :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
+        <x-card flush :clip="false" class="flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
             <p class="text-sm text-status-critical">{{ __('hr_recruitment.application_form.conflict') }}</p>
             <x-button variant="quiet" wire:click="reloadLatest">{{ __('hr_recruitment.job_post.reload_latest') }}</x-button>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -386,7 +386,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                     $inSection = collect($fields)->filter(fn ($field) => $field['section'] === $sectionKey);
                     $open = $expandedSection === $sectionKey;
                 @endphp
-                <x-ui.panel :clip="false" wire:key="section-{{ $sectionKey }}">
+                <x-card flush :clip="false" wire:key="section-{{ $sectionKey }}">
                     <button type="button" wire:click="toggleSection('{{ $sectionKey }}')" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-start" aria-expanded="{{ $open ? 'true' : 'false' }}">
                         <span>
                             <span class="block font-semibold">{{ $section['label'][$locale] }} <span class="text-sm font-normal tabular-nums {{ $muted }}">({{ $inSection->count() }})</span></span>
@@ -441,12 +441,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                             @endforelse
                         </div>
                     @endif
-                </x-ui.panel>
+                </x-card>
             @endforeach
         </div>
 
         <aside class="space-y-4 xl:sticky xl:top-24">
-            <x-ui.panel :clip="false">
+            <x-card flush :clip="false">
                 <div class="grid gap-2 p-4">
                     <x-ui.form-input wire:model="privacyNoticeVersion" :label="__('hr_recruitment.application_form.privacy_version')" :help="__('hr_recruitment.application_form.privacy_help')" required />
                     <x-button variant="quiet" wire:click="saveDraft" target="saveDraft">{{ __('hr_recruitment.job_post.save_draft') }}</x-button>
@@ -455,9 +455,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                     @endcan
                     <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.application_form.safety_note') }}</p>
                 </div>
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :title="__('hr_recruitment.application_form.add_question')" :subtitle="__('hr_recruitment.application_form.add_question_help')" :clip="false">
+            <x-card flush :title="__('hr_recruitment.application_form.add_question')" :subtitle="__('hr_recruitment.application_form.add_question_help')" :clip="false">
                 <div class="space-y-3 p-4">
                     @if ($library->isEmpty())
                         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.application_form.library_empty') }}</p>
@@ -470,9 +470,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                         <x-button size="sm" variant="quiet" icon="plus" wire:click="addLibraryField">{{ __('hr_recruitment.application_form.add_question') }}</x-button>
                     @endif
                 </div>
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :title="__('hr_recruitment.application_form.custom_question')" :subtitle="__('hr_recruitment.application_form.custom_question_help')" :clip="false">
+            <x-card flush :title="__('hr_recruitment.application_form.custom_question')" :subtitle="__('hr_recruitment.application_form.custom_question_help')" :clip="false">
                 <form wire:submit="addCustomField" class="space-y-3 p-4">
                     <x-ui.form-select wire:model.live="customType" :label="__('hr_recruitment.application_form.question_type')" required>
                         @foreach (Forms::TYPE_CATALOG as $type => $definition)<option value="{{ $type }}">{{ $definition['label'][$locale] }}</option>@endforeach
@@ -491,9 +491,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                     <flux:checkbox wire:model="customRequired" :label="__('hr_recruitment.application_form.required')" />
                     <x-button type="submit" size="sm" variant="quiet" icon="plus">{{ __('hr_recruitment.application_form.add_custom_question') }}</x-button>
                 </form>
-            </x-ui.panel>
+            </x-card>
 
-            <x-ui.panel :title="__('hr_recruitment.application_form.reuse_form')" :subtitle="__('hr_recruitment.application_form.reuse_form_help')" :clip="false">
+            <x-card flush :title="__('hr_recruitment.application_form.reuse_form')" :subtitle="__('hr_recruitment.application_form.reuse_form_help')" :clip="false">
                 <div class="space-y-3 p-4">
                     @if ($templates === [])
                         <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.application_form.no_reusable_forms') }}</p>
@@ -511,7 +511,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.application_form
                         <x-button :loading="false" size="sm" variant="ghost">{{ __('hr_recruitment.application_form.use_pdf_template') }}</x-button>
                     </x-ui.confirm-action>
                 </div>
-            </x-ui.panel>
+            </x-card>
         </aside>
     </div>
 

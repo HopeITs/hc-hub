@@ -19,7 +19,7 @@
     $coveredProposals = $templateItems['template']['proposals'];
 @endphp
 
-<x-ui.panel :title="__('report_templates.tab.questions')" :subtitle="__('report_templates.tab.questions_help')" :count="$templateQuestions->count()" :clip="false" data-template-questions-panel>
+<x-card flush :title="__('report_templates.tab.questions')" :subtitle="__('report_templates.tab.questions_help')" :count="$templateQuestions->count()" :clip="false" data-template-questions-panel>
     @if ($canManageTemplate)
         <x-slot:toolbar>
             <x-button variant="primary" size="sm" icon="plus" class="min-h-11 md:min-h-9" wire:click="openAddTemplateQuestion" target="openAddTemplateQuestion" data-test="template-add-question">
@@ -138,4 +138,4 @@
             @endforeach
         </div>
     @endif
-</x-ui.panel>
+</x-card>

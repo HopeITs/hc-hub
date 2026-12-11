@@ -39,7 +39,7 @@ new class extends Component {
 @endphp
 
 <div data-test="employee-timeline">
-    <x-ui.panel :title="__('timeline.title')" :subtitle="__('timeline.subtitle')" :count="count($entries)">
+    <x-card flush :title="__('timeline.title')" :subtitle="__('timeline.subtitle')" :count="count($entries)">
         @if ($entries === [])
             <p class="p-4 text-sm {{ $muted }}" data-test="employee-timeline-empty">{{ __('timeline.empty') }}</p>
         @else
@@ -67,5 +67,5 @@ new class extends Component {
                 @endforeach
             </ol>
         @endif
-    </x-ui.panel>
+    </x-card>
 </div>

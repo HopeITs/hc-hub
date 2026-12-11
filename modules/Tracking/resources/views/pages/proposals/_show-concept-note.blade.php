@@ -26,7 +26,7 @@
 @endphp
 
 @if ($isIdeation || $hasConceptNote)
-    <x-ui.panel
+    <x-card flush
         :title="$isIdeation ? __('proposals.concept_note.title') : null"
         class="mb-8"
         data-concept-note
@@ -88,5 +88,5 @@
                 <p class="mt-3 text-sm {{ $mutedText }}">{{ __('proposals.concept_note.nothing_recorded') }}</p>
             @endunless
         </div>
-    </x-ui.panel>
+    </x-card>
 @endif

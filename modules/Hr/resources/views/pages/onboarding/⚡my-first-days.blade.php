@@ -92,10 +92,10 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.first_days.title')] class ex
     <x-ui.detail-header :breadcrumbs="[['label' => __('hr_onboarding.first_days.title')]]" :title="__('hr_onboarding.first_days.title')" :subtitle="__('hr_onboarding.first_days.lead')" />
 
     @if ($steps->isEmpty())
-        <x-ui.panel><p class="p-4 text-sm {{ $muted }}">{{ __('hr_onboarding.first_days.none') }}</p></x-ui.panel>
+        <x-card flush><p class="p-4 text-sm {{ $muted }}">{{ __('hr_onboarding.first_days.none') }}</p></x-card>
     @else
         {{-- Where they stand, in one line. --}}
-        <x-ui.panel>
+        <x-card flush>
             <div class="flex flex-wrap items-center justify-between gap-3 p-4" data-first-days-progress>
                 <p class="font-semibold">
                     @if ($journey?->completed_at)
@@ -106,7 +106,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.first_days.title')] class ex
                 </p>
                 <span class="block h-2 w-40 overflow-hidden rounded-full bg-surface-2" aria-hidden="true"><span class="block h-full rounded-full bg-secondary-dark" style="inline-size: {{ $total > 0 ? (int) round($done / $total * 100) : 0 }}%"></span></span>
             </div>
-        </x-ui.panel>
+        </x-card>
 
         @if ($yours->isNotEmpty())
             <section aria-labelledby="first-days-yours" class="rounded-lg border border-line border-s-4 border-s-status-critical bg-white p-4 dark:bg-surface-1" data-first-days-yours>
@@ -124,7 +124,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.first_days.title')] class ex
             </section>
         @endif
 
-        <x-ui.panel :title="__('hr_onboarding.first_days.steps_title')">
+        <x-card flush :title="__('hr_onboarding.first_days.steps_title')">
             <ol class="divide-y divide-secondary-soft px-4 dark:divide-line">
                 @foreach ($steps as $index => $step)
                     @php($view = $step['view'])
@@ -151,7 +151,7 @@ new #[Layout('layouts::desk'), Title('hr_onboarding.first_days.title')] class ex
                     </li>
                 @endforeach
             </ol>
-        </x-ui.panel>
+        </x-card>
 
         <p class="text-sm {{ $muted }}">{{ __('hr_onboarding.first_days.help') }}</p>
     @endif

@@ -9,7 +9,7 @@
 
 <form wire:submit="save" novalidate class="space-y-6">
     @if (filled($changeRequest))
-        <x-ui.panel :clip="false" class="border-s-4 border-s-primary p-4 dark:border-s-brand" role="note">
+        <x-card flush :clip="false" class="border-s-4 border-s-primary p-4 dark:border-s-brand" role="note">
             <p class="font-semibold">{{ __('hr_recruitment.changes_requested_edit_title') }}</p>
             <p class="mt-1 text-sm {{ $muted }}">{{ __('hr_recruitment.changes_requested_edit_hint') }}</p>
             @if (filled($changeRequest['fields'] ?? null))
@@ -25,7 +25,7 @@
                     <p class="mt-1 whitespace-pre-line text-sm" dir="auto">{{ $changeRequest['comment'] }}</p>
                 </div>
             @endif
-        </x-ui.panel>
+        </x-card>
     @endif
 
     {{ $slot }}

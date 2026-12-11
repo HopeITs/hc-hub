@@ -87,7 +87,7 @@
                     $mailLists,
                 ) : null;
             @endphp
-            <x-ui.panel wire:key="attendance-group-{{ $foldKey }}" data-attendance-group>
+            <x-card flush wire:key="attendance-group-{{ $foldKey }}" data-attendance-group>
                 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
                     <button type="button" wire:click="toggleGroup('{{ $foldKey }}', {{ $folded ? 'false' : 'true' }})" aria-expanded="{{ $folded ? 'false' : 'true' }}" class="flex min-h-10 items-center gap-2 text-start">
                         <flux:icon name="chevron-down" @class(['size-4 shrink-0 transition', $muted, '-rotate-90 rtl:rotate-90' => $folded]) />
@@ -131,7 +131,7 @@
                         @endforeach
                     </ul>
                 @endunless
-            </x-ui.panel>
+            </x-card>
         @endforeach
     </section>
 @empty

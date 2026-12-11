@@ -181,7 +181,7 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.form')] clas
 
     <form wire:submit="save" novalidate class="flex flex-col gap-5">
 
-        <x-ui.panel :title="__('hr_contract_amendments.titles.form')">
+        <x-card flush :title="__('hr_contract_amendments.titles.form')">
             <div class="flex flex-col gap-3 p-4">
                 <p class="text-sm text-secondary-medium dark:text-ink-muted">{{ __('hr_contract_amendments.hints.draft') }}</p>
                 @error('terms')
@@ -204,7 +204,7 @@ new #[Layout('layouts::desk'), Title('hr_contract_amendments.titles.form')] clas
                     <x-ui.form-textarea class="@2xl/form:col-span-2 @5xl/form:col-span-3" wire:model="reason" :label="__('hr_contract_amendments.fields.reason')" rows="2" maxlength="2000" dir="auto" />
                 </div>
             </div>
-        </x-ui.panel>
+        </x-card>
 
         @include('hr::pages.contracts._form-schedule', ['grid' => $grid])
 

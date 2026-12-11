@@ -171,24 +171,24 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leaving-reasons.title')
         </p>
 
         @if ($r['total'] === 0)
-            <x-ui.panel>
+            <x-card flush>
                 <p class="p-6 text-center type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.leaving.nobody') }}</p>
-            </x-ui.panel>
+            </x-card>
         @else
             <div class="grid gap-4 @3xl:grid-cols-2">
                 @foreach ($panels as [$heading, $rows])
-                    <x-ui.panel :title="__('hr_reports.leaving.'.$heading)" wire:key="leaving-panel-{{ $heading }}">
+                    <x-card flush :title="__('hr_reports.leaving.'.$heading)" wire:key="leaving-panel-{{ $heading }}">
                         <div class="p-4"><x-hr::report.bars :rows="$rows" :empty="__('hr_reports.leaving.no_reasons')" /></div>
-                    </x-ui.panel>
+                    </x-card>
                 @endforeach
             </div>
 
-            <x-ui.panel :title="__('hr_reports.leaving.by_month')">
+            <x-card flush :title="__('hr_reports.leaving.by_month')">
                 <div class="p-4"><x-hr::report.months :months="$r['monthly']" /></div>
-            </x-ui.panel>
+            </x-card>
 
             @if ($r['missing'] > 0)
-                <x-ui.panel :title="__('hr_reports.leaving.without_reason')">
+                <x-card flush :title="__('hr_reports.leaving.without_reason')">
                     <p class="px-4 pt-3 type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_reports.leaving.add_reason_hint') }}</p>
                     <ul class="divide-y divide-panel-border" data-testid="leaving-missing">
                         @foreach ($r['withoutReason'] as $row)
@@ -207,7 +207,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leaving-reasons.title')
                             </li>
                         @endforeach
                     </ul>
-                </x-ui.panel>
+                </x-card>
             @endif
         @endif
     </div>

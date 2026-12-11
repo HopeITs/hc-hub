@@ -153,7 +153,7 @@ new class extends Component {
 @endphp
 
 <div data-test="project-team">
-    <x-ui.panel :title="__('projects.team.title')" :subtitle="__('projects.team.subtitle')" :count="$current->count()">
+    <x-card flush :title="__('projects.team.title')" :subtitle="__('projects.team.subtitle')" :count="$current->count()">
         @if ($canManage)
             <x-slot:toolbar>
                 <x-button variant="primary" size="sm" icon="user-plus" wire:click="openAddModal" data-test="team-add-button">{{ __('projects.team.add') }}</x-button>
@@ -210,7 +210,7 @@ new class extends Component {
                 <p class="text-xs text-secondary-medium dark:text-ink-muted" data-test="team-read-only">{{ __('projects.team.read_only') }}</p>
             @endunless
         </div>
-    </x-ui.panel>
+    </x-card>
 
     @if ($canManage)
         <x-ui.modal wire:model="showAddModal" size="md" :title="__('projects.team.add_title')" submit="addMember">

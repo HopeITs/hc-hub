@@ -87,7 +87,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.panel_title')] class
     <p class="text-sm {{ $muted }}">{{ __('hr_positions.critical.suggestions_only') }}</p>
 
     <div class="grid gap-5 lg:grid-cols-2">
-        <x-ui.panel :title="__('hr_positions.critical.internal_title')" data-replacements-internal>
+        <x-card flush :title="__('hr_positions.critical.internal_title')" data-replacements-internal>
             @forelse ($this->internal as $suggestion)
                 <div class="grid gap-1 border-b border-secondary-soft px-4 py-3 last:border-b-0 dark:border-line" wire:key="internal-{{ $suggestion->id }}">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -109,9 +109,9 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.panel_title')] class
             @empty
                 <x-ui.empty-state icon="users" :heading="__('hr_positions.critical.internal_empty')" :body="__('hr_positions.critical.internal_empty_help')" />
             @endforelse
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__('hr_positions.critical.cv_title')" data-replacements-cvs>
+        <x-card flush :title="__('hr_positions.critical.cv_title')" data-replacements-cvs>
             @forelse ($this->cvs as $suggestion)
                 <div class="grid gap-1 border-b border-secondary-soft px-4 py-3 last:border-b-0 dark:border-line" wire:key="cv-{{ $suggestion->id }}">
                     <p class="font-semibold" dir="auto">{{ $suggestion->name }}</p>
@@ -127,6 +127,6 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.panel_title')] class
             @empty
                 <x-ui.empty-state icon="document-text" :heading="__('hr_positions.critical.cv_empty')" :body="__('hr_positions.critical.cv_empty_help')" />
             @endforelse
-        </x-ui.panel>
+        </x-card>
     </div>
 </section>

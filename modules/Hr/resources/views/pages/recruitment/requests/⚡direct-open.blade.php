@@ -205,7 +205,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.direct_open')] c
     <form wire:submit="save" novalidate class="space-y-6">
         <x-ui.unsaved-guard :watch="['data', 'documentation']" />
 
-        <x-ui.panel :clip="false">
+        <x-card flush :clip="false">
             <div class="space-y-5 p-4">
                 <x-ui.form-select wire:model.live="documentation.actual_requester_user_id" :label="__('hr_recruitment.direct_open.actual_requester_name')" :placeholder="__('hr_recruitment.choose')" required :help="__('hr_recruitment.direct_open.requester_help')" wrap-labels>
                     @foreach ($this->requesters as $person)
@@ -218,7 +218,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.direct_open')] c
                 <x-ui.form-textarea wire:model="documentation.direct_open_reason" :label="__('hr_recruitment.direct_open.reason')" rows="3" required dir="auto" />
                 @error('direct_open_reason')<p class="text-sm text-status-critical">{{ $message }}</p>@enderror
             </div>
-        </x-ui.panel>
+        </x-card>
 
         <x-hr::recruitment.request-fields
             :data="$data" :positions="$options['positions']" :vacancies="$options['vacancies']"
@@ -226,7 +226,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.direct_open')] c
             :departments="$options['departments']" :job-levels="$options['jobLevels']" :contract-types="$options['contractTypes']" :form="$options['form']" />
 
         @if ($options['steps'] !== [])
-            <x-ui.panel :title="__('hr_recruitment.direct_open.confirmations')" :subtitle="__('hr_recruitment.direct_open.confirmations_hint')" :clip="false">
+            <x-card flush :title="__('hr_recruitment.direct_open.confirmations')" :subtitle="__('hr_recruitment.direct_open.confirmations_hint')" :clip="false">
                 <div class="space-y-4 p-4">
                     @foreach ($options['steps'] as $stepKey)
                         @php
@@ -277,7 +277,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.direct_open')] c
                         </fieldset>
                     @endforeach
                 </div>
-            </x-ui.panel>
+            </x-card>
         @endif
 
         <footer class="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-panel-border bg-white px-4 py-3 shadow-card dark:bg-surface-1 dark:shadow-raised">

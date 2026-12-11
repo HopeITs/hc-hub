@@ -134,7 +134,7 @@ new class extends Component {
 ?>
 
 
-<x-ui.panel :title="__('notes.title')" :count="$this->notes->count()" data-test="notes-panel">
+<x-card flush :title="__('notes.title')" :count="$this->notes->count()" data-test="notes-panel">
     <form class="space-y-3 border-b border-panel-border p-4" wire:submit="add">
         <x-ui.form-textarea :label="__('notes.label')" wire:model="body" rows="2" maxlength="{{ Note::MaxLength }}" placeholder="{{ __('notes.placeholder') }}" data-test="note-body" />
 
@@ -178,4 +178,4 @@ new class extends Component {
             @endforeach
         </ul>
     @endif
-</x-ui.panel>
+</x-card>

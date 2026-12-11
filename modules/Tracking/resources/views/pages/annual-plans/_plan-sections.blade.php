@@ -49,12 +49,12 @@
     <div id="plan-activities" class="scroll-mt-18" data-plan-section="activities">@include('tracking::pages.annual-plans._plan-step-activities', ['picksUnsaved' => $picksUnsaved])</div>
     <div id="plan-dates" class="scroll-mt-18" data-plan-section="dates">
         @if ($items->isEmpty())
-            <x-ui.panel data-plan-step="dates">
+            <x-card flush data-plan-step="dates">
                 <div class="p-5">
                     <h2 class="text-lg font-bold">{{ __('annual_plans.wf.dates_title') }}</h2>
                     <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.dates_need_activities') }}</p>
                 </div>
-            </x-ui.panel>
+            </x-card>
         @else
             @include('tracking::pages.annual-plans._plan-step-dates')
         @endif

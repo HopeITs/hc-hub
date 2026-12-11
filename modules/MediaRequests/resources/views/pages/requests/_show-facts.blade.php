@@ -18,7 +18,7 @@
     ];
 @endphp
 
-<x-ui.panel :title="__('media_requests.show.facts')" data-test="request-facts">
+<x-card flush :title="__('media_requests.show.facts')" data-test="request-facts">
     <dl class="grid gap-4 p-4 @2xl/record:grid-cols-2">
         @foreach ($facts as $fact)
             @continue($fact['value'] === null || $fact['value'] === '')
@@ -35,4 +35,4 @@
             </div>
         @endif
     </dl>
-</x-ui.panel>
+</x-card>

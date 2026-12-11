@@ -278,7 +278,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
 
     @if ($state['converted'])
         {{-- Done: what was created, and by whom. --}}
-        <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.statuses.converted')">
+        <x-card flush :title="__('hr_recruitment.applicant_ui.conversions.statuses.converted')">
             <div class="space-y-3 p-4 text-sm">
                 <p>{{ __('hr_recruitment.applicant_ui.conversions.converted_by', ['name' => $conversion->convertedBy?->name ?? '—', 'date' => $conversion->converted_at?->translatedFormat(__('formats.date').' H:i')]) }}</p>
                 <div class="flex flex-wrap gap-2">
@@ -296,7 +296,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                     <p class="{{ $muted }}">{{ __('hr_recruitment.applicant_ui.conversions.no_account_hub') }}</p>
                 @endif
             </div>
-        </x-ui.panel>
+        </x-card>
 
         {{-- The guided flow: what is left around the new employee. --}}
         @include('hr::pages.recruitment.offers._convert-onboarding', ['steps' => app(\Modules\Hr\Support\Recruitment\OnboardingChecklist::class)->for($conversion, auth()->user())])
@@ -321,7 +321,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
         @endif
 
         {{-- The accepted snapshot: the contract takes these, unchanged. --}}
-        <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.accepted_terms')">
+        <x-card flush :title="__('hr_recruitment.applicant_ui.conversions.accepted_terms')">
             <div class="space-y-4 p-4">
                 @if ($version)
                     <x-hr::recruitment.offer-terms :version="$version" :can-see-salary="$state['canSeeSalary']" />
@@ -334,11 +334,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                     · {{ __('hr_recruitment.applicant_ui.conversions.schedule_hint') }}
                 </p>
             </div>
-        </x-ui.panel>
+        </x-card>
 
         <form wire:submit="confirmHire" class="space-y-6">
             {{-- Who the employee is. --}}
-            <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.employee_section')" :clip="false">
+            <x-card flush :title="__('hr_recruitment.applicant_ui.conversions.employee_section')" :clip="false">
                 <div class="space-y-5 p-4">
                     {{-- The national number is on file under another name: the hire stops. --}}
                     @foreach ($conflicts as $match)
@@ -439,10 +439,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                         @endif
                     @endif
                 </div>
-            </x-ui.panel>
+            </x-card>
 
             @if ($state['needsSessionDuration'])
-                <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.contract_section')" :clip="false">
+                <x-card flush :title="__('hr_recruitment.applicant_ui.conversions.contract_section')" :clip="false">
                     <div class="max-w-xs p-4">
                         <x-ui.form-select wire:model="sessionDuration" :label="__('hr_recruitment.applicant_ui.conversions.session_duration')" :placeholder="__('hr_recruitment.choose')" required>
                             @foreach (EnumLabel::options(SessionDuration::class) as $value => $label)
@@ -450,12 +450,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                             @endforeach
                         </x-ui.form-select>
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
 
             {{-- What IT will be asked to hand over (the onboarding journey's electronics step): the position's list, which HR may change for this person. --}}
             @if ($mode === Conversions::MODE_CREATE && $state['electronicsItems']->isNotEmpty())
-                <x-ui.panel :title="__('hr_recruitment.applicant_ui.conversions.electronics_title')" data-test="convert-electronics">
+                <x-card flush :title="__('hr_recruitment.applicant_ui.conversions.electronics_title')" data-test="convert-electronics">
                     <div class="space-y-3 p-4">
                         <div class="flex flex-wrap gap-x-4 gap-y-2">
                             @foreach ($state['electronicsItems'] as $item)
@@ -464,7 +464,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                         </div>
                         <p class="text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.conversions.electronics_hint') }}</p>
                     </div>
-                </x-ui.panel>
+                </x-card>
             @endif
 
             <div class="flex flex-wrap items-center gap-3">

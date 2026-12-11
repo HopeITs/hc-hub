@@ -780,7 +780,7 @@ new class extends Component {
     @endif
 
     {{-- Checklist: the framework's nodes and the indicators attached to each. --}}
-    <x-ui.panel :title="__('targets.checklist_heading')" :subtitle="__('targets.checklist_subtitle')" :count="$this->instances->count()" data-tour="proposal-targets-checklist">
+    <x-card flush :title="__('targets.checklist_heading')" :subtitle="__('targets.checklist_subtitle')" :count="$this->instances->count()" data-tour="proposal-targets-checklist">
         @if ($this->results->isEmpty())
             <x-ui.empty-state icon="squares-2x2" :heading="__('targets.no_framework_heading')" :body="__('targets.no_framework_body')">
                 <x-slot:action>
@@ -907,10 +907,10 @@ new class extends Component {
                 @endif
             </div>
         @endif
-    </x-ui.panel>
+    </x-card>
 
     {{-- Targets grid: one target per indicator and center. --}}
-    <x-ui.panel :title="__('targets.grid_heading')" :subtitle="__('targets.grid_subtitle')" data-tour="proposal-targets-grid">
+    <x-card flush :title="__('targets.grid_heading')" :subtitle="__('targets.grid_subtitle')" data-tour="proposal-targets-grid">
         @if ($this->canEditGrid && $this->gridRows !== [])
             <x-slot:toolbar>
                 <x-button variant="primary" size="sm" icon="check" wire:click="saveGrid" target="saveGrid">{{ __('targets.save_grid') }}</x-button>
@@ -943,10 +943,10 @@ new class extends Component {
         @else
             <x-ui.targets-grid :rows="$this->gridRows" :columns="$columns" :editable="$this->canEditGrid" :grid="$grid" :error-bag="$errors" />
         @endif
-    </x-ui.panel>
+    </x-card>
 
     @if ($this->outsideTargets->isNotEmpty())
-        <x-ui.panel :title="__('targets.outside_heading')" :subtitle="__('targets.outside_subtitle')" :count="$this->outsideTargets->count()" data-outside-targets>
+        <x-card flush :title="__('targets.outside_heading')" :subtitle="__('targets.outside_subtitle')" :count="$this->outsideTargets->count()" data-outside-targets>
             <ul class="divide-y divide-secondary-soft dark:divide-line">
                 @foreach ($this->outsideTargets as $target)
                     <li class="px-4 py-3" wire:key="outside-{{ $target->id }}" data-outside-target="{{ $target->id }}">
@@ -969,7 +969,7 @@ new class extends Component {
                     </li>
                 @endforeach
             </ul>
-        </x-ui.panel>
+        </x-card>
     @endif
 
     <x-ui.confirm-modal

@@ -3,7 +3,7 @@
     it, every field read-only, the calendar, follow-up tasks, then approve or
     send it back with a reason.
 --}}
-<x-ui.panel data-plan-step="review">
+<x-card flush data-plan-step="review">
 <div class="flex flex-col gap-4 p-5">
     <div>
         <h2 class="text-lg font-bold">{{ __('annual_plans.wf.review_title') }}</h2>
@@ -66,7 +66,7 @@
 
     <x-ui.form-textarea wire:model="sendBackReason" :label="__('annual_plans.wf.send_back_title')" :placeholder="__('annual_plans.wf.send_back_placeholder')" dir="auto" data-test="send-back-reason" />
 </div>
-</x-ui.panel>
+</x-card>
 
 <div class="sticky bottom-0 z-5 flex flex-wrap items-center gap-2.5 rounded-panel border border-panel-border bg-paper p-3 shadow-card" data-plan-footer>
     <x-button variant="quiet" size="sm" type="button" wire:click="sendBackPlan" data-test="send-back">↩︎ {{ __('annual_plans.wf.send_back_button') }}</x-button>

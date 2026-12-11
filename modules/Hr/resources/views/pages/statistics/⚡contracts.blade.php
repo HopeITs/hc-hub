@@ -114,13 +114,13 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.contracts')] class ex
 
     <div wire:loading.class="opacity-60" wire:target="city, program, pickProgram, clearFilters">
         @if ($cards === [])
-            <x-ui.panel>
+            <x-card flush>
                 <p class="p-6 text-center type-meta text-secondary-medium dark:text-ink-muted">{{ $hasFilters ? __('hr_statistics.contracts.empty_filtered') : __('hr_statistics.empty') }}</p>
-            </x-ui.panel>
+            </x-card>
         @else
             <div class="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
                 @foreach ($cards as $card)
-                    <x-ui.panel as="article" wire:key="contract-card-{{ $card['id'] }}" class="flex flex-col">
+                    <x-card flush as="article" wire:key="contract-card-{{ $card['id'] }}" class="flex flex-col">
                         <div class="flex items-start justify-between gap-3 p-4 pb-2">
                             <div class="min-w-0">
                                 <h2 class="truncate text-base font-bold text-secondary-dark dark:text-ink">{{ $card['name'] }}</h2>
@@ -156,7 +156,7 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.contracts')] class ex
                                 <x-button variant="ghost" size="sm" icon-trailing="arrow-right" class="rtl:[&_svg]:rotate-180" :href="route('hr.contracts.index', array_filter(['program' => $byProgram ? $card['id'] : (int) $program, 'city' => $city]))" wire:navigate>{{ __('hr_statistics.contracts.open_contracts') }}</x-button>
                             @endcan
                         </div>
-                    </x-ui.panel>
+                    </x-card>
                 @endforeach
             </div>
         @endif

@@ -292,7 +292,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
 
         {{-- A device that called but is not registered: one click to add it. --}}
         @if ($sightings->isNotEmpty())
-            <x-ui.panel class="grid gap-y-3 p-4" data-device-sightings>
+            <x-card flush class="grid gap-y-3 p-4" data-device-sightings>
                 <div>
                     <h2 class="font-semibold">{{ __('hr_attendance.devices.sightings-title') }}</h2>
                     <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.sightings-help') }}</p>
@@ -320,11 +320,11 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                         </div>
                     </form>
                 @endforeach
-            </x-ui.panel>
+            </x-card>
         @endif
 
         {{-- The registered devices, the quiet ones first. --}}
-        <x-ui.panel class="p-4" data-device-list>
+        <x-card flush class="p-4" data-device-list>
             <h2 class="font-semibold">{{ __('hr_attendance.devices.list-title') }}</h2>
 
             @if ($devices->isEmpty())
@@ -447,11 +447,11 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                     @endforeach
                 </x-ui.data-table>
             @endif
-        </x-ui.panel>
+        </x-card>
 
         @if ($isIt)
             {{-- A device read by the LAN agent never calls, so it is added by its serial. --}}
-            <x-ui.panel class="grid gap-y-3 p-4" data-device-add>
+            <x-card flush class="grid gap-y-3 p-4" data-device-add>
                 <div>
                     <h2 class="font-semibold">{{ __('hr_attendance.devices.add-title') }}</h2>
                     <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.add-help') }}</p>
@@ -466,10 +466,10 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
                     <x-ui.form-input wire:model="addName" name="addName" :label="__('hr_attendance.devices.name')" class="w-48" />
                     <x-button variant="quiet" type="submit" size="sm" class="self-end" data-test="device-add">{{ __('hr_attendance.devices.add') }}</x-button>
                 </form>
-            </x-ui.panel>
+            </x-card>
 
             {{-- What to type on the device --}}
-        <x-ui.panel class="grid gap-y-3 p-4" data-device-setup>
+        <x-card flush class="grid gap-y-3 p-4" data-device-setup>
             <h2 class="font-semibold">{{ __('hr_attendance.devices.setup-title') }}</h2>
             <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.setup-intro') }}</p>
             <dl class="grid max-w-xl gap-x-6 gap-y-2 sm:grid-cols-2">
@@ -481,7 +481,7 @@ new #[Layout('layouts::desk'), Title('hr_attendance.devices.title')] class exten
             </dl>
             <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.setup-where') }}</p>
             <p class="text-sm {{ $muted }}">{{ __('hr_attendance.devices.setup-after') }}</p>
-        </x-ui.panel>
+        </x-card>
         @endif
     </div>
 </x-desk.register>

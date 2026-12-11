@@ -493,18 +493,12 @@
 }
 
 /*
- * 7. Card and empty state (hc-hr's x-card and x-center-empty-state). The panel frame already matches; its
- *    header loses the rule under it and the title takes the 18px extra-bold card heading. The empty state
+ * 7. Card and empty state. The card is x-card itself (phase 8 folded x-ui.panel into it), so only its dark
+ *    shadow and the table head are left here. The empty state (hc-hr's x-center-empty-state)
  *    is a dashed card with a bare ink-3 icon, one bold line and one action; inside a panel it sits inset
  *    so the dashed edge never doubles the panel's own.
  */
 @layer utilities {
-    .ui-hr [data-panel-head] {
-        min-height: 0;
-        padding: 20px 20px 12px;
-        border-bottom-width: 0;
-    }
-
     /* The shadow-e1 utility bakes in the light value; in dark it takes hc-hr's deeper one. */
     .ui-hr.dark :is([data-panel], .shadow-e1) {
         box-shadow: var(--shadow-e1);
@@ -517,12 +511,6 @@
 
     .ui-hr [data-ui-table-head] th {
         color: var(--color-ink-2);
-    }
-
-    .ui-hr [data-panel-title] {
-        color: var(--color-ink);
-        font-size: var(--text-h4);
-        font-weight: 800;
     }
 
     .ui-hr [data-ui-empty] {

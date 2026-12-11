@@ -43,7 +43,7 @@
     </div>
 
     {{-- Daily trend: area and line, axis ticks, hover for the exact day. --}}
-    <x-ui.panel :title="__('activity.report.daily')">
+    <x-card flush :title="__('activity.report.daily')">
         <div class="p-4">
             <div class="flex gap-2" dir="ltr">
                 <div class="flex h-40 flex-col justify-between text-end text-xs tabular-nums {{ $muted }}">
@@ -74,10 +74,10 @@
                 <span>{{ $daily->last()['date'] }}</span>
             </div>
         </div>
-    </x-ui.panel>
+    </x-card>
 
     <div class="grid gap-4 @lg:grid-cols-2">
-        <x-ui.panel :title="__('activity.report.top_users')">
+        <x-card flush :title="__('activity.report.top_users')">
             <div class="grid gap-3 p-4">
                 @forelse ($r['topUsers'] as $i => $row)
                     <div>
@@ -96,9 +96,9 @@
                     <p class="text-sm {{ $muted }}">{{ __('activity.report.none') }}</p>
                 @endforelse
             </div>
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel :title="__('activity.report.cities')">
+        <x-card flush :title="__('activity.report.cities')">
             <div class="grid gap-3 p-4">
                 @forelse ($r['cities'] as $city)
                     <div>
@@ -118,11 +118,11 @@
                     <p class="text-sm {{ $muted }}">{{ __('activity.report.none') }}</p>
                 @endforelse
             </div>
-        </x-ui.panel>
+        </x-card>
     </div>
 
     {{-- Hours: the busiest hour is solid, the rest softer; hover shows the count. --}}
-    <x-ui.panel :title="__('activity.report.hours')">
+    <x-card flush :title="__('activity.report.hours')">
         <div class="p-4">
             <div class="flex gap-2" dir="ltr">
                 <div class="flex h-36 flex-col justify-between text-end text-xs tabular-nums {{ $muted }}">
@@ -152,10 +152,10 @@
                 <p class="mt-2 text-sm {{ $muted }}">{{ __('activity.report.peak_hour') }}: <b class="tabular-nums text-secondary-dark dark:text-ink">{{ sprintf('%02d:00', $peakHour['hour']) }}</b> ({{ number_format($peakHour['actions']) }})</p>
             @endif
         </div>
-    </x-ui.panel>
+    </x-card>
 
     {{-- Folded away: the list can be long. --}}
-    <x-ui.panel>
+    <x-card flush>
         <details class="group p-4" data-activity-report-inactive>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3">
                 <span class="font-semibold">{{ __('activity.report.inactive') }} <span class="ms-1 tabular-nums {{ $muted }}">({{ $r['inactive']->count() }})</span></span>
@@ -175,5 +175,5 @@
                 @endif
             </div>
         </details>
-    </x-ui.panel>
+    </x-card>
 </div>

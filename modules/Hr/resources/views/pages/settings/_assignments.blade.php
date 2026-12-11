@@ -11,7 +11,7 @@
 @endphp
 
 @if ($assignments !== null)
-    <x-ui.panel :title="__('hr_settings.people.title')" :count="$assignments->total()" id="hr-assignments" data-hr-assignments>
+    <x-card flush :title="__('hr_settings.people.title')" :count="$assignments->total()" id="hr-assignments" data-hr-assignments>
         <x-slot:toolbar>
             <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <x-desk.register-search class="w-full sm:w-64" :label="__('hr_settings.people.search')" wire:model.live.debounce.300ms="employeeSearch" />
@@ -65,5 +65,5 @@
                 </x-slot:footer>
             @endif
         @endif
-    </x-ui.panel>
+    </x-card>
 @endif

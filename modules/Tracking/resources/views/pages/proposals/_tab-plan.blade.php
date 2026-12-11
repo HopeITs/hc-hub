@@ -137,13 +137,13 @@
     @endif
 
     {{-- The plan on a timeline --}}
-    <x-ui.panel :title="__('department_tasks.plan_timeline')" :subtitle="__('department_tasks.plan_timeline_subtitle')" data-tour="proposal-plan-gantt">
+    <x-card flush :title="__('department_tasks.plan_timeline')" :subtitle="__('department_tasks.plan_timeline_subtitle')" data-tour="proposal-plan-gantt">
         @if ($this->planGanttPayload['rows'] === [])
             <x-ui.empty-state icon="chart-bar" :heading="__('gantt.nothing_to_plan')" :body="__('department_tasks.plan_timeline_empty')" />
         @else
             <x-ui.gantt :payload="$this->planGanttPayload" :scope="'proposal-plan-'.$this->proposalId" height="h-[min(60vh,32rem)]" wire:ignore wire:key="proposal-plan-gantt-{{ $this->proposalId }}-{{ md5(json_encode($this->planGanttPayload['rows'])) }}" />
         @endif
-    </x-ui.panel>
+    </x-card>
 </div>
 
 @include('tracking::pages.proposals._plan-modals')

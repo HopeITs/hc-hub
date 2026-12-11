@@ -20,7 +20,7 @@
 
 <div {{ $attributes->class('flex flex-col gap-4') }}>
     @foreach ($groups as $index => $group)
-        <x-ui.panel
+        <x-card flush
             as="article"
             class="logframe-reveal"
             style="--logframe-order: {{ $index }}"
@@ -80,6 +80,6 @@
                     </div>
                 @endforeach
             </div>
-        </x-ui.panel>
+        </x-card>
     @endforeach
 </div>

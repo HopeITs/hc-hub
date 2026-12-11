@@ -328,7 +328,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
 
     {{-- Who delivers it. --}}
     <section class="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" data-tour="donor-report-delivery">
-        <x-ui.panel as="div" :clip="false" class="p-4">
+        <x-card flush as="div" :clip="false" class="p-4">
             <div class="flex items-center justify-between gap-2">
                 <h2 class="text-sm font-semibold">{{ __('donor_reports.responsible') }}</h2>
                 @can('assign', $report)
@@ -343,9 +343,9 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
                 <h3 class="mt-4 text-sm font-semibold">{{ __('donor_reports.notes') }}</h3>
                 <p class="mt-1 whitespace-pre-line text-sm" dir="auto">{{ $report->notes }}</p>
             @endif
-        </x-ui.panel>
+        </x-card>
 
-        <x-ui.panel as="div" :clip="false" class="p-4" data-delivered-files>
+        <x-card flush as="div" :clip="false" class="p-4" data-delivered-files>
             <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 class="text-sm font-semibold">{{ __('donor_reports.delivered_files') }} <span class="tabular-nums {{ $muted }}">{{ $this->files->count() }}</span></h2>
                 @if ($report->audience === \Modules\Tracking\Enums\ReportAudience::Donor && ! $report->isSubmitted())
@@ -390,7 +390,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
                     </form>
                 @endcan
             @endif
-        </x-ui.panel>
+        </x-card>
     </section>
 
     @if ($this->versions->count() > 1)
