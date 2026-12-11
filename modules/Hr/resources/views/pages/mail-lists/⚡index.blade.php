@@ -353,9 +353,9 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.title')] class extends Compo
     @endif
 
     @if ($listCount === 0)
-        <x-ui.empty-state icon="envelope" :heading="__('hr_mail_lists.empty')" :body="__('hr_mail_lists.empty_help')" />
+        <x-center-empty-state icon="envelope" :title="__('hr_mail_lists.empty')" :description="__('hr_mail_lists.empty_help')" />
     @elseif ($rows->isEmpty())
-        <x-ui.empty-state icon="magnifying-glass" :heading="__('hr_mail_lists.no_results')" :body="__('hr_mail_lists.no_results_help')" />
+        <x-center-empty-state icon="magnifying-glass" :title="__('hr_mail_lists.no_results')" :description="__('hr_mail_lists.no_results_help')" />
     @else
         <ul class="grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-3">
             @foreach ($rows as $row)

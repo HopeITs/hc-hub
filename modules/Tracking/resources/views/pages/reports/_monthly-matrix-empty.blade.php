@@ -22,11 +22,11 @@
 @endphp
 
 <x-card flush data-matrix-empty :data-matrix-empty-reason="$emptyReason">
-    <x-ui.empty-state :icon="$emptyIcon" :heading="$emptyStateHeading" :body="$emptyStateBody">
+    <x-center-empty-state :icon="$emptyIcon" :title="$emptyStateHeading" :description="$emptyStateBody">
         <x-slot:action>
             @if ($filtersAreActive)
                 <x-button variant="primary" icon="arrow-path" wire:click="clearFilters" data-test="matrix-reset-filters">{{ __('reports.matrix.reset_filters') }}</x-button>
             @endif
         </x-slot:action>
-    </x-ui.empty-state>
+    </x-center-empty-state>
 </x-card>

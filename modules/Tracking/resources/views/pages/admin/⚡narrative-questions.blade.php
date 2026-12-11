@@ -373,20 +373,20 @@ new #[Layout('layouts::desk'), Title('titles.narrative_questions')] class extend
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ $announcement }}</p>
 
     @if ($bankIsEmpty)
-        <x-ui.empty-state icon="chat-bubble-bottom-center-text" :heading="__('narrative_questions.empty_heading')" :body="__('narrative_questions.empty_body')">
+        <x-center-empty-state icon="chat-bubble-bottom-center-text" :title="__('narrative_questions.empty_heading')" :description="__('narrative_questions.empty_body')">
             <x-slot:action>
                 <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-narrative-question">{{ __('narrative_questions.add_question') }}</x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         @include('tracking::pages.admin._narrative-questions-focus-bar')
 
         @if ($visibleCount === 0)
-            <x-ui.empty-state icon="funnel" :heading="__('narrative_questions.no_match')" :body="__('common.change_the_search_or_filters_and_try_again')">
+            <x-center-empty-state icon="funnel" :title="__('narrative_questions.no_match')" :description="__('common.change_the_search_or_filters_and_try_again')">
                 <x-slot:action>
                     <x-button variant="quiet" size="sm" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             @include('tracking::pages.admin._narrative-questions-list')
         @endif

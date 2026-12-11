@@ -192,7 +192,7 @@
             </div>
 
             @if ($this->donors->isEmpty())
-                <x-ui.empty-state icon="building-library" :heading="__('donors.no_matching_donors')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+                <x-center-empty-state icon="building-library" :title="__('donors.no_matching_donors')" :description="__('common.change_the_search_or_filters_and_try_again')" />
             @else
                 @php
                     $columns = match (true) {

@@ -147,7 +147,7 @@
             </nav>
 
             @if ($this->agreements->isEmpty())
-                <x-ui.empty-state icon="banknotes" :heading="__('funding_agreements.no_matching_agreements')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+                <x-center-empty-state icon="banknotes" :title="__('funding_agreements.no_matching_agreements')" :description="__('common.change_the_search_or_filters_and_try_again')" />
             @else
                 <div
                     x-ref="scroller"

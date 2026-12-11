@@ -146,7 +146,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.stats.title')] clas
         <section class="grid gap-3" aria-labelledby="media-stats-people">
             <h2 id="media-stats-people" class="type-label text-secondary-medium dark:text-ink-muted">{{ __('media_requests_reports.stats.people') }}</h2>
             @if ($s['people'] === [])
-                <x-ui.empty-state icon="users" :heading="__('media_requests_reports.stats.no_team')" />
+                <x-center-empty-state icon="users" :title="__('media_requests_reports.stats.no_team')" />
             @else
                 <x-ui.data-table :caption="__('media_requests_reports.stats.people')" data-test="media-stats-people">
                     <x-slot:head>

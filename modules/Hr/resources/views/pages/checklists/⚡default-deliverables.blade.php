@@ -307,7 +307,7 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
     </x-slot:actions>
 
     @if ($rows->isEmpty())
-        <x-ui.empty-state icon="clipboard-document-list" :heading="$filtersActive ? __('hr_checklists.empty.no_matching') : __('hr_checklists.defaults.empty_heading')" :body="$filtersActive ? __('common.change_the_search_or_filters_and_try_again') : __('hr_checklists.defaults.empty_body')">
+        <x-center-empty-state icon="clipboard-document-list" :title="$filtersActive ? __('hr_checklists.empty.no_matching') : __('hr_checklists.defaults.empty_heading')" :description="$filtersActive ? __('common.change_the_search_or_filters_and_try_again') : __('hr_checklists.defaults.empty_body')">
             <x-slot:action>
                 @if ($filtersActive)
                     <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
@@ -315,7 +315,7 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
                     <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_checklists.defaults.add') }}</x-button>
                 @endif
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <x-ui.data-table :caption="__('hr_checklists.titles.default_deliverables')">
             <x-slot:head>

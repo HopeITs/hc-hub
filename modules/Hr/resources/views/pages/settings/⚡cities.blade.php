@@ -255,7 +255,7 @@ new class extends Component {
     </div>
 
     @if ($cities->isEmpty())
-        <x-ui.empty-state icon="map-pin" :heading="__('hr_settings.no_matches')" :body="__('common.change_the_search_and_try_again')" class="rounded-panel border border-panel-border" />
+        <x-center-empty-state icon="map-pin" :title="__('hr_settings.no_matches')" :description="__('common.change_the_search_and_try_again')" class="rounded-panel border border-panel-border" />
     @else
         <x-ui.data-table :caption="__('hr_settings.tabs.cities')">
             <x-slot:head>

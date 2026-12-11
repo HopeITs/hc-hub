@@ -202,16 +202,16 @@ new #[Layout('layouts::desk'), Title('titles.my_reviews')] class extends Compone
 
     @if ($this->reviews->isEmpty())
         @if (trim($search) !== '')
-            <x-ui.empty-state icon="magnifying-glass" :heading="__('desk.register.nothing_matches')" :body="__('proposals.my_reviews_search_empty_body')">
+            <x-center-empty-state icon="magnifying-glass" :title="__('desk.register.nothing_matches')" :description="__('proposals.my_reviews_search_empty_body')">
                 <x-slot:action>
                     <x-button variant="ghost" size="sm" wire:click="clearSearch" data-test="reset-filters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
-            <x-ui.empty-state
+            <x-center-empty-state
                 icon="check-circle"
-                :heading="match ($mode) { 'done' => __('proposals.my_reviews_none_done'), 'asked' => __('proposals.my_reviews_none_asked'), default => __('proposals.my_reviews_none_awaiting') }"
-                :body="$asked ? __('proposals.my_reviews_asked_empty_body') : __('proposals.my_reviews_empty_body')"
+                :title="match ($mode) { 'done' => __('proposals.my_reviews_none_done'), 'asked' => __('proposals.my_reviews_none_asked'), default => __('proposals.my_reviews_none_awaiting') }"
+                :description="$asked ? __('proposals.my_reviews_asked_empty_body') : __('proposals.my_reviews_empty_body')"
             />
         @endif
     @else

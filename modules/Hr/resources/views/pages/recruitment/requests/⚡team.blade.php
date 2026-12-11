@@ -255,7 +255,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.team')] class ex
 
     @if ($team['root'] === null)
         <x-card flush>
-            <x-ui.empty-state icon="user-group" :heading="__('hr_recruitment.team_staffing.no_position')" :body="__('hr_recruitment.team_staffing.no_position_help')" />
+            <x-center-empty-state icon="user-group" :title="__('hr_recruitment.team_staffing.no_position')" :description="__('hr_recruitment.team_staffing.no_position_help')" />
         </x-card>
     @else
         <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="{{ __('hr_recruitment.team_staffing.summary') }}">

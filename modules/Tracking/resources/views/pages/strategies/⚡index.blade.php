@@ -212,9 +212,9 @@ new #[Layout('layouts::desk'), Title('titles.strategies')] class extends Compone
     @endif
 
     @if ($portfolio['total_count'] === 0 || $nothingToShow)
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="flag"
-            :heading="match (true) {
+            :title="match (true) {
                 $emptyTab => __('strategies.empty_tab.'.$status),
                 $portfolio['filters_active'] => __('strategies.no_matching_strategic_periods'),
                 default => __('strategies.no_strategic_periods_yet'),
@@ -231,7 +231,7 @@ new #[Layout('layouts::desk'), Title('titles.strategies')] class extends Compone
                     <x-button variant="outline" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <div class="dk-strategies">
             @if ($showsCurrent && ($portfolio['current']->isNotEmpty() || $noActiveStrategy))

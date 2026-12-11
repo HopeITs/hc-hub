@@ -52,7 +52,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.title')] class exten
 
 <x-desk.register heading-id="hr-critical-positions-heading" :title="__('hr_positions.critical.title')" :count="$rows->count()" data-critical-positions>
     @if ($rows->isEmpty())
-        <x-ui.empty-state icon="briefcase" :heading="__('hr_positions.critical.none_title')" :body="__('hr_positions.critical.none_help')" />
+        <x-center-empty-state icon="briefcase" :title="__('hr_positions.critical.none_title')" :description="__('hr_positions.critical.none_help')" />
     @else
         <x-ui.data-table :caption="__('hr_positions.critical.title')">
             <x-slot:head>

@@ -469,10 +469,10 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
     </div>
 
     @if ($this->cities->isEmpty())
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="map-pin"
-            :heading="__('cities.no_matching_cities')"
-            :body="__('common.change_the_search_and_try_again')"
+            :title="__('cities.no_matching_cities')"
+            :description="__('common.change_the_search_and_try_again')"
             class="rounded-panel border border-panel-border"
         >
             <x-slot:action>
@@ -480,7 +480,7 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
                     {{ __('cities.clear_search') }}
                 </x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <div class="grid grid-cols-1 gap-4 @sm/directory:grid-cols-2 @4xl/directory:grid-cols-3 @7xl/directory:grid-cols-4">
             @foreach ($this->cities as $index => $city)

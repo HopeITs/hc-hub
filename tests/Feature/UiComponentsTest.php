@@ -221,11 +221,11 @@ test('the stat tile shows a value over a denominator', function () {
 
 test('the empty state carries different copy when filters are active', function () {
     $filtered = Blade::render(
-        '<x-ui.empty-state icon="rectangle-stack" heading="No matching projects" body="Change the filters." />'
+        '<x-center-empty-state variant="filtered" icon="rectangle-stack" title="No matching projects" description="Change the filters." />'
     );
 
     $unfiltered = Blade::render(
-        '<x-ui.empty-state icon="rectangle-stack" heading="No projects yet" body="Create the first one." />'
+        '<x-center-empty-state icon="rectangle-stack" title="No projects yet" description="Create the first one." />'
     );
 
     expect($filtered)->toContain('No matching projects')

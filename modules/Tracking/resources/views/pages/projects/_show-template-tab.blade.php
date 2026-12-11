@@ -60,7 +60,7 @@
             @endunless
 
             @if ($templateItems['groups'] === [])
-                <x-ui.empty-state icon="clipboard-document-list" :heading="__('report_templates.tab.empty_heading')" :body="__('report_templates.tab.empty_body')" />
+                <x-center-empty-state icon="clipboard-document-list" :title="__('report_templates.tab.empty_heading')" :description="__('report_templates.tab.empty_body')" />
             @else
                 <div class="flex flex-col gap-5 p-3.5 @6xl/detail:p-5">
                     @foreach ($templateItems['groups'] as $group)

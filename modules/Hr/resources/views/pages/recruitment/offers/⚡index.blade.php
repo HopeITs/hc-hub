@@ -111,7 +111,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offers')] class 
     <p class="mb-3 text-sm {{ $muted }}">{{ __('hr_recruitment.applicant_ui.offers.index_hint') }}</p>
 
     @if ($rows->isEmpty())
-        <x-ui.empty-state icon="document-text" :heading="$search === '' && $status === '' ? __('hr_recruitment.hub.none') : __('hr_recruitment.hub.no_matching')" />
+        <x-center-empty-state icon="document-text" :title="$search === '' && $status === '' ? __('hr_recruitment.hub.none') : __('hr_recruitment.hub.no_matching')" />
     @else
         <x-ui.data-table loading-target="search,status,gotoPage,nextPage,previousPage" :caption="__('hr_recruitment.hub.titles.offers')">
             <x-slot:head>

@@ -417,11 +417,11 @@ new #[Layout('layouts::desk'), Title('titles.transfers')] class extends Componen
 
 
     @if (! $this->hasAnyTransfer)
-        <x-ui.empty-state
+        <x-center-empty-state
             class="rtl:[&_svg]:-scale-x-100"
             icon="arrow-right-circle"
-            :heading="__('transfers.no_transfers_recorded')"
-            :body="__('transfers.record_the_first_tranche_against_a_funding_agreement')"
+            :title="__('transfers.no_transfers_recorded')"
+            :description="__('transfers.record_the_first_tranche_against_a_funding_agreement')"
         />
     @else
         @include('tracking::pages.transfers._index-headline')
@@ -433,16 +433,16 @@ new #[Layout('layouts::desk'), Title('titles.transfers')] class extends Componen
         @elseif ($view === 'calendar')
             <x-desk.month-calendar :month="$this->calendarMonthStart()->toDateString()" :items="$this->calendarItems" />
         @elseif ($this->rows->isEmpty())
-            <x-ui.empty-state
+            <x-center-empty-state
                 class="rtl:[&_svg]:-scale-x-100"
                 icon="arrow-right-circle"
-                :heading="__('transfers.no_matching_transfers')"
-                :body="__('common.change_the_search_or_filters_and_try_again')"
+                :title="__('transfers.no_matching_transfers')"
+                :description="__('common.change_the_search_or_filters_and_try_again')"
             >
                 <x-slot:action>
                     <x-button variant="outline" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('finance_tables.filters_clear_all') }}</x-button>
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             @include('tracking::pages.transfers._index-register')
         @endif

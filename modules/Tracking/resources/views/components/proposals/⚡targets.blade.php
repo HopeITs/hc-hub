@@ -782,11 +782,11 @@ new class extends Component {
     {{-- Checklist: the framework's nodes and the indicators attached to each. --}}
     <x-card flush :title="__('targets.checklist_heading')" :subtitle="__('targets.checklist_subtitle')" :count="$this->instances->count()" data-tour="proposal-targets-checklist">
         @if ($this->results->isEmpty())
-            <x-ui.empty-state icon="squares-2x2" :heading="__('targets.no_framework_heading')" :body="__('targets.no_framework_body')">
+            <x-center-empty-state icon="squares-2x2" :title="__('targets.no_framework_heading')" :description="__('targets.no_framework_body')">
                 <x-slot:action>
                     <x-button variant="ghost" size="sm" type="button" wire:click="$parent.$set('tab', 'logframe')" data-test="open-logframe-tab">{{ __('targets.open_logframe') }}</x-button>
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             <div class="grid grid-cols-[minmax(0,1fr)] gap-0 @4xl/detail:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
                 <ol class="max-h-[36rem] divide-y divide-secondary-soft overflow-y-auto dark:divide-line">
@@ -939,7 +939,7 @@ new class extends Component {
         @enderror
 
         @if ($this->gridRows === [] || $columns === [])
-            <x-ui.empty-state icon="table-cells" :heading="__('targets.grid_empty_heading')" :body="$columns === [] ? __('targets.grid_no_projects') : __('targets.grid_empty_body')" />
+            <x-center-empty-state icon="table-cells" :title="__('targets.grid_empty_heading')" :description="$columns === [] ? __('targets.grid_no_projects') : __('targets.grid_empty_body')" />
         @else
             <x-ui.targets-grid :rows="$this->gridRows" :columns="$columns" :editable="$this->canEditGrid" :grid="$grid" :error-bag="$errors" />
         @endif

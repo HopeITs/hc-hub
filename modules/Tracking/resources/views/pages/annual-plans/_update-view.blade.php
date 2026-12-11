@@ -25,7 +25,7 @@
 @endphp
 
 @if ($record === null || $status === PlanUpdateStatus::Draft)
-    <x-ui.empty-state icon="clock" :heading="__('annual_plans.up.not_sent_title')" :body="__('annual_plans.up.not_sent_body', ['date' => $formatMoment($this->dueDate())])" data-update-not-sent />
+    <x-center-empty-state icon="clock" :title="__('annual_plans.up.not_sent_title')" :description="__('annual_plans.up.not_sent_body', ['date' => $formatMoment($this->dueDate())])" data-update-not-sent />
 @else
     <ol class="grid grid-cols-2 gap-2 md:grid-cols-4" data-chain>
         @foreach ($chain as $index => [$role, $name, $todo, $at])

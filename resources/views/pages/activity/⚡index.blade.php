@@ -553,13 +553,13 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     @endif
 
     @if ($this->activities->isEmpty())
-        <x-ui.empty-state icon="document-text" :heading="$this->hasFilters() ? __('activity.empty_filtered') : __('activity.empty')" :body="$this->rangeIsBackwards() ? __('activity.range_backwards') : null">
+        <x-center-empty-state icon="document-text" :title="$this->hasFilters() ? __('activity.empty_filtered') : __('activity.empty')" :description="$this->rangeIsBackwards() ? __('activity.range_backwards') : null">
             @if ($this->hasFilters())
                 <x-slot:action>
                     <x-button variant="ghost" size="sm" wire:click="resetFilters" data-activity-reset>{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         @php
             $groupedByDay = $sortField === 'created_at';

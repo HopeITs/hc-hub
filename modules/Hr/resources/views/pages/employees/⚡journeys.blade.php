@@ -340,7 +340,7 @@ new class extends Component {
 
 <div class="grid gap-5" data-employee-journeys="{{ $employeeId }}">
     @if ($onboardingSteps === null && $offboarding['steps'] === null && $renewals->isEmpty())
-        <x-ui.empty-state icon="map" :heading="__('hr_journeys.none')" :body="__('hr_journeys.none_body')" />
+        <x-center-empty-state icon="map" :title="__('hr_journeys.none')" :description="__('hr_journeys.none_body')" />
     @endif
 
     @if ($offboarding['steps'] !== null)

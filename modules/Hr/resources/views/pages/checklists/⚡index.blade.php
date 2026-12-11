@@ -208,7 +208,7 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
 
     <div class="relative" wire:loading.delay.attr="aria-busy" wire:target="list,search,action,item,person,clearFilters,gotoPage,nextPage,previousPage" data-loading-region>
     @if ($list !== 'done' && ! $hasEmployee)
-        <x-ui.empty-state icon="user" :heading="__('hr_checklists.no_employee_heading')" :body="__('hr_checklists.no_employee_body')" />
+        <x-center-empty-state icon="user" :title="__('hr_checklists.no_employee_heading')" :description="__('hr_checklists.no_employee_body')" />
     @elseif ($list === 'mine')
         @include('hr::pages.checklists._index-mine')
     @elseif ($list === 'delivers')

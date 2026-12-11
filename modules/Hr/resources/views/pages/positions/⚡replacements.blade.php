@@ -107,7 +107,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.panel_title')] class
                     @endif
                 </div>
             @empty
-                <x-ui.empty-state icon="users" :heading="__('hr_positions.critical.internal_empty')" :body="__('hr_positions.critical.internal_empty_help')" />
+                <x-center-empty-state icon="users" :title="__('hr_positions.critical.internal_empty')" :description="__('hr_positions.critical.internal_empty_help')" />
             @endforelse
         </x-card>
 
@@ -125,7 +125,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.critical.panel_title')] class
                     @endif
                 </div>
             @empty
-                <x-ui.empty-state icon="document-text" :heading="__('hr_positions.critical.cv_empty')" :body="__('hr_positions.critical.cv_empty_help')" />
+                <x-center-empty-state icon="document-text" :title="__('hr_positions.critical.cv_empty')" :description="__('hr_positions.critical.cv_empty_help')" />
             @endforelse
         </x-card>
     </div>

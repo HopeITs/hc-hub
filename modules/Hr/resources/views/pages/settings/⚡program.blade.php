@@ -179,7 +179,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.program')] class extend
     <div class="grid gap-5 lg:grid-cols-2">
         <x-card flush :title="__('hr_settings.programs.by_city')" :count="count($breakdown['cities'])">
             @if ($breakdown['cities'] === [])
-                <x-ui.empty-state icon="map-pin" :heading="__('hr_settings.programs.no_positions')" class="min-h-40!" />
+                <x-center-empty-state icon="map-pin" :title="__('hr_settings.programs.no_positions')" class="min-h-40!" />
             @else
                 <ul class="divide-y divide-panel-border">
                     @foreach ($breakdown['cities'] as $row)
@@ -194,7 +194,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.program')] class extend
 
         <x-card flush :title="__('hr_settings.programs.by_center')" :count="count($breakdown['centers'])">
             @if ($breakdown['centers'] === [])
-                <x-ui.empty-state icon="building-office-2" :heading="__('hr_settings.programs.no_positions')" class="min-h-40!" />
+                <x-center-empty-state icon="building-office-2" :title="__('hr_settings.programs.no_positions')" class="min-h-40!" />
             @else
                 <ul class="divide-y divide-panel-border">
                     @foreach ($breakdown['centers'] as $row)

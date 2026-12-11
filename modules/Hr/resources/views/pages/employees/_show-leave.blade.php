@@ -9,7 +9,7 @@
 @endphp
 
 @if ($this->leaveBalances->isEmpty())
-    <x-ui.empty-state icon="calendar-days" :heading="__('hr_employees.leave.none')" :body="__('hr_employees.leave.none_body')" />
+    <x-center-empty-state icon="calendar-days" :title="__('hr_employees.leave.none')" :description="__('hr_employees.leave.none_body')" />
 @else
     <x-ui.data-table :caption="__('hr_employees.tabs.leave')">
         <x-slot:head>

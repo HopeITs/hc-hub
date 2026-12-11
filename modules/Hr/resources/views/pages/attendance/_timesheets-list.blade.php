@@ -135,5 +135,5 @@
         @endforeach
     </section>
 @empty
-    <x-ui.empty-state class="mt-6" icon="clock" :heading="$counts['all'] === 0 ? __('hr_attendance.timesheets.no-punches') : __('hr_attendance.timesheets.nothing')" data-attendance-empty />
+    <x-center-empty-state class="mt-6" icon="clock" :title="$counts['all'] === 0 ? __('hr_attendance.timesheets.no-punches') : __('hr_attendance.timesheets.nothing')" data-attendance-empty />
 @endforelse

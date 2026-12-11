@@ -255,7 +255,7 @@ new class extends Component {
 <div class="grid gap-6" data-hr-employee-checklist>
     <x-card flush :title="__('hr_checklists.employee.checklist_title')" :subtitle="__('hr_checklists.employee.checklist_subtitle')" :clip="false">
         @if ($rows === [])
-            <x-ui.empty-state icon="clipboard-document-check" :heading="__('hr_checklists.employee.no_items_heading')" :body="__('hr_checklists.employee.no_items_body')" class="min-h-40!" />
+            <x-center-empty-state icon="clipboard-document-check" :title="__('hr_checklists.employee.no_items_heading')" :description="__('hr_checklists.employee.no_items_body')" class="min-h-40!" />
         @else
             <form wire:submit="saveChecklist">
                 <ul class="divide-y divide-secondary-soft dark:divide-line">

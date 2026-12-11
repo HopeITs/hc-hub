@@ -310,7 +310,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
             x-bind:style="matchHeight ? { height: matchHeight + 'px' } : {}"
         >
             @if ($recentReports->isEmpty())
-                <x-ui.empty-state icon="clock" :heading="__('annual_plans.no_activity_yet')" :body="__('annual_plans.reports_submitted_against_this_plan_will_appear_here')" />
+                <x-center-empty-state icon="clock" :title="__('annual_plans.no_activity_yet')" :description="__('annual_plans.reports_submitted_against_this_plan_will_appear_here')" />
             @else
                 <ol class="min-h-0 flex-1 divide-y divide-board-line overflow-y-auto">
                     @foreach ($recentReports as $report)

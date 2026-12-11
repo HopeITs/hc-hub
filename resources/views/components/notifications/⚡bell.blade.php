@@ -213,7 +213,7 @@ new class extends Component {
                         @endforeach
                     </ol>
                 @empty
-                    <x-ui.empty-state icon="check" :heading="__('notifications.empty')" :body="__('notifications.empty_body')" data-bell-empty />
+                    <x-center-empty-state icon="check" :title="__('notifications.empty')" :description="__('notifications.empty_body')" data-bell-empty />
                 @endforelse
             @endif
         </div>

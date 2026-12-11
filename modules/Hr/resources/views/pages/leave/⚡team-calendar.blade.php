@@ -258,7 +258,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.team_calendar')] 
     </div>
 
     @if ($calendar['failed'])
-        <x-ui.empty-state icon="exclamation-triangle" :heading="__('hr_leave.calendar.failed')" />
+        <x-center-empty-state icon="exclamation-triangle" :title="__('hr_leave.calendar.failed')" />
     @elseif ($viewName === 'month')
         @include('hr::pages.leave._calendar-month')
     @else

@@ -563,10 +563,10 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
             </x-slot:toolbar>
 
             @if ($this->risks->isEmpty())
-                <x-ui.empty-state
+                <x-center-empty-state
                     icon="exclamation-triangle"
-                    :heading="$filtersAreActive ? __('risks.no_matching_risks') : __('common.no_risks_logged')"
-                    :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('risks.log_the_first_risk_against_a_project')"
+                    :title="$filtersAreActive ? __('risks.no_matching_risks') : __('common.no_risks_logged')"
+                    :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('risks.log_the_first_risk_against_a_project')"
                 >
                     <x-slot:action>
                         @if ($filtersAreActive)
@@ -575,7 +575,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
                             @can('create', Modules\Tracking\Models\Risk::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openCreateModal">{{ __('risks.log_risk') }}</x-button>@endcan
                         @endif
                     </x-slot:action>
-                </x-ui.empty-state>
+                </x-center-empty-state>
             @else
                 @php $places = $this->placeLabelsFor($this->risks); @endphp
                 <div class="grid grid-cols-1 gap-3 p-3.5 @4xl:grid-cols-2">

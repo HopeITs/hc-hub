@@ -115,7 +115,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.programs')] class exten
     <p class="mb-3 type-meta {{ $muted }}" data-test="hr-programs-read-only">{{ __('hr_settings.programs.read_only_note') }}</p>
 
     @if ($programs->isEmpty())
-        <x-ui.empty-state icon="rectangle-stack" :heading="__('hr_settings.no_matches')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+        <x-center-empty-state icon="rectangle-stack" :title="__('hr_settings.no_matches')" :description="__('common.change_the_search_or_filters_and_try_again')" />
     @else
         <x-ui.data-table :caption="__('hr_settings.titles.programs')">
             <x-slot:head>

@@ -31,7 +31,7 @@
 
             @if ($this->view === 'overview' && ! $embedded)
             @if ($this->agreements->isEmpty())
-                <x-ui.empty-state icon="banknotes" :heading="__('proposals.no_funding_agreements')" :body="__('proposals.agreements_signed_against_this_proposal_will_appear_here')" />
+                <x-center-empty-state icon="banknotes" :title="__('proposals.no_funding_agreements')" :description="__('proposals.agreements_signed_against_this_proposal_will_appear_here')" />
             @else
                 @if (count($this->moneyByCurrency) > 1)
                     <p class="mb-5 text-xs {{ $mutedText }}">{{ __('proposals.budgets_are_shown_per_currency_they_are_never_added_together') }}</p>
@@ -177,7 +177,7 @@
 
             @include('tracking::pages.proposals._show-chronology')
             @elseif ($this->agreements->isEmpty())
-                <x-ui.empty-state icon="banknotes" :heading="__('proposals.no_funding_agreements')" :body="__('proposals.agreements_signed_against_this_proposal_will_appear_here')" />
+                <x-center-empty-state icon="banknotes" :title="__('proposals.no_funding_agreements')" :description="__('proposals.agreements_signed_against_this_proposal_will_appear_here')" />
             @else
                 @php
                     $canTransfers = $this->canViewTransfers();

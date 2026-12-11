@@ -157,10 +157,10 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
     @endif
 
     @if ($paged->isEmpty())
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="book-open"
-            :heading="$filtersAreActive ? __('indicator_library.no_matching_entries') : __('indicator_library.no_entries_yet')"
-            :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('indicator_library.no_entries_yet_body')"
+            :title="$filtersAreActive ? __('indicator_library.no_matching_entries') : __('indicator_library.no_entries_yet')"
+            :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('indicator_library.no_entries_yet_body')"
         >
             <x-slot:action>
                 @if ($filtersAreActive)
@@ -169,7 +169,7 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
                     <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('indicator_library.add_entry') }}</x-button>
                 @endif
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <div class="relative" wire:loading.delay.attr="aria-busy" wire:target="search,program,level,measure,collector,focus,english,clearFilters,gotoPage,nextPage,previousPage" data-loading-region>
         @include('tracking::pages.indicator-library._index-entries')

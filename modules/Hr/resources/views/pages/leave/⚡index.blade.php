@@ -155,7 +155,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
     </x-slot:actions>
 
     @if ($user->employee_id === null)
-        <x-ui.empty-state icon="user" :heading="__('hr_leave.ui.no_employee_heading')" :body="__('hr_leave.ui.no_employee_body')" />
+        <x-center-empty-state icon="user" :title="__('hr_leave.ui.no_employee_heading')" :description="__('hr_leave.ui.no_employee_body')" />
     @else
         <section class="mb-6" aria-labelledby="hr-my-balances-heading" data-my-balances>
             <h2 id="hr-my-balances-heading" class="type-label mb-2 {{ $muted }}">{{ __('hr_leave.ui.my_balances') }}</h2>
@@ -196,7 +196,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
         <x-ui.relation-tabs :tabs="$tabs" :active="$tab" class="mb-3" />
 
         @if ($requests->isEmpty())
-            <x-ui.empty-state icon="sun" :heading="__('hr_leave.ui.no_requests')" :body="__('hr_leave.ui.no_requests_body')" />
+            <x-center-empty-state icon="sun" :title="__('hr_leave.ui.no_requests')" :description="__('hr_leave.ui.no_requests_body')" />
         @else
             @include('hr::pages.leave._requests-table', ['requests' => $requests, 'showEmployee' => false, 'mine' => true])
 

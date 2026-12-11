@@ -13,10 +13,10 @@
             </x-slot:toolbar>
 
             @if ($this->reports->isEmpty())
-                <x-ui.empty-state
+                <x-center-empty-state
                     icon="document-chart-bar"
-                    :heading="$filtersAreActive ? __('reports.no_matching_reports') : __('reports.no_reports_yet')"
-                    :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('reports.record_the_first_figure_against_a_target')"
+                    :title="$filtersAreActive ? __('reports.no_matching_reports') : __('reports.no_reports_yet')"
+                    :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('reports.record_the_first_figure_against_a_target')"
                 />
             @else
                 <div class="divide-y divide-secondary-soft dark:divide-line" data-test="report-list">

@@ -188,7 +188,7 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.balances')] class extends 
     </x-slot:search>
 
     @if ($balances->isEmpty())
-        <x-ui.empty-state icon="scale" :heading="$search === '' ? __('hr_leave.balance.empty') : __('hr_leave.ui.no_matching')" />
+        <x-center-empty-state icon="scale" :title="$search === '' ? __('hr_leave.balance.empty') : __('hr_leave.ui.no_matching')" />
     @else
         <x-ui.data-table :caption="__('hr_leave.titles.balances')">
             <x-slot:head>

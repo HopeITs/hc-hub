@@ -331,18 +331,18 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreements')] class extends
 
 
     @if (! $this->hasAnyAgreement)
-        <x-ui.empty-state icon="banknotes" :heading="__('common.no_agreements_yet')" :body="__('funding_agreements.record_the_first_funding_agreement')" />
+        <x-center-empty-state icon="banknotes" :title="__('common.no_agreements_yet')" :description="__('funding_agreements.record_the_first_funding_agreement')" />
     @else
         @include('tracking::pages.funding-agreements._index-headline')
 
         @if ($showsOverview)
             @include('tracking::pages.funding-agreements._overview')
         @elseif ($this->rows->isEmpty())
-            <x-ui.empty-state icon="banknotes" :heading="__('funding_agreements.no_matching_agreements')" :body="__('common.change_the_search_or_filters_and_try_again')">
+            <x-center-empty-state icon="banknotes" :title="__('funding_agreements.no_matching_agreements')" :description="__('common.change_the_search_or_filters_and_try_again')">
                 <x-slot:action>
                     <x-button variant="outline" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('finance_tables.filters_clear_all') }}</x-button>
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             @include('tracking::pages.funding-agreements._index-register')
         @endif

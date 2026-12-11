@@ -123,7 +123,7 @@
         </div>
         <div id="agreement-timeline-body" x-show="open" x-collapse class="mt-5 overflow-hidden rounded-xl border {{ $hairline }}">
             @if ($this->ganttPayload['rows'] === [])
-                <x-ui.empty-state icon="chart-bar" :heading="__('gantt.nothing_to_plan')" :body="__('gantt.nothing_to_plan_body')" />
+                <x-center-empty-state icon="chart-bar" :title="__('gantt.nothing_to_plan')" :description="__('gantt.nothing_to_plan_body')" />
             @else
                 <x-ui.gantt :payload="$this->ganttPayload" :scope="'agreement-'.$this->agreementId" height="h-[min(60vh,32rem)]" wire:ignore wire:key="agreement-gantt-{{ $this->agreementId }}" />
             @endif
@@ -148,7 +148,7 @@
 
             @if ($journeys === [])
                 <div class="mt-6">
-                    <x-ui.empty-state class="rtl:[&_svg]:-scale-x-100" icon="arrow-right-circle" :heading="__('funding_agreements.no_tranches_scheduled')" :body="__('funding_agreements.payments_scheduled_under_this_agreement_will_appear_here')" />
+                    <x-center-empty-state class="rtl:[&_svg]:-scale-x-100" icon="arrow-right-circle" :title="__('funding_agreements.no_tranches_scheduled')" :description="__('funding_agreements.payments_scheduled_under_this_agreement_will_appear_here')" />
                 </div>
             @else
                 <ol class="mt-4 flex flex-col">

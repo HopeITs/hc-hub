@@ -414,7 +414,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
     @if ($snapshot !== null)
         <x-tracking::donor-reports.snapshot :snapshot="$snapshot" :show-finance="$this->showFinance" />
     @else
-        <x-ui.empty-state icon="document-text" :heading="__('donor_reports.hand_entered_title')" :body="__('donor_reports.hand_entered_help')" />
+        <x-center-empty-state icon="document-text" :title="__('donor_reports.hand_entered_title')" :description="__('donor_reports.hand_entered_help')" />
     @endif
 
     <x-ui.confirm-modal

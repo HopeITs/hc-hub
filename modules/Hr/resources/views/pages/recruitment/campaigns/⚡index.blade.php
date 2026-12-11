@@ -134,7 +134,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaigns')] cla
     </x-slot:filters>
 
     @if ($rows->isEmpty())
-        <x-ui.empty-state icon="megaphone" :heading="$search === '' && $status === '' && $mode === '' ? __('hr_recruitment.hub.none') : __('hr_recruitment.hub.no_matching')" />
+        <x-center-empty-state icon="megaphone" :title="$search === '' && $status === '' && $mode === '' ? __('hr_recruitment.hub.none') : __('hr_recruitment.hub.no_matching')" />
     @else
         <x-ui.data-table loading-target="search,status,mode,gotoPage,nextPage,previousPage,clearFilters" :caption="__('hr_recruitment.hub.titles.campaigns')">
             <x-slot:head>

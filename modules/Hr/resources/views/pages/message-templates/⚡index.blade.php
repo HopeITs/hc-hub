@@ -180,11 +180,11 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
     <p class="mb-3 text-sm text-secondary-medium dark:text-ink-muted">{{ __('hr_messages.lead') }}</p>
 
     @if ($templates->isEmpty())
-        <x-ui.empty-state icon="chat-bubble-left-right" :heading="__('hr_messages.empty')" :body="__('hr_messages.empty_help')">
+        <x-center-empty-state icon="chat-bubble-left-right" :title="__('hr_messages.empty')" :description="__('hr_messages.empty_help')">
             <x-slot:action>
                 <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_messages.new') }}</x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <x-ui.data-table :caption="__('hr_messages.title')">
             <x-slot:head>

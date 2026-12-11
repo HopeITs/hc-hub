@@ -40,7 +40,7 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.approvals.title')] cl
 
 <x-desk.register heading-id="media-approvals-heading" :title="__('media_requests_lists.approvals.title')" :count="$total">
     @if ($groups === [])
-        <x-ui.empty-state icon="inbox" :heading="__('media_requests_lists.approvals.empty.heading')" :body="__('media_requests_lists.approvals.empty.body')" data-test="approvals-empty" />
+        <x-center-empty-state icon="inbox" :title="__('media_requests_lists.approvals.empty.heading')" :description="__('media_requests_lists.approvals.empty.body')" data-test="approvals-empty" />
     @else
         <div class="flex flex-col gap-5">
             @foreach ($groups as $groupKey => $requests)

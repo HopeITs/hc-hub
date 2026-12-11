@@ -234,7 +234,7 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
 
     @if (! $hasEmployee)
         <x-card flush>
-            <x-ui.empty-state icon="user" :heading="__('calendar.no_linked_employee')" :body="__('calendar.link_your_account_to_see_your_calendar')" />
+            <x-center-empty-state icon="user" :title="__('calendar.no_linked_employee')" :description="__('calendar.link_your_account_to_see_your_calendar')" />
         </x-card>
     @else
         @include('tracking::pages.calendar._index-focus-banner')

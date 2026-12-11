@@ -215,13 +215,13 @@ new #[Layout('layouts::desk'), Title('titles.donor_reports')] class extends Comp
     </x-slot:filters>
 
     @if (! $this->hasAnyReport)
-        <x-ui.empty-state icon="document-check" :heading="__('donor_reports.none')" :body="__('donor_reports.none_body')" />
+        <x-center-empty-state icon="document-check" :title="__('donor_reports.none')" :description="__('donor_reports.none_body')" />
     @elseif ($this->reports->isEmpty())
-        <x-ui.empty-state icon="document-check" :heading="__('donor_reports.no_matching')" :body="__('common.change_the_search_or_filters_and_try_again')">
+        <x-center-empty-state icon="document-check" :title="__('donor_reports.no_matching')" :description="__('common.change_the_search_or_filters_and_try_again')">
             <x-slot:action>
                 <x-button variant="quiet" size="sm" wire:click="clearFilters" data-test="clear-donor-report-filters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <x-ui.data-table loading-target="search,donor,proposal,state,gotoPage,nextPage,previousPage,clearFilters" :caption="__('titles.donor_reports')" data-tour="donor-reports-list">
             <x-slot:head>

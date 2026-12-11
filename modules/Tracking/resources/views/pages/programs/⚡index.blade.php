@@ -348,13 +348,13 @@ new #[Layout('layouts::desk'), Title('titles.programs')] class extends Component
     <div class="flex justify-end"><span wire:loading.delay.flex wire:target="search,strategy,manager,gap,clearFilters" class="hidden items-center gap-1.5 text-xs text-secondary-medium dark:text-ink-muted"><flux:icon.arrow-path class="size-3.5 animate-spin" /> {{ __('common.updating') }}</span>@if ($filtersAreActive && $visiblePrograms->isNotEmpty())<x-button variant="ghost" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>@endif</div>
 
         @if ($visiblePrograms->isEmpty())
-            <x-ui.empty-state icon="briefcase" :heading="$filtersAreActive ? __('programs.no_matching_programs') : __('programs.no_programs_from_hr_yet')" :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('programs.programs_appear_here_once_they_are_added_in_the_hr_system')">
+            <x-center-empty-state icon="briefcase" :title="$filtersAreActive ? __('programs.no_matching_programs') : __('programs.no_programs_from_hr_yet')" :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('programs.programs_appear_here_once_they_are_added_in_the_hr_system')">
                 @if ($filtersAreActive)
                     <x-slot:action>
                         <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                     </x-slot:action>
                 @endif
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             <div class="grid gap-6 @3xl/directory:grid-cols-2 @6xl/directory:grid-cols-4">
                 @foreach ($visiblePrograms as $program)

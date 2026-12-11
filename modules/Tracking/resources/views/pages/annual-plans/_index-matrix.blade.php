@@ -40,17 +40,17 @@
             </div>
 
             @if ($this->programRows->isEmpty())
-                <x-ui.empty-state
+                <x-center-empty-state
                     icon="calendar-days"
-                    :heading="$filtersAreActive ? __('annual_plans.no_matching_annual_plans') : __('common.no_programs_yet')"
-                    :body="$filtersAreActive ? __('annual_plans.change_the_fiscal_years_or_the_manager_and_try_again') : __('annual_plans.add_a_program_before_planning_its_year')"
+                    :title="$filtersAreActive ? __('annual_plans.no_matching_annual_plans') : __('common.no_programs_yet')"
+                    :description="$filtersAreActive ? __('annual_plans.change_the_fiscal_years_or_the_manager_and_try_again') : __('annual_plans.add_a_program_before_planning_its_year')"
                 >
                     @if ($filtersAreActive)
                         <x-slot:action>
                             <x-button variant="outline" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                         </x-slot:action>
                     @endif
-                </x-ui.empty-state>
+                </x-center-empty-state>
             @else
                 {{-- Narrow layout: one card per program, its planned years listed. --}}
                 <div class="divide-y divide-board-line @4xl/matrix:hidden">

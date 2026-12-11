@@ -194,7 +194,7 @@ new #[Layout('layouts::desk'), Title('hr_mail_lists.check.title')] class extends
     <p class="text-sm {{ $muted }}">{{ __('hr_mail_lists.check.lead') }}</p>
 
     @if ($checked === 0)
-        <x-ui.empty-state icon="envelope" :heading="__('hr_mail_lists.check.none')" :body="__('hr_mail_lists.check.none_help')" />
+        <x-center-empty-state icon="envelope" :title="__('hr_mail_lists.check.none')" :description="__('hr_mail_lists.check.none_help')" />
     @endif
 
     <div class="flex flex-col gap-4" data-test="mail-list-check">

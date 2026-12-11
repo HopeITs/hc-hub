@@ -324,11 +324,11 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
         </div>
 
         @if ($plans->isEmpty())
-            <x-ui.empty-state icon="calendar-days" :heading="$counts[''] === 0 ? __('annual_plans.wf.empty_heading') : __('desk.register.nothing_matches')" :body="__('annual_plans.wf.empty_body')">
+            <x-center-empty-state icon="calendar-days" :title="$counts[''] === 0 ? __('annual_plans.wf.empty_heading') : __('desk.register.nothing_matches')" :description="__('annual_plans.wf.empty_body')">
                 @if ($counts[''] > 0)
                     <x-slot:action><x-button variant="ghost" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button></x-slot:action>
                 @endif
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             <x-ui.data-table :caption="__('common.annual_plans')">
                 <x-slot:head>

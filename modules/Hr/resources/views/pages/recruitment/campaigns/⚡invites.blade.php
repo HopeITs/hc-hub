@@ -220,7 +220,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.invites')] class
         </x-slot:filters>
 
         @if ($rows->isEmpty())
-            <x-ui.empty-state icon="envelope" :heading="$search === '' && $status === '' ? __('hr_recruitment.public_link.no_invites') : __('hr_recruitment.hub.no_matching')" />
+            <x-center-empty-state icon="envelope" :title="$search === '' && $status === '' ? __('hr_recruitment.public_link.no_invites') : __('hr_recruitment.hub.no_matching')" />
         @else
             <x-ui.data-table :caption="__('hr_recruitment.invites_ui.invites_title')">
                 <x-slot:head>

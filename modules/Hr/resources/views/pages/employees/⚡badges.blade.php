@@ -94,13 +94,13 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.badges')] class extend
     </x-slot:filters>
 
     @if ($badges->isEmpty())
-        <x-ui.empty-state icon="star" :heading="__('hr_employees.badges.empty_heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_employees.badges.empty_body')">
+        <x-center-empty-state icon="star" :title="__('hr_employees.badges.empty_heading')" :description="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_employees.badges.empty_body')">
             @if ($hasFilters)
                 <x-slot:action>
                     <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <x-ui.data-table :caption="__('hr_employees.titles.badges')">
             <x-slot:head>

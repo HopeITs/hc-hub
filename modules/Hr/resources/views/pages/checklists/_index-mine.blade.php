@@ -8,7 +8,7 @@
 @endphp
 
 @if ($items->isEmpty())
-    <x-ui.empty-state icon="clipboard-document-check" :heading="__('hr_checklists.empty.mine_heading')" :body="__('hr_checklists.empty.mine_body')" />
+    <x-center-empty-state icon="clipboard-document-check" :title="__('hr_checklists.empty.mine_heading')" :description="__('hr_checklists.empty.mine_body')" />
 @else
     <x-ui.data-table :caption="__('hr_checklists.lists.mine')">
         <x-slot:head>

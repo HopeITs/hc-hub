@@ -247,13 +247,13 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
     </x-slot:filters>
 
     @if ($rows->isEmpty())
-        <x-ui.empty-state icon="clock" :heading="__('hr_communications.activity.empty')">
+        <x-center-empty-state icon="clock" :title="__('hr_communications.activity.empty')">
             @if ($this->hasFilters())
                 <x-slot:action>
                     <x-button variant="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <div wire:loading.class="opacity-50">
             <x-ui.data-table :caption="__('hr_communications.titles.activity')">

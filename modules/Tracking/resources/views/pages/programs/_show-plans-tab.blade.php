@@ -123,7 +123,7 @@
             @if ($board === null)
                 <p class="dk-prog-clear dk-ppl-note">{{ __('programs.plans_targets_hidden') }}</p>
             @elseif ($board['total'] === 0)
-                <x-ui.empty-state icon="chart-bar" :heading="__('common.no_targets_yet')" :body="__('programs.plans_no_targets_body')" />
+                <x-center-empty-state icon="chart-bar" :title="__('common.no_targets_yet')" :description="__('programs.plans_no_targets_body')" />
             @else
                 @php
                     $counts = $board['counts'];

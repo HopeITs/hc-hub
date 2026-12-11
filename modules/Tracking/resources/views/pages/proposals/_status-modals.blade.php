@@ -50,7 +50,7 @@
             @endif
 
             @if ($this->statusTargets === [])
-                <x-ui.empty-state icon="arrows-right-left" :heading="__('proposals.no_status_moves_from_here')" :body="$statusFrom === \Modules\Tracking\Enums\ProposalStatus::Approved ? __('proposals.approved_moves_on_with_the_report_template') : __('proposals.no_status_moves_from_here_body')" />
+                <x-center-empty-state icon="arrows-right-left" :title="__('proposals.no_status_moves_from_here')" :description="$statusFrom === \Modules\Tracking\Enums\ProposalStatus::Approved ? __('proposals.approved_moves_on_with_the_report_template') : __('proposals.no_status_moves_from_here_body')" />
             @else
                 <div class="grid grid-cols-2 gap-x-4 gap-y-4">
                     <div class="col-span-2">

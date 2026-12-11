@@ -120,7 +120,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign_create'
 
     @if ($vacancies->isEmpty())
         <x-card flush>
-            <x-ui.empty-state icon="briefcase" :heading="__('hr_recruitment.campaign_ui.no_open_vacancies')" />
+            <x-center-empty-state icon="briefcase" :title="__('hr_recruitment.campaign_ui.no_open_vacancies')" />
         </x-card>
     @else
         <form wire:submit="save" novalidate class="space-y-6">

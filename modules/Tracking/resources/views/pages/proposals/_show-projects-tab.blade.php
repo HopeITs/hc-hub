@@ -10,7 +10,7 @@
             @include('tracking::pages.proposals._show-locations-chapter')
 
             @if ($this->projects->isEmpty())
-                <x-ui.empty-state icon="rectangle-stack" :heading="__('proposals.no_projects_linked')" :body="__('proposals.projects_this_proposal_funds_will_appear_here')" />
+                <x-center-empty-state icon="rectangle-stack" :title="__('proposals.no_projects_linked')" :description="__('proposals.projects_this_proposal_funds_will_appear_here')" />
             @else
                 <div class="flex flex-col gap-8">
                     @foreach ($this->projects as $project)

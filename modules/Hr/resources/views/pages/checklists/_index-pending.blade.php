@@ -6,7 +6,7 @@
     $emptyHeading and $emptyBody.
 --}}
 @if ($rows->isEmpty())
-    <x-ui.empty-state icon="check-circle" :heading="$emptyHeading" :body="$emptyBody" />
+    <x-center-empty-state icon="check-circle" :title="$emptyHeading" :description="$emptyBody" />
 @else
     <x-ui.data-table :caption="$confirmLabel">
         <x-slot:head>

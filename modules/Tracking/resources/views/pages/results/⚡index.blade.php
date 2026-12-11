@@ -175,17 +175,17 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
 
     @if ($groups->isEmpty() && $proposalFrameworks->isEmpty())
         <x-card flush>
-            <x-ui.empty-state
+            <x-center-empty-state
                 icon="chart-bar"
-                :heading="$filtersAreActive ? __('results_framework.no_matching_results') : __('common.no_results_yet')"
-                :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('results_framework.add_the_first_impact_statement_to_start_the_logframe')"
+                :title="$filtersAreActive ? __('results_framework.no_matching_results') : __('common.no_results_yet')"
+                :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('results_framework.add_the_first_impact_statement_to_start_the_logframe')"
             >
                 <x-slot:action>
                     @if ($filtersAreActive || auth()->user()->can('results.create'))<x-button variant="primary" :icon="$filtersAreActive ? 'arrow-path' : 'plus'" wire:click="{{ $filtersAreActive ? 'clearFilters' : 'openCreateModal' }}">
                         {{ $filtersAreActive ? __('common.reset_filters') : __('results_framework.add_result') }}
                     </x-button>@endif
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         </x-card>
     @else
         <div class="relative" wire:loading.delay.attr="aria-busy" wire:target="search,program,clearFilters" data-loading-region>

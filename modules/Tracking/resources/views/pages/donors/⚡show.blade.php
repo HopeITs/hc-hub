@@ -383,7 +383,7 @@ new #[Layout('layouts::desk'), Title('titles.donor')] class extends Component {
     @can('funding-agreements.view')
     @if ($this->agreements->isEmpty())
         <div class="mt-10">
-            <x-ui.empty-state icon="banknotes" :heading="__('common.no_agreements_yet')" :body="__('donors.agreements_signed_by_this_donor_will_appear_here')" />
+            <x-center-empty-state icon="banknotes" :title="__('common.no_agreements_yet')" :description="__('donors.agreements_signed_by_this_donor_will_appear_here')" />
             @can('funding-agreements.create')
                 <div class="mt-4 flex justify-center">
                     <x-button variant="primary" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-button>

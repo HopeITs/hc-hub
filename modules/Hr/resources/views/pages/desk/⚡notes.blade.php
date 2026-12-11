@@ -140,7 +140,7 @@ new class extends Component {
         @enderror
 
         @if ($empty)
-            <x-ui.empty-state icon="document-text" :heading="__('hr_desk.cards.notes.empty')" />
+            <x-center-empty-state icon="document-text" :title="__('hr_desk.cards.notes.empty')" />
         @else
             <div class="dk-todo-scroll">
                 <ul class="dk-todo-list" aria-label="{{ __('hr_desk.cards.notes.title') }}">

@@ -14,7 +14,7 @@
 @endphp
 
 @if ($this->contracts->isEmpty())
-    <x-ui.empty-state icon="document-text" :heading="__('hr_employees.contracts.none')" :body="$canEdit ? __('hr_employees.contracts.none_body') : null" />
+    <x-center-empty-state icon="document-text" :title="__('hr_employees.contracts.none')" :description="$canEdit ? __('hr_employees.contracts.none_body') : null" />
 @else
     <x-ui.data-table :caption="__('hr_employees.tabs.contracts')">
         <x-slot:head>

@@ -48,7 +48,7 @@
                 x-on:keydown.right.window="$wire.previewAdjacent(document.dir === 'rtl' ? -1 : 1)"{{ $marker ? "\n                data-preview" : '' }}
             >
                 @if (! $file->isStored())
-                    <x-ui.empty-state icon="eye-slash" :heading="__('reports.preview_not_available')" :body="__('reports.this_record_has_no_stored_file')" />
+                    <x-center-empty-state icon="eye-slash" :title="__('reports.preview_not_available')" :description="__('reports.this_record_has_no_stored_file')" />
                 @elseif ($file->type === \App\Enums\FileType::Pdf)
                     <iframe src="{{ $previewUrl }}#view=FitH" title="{{ $name }}" class="h-[75dvh] w-full border-0 bg-white" data-test="pdf-preview"></iframe>
                 @elseif ($file->isPreviewable())
@@ -81,14 +81,14 @@
                         </div>
 
                         <div x-show="status === 'error'" x-cloak class="flex-1">
-                            <x-ui.empty-state icon="exclamation-triangle" :heading="__('reports.preview_not_available')" :body="__('reports.this_file_could_not_be_previewed')">
+                            <x-center-empty-state icon="exclamation-triangle" :title="__('reports.preview_not_available')" :description="__('reports.this_file_could_not_be_previewed')">
                                 <x-slot:action>
                                     <a href="{{ $downloadUrl }}" class="inline-flex items-center gap-1.5 rounded-lg bg-primary dark:bg-brand dark:hover:bg-brand-hover px-3 py-2 text-sm font-semibold text-white hover:opacity-90">
                                         <flux:icon name="arrow-down-tray" variant="micro" class="size-4" />
                                         {{ __('common.download_name', ['name' => $name]) }}
                                     </a>
                                 </x-slot:action>
-                            </x-ui.empty-state>
+                            </x-center-empty-state>
                         </div>
 
                         <div x-show="status === 'ready'" x-cloak x-ref="canvas" class="min-h-0 flex-1 overflow-auto"></div>

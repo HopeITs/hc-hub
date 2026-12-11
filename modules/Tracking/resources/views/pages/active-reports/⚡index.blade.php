@@ -249,14 +249,14 @@ new #[Layout('layouts::desk'), Title('titles.active_reports')] class extends Com
     </x-slot:filters>
 
     @if ($this->rows->isEmpty())
-        <x-ui.empty-state icon="document-check" :heading="__('active_reports.none')" :body="__('active_reports.none_body')" />
+        <x-center-empty-state icon="document-check" :title="__('active_reports.none')" :description="__('active_reports.none_body')" />
     @elseif ($page->isEmpty())
         @if ($tab === 'needs' && $this->counts['needs'] === 0 && $this->filtered->isNotEmpty())
-            <x-ui.empty-state icon="check-circle" :heading="__('active_reports.none_needs')" :body="__('active_reports.none_needs_body')">
+            <x-center-empty-state icon="check-circle" :title="__('active_reports.none_needs')" :description="__('active_reports.none_needs_body')">
                 <x-button variant="quiet" size="sm" wire:click="$set('tab', 'all')">{{ __('active_reports.show_all') }}</x-button>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
-            <x-ui.empty-state icon="document-check" :heading="__('active_reports.no_matching')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+            <x-center-empty-state icon="document-check" :title="__('active_reports.no_matching')" :description="__('common.change_the_search_or_filters_and_try_again')" />
         @endif
     @else
         <x-ui.data-table :caption="__('titles.active_reports')" data-tour="active-reports-list">

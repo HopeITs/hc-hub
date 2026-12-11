@@ -7,7 +7,7 @@
         </x-slot:toolbar>
 
         @if ($resultGroups->isEmpty())
-            <x-ui.empty-state icon="chart-bar" :heading="__('common.no_targets_yet')" :body="__('annual_plans.indicator_targets_committed_in_this_plan_will_appear_here')" />
+            <x-center-empty-state icon="chart-bar" :title="__('common.no_targets_yet')" :description="__('annual_plans.indicator_targets_committed_in_this_plan_will_appear_here')" />
         @else
             {{-- Column headings, shown once for the whole table rather than per result group. --}}
             <div class="hidden border-b border-board-line bg-board-head px-4 py-2 @2xl/detail:grid @2xl/detail:grid-cols-[minmax(0,1fr)_7rem_8rem_6rem]">

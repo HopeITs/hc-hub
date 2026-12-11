@@ -205,18 +205,18 @@ new #[Layout('layouts::desk'), Title('titles.accounts')] class extends Component
         </x-slot:actions>
     
     @if (! $this->hasAnyAccount)
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="building-library"
-            :heading="__('accounts.no_accounts_yet')"
-            :body="__('accounts.open_the_first_account')"
+            :title="__('accounts.no_accounts_yet')"
+            :description="__('accounts.open_the_first_account')"
         />
     @elseif ($showsOverview)
         @include('tracking::pages.admin._accounts-overview')
     @elseif ($this->rows->isEmpty())
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="building-library"
-            :heading="__('accounts.no_matching_accounts')"
-            :body="__('common.change_the_search_or_filters_and_try_again')"
+            :title="__('accounts.no_matching_accounts')"
+            :description="__('common.change_the_search_or_filters_and_try_again')"
         />
     @else
         @include('tracking::pages.admin._accounts-register')

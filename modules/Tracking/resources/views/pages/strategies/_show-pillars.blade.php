@@ -40,7 +40,7 @@
     @endif
 
     @if ($groups['pillars'] === [])
-        <x-ui.empty-state icon="rectangle-group" :heading="$canManagePillars ? __('strategies.no_pillars_body_editor') : __('strategies.no_pillars_body_viewer')" />
+        <x-center-empty-state icon="rectangle-group" :title="$canManagePillars ? __('strategies.no_pillars_body_editor') : __('strategies.no_pillars_body_viewer')" />
     @else
         <div class="dk-pillars">
             @foreach ($groups['pillars'] as $group)
@@ -70,7 +70,7 @@
                     </header>
 
                     @if ($group['programs'] === [])
-                        <x-ui.empty-state icon="rectangle-group" :heading="__('strategies.pillar_no_programs')" />
+                        <x-center-empty-state icon="rectangle-group" :title="__('strategies.pillar_no_programs')" />
                     @else
                         <ul class="dk-sprows">
                             @foreach ($group['programs'] as $program)

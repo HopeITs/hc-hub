@@ -39,11 +39,11 @@
                             </span>
                         </button>
                     @empty
-                        <x-ui.empty-state icon="users" :heading="__('users.no_matching_users')" :body="__('users.change_the_search_or_role_filter_and_try_again')">
+                        <x-center-empty-state icon="users" :title="__('users.no_matching_users')" :description="__('users.change_the_search_or_role_filter_and_try_again')">
                             <x-slot:action>
                                 <x-button variant="primary" icon="arrow-path" wire:click="clearFilters" data-test="reset-user-filters">{{ __('common.reset_filters') }}</x-button>
                             </x-slot:action>
-                        </x-ui.empty-state>
+                        </x-center-empty-state>
                     @endforelse
                 </div>
 
@@ -138,7 +138,7 @@
                         @endcan
                     </form>
                 @else
-                    <x-ui.empty-state icon="user" :heading="__('access.select-employee')" :body="__('access.select-employee-help')" class="min-h-[clamp(22rem,55vh,38rem)] flex-1" />
+                    <x-center-empty-state icon="user" :title="__('access.select-employee')" :description="__('access.select-employee-help')" class="min-h-[clamp(22rem,55vh,38rem)] flex-1" />
                 @endif
             </x-card>
         </div>

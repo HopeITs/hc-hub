@@ -310,7 +310,7 @@ new #[Layout('layouts::desk'), Title('titles.report_templates')] class extends C
     @endif
 
     @if ($this->rows === [])
-        <x-ui.empty-state icon="clipboard-document-check" :heading="__('report_templates.queue.empty_heading')" :body="__('report_templates.queue.empty_body')" />
+        <x-center-empty-state icon="clipboard-document-check" :title="__('report_templates.queue.empty_heading')" :description="__('report_templates.queue.empty_body')" />
     @else
         <div class="mb-4 flex flex-wrap items-stretch gap-2" data-test="queue-focus-tabs">
             @foreach ($tabs as $tab)
@@ -347,11 +347,11 @@ new #[Layout('layouts::desk'), Title('titles.report_templates')] class extends C
     @endif
 
     @if ($this->rows !== [] && $rows === [])
-        <x-ui.empty-state icon="clipboard-document-check" :heading="__('desk.register.nothing_matches')" :body="__('report_templates.queue.empty_body')">
+        <x-center-empty-state icon="clipboard-document-check" :title="__('desk.register.nothing_matches')" :description="__('report_templates.queue.empty_body')">
             <x-slot:action>
                 <x-button variant="ghost" size="sm" wire:click="clearFilters" data-test="reset-filters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @elseif ($rows !== [])
         <x-ui.data-table
             :caption="__('titles.report_templates')"

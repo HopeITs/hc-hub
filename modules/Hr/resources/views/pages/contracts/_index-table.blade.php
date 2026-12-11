@@ -14,13 +14,13 @@
 @endphp
 
 @if ($contracts->isEmpty())
-    <x-ui.empty-state icon="document-text" :heading="__('hr_contracts.empty.heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_contracts.empty.body')">
+    <x-center-empty-state icon="document-text" :title="__('hr_contracts.empty.heading')" :description="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_contracts.empty.body')">
         @if ($hasFilters)
             <x-slot:action>
                 <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         @endif
-    </x-ui.empty-state>
+    </x-center-empty-state>
 @else
     <x-ui.data-table :caption="__('hr_contracts.titles.index')">
         <x-slot:head>

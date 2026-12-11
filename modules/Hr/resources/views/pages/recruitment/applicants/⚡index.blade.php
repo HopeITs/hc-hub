@@ -384,7 +384,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
         @endif
 
         @if ($rows->isEmpty())
-            <x-ui.empty-state icon="users" :heading="$filtered || $campaign !== '' ? __('hr_recruitment.hub.no_matching') : __('hr_recruitment.hub.none')" />
+            <x-center-empty-state icon="users" :title="$filtered || $campaign !== '' ? __('hr_recruitment.hub.no_matching') : __('hr_recruitment.hub.none')" />
         @else
             <x-ui.data-table :caption="__('hr_recruitment.hub.titles.applicants')" loading-target="search,campaign,status,city,source,cv,match,previous,tag,flagType,flagCategory,endorsement,evaluation,from,to,sortBy,gotoPage,nextPage,previousPage,clearFilters">
                 <x-slot:head>

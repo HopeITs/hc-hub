@@ -251,11 +251,11 @@ new #[Layout('layouts::desk'), Title('media_requests_lists.board.title')] class 
     </x-slot:filters>
 
     @if ($hasFilters && $total === 0)
-        <x-ui.empty-state icon="inbox" :heading="__('desk.register.nothing_matches')" :body="__('common.change_the_search_or_filters_and_try_again')">
+        <x-center-empty-state icon="inbox" :title="__('desk.register.nothing_matches')" :description="__('common.change_the_search_or_filters_and_try_again')">
             <x-slot:action>
                 <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <x-desk.board data-test="media-board">
             @foreach ($columns as $columnKey => $cards)

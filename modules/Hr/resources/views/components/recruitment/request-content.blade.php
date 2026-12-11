@@ -142,5 +142,5 @@
         </dl>
     </x-card>
 @elseif (! $version)
-    <x-ui.empty-state :heading="__('hr_recruitment.no_versions')" />
+    <x-center-empty-state :title="__('hr_recruitment.no_versions')" />
 @endif

@@ -190,7 +190,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.center')] class extends
         @foreach ([['title' => __('hr_settings.centers.by_contract_type'), 'rows' => $this->byContractType, 'key' => 'type'], ['title' => __('hr_settings.centers.by_program'), 'rows' => $this->byProgram, 'key' => 'program']] as $group)
             <x-card flush :title="$group['title']" wire:key="center-group-{{ $group['key'] }}">
                 @if ($group['rows'] === [])
-                    <x-ui.empty-state icon="users" :heading="__('hr_settings.people.none')" class="min-h-40!" />
+                    <x-center-empty-state icon="users" :title="__('hr_settings.people.none')" class="min-h-40!" />
                 @else
                     <ul class="divide-y divide-panel-border">
                         @foreach ($group['rows'] as $name => $count)

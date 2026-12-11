@@ -33,7 +33,7 @@
         </x-slot:toolbar>
 
         @if ($assignments->isEmpty())
-            <x-ui.empty-state icon="users" :heading="$filtering ? __('hr_settings.no_matches') : __('hr_settings.people.none')" class="min-h-40!" />
+            <x-center-empty-state icon="users" :title="$filtering ? __('hr_settings.no_matches') : __('hr_settings.people.none')" class="min-h-40!" />
         @else
             <ul class="divide-y divide-panel-border">
                 @foreach ($assignments as $assignment)

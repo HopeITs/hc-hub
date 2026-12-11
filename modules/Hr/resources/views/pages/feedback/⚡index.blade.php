@@ -137,7 +137,7 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.feedback')] class
             </div>
 
             @if ($notes->isEmpty())
-                <x-ui.empty-state icon="chat-bubble-left-right" :heading="__('hr_communications.feedback.none')" />
+                <x-center-empty-state icon="chat-bubble-left-right" :title="__('hr_communications.feedback.none')" />
             @else
                 <x-ui.data-table :caption="__('hr_communications.feedback.received')">
                     <x-slot:head>

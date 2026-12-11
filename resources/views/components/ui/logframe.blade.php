@@ -116,9 +116,9 @@
     </header>
 
     @if ($chain['isEmpty'])
-        <x-ui.empty-state icon="share" :heading="__('results_framework.chain_empty_heading')" :body="isset($start) ? __('results_framework.chain_empty_body_editor') : __('results_framework.chain_empty_body_viewer')">
+        <x-center-empty-state icon="share" :title="__('results_framework.chain_empty_heading')" :description="isset($start) ? __('results_framework.chain_empty_body_editor') : __('results_framework.chain_empty_body_viewer')">
             <x-slot:action>{{ $start ?? '' }}</x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <div class="space-y-8 bg-ground px-4 py-6 @3xl/detail:px-8 print:bg-transparent print:px-0" wire:loading.class="opacity-60" wire:target="chainIndicator, chainCenter, chainDonor, resetChainFilters">
             @if ($chain['tree'] === [] && $chain['crossCutting'] === [])

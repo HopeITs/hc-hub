@@ -493,10 +493,9 @@
 }
 
 /*
- * 7. Card and empty state. The card is x-card itself (phase 8 folded x-ui.panel into it), so only its dark
- *    shadow and the table head are left here. The empty state (hc-hr's x-center-empty-state)
- *    is a dashed card with a bare ink-3 icon, one bold line and one action; inside a panel it sits inset
- *    so the dashed edge never doubles the panel's own.
+ * 7. Card and empty state. Both are hc-hr's own components (x-card, x-center-empty-state; phase 8 folded
+ *    x-ui.panel and x-ui.empty-state into them). Left here: the card's dark shadow, the table head, and the
+ *    empty box's inset inside a card, so its dashed edge never doubles the card's own.
  */
 @layer utilities {
     /* The shadow-e1 utility bakes in the light value; in dark it takes hc-hr's deeper one. */
@@ -513,36 +512,8 @@
         color: var(--color-ink-2);
     }
 
-    .ui-hr [data-ui-empty] {
-        border: 1.5px dashed var(--color-line-strong);
-        border-radius: var(--radius-surface);
-        background-color: var(--color-card);
-    }
-
     .ui-hr [data-panel] [data-ui-empty] {
         margin: 16px;
-    }
-
-    .ui-hr [data-ui-empty-icon] {
-        border-width: 0;
-        background-color: transparent;
-        color: var(--color-ink-3);
-    }
-
-    .ui-hr [data-ui-empty-icon] > svg {
-        width: 2.25rem;
-        height: 2.25rem;
-    }
-
-    .ui-hr [data-ui-empty-heading] {
-        color: var(--color-ink);
-        font-size: var(--text-h4);
-        font-weight: 700;
-    }
-
-    .ui-hr [data-ui-empty-body] {
-        color: var(--color-ink-2);
-        font-size: var(--text-body);
     }
 }
 

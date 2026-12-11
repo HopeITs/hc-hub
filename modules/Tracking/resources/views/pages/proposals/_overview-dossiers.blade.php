@@ -6,7 +6,7 @@
             </div>
 
             @if ($this->proposals->isEmpty())
-                <x-ui.empty-state icon="document-text" :heading="__('proposals.no_matching_proposals')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+                <x-center-empty-state icon="document-text" :title="__('proposals.no_matching_proposals')" :description="__('common.change_the_search_or_filters_and_try_again')" />
             @else
                 <div class="-mx-3 mt-2">
                     @foreach ($this->proposals as $proposal)

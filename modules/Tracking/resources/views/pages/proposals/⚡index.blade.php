@@ -338,7 +338,7 @@ new #[Layout('layouts::desk'), Title('titles.proposals')] class extends Componen
     @if ($this->focus !== '')
         @include('tracking::pages.proposals._index-change-requests')
     @elseif (! $this->hasAnyProposal)
-        <x-ui.empty-state icon="document-text" :heading="__('proposals.no_proposals_yet')" :body="__('proposals.add_the_first_proposal_to_open_the_pipeline')" />
+        <x-center-empty-state icon="document-text" :title="__('proposals.no_proposals_yet')" :description="__('proposals.add_the_first_proposal_to_open_the_pipeline')" />
     @elseif ($showsOverview)
         @include('tracking::pages.proposals._overview')
     @elseif ($view === 'board')
@@ -346,7 +346,7 @@ new #[Layout('layouts::desk'), Title('titles.proposals')] class extends Componen
     @elseif ($view === 'calendar')
         <x-desk.month-calendar :month="$this->calendarMonthStart()->toDateString()" :items="$this->calendarItems" />
     @elseif ($this->rows->isEmpty())
-        <x-ui.empty-state icon="document-text" :heading="__('proposals.no_matching_proposals')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+        <x-center-empty-state icon="document-text" :title="__('proposals.no_matching_proposals')" :description="__('common.change_the_search_or_filters_and_try_again')" />
     @else
         @include('tracking::pages.proposals._index-register')
     @endif

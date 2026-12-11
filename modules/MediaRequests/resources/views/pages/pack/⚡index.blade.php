@@ -272,7 +272,7 @@ new #[Layout('layouts::desk'), Title('media_requests_reports.pack.title')] class
         </div>
         <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('media_requests_reports.pack.start') }}</p>
     @elseif ($files->isEmpty())
-        <x-ui.empty-state icon="magnifying-glass" :heading="__('media_requests_reports.pack.none')" />
+        <x-center-empty-state icon="magnifying-glass" :title="__('media_requests_reports.pack.none')" />
     @else
         <x-card flush :title="__('media_requests_reports.pack.pick')" :count="$files->count()">
             <ul class="divide-y divide-panel-border" data-test="pack-files">

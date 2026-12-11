@@ -256,11 +256,11 @@ new #[Layout('layouts::desk'), Title('titles.evidence_types')] class extends Com
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ $announcement }}</p>
 
     @if ($evidenceTypes->isEmpty())
-        <x-ui.empty-state icon="paper-clip" :heading="__('evidence_types.empty_heading')" :body="__('evidence_types.empty_body')">
+        <x-center-empty-state icon="paper-clip" :title="__('evidence_types.empty_heading')" :description="__('evidence_types.empty_body')">
             <x-slot:action>
                 <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-evidence-type">{{ __('evidence_types.add_evidence_type') }}</x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         @include('tracking::pages.admin._evidence-types-list')
     @endif

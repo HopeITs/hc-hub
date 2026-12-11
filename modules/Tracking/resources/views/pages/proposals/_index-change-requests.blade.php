@@ -19,9 +19,9 @@
     <h2 id="change-queue-heading" class="sr-only">{{ __('proposals.change.queue_caption') }}</h2>
 
     @if ($changeQueue->isEmpty())
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="check-circle"
-            :heading="$this->focus === 'review' ? __('proposals.change.queue_empty_review') : __('proposals.change.queue_empty_approve')"
+            :title="$this->focus === 'review' ? __('proposals.change.queue_empty_review') : __('proposals.change.queue_empty_approve')"
         />
     @else
         <ul class="divide-y divide-secondary-soft overflow-hidden rounded-xl border border-secondary-soft bg-white dark:divide-line dark:border-line dark:bg-surface-1">

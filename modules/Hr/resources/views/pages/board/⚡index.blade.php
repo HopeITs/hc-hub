@@ -294,7 +294,7 @@ new #[Layout('layouts::desk'), Title('hr_board.title')] class extends Component 
                     </x-card>
                 </a>
             @empty
-                <x-ui.empty-state icon="magnifying-glass" :heading="__('hr_board.search.none')" />
+                <x-center-empty-state icon="magnifying-glass" :title="__('hr_board.search.none')" />
             @endforelse
         </section>
     @endif

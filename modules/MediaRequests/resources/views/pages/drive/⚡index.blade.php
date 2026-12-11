@@ -254,7 +254,7 @@ new #[Layout('layouts::desk'), Title('media_requests_drive.title')] class extend
 
     @if ($this->searching)
         @if ($this->found->isEmpty())
-            <x-ui.empty-state icon="inbox" :heading="__('media_requests_drive.none')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+            <x-center-empty-state icon="inbox" :title="__('media_requests_drive.none')" :description="__('common.change_the_search_or_filters_and_try_again')" />
         @else
             <ul class="grid gap-3 @lg:grid-cols-3" data-test="drive-found">
                 @foreach ($this->found as $found)
@@ -280,7 +280,7 @@ new #[Layout('layouts::desk'), Title('media_requests_drive.title')] class extend
         </div>
     @else
         @if ($this->folders->isEmpty())
-            <x-ui.empty-state icon="inbox" :heading="__('media_requests_drive.none')" :body="__('media_requests_drive.none_body')" />
+            <x-center-empty-state icon="inbox" :title="__('media_requests_drive.none')" :description="__('media_requests_drive.none_body')" />
         @else
             <ul class="grid gap-3 @lg:grid-cols-3" data-test="drive-folders">
                 @foreach ($this->folders as $folder)

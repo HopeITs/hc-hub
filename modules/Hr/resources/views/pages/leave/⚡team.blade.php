@@ -120,9 +120,9 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.team')] class extends Comp
 
     @if ($requests->isEmpty())
         @if ($search === '' && $status === '' && ! $upcoming)
-            <x-ui.empty-state icon="sun" :heading="__('hr_leave.ui.no_team_requests')" :body="__('hr_leave.ui.no_team_requests_body')" />
+            <x-center-empty-state icon="sun" :title="__('hr_leave.ui.no_team_requests')" :description="__('hr_leave.ui.no_team_requests_body')" />
         @else
-            <x-ui.empty-state icon="sun" :heading="__('hr_leave.ui.no_matching')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+            <x-center-empty-state icon="sun" :title="__('hr_leave.ui.no_matching')" :description="__('common.change_the_search_or_filters_and_try_again')" />
         @endif
     @else
         @include('hr::pages.leave._requests-table', ['requests' => $requests, 'showEmployee' => true, 'mine' => false])

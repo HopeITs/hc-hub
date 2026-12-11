@@ -191,7 +191,7 @@
                             </section>
                         @endforeach
 
-                        <x-ui.empty-state icon="calendar" :heading="__('tasks.calendar_no_tasks_on_day')" x-show="! {{ Js::from($daysWithTasks->map->toDateString()->values()) }}.includes(selected)" x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" @if ($daysWithTasks->contains(fn ($day) => $day->toDateString() === $agendaDefault)) x-cloak @endif>
+                        <x-center-empty-state icon="calendar" :title="__('tasks.calendar_no_tasks_on_day')" x-show="! {{ Js::from($daysWithTasks->map->toDateString()->values()) }}.includes(selected)" x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" @if ($daysWithTasks->contains(fn ($day) => $day->toDateString() === $agendaDefault)) x-cloak @endif>
                             @can('create', Modules\Tracking\Models\Task::class)
                                 <x-slot:action>
                                     <x-button variant="primary" :loading="false" type="button" size="sm" icon="plus" x-on:click="$wire.openCreateDrawer(selected)" data-test="task-calendar-agenda-add">
@@ -199,7 +199,7 @@
                                     </x-button>
                                 </x-slot:action>
                             @endcan
-                        </x-ui.empty-state>
+                        </x-center-empty-state>
                     </div>
                 </div>
             @else
@@ -342,11 +342,11 @@
                             @endif
                         </article>
                     @empty
-                        <x-ui.empty-state icon="inbox" :heading="__('tasks.drop_a_task_here_to_unschedule_it')" />
+                        <x-center-empty-state icon="inbox" :title="__('tasks.drop_a_task_here_to_unschedule_it')" />
                     @endforelse
 
                     @if ($unscheduled->count() > 1)
-                        <x-ui.empty-state icon="magnifying-glass" :heading="__('tasks.calendar_no_unscheduled_match')" style="order: 99999" x-show="q.trim() !== '' && ! [...$refs.unscheduledList.querySelectorAll('[data-search]')].some((el) => matches(el))" x-cloak />
+                        <x-center-empty-state icon="magnifying-glass" :title="__('tasks.calendar_no_unscheduled_match')" style="order: 99999" x-show="q.trim() !== '' && ! [...$refs.unscheduledList.querySelectorAll('[data-search]')].some((el) => matches(el))" x-cloak />
                     @endif
                 </div>
 

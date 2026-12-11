@@ -276,10 +276,10 @@ new class extends Component {
     </div>
 
     @if ($rows->isEmpty())
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="rectangle-stack"
-            :heading="trim($search) === '' ? __('hr_settings.empty_heading') : __('hr_settings.no_matches')"
-            :body="trim($search) === '' ? __('hr_settings.empty_body') : __('common.change_the_search_and_try_again')"
+            :title="trim($search) === '' ? __('hr_settings.empty_heading') : __('hr_settings.no_matches')"
+            :description="trim($search) === '' ? __('hr_settings.empty_body') : __('common.change_the_search_and_try_again')"
             class="rounded-panel border border-panel-border"
         />
     @else

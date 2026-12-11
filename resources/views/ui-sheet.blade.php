@@ -152,14 +152,14 @@
             {{-- Empty state --}}
             <div data-ui-section="empty">
                 <h2 class="{{ $h2 }} mb-3">Empty state</h2>
-                <x-ui.empty-state icon="users" heading="No requests yet" body="Requests you send appear here.">
+                <x-center-empty-state icon="users" title="No requests yet" description="Requests you send appear here.">
                     <x-slot:action>
                         <x-button :loading="false" variant="primary" size="icon" icon="plus" label="Add"  />
                     </x-slot:action>
-                </x-ui.empty-state>
+                </x-center-empty-state>
                 <h2 class="{{ $h2 }} mb-3 mt-6">Empty state in a panel</h2>
                 <x-card flush title="Requests">
-                    <x-ui.empty-state icon="inbox" heading="Nothing here yet" body="New requests appear here." />
+                    <x-center-empty-state icon="inbox" title="Nothing here yet" description="New requests appear here." />
                 </x-card>
             </div>
         </div>

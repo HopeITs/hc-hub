@@ -138,7 +138,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicant')] cla
             @forelse ($applications as $application)
                 @include('hr::pages.recruitment.applicants._show-application', ['application' => $application, 'state' => $profile['per'][$application->id], 'open' => $loop->first])
             @empty
-                <x-card flush><x-ui.empty-state icon="document-text" :heading="__('hr_recruitment.applicant_ui.no_applications')" /></x-card>
+                <x-card flush><x-center-empty-state icon="document-text" :title="__('hr_recruitment.applicant_ui.no_applications')" /></x-card>
             @endforelse
 
             {{-- Files with no application behind them: a talent-pool record, or an application since removed. --}}

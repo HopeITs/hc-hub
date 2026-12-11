@@ -391,17 +391,17 @@ new #[Layout('layouts::desk'), Title('titles.projects')] class extends Component
 
     @if ($projects->isEmpty())
         <x-card flush>
-            <x-ui.empty-state
+            <x-center-empty-state
                 icon="rectangle-stack"
-                :heading="$filtersAreActive ? __('projects.no_matching_projects') : __('common.no_projects_yet')"
-                :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('projects.appear_when_a_proposal_is_approved')"
+                :title="$filtersAreActive ? __('projects.no_matching_projects') : __('common.no_projects_yet')"
+                :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('projects.appear_when_a_proposal_is_approved')"
             >
                 <x-slot:action>
                     @if ($filtersAreActive)
                         <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                     @endif
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         </x-card>
     @else
         <div class="flex flex-col gap-4 transition-opacity motion-reduce:transition-none" wire:loading.class="opacity-60" wire:target="{{ $loadingTargets }}">

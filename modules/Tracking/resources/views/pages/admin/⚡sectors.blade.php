@@ -267,13 +267,13 @@ new #[Layout('layouts::desk'), Title('titles.sectors')] class extends Component 
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ $announcement }}</p>
 
     @if ($sectors->isEmpty())
-        <x-ui.empty-state icon="squares-2x2" :heading="__('sectors.empty_heading')" :body="__('sectors.empty_body')">
+        <x-center-empty-state icon="squares-2x2" :title="__('sectors.empty_heading')" :description="__('sectors.empty_body')">
             @if ($canManage)
                 <x-slot:action>
                     <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-sector">{{ __('sectors.add_sector') }}</x-button>
                 </x-slot:action>
             @endif
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         @include('tracking::pages.admin._sectors-list')
     @endif

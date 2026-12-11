@@ -157,13 +157,13 @@ new #[Layout('layouts::desk'), Title('titles.waiting')] class extends Component 
     </x-slot:filters>
 
     @if ($rows->isEmpty())
-        <x-ui.empty-state icon="inbox" :heading="$filtered ? __('waiting.empty_filtered') : __('waiting.empty')">
+        <x-center-empty-state icon="inbox" :title="$filtered ? __('waiting.empty_filtered') : __('waiting.empty')">
             @if ($filtered)
                 <x-slot:action>
                     <x-button variant="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <x-ui.data-table :caption="__('titles.waiting')">
             <x-slot:head>

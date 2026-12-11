@@ -372,7 +372,7 @@ new #[Layout('layouts::desk'), Title('hr_entitlements.title')] class extends Com
     @endif
 
     @if ($items->isEmpty())
-        <x-ui.empty-state icon="key" :heading="__('hr_entitlements.empty')" :body="__('hr_entitlements.empty_help')" />
+        <x-center-empty-state icon="key" :title="__('hr_entitlements.empty')" :description="__('hr_entitlements.empty_help')" />
     @else
         <ul class="flex flex-col gap-3" data-entitlement-list>
             @foreach ($items as $entry)

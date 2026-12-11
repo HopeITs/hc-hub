@@ -243,13 +243,13 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.index')] class extends
     </x-slot:actions>
 
     @if ($positions->isEmpty())
-        <x-ui.empty-state icon="briefcase" :heading="__('hr_positions.empty.heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_positions.empty.body')">
+        <x-center-empty-state icon="briefcase" :title="__('hr_positions.empty.heading')" :description="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('hr_positions.empty.body')">
             @if ($hasFilters)
                 <x-slot:action>
                     <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
             @endif
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         @php
             $muted = 'text-secondary-medium dark:text-ink-muted';

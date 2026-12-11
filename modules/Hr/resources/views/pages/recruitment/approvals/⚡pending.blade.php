@@ -179,9 +179,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.approvals')] cla
 
     @if ($rows->isEmpty())
         @if ($filtered)
-            <x-ui.empty-state icon="magnifying-glass" :heading="__('hr_recruitment.hub.no_matching')" :body="__('hr_recruitment.hub.change_filters')" />
+            <x-center-empty-state icon="magnifying-glass" :title="__('hr_recruitment.hub.no_matching')" :description="__('hr_recruitment.hub.change_filters')" />
         @else
-            <x-ui.empty-state icon="check-circle" :heading="__('hr_recruitment.workflow_ui.empty_title')" :body="__('hr_recruitment.workflow_ui.empty_message')" />
+            <x-center-empty-state icon="check-circle" :title="__('hr_recruitment.workflow_ui.empty_title')" :description="__('hr_recruitment.workflow_ui.empty_message')" />
         @endif
     @else
         <x-ui.data-table loading-target="search,type,step,city,toggleDirection,gotoPage,nextPage,previousPage" :caption="__('hr_recruitment.hub.titles.approvals')">

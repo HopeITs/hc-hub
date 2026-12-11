@@ -18,17 +18,17 @@
         </div>
 
         @if ($this->targets->isEmpty())
-            <x-ui.empty-state
+            <x-center-empty-state
                 icon="chart-bar"
-                :heading="$filtersAreActive ? __('targets.no_matching_targets') : __('common.no_targets_yet')"
-                :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('targets.commit_the_first_target_in_an_annual_plan_or_a_proposal')"
+                :title="$filtersAreActive ? __('targets.no_matching_targets') : __('common.no_targets_yet')"
+                :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('targets.commit_the_first_target_in_an_annual_plan_or_a_proposal')"
             >
                 <x-slot:action>
                     @if ($filtersAreActive)
                         <x-button variant="primary" icon="arrow-path" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-button>
                     @endif
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             <div class="flex flex-col gap-10 pt-6 transition-opacity duration-200" wire:loading.class="opacity-50" wire:target="search,sourceType,location,period,donor,program,year,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
                 @foreach ($groups as $resultId => $groupTargets)

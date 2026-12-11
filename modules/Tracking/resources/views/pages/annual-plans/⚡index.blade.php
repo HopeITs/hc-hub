@@ -130,16 +130,16 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
     </div>
 
     @if ($yearColumns === [])
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="calendar-days"
-            :heading="__('common.no_annual_plans_yet')"
-            :body="__('annual_plans.once_a_program_has_an_annual_plan_its_fiscal_years_appear_he')"
+            :title="__('common.no_annual_plans_yet')"
+            :description="__('annual_plans.once_a_program_has_an_annual_plan_its_fiscal_years_appear_he')"
             class="rounded-panel border border-panel-border"
         >
             <x-slot:action>
                 @can('create', Modules\Tracking\Models\AnnualPlan::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openCreateModal">{{ __('annual_plans.new_annual_plan') }}</x-button>@endcan
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         @php
             // The arc is plotted in its own coordinate space; every marker,

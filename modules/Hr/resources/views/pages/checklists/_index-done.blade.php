@@ -9,15 +9,15 @@
 @endphp
 
 @if ($this->departmentContext === null)
-    <x-ui.empty-state icon="building-office-2" :heading="__('hr_checklists.empty.done_no_department_heading')" :body="__('hr_checklists.empty.done_no_department_body')" />
+    <x-center-empty-state icon="building-office-2" :title="__('hr_checklists.empty.done_no_department_heading')" :description="__('hr_checklists.empty.done_no_department_body')" />
 @elseif ($rows->isEmpty())
-    <x-ui.empty-state icon="clipboard-document-check" :heading="$filtersActive ? __('hr_checklists.empty.no_matching') : __('hr_checklists.empty.done_heading')" :body="$filtersActive ? __('common.change_the_search_or_filters_and_try_again') : __('hr_checklists.empty.done_body')">
+    <x-center-empty-state icon="clipboard-document-check" :title="$filtersActive ? __('hr_checklists.empty.no_matching') : __('hr_checklists.empty.done_heading')" :description="$filtersActive ? __('common.change_the_search_or_filters_and_try_again') : __('hr_checklists.empty.done_body')">
         @if ($filtersActive)
             <x-slot:action>
                 <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
             </x-slot:action>
         @endif
-    </x-ui.empty-state>
+    </x-center-empty-state>
 @else
     <x-ui.data-table :caption="__('hr_checklists.lists.done')">
         <x-slot:head>

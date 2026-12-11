@@ -318,17 +318,17 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
     <div class="relative" wire:loading.delay.attr="aria-busy" wire:target="search,program,donor,result,level,measure,rag,focus,clearFilters,gotoPage,nextPage,previousPage" data-loading-region>
     @if ($paged->isEmpty())
         <x-card flush>
-            <x-ui.empty-state
+            <x-center-empty-state
                 icon="chart-bar"
-                :heading="$filtersAreActive ? __('indicators.no_matching_indicators') : __('indicators.no_indicators_yet')"
-                :body="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('indicators.add_the_first_indicator_against_a_result')"
+                :title="$filtersAreActive ? __('indicators.no_matching_indicators') : __('indicators.no_indicators_yet')"
+                :description="$filtersAreActive ? __('common.change_the_search_or_filters_and_try_again') : __('indicators.add_the_first_indicator_against_a_result')"
             >
                 <x-slot:action>
                     @if ($filtersAreActive || auth()->user()->can('indicators.create'))<x-button variant="primary" :icon="$filtersAreActive ? 'arrow-path' : 'plus'" wire:click="{{ $filtersAreActive ? 'clearFilters' : 'openCreateModal' }}">
                         {{ $filtersAreActive ? __('common.reset_filters') : __('indicators.add_indicator') }}
                     </x-button>@endif
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         </x-card>
     @else
         @include('tracking::pages.indicators._index-list')

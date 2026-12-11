@@ -422,11 +422,11 @@ new #[Layout('layouts::desk'), Title('titles.donors')] class extends Component {
     @include('tracking::pages.donors._pending-requests')
 
     @if (! $this->hasAnyDonor)
-        <x-ui.empty-state icon="building-library" :heading="__('donors.no_donors_yet')" :body="__('donors.add_the_first_donor')" />
+        <x-center-empty-state icon="building-library" :title="__('donors.no_donors_yet')" :description="__('donors.add_the_first_donor')" />
     @elseif ($showsOverview)
         @include('tracking::pages.donors._overview')
     @elseif ($this->rows->isEmpty())
-        <x-ui.empty-state icon="building-library" :heading="__('donors.no_matching_donors')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+        <x-center-empty-state icon="building-library" :title="__('donors.no_matching_donors')" :description="__('common.change_the_search_or_filters_and_try_again')" />
     @else
         @include('tracking::pages.donors._index-register')
     @endif

@@ -462,7 +462,7 @@ new #[Layout('layouts::desk'), Title('hr_employees.titles.archives')] class exte
     @endif
 
     @if ($this->folders->isEmpty() && $this->files->isEmpty())
-        <x-ui.empty-state icon="folder" :heading="$current === null ? __('hr_employees.archives.empty_heading') : __('hr_employees.archives.empty_files')" :body="$current === null ? __('hr_employees.archives.empty_body') : __('hr_employees.archives.allowed')" />
+        <x-center-empty-state icon="folder" :title="$current === null ? __('hr_employees.archives.empty_heading') : __('hr_employees.archives.empty_files')" :description="$current === null ? __('hr_employees.archives.empty_body') : __('hr_employees.archives.allowed')" />
     @else
         @include('hr::pages.employees._archives-list')
     @endif

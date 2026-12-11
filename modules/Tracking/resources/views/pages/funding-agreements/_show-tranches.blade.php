@@ -9,7 +9,7 @@
 
             @if ($journeys === [])
                 <div class="mt-6">
-                    <x-ui.empty-state class="rtl:[&_svg]:-scale-x-100" icon="arrow-right-circle" :heading="__('funding_agreements.no_tranches_scheduled')" :body="__('funding_agreements.payments_scheduled_under_this_agreement_will_appear_here')" />
+                    <x-center-empty-state class="rtl:[&_svg]:-scale-x-100" icon="arrow-right-circle" :title="__('funding_agreements.no_tranches_scheduled')" :description="__('funding_agreements.payments_scheduled_under_this_agreement_will_appear_here')" />
                 </div>
             @else
                 <x-tracking::funding.tranche-table class="mt-4" :transfers="$this->transfers" :caption="__('funding_agreements.tranches_of_name', ['name' => \App\Support\Bidi::isolate($donor->name.' · '.$proposal->name)])" editable />

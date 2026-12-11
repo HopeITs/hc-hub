@@ -2,10 +2,10 @@
 @use('Modules\Tracking\Enums\MonthlyReportStatus')
 <x-card flush>
     @if ($this->filteredQueue->isEmpty())
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="check-badge"
-            :heading="$filtersAreActive ? __('monthly_reports.empty_filtered') : __('monthly_reports.empty_validate')"
-            :body="$filtersAreActive ? __('common.change_the_filters_and_try_again') : __('monthly_reports.empty_validate_body')"
+            :title="$filtersAreActive ? __('monthly_reports.empty_filtered') : __('monthly_reports.empty_validate')"
+            :description="$filtersAreActive ? __('common.change_the_filters_and_try_again') : __('monthly_reports.empty_validate_body')"
         />
     @else
         <div class="divide-y divide-secondary-soft dark:divide-line">

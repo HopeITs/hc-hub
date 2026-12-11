@@ -240,7 +240,7 @@ new #[Layout('layouts::desk'), Title('media_requests_proofreader.title')] class 
             <p class="px-4 pt-3 type-meta text-secondary-medium dark:text-ink-muted">{{ __('media_requests_proofreader.history.lead', ['n' => \Modules\MediaRequests\Models\MediaProofread::KEEP]) }}</p>
 
             @if ($this->history->isEmpty())
-                <x-ui.empty-state icon="inbox" :heading="__('media_requests_proofreader.history.empty')" :body="__('media_requests_proofreader.history.empty_body')" />
+                <x-center-empty-state icon="inbox" :title="__('media_requests_proofreader.history.empty')" :description="__('media_requests_proofreader.history.empty_body')" />
             @else
                 <ul class="divide-y divide-panel-border" data-test="proofreader-history">
                     @foreach ($this->history as $saved)

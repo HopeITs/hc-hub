@@ -66,7 +66,7 @@ new class extends Component {
         </x-slot:toolbar>
 
         @if ($this->subjectTasks->isEmpty())
-            <x-ui.empty-state icon="clipboard-document-list" :heading="__('tasks.subject_tasks_empty')" />
+            <x-center-empty-state icon="clipboard-document-list" :title="__('tasks.subject_tasks_empty')" />
         @else
             <ul class="divide-y divide-secondary-soft dark:divide-line">
                 @foreach ($this->subjectTasks as $subjectTask)

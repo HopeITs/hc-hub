@@ -469,7 +469,7 @@ new class extends Component {
         @if ($searching)
             {{-- Search: a flat list of the people found, each with their chain; a click opens their team, or the team they sit in. --}}
             @if ($matches === [] && $unassigned === [])
-                <x-ui.empty-state icon="magnifying-glass" :heading="__('users.supervision_no_match')" />
+                <x-center-empty-state icon="magnifying-glass" :title="__('users.supervision_no_match')" />
             @else
                 <p class="mb-2 text-xs font-semibold text-secondary-medium dark:text-ink-muted">{{ trans_choice('users.supervision_results', count($matches) + count($unassigned), ['count' => count($matches) + count($unassigned)]) }}</p>
                 <div class="grid gap-2 @xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
@@ -502,10 +502,10 @@ new class extends Component {
                 </div>
             @endif
         @elseif ($roots === [] && $unassigned === [])
-            <x-ui.empty-state
+            <x-center-empty-state
                 icon="users"
-                :heading="$source !== 'all' ? __('users.supervision_no_match') : __('users.supervision_empty')"
-                :body="$source !== 'all' ? null : __('users.supervision_empty_body')"
+                :title="$source !== 'all' ? __('users.supervision_no_match') : __('users.supervision_empty')"
+                :description="$source !== 'all' ? null : __('users.supervision_empty_body')"
             />
         @else
             {{-- Breadcrumb --}}

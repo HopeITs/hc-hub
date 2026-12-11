@@ -194,7 +194,7 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
             };
         @endphp
         <x-card flush>
-            <x-ui.empty-state icon="clipboard-document-check" :heading="$emptyHeading" :body="$emptyBody">
+            <x-center-empty-state icon="clipboard-document-check" :title="$emptyHeading" :description="$emptyBody">
                 <x-slot:action>
                     @if ($filtersAreActive)
                         <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
@@ -204,7 +204,7 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
                         <x-button size="sm" variant="primary" icon="plus" wire:click="openCreateDrawer">{{ __('tasks.add_task') }}</x-button>
                     @endif
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         </x-card>
     @else
         @switch ($view)

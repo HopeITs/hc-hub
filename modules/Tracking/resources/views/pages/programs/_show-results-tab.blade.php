@@ -55,13 +55,13 @@
     </header>
 
     @if ($chain['isEmpty'])
-        <x-ui.empty-state icon="share" :heading="__('results_framework.chain_empty_heading')" :body="auth()->user()?->can('results.create') ? __('results_framework.chain_empty_body_editor') : __('results_framework.chain_empty_body_viewer')">
+        <x-center-empty-state icon="share" :title="__('results_framework.chain_empty_heading')" :description="auth()->user()?->can('results.create') ? __('results_framework.chain_empty_body_editor') : __('results_framework.chain_empty_body_viewer')">
             <x-slot:action>
                 @can('results.create')
                     <x-button variant="primary" icon="plus" :href="route('results.index')" wire:navigate>{{ __('results_framework.chain_start') }}</x-button>
                 @endcan
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         {{-- 2. Stat cards that are also the indicator filters; clicking the active one goes back to all. --}}
         <div @class(['dk-ptk-cards', 'dk-prog-chips-off' => $board['searching']]) role="group" aria-label="{{ __('programs.results_filters') }}">

@@ -272,7 +272,7 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
     </x-slot:filters>
 
     @if ($rows->isEmpty())
-        <x-ui.empty-state icon="newspaper" :heading="$this->hasFilters() ? __('hr_news.list.empty_filtered') : __('hr_news.list.empty')">
+        <x-center-empty-state icon="newspaper" :title="$this->hasFilters() ? __('hr_news.list.empty_filtered') : __('hr_news.list.empty')">
             <x-slot:action>
                 @if ($this->hasFilters())
                     <x-button variant="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
@@ -280,7 +280,7 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
                     <a href="{{ route('hr.news.create') }}" wire:navigate class="dk-btn dk-primary">{{ __('hr_news.list.create') }}</a>
                 @endif
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         <div wire:loading.class="opacity-50" wire:target="search, state, type, tag, resetFilters, previousPage, nextPage, gotoPage">
             <x-ui.data-table :caption="__('hr_news.titles.index')">

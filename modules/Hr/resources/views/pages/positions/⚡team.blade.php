@@ -252,7 +252,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.team')] class extends 
     </x-slot:actions>
 
     @if ($chart['roots'] === [])
-        <x-ui.empty-state icon="users" :heading="__('hr_positions.team.empty_heading')" :body="__('hr_positions.team.empty_body')" />
+        <x-center-empty-state icon="users" :title="__('hr_positions.team.empty_heading')" :description="__('hr_positions.team.empty_body')" />
     @else
         @include('hr::pages.positions._team-canvas')
     @endif

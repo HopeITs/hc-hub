@@ -354,20 +354,20 @@ new #[Layout('layouts::desk'), Title('titles.risk_library')] class extends Compo
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ $announcement }}</p>
 
     @if ($entries->isEmpty())
-        <x-ui.empty-state icon="shield-exclamation" :heading="__('risk_library.empty_heading')" :body="__('risk_library.empty_body')">
+        <x-center-empty-state icon="shield-exclamation" :title="__('risk_library.empty_heading')" :description="__('risk_library.empty_body')">
             <x-slot:action>
                 <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-risk-library-entry">{{ __('risk_library.add_entry') }}</x-button>
             </x-slot:action>
-        </x-ui.empty-state>
+        </x-center-empty-state>
     @else
         @include('tracking::pages.admin._risk-library-focus-bar')
 
         @if ($visibleEntries->isEmpty())
-            <x-ui.empty-state icon="shield-exclamation" :heading="__('risk_library.no_match')" :body="__('common.change_the_search_or_filters_and_try_again')">
+            <x-center-empty-state icon="shield-exclamation" :title="__('risk_library.no_match')" :description="__('common.change_the_search_or_filters_and_try_again')">
                 <x-slot:action>
                     <x-button variant="quiet" size="sm" wire:click="clearFilters" data-test="empty-reset-filters">{{ __('common.reset_filters') }}</x-button>
                 </x-slot:action>
-            </x-ui.empty-state>
+            </x-center-empty-state>
         @else
             @include('tracking::pages.admin._risk-library-list')
         @endif

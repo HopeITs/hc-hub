@@ -11,7 +11,7 @@
 @endphp
 
 @if ($listDays->isEmpty())
-    <x-ui.empty-state icon="calendar-days" :heading="__('hr_leave.calendar.empty')" />
+    <x-center-empty-state icon="calendar-days" :title="__('hr_leave.calendar.empty')" />
 @else
     <x-card flush as="ol" class="divide-y divide-secondary-soft dark:divide-line" data-calendar-list>
         @foreach ($listDays as $day)

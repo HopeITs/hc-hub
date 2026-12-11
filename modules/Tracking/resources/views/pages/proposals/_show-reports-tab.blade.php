@@ -17,7 +17,7 @@
             </div>
 
             @if ($this->reports->isEmpty())
-                <x-ui.empty-state icon="document-chart-bar" :heading="__('proposals.no_reports_yet')" :body="__('proposals.reports_on_this_proposal_s_targets_will_appear_here')" />
+                <x-center-empty-state icon="document-chart-bar" :title="__('proposals.no_reports_yet')" :description="__('proposals.reports_on_this_proposal_s_targets_will_appear_here')" />
             @else
                 @php
                     $today = \Carbon\CarbonImmutable::today();

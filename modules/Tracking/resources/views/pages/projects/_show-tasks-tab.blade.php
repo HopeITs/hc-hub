@@ -6,11 +6,11 @@
             </x-slot:toolbar>
 
             @if ($this->tasks->isEmpty())
-                <x-ui.empty-state icon="clipboard-document-list" :heading="__('common.no_tasks_yet')" :body="__('projects.tasks_raised_against_this_project_will_appear_here')">
+                <x-center-empty-state icon="clipboard-document-list" :title="__('common.no_tasks_yet')" :description="__('projects.tasks_raised_against_this_project_will_appear_here')">
                     <x-slot:action>
                         @can('create', Modules\Tracking\Models\Task::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openAddTaskModal">{{ __('tasks.add_task') }}</x-button>@endcan
                     </x-slot:action>
-                </x-ui.empty-state>
+                </x-center-empty-state>
             @else
                 @php
                     $taskDone = $this->tasks->where('status', TaskStatus::Done)->count();

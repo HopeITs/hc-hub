@@ -5,7 +5,7 @@
     $chronology and $arrivals.
 --}}
             @if ($this->deadlines === [])
-                <x-ui.empty-state icon="calendar-days" :heading="__('proposals.nothing_is_due')" :body="__('proposals.tranches_reports_tasks_and_end_dates_still_open_will_appear_here')" />
+                <x-center-empty-state icon="calendar-days" :title="__('proposals.nothing_is_due')" :description="__('proposals.tranches_reports_tasks_and_end_dates_still_open_will_appear_here')" />
             @else
                 @php
                     $deadlineGroups = collect($this->deadlines)->groupBy('state');

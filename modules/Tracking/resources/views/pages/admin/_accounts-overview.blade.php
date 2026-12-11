@@ -75,10 +75,10 @@
             </div>
 
     @if ($this->accounts->isEmpty())
-        <x-ui.empty-state
+        <x-center-empty-state
             icon="building-library"
-            :heading="$search !== '' || $state !== '' || $currencyFilter !== '' ? __('accounts.no_matching_accounts') : __('accounts.no_accounts_yet')"
-            :body="$search !== '' || $state !== '' || $currencyFilter !== '' ? __('common.change_the_search_or_filters_and_try_again') : __('accounts.open_the_first_account')"
+            :title="$search !== '' || $state !== '' || $currencyFilter !== '' ? __('accounts.no_matching_accounts') : __('accounts.no_accounts_yet')"
+            :description="$search !== '' || $state !== '' || $currencyFilter !== '' ? __('common.change_the_search_or_filters_and_try_again') : __('accounts.open_the_first_account')"
             class="rounded-panel border border-panel-border"
         />
     @else

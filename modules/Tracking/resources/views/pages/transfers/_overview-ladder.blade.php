@@ -1,10 +1,10 @@
         {{-- The ladder. --}}
         @if ($this->transfers->isEmpty())
-            <x-ui.empty-state
+            <x-center-empty-state
                 class="rtl:[&_svg]:-scale-x-100"
                 icon="arrow-right-circle"
-                :heading="__('transfers.no_matching_transfers')"
-                :body="__('common.change_the_search_or_filters_and_try_again')"
+                :title="__('transfers.no_matching_transfers')"
+                :description="__('common.change_the_search_or_filters_and_try_again')"
             />
         @else
             <ul class="divide-y divide-secondary-soft dark:divide-line">

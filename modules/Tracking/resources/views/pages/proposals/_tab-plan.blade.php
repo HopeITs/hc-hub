@@ -139,7 +139,7 @@
     {{-- The plan on a timeline --}}
     <x-card flush :title="__('department_tasks.plan_timeline')" :subtitle="__('department_tasks.plan_timeline_subtitle')" data-tour="proposal-plan-gantt">
         @if ($this->planGanttPayload['rows'] === [])
-            <x-ui.empty-state icon="chart-bar" :heading="__('gantt.nothing_to_plan')" :body="__('department_tasks.plan_timeline_empty')" />
+            <x-center-empty-state icon="chart-bar" :title="__('gantt.nothing_to_plan')" :description="__('department_tasks.plan_timeline_empty')" />
         @else
             <x-ui.gantt :payload="$this->planGanttPayload" :scope="'proposal-plan-'.$this->proposalId" height="h-[min(60vh,32rem)]" wire:ignore wire:key="proposal-plan-gantt-{{ $this->proposalId }}-{{ md5(json_encode($this->planGanttPayload['rows'])) }}" />
         @endif

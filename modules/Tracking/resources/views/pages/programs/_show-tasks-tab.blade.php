@@ -137,7 +137,7 @@
     </header>
 
     @if ($allTasks->isEmpty())
-        <x-ui.empty-state icon="clipboard-document-list" :heading="__('common.no_tasks_yet')" :body="__('programs.tasks_for_this_program_will_appear_here')" />
+        <x-center-empty-state icon="clipboard-document-list" :title="__('common.no_tasks_yet')" :description="__('programs.tasks_for_this_program_will_appear_here')" />
     @else
         {{-- 2. Stat cards that are also the filters; clicking the active one goes back to "Open". --}}
         <div @class(['dk-ptk-cards', 'dk-prog-chips-off' => $searching]) role="group" aria-label="{{ __('programs.tasks_filters') }}">
@@ -220,7 +220,7 @@
                 </header>
 
                 @if ($pageTasks->isEmpty())
-                    <x-ui.empty-state icon="clipboard-document-list" :heading="$searching ? __('programs.tasks_none_match') : __('programs.tasks_none_in_filter')" />
+                    <x-center-empty-state icon="clipboard-document-list" :title="$searching ? __('programs.tasks_none_match') : __('programs.tasks_none_in_filter')" />
                 @else
                     <ul class="dk-ptk-rows" wire:loading.class="dk-ptk-busy" wire:target="pickTaskBucket, goToTaskPage, pickTaskFilter, taskGroupBy, taskSearch">
                         @foreach ($pageTasks as $task)

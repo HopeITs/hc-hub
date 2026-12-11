@@ -8,7 +8,7 @@
                 </x-slot:toolbar>
             @endcan
             @if ($this->projectIndicators->isEmpty())
-                <x-ui.empty-state icon="chart-bar" :heading="__('projects.no_project_indicators')" :body="__('projects.no_project_indicators_body')" />
+                <x-center-empty-state icon="chart-bar" :title="__('projects.no_project_indicators')" :description="__('projects.no_project_indicators_body')" />
             @else
                 <div class="divide-y divide-secondary-soft dark:divide-line">
                     @foreach ($this->projectIndicators as $group)
@@ -64,7 +64,7 @@
 
         <x-card flush :title="__('projects.targets_naming_this_project')" :count="$this->targets->count()" :subtitle="__('projects.targets_linked_by_indicator_result_source_and_period')">
             @if ($this->targets->isEmpty())
-                <x-ui.empty-state icon="chart-bar" :heading="__('common.no_targets_yet')" :body="__('projects.indicator_targets_that_name_this_project_will_appear_here')" />
+                <x-center-empty-state icon="chart-bar" :title="__('common.no_targets_yet')" :description="__('projects.indicator_targets_that_name_this_project_will_appear_here')" />
             @else
                 @php
                     $viaAnnualPlan = $this->targets->where('source_type', 'annual_plan')->count();

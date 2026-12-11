@@ -13,7 +13,7 @@
 @endphp
 
 @if ($requests->isEmpty())
-    <x-ui.empty-state icon="inbox" :heading="__('media_requests.empty.heading')" :body="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('media_requests.empty.body')">
+    <x-center-empty-state icon="inbox" :title="__('media_requests.empty.heading')" :description="$hasFilters ? __('common.change_the_search_or_filters_and_try_again') : __('media_requests.empty.body')">
         <x-slot:action>
             @if ($hasFilters)
                 <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
@@ -23,7 +23,7 @@
                 @endcan
             @endif
         </x-slot:action>
-    </x-ui.empty-state>
+    </x-center-empty-state>
 @else
     <x-ui.data-table loading-target="search,stage,service,gotoPage,nextPage,previousPage,clearFilters" :caption="__('media_requests.title')">
         <x-slot:head>

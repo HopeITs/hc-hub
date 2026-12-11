@@ -153,9 +153,9 @@ new #[Layout('layouts::desk'), Title('hr_leave.calendar.titles.holidays')] class
 
     @if ($holidays->isEmpty())
         @if ($search === '' && $kind === '')
-            <x-ui.empty-state icon="sun" :heading="__('hr_leave.calendar.holidays.empty_heading')" :body="__('hr_leave.calendar.holidays.empty_body')" />
+            <x-center-empty-state icon="sun" :title="__('hr_leave.calendar.holidays.empty_heading')" :description="__('hr_leave.calendar.holidays.empty_body')" />
         @else
-            <x-ui.empty-state icon="sun" :heading="__('hr_leave.calendar.holidays.no_matching')" :body="__('common.change_the_search_or_filters_and_try_again')" />
+            <x-center-empty-state icon="sun" :title="__('hr_leave.calendar.holidays.no_matching')" :description="__('common.change_the_search_or_filters_and_try_again')" />
         @endif
     @else
         <x-ui.data-table :caption="__('hr_leave.calendar.titles.holidays')">
