@@ -38,7 +38,7 @@
                                     @endif
                                 </span>
                             </span>
-                            @if ($execution->calendar->isQuarterEnd($month))<x-ui.chip tone="active">{{ __('annual_plans.up.quarterly') }}</x-ui.chip>@endif
+                            @if ($execution->calendar->isQuarterEnd($month))<x-status tone="active">{{ __('annual_plans.up.quarterly') }}</x-status>@endif
                             @include('tracking::pages.annual-plans._update-status-pill', ['update' => $update, 'late' => $late])
                         </a>
                     @endforeach

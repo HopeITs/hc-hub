@@ -29,7 +29,7 @@
             <p class="mb-4 text-small text-ink-muted">Icon, words and fill shape. Never colour.</p>
             <div class="flex flex-wrap items-center gap-2" data-testid="ui-tones">
                 @foreach (StatusTone::cases() as $tone)
-                    <x-ui.chip :tone="$tone">{{ $tone->name }}</x-ui.chip>
+                    <x-status :tone="$tone">{{ $tone->name }}</x-status>
                 @endforeach
             </div>
             <div class="mt-4 grid gap-3 sm:grid-cols-3">
@@ -48,7 +48,7 @@
             <h2 class="{{ $h2 }} mb-4">Tags</h2>
             <div class="flex flex-wrap items-center gap-2">
                 @foreach (StatusTone::cases() as $tone)
-                    <x-ui.tag :tone="$tone">{{ $tone->name }}</x-ui.tag>
+                    <x-tag :tone="$tone">{{ $tone->name }}</x-tag>
                 @endforeach
             </div>
         </section>
@@ -59,7 +59,7 @@
             <div class="flex flex-col gap-3">
                 @foreach (['sm', 'md', 'lg'] as $size)
                     <div class="flex flex-wrap items-center gap-2">
-                        <x-button :loading="false" variant="primary" :size="$size" icon="plus">Primary</x-button>
+                        <x-button :loading="false" variant="primary" :size="$size" icon="check">Primary</x-button>
                         @foreach (['outline', 'quiet', 'ghost', 'ink', 'danger', 'link'] as $variant)
                             <x-button :loading="false" :variant="$variant" :size="$size">{{ ucfirst($variant) }}</x-button>
                         @endforeach

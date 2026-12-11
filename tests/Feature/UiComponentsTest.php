@@ -29,7 +29,7 @@ test('the enum badge labels a case and tones it as active', function () {
 
     expect($html)->toContain('In Progress')
         ->and($html)->toContain('data-tone="active"')
-        ->and($html)->toContain('bg-status-active-soft');
+        ->and($html)->toContain('hc-chip--work');
 });
 
 test('the enum badge tones a stalled state as warn, not brand red', function () {
@@ -37,18 +37,16 @@ test('the enum badge tones a stalled state as warn, not brand red', function () 
 
     expect($html)->toContain(ProposalStatus::OnHold->label())
         ->and($html)->toContain('data-tone="warn"')
-        ->and($html)->toContain('bg-status-warn-soft')
-        ->and($html)->not->toContain('bg-primary');
+        ->and($html)->toContain('hc-chip--attn')
+        ->and($html)->not->toContain('hc-chip--late');
 });
 
 test('the enum badge renders a red RAG status as a critical fill with its icon', function () {
     $html = Blade::render('<x-ui.enum-badge :case="$case" />', ['case' => RagStatus::Red]);
 
     expect($html)->toContain('data-tone="critical"')
-        ->and($html)->toContain('bg-status-critical')
-        ->and($html)->toContain('text-white')
-        ->and($html)->toContain('<svg')
-        ->and($html)->not->toContain('bg-primary');
+        ->and($html)->toContain('hc-chip--late')
+        ->and($html)->toContain('<svg');
 });
 
 test('the enum badge renders project states by their tone', function (ProjectStatus $status, string $tone) {

@@ -32,5 +32,5 @@ test('the employee list source has no raw controls, arbitrary text sizes or impo
 test('the needs-review mark is the shared status chip', function () {
     $source = file_get_contents(base_path('modules/Hr/resources/views/pages/employees/_index-table.blade.php'));
 
-    expect($source)->toMatch('/<x-ui\.chip\b[^>]*data-test="needs-review"/');
+    expect($source)->toMatch('/<x-status\b[^>]*data-test="needs-review"/');
 });

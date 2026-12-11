@@ -75,19 +75,24 @@ final class FluxMarkup
 
     /**
      * The task status chip (what x-ui.status-pill renders), the same markup as
-     * x-ui.chip (plan task 2.4): the `ui-chip` shape, the StatusTone colours
-     * (W-28) and the status icon in front. The quiet variant (task list rows
-     * and cards) is the 13px `ui-tag` shape of x-ui.tag, icon kept, so a
-     * column of statuses reads calmly when scanned.
+     * x-status: hc-hr's chip shape for the StatusTone (W-28) and the status
+     * icon in front. The quiet variant (task list rows and cards) is x-tag's
+     * shape, icon kept, so a column of statuses reads calmly when scanned.
+     * Rows render many of these, so this skips the component.
      */
     public static function statusPill(TaskStatus $case, string $extraClass = '', bool $quiet = false): HtmlString
     {
         $tone = $case->tone();
-        [$shape, $iconSize] = $quiet ? ['ui-tag', 'size-3'] : ['ui-chip', 'size-3.5'];
+        $icon = $case->icon();
+        $shape = $quiet ? 'hc-tag hc-tag--'.$tone->hcTag($icon) : 'hc-chip hc-chip--'.$tone->hcChip($icon);
+        $lineIcon = LineIcons::resolve($icon);
+        $svg = $lineIcon !== null
+            ? LineIcons::svg($lineIcon)
+            : (string) self::icon($icon, 'micro', 'size-[1em] shrink-0');
 
         return new HtmlString(
-            '<span class="'.$shape.' '.$tone->badgeClasses().($extraClass === '' ? '' : ' '.e($extraClass)).'" data-tone="'.$tone->value.'" data-icon="'.e($case->icon()).'">'
-            .self::icon($case->icon(), 'micro', $iconSize.' shrink-0')
+            '<span class="'.$shape.($extraClass === '' ? '' : ' '.e($extraClass)).'" data-tone="'.$tone->value.'" data-icon="'.e($icon).'">'
+            .$svg
             .'<span class="truncate">'.e($case->label()).'</span></span>'
         );
     }
@@ -113,8 +118,7 @@ final class FluxMarkup
      */
     public static function ghostIconButton(string $icon, string $label, string $attributes = '', string $sizeClass = 'size-8!'): HtmlString
     {
-        $lineIcon = LineIcons::resolve($icon) ?? 'dot';
-        $svg = '<svg class="size-[1em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="'.$lineIcon.'">'.LineIcons::PATHS[$lineIcon].'</svg>';
+        $svg = LineIcons::svg(LineIcons::resolve($icon) ?? 'dot');
 
         return new HtmlString('<button type="button" class="'.self::GhostIconButton.' min-h-0! min-w-0! '.$sizeClass.'" aria-label="'.e($label).'" '.$attributes.'>'.$svg.'</button>');
     }

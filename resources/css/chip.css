@@ -1,15 +1,7 @@
 /*
- * The two small labels (plan task 2.4): the status chip and the tag. Shape only;
- * the colours are a StatusTone's badgeClasses() (app/Enums/StatusTone.php), so a
- * tone reads the same on every chip, tag and Desk pill.
- *
- *  ui-chip  a status: pill (radius-round), 14px, 1.5px border, icon + label. x-ui.chip,
- *           FluxMarkup::statusPill() and the Desk .dk-pill alias (desk.css).
- *  ui-tag   a word that is not a status (a type, a count, a group): 13px, inset radius.
- *           x-ui.tag, the quiet task status and the Desk .dk-tag alias.
- *
- * Declared with @utility so the Desk aliases can @apply them and they sort with
- * the tone utilities they sit beside.
+ * The Desk's own pill and tag shapes (.dk-pill and .dk-tag in desk.css @apply these). Every other
+ * status chip and tag is x-status / x-tag (hc-components.css): UI unification phase 8 removed
+ * x-ui.chip and x-ui.tag, the components these shapes were first made for.
  */
 @utility ui-chip {
     display: inline-flex;

@@ -52,6 +52,35 @@ enum StatusTone: string
     }
 
     /**
+     * The hc-hr status chip shape (<x-status>, hc-chip--*) a tone takes. A refusal (critical with the
+     * x-circle icon: rejected, denied, failed) is stopped in hc-hr, not late.
+     */
+    public function hcChip(?string $icon = null): string
+    {
+        return match ($this) {
+            self::Active => 'work',
+            self::Good => 'done',
+            self::Warn => 'attn',
+            self::Neutral => 'stop',
+            self::Critical => $icon === 'x-circle' ? 'stop' : 'late',
+        };
+    }
+
+    /**
+     * The hc-hr tag shape (<x-tag>, hc-tag--*) a tone takes: the chip's five shapes, quieter.
+     */
+    public function hcTag(?string $icon = null): string
+    {
+        return match ($this) {
+            self::Active => 'ink',
+            self::Good => 'soft',
+            self::Warn => 'line',
+            self::Neutral => 'dashed',
+            self::Critical => $icon === 'x-circle' ? 'dashed' : 'late',
+        };
+    }
+
+    /**
      * Solid marker: the dot or stripe beside a group, column or calendar entry.
      * Active is a ring and Neutral a faint dot, so the marker shape follows the badge.
      */

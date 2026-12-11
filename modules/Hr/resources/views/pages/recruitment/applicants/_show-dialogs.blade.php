@@ -30,9 +30,9 @@
             @endphp
             <div class="flex flex-wrap gap-2" data-decision-cv>
                 @forelse ($cvScans as $scan)
-                    <x-ui.tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_status', ['status' => __('hr_recruitment.applicant_ui.scan.'.$scan)]) }}</x-ui.tag>
+                    <x-tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_status', ['status' => __('hr_recruitment.applicant_ui.scan.'.$scan)]) }}</x-tag>
                 @empty
-                    <x-ui.tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_missing') }}</x-ui.tag>
+                    <x-tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_missing') }}</x-tag>
                 @endforelse
             </div>
             @if ($cvScans->isEmpty() || $cvScans->contains(fn ($scan) => $scan !== 'clean'))

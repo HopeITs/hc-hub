@@ -13,7 +13,7 @@
         <span class="text-sm text-desk-ink-2">{{ $item->is_single_week ? trans_choice('annual_plans.wf.single_weeks', count($summaryBatches), ['count' => count($summaryBatches)]) : trans_choice('annual_plans.wf.batches', count($summaryBatches), ['count' => count($summaryBatches)]) }} · {{ $item->counted($countTotal) }} · {{ implode(__('common.list_separator'), $placeNames) }}</span>
     @endif
     @unless ($readOnly)
-        <x-ui.chip :tone="$item->is_ready ? 'good' : 'warn'" data-item-badge="{{ $item->is_ready ? 'ready' : 'needs' }}">{{ $item->is_ready ? __('annual_plans.wf.ready') : __('annual_plans.wf.needs_details') }}</x-ui.chip>
+        <x-status :tone="$item->is_ready ? 'good' : 'warn'" data-item-badge="{{ $item->is_ready ? 'ready' : 'needs' }}">{{ $item->is_ready ? __('annual_plans.wf.ready') : __('annual_plans.wf.needs_details') }}</x-status>
         <span class="text-desk-ink-3" aria-hidden="true">{{ $isOpen ? '▲' : '▼' }}</span>
     @endunless
 </button>

@@ -56,7 +56,7 @@
                     <p class="mt-0.5 text-sm text-secondary-medium dark:text-ink-muted" dir="auto">{{ $secondaryName }}</p>
                 @endif
                 @if (! $evidenceType->is_active)
-                    <x-ui.chip tone="neutral" icon="pause-circle" class="mt-1" data-test="evidence-type-inactive-badge">{{ __('evidence_types.inactive') }}</x-ui.chip>
+                    <x-status tone="neutral" icon="pause-circle" class="mt-1" data-test="evidence-type-inactive-badge">{{ __('evidence_types.inactive') }}</x-status>
                 @endif
             </div>
 

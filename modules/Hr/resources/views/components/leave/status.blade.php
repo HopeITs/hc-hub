@@ -23,7 +23,7 @@
 
 <x-ui.enum-badge :case="$case" :label="$case->label()" :tone="$tone" {{ $attributes }} data-leave-status="{{ $case->value }}" />
 @if ($flag === 'awaiting_hr')
-    <x-ui.chip tone="active" icon="clock" title="{{ __('hr_leave.status.awaiting_hr_long') }}" data-leave-flag="awaiting-hr">{{ __('hr_leave.status.awaiting_hr') }}</x-ui.chip>
+    <x-status tone="active" icon="clock" title="{{ __('hr_leave.status.awaiting_hr_long') }}" data-leave-flag="awaiting-hr">{{ __('hr_leave.status.awaiting_hr') }}</x-status>
 @elseif ($flag === 'overdue')
-    <x-ui.chip tone="critical" data-leave-flag="overdue">{{ __('hr_leave.status.overdue') }}</x-ui.chip>
+    <x-status tone="critical" data-leave-flag="overdue">{{ __('hr_leave.status.overdue') }}</x-status>
 @endif

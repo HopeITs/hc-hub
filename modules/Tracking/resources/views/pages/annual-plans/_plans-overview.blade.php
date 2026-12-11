@@ -66,7 +66,7 @@
                             <x-ui.data-table.cell :label="__('annual_plans.grid.col_governorates')">
                                 <span class="flex flex-wrap gap-1">
                                     @foreach ($byCity as $city => $level)
-                                        <x-ui.chip :tone="['good', 'warn', 'critical'][$level]">{{ $cityNames[$city] ?? $city }}: {{ [__('annual_plans.live.status_on_track'), __('annual_plans.live.status_suspended'), __('annual_plans.grid.late_word')][$level] }}</x-ui.chip>
+                                        <x-status :tone="['good', 'warn', 'critical'][$level]">{{ $cityNames[$city] ?? $city }}: {{ [__('annual_plans.live.status_on_track'), __('annual_plans.live.status_suspended'), __('annual_plans.grid.late_word')][$level] }}</x-status>
                                     @endforeach
                                 </span>
                             </x-ui.data-table.cell>
@@ -95,7 +95,7 @@
                                     <span class="p-1.5 text-start font-semibold text-desk-ink" dir="auto">{{ $centre->label() }}</span>
                                     @foreach ($months as $month)
                                         @php $update = $execution->update($centre, $month); [$tone, $text] = $cellTone($update, $month); @endphp
-                                        <span class="p-1.5 text-center">@if ($month->lte($today))<a href="{{ route('plan-updates.show', [$execution->plan, $centre, $month->format('Y-m')]) }}" wire:navigate><x-ui.chip :tone="$tone">{{ $text }}@if ($execution->calendar->isQuarterEnd($month)) · {{ __('annual_plans.grid.quarter_short') }}@endif</x-ui.chip></a>@endif</span>
+                                        <span class="p-1.5 text-center">@if ($month->lte($today))<a href="{{ route('plan-updates.show', [$execution->plan, $centre, $month->format('Y-m')]) }}" wire:navigate><x-status :tone="$tone">{{ $text }}@if ($execution->calendar->isQuarterEnd($month)) · {{ __('annual_plans.grid.quarter_short') }}@endif</x-status></a>@endif</span>
                                     @endforeach
                                 @endforeach
                             </div>
@@ -110,7 +110,7 @@
                         <h3 class="type-label text-desk-ink-3">{{ __('annual_plans.grid.tasks_title') }}</h3>
                         @foreach ($tasks as $task)
                             <a class="flex flex-wrap items-center gap-3 rounded-lg border border-desk-line bg-paper p-3 hover:bg-tint" href="{{ route('tasks.show', $task) }}" wire:navigate wire:key="task-{{ $task->id }}">
-                                <x-ui.chip :tone="$task->status === \Modules\Tracking\Enums\TaskStatus::Done ? 'good' : ($task->due_date?->isPast() ? 'critical' : 'warn')">{{ $task->status === \Modules\Tracking\Enums\TaskStatus::Done ? $task->status->label() : __('annual_plans.up.due_on', ['date' => $task->due_date?->translatedFormat('j M')]) }}</x-ui.chip>
+                                <x-status :tone="$task->status === \Modules\Tracking\Enums\TaskStatus::Done ? 'good' : ($task->due_date?->isPast() ? 'critical' : 'warn')">{{ $task->status === \Modules\Tracking\Enums\TaskStatus::Done ? $task->status->label() : __('annual_plans.up.due_on', ['date' => $task->due_date?->translatedFormat('j M')]) }}</x-status>
                                 <b class="min-w-0 flex-1" dir="auto">{{ $task->title }}</b>
                             </a>
                         @endforeach

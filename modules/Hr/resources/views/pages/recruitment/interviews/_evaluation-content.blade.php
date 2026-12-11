@@ -16,7 +16,7 @@
             <div>
                 <dt class="{{ $muted }}" dir="auto">{{ $answer[$indicatorLocale] ?? $answer['label_en'] }}</dt>
                 <dd class="mt-0.5">
-                    <x-ui.tag :tone="$markTone($answer['mark'])">{{ __('hr_recruitment.evaluation_indicators.'.$answer['mark']) }}</x-ui.tag>
+                    <x-tag :tone="$markTone($answer['mark'])">{{ __('hr_recruitment.evaluation_indicators.'.$answer['mark']) }}</x-tag>
                     @if ($answer['note'] !== '')
                         <p class="mt-1 whitespace-pre-line" dir="auto">{{ $answer['note'] }}</p>
                     @endif

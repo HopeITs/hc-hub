@@ -57,6 +57,13 @@
 
     /* waiting: the base chip (card fill, line outline) */
 
+    /* Hub addition (phase 8): late or failing, the hub's critical tone, a red pill. */
+    .hc-chip--late {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-on-brand);
+    }
+
     /* ---------- tag: <x-tag> ---------- */
     .hc-tag {
         display: inline-flex;
@@ -90,6 +97,23 @@
     .hc-tag--soft {
         background: var(--color-surface);
         color: var(--color-ink);
+    }
+
+    /* Hub additions (phase 8): the tags of the hub's in-flight, attention and not-started tones. */
+    .hc-tag--ink {
+        background: var(--color-ink);
+        color: var(--color-on-ink);
+    }
+
+    .hc-tag--line {
+        border-color: var(--color-ink);
+        color: var(--color-ink);
+    }
+
+    .hc-tag--dashed {
+        border-style: dashed;
+        border-color: var(--color-ink-2);
+        color: var(--color-ink-2);
     }
 
     /* ---------- buttons: <x-button> and the legacy button components ---------- */

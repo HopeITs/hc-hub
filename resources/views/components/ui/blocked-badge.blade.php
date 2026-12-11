@@ -1,7 +1,7 @@
 @props(['project'])
 
 {{-- "Blocked" where the edit button would be, for a project whose owner
-     rejected being put in charge, as a critical x-ui.chip (plan task 2.4).
+     rejected being put in charge, as a critical x-status (plan task 2.4).
      Someone who may unblock gets the same chip inside a button that opens the
      unblock dialog. Needs ownerAssignment loaded. --}}
 @if ($project->isOwnerRejected())
@@ -14,9 +14,9 @@
             aria-label="{{ __('projects.unblock_name', ['name' => $project->headline()]) }}"
             data-test="blocked-badge-unblock"
         >
-            <x-ui.chip tone="critical" icon="lock-closed">{{ __('projects.blocked') }}</x-ui.chip>
+            <x-status tone="critical" icon="lock-closed">{{ __('projects.blocked') }}</x-status>
         </button>
     @else
-        <x-ui.chip tone="critical" icon="lock-closed" class="shrink-0" title="{{ __('projects.blocked_hint') }}" data-test="blocked-badge">{{ __('projects.blocked') }}</x-ui.chip>
+        <x-status tone="critical" icon="lock-closed" class="shrink-0" title="{{ __('projects.blocked_hint') }}" data-test="blocked-badge">{{ __('projects.blocked') }}</x-status>
     @endcan
 @endif

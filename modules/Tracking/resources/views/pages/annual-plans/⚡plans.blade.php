@@ -349,7 +349,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
                             <bdi dir="ltr">{{ $row->status === ActivityPlanStatus::Draft ? $ready.' / '.$row->items->count() : $row->items->count() }}</bdi>
                         </x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('common.state')">
-                            <x-ui.chip :tone="match ($row->status) { ActivityPlanStatus::Approved => 'good', ActivityPlanStatus::InReview => 'active', ActivityPlanStatus::Draft => $row->sent_back_reason ? 'critical' : 'neutral' }">{{ $row->status === ActivityPlanStatus::Draft && $row->sent_back_reason ? __('annual_plans.wf.status_sent_back') : $row->status->label() }}</x-ui.chip>
+                            <x-status :tone="match ($row->status) { ActivityPlanStatus::Approved => 'good', ActivityPlanStatus::InReview => 'active', ActivityPlanStatus::Draft => $row->sent_back_reason ? 'critical' : 'neutral' }">{{ $row->status === ActivityPlanStatus::Draft && $row->sent_back_reason ? __('annual_plans.wf.status_sent_back') : $row->status->label() }}</x-status>
                         </x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('annual_plans.wf.col_updated')">
                             <span class="tabular-nums text-sm">{{ $row->updated_at?->translatedFormat(__('formats.date')) }}</span>

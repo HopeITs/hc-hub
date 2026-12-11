@@ -12,8 +12,8 @@
  *       --puppeteer C:/xampp/htdocs/hc-hr-ref/node_modules/puppeteer [--chrome <path>] [--out compare-ui.md]
  *
  * Before reading, each page opens its sheet's confirmation dialog, so the dialog pairs read an open dialog.
- * The hub's sheet only takes hc-hr's look while UI_SWITCH_FOUNDATION is on. Exit code 1 when any pair
- * differs. Colours are read back through a 1px canvas, so oklab, color-mix() and rgb() compare alike;
+ * Since phase 8 the hub's sheet always has hc-hr's look, on hc-hr's own components. Exit code 1 when
+ * any pair differs. Colours are read back through a 1px canvas, so oklab, color-mix() and rgb() compare alike;
  * a channel may be off by 4 and a length by 1px.
  */
 import { createRequire } from 'node:module';
@@ -58,14 +58,14 @@ const pairs = [
     ['chip: done / good', '[data-testid=ui-tones] [data-tone=done]', '[data-testid=ui-tones] [data-tone=good]', box],
     ['chip: needs you / warn', '[data-testid=ui-tones] [data-tone=attn]', '[data-testid=ui-tones] [data-tone=warn]', box],
     ['chip: stopped / neutral', '[data-testid=ui-tones] [data-tone=stop]', '[data-testid=ui-tones] [data-tone=neutral]', box],
-    ['tag: late / critical', '.hc-tag--late', '[data-ui-section=tags] .ui-tag[data-tone=critical]', box],
-    ['tag: soft / good', '.hc-tag--soft', '[data-ui-section=tags] .ui-tag[data-tone=good]', box],
-    ['button sm: quiet / neutral', `${hrButtons(1)} .hc-btn--quiet`, `${hubButtons(1)} [data-tone=neutral]`, box],
-    ['button md: quiet / neutral', `${hrButtons(2)} .hc-btn--quiet`, `${hubButtons(2)} [data-tone=neutral]`, box],
-    ['button lg: quiet / neutral', `${hrButtons(3)} .hc-btn--quiet`, `${hubButtons(3)} [data-tone=neutral]`, box],
-    ['button md: outline / action', `${hrButtons(2)} .hc-btn--outline`, `${hubButtons(2)} [data-tone=action]`, box],
-    ['button: primary', `${hrButtons(4)} .hc-btn--primary:not([disabled])`, `${hubButtons(2)} [data-tone=primary]`, box],
-    ['button: primary disabled', `${hrButtons(4)} .hc-btn--primary[disabled]:not([aria-busy])`, `${hubButtons(4)} [data-tone=primary][disabled]`, box],
+    ['tag: late / critical', '.hc-tag--late', '[data-ui-section=tags] .hc-tag[data-tone=critical]', box],
+    ['tag: soft / good', '.hc-tag--soft', '[data-ui-section=tags] .hc-tag[data-tone=good]', box],
+    ['button sm: quiet / neutral', `${hrButtons(1)} .hc-btn--quiet`, `${hubButtons(1)} .hc-btn--quiet`, box],
+    ['button md: quiet / neutral', `${hrButtons(2)} .hc-btn--quiet`, `${hubButtons(2)} .hc-btn--quiet`, box],
+    ['button lg: quiet / neutral', `${hrButtons(3)} .hc-btn--quiet`, `${hubButtons(3)} .hc-btn--quiet`, box],
+    ['button md: outline / action', `${hrButtons(2)} .hc-btn--outline`, `${hubButtons(2)} .hc-btn--outline`, box],
+    ['button: primary', `${hrButtons(4)} .hc-btn--primary:not([disabled])`, `${hubButtons(2)} .hc-btn--primary`, box],
+    ['button: primary disabled', `${hrButtons(4)} .hc-btn--primary[disabled]:not([aria-busy])`, `${hubButtons(4)} .hc-btn--primary[disabled]`, box],
     ['field label', 'label[for=ui-text]', '[data-ui-section=forms] .form-label', type],
     ['field', '#ui-text', '[data-ui-section=forms] .form-box', box.filter((property) => !['font-weight'].includes(property))],
     ['field: invalid', '#ui-invalid', '[data-ui-section=forms] .form-box[data-invalid]', ['border-top-width', 'border-top-color']],
@@ -82,7 +82,7 @@ const pairs = [
     ['dialog title', '#confirm-dialog-title', 'dialog.modal-shell-confirm[open] .modal-shell-title', type],
     ['dialog message', '#confirm-dialog-message', 'dialog.modal-shell-confirm[open] .modal-shell-description', type],
     ['dialog icon', '[data-testid=confirm-dialog] > div > span', 'dialog.modal-shell-confirm[open] .confirm-mark', ['width', 'height', 'border-top-left-radius', 'background-color', 'color']],
-    ['dialog cancel', '[data-testid=confirm-dialog] .mt-6 > button:first-child', 'dialog.modal-shell-confirm[open] .modal-shell-actions > [data-flux-button]', box],
+    ['dialog cancel', '[data-testid=confirm-dialog] .mt-6 > button:first-child', 'dialog.modal-shell-confirm[open] .modal-shell-actions .hc-btn:not([data-confirm-action])', box],
     ['dialog action', '[data-testid=confirm-dialog-accept]', 'dialog.modal-shell-confirm[open] [data-confirm-action]', box],
     ['empty state title', 'section[aria-labelledby=ui-empty] [data-state=empty] h2', '[data-ui-empty-heading]', type],
 ];

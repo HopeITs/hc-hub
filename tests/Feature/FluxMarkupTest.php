@@ -20,7 +20,7 @@ test('the status pill shows the label and a status icon', function (TaskStatus $
     $html = (string) FluxMarkup::statusPill($case, 'shrink-0');
 
     expect($html)->toContain('<span class="truncate">'.e($case->label()).'</span>')
-        ->and($html)->toContain('data-flux-icon')
+        ->and($html)->toContain('<svg')
         ->and($html)->toContain('shrink-0');
 })->with(TaskStatus::cases());
 
@@ -28,9 +28,9 @@ test('the quiet status pill is the smaller tag shape but keeps its tone', functi
     $loud = (string) FluxMarkup::statusPill(TaskStatus::InProgress);
     $quiet = (string) FluxMarkup::statusPill(TaskStatus::InProgress, quiet: true);
 
-    expect($loud)->toContain('ui-chip')
-        ->and($quiet)->toContain('ui-tag')
-        ->and($quiet)->not->toContain('ui-chip')
+    expect($loud)->toContain('hc-chip hc-chip--work')
+        ->and($quiet)->toContain('hc-tag hc-tag--ink')
+        ->and($quiet)->not->toContain('hc-chip')
         ->and($quiet)->toContain('data-tone="'.TaskStatus::InProgress->tone()->value.'"')
         ->and($quiet)->toContain(e(TaskStatus::InProgress->label()));
 });

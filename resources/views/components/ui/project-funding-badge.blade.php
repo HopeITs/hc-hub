@@ -1,6 +1,6 @@
 @props(['project'])
 
-{{-- Where a project stands on its way to funding, as an x-ui.chip (plan task
+{{-- Where a project stands on its way to funding, as an x-status (plan task
      2.4), so text and an icon, never colour alone: awaiting the owner's
      acknowledgement (warn), awaiting the donor's decision (active), or funded
      and waiting for MEAL's report template (good). Needs `proposals:id,status`
@@ -16,5 +16,5 @@
 @endphp
 
 @if ($fundingBadge !== null)
-    <x-ui.chip :tone="$fundingBadge['tone']" :icon="$fundingBadge['icon']" :attributes="$attributes->merge(['data-test' => 'funding-badge-'.$fundingState])">{{ $fundingBadge['label'] }}</x-ui.chip>
+    <x-status :tone="$fundingBadge['tone']" :icon="$fundingBadge['icon']" :attributes="$attributes->merge(['data-test' => 'funding-badge-'.$fundingState])">{{ $fundingBadge['label'] }}</x-status>
 @endif

@@ -174,7 +174,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.evaluation_indic
                         <span class="text-sm {{ $muted }}">{{ $t('scopes.'.$indicator->scope) }} {{ $indicator->program?->name }} · {{ $indicator->sort_order }}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <x-ui.tag :tone="$indicator->is_active ? \App\Enums\StatusTone::Good : \App\Enums\StatusTone::Neutral">{{ $t($indicator->is_active ? 'active' : 'inactive') }}</x-ui.tag>
+                        <x-tag :tone="$indicator->is_active ? \App\Enums\StatusTone::Good : \App\Enums\StatusTone::Neutral">{{ $t($indicator->is_active ? 'active' : 'inactive') }}</x-tag>
                         <x-button type="button" size="sm" variant="ghost" wire:click="edit({{ $indicator->id }})">{{ $t('edit') }}</x-button>
                     </div>
                 </li>

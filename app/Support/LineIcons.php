@@ -119,7 +119,22 @@ class LineIcons
         'plus-circle' => 'plus',
         'x-circle' => 'x',
         'banknotes' => 'wallet',
+        'minus-circle' => 'minus',
+        'document-check' => 'file',
+        'information-circle' => 'info',
+        'question-mark-circle' => 'question',
     ];
+
+    /**
+     * The icon as an inline <svg>, the markup <x-ic> draws (for PHP helpers that skip the component).
+     */
+    public static function svg(string $name, string $class = 'size-[1em] shrink-0'): string
+    {
+        $name = array_key_exists($name, self::PATHS) ? $name : 'dot';
+        $fill = in_array($name, ['play', 'bolt', 'dot'], true) ? 'currentColor' : 'none';
+
+        return '<svg class="'.e($class).'" viewBox="0 0 24 24" fill="'.$fill.'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="'.$name.'">'.self::PATHS[$name].'</svg>';
+    }
 
     /**
      * The line icon for a name, or null when it is a Heroicon without one.

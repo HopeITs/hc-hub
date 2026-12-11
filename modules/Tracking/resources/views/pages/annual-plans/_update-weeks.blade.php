@@ -23,7 +23,7 @@
         <div class="flex flex-col gap-2.5 rounded-lg border border-desk-line p-3.5" wire:key="wk-{{ $batch->id }}">
             <div class="flex flex-wrap items-center gap-2.5">
                 <b dir="auto">{{ $item->activity?->statement }}</b>
-                <x-ui.tag>{{ $item->is_single_week ? __('annual_plans.wf.week_n', ['n' => $row['index'] + 1]) : __('annual_plans.wf.batch_n', ['n' => $row['index'] + 1]) }}</x-ui.tag>
+                <x-tag>{{ $item->is_single_week ? __('annual_plans.wf.week_n', ['n' => $row['index'] + 1]) : __('annual_plans.wf.batch_n', ['n' => $row['index'] + 1]) }}</x-tag>
                 <span class="text-xs text-desk-ink-3">{{ __('annual_plans.up.planned_range', ['range' => $batch->start_week->translatedFormat('j M').($item->is_single_week ? '' : ' – '.$batch->end_week->translatedFormat('j M'))]) }}</span>
             </div>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">

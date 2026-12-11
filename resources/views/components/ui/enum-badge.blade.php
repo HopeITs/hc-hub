@@ -1,9 +1,9 @@
 @props(['case' => null, 'label' => null, 'tone' => null])
 
 {{-- An enum case as a chip or a tag (W-28, plan task 2.4). A status enum
-     declares its tone through HasStatusTone and renders as x-ui.chip; enums
+     declares its tone through HasStatusTone and renders as x-status; enums
      that are not statuses (ResultType, DonorType, Period, IndicatorMeasure, ...)
-     render as a neutral x-ui.tag.
+     render as a neutral x-tag.
 
      A status always shows an icon and its label (brand palette, D1): the tones
      are red plus greys, so the icon shape is what tells two greys apart. The
@@ -27,7 +27,7 @@
 @if ($case === null)
     <span {{ $attributes->class('text-secondary-medium dark:text-ink-faint') }} aria-label="{{ __('ui.not_set') }}">—</span>
 @elseif ($badgeIcon !== null)
-    <x-ui.chip :tone="$badgeTone" :icon="$badgeIcon" :attributes="$attributes">{{ $label ?? $case->label() }}</x-ui.chip>
+    <x-status :tone="$badgeTone" :icon="$badgeIcon" :attributes="$attributes">{{ $label ?? $case->label() }}</x-status>
 @else
-    <x-ui.tag :tone="$badgeTone" :attributes="$attributes">{{ $label ?? $case->label() }}</x-ui.tag>
+    <x-tag :tone="$badgeTone" :attributes="$attributes">{{ $label ?? $case->label() }}</x-tag>
 @endif

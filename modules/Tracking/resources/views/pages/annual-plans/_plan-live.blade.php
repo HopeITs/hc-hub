@@ -50,7 +50,7 @@
 <div class="flex flex-col gap-4 p-5">
     <div class="flex flex-wrap items-center gap-2.5">
         <div class="min-w-0 flex-1"><h2 class="text-lg font-bold">{{ __('annual_plans.live.title') }}</h2><p class="text-sm text-desk-ink-2">{{ __('annual_plans.live.intro') }}</p></div>
-        @if (count($centres) < count($execution->locations()))<x-ui.tag>{{ __('annual_plans.live.own_centre_only') }}</x-ui.tag>@endif
+        @if (count($centres) < count($execution->locations()))<x-tag>{{ __('annual_plans.live.own_centre_only') }}</x-tag>@endif
     </div>
     <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5">
         <div class="flex flex-col gap-0.5 rounded-lg border border-desk-line bg-paper p-3" data-test="live-count-done"><b class="text-2xl font-bold tabular-nums text-status-good">{{ $counts['done'] }}</b><span class="text-xs text-desk-ink-2">{{ __('annual_plans.live.stat_done') }}</span></div>
@@ -81,7 +81,7 @@
                     <span class="min-w-0 flex-1"><b dir="auto">{{ $item->activity?->statement }}</b><span class="block text-xs text-desk-ink-3">{{ $item->is_single_week ? trans_choice('annual_plans.wf.single_weeks', $item->batches->count(), ['count' => $item->batches->count()]) : trans_choice('annual_plans.wf.batches', $item->batches->count(), ['count' => $item->batches->count()]) }} · {{ $item->counted((int) $item->batches->sum('planned_count')) }} {{ __('annual_plans.live.per_centre') }}@if ($execution->isDoneEverywhere($item)) · <b class="text-status-good">{{ __('annual_plans.live.done_everywhere') }}</b>@endif</span></span>
                     @foreach ($itemCentres as $centre)
                         @php $status = $execution->status($centre, $item); @endphp
-                        <x-ui.chip :tone="$tones[$status['key']]" :title="$centre->label()" :data-centre-status="$status['key']">{{ $centre->label() }}: {{ $statusText($status) }}</x-ui.chip>
+                        <x-status :tone="$tones[$status['key']]" :title="$centre->label()" :data-centre-status="$status['key']">{{ $centre->label() }}: {{ $statusText($status) }}</x-status>
                     @endforeach
                 </summary>
                 <div class="flex flex-col gap-1 px-4 pb-3 text-xs text-desk-ink-2">

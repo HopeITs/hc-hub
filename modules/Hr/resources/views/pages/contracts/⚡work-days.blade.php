@@ -365,12 +365,12 @@ new class extends Component {
                     </div>
 
                     <div class="flex flex-wrap gap-2 text-sm">
-                        <x-ui.tag>{{ trans_choice('hr_contracts.work_days.days_a_week', $count, ['count' => $count]) }}</x-ui.tag>
+                        <x-tag>{{ trans_choice('hr_contracts.work_days.days_a_week', $count, ['count' => $count]) }}</x-tag>
                         @if ($ownOff !== '')
-                            <x-ui.tag>{{ __('hr_contracts.work_days.own_off', ['days' => $ownOff]) }}</x-ui.tag>
+                            <x-tag>{{ __('hr_contracts.work_days.own_off', ['days' => $ownOff]) }}</x-tag>
                         @endif
                         @if ($centerOff !== '')
-                            <x-ui.tag>{{ __('hr_contracts.work_days.center_off', ['days' => $centerOff]) }}</x-ui.tag>
+                            <x-tag>{{ __('hr_contracts.work_days.center_off', ['days' => $centerOff]) }}</x-tag>
                         @endif
                     </div>
                 @endif

@@ -32,7 +32,7 @@
             <x-button variant="quiet" :loading="false" size="sm" icon="adjustments-horizontal" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
                 {{ __('common.more_filters') }}
                 @if ($moreActive > 0)
-                    <span class="ui-chip" data-more-count>{{ $moreActive }}</span>
+                    <span class="hc-tag hc-tag--soft" data-more-count>{{ $moreActive }}</span>
                 @endif
             </x-button>
 

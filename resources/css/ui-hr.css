@@ -7,9 +7,10 @@
  *
  * Layers: the variables sit in theme, after tokens.css, so they win over the @theme and .dark values they
  * replace (same layer, later in the file; .ui-hr.dark is more specific than .dark). The component looks
- * (section 4 on) sit in utilities beside the Flux overrides: x-ui components colour themselves with tone
+ * (section 6 on) sit in utilities beside the Flux overrides: x-ui components colour themselves with tone
  * utilities, and the extra .ui-hr class wins over those without `!`. No rule here is !important.
- * Buttons are x-button (hc-components.css); section 5, which restyled the old x-ui.button, is gone.
+ * Buttons, chips and tags are x-button, x-status and x-tag (hc-components.css); sections 4 and 5, which
+ * restyled the old x-ui.chip, x-ui.tag and x-ui.button, are gone.
  *
  * Raw hex: the ramps below are hc-hr's own token values. Component rules use only tokens.
  */
@@ -363,96 +364,6 @@
         --color-taupe-800: var(--color-neutral-800);
         --color-taupe-900: var(--color-neutral-900);
         --color-taupe-950: var(--color-neutral-950);
-    }
-}
-
-/*
- * 4. Status chips and tags in hc-hr's language (components.css there): icon + words + fill shape, red only
- *    for what is late or urgent. The hub's five tones keep their meaning and take hc-hr's shapes:
- *      active   in flight            hc-chip--work   solid ink
- *      good     done, accepted       hc-chip--done   quiet surface fill
- *      warn     needs attention      hc-chip--attn   ink outline
- *      neutral  not started, out     hc-chip--stop   dashed, secondary text
- *      critical late, failing        hc-tag--late    brand red
- *    A refusal (rejected, denied, failed) is critical in the hub but stopped in hc-hr: those cases all
- *    carry the x-circle icon, which the chip repeats in data-icon, so they take the dashed shape.
- */
-@layer utilities {
-    .ui-hr .ui-chip {
-        gap: 6px;
-        padding: 2px 10px;
-        border-width: 1.5px;
-        border-style: solid;
-        border-color: var(--color-line-strong);
-        background-color: var(--color-card);
-        color: var(--color-ink);
-        line-height: 1.4;
-    }
-
-    .ui-hr .ui-chip[data-tone='active'] {
-        border-color: var(--color-ink);
-        background-color: var(--color-ink);
-        color: var(--color-on-ink);
-    }
-
-    .ui-hr .ui-chip[data-tone='good'] {
-        border-color: var(--color-surface);
-        background-color: var(--color-surface);
-    }
-
-    .ui-hr .ui-chip[data-tone='warn'] {
-        border-color: var(--color-ink);
-    }
-
-    .ui-hr .ui-chip[data-tone='neutral'],
-    .ui-hr .ui-chip[data-tone='critical'][data-icon='x-circle'] {
-        border-style: dashed;
-        border-color: var(--color-ink-2);
-        background-color: var(--color-card);
-        color: var(--color-ink-2);
-    }
-
-    .ui-hr .ui-chip[data-tone='critical']:not([data-icon='x-circle']) {
-        border-color: var(--color-primary);
-        background-color: var(--color-primary);
-        color: var(--color-on-brand);
-    }
-
-    /* Tags: 13px bold on an inset radius; the same five shapes, quieter. */
-    .ui-hr .ui-tag {
-        gap: 5px;
-        padding: 1px 8px;
-        border-width: 1.5px;
-        border-style: solid;
-        border-color: transparent;
-        background-color: var(--color-surface);
-        color: var(--color-ink);
-        font-size: 0.8125rem;
-        font-weight: 700;
-        line-height: 1.5;
-    }
-
-    .ui-hr .ui-tag[data-tone='active'] {
-        background-color: var(--color-ink);
-        color: var(--color-on-ink);
-    }
-
-    .ui-hr .ui-tag[data-tone='warn'] {
-        border-color: var(--color-ink);
-        background-color: transparent;
-    }
-
-    .ui-hr .ui-tag[data-tone='neutral'],
-    .ui-hr .ui-tag[data-tone='critical'][data-icon='x-circle'] {
-        border-style: dashed;
-        border-color: var(--color-ink-2);
-        background-color: transparent;
-        color: var(--color-ink-2);
-    }
-
-    .ui-hr .ui-tag[data-tone='critical']:not([data-icon='x-circle']) {
-        background-color: var(--color-primary);
-        color: var(--color-on-brand);
     }
 }
 

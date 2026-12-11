@@ -74,7 +74,7 @@
                 <td>
                     <x-hr::employees.status-badge :status="$status" />
                     @if ($needsReview)
-                        <x-ui.chip tone="warn" icon="clock" class="ms-1" data-test="needs-review">{{ __('hr_employees.needs_review') }}</x-ui.chip>
+                        <x-status tone="warn" icon="clock" class="ms-1" data-test="needs-review">{{ __('hr_employees.needs_review') }}</x-status>
                     @endif
                 </td>
                 <td>

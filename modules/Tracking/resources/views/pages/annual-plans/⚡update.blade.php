@@ -65,7 +65,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
     >
         <x-slot:meta>
             @include('tracking::pages.annual-plans._update-status-pill', ['update' => $record])
-            @if ($this->isQuarter())<x-ui.chip tone="active" data-quarterly>{{ __('annual_plans.up.quarterly') }}</x-ui.chip>@endif
+            @if ($this->isQuarter())<x-status tone="active" data-quarterly>{{ __('annual_plans.up.quarterly') }}</x-status>@endif
             <span class="tabular-nums">{{ __('annual_plans.up.due_on', ['date' => $formatMoment($this->dueDate())]) }}</span>
         </x-slot:meta>
     </x-ui.detail-header>

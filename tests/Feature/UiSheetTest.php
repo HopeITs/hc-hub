@@ -31,10 +31,10 @@ test('the component sheet is a plain 404 outside local and testing', function ()
     expect(fn () => app(UiSheetController::class)())->toThrow(NotFoundHttpException::class);
 });
 
-test('a status chip names its icon, so the hc-hr look can draw a refusal as stopped', function () {
+test('a refusal is drawn as stopped and anything else critical as late', function () {
     $refused = Blade::render('<x-ui.enum-badge :case="$case" />', ['case' => ProposalStatus::Rejected]);
-    $late = Blade::render('<x-ui.chip tone="critical">Overdue</x-ui.chip>');
+    $late = Blade::render('<x-status tone="critical">Overdue</x-status>');
 
-    expect($refused)->toContain('data-tone="'.StatusTone::Critical->value.'"')->toContain('data-icon="x-circle"')
-        ->and($late)->toContain('data-icon="'.StatusTone::Critical->icon().'"');
+    expect($refused)->toContain('data-tone="'.StatusTone::Critical->value.'"')->toContain('data-icon="x-circle"')->toContain('hc-chip--stop')
+        ->and($late)->toContain('data-icon="'.StatusTone::Critical->icon().'"')->toContain('hc-chip--late');
 });

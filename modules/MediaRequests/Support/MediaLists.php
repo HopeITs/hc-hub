@@ -160,7 +160,7 @@ final class MediaLists
     }
 
     /**
-     * The x-ui.chip tone of a status.
+     * The x-status tone of a status.
      */
     public function chipTone(Status $status): string
     {

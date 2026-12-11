@@ -82,7 +82,7 @@
         :label="$proposal->statusLabel()"
         :tone="$proposal->isOnHold() ? \App\Enums\StatusTone::Warn : null"
     />
-    <x-ui.tag>{{ $proposal->phase->label() }}</x-ui.tag>
+    <x-tag>{{ $proposal->phase->label() }}</x-tag>
 
     @foreach ($visibleSecondary as $button)
         <x-button variant="quiet" :icon="$button['icon']" wire:click="{{ $button['call'] }}" data-test="{{ $button['test'] }}">{{ $button['label'] }}</x-button>

@@ -65,7 +65,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
                     ActivityPlanStatus::Draft => $isSentBack ? 'critical' : 'neutral',
                 };
             @endphp
-            <x-ui.chip :tone="$statusTone" data-plan-status="{{ $plan->status->value }}">{{ $isSentBack ? __('annual_plans.wf.status_sent_back') : $plan->status->label() }}</x-ui.chip>
+            <x-status :tone="$statusTone" data-plan-status="{{ $plan->status->value }}">{{ $isSentBack ? __('annual_plans.wf.status_sent_back') : $plan->status->label() }}</x-status>
             <span class="tabular-nums">{{ $formatMoment($this->calendar->begin) }} → {{ $formatMoment($this->calendar->end) }} · {{ trans_choice('annual_plans.wf.weeks_count', $this->calendar->weekCount(), ['count' => $this->calendar->weekCount()]) }}</span>
             @if ($plan->submitted_at !== null && $plan->submitter !== null)
                 <span class="tabular-nums">{{ __('annual_plans.wf.sent_by_on', ['name' => $plan->submitter->name, 'date' => $formatMoment($plan->submitted_at)]) }}</span>

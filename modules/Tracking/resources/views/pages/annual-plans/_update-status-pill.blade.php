@@ -10,4 +10,4 @@
         $pillStatus === \Modules\Tracking\Enums\PlanUpdateStatus::Returned => ['critical', __('annual_plans.up.status_returned')],
     };
 @endphp
-<x-ui.chip :tone="$pillTone" :data-update-status="$pillStatus?->value ?? 'none'">{{ $pillText }}</x-ui.chip>
+<x-status :tone="$pillTone" :data-update-status="$pillStatus?->value ?? 'none'">{{ $pillText }}</x-status>

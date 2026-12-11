@@ -16,7 +16,7 @@
                 @if ($milestone->description)<p class="text-sm">{{ $milestone->description }}</p>@endif
             </div>
             <span class="text-sm tabular-nums">{{ $milestone->due_date->translatedFormat(__('formats.date')) }}</span>
-            <x-ui.chip tone="neutral">{{ __('annual_plans.milestones.'.$milestone->status()) }}</x-ui.chip>
+            <x-status tone="neutral">{{ __('annual_plans.milestones.'.$milestone->status()) }}</x-status>
             @if ($canManageMilestones)
                 @if ($milestone->measure === 'checkpoint')
                     <x-button variant="quiet" size="sm" wire:click="completeMilestone({{ $milestone->id }}, {{ $milestone->completed_at ? 'false' : 'true' }})">{{ $milestone->completed_at ? __('annual_plans.milestones.reopen') : __('annual_plans.milestones.complete') }}</x-button>
