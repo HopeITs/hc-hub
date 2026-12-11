@@ -27,11 +27,13 @@ class RolesAndPermissionsSeeder extends Seeder
             }
         }
 
-        $allPermissions = Permission::all();
+        // Person-only permissions are granted per user, never through a role.
+        $personOnly = config('access-control.never_granted_to_roles', []);
+        $allPermissions = Permission::query()->whereNotIn('name', $personOnly)->get();
 
         foreach (config('access-control.role_baselines') as $roleName => $permissionNames) {
             $role = Role::query()->firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
-            $role->syncPermissions($permissionNames);
+            $role->syncPermissions(array_values(array_diff($permissionNames, $personOnly)));
         }
 
         foreach (config('access-control.administrator_roles') as $roleName) {

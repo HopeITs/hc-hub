@@ -33,10 +33,12 @@ class Role extends SpatieRole implements TracksActivity
     protected static function booted(): void
     {
         static::created(function (Role $role): void {
+            $personOnly = config('access-control.never_granted_to_roles', []);
+
             if (in_array($role->name, config('access-control.administrator_roles', []), true)) {
-                $role->givePermissionTo(Permission::all());
+                $role->givePermissionTo(Permission::query()->whereNotIn('name', $personOnly)->get());
             } else {
-                $baseline = config("access-control.role_baselines.{$role->name}", []);
+                $baseline = array_diff(config("access-control.role_baselines.{$role->name}", []), $personOnly);
 
                 if ($baseline !== []) {
                     // Only grant permissions that already exist. A role can be

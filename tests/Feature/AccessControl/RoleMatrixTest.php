@@ -203,8 +203,9 @@ test('only Super Admin and General Manager see the AI usage log by default', fun
     expect($holders)->toEqualCanonicalizing(['Super Admin', 'General Manager']);
 });
 
-test('Super Admin holds every permission in the catalog', function () {
-    expect(Role::findByName('Super Admin', 'web')->permissions()->count())->toBe(Permission::query()->count());
+test('Super Admin holds every permission in the catalog but the person-only ones', function () {
+    expect(Role::findByName('Super Admin', 'web')->permissions()->pluck('name')->all())
+        ->toEqualCanonicalizing(Permission::query()->whereNotIn('name', config('access-control.never_granted_to_roles'))->pluck('name')->all());
 });
 
 test('reports gain approve, mark-seen, reopen and aggregate permissions', function () {

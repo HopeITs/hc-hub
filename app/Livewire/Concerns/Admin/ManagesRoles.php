@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Policies\UserPolicy;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -24,7 +25,12 @@ use Modules\Core\Models\User;
  * Used by admin/users only. The page provides the two properties below
  * (selectedRoleId is #[Locked]; both are read by page methods) and its
  * mount() calls loadSelectedRole(). The other role form properties live in
- * this trait. It calls no other trait.
+ * this trait. It reads ManagesUserAccess::permissionGroups() for the Roles
+ * tab's list, without the person-only permissions.
+ *
+ * Person-only permissions (config access-control.never_granted_to_roles) are
+ * granted per user from the Users tab, never to a role: the Roles tab does not
+ * list them, "select all" skips them, and saving a role drops them.
  *
  * @property int|null $selectedRoleId
  * @property bool $showAssignedUsersModal
@@ -35,6 +41,7 @@ use Modules\Core\Models\User;
  * @property-read bool $canManageSelectedRole  #[Computed] canManageSelectedRole()
  * @property-read bool $canEditSelectedRolePermissions  #[Computed] canEditSelectedRolePermissions()
  * @property-read array<int, int> $grantablePermissionIds  #[Computed] grantablePermissionIds()
+ * @property-read array<int, array{label: string, permissions: Collection<int, Permission>}> $rolePermissionGroups  #[Computed] rolePermissionGroups()
  * @property-read EloquentCollection<int, User> $selectedRoleUsers  #[Computed] selectedRoleUsers()
  */
 trait ManagesRoles
@@ -118,6 +125,31 @@ trait ManagesRoles
             ->map(fn (mixed $id): int => (int) $id)
             ->values()
             ->all();
+    }
+
+    /**
+     * The permission groups a role may hold: every group without the
+     * person-only permissions, and without a group left empty by that.
+     *
+     * @return array<int, array{label: string, permissions: Collection<int, Permission>}>
+     */
+    #[Computed]
+    public function rolePermissionGroups(): array
+    {
+        $personOnly = config('access-control.never_granted_to_roles', []);
+        $groups = [];
+
+        foreach ($this->permissionGroups as $group) {
+            $permissions = $group['permissions']
+                ->reject(fn (Permission $permission): bool => in_array($permission->name, $personOnly, true))
+                ->values();
+
+            if ($permissions->isNotEmpty()) {
+                $groups[] = ['label' => $group['label'], 'permissions' => $permissions];
+            }
+        }
+
+        return $groups;
     }
 
     /**
@@ -217,7 +249,9 @@ trait ManagesRoles
 
         $current = array_map('intval', $this->rolePermissionIds);
 
-        $this->rolePermissionIds = Permission::query()->get()
+        $this->rolePermissionIds = Permission::query()
+            ->whereNotIn('name', config('access-control.never_granted_to_roles', []))
+            ->get()
             ->filter(fn (Permission $permission): bool => Gate::allows('grantPermission', [User::class, $permission])
                 || in_array($permission->id, $current, true))
             ->pluck('id')
@@ -251,7 +285,11 @@ trait ManagesRoles
         ]);
 
         $before = $role->permissions->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
-        $after = array_map('intval', $validated['rolePermissionIds']);
+        // A role never keeps a person-only permission, whatever was ticked or held before.
+        $after = array_values(array_diff(
+            array_map('intval', $validated['rolePermissionIds']),
+            Permission::query()->whereIn('name', config('access-control.never_granted_to_roles', []))->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(),
+        ));
 
         $changed = Permission::query()
             ->whereKey(array_merge(array_diff($after, $before), array_diff($before, $after)))

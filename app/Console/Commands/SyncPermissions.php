@@ -145,13 +145,14 @@ class SyncPermissions extends Command
     protected function grantsForExistingRoles(array $roleNames, array $administratorRoles, array $newPermissions, array $allPermissions): array
     {
         $grants = [];
+        $personOnly = config('access-control.never_granted_to_roles', []);
 
         $roles = Role::query()->where('guard_name', 'web')->whereIn('name', $roleNames)->with('permissions')->get();
 
         foreach ($roles as $role) {
             $wanted = in_array($role->name, $administratorRoles, true)
-                ? $allPermissions
-                : array_intersect(config("access-control.role_baselines.{$role->name}", []), $newPermissions);
+                ? array_diff($allPermissions, $personOnly)
+                : array_diff(array_intersect(config("access-control.role_baselines.{$role->name}", []), $newPermissions), $personOnly);
 
             $missing = array_values(array_diff($wanted, $role->permissions->pluck('name')->all()));
 

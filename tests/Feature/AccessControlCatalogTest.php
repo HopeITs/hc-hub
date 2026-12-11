@@ -65,7 +65,7 @@ test('every dotted ability the code checks exists in the permission catalog', fu
     expect($unknown)->toBe([]);
 });
 
-test('creating the Super Admin role grants it every permission that exists', function () {
+test('creating the Super Admin role grants it every permission that exists but the person-only ones', function () {
     // The seeded catalog already has a "Super Admin" row; delete it so this
     // test observes a genuine `created` event, not a no-op findOrCreate.
     Role::query()->where('name', 'Super Admin')->delete();
@@ -73,7 +73,7 @@ test('creating the Super Admin role grants it every permission that exists', fun
     $role = Role::query()->create(['name' => 'Super Admin', 'guard_name' => 'web']);
 
     expect($role->fresh()->permissions->pluck('name')->all())
-        ->toEqualCanonicalizing(Permission::query()->pluck('name')->all());
+        ->toEqualCanonicalizing(Permission::query()->whereNotIn('name', config('access-control.never_granted_to_roles'))->pluck('name')->all());
 });
 
 test('creating a configured role grants exactly its baseline', function () {

@@ -265,11 +265,37 @@ return [
     | Administrator roles
     |--------------------------------------------------------------------------
     |
-    | Always hold every permission (see App\Models\Role::booted()), and are the
-    | only ones who may grant or remove roles carrying user-management rights
-    | (see App\Policies\UserPolicy).
+    | Always hold every permission but the person-only ones below (see
+    | App\Models\Role::booted()), and are the only ones who may grant or remove
+    | roles carrying user-management rights (see App\Policies\UserPolicy).
     */
     'administrator_roles' => ['Super Admin'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Person-only permissions (hc-hr's never_granted_to_roles)
+    |--------------------------------------------------------------------------
+    |
+    | Given to one named person from the Users tab of admin/users, never to a
+    | role: no role is created with them, "select all" skips them, saving a
+    | role's permissions drops them, and the Roles tab does not list them
+    | (App\Models\Role::booted(), App\Livewire\Concerns\Admin\ManagesRoles).
+    | Administrator roles do not get them either: an administrator is granted
+    | them like anyone else.
+    */
+    'never_granted_to_roles' => [
+        // The chair and the secretary of the board are two people, not two jobs any role holds.
+        'board-meetings.manage',
+        'board-meetings.write-minutes',
+        'recruitment-requests.submit-without-manager',
+        // Whoever holds the mail provider's control panel confirms that people were added to the groups there.
+        'mail-lists.confirm',
+        // Candidate export and erasure are answerable acts, read with Access::hasExplicitPermission().
+        'recruitment-applicants.export',
+        'recruitment-applicants.request-erasure',
+        // Rewrites what "met" means on every applicant's screen.
+        'recruitment-indicators.manage',
+    ],
 
     /*
     |--------------------------------------------------------------------------

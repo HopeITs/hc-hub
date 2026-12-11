@@ -95,5 +95,6 @@ test('Super Admin holds the HR permissions on a fresh database', function () {
     (new RolesAndPermissionsSeeder)->run();
 
     expect(Role::findByName('Super Admin', 'web')->permissions()->pluck('name')->all())
-        ->toContain('employees.view', 'contracts.amend', 'recruitment-applicants.request-erasure');
+        ->toContain('employees.view', 'contracts.amend')
+        ->not->toContain('recruitment-applicants.request-erasure');
 });

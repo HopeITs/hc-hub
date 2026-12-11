@@ -82,7 +82,7 @@
                         </div>
 
                         <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3 p-6">
-                            @foreach ($this->permissionGroups as $group)
+                            @foreach ($this->rolePermissionGroups as $group)
                                 <fieldset class="min-w-0 rounded-lg border border-secondary-soft p-3.5 dark:border-line">
                                     <legend class="px-1 text-xs font-bold uppercase tracking-wide text-secondary-medium dark:text-ink-muted">{{ $group['label'] }}</legend>
                                     <flux:checkbox.group
