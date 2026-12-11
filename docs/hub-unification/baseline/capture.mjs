@@ -14,6 +14,10 @@
  *        --out ../../../storage/app/ui-baseline/hc-hr --email super-admin@hopehr.test \
  *        --puppeteer C:/xampp/htdocs/hc-hr-ref/node_modules/puppeteer \
  *        [--only employees.index,leaves.index] [--langs en,ar] [--runs 3] [--role super-admin] [--states light-open] [--tall 2600] [--chrome path/to/chrome.exe]
+ *        [--network 'Slow 4G'] [--cold] [--no-sw] [--no-shots]
+ * --network: one of puppeteer's PredefinedNetworkConditions (Slow 3G, Fast 3G, Slow 4G, Fast 4G), for the phase 9
+ * slow-network measure. --cold: browser cache off, so every visit is a first visit. --no-sw: bypass the app's
+ * service worker (hc-hr's keeps /build/assets in its own cache, which --cold alone does not clear). --no-shots: timings only.
  * The password is read from the CAPTURE_PASSWORD environment variable.
  *
  * Locale: English has no URL prefix, Arabic is /ar/... (hc-hr, hideDefaultLocaleInURL).
@@ -110,22 +114,33 @@ for (const lang of langs) {
             try { localStorage.setItem('hopehr-theme', theme); localStorage.setItem('flux.appearance', theme); } catch (e) {}
             window.hcSidebarOpen = sidebarOpen;
         }, state.theme, state.sidebar);
+        if (args.network) {
+            await page.emulateNetworkConditions(puppeteer.PredefinedNetworkConditions[args.network]);
+        }
+        if (args.cold) {
+            await page.setCacheEnabled(false);
+        }
+        if (args['no-sw']) {
+            await page.setBypassServiceWorker(true);
+        }
         page.on('pageerror', (error) => errors.push({ lang, state: state.key, url: page.url(), error: String(error.message).slice(0, 300) }));
 
         for (const entry of pages) {
             const url = urlFor(lang, entry.path);
             try {
-                const response = await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 });
+                const response = await page.goto(url, { waitUntil: 'networkidle2', timeout: args.network ? 120000 : 45000 });
                 const status = response?.status();
                 await settle(page);
                 const dir = path.join(out, lang, state.key);
                 fs.mkdirSync(dir, { recursive: true });
-                await page.screenshot({ path: path.join(dir, slug(entry.name) + '.png'), fullPage: true });
+                if (!args['no-shots']) {
+                    await page.screenshot({ path: path.join(dir, slug(entry.name) + '.png'), fullPage: true });
+                }
 
                 if (state.key === 'light-open') {
                     const samples = [await measure(page)];
                     for (let run = 1; run < runs; run++) {
-                        await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 });
+                        await page.goto(url, { waitUntil: 'networkidle2', timeout: args.network ? 120000 : 45000 });
                         samples.push(await measure(page));
                     }
                     const median = (field) => samples.map((sample) => sample[field]).sort((a, b) => a - b)[Math.floor(samples.length / 2)];

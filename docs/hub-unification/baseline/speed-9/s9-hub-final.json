@@ -1,0 +1,122 @@
+[
+ {
+  "lang": "en",
+  "page": "annual-leave-rules.index",
+  "path": "/hr/settings?tab=annual-leave-rules",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=annual-leave-rules",
+  "ttfb": 563,
+  "dcl": 932,
+  "load": 1726,
+  "requests": 16,
+  "kb": 143
+ },
+ {
+  "lang": "en",
+  "page": "basic-checklist-items.index",
+  "path": "/hr/settings?tab=checklist-items",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=checklist-items",
+  "ttfb": 563,
+  "dcl": 950,
+  "load": 1730,
+  "requests": 16,
+  "kb": 143
+ },
+ {
+  "lang": "en",
+  "page": "cities.index",
+  "path": "/hr/settings?tab=cities",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=cities",
+  "ttfb": 563,
+  "dcl": 964,
+  "load": 1730,
+  "requests": 16,
+  "kb": 146
+ },
+ {
+  "lang": "en",
+  "page": "contract-types.index",
+  "path": "/hr/settings?tab=contract-types",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=contract-types",
+  "ttfb": 563,
+  "dcl": 929,
+  "load": 1729,
+  "requests": 16,
+  "kb": 143
+ },
+ {
+  "lang": "en",
+  "page": "course-categories.index",
+  "path": "/hr/settings?tab=course-categories",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=course-categories",
+  "ttfb": 563,
+  "dcl": 926,
+  "load": 1728,
+  "requests": 16,
+  "kb": 143
+ },
+ {
+  "lang": "en",
+  "page": "departments.index",
+  "path": "/hr/settings?tab=departments",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=departments",
+  "ttfb": 563,
+  "dcl": 966,
+  "load": 1718,
+  "requests": 16,
+  "kb": 146
+ },
+ {
+  "lang": "en",
+  "page": "inbox",
+  "path": "/waiting-on-me?source=hr-inbox",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/waiting-on-me?source=hr-inbox",
+  "ttfb": 563,
+  "dcl": 921,
+  "load": 1727,
+  "requests": 16,
+  "kb": 141
+ },
+ {
+  "lang": "en",
+  "page": "job-levels.index",
+  "path": "/hr/settings?tab=job-levels",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=job-levels",
+  "ttfb": 563,
+  "dcl": 928,
+  "load": 1722,
+  "requests": 16,
+  "kb": 143
+ },
+ {
+  "lang": "en",
+  "page": "leave-types.index",
+  "path": "/hr/settings?tab=leave-types",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=leave-types",
+  "ttfb": 563,
+  "dcl": 916,
+  "load": 1719,
+  "requests": 16,
+  "kb": 143
+ },
+ {
+  "lang": "en",
+  "page": "termination-reasons.index",
+  "path": "/hr/settings?tab=termination-reasons",
+  "status": 200,
+  "finalUrl": "http://127.0.0.1:8103/hr/settings?tab=termination-reasons",
+  "ttfb": 563,
+  "dcl": 921,
+  "load": 1727,
+  "requests": 16,
+  "kb": 143
+ }
+]

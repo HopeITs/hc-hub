@@ -16,6 +16,7 @@
 | [pages-inventory.md](pages-inventory.md) | كل صفحة في hc-hr (151) و hc_tracking (85) ومقابلها في الـ hub |
 | [motion-keys-dialogs.md](motion-keys-dialogs.md) | حركات hc-hr ومددها ومنحنياتها، الاختصارات، النوافذ |
 | [speed.md](speed.md) | سرعة 63 صفحة مشتركة: hc-hr مقابل الـ hub |
+| [speed-slow.md](speed-slow.md) · `gzip-proxy.mjs` · `speed-9/` | المرحلة 9: الموقعان على شبكة `Slow 4G`، أول زيارة وزيارة متكررة، مضغوطين كالخادم الحقيقي |
 | [home-speed.md](home-speed.md) | التحميل الأول للرئيسية حتى تكتمل بطاقات الشاشة الأولى (المرحلة 4)، `home-speed.mjs` |
 | [gaps.md](gaps.md) | فحص يدوي للصفحات الـ 52 التي بقيت بلا مقابل أكيد: موجودة، مكرّرة، ناقصة، تحتاج قرار |
 | `hc-hr-pages.json` / `hub-pages.json` | قوائم الصفحات التي يزورها السكربت |

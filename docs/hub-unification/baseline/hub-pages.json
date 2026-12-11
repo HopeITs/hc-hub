@@ -10,7 +10,7 @@
   "hub": "hr.activity.index"
  },
  {
-  "path": "/hr/settings/annual-leave-rules",
+  "path": "/hr/settings?tab=annual-leave-rules",
   "name": "annual-leave-rules.index",
   "hub": "hr.settings.annual-leave-rules"
  },
@@ -60,7 +60,7 @@
   "hub": "hr.chat"
  },
  {
-  "path": "/hr/settings/checklist-items",
+  "path": "/hr/settings?tab=checklist-items",
   "name": "basic-checklist-items.index",
   "hub": "hr.settings.checklist-items"
  },
@@ -85,12 +85,12 @@
   "hub": "hr.checklists.pending-returns"
  },
  {
-  "path": "/hr/settings/cities",
+  "path": "/hr/settings?tab=cities",
   "name": "cities.index",
   "hub": "hr.settings.cities"
  },
  {
-  "path": "/hr/settings/contract-types",
+  "path": "/hr/settings?tab=contract-types",
   "name": "contract-types.index",
   "hub": "hr.settings.contract-types"
  },
@@ -105,7 +105,7 @@
   "hub": "hr.contracts.create"
  },
  {
-  "path": "/hr/settings/course-categories",
+  "path": "/hr/settings?tab=course-categories",
   "name": "course-categories.index",
   "hub": "hr.settings.course-categories"
  },
@@ -115,7 +115,7 @@
   "hub": "hr.checklists.default-deliverables"
  },
  {
-  "path": "/hr/settings/departments",
+  "path": "/hr/settings?tab=departments",
   "name": "departments.index",
   "hub": "hr.settings.departments"
  },
@@ -145,17 +145,17 @@
   "hub": "hr.leave.holidays"
  },
  {
-  "path": "/hr/inbox",
+  "path": "/waiting-on-me?source=hr-inbox",
   "name": "inbox",
   "hub": "hr.inbox"
  },
  {
-  "path": "/hr/settings/job-levels",
+  "path": "/hr/settings?tab=job-levels",
   "name": "job-levels.index",
   "hub": "hr.settings.job-levels"
  },
  {
-  "path": "/hr/settings/leave-types",
+  "path": "/hr/settings?tab=leave-types",
   "name": "leave-types.index",
   "hub": "hr.settings.leave-types"
  },
@@ -360,7 +360,7 @@
   "hub": "hr.leave.team-calendar"
  },
  {
-  "path": "/hr/settings/termination-reasons",
+  "path": "/hr/settings?tab=termination-reasons",
   "name": "termination-reasons.index",
   "hub": "hr.settings.termination-reasons"
  }
