@@ -419,7 +419,8 @@
  */
 @media (width >= 40rem) {
     [data-flux-modal] > dialog.modal-shell:not([data-flux-flyout]):not([data-flux-modal-overflow]) { width: min(var(--pop-w), calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); border-radius: var(--radius-surface); }
-    [data-flux-modal] > dialog.modal-shell-sm:not([data-flux-flyout]):not([data-flux-modal-overflow]) { width: min(440px, calc(100vw - 32px)); }
+    /* hc-hr's alert width (x-confirm-dialog there: 28rem). */
+    [data-flux-modal] > dialog.modal-shell-sm:not([data-flux-flyout]):not([data-flux-modal-overflow]) { width: min(28rem, calc(100vw - 32px)); max-width: 28rem; }
     /* :has(), not a class: Flux keeps the <dialog> wire:ignore.self, so a class added when the body arrives never lands. */
     [data-flux-modal] > dialog.modal-shell:has(.modal-shell-main):not([data-flux-flyout]):not([data-flux-modal-overflow]) { width: min(var(--pop-w-indexed), calc(100vw - 32px)); }
     [data-flux-modal] > dialog.modal-shell-xl:not([data-flux-flyout]):not([data-flux-modal-overflow]):not(:has(section.form-section)) { width: min(1020px, calc(100vw - 32px)); }

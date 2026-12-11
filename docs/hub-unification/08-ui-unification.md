@@ -113,7 +113,7 @@ Rit ينقل الغلاف مباشرة على `main` بدون مفتاح: الس
 | `ui-hr.css` بلا `!important` | ✅ إطار النوافذ والخلفية المعتمة انتقلا إلى `flux-overrides.css` و `forms.css`، وظل بطاقات الرئيسية وحشوة رأسها إلى `home.css`. لم يبقَ في `ui-hr.css` أي `!important`. الملف باقٍ تحت `html.ui-hr`، الصنف الذي يحمله كل تخطيط دائماً |
 | حركات `dk-*` | ✅ حُذفت حركات الدخول من مصدرها (`desk.css`، `desk-cards.css`، `desk-bell.css`، `desk-customize.css`، `desk-shell.css`، `desk-workspace.css`، `base.css`) ومعها `dk-ping` و `dk-cards-blink` غير المستعملتين، و `settleEntrance` في `desk-grid.js`. حُذف `ui-shell.css` وصنف `ui-shell` |
 | الشارات | ✅ حُذف `x-ui.chip` و `x-ui.tag`، وصار `x-status` و `x-tag` الشارتين الوحيدتين (40 علامة نُقلت). يقبلان نبرات الـ hub (`App\Enums\StatusTone`) ويرسمانها بأشكال hc-hr: active ← work، good ← done، warn ← attn، neutral ← stop، critical ← late (حبة حمراء، أُضيفت)، والرفض (أيقونة x-circle) ← stop. للوسم أُضيفت ink و line و dashed. `x-ui.enum-badge` و `x-ui.tone-badge` وأخواتهما صارت ترسم عبرهما، و `FluxMarkup::statusPill()` يكتب الأصناف نفسها. حُذف القسم 4 من `ui-hr.css`. بقي `chip.css` لحبوب الـ Desk (`.dk-pill` / `.dk-tag`)، وهي لغة الـ Desk الخاصة |
-| المقارنة الآلية (`compare-ui.md`) | لم تُعَد بعد |
+| المقارنة الآلية (`compare-ui.md`) | ✅ أُعيدت في 2026-12-11 على مكوّنات hc-hr نفسها (`x-button`، `x-status`، `x-tag`): 32 من 32 تتطابق، فاتحاً وداكناً. الفرق الوحيد كان عرض نافذة التأكيد: بعد حذف `!important` صار `desk-shell.css` يلغي `max-width`، فأُعطيت النافذة الصغيرة عرض hc-hr (28rem) هناك |
 
 ## تداخل مع خطط سابقة
 

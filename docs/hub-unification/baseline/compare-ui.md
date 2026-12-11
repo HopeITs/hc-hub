@@ -1,6 +1,6 @@
 # /_ui: hc-hr against the hub
 
-2026-12-10 · hc-hr http://127.0.0.1:8020 · hub http://127.0.0.1:8001
+2026-12-11 · hc-hr http://127.0.0.1:8020 · hub http://127.0.0.1:8002
 
 ## light
 
