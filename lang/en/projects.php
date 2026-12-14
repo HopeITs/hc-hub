@@ -299,6 +299,11 @@ return [
         'past' => 'Worked on before',
         'empty' => 'Not on any project team now.',
     ],
+    'handover' => [
+        'place' => 'Project they are responsible for',
+        'task' => 'Open task',
+        'program' => 'Program they manage',
+    ],
     'tasks_raised_against_this_project' => 'Tasks raised against this project.',
     'progress_not_measured' => 'Progress not measured',
     'progress_for' => 'Progress for :name',

@@ -60,6 +60,7 @@ use Modules\Tracking\Models\TaskAssignee;
 use Modules\Tracking\Observers\ProgramObserver;
 use Modules\Tracking\Policies\ProgramPolicy;
 use Modules\Tracking\Support\ApprovalFollowUp;
+use Modules\Tracking\Support\EmployeeOpenWork;
 use Modules\Tracking\Support\EmployeeProjectsTab;
 use Modules\Tracking\Support\Metrics\TrackingMetrics;
 use Modules\Tracking\Support\MonthlyReportPreparers;
@@ -110,6 +111,7 @@ class TrackingServiceProvider extends ServiceProvider
         $this->app->make(ModuleRegistry::class)->addMetrics(TrackingMetrics::class);
         $this->app->make(ModuleRegistry::class)->addSchedule(TrackingSchedule::class);
         $this->app->make(ModuleRegistry::class)->addWorkItems(ReviewWorkItems::class);
+        $this->app->make(ModuleRegistry::class)->addHandoverSources(EmployeeOpenWork::class);
 
         $this->commands([
             BackfillMonthlyReports::class,

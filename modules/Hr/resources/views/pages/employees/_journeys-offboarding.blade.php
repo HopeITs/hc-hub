@@ -1,5 +1,5 @@
 {{--
-    The exit journey of a departing volunteer: equipment, contract end,
+    The exit journey of a departing volunteer: work handed over, equipment, contract end,
     deactivation, access and card, plus the optional exit interview. Every
     step but the interview is read from its own record. Included by
     ⚡journeys.blade.php.
@@ -56,6 +56,19 @@
                             @elseif (! $isDone && $step['data']['deactivate_on'])
                                 <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_journeys.offboarding.deactivation_help', ['date' => $date($step['data']['deactivate_on'])]) }}</p>
                             @endif
+                        @elseif ($key === 'handover')
+                            <p class="mt-1 text-xs {{ $muted }}">{{ trans_choice('hr_journeys.offboarding.handover_outstanding', $step['data']['outstanding'], ['count' => $step['data']['outstanding']]) }}</p>
+                            <ul class="mt-1.5 flex flex-col gap-1 text-sm" data-handover-items>
+                                @foreach (array_slice($step['data']['items'], 0, 5) as $item)
+                                    <li class="min-w-0 truncate">
+                                        <span class="{{ $muted }}">{{ $item['kind'] }}:</span>
+                                        <a href="{{ $item['url'] }}" wire:navigate class="font-medium {{ $ink }} underline-offset-2 hover:underline">{{ $item['label'] }}</a>
+                                    </li>
+                                @endforeach
+                                @if ($step['data']['outstanding'] > 5)
+                                    <li class="text-xs {{ $muted }}">{{ __('hr_journeys.offboarding.handover_more', ['count' => $step['data']['outstanding'] - 5]) }}</li>
+                                @endif
+                            </ul>
                         @elseif ($key === 'entitlements' && ! $isDone)
                             <p class="mt-1 text-xs {{ $muted }}">{{ trans_choice('hr_journeys.offboarding.entitlements_outstanding', $step['data']['outstanding'], ['count' => $step['data']['outstanding'], 'names' => implode(app()->getLocale() === 'ar' ? '، ' : ', ', $step['data']['names'])]) }}</p>
                         @elseif ($key === 'access' && $step['note'])

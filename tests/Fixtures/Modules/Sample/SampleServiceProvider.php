@@ -34,6 +34,7 @@ final class SampleServiceProvider extends ServiceProvider
         $modules->addSubjectLinks(SampleSubjectLinks::class);
         $modules->addPickerScopes(SamplePickerScopes::class);
         $modules->addEmployeeTabs(SampleEmployeeTab::class);
+        $modules->addHandoverSources(SampleHandover::class);
         $modules->addCalendarLayer(SampleCalendarLayer::class);
         $modules->addCalendarDayAction(SampleCalendarDayAction::class);
         $modules->addTimeline(SampleTimeline::class);

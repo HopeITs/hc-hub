@@ -10,6 +10,7 @@ use App\Support\Modules\Contracts\DeskAgendaSource;
 use App\Support\Modules\Contracts\DeskPanelSource;
 use App\Support\Modules\Contracts\DestinationSource;
 use App\Support\Modules\Contracts\EmployeeTabSource;
+use App\Support\Modules\Contracts\HandoverSource;
 use App\Support\Modules\Contracts\MetricSource;
 use App\Support\Modules\Contracts\PickerScopeSource;
 use App\Support\Modules\Contracts\ScheduleSource;
@@ -28,6 +29,7 @@ use Tests\Fixtures\Modules\Sample\SampleCalendarDayAction;
 use Tests\Fixtures\Modules\Sample\SampleCalendarLayer;
 use Tests\Fixtures\Modules\Sample\SampleDestinations;
 use Tests\Fixtures\Modules\Sample\SampleEmployeeTab;
+use Tests\Fixtures\Modules\Sample\SampleHandover;
 use Tests\Fixtures\Modules\Sample\SampleMetrics;
 use Tests\Fixtures\Modules\Sample\SamplePanels;
 use Tests\Fixtures\Modules\Sample\SamplePickerScopes;
@@ -66,6 +68,7 @@ function sampleModuleCoverage(): array
         DeskPanelSource::class => ['deskPanelSources', SamplePanels::class],
         DestinationSource::class => ['destinationSources', SampleDestinations::class],
         EmployeeTabSource::class => ['employeeTabSources', SampleEmployeeTab::class],
+        HandoverSource::class => ['handoverSources', SampleHandover::class],
         MetricSource::class => ['metricSources', SampleMetrics::class],
         PickerScopeSource::class => ['pickerScopeSourceFor', SamplePickerScopes::class],
         ScheduleSource::class => ['scheduleSources', SampleSchedule::class],

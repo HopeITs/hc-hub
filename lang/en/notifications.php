@@ -274,6 +274,8 @@ return [
             'silent' => 'No progress has been recorded for “:subject” since :date',
         ],
         'responsible_inactive' => [
+            'task' => 'The task “:subject” is still assigned to :person, who has left — reassign it',
+            'program' => 'The program “:subject” is still managed by :person, who has left — choose a new manager',
             'project' => '“:subject” is still owned by :person, who has left — reassign it',
         ],
         'data_gap' => [

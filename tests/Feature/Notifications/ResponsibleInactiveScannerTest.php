@@ -6,16 +6,19 @@ use App\Notifications\QuickActions;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\DB;
+use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ProjectStatus;
+use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\ProposalLocation;
+use Modules\Tracking\Models\Task;
 use Modules\Tracking\Notifications\Alerts\ResponsibleInactiveScanner;
 
 /*
 | W-35 (D-62): work still named after someone who has left HR asks to be
 | reassigned — once per person per record, and quiet again afterwards.
 |
-| Only the project half is built: proposal location rows arrive with W-34a.
+| Open places, open tasks (to whoever raised them) and active programs.
 */
 
 const RESPONSIBLE_INACTIVE_KEY = 'notifications.alerts.responsible_inactive.project';
@@ -156,4 +159,34 @@ test('the reassign action is not offered when the owner is still here', function
     $offered = array_column(app(QuickActions::class)->forSubject('proposal_location', $project->id, $this->prManager), 'type');
 
     expect($offered)->not->toContain('project.reassign');
+});
+
+test('an open task whose assignee has left asks the person who raised it, once', function () {
+    $creator = userWithRole('Managers');
+    $task = Task::factory()->create(['title' => 'Send the distribution list', 'created_by' => $creator->id]);
+    $task->taskAssignees()->create(['employee_id' => insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Haddad', isActive: false)]);
+    $done = Task::factory()->create(['created_by' => $creator->id, 'status' => TaskStatus::Done]);
+    $done->taskAssignees()->create(['employee_id' => insertHrEmployee(isActive: false)]);
+
+    expect(scanResponsible())->toBe(1)
+        ->and(scanResponsible())->toBe(0);
+
+    $alert = UserNotification::query()->where('data->key', 'notifications.alerts.responsible_inactive.task')->sole();
+
+    expect((int) $alert->notifiable_id)->toBe($creator->id)
+        ->and((int) $alert->subject_id)->toBe($task->id)
+        ->and(__('notifications.alerts.responsible_inactive.task', ['subject' => $task->title, 'person' => 'Lina Haddad']))->toContain('Lina Haddad');
+});
+
+test('an active program whose manager has left asks the Public Relations Managers', function () {
+    $leaver = insertHrEmployee(isActive: false);
+    $program = Program::factory()->create(['manager_id' => $leaver, 'is_active' => true]);
+    Program::factory()->create(['manager_id' => $leaver, 'is_active' => false]);
+
+    expect(scanResponsible())->toBe(1);
+
+    $alert = UserNotification::query()->where('data->key', 'notifications.alerts.responsible_inactive.program')->sole();
+
+    expect((int) $alert->notifiable_id)->toBe($this->prManager->id)
+        ->and((int) $alert->subject_id)->toBe($program->id);
 });

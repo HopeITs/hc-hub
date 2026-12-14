@@ -274,6 +274,8 @@ return [
             'silent' => 'لم يُسجَّل أي تقدم للمؤشر «:subject» منذ :date',
         ],
         'responsible_inactive' => [
+            'task' => 'المهمة «:subject» ما زالت مسندة إلى :person وقد غادر — أعد إسنادها',
+            'program' => 'البرنامج «:subject» ما زال يديره :person وقد غادر — اختر مديرًا جديدًا',
             'project' => 'المشروع «:subject» ما زال باسم :person وقد غادر — أعد تعيينه',
         ],
         'data_gap' => [

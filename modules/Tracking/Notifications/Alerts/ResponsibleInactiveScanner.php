@@ -9,15 +9,22 @@ use App\Notifications\Alerts\AlertDispatcher;
 use App\Notifications\Alerts\Scanner;
 use App\Notifications\RecipientResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
+use Modules\Core\Models\Program;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Enums\ProjectStatus;
+use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\ProposalLocation;
+use Modules\Tracking\Models\TaskAssignee;
 
 /**
  * `proposal.responsible_inactive` (contracts.md §15.2, D-62): work still
- * named after somebody who has left HR, asking to be reassigned.
+ * named after somebody who has left HR, asking to be reassigned: open places
+ * (to the Public Relations Managers), open tasks (to whoever raised them) and
+ * active programs (to the Public Relations Managers). The departure's
+ * "Work handed over" step lists the same work (EmployeeOpenWork).
  *
  * Once per person per record. The ledger stage is the employee id, which is
  * what makes that true without storing anything: a second run claims the
@@ -51,7 +58,80 @@ final class ResponsibleInactiveScanner implements Scanner
             return 0;
         }
 
-        return $this->places($inactive);
+        return $this->places($inactive) + $this->tasks($inactive) + $this->programs($inactive);
+    }
+
+    /**
+     * Open tasks one of whose assignees has left, to the person who raised
+     * the task, once per assignee per task.
+     *
+     * @param  Collection<int, Employee>  $inactive  keyed by employee id
+     */
+    private function tasks(Collection $inactive): int
+    {
+        $assignments = TaskAssignee::query()
+            ->whereIn('employee_id', $inactive->keys()->all())
+            ->whereHas('task', fn (Builder $task) => $task->where('status', '!=', TaskStatus::Done->value))
+            ->with('task:id,title,created_by')
+            ->get(['id', 'task_id', 'employee_id']);
+        $sent = 0;
+
+        foreach ($assignments as $assignment) {
+            $task = $assignment->task;
+
+            if ($task === null || $task->created_by === null) {
+                continue;
+            }
+
+            $payload = $this->dispatcher->payload(
+                'tasks',
+                NotificationPriority::Important,
+                'notifications.alerts.responsible_inactive.task',
+                ['subject' => $task->title, 'person' => $inactive[(int) $assignment->employee_id]->name],
+                'task',
+                $task->id,
+            );
+
+            $sent += $this->dispatcher->send(self::Rule, 'employee:'.$assignment->employee_id, $payload, [(int) $task->created_by]);
+        }
+
+        return $sent;
+    }
+
+    /**
+     * Active programs whose manager has left, to the Public Relations
+     * Managers who look after programs, once per manager per program.
+     *
+     * @param  Collection<int, Employee>  $inactive  keyed by employee id
+     */
+    private function programs(Collection $inactive): int
+    {
+        $programs = Program::query()
+            ->where('is_active', true)
+            ->whereIn('manager_id', $inactive->keys()->all())
+            ->get(['id', 'name', 'manager_id']);
+
+        if ($programs->isEmpty()) {
+            return 0;
+        }
+
+        $managers = $this->resolver->usersWithRoles(['Public Relations Manager']);
+        $sent = 0;
+
+        foreach ($programs as $program) {
+            $payload = $this->dispatcher->payload(
+                'programs',
+                NotificationPriority::Important,
+                'notifications.alerts.responsible_inactive.program',
+                ['subject' => $program->name, 'person' => $inactive[(int) $program->manager_id]->name],
+                'program',
+                $program->id,
+            );
+
+            $sent += $this->dispatcher->send(self::Rule, 'employee:'.$program->manager_id, $payload, $managers);
+        }
+
+        return $sent;
     }
 
     /**

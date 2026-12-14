@@ -299,6 +299,11 @@ return [
         'past' => 'عمل فيها من قبل',
         'empty' => 'ليس في فريق أي مشروع الآن.',
     ],
+    'handover' => [
+        'place' => 'مشروع هو مسؤول عنه',
+        'task' => 'مهمة مفتوحة',
+        'program' => 'برنامج يديره',
+    ],
     'tasks_raised_against_this_project' => 'المهام المُثارة على هذا المشروع.',
     'progress_not_measured' => 'التقدم غير مقاس',
     'progress_for' => 'تقدم :name',

@@ -10,6 +10,7 @@ use App\Support\Modules\Contracts\DeskAgendaSource;
 use App\Support\Modules\Contracts\DeskPanelSource;
 use App\Support\Modules\Contracts\DestinationSource;
 use App\Support\Modules\Contracts\EmployeeTabSource;
+use App\Support\Modules\Contracts\HandoverSource;
 use App\Support\Modules\Contracts\MetricSource;
 use App\Support\Modules\Contracts\PickerScopeSource;
 use App\Support\Modules\Contracts\ScheduleSource;
@@ -90,6 +91,31 @@ final class ModuleRegistry
      * @var list<class-string<ScheduleSource>>
      */
     private array $schedule = [];
+
+    /**
+     * @var list<class-string<HandoverSource>>
+     */
+    private array $handover = [];
+
+    /**
+     * @param  class-string<HandoverSource>  $source
+     */
+    public function addHandoverSources(string $source): void
+    {
+        if (! in_array($source, $this->handover, true)) {
+            $this->handover[] = $source;
+        }
+    }
+
+    /**
+     * The modules that hold work in a person's name, for a departure's handover.
+     *
+     * @return list<HandoverSource>
+     */
+    public function handoverSources(): array
+    {
+        return array_map(fn (string $source): HandoverSource => app($source), $this->handover);
+    }
 
     /**
      * @param  class-string<ScheduleSource>  $source

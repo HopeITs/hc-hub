@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Journeys;
 
+use App\Support\Modules\Contracts\HandoverSource;
+use App\Support\Modules\ModuleRegistry;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -24,7 +26,7 @@ use Modules\Hr\Support\Recruitment\ActivityLogger;
  * The exit journey of a departing volunteer (the old App\Services\OffboardingJourneys,
  * DEC-09 increment 2):
  *
- *     equipment returned -> contract ended -> deactivated -> access and card closed
+ *     work handed over -> equipment returned -> contract ended -> deactivated -> access and card closed
  *                                                  (+ optional exit interview)
  *
  * Each step is read from its own record: checklists (equipment), the contract
@@ -45,17 +47,17 @@ class OffboardingJourneys
     public const REQUIRED_STEPS = ['equipment', 'contract', 'deactivated', 'access'];
 
     /**
-     * The steps a departure needs done: the fixed ones, plus the Permissions
-     * Library step when the journey lists it (track 5).
+     * The steps a departure needs done: the fixed ones, plus the handover and
+     * Permissions Library steps when the journey lists them (track 5).
      *
      * @param  array<int|string, array{key: string}>  $steps
      * @return list<string>
      */
     public static function requiredKeys(array $steps): array
     {
-        return collect($steps)->contains(fn (array $step): bool => $step['key'] === 'entitlements')
-            ? [...self::REQUIRED_STEPS, 'entitlements']
-            : self::REQUIRED_STEPS;
+        $listed = collect($steps)->pluck('key');
+
+        return [...self::REQUIRED_STEPS, ...array_values(array_filter(['handover', 'entitlements'], fn (string $key): bool => $listed->contains($key)))];
     }
 
     public const STATE_DONE = 'done';
@@ -377,6 +379,18 @@ class OffboardingJourneys
 
         $steps = [];
 
+        // 0. Work another module still holds in the person's name (projects,
+        // tasks, programs) has to go to somebody else. Listed only while some
+        // is left, like the Permissions Library step below.
+        $openWork = $this->openWork($employee->id);
+
+        if ($openWork !== []) {
+            $steps[] = $this->step('handover', self::STATE_TODO, 'manager', due: $endsOn, late: $this->isPast($endsOn, $today), data: [
+                'outstanding' => count($openWork),
+                'items' => $openWork,
+            ]);
+        }
+
         // 1. Equipment: every delivered item has a received return.
         $outstanding = Checklist::query()
             ->where('employee_id', $employee->id)
@@ -565,6 +579,20 @@ class OffboardingJourneys
      * @param  array<string, mixed>  $data
      * @return array{key: string, state: string, owner: string, due: ?CarbonInterface, late: bool, blocked_by: ?string, note: ?string, data: array<string, mixed>}
      */
+    /**
+     * Every module's open work in the person's name, through the registry so
+     * HR never names the module that holds it (D10).
+     *
+     * @return list<array{kind: string, label: string, url: string}>
+     */
+    private function openWork(int $employeeId): array
+    {
+        return collect(app(ModuleRegistry::class)->handoverSources())
+            ->flatMap(fn (HandoverSource $source): array => $source->openWorkFor($employeeId))
+            ->values()
+            ->all();
+    }
+
     private function step(string $key, string $state, string $owner, ?CarbonInterface $due = null, bool $late = false, ?string $blockedBy = null, ?string $note = null, array $data = []): array
     {
         return [
