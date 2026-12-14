@@ -62,7 +62,7 @@ final class SpecialDonorReports
         return Program::query()
             ->where(fn (Builder $query) => $query->where('is_active', true)->orWhereIn('id', $counts->keys()->all()))
             ->orderByName()
-            ->get(['id', 'name_en', 'name_ar'])
+            ->get(['id', 'name'])
             ->map(fn (Program $program): array => [
                 'id' => (int) $program->id,
                 'name' => $program->name,

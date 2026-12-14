@@ -919,7 +919,7 @@ test('agreement header has one way back, the status beside the title, and the do
     $agreement = DonorProposal::factory()->create(['external_project_number' => 'PRJ-0042']);
     $agreement->load('donor', 'proposal');
 
-    $this->actingAs($user)
+    $page = $this->actingAs($user)
         ->get(route('funding-agreements.show', $agreement))
         ->assertOk()
         ->assertSeeHtml('data-detail-crumb-back')
@@ -928,8 +928,9 @@ test('agreement header has one way back, the status beside the title, and the do
         ->assertSeeHtml('data-donor-link')
         ->assertSeeHtml('data-number-chip="internal"')
         ->assertSeeHtml('data-number-chip="external"')
-        ->assertSeeText('PRJ-0042')
-        ->assertDontSeeText($agreement->donor->name.' · '.$agreement->proposal->name);
+        ->assertSeeText('PRJ-0042');
+
+    expect($page->getContent())->not->toContain(e($agreement->donor->name.' · '.$agreement->proposal->name));
 });
 
 test('the agreements index no longer shows the headline cards or the currency ledger', function () {

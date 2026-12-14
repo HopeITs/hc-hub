@@ -31,6 +31,7 @@ return [
         'sectors' => 'Sectors',
         'report-templates' => 'Report templates',
         'risk-library' => 'Risk library',
+        'stage-task-templates' => 'Stage task templates',
         'evidence-types' => 'Evidence types',
         'narrative-questions' => 'Narrative questions',
         'tasks' => 'Tasks',

@@ -39,7 +39,7 @@ function departmentWithManager(string $name = 'Finance', ?string $startDate = nu
  */
 function departmentManagerLevel(): int
 {
-    $existing = DB::connection('hr')->table('job_levels')->where('grade', 5)->value('id');
+    $existing = DB::table('job_levels')->where('grade', 5)->value('id');
 
     return $existing === null ? insertHrJobLevel('Department Manager', 'مدير قسم', 5) : (int) $existing;
 }
@@ -190,7 +190,7 @@ test('the seeder writes the configured templates and a re-run changes nothing', 
     $codes = config('stage-templates.departments');
 
     foreach ($codes as $code) {
-        DB::connection('hr')->table('departments')->insert(['name' => $code, 'code' => $code]);
+        DB::table('departments')->insert(['name' => $code, 'code' => $code]);
     }
 
     $first = DefaultStageTaskTemplates::ensure();

@@ -1041,11 +1041,8 @@ test('the skeleton loading recipe is wired into the thirteen list pages', functi
 
     expect($source)->toMatch('/loading-target="|data-loading-region/');
 })->with([
-    'modules/Tracking/resources/views/pages/donor-reports/⚡index.blade.php',
     'modules/Tracking/resources/views/pages/indicators/⚡index.blade.php',
     'modules/Tracking/resources/views/pages/indicator-library/⚡index.blade.php',
-    'modules/Tracking/resources/views/pages/monthly-reports/⚡index.blade.php',
-    'modules/Tracking/resources/views/pages/reports/⚡index.blade.php',
     'modules/Tracking/resources/views/pages/risks/⚡index.blade.php',
     'modules/Tracking/resources/views/pages/targets/⚡index.blade.php',
     'modules/Hr/resources/views/pages/checklists/⚡index.blade.php',

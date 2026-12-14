@@ -279,11 +279,10 @@ trait ExportsMonthlyMatrix
             $lines[] = [__('reports.matrix.export.search'), trim($this->search)];
         }
 
-        $focusLabel = ! $onMatrix ? null : match ($this->focus) {
-            'pace' => __('reports.matrix.summary_pace'),
-            'behind' => __('reports.matrix.summary_behind'),
-            'waiting' => __('reports.matrix.summary_waiting'),
-            'missing' => __('reports.matrix.summary_missing'),
+        $focusLabel = ! $onMatrix ? null : match ($this->resolvedFocus) {
+            'missing' => __('reports.matrix.focus_missing'),
+            'waiting' => __('reports.matrix.focus_waiting'),
+            'current' => __('reports.matrix.focus_current'),
             default => null,
         };
 

@@ -34,7 +34,7 @@ beforeEach(function () {
     Activity::withoutRecording(function (): void {
         $aleppo = insertHrCity('Aleppo', 'حلب');
         $homs = insertHrCity('Homs', 'حمص');
-        $program = Program::factory()->create(['name_en' => 'Education']);
+        $program = Program::factory()->create(['name' => 'Education']);
         $centerOne = insertHrCenter($aleppo, 'Center One', 'المركز الأول');
         $centerThree = insertHrCenter($homs, 'Center Three', 'المركز الثالث');
         $donor = Donor::factory()->create();
@@ -209,7 +209,7 @@ test('an Arabic page exports Arabic labels, the Arabic name only and Arabic mont
         ->and(implode(',', $file['rows'][0]))->toContain('الأطفال المسجلون')->not->toContain('Children enrolled');
 });
 
-test('the file holds the rows the search and the pressed summary card keep, and its header says so', function () {
+test('the file holds the rows the search and the pressed focus button keep, and its header says so', function () {
     $page = Livewire::actingAs(userWithRole('MEAL'))
         ->withQueryParams(['from' => '2026-07', 'to' => '2026-10'])
         ->test('tracking::reports.monthly-matrix')
@@ -225,5 +225,5 @@ test('the file holds the rows the search and the pressed summary card keep, and 
     $focused = mxeFile($page->set('search', '')->call('setFocus', 'waiting')->call('exportCsv'));
 
     expect($centerOf($focused))->toBe(['Center One · Aleppo'])
-        ->and($focused['header'])->toContain([__('reports.matrix.export.focus'), __('reports.matrix.summary_waiting')]);
+        ->and($focused['header'])->toContain([__('reports.matrix.export.focus'), __('reports.matrix.focus_waiting')]);
 });

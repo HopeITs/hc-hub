@@ -301,7 +301,7 @@ class MonthlyReportPolicy
             return false;
         }
 
-        if ($user->hasRole('Super Admin')) {
+        if ($user->isAdministrator()) {
             return true;
         }
 
@@ -320,7 +320,7 @@ class MonthlyReportPolicy
             return false;
         }
 
-        if ($user->hasRole('Super Admin')) {
+        if ($user->isAdministrator()) {
             return true;
         }
 

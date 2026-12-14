@@ -126,5 +126,5 @@ new #[Layout('layouts::desk'), Title('titles.report_template')] class extends Co
     @else
         @include('tracking::pages.report-templates._show-history')
     @endif
-    @includeWhen($canManageTemplate, 'pages.report-templates._show-modals')
+    @includeWhen($canManageTemplate, 'tracking::pages.report-templates._show-modals')
 </div>

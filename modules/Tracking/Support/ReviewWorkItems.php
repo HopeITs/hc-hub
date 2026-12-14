@@ -40,7 +40,7 @@ final class ReviewWorkItems implements WorkItemSource
         return ProposalReviewer::query()
             ->forEmployee((int) $user->employee_id)
             ->awaitingReview()
-            ->with(['proposal:id,slug,name,status', 'proposal.projects:projects.id,projects.slug'])
+            ->with(['proposal:id,slug,name,status'])
             ->oldest('created_at')
             ->get()
             ->unique('proposal_id')

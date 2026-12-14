@@ -85,7 +85,7 @@ test('syncing never writes to hr', function () {
 
 test('a program can still reach HR’s copy of it, for the import and the drift report', function () {
     $hrId = insertHrProgram('Sha8er');
-    $program = Program::factory()->create(['id' => $hrId, 'name_en' => 'Sha8er']);
+    $program = Program::factory()->create(['id' => $hrId, 'name' => 'Sha8er']);
 
     expect($program->hrProgram)->toBeInstanceOf(HrProgram::class)
         ->and($program->hrProgram->name)->toBe('Sha8er');

@@ -10,7 +10,6 @@
             $showsYearColumn = $selectedYear !== null && $chosen['figures'] === 'lifetime';
         @endphp
 
-        <x-tracking::funding.totals :lines="$totalLines" />
 
         <x-tracking::funding.register size="xl" :caption="__('finance_tables.accounts_caption')">
             <x-slot:head>

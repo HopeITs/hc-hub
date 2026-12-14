@@ -28,7 +28,7 @@
     <div class="border-t border-panel-border">
     <p class="px-4 pt-3 text-sm text-secondary-medium dark:text-ink-muted">{{ __('report_templates.tab.questions_help') }}</p>
     @if ($canManageTemplate)
-        <x-slot:toolbar>
+        <div class="flex justify-end px-4 pt-3">
             <x-button variant="primary" size="sm" icon="plus" class="min-h-11 md:min-h-9" wire:click="openAddTemplateQuestion" target="openAddTemplateQuestion" data-test="template-add-question">
                 {{ __('narrative_questions.add_question') }}
             </x-button>

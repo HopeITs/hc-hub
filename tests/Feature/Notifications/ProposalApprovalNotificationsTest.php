@@ -8,6 +8,7 @@ use Modules\Core\Models\Program;
 use Modules\Tracking\Actions\Proposals\ApproveProposal;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 
 beforeEach(function () {
     $this->travelTo('2026-10-14 10:00:00');

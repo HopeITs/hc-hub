@@ -43,12 +43,12 @@ test('authenticated users can search and filter programs by strategy and manager
     $secondStrategy = Strategy::factory()->create(['name' => 'Regional Strategy', 'start_year' => 2031, 'end_year' => 2035]);
 
     Program::factory()->create([
-        'name_en' => 'Water Security',
+        'name' => 'Water Security',
         'strategy_id' => $firstStrategy->id,
         'manager_id' => $firstManager,
     ]);
     Program::factory()->create([
-        'name_en' => 'Safe Shelter',
+        'name' => 'Safe Shelter',
         'strategy_id' => $secondStrategy->id,
         'manager_id' => $secondManager,
     ]);
@@ -80,7 +80,7 @@ test('a program can be linked to a strategy and manager without touching HR', fu
     $user = User::factory()->role('General Manager')->create();
     $strategy = Strategy::factory()->create();
     $manager = insertHrEmployee();
-    $program = Program::factory()->unassigned()->create(['name_en' => 'Hope Center']);
+    $program = Program::factory()->unassigned()->create(['name' => 'Hope Center']);
 
     Livewire::actingAs($user)
         ->test('tracking::programs.show', ['program' => $program])
@@ -117,7 +117,7 @@ test('a program assignment can be cleared back to not assigned', function () {
 });
 
 test('unassigned programs are listed as not assigned', function () {
-    Program::factory()->unassigned()->create(['name_en' => 'Study Zone']);
+    Program::factory()->unassigned()->create(['name' => 'Study Zone']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -141,12 +141,17 @@ test('strategy and manager assignments must reference available records', functi
     expect($program->refresh()->strategy_id)->toBeNull();
 });
 
-test('the public relations manager can add programs but a centre manager cannot (D-68)', function () {
+test('the public relations manager and managers can add programs but a team member cannot (D-68, A2)', function () {
     Livewire::actingAs(User::factory()->role('Public Relations Manager')->create())
         ->test('tracking::programs.index')
         ->assertSeeHtml('data-test="create-program-button"');
 
+    // A2 (2026-11-11): a proposal location may open a new program, so Managers hold programs.create too.
     Livewire::actingAs(User::factory()->role('Managers')->create())
+        ->test('tracking::programs.index')
+        ->assertSeeHtml('data-test="create-program-button"');
+
+    Livewire::actingAs(User::factory()->role('Team Member')->create())
         ->test('tracking::programs.index')
         ->assertDontSeeHtml('data-test="create-program-button"');
 });
@@ -159,7 +164,7 @@ test('program strategy and manager names are escaped in the directory', function
     $strategy = Strategy::factory()->create(['name' => $unsafeStrategy]);
     $manager = insertHrEmployee(firstNameEn: $unsafeManager, lastNameEn: '');
     $program = Program::factory()->create([
-        'name_en' => $unsafeProgram,
+        'name' => $unsafeProgram,
         'strategy_id' => $strategy->id,
         'manager_id' => $manager,
     ]);
@@ -186,7 +191,7 @@ test('program management explains how programs appear when there are none', func
 });
 
 test('program cards link to their details', function () {
-    $program = Program::factory()->create(['name_en' => 'Water Security']);
+    $program = Program::factory()->create(['name' => 'Water Security']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -198,7 +203,7 @@ test('program cards link to their details', function () {
 
 test('every program card shows at once, with no load more button', function () {
     foreach (range(1, 9) as $number) {
-        Program::factory()->create(['name_en' => 'Program '.str_pad((string) $number, 2, '0', STR_PAD_LEFT)]);
+        Program::factory()->create(['name' => 'Program '.str_pad((string) $number, 2, '0', STR_PAD_LEFT)]);
     }
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
@@ -209,8 +214,8 @@ test('every program card shows at once, with no load more button', function () {
 });
 
 test('program gap filter focuses programs without a manager', function () {
-    Program::factory()->create(['name_en' => 'Managed Program']);
-    Program::factory()->unassigned()->create(['name_en' => 'Unmanaged Program']);
+    Program::factory()->create(['name' => 'Managed Program']);
+    Program::factory()->unassigned()->create(['name' => 'Unmanaged Program']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -222,8 +227,8 @@ test('program gap filter focuses programs without a manager', function () {
 test('program filter pickers apply strategy and manager selections', function () {
     $strategy = Strategy::factory()->create(['name' => 'Country Strategy']);
     $manager = insertHrEmployee(firstNameEn: 'Amal', lastNameEn: 'Manager');
-    Program::factory()->create(['name_en' => 'Selected Program', 'strategy_id' => $strategy->id, 'manager_id' => $manager]);
-    Program::factory()->create(['name_en' => 'Other Program']);
+    Program::factory()->create(['name' => 'Selected Program', 'strategy_id' => $strategy->id, 'manager_id' => $manager]);
+    Program::factory()->create(['name' => 'Other Program']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -264,8 +269,8 @@ test('the link form on the program page is rendered only while its dialog is ope
 });
 
 test('the strategy and manager filters can list programs nobody is linked to', function () {
-    Program::factory()->create(['name_en' => 'Linked Program']);
-    Program::factory()->unassigned()->create(['name_en' => 'Orphan Program']);
+    Program::factory()->create(['name' => 'Linked Program']);
+    Program::factory()->unassigned()->create(['name' => 'Orphan Program']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -280,7 +285,7 @@ test('the strategy and manager filters can list programs nobody is linked to', f
 
 test('the card list no longer repeats a "showing" count under the cards', function () {
     foreach (range(1, 9) as $number) {
-        Program::factory()->create(['name_en' => 'Program '.str_pad((string) $number, 2, '0', STR_PAD_LEFT)]);
+        Program::factory()->create(['name' => 'Program '.str_pad((string) $number, 2, '0', STR_PAD_LEFT)]);
     }
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
@@ -290,7 +295,7 @@ test('the card list no longer repeats a "showing" count under the cards', functi
 });
 
 test('an empty search offers one reset button, not two', function () {
-    Program::factory()->create(['name_en' => 'Water Security']);
+    Program::factory()->create(['name' => 'Water Security']);
 
     $html = Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -302,7 +307,7 @@ test('an empty search offers one reset button, not two', function () {
 });
 
 test('the link dialog on the program page names what it links and guards unsaved changes', function () {
-    $program = Program::factory()->unassigned()->create(['name_en' => 'Water Security']);
+    $program = Program::factory()->unassigned()->create(['name' => 'Water Security']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.show', ['program' => $program])
@@ -317,10 +322,10 @@ test('the link dialog on the program page names what it links and guards unsaved
 test('the no plan gap lists the strategy programs without a plan for this year', function () {
     $this->travelTo('2026-06-15 09:00:00');
     $strategy = Strategy::factory()->create();
-    $planned = Program::factory()->create(['name_en' => 'Planned Program', 'strategy_id' => $strategy->id]);
-    $shell = Program::factory()->create(['name_en' => 'Shell Program', 'strategy_id' => $strategy->id]);
-    $lastYear = Program::factory()->create(['name_en' => 'Last Year Program', 'strategy_id' => $strategy->id]);
-    Program::factory()->create(['name_en' => 'Elsewhere Program', 'strategy_id' => Strategy::factory()->create()->id]);
+    $planned = Program::factory()->create(['name' => 'Planned Program', 'strategy_id' => $strategy->id]);
+    $shell = Program::factory()->create(['name' => 'Shell Program', 'strategy_id' => $strategy->id]);
+    $lastYear = Program::factory()->create(['name' => 'Last Year Program', 'strategy_id' => $strategy->id]);
+    Program::factory()->create(['name' => 'Elsewhere Program', 'strategy_id' => Strategy::factory()->create()->id]);
 
     PlanIndicator::factory()->forAnnualPlan(AnnualPlan::factory()->create(['program_id' => $planned->id, 'year' => 2026]))->create();
     AnnualPlan::factory()->create(['program_id' => $shell->id, 'year' => 2026]);
@@ -340,7 +345,7 @@ test('the no plan gap lists the strategy programs without a plan for this year',
 test('the Needs attention filter lists programs with overdue, risky or proposal-less open projects', function (string $gap, string $shown) {
     $this->travelTo('2026-09-15 09:00:00');
     // Y-16 (D-93): a program's gaps are read from its places.
-    $make = fn (string $name, array $project): ProposalLocation => placeRowFrom(['program_id' => Program::factory()->create(['name_en' => $name])->id] + $project);
+    $make = fn (string $name, array $project): ProposalLocation => placeRowFrom(['program_id' => Program::factory()->create(['name' => $name])->id] + $project);
 
     // "No proposal" is now a place whose proposal carries no agreement, which
     // is every place placeRowFrom() builds; the funded one has an agreement.
@@ -419,7 +424,7 @@ test('only people who may update a program see its link button', function () {
 
 test('the card pencil links a program to a strategy and manager from the list', function () {
     $strategy = Strategy::factory()->create();
-    $program = Program::factory()->unassigned()->create(['name_en' => 'Hope Center']);
+    $program = Program::factory()->unassigned()->create(['name' => 'Hope Center']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -476,7 +481,7 @@ test('a strategy name keeps its own direction so Arabic cards cut its end, not i
 });
 
 test('a program with no strategy reads "Not linked yet" with an Assign shortcut', function () {
-    Program::factory()->unassigned()->create(['name_en' => 'Orphan Program']);
+    Program::factory()->unassigned()->create(['name' => 'Orphan Program']);
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.index')
@@ -501,7 +506,7 @@ test('a register narrowed to a gap names it in the Needs attention picker', func
 test('each card shows only strategy, manager, open projects and closed projects', function () {
     $this->travelTo('2026-09-15 09:00:00');
     $strategy = Strategy::factory()->create(['name' => 'Country Strategy 2026-2030', 'start_year' => 2026, 'end_year' => 2030]);
-    $program = Program::factory()->create(['name_en' => 'Split Program', 'strategy_id' => $strategy->id, 'manager_id' => insertHrEmployee(firstNameEn: 'Amal', lastNameEn: 'Manager')]);
+    $program = Program::factory()->create(['name' => 'Split Program', 'strategy_id' => $strategy->id, 'manager_id' => insertHrEmployee(firstNameEn: 'Amal', lastNameEn: 'Manager')]);
     $late = placeRowFrom(['program_id' => $program->id, 'status' => ProjectStatus::Active, 'end_date' => '2026-08-01']);
     Risk::factory()->happened()->onRow($late)->create();
     foreach (range(1, 2) as $ignored) {

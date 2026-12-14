@@ -101,7 +101,7 @@ it('exempts a caller-authorized action only while every caller authorizes', func
 it('exempts an event-driven action only while its listener is its only caller', function () {
     foreach (eventDrivenActions() as $action => $listener) {
         $class = pathinfo($action, PATHINFO_FILENAME);
-        $callers = collect([...File::allFiles(app_path()), ...File::allFiles(resource_path('views'))])
+        $callers = collect([...File::allFiles(app_path()), ...File::allFiles(resource_path('views')), ...File::allFiles(base_path('modules/Tracking'))])
             ->filter(fn ($file): bool => str_contains(File::get($file->getPathname()), $class.'::class'))
             ->map(fn ($file): string => str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname()))
             ->values()

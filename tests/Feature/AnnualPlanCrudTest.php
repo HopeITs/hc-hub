@@ -14,7 +14,7 @@ use Modules\Tracking\Models\Strategy;
 function crudProgram(string $name): Program
 {
     return Program::factory()->create([
-        'name_en' => $name,
+        'name' => $name,
         'strategy_id' => Strategy::factory(),
     ]);
 }

@@ -208,10 +208,10 @@ test('MG-05: the reopen decision shows on the Monthly Reports page and in the pr
     expect(UserNotification::query()->forUser($owner)->count())->toBeGreaterThan(0);
 });
 
-test('MG-05: the old My Reporting Duties address redirects to Donor Reports', function () {
+test('MG-05: the old My Reporting Duties address redirects to the Report Tracker\'s duties door', function () {
     $this->actingAs(userWithRole('General Manager'))
         ->get('/reporting-duties')
-        ->assertRedirect(route('donor-reports.index'));
+        ->assertRedirect('/active-reports?kind=duties');
 });
 
 test('ME-04: a donor report with nothing validated shows zero figures', function () {

@@ -49,7 +49,7 @@ test('MEAL can record a program indicator reading without an eligible monthly re
 
 test('results render as a nested logframe grouped by program', function () {
     $user = User::factory()->role('General Manager')->create();
-    $program = Program::factory()->create(['name_en' => 'Water Security']);
+    $program = Program::factory()->create(['name' => 'Water Security']);
 
     $impact = Result::factory()->create([
         'program_id' => $program->id,
@@ -106,7 +106,7 @@ test('results can be filtered by program', function () {
 
 test('a program with a purely numeric name does not break either view', function () {
     $user = User::factory()->role('General Manager')->create();
-    $program = Program::factory()->create(['name_en' => '2024']);
+    $program = Program::factory()->create(['name' => '2024']);
 
     Result::factory()->create([
         'program_id' => $program->id,
@@ -488,7 +488,7 @@ test('a target reads its achievement from approved reports only, and an unmeasur
 
 test('proposal frameworks stay off the program logframes and show as cards after them', function () {
     $user = User::factory()->role('General Manager')->create();
-    $program = Program::factory()->create(['name_en' => 'Water Security']);
+    $program = Program::factory()->create(['name' => 'Water Security']);
     $proposal = Proposal::factory()->create(['name' => 'Dry Season Response']);
     Proposal::factory()->create(['name' => 'No Logframe Yet']);
     $programImpact = Result::factory()->type(ResultType::Impact)->create(['program_id' => $program->id, 'statement' => 'Program-level impact.']);
@@ -507,9 +507,9 @@ test('proposal frameworks stay off the program logframes and show as cards after
 
 test('the top program filter offers only programs with a logframe and leaves the proposal cards alone', function () {
     $user = User::factory()->role('General Manager')->create();
-    $water = Program::factory()->create(['name_en' => 'Water Security']);
-    $health = Program::factory()->create(['name_en' => 'Health Access']);
-    Program::factory()->create(['name_en' => 'Empty Program']);
+    $water = Program::factory()->create(['name' => 'Water Security']);
+    $health = Program::factory()->create(['name' => 'Health Access']);
+    Program::factory()->create(['name' => 'Empty Program']);
     Result::factory()->type(ResultType::Impact)->create(['program_id' => $water->id, 'statement' => 'Water impact.']);
     Result::factory()->type(ResultType::Impact)->create(['program_id' => $health->id, 'statement' => 'Health impact.']);
     $waterProposal = Proposal::factory()->create(['name' => 'Water Proposal']);
@@ -551,8 +551,8 @@ test('the top search opens the matching path and leaves the proposal cards alone
 
 test('the proposal logframes have their own search, program and donor filters', function () {
     $user = User::factory()->role('General Manager')->create();
-    $water = Program::factory()->create(['name_en' => 'Water Security']);
-    $health = Program::factory()->create(['name_en' => 'Health Access']);
+    $water = Program::factory()->create(['name' => 'Water Security']);
+    $health = Program::factory()->create(['name' => 'Health Access']);
     $giz = Donor::factory()->create(['name' => 'GIZ Fund']);
     $unicef = Donor::factory()->create(['name' => 'UNICEF Fund']);
     $winter = Proposal::factory()->create(['name' => 'Winter Clean Water', 'donor_id' => $giz->id]);
@@ -639,7 +639,7 @@ test('the results page holds a flat query count across both kinds of framework',
 
 describe('the create deep link (T14)', function () {
     beforeEach(function () {
-        $this->program = Program::factory()->create(['name_en' => 'Water Security']);
+        $this->program = Program::factory()->create(['name' => 'Water Security']);
         $this->deepLink = fn (User $user, array $query) => Livewire::withQueryParams($query)->actingAs($user)->test('tracking::results.index');
     });
 

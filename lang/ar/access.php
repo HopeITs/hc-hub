@@ -31,6 +31,7 @@ return [
         'sectors' => 'القطاعات',
         'report-templates' => 'قوالب التقارير',
         'risk-library' => 'مكتبة المخاطر',
+        'stage-task-templates' => 'قوالب مهام المراحل',
         'evidence-types' => 'أنواع الأدلة',
         'narrative-questions' => 'الأسئلة السردية',
         'tasks' => 'المهام',

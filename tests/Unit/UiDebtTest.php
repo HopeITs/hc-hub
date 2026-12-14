@@ -80,10 +80,12 @@ test('UI debt never goes up', function () {
         'smallFonts' => 0,
         'arbitraryTextSizes' => 6,
         // hc-hr writes its buttons as <button> (owner decision 2026-12-11): 562 when its pages came in,
-        // 577 once its chat button, help panel, assistant widget and profile drawer followed.
-        'rawButtons' => 577,
+        // 577 once its chat button, help panel, assistant widget and profile drawer followed,
+        // 639 after the hc_tracking sync of 2026-12-14 (owner decision: raise the ceiling, clean up later).
+        'rawButtons' => 639,
         'importantOverrides' => 263,
-        'rawHexColours' => 25,
+        // 30 after the hc_tracking sync of 2026-12-14 (same decision).
+        'rawHexColours' => 30,
     ];
 
     $counts = uiDebtCounts();

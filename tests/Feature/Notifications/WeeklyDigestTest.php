@@ -17,7 +17,7 @@ test('program managers get their program digest and the general manager the whol
     $manager = userWithRole('Managers', $managerEmployee);
     $generalManager = userWithRole('General Manager');
     Activity::withoutRecording(function () use ($managerEmployee): void {
-        $program = Program::factory()->create(['manager_id' => $managerEmployee, 'name_en' => 'WASH']);
+        $program = Program::factory()->create(['manager_id' => $managerEmployee, 'name' => 'WASH']);
         $row = placeRowFrom(['program_id' => $program->id, 'end_date' => '2027-12-31']);
         Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $row->id, 'due_date' => '2026-09-15']);
         Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $row->id, 'due_date' => '2026-09-25']);

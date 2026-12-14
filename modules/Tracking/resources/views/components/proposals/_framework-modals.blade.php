@@ -108,7 +108,7 @@
             @if (! $targetIndicator['linked'] && ! $this->canLinkCentreTargetIndicator)
                 <p class="text-sm text-status-critical-text" data-test="centre-targets-not-linked">{{ __('targets.cell_indicator_not_linked') }}</p>
             @elseif ($targetRows === [])
-                <p class="text-sm" data-test="centre-targets-none">{{ __('proposals.framework.centre_targets_no_projects') }}</p>
+                <p class="text-sm" data-test="centre-targets-none">{{ __('proposals.framework.centre_targets_no_locations') }}</p>
             @else
                 @if (! $targetIndicator['linked'])
                     <p class="text-sm text-secondary-medium dark:text-ink-muted" data-test="centre-targets-links-library">{{ __('proposals.framework.centre_targets_links_library') }}</p>

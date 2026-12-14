@@ -228,8 +228,8 @@ test('choices outside the template are refused: inactive or other-program indica
 });
 
 test('the library lists every template in one grid, narrowed by search and program', function () {
-    $health = Program::factory()->create(['name_en' => 'Health']);
-    $education = Program::factory()->create(['name_en' => 'Education']);
+    $health = Program::factory()->create(['name' => 'Health']);
+    $education = Program::factory()->create(['name' => 'Education']);
     libraryTemplate(['program_id' => $health->id, 'name' => 'Alpha standard']);
     libraryTemplate(['program_id' => $health->id, 'name' => 'Beta standard']);
     libraryTemplate(['program_id' => $education->id, 'name' => 'Gamma standard']);
@@ -395,7 +395,7 @@ test('a reader of the library cannot change a program template through any page 
 ]);
 
 test('the seeding rule makes one standard template per active program from its framework and the bank', function () {
-    $program = Program::factory()->create(['name_en' => 'Health']);
+    $program = Program::factory()->create(['name' => 'Health']);
     Program::factory()->create(['is_active' => false]);
     $library = LibraryIndicator::factory()->create(['collected_by' => IndicatorCollector::Meal]);
     $other = LibraryIndicator::factory()->create();
@@ -426,8 +426,8 @@ test('the seeding rule makes one standard template per active program from its f
 
 test('the MEAL-section questions that arrive later join only the standard templates nobody edited', function () {
     $this->travelTo('2026-12-01 09:00:00');
-    $untouched = Program::factory()->create(['name_en' => 'Health']);
-    $edited = Program::factory()->create(['name_en' => 'Education']);
+    $untouched = Program::factory()->create(['name' => 'Health']);
+    $edited = Program::factory()->create(['name' => 'Education']);
     $first = NarrativeQuestion::factory()->create();
 
     expect(DefaultProgramTemplates::ensure())->toBe(2);

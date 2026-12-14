@@ -79,18 +79,6 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
     public function mount(DonorProposal $donorProposal): void
     {
         $this->agreementId = $donorProposal->id;
-        $this->tab = $this->resolveTab($this->tab);
-    }
-
-    public function updatedTab(): void
-    {
-        $this->tab = $this->resolveTab($this->tab);
-    }
-
-    /** A known tab, or the tranches for anything else (old saved links included). */
-    protected function resolveTab(string $tab): string
-    {
-        return in_array($tab, self::TABS, true) ? $tab : 'tranches';
     }
 
     /**
@@ -368,6 +356,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
     $currency = $agreement->currency->value;
     $money = $this->money;
     $schedule = $this->schedule;
+    $journeys = $this->journeys;
 @endphp
 
 <section class="agreement-page @container/detail flex w-full flex-1 flex-col gap-8 text-secondary-dark dark:text-ink">
@@ -467,11 +456,6 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
     @include('tracking::pages.funding-agreements._show-installments')
 
     @include('tracking::pages.funding-agreements._show-transfers')
-
-    <section aria-labelledby="record-activity-heading" class="grid gap-3 mt-14" data-record-activity>
-        <h2 id="record-activity-heading" class="text-base font-bold">{{ __('activity.title') }}</h2>
-        <livewire:activity.timeline :subjects="['donor_proposal' => [$agreementId], 'transfer' => $this->transfers->pluck('id')->all(), 'donor_report' => $this->reports->pluck('id')->all()]" :key="'agreement-activity-'.$agreementId" />
-    </section>
 
     <x-tracking::funding.agreement-modal
         :open="$showAgreementModal"

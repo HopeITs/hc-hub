@@ -2,6 +2,7 @@
 
 return [
     'template_placement_status' => ['pending' => 'بانتظار الاختيار', 'joined' => 'منضم', 'created' => 'تم الإنشاء'],
+    'stage_template_creates' => ['task' => 'مهمة قسم'],
     'ar_status' => [
         'pending' => 'قيد الانتظار',
         'received' => 'مستلم',

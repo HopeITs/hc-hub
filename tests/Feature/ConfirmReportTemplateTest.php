@@ -629,11 +629,11 @@ test('changing the program of a place keeps the acceptance its responsible alrea
     $cityId = insertHrCity('Aleppo');
     $rows = app(ProposalLocationRows::class);
 
-    $rows->replace($proposal, [['city_id' => $cityId, 'program_id' => $first->id, 'responsible_employee_id' => $employeeId, 'center_ids' => [], 'is_new' => true, 'city_wide' => true]]);
+    $rows->replace($proposal, [['city_id' => $cityId, 'program_id' => $first->id, 'responsible_employee_id' => $employeeId, 'center_ids' => [], 'is_new' => true, 'city_wide' => true]], userWithRole('Super Admin'));
     $old = $proposal->locations()->sole();
     $old->currentAssignment('responsible_employee_id')->forceFill(['status' => AssignmentStatus::Acknowledged, 'responded_at' => now()])->save();
 
-    $rows->replace($proposal, [['city_id' => $cityId, 'program_id' => $second->id, 'responsible_employee_id' => $employeeId, 'center_ids' => [], 'is_new' => true, 'city_wide' => true]]);
+    $rows->replace($proposal, [['city_id' => $cityId, 'program_id' => $second->id, 'responsible_employee_id' => $employeeId, 'center_ids' => [], 'is_new' => true, 'city_wide' => true]], userWithRole('Super Admin'));
     $rebuilt = $proposal->locations()->sole();
 
     expect($rebuilt->id)->not->toBe($old->id)

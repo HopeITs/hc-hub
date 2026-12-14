@@ -47,8 +47,8 @@
     .rt-arrow { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-round); background: var(--sunk); color: var(--ink-2); transition: background .15s ease, color .15s ease; }
     .rt-door:hover .rt-arrow { background: var(--brand); color: #fff; }
     .rt-door.is-duties { border-color: var(--line-2); }
-    .rt-door.is-duties .rt-door-big b { color: var(--brand); }
-    .rt-door.is-duties .rt-door-icon { background: var(--sunk); color: var(--brand); }
+    .rt-door.is-duties .rt-door-big b { color: var(--color-status-critical-text); }
+    .rt-door.is-duties .rt-door-icon { background: var(--sunk); color: var(--color-status-critical-text); }
     .rt-door-list { display: grid; border: 1px solid var(--line); border-radius: var(--radius-surface); }
     .rt-door-item { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 12px; font-size: 12.5px; }
     .rt-door-item + .rt-door-item { border-top: 1px solid var(--line); }

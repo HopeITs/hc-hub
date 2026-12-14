@@ -38,7 +38,7 @@ function recordShowcase(): array
     holdChangeReviewSlots();
 
     foreach (['Communication' => 'Comm', 'Finance' => 'Fin', 'Logistic' => 'Logi'] as $name => $code) {
-        DB::connection('hr')->table('departments')->insert(['name' => $name, 'code' => $code]);
+        DB::table('departments')->insert(['name' => $name, 'code' => $code]);
     }
 
     return Activity::withoutRecording(function (): array {

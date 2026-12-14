@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\DonorReportState;
 use Modules\Tracking\Models\DonorReport;
+use Modules\Tracking\Support\Reporting\ReportTrackerDoors;
 
 /**
  * Donor reports in card form: what is late, what falls due next and what
@@ -110,7 +111,8 @@ final class DonorReportsCard extends PageCard
                 'overdue' => [$open.'due_on < ?', [$today->toDateString()]],
                 'due_30' => [$open.'due_on between ? and ?', [$today->toDateString(), $today->addDays(30)->toDateString()]],
                 'due' => [$open.'due_on >= ?', [$today->toDateString()]],
-                'sent' => ['submitted_on is not null', []],
+                // The Report Tracker's Submitted lane holds only its last months (ReportTrackerDoors::SubmittedMonths), so the card counts what its page shows.
+                'sent' => ['submitted_on is not null and due_on >= ?', [$today->subMonths(ReportTrackerDoors::SubmittedMonths)->toDateString()]],
             ];
 
             for ($week = 0; $week < self::HeroWeeks; $week++) {

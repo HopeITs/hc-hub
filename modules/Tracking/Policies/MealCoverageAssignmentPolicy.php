@@ -25,14 +25,14 @@ class MealCoverageAssignmentPolicy
             return false;
         }
 
-        if ($user->hasRole('Super Admin')) {
+        if ($user->isAdministrator()) {
             return true;
         }
 
         $manager = MealCoverage::mealManagerEmployeeId();
 
         return $manager === null
-            ? $user->hasRole('MEAL')
+            ? $user->can('meal-coverage.stand-in')
             : $user->employee_id !== null && $user->employee_id === $manager;
     }
 }

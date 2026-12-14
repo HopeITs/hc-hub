@@ -21,13 +21,13 @@ function phoneBarFor(User $user, $test): array
 dataset('phone bar roles', [
     'Team Member' => ['Team Member', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], []],
     'Task Viewer' => ['Task Viewer', ['dashboard', 'security.edit'], []],
-    'Media Team' => ['Media Team', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'report']],
-    'MEAL' => ['MEAL', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'report', 'evidence-type', 'sector', 'narrative-question']],
-    'Managers' => ['Managers', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'report', 'risk', 'annual-plan', 'strategy']],
+    'Media Team' => ['Media Team', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task']],
+    'MEAL' => ['MEAL', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'evidence-type', 'sector', 'narrative-question']],
+    'Managers' => ['Managers', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'risk', 'annual-plan', 'strategy']],
     'Financial' => ['Financial', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'proposal', 'donor', 'agreement', 'transfer', 'account']],
-    'Public Relations Manager' => ['Public Relations Manager', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'proposal', 'report', 'donor', 'agreement']],
-    'General Manager' => ['General Manager', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'proposal', 'report', 'donor', 'agreement', 'transfer', 'risk', 'indicator', 'result', 'annual-plan', 'strategy', 'account', 'library-entry', 'sector', 'user']],
-    'Super Admin' => ['Super Admin', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'proposal', 'report', 'donor', 'agreement', 'transfer', 'risk', 'indicator', 'target', 'result', 'annual-plan', 'strategy', 'account', 'library-entry', 'evidence-type', 'sector', 'narrative-question', 'user']],
+    'Public Relations Manager' => ['Public Relations Manager', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'proposal', 'donor', 'agreement']],
+    'General Manager' => ['General Manager', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'proposal', 'donor', 'agreement', 'transfer', 'risk', 'indicator', 'result', 'annual-plan', 'strategy', 'account', 'library-entry', 'sector', 'user']],
+    'Super Admin' => ['Super Admin', ['dashboard', 'tasks.index', 'calendar.index', 'security.edit'], ['task', 'proposal', 'donor', 'agreement', 'transfer', 'risk', 'indicator', 'target', 'result', 'annual-plan', 'strategy', 'account', 'library-entry', 'evidence-type', 'sector', 'narrative-question', 'user']],
 ]);
 
 test('each role sees only its own places and New actions on the phone bar', function (string $role, array $places, array $actions) {

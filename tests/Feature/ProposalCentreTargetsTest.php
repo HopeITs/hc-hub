@@ -137,9 +137,9 @@ test('a percent target above 100 is refused on its own location', function () {
 
     centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
         ->assertSee(__('proposals.framework.centre_sum_percent'))
-        ->set("centreTargets.{$this->rowSarmada->id}", '150')
+        ->set("centreTargets.{$this->sarmada->id}", '150')
         ->call('saveCentreTargets')
-        ->assertHasErrors("centreTargets.{$this->rowSarmada->id}");
+        ->assertHasErrors("centreTargets.{$this->sarmada->id}");
 
     expect(PlanIndicator::query()->where('source_id', $this->proposal->id)->exists())->toBeFalse();
 });

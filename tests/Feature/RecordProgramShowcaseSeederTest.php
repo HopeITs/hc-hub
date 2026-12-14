@@ -36,8 +36,8 @@ function recordProgramShowcaseFixture(): array
         }
 
         Donor::factory()->create(['is_internal' => false]);
-        $busy = Program::factory()->create(['name_en' => 'Study Zone']);
-        $idle = Program::factory()->create(['name_en' => 'CYG']);
+        $busy = Program::factory()->create(['name' => 'Study Zone']);
+        $idle = Program::factory()->create(['name' => 'CYG']);
         // A running grant and one that ended last year, both approved without grant dates.
         foreach ([[$cities[0], '2026-01-01', '2026-12-31'], [$cities[1], '2025-01-01', '2025-12-31']] as [$cityId, $begin, $end]) {
             $proposal = Proposal::factory()->create(['planned_date_begin' => $begin, 'planned_date_end' => $end]);

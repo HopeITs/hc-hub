@@ -209,16 +209,15 @@ test('a donor named as Main Partner or Partner cannot be deleted', function () {
         ->and(Donor::query()->whereKey($organisation->id)->exists())->toBeTrue();
 });
 
-test('the agreement page says the agreement, transfers and reports go through the Main Partner', function () {
+test('the agreement page says the agreement and transfers go through the Main Partner', function () {
     $agreement = DonorProposal::factory()->create();
     $agreement->proposal->update(['main_partner_id' => Donor::factory()->create(['name' => 'Syriac Cross'])->id]);
 
+    // Donor reports live in the Report Tracker, not on the agreement page.
     Livewire::actingAs(userWithRole('Financial'))->test('tracking::funding-agreements.show', ['donorProposal' => $agreement])
         ->assertSeeHtml('data-main-partner-note="agreement"')
         ->assertSeeHtml('data-main-partner-note="transfers"')
-        ->assertSee('Syriac Cross')
-        ->set('tab', 'reports')
-        ->assertSeeHtml('data-main-partner-note="reports"');
+        ->assertSee('Syriac Cross');
 });
 
 test('a direct grant shows no Main Partner note on the agreement page', function () {

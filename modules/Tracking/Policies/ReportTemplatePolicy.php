@@ -96,7 +96,7 @@ class ReportTemplatePolicy
     public static function buildsTemplates(User $user): bool
     {
         return $user->can('report-templates.manage')
-            && ($user->holdsMealManagerSlot() || $user->hasRole('Super Admin'));
+            && ($user->holdsMealManagerSlot() || $user->isAdministrator());
     }
 
     /**

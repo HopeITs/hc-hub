@@ -249,7 +249,7 @@ test('a program whose code is shared or different stops the run before anything 
     $programId = frameworkProgram($hrCode);
 
     if ($shared) {
-        Program::factory()->create(['name_en' => 'Other program', 'code' => $hrCode]);
+        Program::factory()->create(['name' => 'Other program', 'code' => $hrCode]);
     }
 
     $before = frameworkCounts();

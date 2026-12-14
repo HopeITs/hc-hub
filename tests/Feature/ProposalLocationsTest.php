@@ -15,6 +15,7 @@ use Modules\Tracking\Events\ProposalLocationsChanged;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
+use Modules\Tracking\Support\ProposalLocationRows;
 
 /*
 | W-34a slice 1 (D-62): every proposal carries location rows. SaveProposal

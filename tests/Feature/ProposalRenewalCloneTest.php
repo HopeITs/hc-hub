@@ -44,7 +44,7 @@ function renewalSource(array $rowState = []): array
         $centerId = insertHrCenter($cityId);
         $previous = Proposal::factory()->running()->create([
             'name' => 'Winter Shelter 2026',
-            'internal_project_number' => 'HC-2026-310',
+            'internal_project_number' => 'HC-2026-910', // Outside ProposalFactory's random 100-899, so no other proposal can hold it.
             'planned_date_begin' => '2026-01-01',
             'planned_date_end' => '2026-12-31',
             'actual_date_begin' => '2026-02-01',
@@ -277,7 +277,7 @@ test('a failure rolls the whole clone back', function () {
 test('a renewal ignores a supplied number and generates its own', function () {
     ['previous' => $previous] = renewalSource();
 
-    $result = app(CloneProposalForRenewal::class)->handle($previous, renewalData(['internalProjectNumber' => 'HC-2026-310']), renewalActor());
+    $result = app(CloneProposalForRenewal::class)->handle($previous, renewalData(['internalProjectNumber' => 'HC-2026-910']), renewalActor());
 
     expect($result['proposal']->internal_project_number)->toBe('HC-2027-001')
         ->and(DB::table('proposals')->where('previous_proposal_id', $previous->id)->count())->toBe(1);

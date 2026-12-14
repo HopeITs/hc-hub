@@ -3,7 +3,6 @@
             $previousGroup = null;
         @endphp
 
-        <x-tracking::funding.totals :lines="$totalLines" />
 
         {{-- Five columns fit in sm; xl (92rem) was the width thirteen needed, and it
              forced a sideways scroll that put the edit button past the edge. --}}

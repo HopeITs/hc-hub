@@ -10,7 +10,6 @@
             $columns = AgreementMoney::registerColumns(year: $selectedYear, yearOnly: $yearOnly);
         @endphp
 
-        <x-tracking::funding.totals :lines="$totalLines" />
 
         {{-- 2xl (104rem) was the min-width fourteen money columns needed. Six fit in
              sm (56rem), so the table stops forcing a sideways scroll and its heading

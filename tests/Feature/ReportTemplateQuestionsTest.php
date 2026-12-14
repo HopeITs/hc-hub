@@ -317,7 +317,7 @@ test('the recorded question activities carry the question id and no text', funct
 
 test('rewording a question reaches the text a draft answer will be sent with, never a sent one', function () {
     $this->actingAs(mealManager());
-    $template = questionsTemplate();
+    $template = rtqQuestionsTemplate();
     $question = rtqQuestion($template, ['text_ar' => 'نص قديم']);
     [$draft, $sent] = Activity::withoutRecording(fn (): array => [
         MonthlyReportAnswer::factory()->create(['monthly_report_id' => MonthlyReport::factory()->create(['report_template_id' => $template->id, 'period' => '2026-10-01'])->id, 'report_template_question_id' => $question->id, 'question_text' => 'نص قديم']),
@@ -332,7 +332,7 @@ test('rewording a question reaches the text a draft answer will be sent with, ne
 
 test('an empty row a draft saved is not an answer: the question is still deleted or moved to another frequency', function () {
     $this->actingAs(mealManager());
-    $template = questionsTemplate();
+    $template = rtqQuestionsTemplate();
     [$deleted, $moved] = [rtqQuestion($template), rtqQuestion($template)];
     $empty = fn (ReportTemplateQuestion $question, string $period): MonthlyReportAnswer => Activity::withoutRecording(fn (): MonthlyReportAnswer => MonthlyReportAnswer::factory()->create([
         'monthly_report_id' => MonthlyReport::factory()->create(['report_template_id' => $template->id, 'period' => $period])->id,
@@ -351,7 +351,7 @@ test('an empty row a draft saved is not an answer: the question is still deleted
 
 test('an empty row of a sent report still keeps the question', function () {
     $this->actingAs(mealManager());
-    $template = questionsTemplate();
+    $template = rtqQuestionsTemplate();
     $question = rtqQuestion($template);
     Activity::withoutRecording(fn () => MonthlyReportAnswer::factory()->create([
         'monthly_report_id' => MonthlyReport::factory()->submitted()->create(['report_template_id' => $template->id])->id,

@@ -6,6 +6,7 @@ namespace Modules\Tracking\Notifications\Recipients;
 
 use App\Models\Activity;
 use App\Notifications\EmployeeRecipients;
+use App\Notifications\Recipients\ModuleRecipients;
 use App\Support\Slots;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Models\ReportTemplate;

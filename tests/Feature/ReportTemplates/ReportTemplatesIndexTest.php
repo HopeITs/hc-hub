@@ -31,7 +31,7 @@ function rtiTemplate(string $proposalName, string $city = 'Aleppo', string $prog
 {
     $cityId = insertHrCity($city, $city.' ar');
     $centerId = insertHrCenter($cityId, $center, $center.' ar');
-    $programModel = Program::factory()->create(['name_en' => $program, 'name_ar' => $program.' ar']);
+    $programModel = Program::factory()->create(['name' => $program]);
 
     $template = Activity::withoutRecording(function () use ($proposalName, $cityId, $centerId, $programModel, $confirmed, $lineStatuses): ReportTemplate {
         $proposal = Proposal::factory()->create(['name' => $proposalName]);
@@ -192,7 +192,7 @@ test('the change requests count follows the governorate filter', function () {
 
 test('a card with no center links its proposal by slug', function () {
     $cityId = insertHrCity('Aleppo', 'Aleppo ar');
-    $program = Program::factory()->create(['name_en' => 'Education', 'name_ar' => 'Education ar']);
+    $program = Program::factory()->create(['name' => 'Education']);
     $proposal = Activity::withoutRecording(function () use ($cityId, $program): Proposal {
         $proposal = Proposal::factory()->create(['name' => 'Unplaced proposal']);
         ReportTemplate::factory()->forPlace(new ReportPlace($cityId, $program->id, null, false), $proposal)->create();
@@ -212,8 +212,8 @@ test('a card with no center links its proposal by slug', function () {
 test('fills it names the stored fillers, main first, and search finds them', function () {
     $made = rtiTemplate('Winter WASH');
     rtiTemplate('Spring Hygiene', city: 'Homs');
-    $main = User::factory()->create(['name' => 'Nadia Mainfiller']);
-    $other = User::factory()->create(['name' => 'Omar Helper']);
+    $main = User::factory()->create(['employee_id' => insertHrEmployee(firstNameEn: 'Nadia', lastNameEn: 'Mainfiller')]);
+    $other = User::factory()->create(['employee_id' => insertHrEmployee(firstNameEn: 'Omar', lastNameEn: 'Helper')]);
     ReportTemplateFiller::factory()->create(['report_template_id' => $made['template']->id, 'user_id' => $other->id]);
     ReportTemplateFiller::factory()->main()->create(['report_template_id' => $made['template']->id, 'user_id' => $main->id]);
 

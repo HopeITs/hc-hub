@@ -233,7 +233,7 @@ test('a template shared by two proposals counts in full for each proposal and on
 });
 
 test('a center running two programs shows two groups, each labelled with its program', function () {
-    $second = Program::factory()->create(['name_en' => 'Second Program']);
+    $second = Program::factory()->create(['name' => 'Second Program']);
     $first = $this->cb['programA'];
     $place = new ReportPlace($this->cb['places'][0]->cityId, $second->id, $this->cb['places'][0]->centerId, false);
 

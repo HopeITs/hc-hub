@@ -100,7 +100,7 @@ test('proposal progress counts every task, including hidden ones', function () {
 });
 
 test('a Media Team editor moves status on department tasks but cannot edit them, and only views owned-project tasks', function () {
-    $editor = userWithRole('Media Team', $this->mediaEmployee);
+    $editor = $this->member->syncRoles(['Media Team']);
     $this->row->update(['responsible_employee_id' => $this->mediaEmployee]);
     $colleague = insertHrEmployee(firstNameEn: 'Media', lastNameEn: 'Colleague');
     insertHrContract($colleague, insertHrPosition($this->mediaDepartment));

@@ -38,7 +38,7 @@ function rtqTemplate(string $placeName, bool $confirmed = false, array $lineStat
 {
     return Activity::withoutRecording(function () use ($placeName, $confirmed, $lineStatuses, $proposalName, $rowAttributes): ReportTemplate {
         $proposal = Proposal::factory()->create(['name' => $proposalName]);
-        $row = placeRowFrom(['program_id' => Program::factory()->create(['name_en' => $placeName])->id, ...$rowAttributes], 'approved', $proposal);
+        $row = placeRowFrom(['program_id' => Program::factory()->create(['name' => $placeName])->id, ...$rowAttributes], 'approved', $proposal);
         $template = ReportTemplate::factory()
             ->when($confirmed, fn ($factory) => $factory->confirmed())
             ->forPlace($row->place(), $proposal)

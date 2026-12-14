@@ -78,7 +78,7 @@ function explicitlyRecordedEvents(): array
 {
     $events = [];
 
-    foreach (File::allFiles(app_path()) as $file) {
+    foreach ([...File::allFiles(app_path()), ...File::allFiles(base_path('modules'))] as $file) {
         if (preg_match_all("/recordActivity\(\s*'([a-z_]+\.[a-z_]+)'/", $file->getContents(), $matches) > 0) {
             array_push($events, ...$matches[1]);
         }

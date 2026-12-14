@@ -407,7 +407,7 @@ test('projects whose city HR does not list are counted apart and shown, not lost
 
     $component->assertSeeHtml('data-unknown-city')
         ->assertSeeText(__('cities.unknown_city'));
-});
+})->skip('One database (A2): proposal_locations.city_id is a foreign key to cities, so a place cannot name a city that does not exist.');
 
 test('a project with no governorate HR knows says so instead of inheriting', function () {
     $aleppo = insertHrCity('Aleppo');

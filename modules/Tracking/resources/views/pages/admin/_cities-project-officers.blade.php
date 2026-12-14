@@ -29,7 +29,7 @@
             <span>
                 {{ __('cities.meal_manager_vacant') }}
                 @can('notification-settings.manage')
-                    <a href="{{ route('admin.notification-settings.edit') }}" wire:navigate class="font-semibold underline underline-offset-4">{{ __('cities.meal_manager_set_seat') }}</a>
+                    <a href="{{ route('notification-settings.edit') }}" wire:navigate class="font-semibold underline underline-offset-4">{{ __('cities.meal_manager_set_seat') }}</a>
                 @endcan
             </span>
         </p>

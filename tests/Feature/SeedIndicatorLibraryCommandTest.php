@@ -3,6 +3,7 @@
 use App\Models\Activity;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\CollectionFrequency;
 use Modules\Tracking\Enums\DenominatorBasis;
@@ -260,7 +261,8 @@ test('a program code duplicated after the check is refused and nothing is writte
     });
 
     $this->artisan('meal:seed-indicator-library')
-        ->expectsOutputToContain(__('indicator_library.program_code_duplicated'))
+        // The words after the program's name: which program is named depends on which of the two the check reads first.
+        ->expectsOutputToContain(Str::after(__('indicator_library.program_code_duplicated'), ':name'))
         ->assertFailed();
 
     expect(LibraryIndicator::query()->count())->toBe(0);

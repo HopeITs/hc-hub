@@ -14,6 +14,7 @@ use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Support\MealCoverage;
 use Modules\Tracking\Support\Reporting\ReportPlace;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * A city coverage row written without recording, for routing tests.
@@ -298,6 +299,8 @@ test('the batch lookup answers every place like the single lookup, in a fixed nu
         'inactive' => $inactivePlace,
     ];
 
+    // The permission cache loads once per process; warm it so only the lookup's own queries are counted.
+    app(PermissionRegistrar::class)->getPermissions();
     DB::enableQueryLog();
     $batch = MealCoverage::responsibleForPlaces($places);
     $queries = count(DB::getQueryLog());

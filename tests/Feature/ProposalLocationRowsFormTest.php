@@ -1,7 +1,6 @@
 <?php
 
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Core\Models\Program;
@@ -66,7 +65,6 @@ test('a new proposal is created from location rows with their centers, without a
     $created = Program::query()->where('name', 'Youth Clubs')->sole();
 
     expect($proposal->status)->toBe(ProposalStatus::ConceptNote)
-        ->and(DB::table('project_proposal')->where('proposal_id', $proposal->id)->count())->toBe(0)
         ->and($rows)->toHaveCount(2)
         ->and($rows[0]->city_id)->toBe($this->aleppo)
         ->and($rows[0]->program_id)->toBe($this->program->id)

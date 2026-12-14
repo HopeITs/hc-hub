@@ -30,8 +30,8 @@ test('projects can be filtered by search city program owner and status', functio
     $secondOwner = insertHrEmployee(firstNameEn: 'Omar', lastNameEn: 'Khalil', firstNameAr: 'عمر', lastNameAr: 'خليل');
     $aleppo = insertHrCity('Aleppo');
     $homs = insertHrCity('Homs');
-    $water = Program::factory()->create(['name_en' => 'Water Security']);
-    $shelter = Program::factory()->create(['name_en' => 'Safe Shelter']);
+    $water = Program::factory()->create(['name' => 'Water Security']);
+    $shelter = Program::factory()->create(['name' => 'Safe Shelter']);
 
     placeRowFrom(['name' => 'Aleppo Wells', 'city_id' => $aleppo, 'program_id' => $water->id, 'user_id' => $firstOwner], 'active');
     placeRowFrom(['name' => 'Homs Shelter', 'city_id' => $homs, 'program_id' => $shelter->id, 'user_id' => $secondOwner], 'closed');
@@ -54,8 +54,8 @@ test('projects can be filtered by strategy across every one of its programs', fu
     $user = User::factory()->role('General Manager')->create();
     $waterStrategy = Strategy::factory()->create();
     $otherStrategy = Strategy::factory()->create();
-    $water = Program::factory()->create(['name_en' => 'Water Security', 'strategy_id' => $waterStrategy->id]);
-    $shelter = Program::factory()->create(['name_en' => 'Safe Shelter', 'strategy_id' => $otherStrategy->id]);
+    $water = Program::factory()->create(['name' => 'Water Security', 'strategy_id' => $waterStrategy->id]);
+    $shelter = Program::factory()->create(['name' => 'Safe Shelter', 'strategy_id' => $otherStrategy->id]);
 
     placeRowFrom(['name' => 'Aleppo Wells', 'program_id' => $water->id]);
     placeRowFrom(['name' => 'Homs Shelter', 'program_id' => $shelter->id]);

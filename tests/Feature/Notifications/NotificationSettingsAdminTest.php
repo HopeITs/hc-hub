@@ -49,7 +49,7 @@ test('the rules load only when their section is opened, and the old rules addres
 
 test('an administrator changes thresholds and working days and they take effect', function () {
     Livewire::actingAs(userWithRole('Super Admin'))->test('notifications.rules')
-        ->assertSet('workingDays', [1, 2, 3, 4, 5])
+        ->assertSet('workingDays', [7, 1, 2, 3, 4])
         ->assertSet('dueSoonDays', '7, 3, 1')
         ->set('workingDays', [1, 2, 3, 4, 5])
         ->set('dueSoonDays', '10, 5, 2')

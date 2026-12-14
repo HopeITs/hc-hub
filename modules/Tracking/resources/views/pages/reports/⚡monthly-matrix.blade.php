@@ -362,7 +362,6 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         @include('tracking::pages.reports._monthly-matrix-toolbar')
         @include('tracking::pages.reports._monthly-matrix-empty', ['emptyIcon' => 'table-cells', 'emptyHeading' => __('reports.matrix.no_matching_indicators')])
     @else
-        @include('tracking::pages.reports._monthly-matrix-summary')
         @include('tracking::pages.reports._monthly-matrix-beneficiaries')
         @include('tracking::pages.reports._monthly-matrix-toolbar')
         @include('tracking::pages.reports._monthly-matrix-cards')

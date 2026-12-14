@@ -38,7 +38,7 @@ beforeEach(function () {
 
     Activity::withoutRecording(function (): void {
         $city = insertHrCity('Aleppo', 'حلب');
-        $program = Program::factory()->create(['name_en' => 'Education']);
+        $program = Program::factory()->create(['name' => 'Education']);
         $center = insertHrCenter($city, 'Center One', 'المركز الأول');
         $library = LibraryIndicator::factory()->create(['name_en' => 'Children enrolled', 'name_ar' => 'الأطفال المسجلون']);
         $proposal = Proposal::factory()->create([
@@ -193,11 +193,11 @@ test('the section is left out when nothing tracks beneficiaries', function () {
 test('a program manager exports the beneficiaries of their own program only', function () {
     Activity::withoutRecording(function (): void {
         $employee = insertHrEmployee($this->mxx['city']);
-        Program::query()->where('name_en', 'Education')->update(['manager_id' => $employee]);
+        Program::query()->where('name', 'Education')->update(['manager_id' => $employee]);
         $this->mxxEmployee = $employee;
 
         $homs = insertHrCity('Homs', 'حمص');
-        $programB = Program::factory()->create(['name_en' => 'Health', 'manager_id' => insertHrEmployee($homs)]);
+        $programB = Program::factory()->create(['name' => 'Health', 'manager_id' => insertHrEmployee($homs)]);
         $centerB = insertHrCenter($homs, 'Center Two', 'المركز الثاني');
         $placeB = new ReportPlace($homs, $programB->id, $centerB, false);
         $proposalB = Proposal::factory()->create(['status' => ProposalStatus::Active, 'actual_date_begin' => '2026-01-01', 'actual_date_end' => '2026-12-31']);
@@ -227,7 +227,7 @@ test('a program manager exports the beneficiaries of their own program only', fu
 test('the section is left out when the matrix has no rows, even with beneficiary figures in the window', function () {
     $centerB = Activity::withoutRecording(function (): int {
         $centerB = insertHrCenter($this->mxx['city'], 'Center Two', 'المركز الثاني');
-        $place = new ReportPlace($this->mxx['city'], Program::query()->where('name_en', 'Education')->value('id'), $centerB, false);
+        $place = new ReportPlace($this->mxx['city'], Program::query()->where('name', 'Education')->value('id'), $centerB, false);
         $proposal = Proposal::factory()->create(['status' => ProposalStatus::Active, 'actual_date_begin' => '2026-01-01', 'actual_date_end' => '2026-12-31']);
         $template = ReportTemplate::factory()->confirmed()->forPlace($place, $proposal)->create();
         $report = MonthlyReport::factory()->validated()->create(['report_template_id' => $template->id, 'period' => '2026-07-01']);

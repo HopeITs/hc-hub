@@ -17,7 +17,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
-use Modules\Tracking\Console\Commands\BackfillIndicatorRows;
 use Modules\Tracking\Console\Commands\BackfillMonthlyReports;
 use Modules\Tracking\Console\Commands\EnsureAnnualPlans2026;
 use Modules\Tracking\Console\Commands\ImportProgramFramework;
@@ -31,11 +30,10 @@ use Modules\Tracking\Console\Commands\SeedIndicatorLibrary;
 use Modules\Tracking\Console\Commands\SendMonthlyDigest;
 use Modules\Tracking\Console\TrackingSchedule;
 use Modules\Tracking\Enums\DonorAttribution;
-use Modules\Tracking\Events\FundingAgreementRecorded;
 use Modules\Tracking\Events\LocationPeriodChanged;
 use Modules\Tracking\Events\ProposalStatusChanged;
 use Modules\Tracking\Events\ReportTemplateConfirmed;
-use Modules\Tracking\Listeners\GenerateExpectedTransfersOnAgreementRecorded;
+use Modules\Tracking\Listeners\CreateStageTasksOnStatusChanged;
 use Modules\Tracking\Listeners\GenerateMonthlyReportsForLocation;
 use Modules\Tracking\Listeners\PrefillReportTemplates;
 use Modules\Tracking\Listeners\RebaseProposalPlanOnApproval;
@@ -114,7 +112,6 @@ class TrackingServiceProvider extends ServiceProvider
         $this->app->make(ModuleRegistry::class)->addWorkItems(ReviewWorkItems::class);
 
         $this->commands([
-            BackfillIndicatorRows::class,
             BackfillMonthlyReports::class,
             EnsureAnnualPlans2026::class,
             ImportProgramFramework::class,
@@ -171,12 +168,12 @@ class TrackingServiceProvider extends ServiceProvider
 
     protected function registerListeners(): void
     {
-        Event::listen(FundingAgreementRecorded::class, GenerateExpectedTransfersOnAgreementRecorded::class.'@handle');
         Event::listen(ReportTemplateConfirmed::class, GenerateMonthlyReportsForLocation::class.'@handleReportTemplateConfirmed');
         Event::listen(LocationPeriodChanged::class, GenerateMonthlyReportsForLocation::class.'@handleLocationPeriodChanged');
         Event::listen(ProposalStatusChanged::class, PrefillReportTemplates::class.'@handle');
         Event::listen(ProposalStatusChanged::class, RebaseProposalPlanOnApproval::class.'@handle');
         Event::listen(ProposalStatusChanged::class, ShiftActivitySchedulesOnApproval::class.'@handle');
+        Event::listen(ProposalStatusChanged::class, CreateStageTasksOnStatusChanged::class.'@handle');
     }
 
     /**

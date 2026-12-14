@@ -16,8 +16,6 @@ use Flux\Flux;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
-use Modules\Tracking\Models\ProposalLocation;
-use Modules\Tracking\Support\Locations\MonthlyReportsAtRows;
 
 /**
  * Report templates status, for the MEAL Manager (ReportTemplatePolicy::buildsTemplates):

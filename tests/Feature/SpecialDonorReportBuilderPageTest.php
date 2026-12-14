@@ -24,8 +24,8 @@ beforeEach(function () {
     $this->moneyHolder = userWithRole('Public Relations Manager');
     $this->meal = Activity::withoutRecording(fn (): User => User::factory()->create());
     $this->meal->givePermissionTo(['reports.aggregate', 'proposals.view', 'reports.view']);
-    $this->program = Program::factory()->create(['name_en' => 'Protection']);
-    $this->empty = Program::factory()->create(['name_en' => 'Nutrition']);
+    $this->program = Program::factory()->create(['name' => 'Protection']);
+    $this->empty = Program::factory()->create(['name' => 'Nutrition']);
     $this->donor = Activity::withoutRecording(fn (): Donor => Donor::factory()->create(['is_internal' => false]));
     $this->a = specialReportProposal($this->program, $this->donor, ['name' => 'Child protection', 'actual_date_begin' => '2026-03-01', 'actual_date_end' => '2027-02-28']);
     // A figure inside this grant's months, so the report has an indicator to show.

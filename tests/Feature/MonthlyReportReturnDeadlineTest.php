@@ -102,7 +102,7 @@ function recordHoliday(string $startDate, ?string $endDate = null, array $pairs 
 }
 
 test('an HR holiday that reaches the project is skipped like a weekend', function (bool $national) {
-    recordHoliday('2026-11-16', '2026-11-17', $national ? [] : [[$this->project->program_id, $this->city]]);
+    recordHoliday('2026-11-16', '2026-11-17', $national ? [] : [[$this->row->program_id, $this->city]]);
 
     expect(returnOctoberReport('2026-11-13 16:30:00')->revised_due_on?->toDateString())->toBe('2026-11-18');
 })->with([
@@ -112,7 +112,7 @@ test('an HR holiday that reaches the project is skipped like a weekend', functio
 
 test('a recurring holiday counts every year; a holiday of another governorate and the birthday holiday do not count', function () {
     recordHoliday('2020-11-16', isRecurring: true);
-    recordHoliday('2026-11-17', pairs: [[$this->project->program_id, insertHrCity('Homs', 'حمص')]]);
+    recordHoliday('2026-11-17', pairs: [[$this->row->program_id, insertHrCity('Homs', 'حمص')]]);
     recordHoliday('2026-01-01', '2026-12-31', kind: Holiday::KIND_BIRTHDAY);
 
     expect(returnOctoberReport('2026-11-13 16:30:00')->revised_due_on?->toDateString())->toBe('2026-11-17');
@@ -211,8 +211,8 @@ test('a holiday on the month\'s last day moves its last working day, so the repo
 })->with(['a working Monday 30th' => false, 'a holiday on Monday 30th' => true]);
 
 test('a holiday longer than a week at the month end moves the last working day back across all of it', function () {
-    // A center holiday from Monday 14 to Thursday 31 December 2026: the last working day is Friday 11 December.
-    insertHrHoliday('Modules\Core\Models\Center', $this->center, '2026-12-14', '2026-12-31');
+    // A holiday of the place's program and governorate from Monday 14 to Thursday 31 December 2026: the last working day is Friday 11 December.
+    recordHoliday('2026-12-14', '2026-12-31', [[$this->row->program_id, $this->city]]);
     $december = Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->create(['report_template_id' => templateAtRow($this->row)->id, 'period' => '2026-12-01']));
     $periods = fn (): MonthlyReportPeriods => MonthlyReportPeriods::for(templatesOfRow($this->row)->orderBy('id')->firstOrFail());
 

@@ -174,7 +174,7 @@ describe('a program new to tracking', function () {
         $this->artisan('programs:import-from-hr', ['--apply' => true])->assertExitCode(0);
 
         expect(logframeAlertsFor($this->meal))->toHaveCount(1);
-    });
+    })->skip('Obsolete since one database (A2): Program::syncFromHr and the SyncProgramsFromHr middleware were removed.');
 
     test('a dry run asks about nothing', function () use ($hrOnlyProgram) {
         $hrOnlyProgram();

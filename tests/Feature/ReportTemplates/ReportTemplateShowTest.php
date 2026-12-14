@@ -53,7 +53,7 @@ function rtsTemplate(bool $confirmed = false): array
     $centerId = insertHrCenter($cityId, 'Hope Center Aleppo', 'مركز الأمل');
     $responsible = insertHrEmployee($cityId, 'Cora', 'Center');
     $programManager = insertHrEmployee(null, 'Pam', 'Programmer');
-    $program = Program::factory()->create(['name_en' => 'Education', 'name_ar' => 'التعليم', 'manager_id' => $programManager]);
+    $program = Program::factory()->create(['name' => 'Education', 'manager_id' => $programManager]);
 
     $template = Activity::withoutRecording(function () use ($cityId, $centerId, $program, $responsible, $confirmed): ReportTemplate {
         $template = ReportTemplate::factory()

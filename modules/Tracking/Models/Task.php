@@ -324,17 +324,6 @@ class Task extends Model implements TracksActivity
     }
 
     /**
-     * The project this task's source is, when it is raised against one. Used
-     * to bucket tasks under a project card (e.g. on a proposal's Tasks tab).
-     */
-    public function sourceProjectId(): ?int
-    {
-        $source = $this->loadedSource();
-
-        return $source instanceof Project ? $source->id : null;
-    }
-
-    /**
      * Whether this task belongs to a paused place (D-66, W-02): its source is
      * that place. The chip on a task only says so; the due date and status
      * stay. Pass the paused ids once per render (ProposalLocation::pausedIds()),

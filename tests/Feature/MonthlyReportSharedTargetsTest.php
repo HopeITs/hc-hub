@@ -39,9 +39,9 @@ beforeEach(function () {
         $row->centers()->create(['center_id' => $this->centerB]);
 
         $this->shared = PlanIndicator::factory()->forProposal($this->proposal)
-            ->create(['project_id' => null, 'city_id' => $this->cityId, 'program_id' => $this->program->id, 'all_centers' => true, 'target' => 100]);
+            ->create(['city_id' => $this->cityId, 'program_id' => $this->program->id, 'all_centers' => true, 'target' => 100]);
         $this->own = PlanIndicator::factory()->forProposal($this->proposal)
-            ->create(['project_id' => null, 'city_id' => $this->cityId, 'program_id' => $this->program->id, 'center_id' => $this->centerA, 'target' => 50]);
+            ->create(['city_id' => $this->cityId, 'program_id' => $this->program->id, 'center_id' => $this->centerA, 'target' => 50]);
 
         $this->reportA = mrstReport(new ReportPlace($this->cityId, $this->program->id, $this->centerA, false), [$this->shared, $this->own]);
         $this->reportB = mrstReport(new ReportPlace($this->cityId, $this->program->id, $this->centerB, false), [$this->shared]);
@@ -110,7 +110,7 @@ test('the read takes a fixed number of queries whatever the number of lines', fu
     Activity::withoutRecording(function (): void {
         foreach (range(1, 3) as $ignored) {
             $target = PlanIndicator::factory()->forProposal($this->proposal)
-                ->create(['project_id' => null, 'city_id' => $this->cityId, 'program_id' => $this->program->id, 'all_centers' => true]);
+                ->create(['city_id' => $this->cityId, 'program_id' => $this->program->id, 'all_centers' => true]);
             $line = MonthlyReportLine::factory()->create(['monthly_report_id' => $this->reportB->id]);
             MonthlyReportLineShare::factory()->create(['monthly_report_line_id' => $line->id, 'plan_indicator_id' => $target->id]);
             Report::factory()->approved()->create(['plan_indicator_id' => $target->id, 'value' => 1]);
@@ -132,7 +132,7 @@ function mrstRatioTarget(array $figures): PlanIndicator
         $entry = LibraryIndicator::factory()->create(['measure' => IndicatorMeasure::Percentage, 'denominator_basis' => DenominatorBasis::Entered]);
         $indicator = Indicator::factory()->create(['library_indicator_id' => $entry->id, 'measure' => IndicatorMeasure::Percentage]);
         $target = PlanIndicator::factory()->forProposal(test()->proposal)
-            ->create(['indicator_id' => $indicator->id, 'project_id' => null, 'city_id' => test()->cityId, 'program_id' => test()->program->id, 'all_centers' => true, 'target' => 90]);
+            ->create(['indicator_id' => $indicator->id, 'city_id' => test()->cityId, 'program_id' => test()->program->id, 'all_centers' => true, 'target' => 90]);
 
         foreach ($figures as $figure) {
             $line = MonthlyReportLine::factory()->create(['monthly_report_id' => $figure[0]->id]);

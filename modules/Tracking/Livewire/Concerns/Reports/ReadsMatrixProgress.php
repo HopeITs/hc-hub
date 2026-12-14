@@ -169,6 +169,18 @@ trait ReadsMatrixProgress
     }
 
     /**
+     * The rows the export writes: the matrix rows, which the pressed focus
+     * button already narrowed (BuildsMonthlyMatrix), then the search.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    protected function focusedRows(array $rows): array
+    {
+        return $this->searchedRows($rows);
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $rows
      * @return list<array<string, mixed>>
      */

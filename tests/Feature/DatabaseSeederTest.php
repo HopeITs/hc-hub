@@ -3,6 +3,7 @@
 use App\Models\Media;
 use Database\Seeders\CoreDataSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee as HrEmployee;
@@ -81,7 +82,7 @@ test('the seeders populate every table in the schema', function () {
 
     // Y-18: a place is a location row, so nothing is seeded into `projects`, and every row has a sector.
     expect(RiskLibrary::query()->count())->toBe(0);
-    expect(DB::table('projects')->count())->toBe(0);
+    expect(Schema::hasTable('projects'))->toBeFalse();
     expect(DB::table('proposal_location_sector')->count())->toBeGreaterThanOrEqual(ProposalLocation::query()->count());
 });
 

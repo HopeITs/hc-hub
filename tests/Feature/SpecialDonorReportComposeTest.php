@@ -22,7 +22,7 @@ beforeEach(function () {
     $this->user = userWithRole('Public Relations Manager');
     $this->meal = Activity::withoutRecording(fn (): User => User::factory()->create());
     $this->meal->givePermissionTo(['reports.aggregate', 'proposals.view']);
-    $this->program = Program::factory()->create(['name_en' => 'Protection']);
+    $this->program = Program::factory()->create(['name' => 'Protection']);
     $this->donor = Activity::withoutRecording(fn (): Donor => Donor::factory()->create(['is_internal' => false]));
 });
 
@@ -38,7 +38,7 @@ function composeSpecial(User $user, int $programId, array $ids, string $from = '
 
 test('programs list counts only Active proposals', function () {
     specialReportProposal($this->program, $this->donor);
-    $approvedOnly = Program::factory()->create(['name_en' => 'Health']);
+    $approvedOnly = Program::factory()->create(['name' => 'Health']);
     specialReportProposal($approvedOnly, $this->donor, ['status' => ProposalStatus::Approved]);
 
     $programs = SpecialDonorReports::programs($this->user)->keyBy('id');

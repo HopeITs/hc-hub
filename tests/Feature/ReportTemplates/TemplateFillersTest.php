@@ -192,7 +192,7 @@ test('a user without an employee or with an inactive HR account cannot be a fill
     $noEmployee->forceFill(['employee_id' => null])->save();
     $inactiveEmployee = insertHrEmployee(isActive: false);
     $inactive = userWithRole('Team Member', $inactiveEmployee);
-    $inactive->forceFill(['hr_user_id' => insertHrUser($inactiveEmployee, 'gone@example.test')])->save();
+    $inactive->forceFill(['email' => 'gone@example.test'])->save();
     $save = app(SaveReportTemplateFillers::class);
 
     foreach ([$noEmployee, $inactive] as $bad) {

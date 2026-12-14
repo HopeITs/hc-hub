@@ -2,6 +2,7 @@
 
 return [
     'template_placement_status' => ['pending' => 'Pending', 'joined' => 'Joined', 'created' => 'Created'],
+    'stage_template_creates' => ['task' => 'Department task'],
     'ar_status' => [
         'pending' => 'Pending',
         'received' => 'Received',

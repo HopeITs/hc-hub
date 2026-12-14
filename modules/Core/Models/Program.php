@@ -163,6 +163,17 @@ class Program extends Model implements TracksActivity
     }
 
     /**
+     * One program's code (the Indicator Library prefix), empty for an unknown id.
+     */
+    public static function codeOf(int $id): string
+    {
+        return static::rememberLookup('codes', fn (): array => static::query()
+            ->pluck('code', 'id')
+            ->map(fn (mixed $code): string => trim((string) $code))
+            ->all())[$id] ?? '';
+    }
+
+    /**
      * Every program's slug by id (remembered).
      *
      * @return array<int, string>

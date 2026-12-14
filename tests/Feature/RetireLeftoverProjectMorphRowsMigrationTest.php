@@ -117,7 +117,7 @@ test('alert-ledger entries and acknowledgements of a project go even when it has
         'assignable_type' => 'project',
         'assignable_id' => 7,
         'field' => 'responsible_employee_id',
-        'employee_id' => 501,
+        'employee_id' => insertHrEmployee(),
     ]);
 
     runRetireLeftoverProjectMorphRows();

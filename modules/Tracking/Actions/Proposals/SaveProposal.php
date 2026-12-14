@@ -108,7 +108,7 @@ final class SaveProposal
             ]);
 
             if ($rows !== null) {
-                $this->announceLocations($proposal, app(ProposalLocationRows::class)->replace($proposal, $rows), $actor);
+                $this->announceLocations($proposal, app(ProposalLocationRows::class)->replace($proposal, $rows, $actor), $actor);
             }
 
             if ($kind === ProposalKind::Payroll || $input['startingStage'] === ProposalStatus::ProposalDraft->value) {
@@ -166,7 +166,7 @@ final class SaveProposal
             if ($rows !== null) {
                 $counts = $isApproved
                     ? app(ProposalLocationRows::class)->fillEmpty($locked, $rows)
-                    : app(ProposalLocationRows::class)->replace($locked, $rows);
+                    : app(ProposalLocationRows::class)->replace($locked, $rows, $actor);
 
                 $this->announceLocations($locked, $counts, $actor);
             }
@@ -240,7 +240,7 @@ final class SaveProposal
         }
 
         if ($rows !== null) {
-            $this->announceLocations($locked, app(ProposalLocationRows::class)->replace($locked, $rows), $actor);
+            $this->announceLocations($locked, app(ProposalLocationRows::class)->replace($locked, $rows, $actor), $actor);
         }
     }
 

@@ -84,7 +84,8 @@ test('picking a donor attribution in the program overview select saves it', func
     $this->seed(RolesAndPermissionsSeeder::class);
     $program = Program::factory()->create();
 
-    Livewire::actingAs(User::factory()->role('MEAL')->create())
+    // Donor attribution belongs to the MEAL Manager slot holder or an administrator (ReportTemplatePolicy::buildsTemplates).
+    Livewire::actingAs(User::factory()->role('Super Admin')->create())
         ->test('tracking::programs.show', ['program' => $program])
         ->assertSet('donorAttribution', 'shared')
         ->set('donorAttribution', 'split')

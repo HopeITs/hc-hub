@@ -22,7 +22,7 @@ beforeEach(function () {
     $this->actingAs($this->moneyHolder);
     $this->meal = Activity::withoutRecording(fn (): User => User::factory()->create());
     $this->meal->givePermissionTo(['reports.aggregate', 'proposals.view', 'reports.view']);
-    $this->program = Program::factory()->create(['name_en' => 'Protection']);
+    $this->program = Program::factory()->create(['name' => 'Protection']);
     $donor = Activity::withoutRecording(fn (): Donor => Donor::factory()->create(['is_internal' => false]));
     $this->a = specialReportProposal($this->program, $donor, ['name' => 'Child protection']);
     $this->b = specialReportProposal($this->program, $donor, ['name' => 'Safe spaces']);

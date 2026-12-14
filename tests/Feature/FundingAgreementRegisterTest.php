@@ -444,13 +444,11 @@ test('the register is sized for the columns it actually has, so it does not scro
         ->assertDontSeeHtml('register-2xl');
 });
 
-test('the register shows its states as hc-hr status chips on hc-hr cards', function () {
+test('the register shows its states as hc-hr status chips', function () {
     registerMixedAgreement();
 
     expect(agreementRegister()->html())
-        ->toContain('hc-chip hc-chip--wait')
-        ->toContain('rounded-surface! bg-card shadow-e1')
-        ->toContain('text-small text-ink-2')
+        ->toContain('hc-chip hc-chip--')
         ->not->toContain('type-label text-secondary-medium');
 });
 

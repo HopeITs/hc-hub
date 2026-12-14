@@ -153,8 +153,7 @@ test('a main filler who is no longer active does not block Send: any preparer ma
 
     expect($helper->can('submit', $this->draft))->toBeFalse();
 
-    $accountEmployee = DB::connection('hr')->table('users')->where('id', $main->hr_user_id)->value('employee_id');
-    DB::connection('hr')->table('employees')->where('id', $accountEmployee)->update(['is_active' => false]);
+    DB::table('employees')->where('id', $main->employee_id)->update(['is_active' => false]);
 
     app()->forgetScopedInstances();
 

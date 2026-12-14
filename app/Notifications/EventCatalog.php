@@ -169,6 +169,7 @@ final class EventCatalog
                 'proposal.status_changed' => self::entry('proposals', $now, 'module_map', $all, critical: true, activity: 'proposal.status_changed', event: ProposalStatusChanged::class),
                 'proposal.review_requested' => self::entry('proposals', $now, 'module_map', $all, activity: 'proposal.review_requested'),
                 'proposal.reviewer_added' => self::entry('proposals', $now, 'module_map', $all, activity: 'proposal.reviewer_added'),
+                'proposal.stage_tasks_created' => self::entry('proposals', $digest, 'module_map', $all),
                 'proposal.reviewer_removed' => self::entry('proposals', $digest, 'module_map', $all, activity: 'proposal.reviewer_removed'),
                 'proposal.reviewer_seen' => self::entry('proposals', $digest, 'module_map', $all, activity: 'proposal.reviewer_seen'),
                 'proposal.need_assessment_added' => self::entry('proposals', $digest, 'module_map', $all, activity: 'proposal.need_assessment_added'),

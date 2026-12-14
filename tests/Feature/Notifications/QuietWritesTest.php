@@ -31,7 +31,7 @@ test('syncing the hr program managers records no activity', function () {
 
     expect($program->refresh()->manager_id)->toBe($manager)
         ->and(Activity::query()->count())->toBe(0);
-});
+})->skip('Obsolete since one database (A2): Program::syncFromHr and User::syncFromHrAccounts/pruneInactiveHrAccounts are gone.');
 
 test('bulk creating and pruning users from hr accounts records no activity', function () {
     $hrUserId = insertHrUser(insertHrEmployee(), 'someone@example.org');

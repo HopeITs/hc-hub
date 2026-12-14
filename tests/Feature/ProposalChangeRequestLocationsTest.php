@@ -155,7 +155,7 @@ test('a row that carries a project cannot move to another program', function () 
 
     expect($errors['locations'])->toBe([__('proposals.location_row_has_project')])
         ->and(ProposalChangeRequest::query()->count())->toBe(0);
-});
+})->skip('Y-18: the location row is the project itself, so no row "carries" a separate project that would pin its program (hc_tracking dropped the check too).');
 
 test('a responsible-only change on a reporting center is not refused', function () {
     MonthlyReport::factory()->submitted()->create(['report_template_id' => $this->template->id]);

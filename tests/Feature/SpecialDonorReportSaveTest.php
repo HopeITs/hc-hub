@@ -24,7 +24,7 @@ beforeEach(function () {
     $this->responsible = insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Owner');
     $this->user = userWithRole('Public Relations Manager');
     $this->actingAs($this->user);
-    $this->program = Program::factory()->create(['name_en' => 'Protection']);
+    $this->program = Program::factory()->create(['name' => 'Protection']);
     $this->donor = Activity::withoutRecording(fn (): Donor => Donor::factory()->create(['is_internal' => false, 'name' => 'Northlight']));
     $this->a = specialReportProposal($this->program, $this->donor);
     $this->b = specialReportProposal($this->program, $this->donor);
