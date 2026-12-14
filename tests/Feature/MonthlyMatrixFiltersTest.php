@@ -12,6 +12,7 @@ use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ReportTemplate;
+use Modules\Tracking\Models\StrategicPillar;
 use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /*
@@ -153,7 +154,7 @@ test('an empty result names the filter that emptied it and Reset filters clears 
 function mxfReport(ReportTemplate $template, LibraryIndicator $library): void
 {
     Activity::withoutRecording(function () use ($template, $library): void {
-        $report = MonthlyReport::factory()->validated()->create(['project_id' => null, 'report_template_id' => $template->id, 'period' => '2026-10-01']);
+        $report = MonthlyReport::factory()->validated()->create(['report_template_id' => $template->id, 'period' => '2026-10-01']);
         MonthlyReportLine::factory()->create(['monthly_report_id' => $report->id, 'library_indicator_id' => $library->id, 'value' => 7]);
     });
 }
@@ -185,4 +186,16 @@ test('a cell with no report has no link', function () {
         ->test('tracking::reports.monthly-matrix')
         ->assertSeeHtml('data-matrix-cell="not_submitted"')
         ->assertDontSeeHtml('data-matrix-cell-link');
+});
+
+test('the pillar filter keeps the rows of the programs under that pillar', function () {
+    $pillar = StrategicPillar::factory()->create();
+    Program::query()->update(['strategic_pillar_id' => $pillar->id]);
+
+    $page = Livewire::actingAs(userWithRole('MEAL'))
+        ->withQueryParams(['from' => '2026-10', 'to' => '2026-10', 'pillar' => (string) $pillar->id])
+        ->test('tracking::reports.monthly-matrix');
+
+    expect($page->instance()->resolvedFilters['pillar'])->toBe($pillar->id)
+        ->and(count($page->instance()->matrix['rows']))->toBe(3);
 });

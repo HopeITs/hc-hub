@@ -1,7 +1,6 @@
 <?php
 
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Modules\Core\Models\Program;
@@ -12,9 +11,18 @@ use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+/*
+| The logframe's "Centre targets" dialog: one number per location row of the
+| proposal (Y-10, D-91), never per project. A row is named by its city,
+| program and centres, or field work; a row still waiting for its program is
+| left out. Saving goes through SaveProposalTargetsGrid with `location_id`.
+*/
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -23,29 +31,16 @@ beforeEach(function () {
     $program = Program::factory()->create();
     $this->proposal = Proposal::factory()->create();
 
+    // Y-18: one number per location row of the proposal (D-93), not per project.
     $cityId = insertHrCity('Idlib', 'إدلب');
-    $this->sarmada = Project::factory()->create(['program_id' => $program->id, 'city_id' => $cityId, 'center_id' => insertHrCenter($cityId, 'Hope Center Sarmada', 'مركز الأمل سرمدا')]);
-    $this->water = Project::factory()->create(['program_id' => $program->id, 'name' => 'Unmapped Water Project']);
-    DB::table('project_proposal')->insert([
-        ['project_id' => $this->sarmada->id, 'proposal_id' => $this->proposal->id],
-        ['project_id' => $this->water->id, 'proposal_id' => $this->proposal->id],
-    ]);
-    // Y-10: a target belongs to its location row, so the dialog has one number per row.
-    $this->rowSarmada = proposalRowForProject($this->proposal, $this->sarmada);
-    $this->rowWater = proposalRowForProject($this->proposal, $this->water);
+    $this->sarmada = ProposalLocation::factory()->create(['proposal_id' => $this->proposal->id, 'city_id' => $cityId, 'program_id' => $program->id, 'sort' => 0]);
+    $this->sarmada->centers()->create(['center_id' => insertHrCenter($cityId, 'Hope Center Sarmada', 'مركز الأمل سرمدا')]);
+    $this->field = ProposalLocation::factory()->cityWide()->create(['proposal_id' => $this->proposal->id, 'city_id' => insertHrCity('Latakia', 'اللاذقية'), 'program_id' => $program->id, 'sort' => 1]);
+    $this->waiting = ProposalLocation::factory()->create(['proposal_id' => $this->proposal->id, 'city_id' => insertHrCity('Homs', 'حمص'), 'program_id' => null, 'sort' => 2]);
 
     $output = Result::factory()->create(['type' => ResultType::Output, 'program_id' => $program->id, 'proposal_id' => $this->proposal->id]);
     $entry = LibraryIndicator::factory()->create(['measure' => IndicatorMeasure::Numeric, 'program_id' => $program->id]);
     $this->indicator = Indicator::factory()->create(['result_id' => $output->id, 'library_indicator_id' => $entry->id, 'code' => $entry->code, 'measure' => IndicatorMeasure::Numeric, 'target' => 100, 'frequency' => Period::Quarterly]);
-});
-
-test('an indicator not linked to the library says so instead of offering numbers', function () {
-    $this->indicator->update(['library_indicator_id' => null, 'code' => null]);
-
-    centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
-        ->assertSeeHtml('data-test="centre-targets-not-linked"')
-        ->assertDontSeeHtml('data-test="centre-targets-save"')
-        ->assertDontSeeHtml('data-test="centre-target-'.$this->rowSarmada->id.'"');
 });
 
 function centreTargetsBox(User $user): Testable
@@ -53,48 +48,90 @@ function centreTargetsBox(User $user): Testable
     return Livewire::actingAs($user)->test('proposals.logframe', ['proposalId' => test()->proposal->id]);
 }
 
-test('the dialog lists each location row by its city and program, under one period', function () {
+test('an indicator not linked to the library still takes numbers, and saving links it', function () {
+    $this->indicator->update(['library_indicator_id' => null, 'code' => null]);
+
+    centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
+        ->assertDontSeeHtml('data-test="centre-targets-not-linked"')
+        ->assertSeeHtml('data-test="centre-targets-links-library"')
+        ->assertSeeHtml('data-test="centre-target-'.$this->sarmada->id.'"')
+        ->set("centreTargets.{$this->sarmada->id}", '30')
+        ->call('saveCentreTargets')
+        ->assertHasNoErrors();
+
+    expect($this->indicator->refresh()->library_indicator_id)->not->toBeNull()
+        ->and(PlanIndicator::query()->where('indicator_id', $this->indicator->id)->where('proposal_location_id', $this->sarmada->id)->exists())->toBeTrue();
+});
+
+test('without indicators.create an unlinked indicator says so instead of offering numbers', function () {
+    $this->indicator->update(['library_indicator_id' => null, 'code' => null]);
+    Role::findByName('MEAL')->revokePermissionTo('indicators.create');
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+    centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
+        ->assertSeeHtml('data-test="centre-targets-not-linked"')
+        ->assertDontSeeHtml('data-test="centre-target-'.$this->sarmada->id.'"');
+});
+
+test('the dialog lists each location with its program by centre or field work, under one period, with no project', function () {
     $box = centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
         ->assertSet('showCentreTargetsModal', true)
         ->assertSet('centreTargetsPeriod', 'quarterly')
-        ->assertSee('Idlib')
-        ->assertSee(__('proposals.framework.not_committed'));
+        ->assertSee('Hope Center Sarmada')
+        ->assertSee(__('targets.column_field_work'))
+        ->assertSee(__('proposals.framework.not_committed'))
+        ->assertDontSeeHtml('data-test="centre-targets-none"');
 
-    expect(array_column($box->instance()->centreTargetRows, 'locationId'))->toEqualCanonicalizing([$this->rowSarmada->id, $this->rowWater->id]);
+    expect(array_column($box->instance()->centreTargetRows, 'locationId'))->toBe([$this->sarmada->id, $this->field->id]);
 });
 
-test('saving writes one target per location row with the chosen period and the framework shows them', function () {
+test('a proposal with no location that has its program says so', function () {
+    ProposalLocation::query()->whereKey([$this->sarmada->id, $this->field->id])->delete();
+
+    centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
+        ->assertSeeHtml('data-test="centre-targets-none"')
+        ->assertSee(__('proposals.framework.centre_targets_no_locations'));
+});
+
+test('saving writes one target per location with its place and period, and the framework shows them', function () {
     centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
         ->set('centreTargetsPeriod', 'monthly')
-        ->set("centreTargets.{$this->rowSarmada->id}", '60')
-        ->set("centreTargets.{$this->rowWater->id}", '40')
+        ->set("centreTargets.{$this->sarmada->id}", '60')
+        ->set("centreTargets.{$this->field->id}", '40')
         ->call('saveCentreTargets')
         ->assertHasNoErrors()
         ->assertSet('showCentreTargetsModal', false);
 
     $saved = PlanIndicator::query()->where('source_type', 'proposal')->where('source_id', $this->proposal->id)->where('indicator_id', $this->indicator->id)->get()->keyBy('proposal_location_id');
 
-    expect((float) $saved[$this->rowSarmada->id]->target)->toBe(60.0)
-        ->and($saved[$this->rowSarmada->id]->period)->toBe(Period::Monthly)
-        ->and((float) $saved[$this->rowWater->id]->target)->toBe(40.0);
+    expect((float) $saved[$this->sarmada->id]->target)->toBe(60.0)
+        ->and($saved[$this->sarmada->id]->period)->toBe(Period::Monthly)
+        ->and($saved[$this->sarmada->id]->center_id)->toBe($this->sarmada->centerIds()[0])
+        ->and((float) $saved[$this->field->id]->target)->toBe(40.0)
+        ->and($saved[$this->field->id]->city_wide)->toBeTrue();
+
+    centreTargetsBox($this->meal)->set('layers.targets', true)->call('openAll')
+        ->assertSee('Hope Center Sarmada')
+        ->assertSee(__('targets.column_field_work'))
+        ->assertDontSee(__('proposals.framework.no_centre_targets'));
 });
 
-test('clearing a number removes that centre target and leaves the others', function () {
+test('clearing a number removes that location target and leaves the others', function () {
     centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
-        ->set("centreTargets.{$this->rowSarmada->id}", '60')
-        ->set("centreTargets.{$this->rowWater->id}", '40')
+        ->set("centreTargets.{$this->sarmada->id}", '60')
+        ->set("centreTargets.{$this->field->id}", '40')
         ->call('saveCentreTargets');
 
     centreTargetsBox($this->meal)->call('openCentreTargets', $this->indicator->id)
-        ->assertSet("centreTargets.{$this->rowSarmada->id}", '60')
-        ->set("centreTargets.{$this->rowWater->id}", '')
+        ->assertSet("centreTargets.{$this->sarmada->id}", '60')
+        ->set("centreTargets.{$this->field->id}", '')
         ->call('saveCentreTargets')
         ->assertHasNoErrors();
 
-    expect(PlanIndicator::query()->where('source_id', $this->proposal->id)->where('indicator_id', $this->indicator->id)->pluck('proposal_location_id')->all())->toBe([$this->rowSarmada->id]);
+    expect(PlanIndicator::query()->where('source_id', $this->proposal->id)->where('indicator_id', $this->indicator->id)->pluck('proposal_location_id')->all())->toBe([$this->sarmada->id]);
 });
 
-test('a percent target above 100 is refused on its own centre', function () {
+test('a percent target above 100 is refused on its own location', function () {
     $this->indicator->update(['measure' => IndicatorMeasure::Percentage]);
     $this->indicator->libraryIndicator?->update(['measure' => IndicatorMeasure::Percentage]);
 

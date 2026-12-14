@@ -13,12 +13,14 @@ use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Enums\ArStatus;
+use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\RagStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TaskAssignee;
 use Modules\Tracking\Models\TransfersTracking;
@@ -199,7 +201,7 @@ class ReadyLayoutSignals
 
         $today = CarbonImmutable::today();
         $reports = DeskWork::newestVersions(DeskWork::openDonorReports($this->viewer)
-            ->select(['id', 'donor_proposal_id', 'type', 'period_start', 'period_end', 'version', 'due_on', 'responsible_employee_id'])
+            ->select(['id', 'donor_proposal_id', 'type', 'period_start', 'period_end', 'version', 'series', 'due_on', 'responsible_employee_id'])
             ->orderByDesc('version')
             ->get());
         $late = $reports->filter(fn (DonorReport $report): bool => $report->due_on->lt($today));
@@ -275,7 +277,7 @@ class ReadyLayoutSignals
         }
 
         $today = CarbonImmutable::today();
-        $ratings = Indicator::query()->whereNotNull('target')->with('progress:id,indicator_id,date,value')->get(['id', 'baseline', 'target'])
+        $ratings = Indicator::query()->whereNotNull('target')->with(['progress:id,indicator_id,date,value', 'approvedMonthlyMeasurements'])->get(['id', 'baseline', 'target', 'measure'])
             ->map(fn (Indicator $indicator): ?RagStatus => $indicator->ragStatus($today->startOfYear(), $today->endOfYear()));
         $rated = $ratings->filter();
         $total = $rated->count();
@@ -373,7 +375,8 @@ class ReadyLayoutSignals
             return $this->signal(__('desk.ready.signal.overview_none'), 'neutral', 0);
         }
 
-        $running = $this->metrics->value('running_projects');
+        // Y-16 (D-93): running places, as the register counts them.
+        $running = $this->visible(ProposalLocation::query(), 'projects')->where('proposal_locations.status', ProjectStatus::Active)->count();
 
         return $this->signal(trans_choice('desk.ready.signal.running', $running, ['count' => $running]), 'neutral', $running);
     }

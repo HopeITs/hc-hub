@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\User;
+use Modules\Hr\Actions\Contracts\ActivateEmployeeForContract;
 use Modules\Hr\Enums\ContractPlace;
 use Modules\Hr\Enums\ContractType as EmploymentType;
 use Modules\Hr\Enums\Gender;
@@ -36,6 +37,7 @@ use Modules\Hr\Models\RecruitmentJobOfferVersion as Version;
 use Modules\Hr\Models\Vacancy;
 use Modules\Hr\Support\Contracts\PositionSeats;
 use Modules\Hr\Support\Journeys\NewColleagueWelcome;
+use Modules\Hr\Support\Leave\CarryOverChoice;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
 use Modules\Hr\Support\Recruitment\HiringHandoff;
@@ -161,6 +163,30 @@ class RecruitmentHiringConversionService
      *
      * @return Collection<int, array{employee: Employee, reasons: non-empty-list<string>, kind: string}>
      */
+    /**
+     * HR's carry/reset question (2027 rules R10) for hiring this offer into
+     * an existing employee's record, or null. A new employee has no earlier
+     * contract, so only linking can ask it. The caller passes only an
+     * employee the candidate may be linked to.
+     *
+     * @return array{gapDays: int, carryDays: float, previousId: int}|null
+     */
+    public function carryQuestion(Conversion $conversion, mixed $employeeId): ?array
+    {
+        $employeeId = filter_var($employeeId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $start = $conversion->jobOfferVersion?->start_date;
+
+        if (! $employeeId || ! $start) {
+            return null;
+        }
+
+        $probe = new Contract;
+        $probe->employee_id = $employeeId;
+        $probe->start_date = Carbon::parse($start)->toDateString();
+
+        return app(CarryOverChoice::class)->question($probe);
+    }
+
     public function matches(Conversion $conversion, ?string $nationalNumber = null): Collection
     {
         $applicant = RecruitmentApplicant::query()->find($conversion->applicant_id);
@@ -346,7 +372,7 @@ class RecruitmentHiringConversionService
         $electronics = array_key_exists('electronics', $input) ? array_map(fn (mixed $id): int => (int) $id, array_values((array) $input['electronics'])) : null;
 
         try {
-            return DB::transaction(fn (): Conversion => $this->run(
+            $converted = DB::transaction(fn (): Conversion => $this->run(
                 $actor,
                 $conversion,
                 $mode,
@@ -356,6 +382,7 @@ class RecruitmentHiringConversionService
                 (bool) ($input['confirmNotDuplicate'] ?? false),
                 $sessionDuration,
                 $electronics,
+                is_string($input['leaveCarryOver'] ?? null) ? $input['leaveCarryOver'] : null,
             ));
         } catch (HiringConversionBlocked $blocked) {
             $this->recordFailure($actor, $conversion, $blocked->reason);
@@ -369,6 +396,19 @@ class RecruitmentHiringConversionService
 
             throw $exception;
         }
+
+        // After the commit: the account of a hire whose contract already runs
+        // opens now; a later start opens it that morning (employees:open-hire-accounts).
+        if ($converted->contract !== null) {
+            try {
+                app(ActivateEmployeeForContract::class)->openAccountOnStart($converted->contract);
+            } catch (Throwable $exception) {
+                // The hire stands; the morning run or HR opens the account.
+                report($exception);
+            }
+        }
+
+        return $converted;
     }
 
     /**
@@ -385,6 +425,7 @@ class RecruitmentHiringConversionService
         bool $confirmNotDuplicate,
         ?int $sessionDuration,
         ?array $electronics = null,
+        ?string $leaveCarryOver = null,
     ): Conversion {
         $applicationId = Offer::query()->whereKey($conversion->job_offer_id)->value('application_id');
         $application = RecruitmentApplication::query()->whereKey($applicationId)->lockForUpdate()->firstOrFail();
@@ -426,6 +467,17 @@ class RecruitmentHiringConversionService
             : $this->linkEmployee($actor, $position, $employeeId, $matches);
 
         $contract = new Contract($this->contractAttributes($employee, $offer, $version, $sessionDuration));
+
+        // Hiring an earlier employee back after a gap of more than 30 days:
+        // HR says whether their unused annual leave comes across (2027 rules
+        // R10). The transaction rolls the link back if the answer is missing.
+        $carryQuestion = app(CarryOverChoice::class)->question($contract);
+
+        if ($carryQuestion !== null && ! in_array($leaveCarryOver, CarryOverChoice::OPTIONS, true)) {
+            throw $this->error('leaveCarryOver', 'leave_carry_over_required');
+        }
+
+        $contract->leave_carry_over = $carryQuestion !== null ? $leaveCarryOver : null;
         // The save starts the onboarding journey (JourneyHooks): with HR's electronics choice.
         OnboardingStarter::holdingElectronics($electronics, fn (): bool => $contract->save());
 

@@ -1,27 +1,26 @@
 <?php
 
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Modules\Hr\Actions\Recruitment\RecruitmentFinalistService;
+use Modules\Hr\Livewire\Concerns\Recruitment\AddsCandidates;
 use Modules\Hr\Livewire\Concerns\Recruitment\AuthorizesRecruitment;
 use Modules\Hr\Livewire\Concerns\Recruitment\ManagesApplicantBulk;
 use Modules\Hr\Livewire\Concerns\Recruitment\ReadsApplicants;
-use Modules\Hr\Models\HiringCampaign;
 use Modules\Hr\Models\RecruitmentApplicant;
 
 /*
  * Applicants: the review pipeline as stage tiles, the campaign lenses
- * (shortlist votes, interview recommendations, finalists), then one row per
+ * (interview indicators), then one row per
  * applicant. Bulk tag / reject / grant access act on the ticked rows; the
  * export downloads what the filters show, for holders of the explicit
  * export permission. Nothing here decides an application on its own.
  */
 new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] class extends Component {
+    use AddsCandidates;
     use AuthorizesRecruitment;
     use ManagesApplicantBulk;
     use ReadsApplicants;
@@ -58,9 +57,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
     public string $previous = '';
 
     #[Url(except: '')]
-    public string $endorsement = '';
-
-    #[Url(except: '')]
     public string $evaluation = '';
 
     #[Url(except: '')]
@@ -85,7 +81,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['status', 'campaign', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'match', 'previous', 'endorsement', 'evaluation', 'from', 'to', 'search'], true)) {
+        // A campaign of another governorate no longer matches the list: let it go.
+        if ($property === 'city' && ctype_digit($this->campaign) && ! array_key_exists((int) $this->campaign, $this->options['campaigns'])) {
+            $this->campaign = '';
+        }
+
+        if (in_array($property, ['status', 'campaign', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'match', 'previous', 'evaluation', 'from', 'to', 'search'], true)) {
             $this->resetPage();
             $this->selected = [];
         }
@@ -104,28 +105,11 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
 
     public function clearFilters(): void
     {
-        $this->reset('status', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'match', 'previous', 'endorsement', 'evaluation', 'from', 'to', 'search');
+        $this->reset('status', 'city', 'source', 'tag', 'flagType', 'flagCategory', 'cv', 'match', 'previous', 'evaluation', 'from', 'to', 'search');
         $this->resetPage();
         $this->selected = [];
     }
 
-    /** One finalist left in the campaign: select them and move on to the offer. */
-    public function finalizeSingleCandidate(RecruitmentFinalistService $finalists): void
-    {
-        abort_unless(ctype_digit($this->campaign), 404);
-        $campaign = HiringCampaign::query()->visibleTo($this->viewer())->findOrFail((int) $this->campaign);
-
-        try {
-            $finalists->selectSingle($this->viewer(), $campaign);
-        } catch (ValidationException $exception) {
-            $this->toast($exception->validator->errors()->first(), false);
-
-            return;
-        }
-
-        $this->clearRows();
-        $this->toast(__('hr_recruitment.applicant_ui.finalists.single_selected'));
-    }
 };
 ?>
 
@@ -156,7 +140,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
     $mayExport = Access::hasExplicitPermission($this->viewer(), 'recruitment-applicants.export');
     $mayManageTags = Gate::allows('create', \Modules\Hr\Models\RecruitmentTag::class);
     $pipeline = [Stage::Submitted, Stage::Shortlisted, Stage::InterviewScheduled, Stage::Interviewed, Stage::Finalist, Stage::Selected];
-    $filtered = collect([$status, $city, $source, $tag, $flagType, $flagCategory, $cv, $match, $previous, $endorsement, $evaluation, $from, $to, trim($search)])->contains(fn ($value) => $value !== '');
+    $filtered = collect([$status, $city, $source, $tag, $flagType, $flagCategory, $cv, $match, $previous, $evaluation, $from, $to, trim($search)])->contains(fn ($value) => $value !== '');
     $sortIcon = fn (string $column) => $sort === $column ? ($direction === 'asc' ? 'chevron-up' : 'chevron-down') : 'chevron-up-down';
     $ariaSort = fn (string $column) => $sort === $column ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none';
 @endphp
@@ -166,6 +150,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
     <x-slot:figures>{{ __('hr_recruitment.applicant_ui.applicants_hint') }}</x-slot:figures>
 
     <x-slot:actions>
+        @if ($this->addCandidateCampaign)
+            {{-- M5: a campaign with no application stage: HR adds the candidates. --}}
+            <x-button variant="primary" icon="plus" wire:click="openAddCandidate" data-add-candidate>{{ __('hr_recruitment.applicant_ui.add_candidate.open') }}</x-button>
+        @endif
         @if ($mayManageTags)
             <x-button variant="quiet" icon="tag" wire:click="$set('showTags', true)">{{ __('hr_recruitment.applicant_ui.tags.manage_title') }}</x-button>
         @endif
@@ -251,12 +239,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                 <option value="{{ $value }}">{{ $label }}</option>
             @endforeach
         </x-ui.header-filter-select>
-        <x-ui.header-filter-select :label="__('hr_recruitment.applicant_ui.endorsement.groups_label')" wire:model.live="endorsement" :value="$endorsement">
-            <option value="">{{ __('hr_recruitment.applicant_ui.filters.all_endorsements') }}</option>
-            @foreach ($options['endorsements'] as $value => $label)
-                <option value="{{ $value }}">{{ $label }}</option>
-            @endforeach
-        </x-ui.header-filter-select>
         @if ($mayEvaluations)
             <x-ui.header-filter-select :label="__('hr_recruitment.applicant_ui.dashboard.evaluation_filter')" wire:model.live="evaluation" :value="$evaluation">
                 <option value="">{{ __('hr_recruitment.applicant_ui.filters.all_evaluations') }}</option>
@@ -290,64 +272,22 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
             </div>
         </section>
 
-        {{-- The campaign lenses: votes and evaluations only mean something inside one campaign. --}}
-        @if ($lens !== null)
+        {{-- The campaign lens: the interview indicators only mean something inside one campaign. --}}
+        @if ($lens !== null && $lens['evaluations'] !== null)
             <div class="grid gap-4 lg:grid-cols-2">
-                <section class="rounded-panel border border-panel-border bg-white p-4 dark:bg-surface-1">
-                    <h2 class="type-label {{ $muted }}">{{ __('hr_recruitment.applicant_ui.endorsement.groups_label') }}</h2>
-                    <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.endorsement.groups_hint') }}</p>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        @foreach ($lens['endorsements'] as $group => $count)
-                            <x-button size="sm" :variant="$endorsement === $group ? 'outline' : 'quiet'" wire:click="$set('endorsement', '{{ $endorsement === $group ? '' : $group }}')" aria-pressed="{{ $endorsement === $group ? 'true' : 'false' }}" wire:key="endorsement-{{ $group }}">
-                                {{ __('hr_recruitment.applicant_ui.endorsement.group_'.$group) }} <span class="tabular-nums font-semibold">{{ $count }}</span>
-                            </x-button>
-                        @endforeach
-                    </div>
-                </section>
-                @if ($lens['evaluations'] !== null)
                     <section class="rounded-panel border border-panel-border bg-white p-4 dark:bg-surface-1">
                         <h2 class="type-label {{ $muted }}">{{ __('hr_recruitment.applicant_ui.dashboard.title') }}</h2>
                         <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_recruitment.applicant_ui.dashboard.hint') }}</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($lens['evaluations'] as $recommendation => $count)
                                 <x-button size="sm" :variant="$evaluation === $recommendation ? 'outline' : 'quiet'" wire:click="$set('evaluation', '{{ $evaluation === $recommendation ? '' : $recommendation }}')" aria-pressed="{{ $evaluation === $recommendation ? 'true' : 'false' }}" wire:key="evaluation-{{ $recommendation }}">
-                                    {{ $recommendation === 'none' ? __('hr_recruitment.applicant_ui.dashboard.not_evaluated') : __('hr_recruitment.applicant_ui.evaluations.recommendations.'.$recommendation) }}
+                                    {{ $options['evaluations'][$recommendation] ?? $recommendation }}
                                     <span class="tabular-nums font-semibold">{{ $count }}</span>
                                 </x-button>
                             @endforeach
                         </div>
                     </section>
-                @endif
             </div>
-
-            @if ($lens['finalists'] > 0)
-                {{-- The one place on the list that asks for a decision. --}}
-                <section class="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-panel-border bg-white p-4 dark:bg-surface-1">
-                    <div class="flex min-w-0 items-start gap-3">
-                        <flux:icon.trophy variant="mini" class="mt-0.5 size-5 {{ $muted }}" />
-                        <div class="min-w-0">
-                            <h2 class="font-semibold">{{ __('hr_recruitment.applicant_ui.finalists.title') }}</h2>
-                            <p class="text-sm {{ $muted }}">
-                                {{ trans_choice('hr_recruitment.applicant_ui.finalists.count', $lens['finalists'], ['count' => $lens['finalists']]) }}
-                                {{ $lens['finalists'] === 1 ? __('hr_recruitment.applicant_ui.finalists.single_hint') : __('hr_recruitment.applicant_ui.finalists.comparison_hint') }}
-                            </p>
-                        </div>
-                    </div>
-                    @if ($lens['finalists'] === 1 && $this->may('recruitment-applicants.accept'))
-                        <div class="flex w-full flex-wrap items-center gap-2" data-finalist-cv>
-                            @forelse ($lens['finalistCvScans'] as $scan)
-                                <x-tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_status', ['status' => __('hr_recruitment.applicant_ui.scan.'.$scan)]) }}</x-tag>
-                            @empty
-                                <x-tag>{{ __('hr_recruitment.applicant_ui.decisions.cv_missing') }}</x-tag>
-                            @endforelse
-                            @if ($lens['finalistCvScans'] === [] || array_diff($lens['finalistCvScans'], ['clean']) !== [])
-                                <p class="text-sm">{{ __('hr_recruitment.applicant_ui.decisions.cv_warning') }}</p>
-                            @endif
-                        </div>
-                        <x-button variant="primary" wire:click="finalizeSingleCandidate" target="finalizeSingleCandidate">{{ __('hr_recruitment.applicant_ui.finalists.proceed_offer') }}</x-button>
-                    @endif
-                </section>
-            @endif
         @endif
 
         @if ($bulkResult !== [])
@@ -386,7 +326,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
         @if ($rows->isEmpty())
             <x-center-empty-state icon="users" :title="$filtered || $campaign !== '' ? __('hr_recruitment.hub.no_matching') : __('hr_recruitment.hub.none')" />
         @else
-            <x-ui.data-table :caption="__('hr_recruitment.hub.titles.applicants')" loading-target="search,campaign,status,city,source,cv,match,previous,tag,flagType,flagCategory,endorsement,evaluation,from,to,sortBy,gotoPage,nextPage,previousPage,clearFilters">
+            <x-ui.data-table :caption="__('hr_recruitment.hub.titles.applicants')" loading-target="search,campaign,status,city,source,cv,match,previous,tag,flagType,flagCategory,evaluation,from,to,sortBy,gotoPage,nextPage,previousPage,clearFilters">
                 <x-slot:head>
                     @if ($maySelect)
                         <th class="w-10"><span class="sr-only">{{ __('hr_recruitment.hub.select') }}</span></th>
@@ -395,7 +335,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                     <th>{{ __('hr_recruitment.applicant_ui.campaign') }}</th>
                     <th aria-sort="{{ $ariaSort('submitted') }}"><x-button variant="ghost" size="sm" class="-ms-2" wire:click="sortBy('submitted')" :icon:trailing="$sortIcon('submitted')">{{ __('hr_recruitment.applicant_ui.applied_at') }}</x-button></th>
                     <th aria-sort="{{ $ariaSort('status') }}"><x-button variant="ghost" size="sm" class="-ms-2" wire:click="sortBy('status')" :icon:trailing="$sortIcon('status')">{{ __('hr_recruitment.applicant_ui.status') }}</x-button></th>
-                    <th>{{ __('hr_recruitment.applicant_ui.endorsement.column') }}</th>
                     @if ($mayEvaluations)
                         <th>{{ __('hr_recruitment.applicant_ui.dashboard.evaluation_column') }}</th>
                     @endif
@@ -411,8 +350,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         $applicant = $application->applicant;
                         $campaignRow = $application->campaign;
                         $effective = $campaignRow ? $states->effective($campaignRow) : null;
-                        $votes = $application->endorsements->pluck('voter_role')->unique()->count();
-                        $group = $votes >= 2 ? 'preferred' : ($votes === 1 ? 'alternative' : 'unvoted');
                         $set = $sets[$application->id] ?? null;
                         $canSchedule = isset($schedulable[$application->id]);
                     @endphp
@@ -444,9 +381,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
                         </x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.status')">
                             <x-ui.enum-badge :label="__('hr_recruitment.applicant_ui.statuses.'.$application->status)" :tone="Labels::tone($application->status)" />
-                        </x-ui.data-table.cell>
-                        <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.endorsement.column')">
-                            <span @class(['whitespace-nowrap text-xs', 'font-semibold' => $group === 'preferred', $muted => $group === 'unvoted'])>{{ __('hr_recruitment.applicant_ui.endorsement.group_'.$group) }}</span>
                         </x-ui.data-table.cell>
                         @if ($mayEvaluations)
                             @php $tally = $application->interviews->flatMap->evaluations->countBy('recommendation')->except(['']); @endphp
@@ -518,4 +452,5 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.applicants')] cl
     </div>
 
     @include('hr::pages.recruitment.applicants._index-dialogs')
+    @include('hr::pages.recruitment.applicants._index-add-candidate')
 </x-desk.register>

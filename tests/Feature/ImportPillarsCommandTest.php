@@ -26,7 +26,8 @@ const PillarHrPrograms = [
 ];
 
 /**
- * Insert the HR programs above under their real ids.
+ * Insert the programs above under their real ids, in tracking (which owns
+ * them since W-34b) and in HR (whose names the command's report still quotes).
  */
 function insertPillarHrPrograms(): void
 {
@@ -38,6 +39,8 @@ function insertPillarHrPrograms(): void
             'slug' => "program-{$id}",
             'is_active' => true,
         ]);
+
+        trackedProgram($id);
     }
 }
 
@@ -131,6 +134,7 @@ test('a second run changes nothing', function () {
 test('a dry run writes nothing', function () {
     insertPillarHrPrograms();
     $strategy = Strategy::factory()->create();
+    $programs = DB::table('programs')->orderBy('id')->get()->toArray();
 
     $this->artisan('strategy:import-pillars', ['file' => StrategyPillarsFile, '--strategy' => $strategy->id, '--dry-run' => true])
         ->expectsOutputToContain('P1')

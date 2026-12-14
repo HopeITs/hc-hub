@@ -44,7 +44,7 @@ function permissionsBeforeTheCatalogHeldHr(): array
         'proposals.delete', 'proposals.manage-reviewers', 'proposals.update', 'proposals.view',
         'recruitment-applicants.accept', 'recruitment-applicants.add-notes', 'recruitment-applicants.archive-cv', 'recruitment-applicants.bulk-reject',
         'recruitment-applicants.bulk-tag', 'recruitment-applicants.change-status', 'recruitment-applicants.convert-hires', 'recruitment-applicants.correct-evaluations',
-        'recruitment-applicants.delete-notes', 'recruitment-applicants.download-cv', 'recruitment-applicants.endorse', 'recruitment-applicants.export',
+        'recruitment-applicants.delete-notes', 'recruitment-applicants.download-cv', 'recruitment-applicants.export',
         'recruitment-applicants.manage', 'recruitment-applicants.manage-offers', 'recruitment-applicants.manage-tags', 'recruitment-applicants.request-erasure',
         'recruitment-applicants.schedule-interviews', 'recruitment-applicants.tag', 'recruitment-applicants.view', 'recruitment-applicants.view-evaluations',
         'recruitment-applicants.view-offer-salary', 'recruitment-applicants.view-offers', 'recruitment-campaigns.manage', 'recruitment-campaigns.view',
@@ -75,7 +75,7 @@ test('syncing an empty database creates every permission the hub held before HR 
 
     $created = Permission::query()->where('guard_name', 'web')->pluck('name')->all();
 
-    expect(permissionsBeforeTheCatalogHeldHr())->toHaveCount(189)
+    expect(permissionsBeforeTheCatalogHeldHr())->toHaveCount(188) // 189 less recruitment-applicants.endorse, retired with hc-hr's M7 automatic selection
         ->and(array_values(array_diff(permissionsBeforeTheCatalogHeldHr(), $created)))->toBe([]);
 });
 

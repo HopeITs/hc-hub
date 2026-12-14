@@ -11,13 +11,18 @@ use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Task;
 
 test('every record opens as its own full page, not a sheet over its register', function (string $url) {
-    $this->actingAs(User::factory()->role('Super Admin')->create())
-        ->get($url)
+    $response = $this->actingAs(User::factory()->role('Super Admin')->create())->get($url);
+
+    // One way back and a breadcrumb: a Back link above a dk-crumb trail, or the
+    // trail that starts with its own back pill (back-in-crumbs, e.g. funding agreements).
+    expect($response->getContent())
+        ->toMatch('/class="dk-back"|data-detail-crumb-back/')
+        ->toMatch('/dk-crumb|data-detail-crumb-back/');
+
+    $response
         ->assertOk()
         ->assertSee('class="dk-scope"', false)
-        ->assertSee('class="dk-back"', false)
         ->assertSee('aria-label="'.__('ui.breadcrumb').'"', false)
-        ->assertSee('dk-crumb', false)
         ->assertDontSee('data-desk-record-host', false)
         ->assertDontSee('data-desk-record', false)
         ->assertDontSee('dk-record-sheet', false);
@@ -34,7 +39,7 @@ test('every record opens as its own full page, not a sheet over its register', f
 ]);
 
 test('a program opens as its own page, not a sheet over the projects register', function () {
-    $program = Program::factory()->create(['name' => 'Children University']);
+    $program = Program::factory()->create(['name_en' => 'Children University']);
 
     $this->actingAs(User::factory()->role('Super Admin')->create())
         ->get(route('programs.show', $program))

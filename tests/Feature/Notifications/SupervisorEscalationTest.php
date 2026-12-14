@@ -3,12 +3,19 @@
 use App\Enums\NotificationPriority;
 use App\Models\Activity;
 use App\Models\UserNotification;
+use App\Notifications\Alerts\NotificationSettings;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Supervision;
 use Modules\Tracking\Notifications\Alerts\EscalationScanner;
+
+/*
+| These tests count days on a Monday-to-Friday week with a 5 working day
+| report deadline; the site default is now Sunday to Thursday and 3 days.
+*/
+beforeEach(fn () => app(NotificationSettings::class)->save(['working_days' => [1, 2, 3, 4, 5], 'monthly_report_due_working_days' => 5]));
 
 /**
  * A local supervision row written without recording.

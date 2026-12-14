@@ -7,7 +7,6 @@ use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 
@@ -85,8 +84,7 @@ test('the agreement Gantt lists one delivery row per place, with no project anyw
     $gantt = collect(agreementGanttRows($agreement));
     $delivery = $gantt->where('kind', 'project')->values();
 
-    expect(Project::query()->count())->toBe(0)
-        ->and($gantt->firstWhere('id', 'delivery'))->not->toBeNull()
+    expect($gantt->firstWhere('id', 'delivery'))->not->toBeNull()
         ->and($delivery)->toHaveCount(2)
         ->and($delivery->pluck('id')->all())->toBe(['project-'.$rows[0]->id, 'project-'.$rows[1]->id])
         // A Gantt row is named by its proposal (`headline()`, Y-16's rule for

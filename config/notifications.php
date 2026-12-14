@@ -205,7 +205,7 @@ return [
     | 1 = Monday … 7 = Sunday.
     */
     'defaults' => [
-        'working_days' => [1, 2, 3, 4, 5],
+        'working_days' => [7, 1, 2, 3, 4],
         'due_soon_days' => [7, 3, 1],
         'department_task_due_days' => 5,
         'overdue_repeat_days' => 3,
@@ -223,15 +223,13 @@ return [
         'extension_lead_days' => 60,
         'off_track_pace_percent' => 80,
         // Working days after the end of its month a monthly report is due (contracts §13).
-        'monthly_report_due_working_days' => 5,
+        'monthly_report_due_working_days' => 3,
         'daily_brief_time' => '07:30',
         'weekly_digest_time' => '08:00',
         // Admin overrides per EventCatalog key: enabled, importance, extra oversight roles.
         'event_overrides' => [],
         // Default proposal reviewers (contracts §9): an HR position id per slot, never a person.
         'proposal_default_reviewers' => ['meal_manager' => null, 'finance_manager' => null, 'fundraising_manager' => null, 'ceo' => null],
-        // HR liaison (contracts §9, W-34a): the HR position told about program requests, never a person.
-        'hr_liaison_position' => null,
     ],
 
 ];

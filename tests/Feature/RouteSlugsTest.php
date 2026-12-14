@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
 
 test('links to models loaded without their slug read every slug in one query', function () {
@@ -46,4 +47,13 @@ test('a narrowly loaded row with a blank slug is given one too, and keeps it', f
 
     expect(DB::table('tasks')->where('id', $task->id)->value('slug'))->not->toBe('')
         ->and($second)->toBe($first);
+});
+
+test('a location row with no slug still links to its page', function () {
+    $row = ProposalLocation::factory()->complete()->create();
+    DB::table('proposal_locations')->where('id', $row->id)->update(['slug' => null]);
+
+    $link = route('projects.show', ProposalLocation::query()->findOrFail($row->id));
+
+    expect($link)->toBe(route('projects.show', DB::table('proposal_locations')->where('id', $row->id)->value('slug')));
 });

@@ -7,6 +7,7 @@ namespace Tests\PHPStan;
 use Livewire\Component;
 use Modules\Tracking\Livewire\Concerns\Results\BuildsResultsFramework;
 use Modules\Tracking\Livewire\Concerns\Results\BuildsResultsTree;
+use Modules\Tracking\Livewire\Concerns\Results\ManagesProgramRisks;
 use Modules\Tracking\Livewire\Concerns\Results\ManagesResultForm;
 
 /**
@@ -21,6 +22,7 @@ abstract class ResultsIndexPageHost extends Component
 {
     use BuildsResultsFramework;
     use BuildsResultsTree;
+    use ManagesProgramRisks;
     use ManagesResultForm;
 
     public string $search = '';

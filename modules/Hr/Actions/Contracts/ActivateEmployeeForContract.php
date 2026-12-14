@@ -17,7 +17,8 @@ use Modules\Hr\Support\Journeys\OnboardingJourneys;
  * What a real, active contract does to its employee (the old EmployeeActivation):
  * a complete employee awaiting a contract becomes active and gets a card
  * token, and an employee without a login gets one (username@hcsyria.org,
- * role "employee"); the old password-setup email is a stub event. Idempotent and serialised
+ * role "employee") with its own temporary password (TemporaryPassword), which HR
+ * reads on the employee's Contact tab and hands over. Idempotent and serialised
  * on the employee row. Onboarding journeys are not started here.
  */
 class ActivateEmployeeForContract
@@ -57,6 +58,28 @@ class ActivateEmployeeForContract
     }
 
     /**
+     * A recruitment hire's account opens by itself on the day their contract
+     * starts (hc-hr, decided 2026-12-02): at the hire when it starts today or
+     * earlier, otherwise the morning run (employees:open-hire-accounts) on the
+     * day. A hire who withdrew before starting never gets one. HR can still
+     * open it earlier from the onboarding journey.
+     */
+    public function openAccountOnStart(Contract $contract): string
+    {
+        $employee = $contract->employee()->first();
+
+        if (! $contract->is_active
+            || (int) $contract->type === ContractTypeEnum::Draft->value
+            || $contract->start_date === null
+            || $contract->start_date->copy()->startOfDay()->isFuture()
+            || ! $employee?->is_active) {
+            return self::NONE;
+        }
+
+        return $this->ensureAccount($employee);
+    }
+
+    /**
      * HR's "Create login account" on an onboarding step: the same login a contract would make,
      * for an employee who is not a draft. Never activates the employee; idempotent.
      */
@@ -84,9 +107,8 @@ class ActivateEmployeeForContract
     private function announce(string $outcome, ?string $email): void
     {
         if ($outcome === self::ACCOUNT_CREATED) {
-            // HR emailed a password-setup link here; the hub has no password
-            // reset flow, so how a new account first signs in is still open.
-            // Listeners can pick this up once that is decided.
+            // The account signs in first with its temporary password
+            // (TemporaryPassword); listeners may still pick this up.
             event('hr.employee.account-created', [$email]);
         }
     }

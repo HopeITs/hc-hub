@@ -62,12 +62,16 @@ final class LeaveRequestReview
     {
         $note = $this->validNote($note, required: true);
 
-        $leaveRequest = DB::transaction(function () use ($leaveRequestId, $actor, $note): LeaveRequest {
+        $wasAccepted = false;
+
+        $leaveRequest = DB::transaction(function () use ($leaveRequestId, $actor, $note, &$wasAccepted): LeaveRequest {
             $leaveRequest = LeaveRequest::query()->lockForUpdate()->findOrFail($leaveRequestId);
 
             Gate::forUser($actor)->authorize('object', $leaveRequest);
 
-            if ((int) $leaveRequest->status === LeaveRequestStatus::Accepted->value) {
+            $wasAccepted = (int) $leaveRequest->status === LeaveRequestStatus::Accepted->value;
+
+            if ($wasAccepted) {
                 // Lock order: request, then balance (as in submitDecision()).
                 $balance = LeaveBalance::query()->lockForUpdate()->findOrFail($leaveRequest->leave_balance_id);
                 $hours = app(LeaveRequestPricing::class)->deductionHours($leaveRequest->loadMissing('leaveBalance.contract.position.center'));
@@ -94,6 +98,12 @@ final class LeaveRequestReview
         });
 
         $this->notifications->sendObjection($leaveRequest, $actor, $note);
+
+        // The alternative was told when it was accepted; it no longer is. A new
+        // acceptance tells them (or whoever is named) again.
+        if ($wasAccepted) {
+            $this->notifications->sendAlternativeReleased($leaveRequest, LeaveNotificationService::RELEASED_REOPENED, $actor);
+        }
 
         return $leaveRequest;
     }

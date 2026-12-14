@@ -164,10 +164,10 @@ trait ManagesProgramPlans
         $elapsed = $this->planYearElapsed((int) $plan->year);
         $draft = ReportStatus::Draft->value;
 
-        return PlanIndicator::query()
+        $targets = PlanIndicator::query()
             ->where('source_type', 'annual_plan')
             ->where('source_id', $plan->id)
-            ->select(['id', 'indicator_id', 'target', 'project_id'])
+            ->select(['id', 'indicator_id', 'target', 'city_id', 'program_id', 'center_id', 'city_wide', 'all_centers'])
             ->selectRaw(PlanIndicator::achievedValueSql().' as achieved')
             ->selectRaw('(select count(*) from reports r where r.plan_indicator_id = plan_indicators.id and r.status = ?) as approved_count', [ReportStatus::Approved->value])
             ->selectRaw('(select count(*) from reports r where r.plan_indicator_id = plan_indicators.id and r.status = ?) as review_count', [ReportStatus::Reviewed->value])
@@ -177,11 +177,57 @@ trait ManagesProgramPlans
             ->with([
                 'indicator:id,name,measure,unit,result_id',
                 'indicator.result:id,statement,type',
-                'project:id,name,city_id',
-                'project.city:id,name_en,name_ar',
             ])
-            ->get()
-            ->map(fn (PlanIndicator $target): array => $this->planTargetRow($target, $elapsed, $today))
+            ->get();
+        $places = PlanIndicator::placeLabels($targets);
+
+        return $targets
+            ->map(function (PlanIndicator $target) use ($elapsed, $today, $places): array {
+                $goal = (float) $target->target;
+                $achieved = (float) $target->getAttribute('achieved');
+                $percent = $goal > 0 ? $achieved / $goal * 100 : null;
+                $reached = $goal > 0 ? $achieved >= $goal : $achieved > 0;
+                $late = (int) $target->getAttribute('late_count');
+                $review = (int) $target->getAttribute('review_count');
+                $drafts = (int) $target->getAttribute('draft_count');
+                $approved = (int) $target->getAttribute('approved_count');
+                $nextDate = $target->getAttribute('next_date');
+                $next = $nextDate === null ? null : CarbonImmutable::parse($nextDate)->startOfDay();
+                $indicator = $target->indicator;
+
+                return [
+                    'id' => $target->id,
+                    'indicator_id' => $target->indicator_id,
+                    'name' => $indicator?->name ?? __('programs.plans_indicator_removed'),
+                    'is_percent' => $indicator?->measure === IndicatorMeasure::Percentage,
+                    'unit' => $indicator?->measure === IndicatorMeasure::Percentage || blank($indicator?->unit) ? null : $indicator->unit,
+                    'result' => $indicator?->result?->statement,
+                    'level' => $indicator?->result?->type,
+                    // D-44: a plan target is grouped and named by its place
+                    // (Y-18: it was its legacy project's id, name and city).
+                    'project_id' => $target->city_id === null ? null : implode('-', [$target->city_id, $target->program_id, $target->center_id, (int) $target->city_wide]),
+                    'project' => $places[$target->id] ?? null,
+                    'city' => $target->city_id === null ? null : explode(' · ', $places[$target->id] ?? '')[0],
+                    'target' => $goal,
+                    'achieved' => $achieved,
+                    'percent' => $percent,
+                    'reached' => $reached,
+                    'behind' => ! $reached && $percent !== null && $percent + self::PLAN_PACE_GRACE < $elapsed,
+                    'late' => $late,
+                    'review' => $review,
+                    'drafts' => $drafts,
+                    'approved' => $approved,
+                    'next' => $next,
+                    'late_days' => $next !== null && $next->lt($today) ? (int) $next->diffInDays($today) : 0,
+                    'status' => match (true) {
+                        $late > 0 => 'late',
+                        $review > 0 => 'review',
+                        $drafts > 0 => 'draft',
+                        $approved === 0 => 'none',
+                        default => 'approved',
+                    },
+                ];
+            })
             ->values();
     }
 
@@ -356,7 +402,7 @@ trait ManagesProgramPlans
                 $name = (string) $group->first()['project'];
                 $short = $programPrefix !== ' ' && str_starts_with(mb_strtolower($name), $programPrefix) ? trim(mb_substr($name, mb_strlen($programPrefix))) : '';
 
-                return $this->planBucketFor('project-'.$projectId, $name, $group->values(), short: $short !== '' ? $short : null, href: route('projects.show', (int) $projectId));
+                return $this->planBucketFor('project-'.$projectId, $name, $group->values(), short: $short !== '' ? $short : null);
             })
             ->sortBy([
                 fn (array $a, array $b): int => $b['late'] <=> $a['late'],

@@ -58,6 +58,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read string $name
  * @property string $email
  * @property string $password
+ * @property string|null $temporary_password
+ * @property CarbonImmutable|null $temporary_password_expires_at
+ * @property bool $must_change_password
  * @property int|null $employee_id
  * @property bool $is_system an account with no person behind it, which never loses access
  * @property int|null $active_role_id
@@ -85,7 +88,7 @@ use Spatie\Permission\Traits\HasRoles;
  * TrackingServiceProvider createdTasks(), reports() and indicatorProgress().
  * Tracking's duties (owned projects, donor reports) are in TrackingDuties.
  */
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'temporary_password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference, PasskeyUser, TracksActivity
 {
     /** @use HasFactory<UserFactory> */
@@ -175,6 +178,7 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser, 
         'notification_popups' => false,
         'tour_seen_at' => null,
         'email_two_factor_enabled' => false,
+        'must_change_password' => false,
     ];
 
     /**
@@ -186,6 +190,29 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser, 
         static::deleted(function (User $user): void {
             UserNotification::query()->forUser($user)->delete();
         });
+
+        // Any new password ends a temporary one: changed by its owner, reset
+        // through the link, or set by an administrator.
+        static::updating(function (User $user): void {
+            if ($user->isDirty('password') && ! $user->isDirty('temporary_password')) {
+                $user->must_change_password = false;
+                $user->temporary_password = null;
+                $user->temporary_password_expires_at = null;
+            }
+        });
+    }
+
+    /**
+     * The temporary password HR may still hand over: set, not yet changed,
+     * not expired.
+     */
+    public function handableTemporaryPassword(): ?string
+    {
+        return $this->must_change_password
+            && $this->temporary_password !== null
+            && $this->temporary_password_expires_at?->isFuture()
+                ? $this->temporary_password
+                : null;
     }
 
     /**
@@ -621,6 +648,9 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser, 
             'password' => 'hashed',
             'last_seen_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
+            'temporary_password' => 'encrypted',
+            'temporary_password_expires_at' => 'datetime',
+            'must_change_password' => 'boolean',
             'email_two_factor_enabled' => 'boolean',
             'is_system' => 'boolean',
             'notification_popups' => 'boolean',

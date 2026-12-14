@@ -9,6 +9,7 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Modules\Hr\Support\Files\HrFiles;
 
 /**
  * One stored file of a recruitment record: a row of hr_media, the table the
@@ -79,9 +80,24 @@ class HrMedia extends Model
         return $this;
     }
 
+    /**
+     * Whether the file is one of HR's files on the `hr` disk, whose bytes
+     * HrFiles keeps (encrypted); an applicant's files on the recruitment disks
+     * keep their own pipeline.
+     */
+    public function isOnHrDisk(): bool
+    {
+        return in_array($this->disk, ['local', 'public'], true);
+    }
+
     public function deleteWithFile(): void
     {
-        $this->storage()->delete($this->getPathRelativeToRoot());
+        if ($this->isOnHrDisk()) {
+            HrFiles::forget($this);
+        } else {
+            $this->storage()->delete($this->getPathRelativeToRoot());
+        }
+
         $this->delete();
     }
 }

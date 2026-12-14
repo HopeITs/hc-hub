@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
@@ -62,17 +61,20 @@ class EmployeeCardController extends Controller
         abort_unless(Employee::query()->whereKey($employee)->where('is_active', true)->where('digital_id_enabled', true)->exists(), Response::HTTP_NOT_FOUND);
 
         $avatar = Employee::avatarOf($employee);
-        $disk = Storage::disk('hr');
+        $bytes = $avatar === null ? null : Employee::avatarBytes($employee);
 
-        if ($avatar === null || ! $disk->exists($avatar['path'])) {
+        if ($avatar === null || $bytes === null) {
             return response()->file(public_path(Employee::DefaultAvatar), ['Cache-Control' => 'private, max-age=300']);
         }
 
-        return $disk->response($avatar['path'], null, [
+        return response()->stream(function () use ($bytes): void {
+            echo $bytes;
+        }, 200, [
             'Content-Type' => $avatar['mime'],
             'Cache-Control' => 'private, max-age=300, must-revalidate',
             'X-Content-Type-Options' => 'nosniff',
-        ], 'inline');
+            'Content-Disposition' => 'inline',
+        ]);
     }
 
     /**

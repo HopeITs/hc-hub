@@ -60,21 +60,28 @@ final class IndicatorCode
     }
 
     /**
-     * The HR code of a program, refused when HR has given it to another
-     * program as well (D-10a): codes must be unique across the organisation.
+     * The code of a program, refused when another program carries it as well
+     * (D-10a): codes must be unique across the organisation.
+     *
+     * The code came from HR until W-34b (D-68) and is now ours.
      *
      * @throws ValidationException
      */
     private static function programCode(int $programId): string
     {
         $code = trim((string) Program::query()->whereKey($programId)->value('code'));
+        $name = Program::nameOf($programId);
 
-        if ($code === '') {
+        if ($name === '') {
             throw ValidationException::withMessages(['program_id' => __('indicator_library.program_required')]);
         }
 
+        if ($code === '') {
+            throw ValidationException::withMessages(['program_id' => __('indicator_library.program_has_no_code', ['name' => $name])]);
+        }
+
         if (Program::query()->where('code', $code)->count() > 1) {
-            throw ValidationException::withMessages(['program_id' => __('indicator_library.program_code_duplicated')]);
+            throw ValidationException::withMessages(['program_id' => __('indicator_library.program_code_duplicated', ['name' => $name])]);
         }
 
         return $code;

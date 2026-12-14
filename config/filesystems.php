@@ -110,4 +110,17 @@ return [
 
     'links' => [],
 
+    /*
+    |--------------------------------------------------------------------------
+    | HR Files
+    |--------------------------------------------------------------------------
+    |
+    | HR's files (the hr_media rows) are kept encrypted in the hub's file store
+    | (decision D8). False is the way back: new uploads go to the `hr` disk in
+    | the clear again and every read tries the original before the copy.
+    |
+    */
+
+    'hr_files_encrypted' => (bool) env('HR_FILES_ENCRYPTED', true),
+
 ];

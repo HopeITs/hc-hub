@@ -19,6 +19,7 @@ use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\MonthlyReportAnswer;
 use Modules\Tracking\Models\NarrativeQuestion;
 use Modules\Tracking\Models\PlanIndicator;
+use Modules\Tracking\Models\ProgramTemplate;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalReviewer;
@@ -49,7 +50,6 @@ test('the seeders populate every table in the schema', function () {
         Proposal::class,
         DonorProposal::class,
         Risk::class,
-        RiskLibrary::class,
         Task::class,
         TaskAssignee::class,
         TaskAttachment::class,
@@ -72,6 +72,7 @@ test('the seeders populate every table in the schema', function () {
         Sector::class,
         EvidenceType::class,
         NarrativeQuestion::class,
+        ProgramTemplate::class,
     ];
 
     foreach ($models as $model) {
@@ -79,6 +80,7 @@ test('the seeders populate every table in the schema', function () {
     }
 
     // Y-18: a place is a location row, so nothing is seeded into `projects`, and every row has a sector.
+    expect(RiskLibrary::query()->count())->toBe(0);
     expect(DB::table('projects')->count())->toBe(0);
     expect(DB::table('proposal_location_sector')->count())->toBeGreaterThanOrEqual(ProposalLocation::query()->count());
 });
@@ -136,7 +138,7 @@ test('demo targets cover annual plans and proposals in the same programme', func
 test('demo proposal dates fall within the latest strategy', function () {
     $this->seed();
 
-    foreach (Proposal::query()->where('name', 'like', '% Emergency Response')->has('projects')->get() as $proposal) {
+    foreach (Proposal::query()->where('name', 'like', '% Emergency Response')->has('locations')->get() as $proposal) {
         $strategy = Strategy::query()->latest('id')->firstOrFail();
 
         expect($proposal->planned_date_begin->year)->toBe($strategy->start_year)

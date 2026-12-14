@@ -41,6 +41,7 @@ return [
     ],
     'units' => [
         'days' => '{0} :count days|{1} :count day|[2,*] :count days',
+        'days_half' => '{0} half a day|[1,*] :count days',
         'hours' => '{0} :count hours|{1} :count hour|[2,*] :count hours',
         'hours_half' => '{0} half an hour|{1} 1½ hours|[2,*] :count½ hours',
         'minutes' => '{0} :count minutes|{1} :count minute|[2,*] :count minutes',
@@ -167,6 +168,8 @@ return [
         'not-married-female' => 'Maternity leave is available only to married female employees.',
         'first-maternity-not-taken' => 'Second-child maternity leave becomes available once first-child maternity leave has been approved.',
         'maternity-taken' => 'This maternity leave has already been taken.',
+        'annual-notice-submitted' => 'You cannot submit an annual leave request on or after the termination notice date.',
+        'annual-notice-period' => 'Annual leave cannot extend past the termination notice date.',
     ],
     'quote' => [
         'codes' => [
@@ -294,6 +297,41 @@ return [
         'cancelled' => 'The :type leave of :employee starting :date was cancelled.',
         'awaits_hr_you' => 'Your manager approved your exceptional December leave (:type). It now waits for HR\'s approval.',
         'awaits_hr' => 'The manager approved an exceptional December leave (:type) for :employee. Approve or reject it.',
+        'cover_named' => 'You are the alternative employee: :employee\'s leave :period was approved. You will get a copy of what waits on them; HR decides in their place.',
+        'cover_moved' => ':employee\'s leave, which you cover, is now :period.',
+        'cover_released_cancelled' => ':employee\'s leave :period was cancelled, so you no longer need to cover it.',
+        'cover_released_reopened' => ':employee\'s leave :period was sent back to the manager for a new decision, so you do not need to cover it for now. You will be told if it is approved with you as the alternative.',
+        'cover_released_replaced' => 'Another colleague was named as the alternative for :employee\'s leave :period, so you no longer need to cover it.',
+        'cover_copy' => 'While :employee is away, sent to them: :original For your information: HR decides in their place.',
+    ],
+
+    // How a leave's period reads in the notices to its named alternative.
+    'cover_period' => [
+        'day' => 'on :date',
+        'days' => 'from :from to :to',
+        'hours' => 'on :date from :from to :to',
+    ],
+    // The line under the 2027 annual-leave preview (Modules\Hr\Support\Leave\EntitlementNote).
+    'entitlement_note' => [
+        'heading' => 'Annual leave',
+        'days' => '{0} :count days|{1} :count day|[2,*] :count days',
+        'service' => '{1} :count month of service|[0,*] :count months of service',
+        'no-service' => 'No earlier service',
+        'line' => ':service, :tiers',
+        'tier' => '{1} tier :count day|[0,*] tier :count days',
+        'until' => ' until :month',
+        'then' => ', then :days',
+        'carried' => '; includes :days days carried over from the previous contract',
+        'months' => [
+            1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June',
+            7 => 'July', 8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
+        ],
+    ],
+    'cover_duty' => [
+        'badge' => 'Alternative',
+        'title' => 'This person is covering for a colleague on these dates',
+        'line' => 'Named alternative of :name (leave :status, :from to :to)',
+        'advisory' => 'For your information: the request is not blocked. Decide whether someone else should cover.',
     ],
     'ui' => [
         'new_request' => 'Request leave',

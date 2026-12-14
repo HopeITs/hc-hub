@@ -26,7 +26,6 @@ function usedRiskLibraryEntry(array $attributes = []): RiskLibrary
     $proposal = Proposal::factory()->create();
     $result = Result::factory()->create(['proposal_id' => $proposal->id]);
     Risk::factory()->create([
-        'project_id' => null,
         'library_risk_id' => $entry->id,
         'proposal_id' => $proposal->id,
         'result_id' => $result->id,
@@ -39,7 +38,7 @@ function usedRiskLibraryEntry(array $attributes = []): RiskLibrary
  * A user of the given role who also holds the MEAL Manager slot, the one
  * person who manages the library (contracts.md §8, D-61).
  */
-function libraryManager(string $role): User
+function riskLibraryManager(string $role): User
 {
     $employeeId = insertHrEmployee(firstNameEn: 'Maha', lastNameEn: 'Manager');
     holdMealManagerSlot($employeeId);
@@ -57,7 +56,7 @@ describe('the page', function () {
 
         $user = match ($who) {
             'slot MEAL' => mealManager(),
-            'slot General Manager' => libraryManager('General Manager'),
+            'slot General Manager' => riskLibraryManager('General Manager'),
             'MEAL without the slot' => userWithRole('MEAL', insertHrEmployee(firstNameEn: 'Omar', lastNameEn: 'Officer')),
             'Team Member' => userWithRole('Team Member'),
             'Financial' => userWithRole('Financial'),
@@ -144,7 +143,7 @@ describe('the page', function () {
     it('explains in the delete dialog that a used entry is deactivated instead', function () {
         $entry = usedRiskLibraryEntry();
 
-        Livewire::actingAs(libraryManager('General Manager'))->test('tracking::admin.risk-library')
+        Livewire::actingAs(riskLibraryManager('General Manager'))->test('tracking::admin.risk-library')
             ->call('confirmDelete', $entry->id)
             ->assertSet('showDeleteModal', true)
             ->assertSet('deletingEntryInUse', true)
@@ -169,7 +168,7 @@ describe('the page', function () {
 
 describe('the actions', function () {
     it('lets MEAL and the General Manager create, edit, deactivate, reactivate and delete an unused entry', function (string $role) {
-        $this->actingAs(libraryManager($role));
+        $this->actingAs(riskLibraryManager($role));
 
         $entry = app(SaveRiskLibraryEntry::class)->handle(null, ['title_en' => 'Access denied', 'title_ar' => 'منع الوصول']);
         expect($entry->is_active)->toBeTrue()->and($entry->sort_order)->toBe(1);
@@ -230,37 +229,9 @@ describe('the starting list', function () {
             ->and(RiskLibrary::query()->count())->toBe(1);
     });
 
-    it('ships the MEAL risk matrix as its starting list, well formed and in matrix order', function () {
-        $list = DefaultRiskLibrary::all();
-
-        expect($list)->toHaveCount(18)
-            ->and(collect($list)->pluck('title_en')->duplicates())->toBeEmpty()
-            ->and(collect($list)->pluck('title_ar')->duplicates())->toBeEmpty()
-            ->and(collect($list)->pluck('category')->unique()->values()->all())
-            ->toBe(['Context', 'Economic empowerment', 'Youth and students', 'Children and parenting']);
-
-        foreach ($list as $entry) {
-            expect($entry['title_en'])->not->toBe('')
-                ->and(mb_strlen($entry['title_en']))->toBeLessThanOrEqual(255)
-                ->and($entry['title_ar'])->not->toBe('')
-                ->and(mb_strlen($entry['title_ar']))->toBeLessThanOrEqual(255)
-                ->and(mb_strlen((string) $entry['category']))->toBeLessThanOrEqual(40);
-        }
-    });
-
-    it('seeds the starting list once, active and in order, both languages stored', function () {
-        $list = DefaultRiskLibrary::all();
-
-        expect(DefaultRiskLibrary::ensure())->toBe(18)
+    it('ships an empty starting list, so seeding adds nothing and the library fills from typed titles', function () {
+        expect(DefaultRiskLibrary::all())->toBe([])
             ->and(DefaultRiskLibrary::ensure())->toBe(0)
-            ->and(RiskLibrary::query()->count())->toBe(18);
-
-        $seeded = RiskLibrary::query()->active()->ordered()->get();
-
-        expect($seeded->pluck('title_en')->all())->toBe(array_column($list, 'title_en'))
-            ->and($seeded->pluck('title_ar')->all())->toBe(array_column($list, 'title_ar'))
-            ->and($seeded->pluck('category')->all())->toBe(array_column($list, 'category'))
-            ->and($seeded->pluck('default_likelihood')->unique()->all())->toBe([null])
-            ->and($seeded->pluck('default_severity')->unique()->all())->toBe([null]);
+            ->and(RiskLibrary::query()->count())->toBe(0);
     });
 });

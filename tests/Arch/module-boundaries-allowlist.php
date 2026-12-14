@@ -44,7 +44,7 @@ return [
     'Modules\Tracking must not use Modules\Hr' => [
         'source' => 'Modules\Tracking',
         'forbidden' => 'Modules\Hr',
-        'max' => 43,
+        'max' => 42,
         'allowed' => [
             'Modules\Tracking\TrackingServiceProvider',
             'Modules\Tracking\Actions\Cities\AssignMealCoverage',
@@ -80,7 +80,6 @@ return [
             'Modules\Tracking\Livewire\Concerns\Tasks\ProvidesTaskOptions',
             'Modules\Tracking\Models\AnnualPlan',
             'Modules\Tracking\Models\Assignment',
-            'Modules\Tracking\Models\Project',
             'Modules\Tracking\Models\TaskAssignee',
             'Modules\Tracking\Notifications\Alerts\ResponsibleInactiveScanner',
             'Modules\Tracking\Notifications\Recipients\ProjectRecipients',
@@ -133,7 +132,7 @@ return [
     'App must not use Modules\Tracking' => [
         'source' => 'App',
         'forbidden' => 'Modules\Tracking',
-        'max' => 45,
+        'max' => 43,
         'allowed' => [
             'App\Console\Commands\PruneStoredFiles',
             'App\Console\Commands\ReencryptSecrets',
@@ -147,7 +146,6 @@ return [
             'App\Notifications\Alerts\DeadlineCatalog',
             'App\Notifications\Alerts\MonthlyDigestScanner',
             'App\Notifications\Alerts\WeeklyDigestScanner',
-            'App\Notifications\Alerts\WorkingCalendar',
             'App\Notifications\EventCatalog',
             'App\Notifications\QuickActions',
             'App\Notifications\Recipients\OversightRecipients',
@@ -163,7 +161,6 @@ return [
             'App\Support\Desk\Cards\LibraryCard',
             'App\Support\Desk\Cards\NarrativeQuestionsCard',
             'App\Support\Desk\Cards\ProgramsCard',
-            'App\Support\Desk\Cards\ReportsCard',
             'App\Support\Desk\Cards\ResultsCard',
             'App\Support\Desk\Cards\RiskLibraryCard',
             'App\Support\Desk\Cards\SectorsCard',

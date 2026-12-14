@@ -3,24 +3,50 @@
 use App\Models\Activity;
 use Carbon\CarbonImmutable;
 use Livewire\Livewire;
+use Modules\Tracking\Enums\ArStatus;
+use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\TaskStatus;
+use Modules\Tracking\Models\DonorProposal;
+use Modules\Tracking\Models\FundingAgreementInstallment;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Task;
+use Modules\Tracking\Models\TransfersTracking;
 
 beforeEach(function () {
     $this->travelTo('2026-09-16 09:00:00');
 });
 
+test('the finance agenda shows the outstanding installment once after a partial payment', function () {
+    $finance = userWithRole('Financial', insertHrEmployee());
+    $agreement = DonorProposal::factory()->create(['currency' => Currency::Usd]);
+    $installment = FundingAgreementInstallment::factory()->for($agreement, 'agreement')->create([
+        'amount' => '1000.00', 'currency' => Currency::Usd, 'scheduled_date' => '2026-09-18',
+    ]);
+    $transfer = TransfersTracking::factory()->for($agreement, 'donorProposal')->create([
+        'installment_id' => $installment->id, 'ar_status' => ArStatus::Pending, 'payment_amount' => '250.00',
+        'amount_transfered_currency' => Currency::Usd, 'scheduled_date' => '2026-09-18', 'transfer_date' => '2026-09-15',
+    ]);
+    $unsent = TransfersTracking::factory()->for($agreement, 'donorProposal')->create([
+        'installment_id' => $installment->id, 'ar_status' => ArStatus::Pending, 'payment_amount' => '750.00',
+        'amount_transfered_currency' => Currency::Usd, 'scheduled_date' => '2026-09-18', 'transfer_date' => null,
+    ]);
+
+    $events = Livewire::actingAs($finance)->test('desk.panels.coming', ['size' => 'L'])->instance()->events->keyBy('key');
+
+    expect($events)->toHaveKeys(['installment-'.$installment->id, 'transfer-'.$transfer->id])
+        ->not->toHaveKey('transfer-'.$unsent->id)
+        ->and($events['installment-'.$installment->id]['title'])->toContain('750 USD');
+});
+
 test('my agenda merges my tasks and monthly report deadlines, grouped by when', function () {
     $me = userWithRole('Managers', insertHrEmployee());
-    $project = Activity::withoutRecording(fn () => Project::factory()->create(['name' => 'Aleppo Wells', 'user_id' => $me->employee_id]));
+    $row = placeRowFrom(['name' => 'Aleppo Wells', 'user_id' => $me->employee_id]);
 
-    Activity::withoutRecording(function () use ($me, $project): void {
+    Activity::withoutRecording(function () use ($me, $row): void {
         $task = Task::factory()->create(['title' => 'Call the contractor', 'due_date' => '2026-09-16', 'created_by' => $me->id, 'status' => TaskStatus::Todo]);
         Task::factory()->create(['title' => 'Not mine at all', 'due_date' => '2026-09-17']);
-        MonthlyReport::factory()->create(['project_id' => $project->id, 'period' => '2026-09-01', 'status' => MonthlyReportStatus::Draft]);
+        MonthlyReport::factory()->create(['report_template_id' => templateAtRow($row)->id, 'period' => '2026-09-01', 'status' => MonthlyReportStatus::Draft]);
     });
 
     $card = Livewire::actingAs($me)->test('desk.panels.coming', ['size' => 'L']);
@@ -53,14 +79,14 @@ test('picking a day in the load strip narrows the list to it, and the month view
 
 test('the agenda offers a project filter from its tasks and clears it on request', function () {
     $manager = userWithRole('Managers', insertHrEmployee());
-    $alpha = Project::factory()->create(['name' => 'Alpha project']);
-    $beta = Project::factory()->create(['name' => 'Beta project']);
+    $alpha = placeRowFrom(['name' => 'Alpha project']);
+    $beta = placeRowFrom(['name' => 'Beta project']);
     Task::factory()->create([
-        'source_type' => 'project', 'source_id' => $alpha->id, 'created_by' => $manager->id,
+        'source_type' => 'proposal_location', 'source_id' => $alpha->id, 'created_by' => $manager->id,
         'title' => 'Call Alpha contractor', 'due_date' => '2026-09-16', 'status' => TaskStatus::Todo,
     ]);
     Task::factory()->create([
-        'source_type' => 'project', 'source_id' => $beta->id, 'created_by' => $manager->id,
+        'source_type' => 'proposal_location', 'source_id' => $beta->id, 'created_by' => $manager->id,
         'title' => 'Call Beta contractor', 'due_date' => '2026-09-17', 'status' => TaskStatus::Todo,
     ]);
 
@@ -68,7 +94,7 @@ test('the agenda offers a project filter from its tasks and clears it on request
         ->assertSeeHtml('data-panel-filter')
         ->assertSee('Call Alpha contractor')
         ->assertSee('Call Beta contractor')
-        ->call('applyFilters', ['facets.project' => 'Alpha project'])
+        ->call('applyFilters', ['facets.project' => $alpha->label()])
         ->assertSee('Call Alpha contractor')
         ->assertDontSee('Call Beta contractor')
         ->call('clearFilters')

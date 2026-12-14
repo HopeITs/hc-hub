@@ -16,6 +16,7 @@ use Modules\Hr\Enums\News\NewsType;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\News;
 use Modules\Hr\Support\Desk\HrViewer;
+use Modules\Hr\Support\News\NewsApproval;
 
 /**
  * News and events: the management list. HR, the general manager and
@@ -23,7 +24,8 @@ use Modules\Hr\Support\Desk\HrViewer;
  * Rows are narrowed by state (draft, scheduled, published, expired,
  * archived), type, tag and a search over both titles. The one-step changes
  * (publish now, back to draft, archive, restore, delete) go through
- * ChangeNewsState, each behind NewsPolicy.
+ * ChangeNewsState, each behind NewsPolicy. A manager's item for more than
+ * their team waits in "Waiting for HR", where HR approves it (NewsApproval).
  */
 new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Component {
     use WithPagination;
@@ -71,7 +73,23 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
         $news = $this->scoped()->findOrFail($id);
         Gate::authorize('update', $news);
 
-        $this->finishChange(app(ChangeNewsState::class)->publishNow(auth()->user(), $news), 'hr_news.list.published_now');
+        $result = app(ChangeNewsState::class)->publishNow(auth()->user(), $news);
+
+        $result === ChangeNewsState::Pending
+            ? $this->finishChange(true, 'hr_news.form.sent_for_review')
+            : $this->finishChange((bool) $result, 'hr_news.list.published_now');
+    }
+
+    /**
+     * HR publishes a manager's pending item (rejecting needs a reason: the item's page).
+     */
+    public function approve(int $id): void
+    {
+        $news = News::query()->findOrFail($id);
+        abort_unless(NewsApproval::canApprove(auth()->user(), $news), 403);
+
+        app(NewsApproval::class)->approve(auth()->user(), $news);
+        $this->finishChange(true, 'hr_news.review.approved');
     }
 
     public function unpublish(int $id): void
@@ -232,7 +250,7 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
 @php
     $rows = $this->rows;
     $canCreate = auth()->user()->can('create', News::class);
-    $stateTone = ['draft' => 'dk-warn', 'scheduled' => 'dk-act', 'published' => 'dk-good', 'expired' => 'dk-mute', 'archived' => 'dk-mute'];
+    $stateTone = ['draft' => 'dk-warn', 'scheduled' => 'dk-act', 'published' => 'dk-good', 'expired' => 'dk-mute', 'archived' => 'dk-mute', 'pending' => 'dk-warn', 'rejected' => 'dk-bad'];
 @endphp
 
 <x-desk.register class="@container/directory" heading-id="hr-news-heading" :title="__('hr_news.titles.index')" :count="$rows->total()">
@@ -322,12 +340,15 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
                                 <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" :aria-label="__('hr_news.list.columns.actions')"  />
                                 <flux:menu>
                                     <flux:menu.item icon="eye" :href="$href" wire:navigate>{{ $released ? __('hr_news.list.open') : __('hr_news.list.preview') }}</flux:menu.item>
+                                    @if ($itemState === NewsState::Pending && NewsApproval::canApprove(auth()->user(), $news))
+                                        <flux:menu.item icon="check" wire:click="approve({{ $news->id }})" data-test="hr-news-approve-{{ $news->id }}">{{ __('hr_news.review.approve') }}</flux:menu.item>
+                                    @endif
                                     @if ($canUpdate)
                                         <flux:menu.item icon="pencil-square" :href="route('hr.news.edit', $news)" wire:navigate>{{ __('common.edit') }}</flux:menu.item>
-                                        @if (in_array($itemState, [NewsState::Draft, NewsState::Scheduled], true))
+                                        @if (in_array($itemState, [NewsState::Draft, NewsState::Scheduled, NewsState::Rejected], true))
                                             <flux:menu.item icon="paper-airplane" wire:click="publishNow({{ $news->id }})">{{ __('hr_news.list.publish_now') }}</flux:menu.item>
                                         @endif
-                                        @if (in_array($itemState, [NewsState::Published, NewsState::Scheduled, NewsState::Expired], true))
+                                        @if (in_array($itemState, [NewsState::Published, NewsState::Scheduled, NewsState::Expired, NewsState::Pending], true))
                                             <flux:menu.item icon="arrow-uturn-left" wire:click="unpublish({{ $news->id }})">{{ __('hr_news.list.unpublish') }}</flux:menu.item>
                                         @endif
                                         @if ($itemState === NewsState::Archived)

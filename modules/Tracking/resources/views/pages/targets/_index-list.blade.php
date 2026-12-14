@@ -140,14 +140,8 @@
                                         </div>
 
                                         <div class="flex items-center gap-1 justify-self-start @4xl/directory:justify-self-end">
-                                            @if ($sourceLabel !== null)
-                                                <x-button variant="quiet" size="sm" icon="document-plus" class="min-h-11 md:min-h-9" :href="route('reports.index', ['create' => 1, 'target' => $target->id])" wire:navigate :aria-label="__('targets.record_a_report_for', ['indicator' => $targetIndicator->name])" data-test="record-report-{{ $target->id }}">
-                                                    {{ __('targets.record_a_report') }}
-                                                </x-button>
-                                            @endif
-
-                                            <x-button
-                                                variant="ghost"
+                                            <x-button variant="ghost"
+                                               
                                                 size="sm"
                                                 :icon="$isExpanded ? 'chevron-up' : 'chevron-down'"
                                                 class="min-h-11 md:min-h-9"
@@ -221,14 +215,8 @@
                                                 @if ($target->location === null)
                                                     <span>{{ __('common.organisation_wide') }}</span>
                                                 @else
-                                                    {{-- Y-16: the row names the place. The link still goes through the
-                                                         row's project while projects.show binds one; Y-16 slice 2 binds
-                                                         the row and this becomes route('projects.show', $target->location). --}}
-                                                    @if ($target->location->project === null)
-                                                        <span><bdi>{{ $target->location->label() }}</bdi></span>
-                                                    @else
-                                                        <a href="{{ route('projects.show', $target->location->project) }}" wire:navigate class="{{ $linkClass }}"><bdi>{{ $target->location->label() }}</bdi></a>
-                                                    @endif
+                                                    {{-- The row names the place and its page is projects.show (Y-16). --}}
+                                                    <a href="{{ route('projects.show', $target->location) }}" wire:navigate class="{{ $linkClass }}"><bdi>{{ $target->location->label() }}</bdi></a>
                                                     <span class="inline-flex items-center gap-1">
                                                         <flux:icon.map-pin variant="micro" class="size-3.5 text-secondary-light" aria-hidden="true" />
                                                         {{ $target->location->city?->name ?? __('common.unknown_city') }}

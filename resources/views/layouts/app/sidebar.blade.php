@@ -85,6 +85,28 @@
             @endpersist
         @endif
 
+        @if ($showsInbox && ! $inTab)
+            {{-- The person card (Modules\Hr\Livewire\People\ProfileDrawer): any element with data-open-profile opens it. --}}
+            @persist('profile-drawer')
+                <livewire:hr.people.profile-drawer />
+            @endpersist
+        @endif
+
+        @if ($showsInbox && ! $inTab)
+            {{-- Page help (Modules\Hr\Support\HelpTopics), opened from the Help menu. --}}
+            <x-hr::help.panel />
+
+            {{-- Ready-made emails (hc-hr's announcement composer), opened from anywhere with the announcement-compose event. --}}
+            @can('use', \Modules\Hr\Models\MessageTemplate::class)
+                <livewire:hr::message-templates.announcements />
+            @endcan
+
+            {{-- The floating assistant (hc-hr's widget), persisted so an open panel survives wire:navigate. --}}
+            @persist('assistant-widget')
+                <x-hr::assistant.widget />
+            @endpersist
+        @endif
+
         @unless ($inTab)
             <x-tour.overlay />
         @endunless

@@ -11,7 +11,6 @@ use Livewire\Attributes\Computed;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Recruitment\RecruitmentApplicationFormService;
 use Modules\Hr\Actions\Recruitment\RecruitmentApplicationStatusService;
-use Modules\Hr\Actions\Recruitment\RecruitmentEndorsementService;
 use Modules\Hr\Actions\Recruitment\RecruitmentInterviewEvaluationService;
 use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
 use Modules\Hr\Actions\Recruitment\RecruitmentMatchingIndicators;
@@ -80,7 +79,7 @@ trait ReadsApplicantProfile
                 'files' => fn ($files) => $files->orderByDesc('uploaded_at')->orderByDesc('id'),
                 'files.archivedBy:id,email,employee_id',
                 'files.cvAnalysis',
-                'endorsements:id,application_id,user_id,voter_role',
+                'aiScreening',
                 'decisions' => fn ($decisions) => $decisions->latest('decided_at')->latest('id'),
                 'decisions.decidedBy:id,email,employee_id',
                 'indicatorSnapshot',
@@ -116,7 +115,6 @@ trait ReadsApplicantProfile
         $ids = $applications->modelKeys();
         $scopes = app(RecruitmentScopeResolver::class);
         $statuses = app(RecruitmentApplicationStatusService::class);
-        $endorsements = app(RecruitmentEndorsementService::class);
 
         $normalIds = RecruitmentApplication::query()->visibleTo($user)
             ->where('recruitment_applications.applicant_id', $applicant->getKey())
@@ -181,7 +179,6 @@ trait ReadsApplicantProfile
                 'tags' => $tagAssignments->get($id, collect()),
                 'mayTag' => $mayTag,
                 'flags' => $inScope ? $application->flags()->with('creator:id,email,employee_id')->latest('id')->get() : collect(),
-                'myEndorsement' => $endorsements->hasEndorsed($user, $application),
                 'reviews' => $this->reviewsFor($application, $inScope && Gate::allows('manageReviewParticipants', $application)),
             ];
         }
@@ -198,7 +195,6 @@ trait ReadsApplicantProfile
             'tallies' => $tallies,
             'indicatorSets' => app(RecruitmentMatchingIndicators::class)->evaluateMany($applications),
             'media' => $media,
-            'canEndorse' => $this->may('recruitment-applicants.endorse') && $endorsements->voterRole($user) !== null,
             'canViewNotes' => $normalIds !== [] || $ownsRecord,
             'ownsRecord' => $ownsRecord,
             'participants' => $participants,

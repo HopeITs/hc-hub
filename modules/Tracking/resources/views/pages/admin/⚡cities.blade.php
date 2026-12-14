@@ -594,6 +594,7 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
         @include('tracking::pages.admin._cities-project-officers', [
             'placeOfficers' => $this->placeOfficers,
             'canManage' => $this->canManageMealCoverage,
+            'mealManagerName' => $this->mealManagerName,
         ])
     @endcan
 

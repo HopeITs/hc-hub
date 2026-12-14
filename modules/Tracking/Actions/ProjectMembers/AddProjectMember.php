@@ -15,13 +15,14 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Tracking\Enums\ProjectMemberRole;
 use Modules\Tracking\Enums\ProjectMemberSource;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
- * Add someone to a project's team (roadmap 2.2, D4). The member must be an
+ * Add someone to a project's team (roadmap 2.2, D4); the project is a
+ * proposal location row (Y-18). The member must be an
  * active employee; the role is any but Owner, which follows the project's
- * owner. One open row per person and role: the unique index settles two
+ * responsible. One open row per person and role: the unique index settles two
  * managers acting at once. The start date is the one given, or unknown.
  * Error keys match the team dialog's fields.
  */
@@ -30,7 +31,7 @@ class AddProjectMember
     /**
      * @throws ValidationException when the member, role or date is refused
      */
-    public function handle(Project $project, int $employeeId, string $role, ?string $startsOn = null): ProjectMember
+    public function handle(ProposalLocation $project, int $employeeId, string $role, ?string $startsOn = null): ProjectMember
     {
         Gate::authorize('manage', [ProjectMember::class, $project]);
 
@@ -53,7 +54,7 @@ class AddProjectMember
 
             try {
                 return ProjectMember::query()->create([
-                    'project_id' => $project->id,
+                    'proposal_location_id' => $project->id,
                     'employee_id' => $employeeId,
                     'role' => $role,
                     'starts_on' => $startsOn,
@@ -75,10 +76,10 @@ class AddProjectMember
         return $member;
     }
 
-    private function refuseOpenRow(Project $project, int $employeeId, string $role, bool $lock): void
+    private function refuseOpenRow(ProposalLocation $project, int $employeeId, string $role, bool $lock): void
     {
         $exists = ProjectMember::query()
-            ->where('project_id', $project->id)
+            ->where('proposal_location_id', $project->id)
             ->where('employee_id', $employeeId)
             ->where('role', $role)
             ->current()

@@ -326,10 +326,10 @@ class SeedIndicatorLibrary extends Command
         $problems = [];
 
         foreach ($needed as $programId) {
-            $code = trim((string) $hrPrograms->firstWhere('id', $programId)?->code);
+            $code = Program::codeOf($programId);
 
             if ($code === '') {
-                $problems[$programId] = "Program {$programId} has no code in HR.";
+                $problems[$programId] = "Program {$programId} does not exist or has no code.";
 
                 continue;
             }
@@ -338,7 +338,7 @@ class SeedIndicatorLibrary extends Command
 
             if ($sharing !== null && $sharing->count() > 1) {
                 $names = $sharing->map(fn (Program $program): string => "{$program->id} ".trim($program->name))->implode(', ');
-                $problems[$programId] = "HR program code {$code} is used by more than one program: {$names}.";
+                $problems[$programId] = "Program code {$code} is used by more than one program: {$names}.";
             }
         }
 
@@ -361,7 +361,7 @@ class SeedIndicatorLibrary extends Command
             $serials[($row->program_id ?? 'none').'|'.$row->level_ref] = (int) $row->top_serial;
         }
 
-        $hrCodes = Program::query()
+        $programCodes = Program::query()
             ->whereIn('id', array_filter(array_column($groups, 'programId')))
             ->pluck('code', 'id')
             ->map(fn (mixed $code): string => trim((string) $code))
@@ -380,7 +380,7 @@ class SeedIndicatorLibrary extends Command
 
             $slot = ($group['programId'] ?? 'none').'|'.$group['levelRef'];
             $serials[$slot] = ($serials[$slot] ?? 0) + 1;
-            $prefix = $group['programId'] === null ? IndicatorCode::Institutional : $hrCodes[$group['programId']];
+            $prefix = $group['programId'] === null ? IndicatorCode::Institutional : $programCodes[$group['programId']];
             $groups[$index]['code'] = "{$prefix}.{$group['levelRef']}.{$serials[$slot]}";
         }
 

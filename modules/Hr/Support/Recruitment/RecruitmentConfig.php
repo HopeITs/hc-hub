@@ -25,7 +25,8 @@ final class RecruitmentConfig
 
     public static function load(): void
     {
-        if (self::$loaded) {
+        // A fresh application (each test boots one) has lost what was loaded.
+        if (self::$loaded && config('recruitment') !== null) {
             return;
         }
 

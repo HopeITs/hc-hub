@@ -2,7 +2,7 @@
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
 
 test('the activity log opens for the General Manager and is forbidden to Financial, Public Relations Manager and Team Member', function (string $role, int $status) {
@@ -16,7 +16,7 @@ test('the activity log opens for the General Manager and is forbidden to Financi
 
 test('a Managers user sees no add button on the project directory and may not create a project', function () {
     $manager = userWithRole('Managers');
-    projectWithRow(['name' => 'Existing clinic']);
+    placeRowFrom(['name' => 'Existing clinic']);
 
     $this->actingAs($manager)->get(route('projects.index'))
         ->assertOk()
@@ -25,8 +25,8 @@ test('a Managers user sees no add button on the project directory and may not cr
         ->assertDontSeeText('Add project')
         ->assertDontSeeText('New project');
 
-    expect(Gate::forUser($manager)->allows('create', Project::class))->toBeFalse();
-    expect(fn () => Gate::forUser(userWithRole('Managers'))->authorize('create', Project::class))
+    expect(Gate::forUser($manager)->allows('create', ProposalLocation::class))->toBeFalse();
+    expect(fn () => Gate::forUser(userWithRole('Managers'))->authorize('create', ProposalLocation::class))
         ->toThrow(AuthorizationException::class);
 });
 

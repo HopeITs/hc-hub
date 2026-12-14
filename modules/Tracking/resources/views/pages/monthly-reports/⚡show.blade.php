@@ -1,20 +1,32 @@
 <?php
 
+use Modules\Tracking\Actions\MonthlyReports\OpenMonthlyReport;
+use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportActivities;
+use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportBeneficiaries;
+use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportFields;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportLines;
+use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportRisks;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ManagesMonthlyReportFiles;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ReadsMonthlyReport;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ReadsMonthlyReportContext;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\RunsMonthlyReportWorkflow;
 use Modules\Tracking\Models\MonthlyReport;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts::desk'), Title('titles.monthly_report')] class extends Component {
+new #[Layout('layouts::desk'), Title('titles.monthly_report')] class extends Component
+{
     use EditsMonthlyReportActivities;
+    use EditsMonthlyReportBeneficiaries;
+    use EditsMonthlyReportFields;
     use EditsMonthlyReportLines;
+    use EditsMonthlyReportRisks;
     use ManagesMonthlyReportFiles;
     use ReadsMonthlyReport;
     use ReadsMonthlyReportContext;
@@ -24,10 +36,78 @@ new #[Layout('layouts::desk'), Title('titles.monthly_report')] class extends Com
     {
         Gate::authorize('view', $monthlyReport);
 
+        $this->prepareUnbuiltDraft($monthlyReport);
+
         $this->monthlyReportId = $monthlyReport->id;
         $this->renderedStatus = $monthlyReport->status->value;
         $this->seedFigures();
         $this->seedNarrative();
+        $this->seedRisks();
+        $this->seedBeneficiaries();
+        $this->seedFieldValues();
+    }
+
+    /**
+     * Build the lines of a started draft the daily prepare never reached (a
+     * backlog month, a month confirmed after its first working day, a missed
+     * run) when one of its preparers opens it, as the removed list's Fill
+     * did: OpenMonthlyReport authorizes `open` on the template and adds only
+     * what is missing. Anyone else, or a month the action refuses, sees the
+     * report as it is.
+     */
+    private function prepareUnbuiltDraft(MonthlyReport $monthlyReport): void
+    {
+        if ($monthlyReport->status !== MonthlyReportStatus::Draft
+            || $monthlyReport->period->startOfMonth()->greaterThan(CarbonImmutable::today())
+            || $monthlyReport->lines()->exists()) {
+            return;
+        }
+
+        $template = $monthlyReport->template()->firstOrFail();
+
+        if (Gate::denies('open', [MonthlyReport::class, $template])) {
+            return;
+        }
+
+        try {
+            app(OpenMonthlyReport::class)->handle($template, $monthlyReport->period);
+        } catch (ValidationException) {
+            // A month outside its proposals' window keeps the page as it is.
+        }
+    }
+
+    /**
+     * The submitted report after this one in the validator's queue, in the
+     * order "To validate" lists it (oldest submission first), wrapping to the
+     * start, so a validator walks the queue without going back to the list
+     * and a skipped report comes round again last. Null for anyone with no
+     * queue, or an empty one.
+     */
+    #[Computed]
+    public function nextToValidate(): ?MonthlyReport
+    {
+        $user = auth()->user();
+
+        if (! $user->can('reports.approve') || $user->hasRole('General Manager')) {
+            return null;
+        }
+
+        $queue = fn () => MonthlyReport::query()
+            ->validatableBy($user)
+            ->where('status', MonthlyReportStatus::Submitted)
+            ->whereKeyNot($this->monthlyReportId)
+            ->orderBy('submitted_at')
+            ->orderBy('id');
+        $columns = ['id', 'slug', 'report_template_id', 'period'];
+        $current = MonthlyReport::query()->whereKey($this->monthlyReportId)->first(['id', 'submitted_at']);
+
+        // Forward from this report in the queue's order, then back to its start: skipping a report never bounces between two.
+        $after = $current?->submitted_at === null ? null : $queue()
+            ->where(fn ($later) => $later->where('submitted_at', '>', $current->submitted_at)
+                ->orWhere(fn ($tie) => $tie->where('submitted_at', $current->submitted_at)->where('id', '>', $current->id)))
+            ->first($columns);
+
+        return $after ?? $queue()->first($columns);
     }
 };
 ?>
@@ -36,7 +116,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_report')] class extends Com
     $report = $this->report;
     $abilities = $this->abilities;
     $isEditable = collect($this->rows)->contains(fn (array $row): bool => $row['editable']);
-    $monthIsEmpty = $this->rows === [] && $this->activities === [] && $this->questions->isEmpty() && $this->answeredQuestions->isEmpty();
+    $monthIsEmpty = $this->rows === [] && $this->activities === [] && $this->narrativeBlocks === [] && $this->fieldBlocks === [];
 @endphp
 
 <section class="@container/detail mrp-page flex w-full flex-1 flex-col gap-6 text-secondary-dark dark:text-ink">
@@ -45,6 +125,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_report')] class extends Com
     @include('tracking::pages.monthly-reports._show-journey')
 
     @include('tracking::pages.monthly-reports._show-workflow')
+    @include('tracking::pages.monthly-reports._show-notes')
 
     <div class="mrp-cols">
         <div class="mrp-main">
@@ -63,6 +144,8 @@ new #[Layout('layouts::desk'), Title('titles.monthly_report')] class extends Com
                         @endif
                     </div>
                 </section>
+
+                @include('tracking::pages.monthly-reports._show-beneficiaries')
             @else
                 <section aria-labelledby="monthly-report-lines-heading" class="flex flex-col gap-3" data-monthly-report-grid>
                     <div class="mrp-section-head">
@@ -87,10 +170,18 @@ new #[Layout('layouts::desk'), Title('titles.monthly_report')] class extends Com
                     @endif
                 </section>
 
+                @include('tracking::pages.monthly-reports._show-beneficiaries')
+
                 @include('tracking::pages.monthly-reports._show-activities')
 
                 @include('tracking::pages.monthly-reports._show-answers')
+
+                @include('tracking::pages.monthly-reports._show-fields')
             @endif
+
+            @include('tracking::pages.monthly-reports._show-supporting-files')
+
+            @include('tracking::pages.monthly-reports._show-risks')
         </div>
 
         @include('tracking::pages.monthly-reports._show-aside')

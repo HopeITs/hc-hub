@@ -9,6 +9,17 @@
                 <x-hr::field.check wire:model.live="createAccount" :label="__('hr_employees.form.create_account')" data-test="create-account" />
                 <p class="hr-hint !mt-0" dir="auto">{{ __('hr_employees.form.create_account_help', ['email' => $workEmail]) }}</p>
                 <x-hr::field.error name="createAccount" />
+                @if ($hrInScope && ($temporary = $this->temporaryPasswordState()) !== null)
+                    <div class="hr-hint mt-2 grid gap-1" data-test="temporary-password">
+                        @if ($temporary['password'] !== null)
+                            <span>{{ __('hr_employees.form.temporary_password', ['until' => $temporary['expires']]) }}</span>
+                            <code class="w-fit rounded bg-secondary-soft px-2 py-1 text-base tabular-nums dark:bg-line" dir="ltr">{{ $temporary['password'] }}</code>
+                        @else
+                            <span>{{ __('hr_employees.form.temporary_password_expired') }}</span>
+                        @endif
+                        <button type="button" class="w-fit underline" wire:click="reissueTemporaryPassword" data-test="reissue-temporary-password">{{ __('hr_employees.form.temporary_password_reissue') }}</button>
+                    </div>
+                @endif
             @else
                 <p class="hr-hint" data-test="account-at-contract">{{ __('hr_employees.form.account_at_contract') }}</p>
             @endif

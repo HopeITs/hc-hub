@@ -17,10 +17,14 @@ use Modules\Hr\Enums\RecruitmentInterviewStatus;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\Media\HasHrMedia;
 use Modules\Hr\Support\Recruitment\PositionRequester;
+use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 
 /**
  * One interview of one application (Phase 2 Task 7). An application can have
- * any number of them — an HR screening, a technical one, a final one.
+ * any number of them, numbered 1, 2, 3 … in the order they were scheduled
+ * (interview_number, fixed at creation), each with an optional objective.
+ * interview_type is the old manual type: kept on interviews scheduled before
+ * the numbering, null on the rest.
  *
  * Written only by RecruitmentInterviewSchedulingService, which validates each
  * status move, keeps the reschedule history and queues the candidate emails.
@@ -153,6 +157,26 @@ class RecruitmentInterview extends Model
         return RecruitmentInterviewStatus::isOpen($this->status);
     }
 
+    /** An M7 tie-break draft not yet given a slot: no date, place or panel. */
+    public function isAwaitingScheduling(): bool
+    {
+        return $this->status === RecruitmentInterviewStatus::AwaitingScheduling;
+    }
+
+    /** Created by M7 automatic selection for a tie-break round (scheduled or not). */
+    public function isTieBreak(): bool
+    {
+        return $this->tie_break_round !== null;
+    }
+
+    /** Where the interview came from, when not from HR's own form: "M7 – Tie-breaking round 2". */
+    public function sourceLabel(?string $locale = null): ?string
+    {
+        return $this->isTieBreak()
+            ? __('hr_recruitment.applicant_ui.interviews.source.tie_break', ['round' => $this->tie_break_round], $locale)
+            : null;
+    }
+
     public function isParticipant(User $user): bool
     {
         return $this->currentParticipants()->where('user_id', $user->getKey())->exists();
@@ -192,21 +216,18 @@ class RecruitmentInterview extends Model
             && $this->outcome_recorded_at->copy()->addDays((int) $days)->isPast();
     }
 
-    /**
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
     public function scopeOpen(Builder $query): Builder
     {
         return $query->whereIn($query->qualifyColumn('status'), RecruitmentInterviewStatus::open());
     }
 
-    /**
-     * Still ahead, or under way right now: open and not yet at its end time.
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
+    /** M7 tie-break drafts waiting for HR to give them a slot. */
+    public function scopeAwaitingScheduling(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('status'), RecruitmentInterviewStatus::AwaitingScheduling);
+    }
+
+    /** Still ahead, or under way right now: open and not yet at its end time. */
     public function scopeUpcoming(Builder $query): Builder
     {
         return $query->open()->where(fn (Builder $ahead): Builder => $ahead
@@ -216,16 +237,11 @@ class RecruitmentInterview extends Model
                 ->where($query->qualifyColumn('scheduled_at'), '>', now())));
     }
 
-    /**
-     * Took place, or its time is over: completed, or past its end without an outcome yet.
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
+    /** Took place, or its time is over: completed, or past its end without an outcome yet. */
     public function scopeHeldOrPast(Builder $query): Builder
     {
         return $query
-            ->whereNotIn($query->qualifyColumn('status'), [RecruitmentInterviewStatus::Cancelled, RecruitmentInterviewStatus::NoShow])
+            ->whereNotIn($query->qualifyColumn('status'), [RecruitmentInterviewStatus::Cancelled, RecruitmentInterviewStatus::NoShow, RecruitmentInterviewStatus::AwaitingScheduling])
             ->where(fn (Builder $past): Builder => $past
                 ->where($query->qualifyColumn('status'), RecruitmentInterviewStatus::Completed)
                 ->orWhere(fn (Builder $ended): Builder => $ended
@@ -236,15 +252,10 @@ class RecruitmentInterview extends Model
                     ->where($query->qualifyColumn('scheduled_at'), '<=', now())));
     }
 
-    /**
-     * The query twin of evaluationsClosed(): closed by HR, or by the auto-close policy.
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
+    /** The query twin of evaluationsClosed(): closed by HR, or by the auto-close policy. */
     public function scopeEvaluationsClosed(Builder $query, bool $closed = true): Builder
     {
-        $days = config('recruitment.evaluations.auto_close_days');
+        $days = RecruitmentConfig::get('recruitment.evaluations.auto_close_days');
 
         $condition = function (Builder $closedQuery) use ($query, $days): void {
             $closedQuery->whereNotNull($query->qualifyColumn('evaluations_closed_at'));
@@ -321,8 +332,58 @@ class RecruitmentInterview extends Model
         };
     }
 
+    /**
+     * The number the next interview of this application gets: one past the
+     * highest ever given, cancelled interviews included, so a number is never
+     * reused. Read under the application's row lock (the scheduling service
+     * holds it); the unique key (application_id, interview_number) refuses a
+     * duplicate from any path that does not.
+     */
+    public static function nextNumberFor(int $applicationId): int
+    {
+        return (int) static::query()->where('application_id', $applicationId)->max('interview_number') + 1;
+    }
+
+    /** The objective in the reader's language: a preset's label, or HR's own words. */
+    public function objectiveLabel(?string $locale = null): ?string
+    {
+        if ($this->objective === null || $this->objective === '') {
+            return null;
+        }
+
+        return in_array($this->objective, self::objectivePresets(), true)
+            ? __('hr_recruitment.applicant_ui.interviews.objectives.'.$this->objective, [], $locale)
+            : $this->objective;
+    }
+
+    /** "Interview 2 · Technical assessment", or just "Interview 2" with no objective. */
+    public function title(?string $locale = null): string
+    {
+        $number = __('hr_recruitment.applicant_ui.interviews.number_label', ['number' => $this->interview_number], $locale);
+        $objective = $this->objectiveLabel($locale);
+
+        return $objective === null ? $number : $number.' · '.$objective;
+    }
+
+    /** @return array<int, string> */
+    public static function objectivePresets(): array
+    {
+        return (array) RecruitmentConfig::get('recruitment.interviews.objectives', []);
+    }
+
     protected static function booted(): void
     {
+        // The number is fixed at creation and never changes afterwards.
+        static::creating(function (self $interview): void {
+            $interview->interview_number ??= static::nextNumberFor((int) $interview->application_id);
+        });
+
+        static::updating(function (self $interview): void {
+            if ($interview->isDirty('interview_number')) {
+                throw new LogicException('An interview keeps the number it was created with.');
+            }
+        });
+
         // "Do not delete an interview instead of cancelling it" — enforced
         // here so no future screen or script can do it by accident.
         static::deleting(function (): void {
@@ -340,6 +401,9 @@ class RecruitmentInterview extends Model
             'outcome_recorded_at' => 'datetime',
             'evaluations_closed_at' => 'datetime',
             'reschedule_count' => 'integer',
+            'interview_number' => 'integer',
+            'tie_break_round' => 'integer',
+            'tie_break_after_interview_id' => 'integer',
         ];
     }
 

@@ -9,8 +9,6 @@ use App\Notifications\Alerts\WeeklyDigestScanner;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
 use Modules\Core\Models\Program;
-use Modules\Tracking\Models\Project;
-use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Task;
 
@@ -19,12 +17,11 @@ test('program managers get their program digest and the general manager the whol
     $manager = userWithRole('Managers', $managerEmployee);
     $generalManager = userWithRole('General Manager');
     Activity::withoutRecording(function () use ($managerEmployee): void {
-        $program = Program::factory()->create(['manager_id' => $managerEmployee, 'name' => 'WASH']);
-        $project = Project::factory()->create(['program_id' => $program->id, 'end_date' => '2027-12-31']);
-        Task::factory()->create(['source_type' => 'project', 'source_id' => $project->id, 'due_date' => '2026-09-15']);
-        Task::factory()->create(['source_type' => 'project', 'source_id' => $project->id, 'due_date' => '2026-09-25']);
+        $program = Program::factory()->create(['manager_id' => $managerEmployee, 'name_en' => 'WASH']);
+        $row = placeRowFrom(['program_id' => $program->id, 'end_date' => '2027-12-31']);
+        Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $row->id, 'due_date' => '2026-09-15']);
+        Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $row->id, 'due_date' => '2026-09-25']);
         // Y-13 (D-93): the digest counts an open risk through its location row.
-        $row = ProposalLocation::factory()->forProject($project)->create();
         Risk::factory()->onRow($row)->create(['happened' => true, 'solution' => null]);
     });
 
@@ -59,8 +56,8 @@ test('the weekly digest day does not depend on the app language', function () {
     app(NotificationSettings::class)->save(['working_days' => [7, 1, 2, 3, 4]]); // Sunday to Thursday
     Activity::withoutRecording(function () use ($managerEmployee): void {
         $program = Program::factory()->create(['manager_id' => $managerEmployee]);
-        $project = Project::factory()->create(['program_id' => $program->id, 'end_date' => '2027-12-31']);
-        Task::factory()->create(['source_type' => 'project', 'source_id' => $project->id, 'due_date' => '2026-09-15']);
+        $row = placeRowFrom(['program_id' => $program->id, 'end_date' => '2027-12-31']);
+        Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $row->id, 'due_date' => '2026-09-15']);
     });
     app()->setLocale('ar'); // Carbon starts an Arabic week on Saturday
 

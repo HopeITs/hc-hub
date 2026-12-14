@@ -6,7 +6,10 @@ namespace Tests\PHPStan;
 
 use Livewire\Component;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportActivities;
+use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportBeneficiaries;
+use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportFields;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportLines;
+use Modules\Tracking\Livewire\Concerns\MonthlyReports\EditsMonthlyReportRisks;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ManagesMonthlyReportFiles;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ReadsMonthlyReport;
 use Modules\Tracking\Livewire\Concerns\MonthlyReports\ReadsMonthlyReportContext;
@@ -22,7 +25,10 @@ use Modules\Tracking\Livewire\Concerns\MonthlyReports\RunsMonthlyReportWorkflow;
 abstract class MonthlyReportShowPageHost extends Component
 {
     use EditsMonthlyReportActivities;
+    use EditsMonthlyReportBeneficiaries;
+    use EditsMonthlyReportFields;
     use EditsMonthlyReportLines;
+    use EditsMonthlyReportRisks;
     use ManagesMonthlyReportFiles;
     use ReadsMonthlyReport;
     use ReadsMonthlyReportContext;

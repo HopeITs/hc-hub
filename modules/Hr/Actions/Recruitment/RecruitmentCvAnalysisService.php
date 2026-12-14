@@ -26,6 +26,7 @@ class RecruitmentCvAnalysisService
         private readonly CvTextExtractor $extractor,
         private readonly CvAnalyzer $analyzer,
         private readonly MatchScore $score,
+        private readonly RecruitmentAiScreeningService $aiScreening,
     ) {}
 
     public function analyze(RecruitmentApplicantFile $file): ?RecruitmentCvAnalysis
@@ -89,7 +90,14 @@ class RecruitmentCvAnalysisService
             ],
         );
 
-        // M4: the application's match score follows its latest reading.
+        // The AI's opinion is an extra: the text is still in memory here and
+        // nowhere else, and a failure there must not undo the reading above.
+        if ($status === RecruitmentCvAnalysis::COMPLETED && $file->application !== null) {
+            rescue(fn () => $this->aiScreening->screen($file->application, $file, $extracted['text'], $facts, $comparison));
+        }
+
+        // M4: the match score follows the latest reading and, when there is
+        // one, the AI screening just written above, so it comes second.
         if ($file->application !== null) {
             $this->score->refresh($file->application);
         }

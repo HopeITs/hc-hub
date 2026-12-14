@@ -16,12 +16,15 @@ use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\DonorReport;
+use Modules\Tracking\Models\FundingAgreementInstallment;
 use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
+use Modules\Tracking\Support\Locations\MonthlyReportsAtRows;
+use Modules\Tracking\Support\MonthlyReportNames;
 use Modules\Tracking\Support\MonthlyReportPeriods;
-use Modules\Tracking\Support\TrackingDuties;
 
 /**
  * My agenda (user decision 2026-10-27): every dated item between two days
@@ -44,7 +47,6 @@ trait ReadsDeskAgenda
     {
         $user = auth()->user();
         $employeeId = $user->employee_id ?? 0;
-        $projectIds = TrackingDuties::for($user)->ownedProjectIds();
         $window = [$from->toDateString(), $to->toDateString()];
 
         $tasks = $this->visible(Task::query(), 'tasks')
@@ -64,22 +66,30 @@ trait ReadsDeskAgenda
                 'href' => route('tasks.show', $task),
             ]]);
 
+        // My reports (Y-18): the templates I prepare as a row's responsible
+        // (MonthlyReportsAtRows::preparedTemplateIds), or the ones I prepared.
+        $preparedTemplateIds = app(MonthlyReportsAtRows::class)->preparedTemplateIds(ProposalLocation::query()
+            ->with('centers')
+            ->where('responsible_employee_id', $employeeId)
+            ->get(['id', 'proposal_id', 'city_id', 'program_id', 'city_wide']));
+
         $monthlyReports = $this->visible(MonthlyReport::query(), 'reports')
-            ->select(['id', 'slug', 'project_id', 'report_template_id', 'period', 'prepared_by', 'revised_due_on'])
-            ->with(['project', 'template'])
+            ->select(['id', 'slug', 'report_template_id', 'period', 'prepared_by', 'revised_due_on'])
+            ->with('template')
             ->where('status', MonthlyReportStatus::Draft)
-            ->where(fn (Builder $query) => $query->whereIn('project_id', $projectIds === [] ? [0] : $projectIds)->orWhere('prepared_by', $user->id))
+            ->where(fn (Builder $query) => $query->whereIn('report_template_id', $preparedTemplateIds === [] ? [0] : $preparedTemplateIds)->orWhere('prepared_by', $user->id))
             ->whereBetween('period', [$from->subMonths(2)->startOfMonth()->toDateString(), $to->toDateString()])
             ->get();
         $workingDays = MonthlyReportPeriods::workingDaysOf($monthlyReports->pluck('template')->unique('id')->values());
+        $places = app(MonthlyReportNames::class)->placesFor($monthlyReports->pluck('template'));
         $monthlyReports = $monthlyReports
             ->map(fn (MonthlyReport $report): array => [
                 'key' => 'monthly-report-'.$report->id,
                 'kind' => 'monthly-report',
                 'date' => MonthlyReportPeriods::fromLoaded($report->template, new EloquentCollection, $workingDays[$report->report_template_id] ?? null)->effectiveDueDate($report),
                 'title' => (string) __('desk.agenda_monthly_report', ['month' => $report->period->translatedFormat('F Y')]),
-                'context' => $report->project->name ?? '—',
-                'project' => $report->project?->name,
+                'context' => $places[$report->report_template_id] ?? '—',
+                'project' => $places[$report->report_template_id] ?? null,
                 'href' => route('monthly-reports.show', $report),
             ])
             ->filter(fn (array $item): bool => $item['date']->betweenIncluded($from, $to));
@@ -101,11 +111,14 @@ trait ReadsDeskAgenda
                 'href' => route('reports.show', $report),
             ]);
 
+        $canViewInstallments = $this->canViewFundingPosition();
         $transfers = ! $this->canView('transfers') ? new Collection : TransfersTracking::query()
             ->select(['id', 'donor_proposal_id', 'payment_amount', 'amount_transfered_currency', 'scheduled_date'])
             ->with(['donorProposal:id,donor_id', 'donorProposal.donor:id,name'])
             ->where('ar_status', ArStatus::Pending)
             ->whereBetween('scheduled_date', $window)
+            ->when($canViewInstallments, fn (Builder $query) => $query->where(fn (Builder $transfer) => $transfer
+                ->whereNull('installment_id')->orWhereNotNull('transfer_date')))
             ->when($to->lt(CarbonImmutable::today()), fn (Builder $query) => $query->whereNull('transfer_date'))
             ->get()
             ->flatMap(fn (TransfersTracking $transfer): array => $transfer->scheduled_date === null ? [] : [[
@@ -121,6 +134,27 @@ trait ReadsDeskAgenda
                 'project' => null,
                 'href' => $this->transferHref($transfer),
             ]]);
+
+        // Installments still owed by the donor: the schedule, as the agreement page shows it.
+        $installments = ! $canViewInstallments ? new Collection : FundingAgreementInstallment::query()
+            ->select(['id', 'funding_agreement_id', 'sequence', 'amount', 'currency', 'scheduled_date'])
+            ->with(['agreement:id,donor_id,proposal_id,slug', 'agreement.donor:id,name', 'transfers:id,installment_id,payment_amount,amount_transfered_currency,ar_status,transfer_date'])
+            ->unpaid()
+            ->whereBetween('scheduled_date', $window)
+            ->get()
+            ->map(fn (FundingAgreementInstallment $installment): array => [
+                'key' => 'installment-'.$installment->id,
+                'kind' => 'transfer',
+                'date' => $installment->scheduled_date,
+                'title' => (string) __('dashboard.transfer_from', [
+                    'amount' => Number::format($installment->remainingAmount(), maxPrecision: 2),
+                    'currency' => $installment->currency->value,
+                    'donor' => $installment->agreement?->donor->name ?? '—',
+                ]),
+                'context' => (string) __('dashboard.installment_number_due', ['number' => $installment->sequence]),
+                'project' => null,
+                'href' => route('funding-agreements.show', $installment->agreement),
+            ]);
 
         $donorReports = $user->employee_id === null ? new Collection : DonorReport::query()
             ->select(['id', 'donor_proposal_id', 'title', 'due_on'])
@@ -143,6 +177,7 @@ trait ReadsDeskAgenda
             ->concat($monthlyReports)
             ->concat($reports)
             ->concat($transfers)
+            ->concat($installments)
             ->concat($donorReports)
             ->concat(collect(app(ModuleRegistry::class)->deskAgendaSources())
                 ->flatMap(fn (DeskAgendaSource $source): Collection => $source->between($user, $from, $to)))

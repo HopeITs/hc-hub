@@ -17,7 +17,6 @@ use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
@@ -28,9 +27,7 @@ use Modules\Tracking\Models\Result;
  * the measure locked once targets exist.
  *
  * Y-16 (D-93): an instance is scoped to one place of a proposal, so the picker
- * offers location rows, not projects. `project_id` is left as it is on an
- * existing instance and null on a new one: the project writers still fill it
- * until Y-18, and nothing reads it here any more.
+ * offers location rows, not projects.
  *
  * Used by indicators/index and the in-place form on a results framework
  * (components/indicators/quick-form). The host provides forgetIndicators()
@@ -169,7 +166,7 @@ trait ManagesIndicatorForm
 
         $indicator = Indicator::query()
             ->when($this->indicatorFormProposalId() !== null, fn ($query) => $query->whereHas('result', fn ($result) => $result->proposalFramework($this->indicatorFormProposalId())))
-            ->select(['id', 'name', 'result_id', 'project_id', 'proposal_location_id', 'measure', 'unit', 'baseline', 'target', 'frequency', 'library_indicator_id'])
+            ->select(['id', 'name', 'result_id', 'proposal_location_id', 'measure', 'unit', 'baseline', 'target', 'frequency', 'library_indicator_id'])
             ->findOrFail($indicatorId);
 
         $this->resetValidation();

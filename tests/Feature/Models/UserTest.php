@@ -5,7 +5,6 @@ use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee as HrEmployee;
 use Modules\Tracking\Models\AnnualPlan;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Task;
 
@@ -40,15 +39,6 @@ test('an hr employee has the programs and annual plans they manage', function ()
 
     expect($employee->managedPrograms)->toHaveCount(2)
         ->and($employee->managedAnnualPlans)->toHaveCount(1);
-});
-
-test('an hr employee has the projects they are responsible for', function () {
-    $employee = HrEmployee::find(insertHrEmployee());
-
-    Project::factory(2)->create(['user_id' => $employee->id]);
-    Project::factory()->create();
-
-    expect($employee->projects)->toHaveCount(2);
 });
 
 test('tasks are assigned to hr employees but raised by users', function () {

@@ -211,16 +211,25 @@ class HiringCampaignService
         });
     }
 
-    /** Shut applications by hand (C4). The advert stays readable. */
+    /**
+     * Shut applications by hand (C4). The advert stays readable.
+     *
+     * M4: the applications are then ranked at once (AutoShortlistService),
+     * after the closing has committed, so a ranking failure never undoes it.
+     */
     public function close(User $actor, HiringCampaign $campaign, ?string $reason = null): HiringCampaign
     {
-        return $this->act($actor, $campaign, 'close', function (HiringCampaign $locked) use ($actor, $reason) {
+        $closed = $this->act($actor, $campaign, 'close', function (HiringCampaign $locked) use ($actor, $reason) {
             // Written before the transition, so the row that records who
             // closed it is saved in the same breath as the closing itself.
             $locked->forceFill(['closed_by_user_id' => $actor->getKey()])->save();
 
             return $this->transition($locked, $actor, 'close', 'closed', ['reason' => $reason]);
         });
+
+        $this->shortlist($closed);
+
+        return $closed;
     }
 
     /** Take a closed campaign back into applications (C7). */
@@ -327,17 +336,24 @@ class HiringCampaignService
             ->get();
 
         foreach ($due as $campaign) {
-            DB::transaction(function () use ($campaign): void {
+            $expired = DB::transaction(function () use ($campaign): bool {
                 $locked = HiringCampaign::query()->whereKey($campaign->getKey())->lockForUpdate()->first();
 
                 if ($locked === null || ! $this->states->can($locked, 'expire') || ! $this->states->hasEnded($locked)) {
-                    return;
+                    return false;
                 }
 
                 $from = (int) $locked->status;
                 $this->states->apply($locked, 'expire');
                 $this->record($locked, null, $from, Status::Expired->value, 'expired');
+
+                return true;
             });
+
+            // M4: an expiry ends the window as a closing does.
+            if ($expired) {
+                $this->shortlist($campaign);
+            }
         }
 
         return $due->count();
@@ -391,6 +407,20 @@ class HiringCampaignService
     }
 
     /**
+     * M4: rank the applications of a campaign that just stopped taking them.
+     * A failure is reported and left to recruitment:auto-shortlist to retry;
+     * it never undoes the closing or the expiry that triggered it.
+     */
+    private function shortlist(HiringCampaign $campaign): void
+    {
+        try {
+            app(AutoShortlistService::class)->run($campaign);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
+    /**
      * The shape every action shares: authorize, lock, re-read, act.
      *
      * The lock is taken before anything is read, so two people acting at the
@@ -434,6 +464,16 @@ class HiringCampaignService
             'versions', fn ($query) => $query->whereNotNull('published_at'),
         )->exists();
 
+        // M5: nobody applies to a campaign with no application stage, so the
+        // advert is all it needs; there is no form, and no age to ask for.
+        if ($campaign->isNoApplication()) {
+            if (! $hasPost) {
+                throw $this->refuse('campaign', 'recruitment-campaign.needs_post');
+            }
+
+            return;
+        }
+
         $hasForm = $campaign->applicationForm()->whereHas(
             'versions', fn ($query) => $query->whereNotNull('published_at'),
         )->exists();
@@ -462,6 +502,12 @@ class HiringCampaignService
     private function assertReadyToOpen(HiringCampaign $campaign): void
     {
         $this->assertPublishable($campaign);
+
+        // M5: candidates are added by HR, not through a link. An announcement
+        // link may exist to share the advert, but opening never waits for it.
+        if ($campaign->isNoApplication()) {
+            return;
+        }
 
         $hasActiveLink = $campaign->publicLinks()
             ->where('status', PublicRecruitmentLink::STATUS_ACTIVE)

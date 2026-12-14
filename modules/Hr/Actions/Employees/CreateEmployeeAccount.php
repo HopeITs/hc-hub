@@ -17,8 +17,8 @@ use Modules\Hr\Models\Employee;
  * "Create login account" on the employee form's Contact tab: an active
  * employee (or one who already has a login) gets username@hcsyria.org with
  * the role "employee". An existing login follows a changed username. Never
- * removes a login. The password-setup email is the same stub event as
- * ActivateEmployeeForContract fires, since the hub has no reset flow yet.
+ * removes a login. A new login gets its own temporary password
+ * (TemporaryPassword), shown to HR on the employee's page.
  */
 class CreateEmployeeAccount
 {
@@ -74,8 +74,8 @@ class CreateEmployeeAccount
     }
 
     /**
-     * Write the login itself: the work email, an unusable random password and
-     * the role "employee" when it exists. No checks and no event; the caller
+     * Write the login itself: the work email, a temporary password HR hands
+     * over (TemporaryPassword) and the role "employee" when it exists. No checks and no event; the caller
      * has already checked the email is free and fires the event after commit.
      */
     public function createLogin(Employee $employee, string $email): User
@@ -86,6 +86,9 @@ class CreateEmployeeAccount
             'password' => Hash::make(Str::password(64)),
             'employee_id' => $employee->id,
         ])->save();
+
+        // Its own temporary password, which HR hands over and the person changes at the first sign-in.
+        app(TemporaryPassword::class)->issue($user);
 
         $role = Role::query()->where('name', 'employee')->first();
 

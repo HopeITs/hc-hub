@@ -14,29 +14,34 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ReportTemplateStatus;
+use Modules\Tracking\Support\MonthlyReportPreparers;
 use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /**
- * A project's monthly report template (contracts.md §12.4, T33): which
+ * A place's monthly report template (contracts.md §12.4, T33, D-75): which
  * library indicators the center manager reports each month, plus the
- * project's narrative questions. One per project, pre-filled as `pending` on
- * donor approval; MEAL's confirmation activates an approved project
- * (ConfirmReportTemplate → ActivateProject).
+ * place's narrative questions. Pre-filled as `pending` on donor approval;
+ * MEAL's confirmation activates the approved rows at its place
+ * (ConfirmReportTemplate).
  *
- * Nothing is mass assigned: the pre-filler creates the row with `project_id`
+ * Nothing is mass assigned: the pre-filler creates the row with its place
  * set directly, and `status` / `confirmed_*` move only through
  * ConfirmReportTemplate.
  *
  * @property int $id
- * @property int|null $project_id Only for templates that existed before Y-02.
  * @property int $city_id
  * @property int $program_id
+ * @property int|null $program_template_id
  * @property int|null $center_id
  * @property bool $city_wide
  * @property ReportTemplateStatus $status
+ * @property bool $tracks_people_reached whether its monthly reports ask the "People reached this month" row
+ * @property bool $splits_by_age whether the beneficiaries rows are split by age group
+ * @property list<string>|null $age_groups the age groups; null means the default groups
  * @property CarbonImmutable|null $confirmed_at
  * @property int|null $confirmed_by
  * @property CarbonImmutable|null $created_at
@@ -56,6 +61,8 @@ class ReportTemplate extends Model implements TracksActivity
     protected $attributes = [
         'status' => 'pending',
         'city_wide' => false,
+        'tracks_people_reached' => true,
+        'splits_by_age' => false,
     ];
 
     /**
@@ -77,6 +84,16 @@ class ReportTemplate extends Model implements TracksActivity
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);
+    }
+
+    /**
+     * The Library program template this one was made from, if any.
+     *
+     * @return BelongsTo<ProgramTemplate, $this>
+     */
+    public function programTemplate(): BelongsTo
+    {
+        return $this->belongsTo(ProgramTemplate::class);
     }
 
     /**
@@ -136,17 +153,6 @@ class ReportTemplate extends Model implements TracksActivity
     }
 
     /**
-     * The project of a template that existed before Y-02; null for newer
-     * ones. Read only through PlaceBridge::legacyProjectIdFor().
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
-    /**
      * The monthly reports filed against this template, one per month (D-76).
      *
      * @return HasMany<MonthlyReport, $this>
@@ -167,6 +173,37 @@ class ReportTemplate extends Model implements TracksActivity
     }
 
     /**
+     * The kinds of supporting file each monthly report asks for; the pivot
+     * says whether the kind is required (`is_required`) and carries a short
+     * note for the center (`instruction`).
+     *
+     * @return BelongsToMany<EvidenceType, $this>
+     */
+    public function requiredFileTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(EvidenceType::class, 'evidence_type_report_template')->withPivot(['is_required', 'instruction'])->withTimestamps();
+    }
+
+    /**
+     * Each asked kind's setting from the pivot, by evidence type id: whether
+     * it is required, and the note for the center. Read straight from
+     * evidence_type_report_template, so it is typed and costs one query.
+     *
+     * @return array<int, array{is_required: bool, instruction: string|null}>
+     */
+    public function fileKindSettings(): array
+    {
+        return DB::table('evidence_type_report_template')
+            ->where('report_template_id', $this->id)
+            ->get(['evidence_type_id', 'is_required', 'instruction'])
+            ->mapWithKeys(fn (object $row): array => [(int) $row->evidence_type_id => [
+                'is_required' => (bool) $row->is_required,
+                'instruction' => $row->instruction === null ? null : (string) $row->instruction,
+            ]])
+            ->all();
+    }
+
+    /**
      * The project's own copy of the narrative questions.
      *
      * @return HasMany<ReportTemplateQuestion, $this>
@@ -174,6 +211,67 @@ class ReportTemplate extends Model implements TracksActivity
     public function questions(): HasMany
     {
         return $this->hasMany(ReportTemplateQuestion::class);
+    }
+
+    /**
+     * The extra fields the template asks, removed ones included (they keep
+     * `removed_from`).
+     *
+     * @return HasMany<ReportTemplateField, $this>
+     */
+    public function fields(): HasMany
+    {
+        return $this->hasMany(ReportTemplateField::class)->ordered();
+    }
+
+    /**
+     * The people who fill the monthly report, the main one flagged (Task 1.6).
+     *
+     * @return HasMany<ReportTemplateFiller, $this>
+     */
+    public function fillers(): HasMany
+    {
+        return $this->hasMany(ReportTemplateFiller::class);
+    }
+
+    /**
+     * The people who read the template and its reports without filling or
+     * reviewing them; `can_comment` ones also comment.
+     *
+     * @return HasMany<ReportTemplateWatcher, $this>
+     */
+    public function watchers(): HasMany
+    {
+        return $this->hasMany(ReportTemplateWatcher::class);
+    }
+
+    /**
+     * The main filler, or null while none is chosen or theirs is no longer
+     * active (read fresh, never from the request memo).
+     */
+    public function mainFiller(): ?User
+    {
+        return app(MonthlyReportPreparers::class)->mainFiller($this, fresh: true);
+    }
+
+    /**
+     * Requests from center managers to change this template.
+     *
+     * @return HasMany<ReportTemplateChangeRequest, $this>
+     */
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(ReportTemplateChangeRequest::class);
+    }
+
+    /**
+     * Comments left on this template.
+     *
+     * @return HasMany<ReportTemplateComment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(ReportTemplateComment::class);
     }
 
     /**
@@ -199,11 +297,14 @@ class ReportTemplate extends Model implements TracksActivity
     protected function casts(): array
     {
         return [
-            'project_id' => 'integer',
             'city_id' => 'integer',
             'program_id' => 'integer',
+            'program_template_id' => 'integer',
             'center_id' => 'integer',
             'city_wide' => 'boolean',
+            'tracks_people_reached' => 'boolean',
+            'splits_by_age' => 'boolean',
+            'age_groups' => 'array',
             'status' => ReportTemplateStatus::class,
             'confirmed_at' => 'datetime',
             'confirmed_by' => 'integer',
@@ -216,16 +317,10 @@ class ReportTemplate extends Model implements TracksActivity
     }
 
     /**
-     * The project's name for a template that has one, else the program's.
+     * The program's name: a template names a place, not a project (D-75).
      */
     public function activityLabel(): string
     {
-        $projectId = $this->activityAttribute('project_id');
-
-        if ($projectId !== null) {
-            return (string) Project::query()->whereKey($projectId)->value('name');
-        }
-
         return (string) Program::query()->whereKey($this->activityAttribute('program_id'))->first()?->name;
     }
 
@@ -233,7 +328,7 @@ class ReportTemplate extends Model implements TracksActivity
     {
         $programId = $this->activityAttribute('program_id');
 
-        return $programId !== null ? (int) $programId : Project::programIdFor($this->activityAttribute('project_id'));
+        return $programId !== null ? (int) $programId : null;
     }
 
     /**
@@ -246,18 +341,6 @@ class ReportTemplate extends Model implements TracksActivity
     public function activityEvents(): array
     {
         return ['status' => 'confirmed'];
-    }
-
-    /**
-     * The project, so MEAL oversight reaches the project's responsible officer.
-     *
-     * @return array{project_id?: int}
-     */
-    protected function activityProperties(string $event): array
-    {
-        $projectId = $this->activityAttribute('project_id');
-
-        return $projectId === null ? [] : ['project_id' => (int) $projectId];
     }
 
     protected function activityEventForChange(string $field, mixed $old, mixed $new): ?string

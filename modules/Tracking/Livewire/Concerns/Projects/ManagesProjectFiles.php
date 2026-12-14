@@ -17,7 +17,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Modules\Tracking\Actions\Locations\DeleteLocationFile;
 use Modules\Tracking\Actions\Locations\SaveLocationFile;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
 
 /**

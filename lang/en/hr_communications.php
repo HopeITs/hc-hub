@@ -85,6 +85,9 @@ return [
     ],
 
     'assistant' => [
+        'open_page' => 'Open the full page',
+        'launcher' => 'Ask HR',
+        'close' => 'Close the assistant',
         'intro' => 'Ask about your own leave balance or the coming holidays. Answers come from AI and can be wrong; HR has the final word.',
         'question' => 'Your question',
         'privacy' => 'Your leave balances and the coming holidays are sent with the question.',

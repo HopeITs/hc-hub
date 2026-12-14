@@ -1,0 +1,29 @@
+<?php
+
+use Database\Seeders\ReportTrackerDemoSeeder;
+use Modules\Tracking\Models\DonorProposal;
+use Modules\Tracking\Models\DonorReport;
+use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\PlanIndicator;
+use Modules\Tracking\Models\Report;
+
+beforeEach(function () {
+    $this->travelTo('2026-11-20 10:00:00');
+    // A monthly report already exists, so the matrix seeder is not pulled in.
+    MonthlyReport::factory()->create();
+    $this->meal = userWithRole('MEAL', insertHrEmployee(firstNameEn: 'Huda', lastNameEn: 'Meal'));
+});
+
+test('the Report Tracker demo seeder adds open and finished donor and narrative reports, once', function () {
+    DonorProposal::factory()->create();
+    PlanIndicator::factory()->create();
+
+    $this->seed(ReportTrackerDemoSeeder::class);
+    $this->seed(ReportTrackerDemoSeeder::class);
+
+    expect(DonorReport::query()->count())->toBe(3)
+        ->and(DonorReport::query()->whereNull('submitted_on')->count())->toBe(2)
+        ->and(DonorReport::query()->whereNull('submitted_on')->pluck('responsible_employee_id')->unique()->all())->toBe([$this->meal->employee_id])
+        ->and(Report::query()->count())->toBe(4)
+        ->and(Report::query()->pluck('status')->map->value->sort()->values()->all())->toBe(['approved', 'draft', 'draft', 'reviewed']);
+});

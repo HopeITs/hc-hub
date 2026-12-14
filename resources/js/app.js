@@ -20,6 +20,7 @@ import './desk-load';
 import './desk-tab-child';
 import './desk-tabs';
 import './form-fields';
+import './help-panel';
 import './funding-flow';
 import './gantt';
 import './modal-shell';

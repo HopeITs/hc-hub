@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Actions\Recruitment;
 
+use Modules\Core\Models\User;
 use Modules\Hr\Enums\ApprovalDecision;
 use Modules\Hr\Enums\RecruitmentEventType;
 use Modules\Hr\Enums\RecruitmentRequestMode;
@@ -131,6 +132,10 @@ class RecruitmentApprovalTrack
                     // person today: reading an old decision through this
                     // week's roles would misstate who made it.
                     'role' => $event?->actor_role,
+                    // HR deciding while the manager was on leave (RecruitmentApprovalService).
+                    'on_behalf_of' => ($onBehalf = $event?->meta['on_behalf_of_user_id'] ?? null) === null
+                        ? null
+                        : (User::query()->with('employee')->find($onBehalf)?->employee?->name),
                     'comment' => $state === self::SKIPPED ? $this->skipNote($step) : $step->decision_reason,
                     'fields' => $this->fieldsFrom($event, $decision),
                 ];

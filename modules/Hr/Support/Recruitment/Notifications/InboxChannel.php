@@ -12,6 +12,7 @@ use App\Notifications\RecipientFilter;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Notification;
 use Modules\Core\Models\User;
+use Modules\Hr\Support\Notifications\CopiedToLeaveCover;
 use Throwable;
 
 /**
@@ -63,6 +64,7 @@ final class InboxChannel
             subjectId: null,
             actorId: auth()->id() === null ? null : (int) auth()->id(),
             link: $this->link((string) ($data['url'] ?? '')),
+            copiesToLeaveCover: $notification instanceof CopiedToLeaveCover && $notification->copiesToLeaveCover($notifiable),
         )));
     }
 

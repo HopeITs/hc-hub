@@ -11,11 +11,11 @@ use Modules\Hr\Models\Employee;
 use Modules\Tracking\Actions\ProjectMembers\AddProjectMember;
 use Modules\Tracking\Actions\ProjectMembers\EndProjectMember;
 use Modules\Tracking\Enums\ProjectMemberRole;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
- * A project's team (roadmap 2.4, D4): who is on it now and who was before,
+ * A project's team (roadmap 2.4, D4; the project is a location row, Y-18): who is on it now and who was before,
  * with their role and dates. The project's manager adds members and ends
  * memberships; everyone else who can see the project only reads it. Ending
  * keeps the row, so earlier members stay listed with their end date.
@@ -42,9 +42,9 @@ new class extends Component {
         $this->authorize('viewAny', [ProjectMember::class, $this->project()]);
     }
 
-    public function project(): Project
+    public function project(): ProposalLocation
     {
-        return Project::query()->findOrFail($this->projectId);
+        return ProposalLocation::query()->findOrFail($this->projectId);
     }
 
     #[Computed]
@@ -58,7 +58,7 @@ new class extends Component {
     public function members(): Collection
     {
         return ProjectMember::query()
-            ->where('project_id', $this->projectId)
+            ->where('proposal_location_id', $this->projectId)
             ->with('employee:id,first_name_en,last_name_en,first_name_ar,last_name_ar')
             ->orderByRaw("FIELD(role, 'owner') DESC")
             ->orderBy('starts_on')
@@ -127,7 +127,7 @@ new class extends Component {
 
     public function endMember(): void
     {
-        $member = ProjectMember::query()->where('project_id', $this->projectId)->findOrFail((int) $this->endingMemberId);
+        $member = ProjectMember::query()->where('proposal_location_id', $this->projectId)->findOrFail((int) $this->endingMemberId);
 
         try {
             $ended = app(EndProjectMember::class)->handle($member, $this->endsOn === '' ? null : $this->endsOn);

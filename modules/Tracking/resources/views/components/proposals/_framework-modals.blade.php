@@ -1,7 +1,9 @@
-{{-- The framework box's dialogs: Mark as done, assumption, and the shared result/indicator/risk forms. --}}
+{{-- The framework box's dialogs: Mark as done, assumption, and the shared result/indicator/risk forms (risk form: components/risks/form-modal). --}}
 @php
     $openChecks = \Modules\Tracking\Support\FrameworkChecks::open($checks);
 @endphp
+
+@include('tracking::pages.indicators._index-reading-modal')
 
 <x-ui.modal wire:model="showDoneModal" size="sm" submit="markDone" :title="$openChecks === [] ? __('proposals.framework.done_title_ready') : trans_choice('proposals.framework.done_title_left', count($openChecks), ['count' => count($openChecks)])">
     @if ($showDoneModal)
@@ -53,11 +55,20 @@
     </x-slot:actions>
 </x-ui.modal>
 
-@include('tracking::components.proposals._logframe-risks-drawer')
+<x-tracking::risks.form-modal
+    show="showRiskModal"
+    form="riskForm"
+    submit="saveRisk"
+    close="closeRiskForm"
+    :open="$showRiskModal"
+    :editing="$editingRiskId !== null"
+    :suggestions="$this->riskSuggestions"
+/>
 
 @include('tracking::pages.results._index-result-modal')
 
 <livewire:indicators.quick-form :key="'logframe-indicator-form-'.$proposalId" />
+<livewire:targets.framework-form :proposal-id="$proposalId" :open-on-load="request()->boolean('newTarget')" :initial-indicator-id="request()->integer('targetIndicator') ?: null" :key="'logframe-target-form-'.$proposalId" />
 
 @if ($canCreate)
     @include('tracking::components.proposals._logframe-copy-modal')
@@ -94,11 +105,15 @@
                 <span class="text-ink-muted">· {{ $targetIndicator['target'] === null ? __('proposals.framework.no_target_yet') : __('proposals.framework.indicator_target_is', ['target' => rtrim(rtrim(number_format($targetIndicator['target'], 2, '.', ''), '0'), '.'), 'unit' => $targetIndicator['unit'] ?? '']) }}</span>
             </p>
 
-            @if (! $targetIndicator['linked'])
+            @if (! $targetIndicator['linked'] && ! $this->canLinkCentreTargetIndicator)
                 <p class="text-sm text-status-critical-text" data-test="centre-targets-not-linked">{{ __('targets.cell_indicator_not_linked') }}</p>
             @elseif ($targetRows === [])
                 <p class="text-sm" data-test="centre-targets-none">{{ __('proposals.framework.centre_targets_no_projects') }}</p>
             @else
+                @if (! $targetIndicator['linked'])
+                    <p class="text-sm text-secondary-medium dark:text-ink-muted" data-test="centre-targets-links-library">{{ __('proposals.framework.centre_targets_links_library') }}</p>
+                @endif
+
                 <x-ui.form-select wire:model="centreTargetsPeriod" :label="__('proposals.framework.centre_targets_period')" required data-test="centre-targets-period">
                     @foreach (\Modules\Tracking\Enums\Period::cases() as $period)
                         <option value="{{ $period->value }}">{{ $period->label() }}</option>

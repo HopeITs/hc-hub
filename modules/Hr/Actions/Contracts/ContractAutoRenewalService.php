@@ -152,6 +152,8 @@ class ContractAutoRenewalService
                 'terminated_at' => null,
                 'termination_reason_id' => null,
                 'reason_of_termination' => null,
+                'leave_notice_at' => null,
+                'leave_carry_over' => null,
                 'is_active' => true,
                 'auto_renew' => true,
             ]);

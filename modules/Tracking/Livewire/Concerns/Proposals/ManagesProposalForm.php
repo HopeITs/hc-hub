@@ -27,7 +27,6 @@ use Modules\Tracking\Actions\Proposals\SaveProposalFile;
 use Modules\Tracking\Enums\ProposalKind;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Donor;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;

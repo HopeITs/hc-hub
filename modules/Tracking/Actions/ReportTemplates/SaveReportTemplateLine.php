@@ -17,21 +17,28 @@ use Modules\Tracking\Enums\ReportTemplateLineStatus;
 use Modules\Tracking\Models\EvidenceType;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\ReportTemplateLine;
+use Modules\Tracking\Support\MonthlyReportLineBuilder;
 use Throwable;
 
 /**
  * MEAL edits one line of a project's report template (contracts.md §12.4):
- * its schedule, who enters it, the required evidence types and the fixed
- * denominator. Works on `pending` and `confirmed` lines; a `retired` line is
- * stale. Status, dates and the target never change here.
+ * its schedule, who enters it and the fixed denominator, and, only when
+ * `evidence_type_ids` is passed, the required evidence types (the template
+ * page no longer passes it, so a save there keeps them). Works on `pending`
+ * and `confirmed` lines; a `retired` line is stale. Status, dates and the
+ * target never change here.
  *
- * A change to a confirmed line saves immediately and applies only to monthly
- * reports still in `draft` (T17's Refresh Lines); submitted and validated
- * reports keep what they were built with. `expected_updated_at` is the line's
- * `updated_at` as the editor read it; any other value is stale.
+ * A change to a confirmed line saves immediately and applies at once to the
+ * template's monthly reports still in `draft` whose month has started
+ * (MonthlyReportLineBuilder::reconcileStartedDrafts(): who enters each line,
+ * the fixed denominators and the fixed-ratio figures on them); submitted and
+ * validated reports keep what they were built with. `expected_updated_at` is
+ * the line's `updated_at` as the editor read it; any other value is stale.
  */
 final class SaveReportTemplateLine
 {
+    public function __construct(private MonthlyReportLineBuilder $builder) {}
+
     /**
      * @param  array{schedule?: mixed, schedule_months?: mixed, once_after_months?: mixed, entered_by?: mixed, evidence_type_ids?: mixed, fixed_denominator?: mixed, expected_updated_at?: mixed}  $input
      *
@@ -74,7 +81,13 @@ final class SaveReportTemplateLine
                 'fixed_denominator' => $validated['fixed_denominator'] === null ? null : (int) $validated['fixed_denominator'],
             ])->save();
 
-            $line->evidenceTypes()->sync(array_values(array_unique(array_map(intval(...), $validated['evidence_type_ids']))));
+            if (array_key_exists('evidence_type_ids', $input)) {
+                $line->evidenceTypes()->sync(array_values(array_unique(array_map(intval(...), $validated['evidence_type_ids']))));
+            }
+
+            if ($line->status === ReportTemplateLineStatus::Confirmed) {
+                $this->builder->reconcileStartedDrafts($template);
+            }
 
             return $line;
         });

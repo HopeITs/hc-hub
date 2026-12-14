@@ -3,6 +3,9 @@
 return [
 
     'ui' => [
+        'message_in_chat' => 'Message in chat',
+        'message_person' => 'Message',
+        'message_person_named' => 'Message :name in chat',
         'chats' => 'Chats',
         'unread_chats' => '{1} 1 chat with unread messages|[2,*] :count chats with unread messages',
         'new_chat' => 'New chat',

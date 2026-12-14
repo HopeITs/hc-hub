@@ -6,10 +6,10 @@ namespace Modules\Hr\Http\Controllers\Employees;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Modules\Hr\Models\Folder;
 use Modules\Hr\Support\Employees\HrMedia;
 use Modules\Hr\Support\Employees\OfficePreview;
+use Modules\Hr\Support\Files\HrFiles;
 use stdClass;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -31,13 +31,11 @@ class ArchiveFileController extends Controller
         $extension = HrMedia::extension($file);
 
         if (in_array($extension, OfficePreview::EXTENSIONS, true)) {
-            $path = HrMedia::path($file);
-            $disk = Storage::disk('hr');
-            $path = $path !== null && $disk->exists($path) ? $disk->path($path) : null;
+            $preview = HrFiles::withLocalPath($file, fn (string $path): array => $office->read($path, $extension));
 
             return response()->view('hr::print.archives.office-preview', [
                 'name' => (string) $file->name,
-                'preview' => $path === null ? ['available' => false] : $office->read($path, $extension),
+                'preview' => $preview ?? ['available' => false],
                 'downloadUrl' => Gate::allows('archives.download') ? route('hr.archives.files.download', $file->id) : null,
             ])->withHeaders([
                 'X-Content-Type-Options' => 'nosniff',

@@ -320,7 +320,7 @@ return [
         'full' => 'Fully received',
         'partly' => 'Partly received',
         'none' => 'Nothing yet',
-        'overdue' => 'Overdue tranche',
+        'overdue' => 'Overdue transfer',
     ],
     'tranche_state' => [
         'late' => 'Late since :date',
@@ -429,7 +429,7 @@ return [
         ],
         'coming' => [
             'title' => 'My agenda',
-            'description' => 'Every dated thing that involves you — your tasks, report deadlines, tranches — by day, with a 14-day load strip.',
+            'description' => 'Every dated thing that involves you — your tasks, report deadlines, transfers — by day, with a 14-day load strip.',
             'empty' => 'Nothing has a date in the next six weeks.',
             'locked' => 'Your role does not open the calendar.',
         ],
@@ -459,6 +459,12 @@ return [
             'title' => 'Monthly reports',
             'description' => 'Which project has not submitted or not had validated which month. Click a legend state to see only it.',
             'locked' => 'Your role does not open monthly reports.',
+        ],
+        'tracker' => [
+            'title' => 'Report Tracker',
+            'description' => 'Monthly reports, your reporting duties and donor reports: what waits on you and what is late. Click a door to open it.',
+            'empty' => 'No reports are open.',
+            'locked' => 'Your role does not open reports.',
         ],
         'validate' => [
             'title' => 'To validate',

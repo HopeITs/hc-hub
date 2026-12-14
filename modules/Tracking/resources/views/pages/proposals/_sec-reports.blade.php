@@ -59,7 +59,7 @@
                 <span class="pp-lrow-s">
                     <a href="{{ route('reports.show', $report) }}" wire:navigate dir="auto"><b>{{ $report->planIndicator->indicator->name }}</b></a>
                     <span class="pp-small">
-                        <span dir="auto">{{ $report->planIndicator->project?->name ?? __('common.organisation_wide') }}</span> ·
+                        <span dir="auto">{{ \Modules\Tracking\Models\PlanIndicator::placeLabels([$report->planIndicator])[$report->plan_indicator_id] ?? __('common.organisation_wide') }}</span> ·
                         @if ($isOwed)
                             {{ __('proposals.sections.due_on', ['date' => $report->planned_date->translatedFormat(__('formats.date'))]) }}
                             @if ($isLate)
@@ -87,14 +87,6 @@
                 </x-button>
             </div>
         @endif
-    </div>
-@endif
-
-@if ($this->targets->isNotEmpty())
-    <div>
-        <a href="{{ route('reports.index', ['create' => 1]) }}" wire:navigate class="pp-btn pp-btn-sm">
-            <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ __('proposals.record_a_report') }}
-        </a>
     </div>
 @endif
 

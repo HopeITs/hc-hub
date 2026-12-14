@@ -24,14 +24,15 @@ use Modules\Tracking\Models\Risk;
  * shaped for the three layouts (Results chain, Matrix, Activity board).
  *
  * Builds on BuildsResultsFramework::allResults() (results with indicators,
- * targets and reports) and adds risks, assumptions and the activities'
- * statuses in three more queries. Nothing here queries per row.
+ * targets and reports) and adds assumptions, the activities' statuses and
+ * the logframe risk count (risks sit on the whole framework, not a result). Nothing here queries per row.
  *
  * @phpstan-type IndicatorRow array{id: int, name: string, unit: string|null, target: float|null, actual: float|null, percent: float|null, frequency: string, centres: list<array{name: string, target: float}>, unreported: bool}
  * @phpstan-type ActivityRow array{id: int, name: string, parent: int|null, mode: string, starts: CarbonImmutable|null, ends: CarbonImmutable|null, status: string, indicators: list<IndicatorRow>}
  *
  * @property-read Collection<int, Result> $allResults  #[Computed] allResults()
- * @property-read array{results: array<int, array<string, mixed>>, activities: array<int, ActivityRow>, roots: list<int>, children: array<int, list<int>>, counts: array<string, int>} $framework  #[Computed] framework()
+ * @property-read list<array{locationId: int, label: string}> $centreTargetRows  #[Computed] centreTargetRows() (EditsCentreTargets)
+ * @property-read array{results: array<int, array<string, mixed>>, activities: array<int, array<string, mixed>>, roots: list<int>, children: array<int, list<int>>, counts: array<string, int>} $framework  #[Computed] framework()
  */
 trait ReadsProposalFramework
 {
@@ -48,7 +49,6 @@ trait ReadsProposalFramework
         $all = $this->allResults;
         $ids = $all->pluck('id')->all();
 
-        $risks = Risk::query()->select(['id', 'name', 'result_id', 'happened', 'likelihood', 'severity'])->where('proposal_id', $this->proposalId)->orderBy('id')->get()->groupBy('result_id');
         $assumptions = Assumption::query()->where('proposal_id', $this->proposalId)->orderBy('id')->get()->groupBy('result_id');
         $statuses = ProjectActivityStatus::query()->whereIn('result_id', $ids)->get(['result_id', 'status'])->groupBy('result_id');
 
@@ -77,9 +77,6 @@ trait ReadsProposalFramework
                 'parent' => $result->parent_id,
                 'statement' => $result->statement,
                 'indicators' => $indicators,
-                'risks' => ($risks->get($result->id) ?? collect())->map(fn (Risk $risk): array => [
-                    'id' => $risk->id, 'name' => $risk->name, 'happened' => $risk->happened, 'likelihood' => $risk->likelihood, 'severity' => $risk->severity,
-                ])->values()->all(),
                 'assumptions' => ($assumptions->get($result->id) ?? collect())->map(fn (Assumption $assumption): array => [
                     'id' => $assumption->id, 'statement' => $assumption->statement, 'status' => $assumption->status,
                 ])->values()->all(),
@@ -97,7 +94,7 @@ trait ReadsProposalFramework
             $results[$id]['issues'] = $this->issuesOf($result, $activities);
         }
 
-        $counts['risks'] = $risks->flatten()->count();
+        $counts['risks'] = Risk::query()->onLogframeOf($this->proposalId)->count();
         $counts['assumptions'] = $assumptions->flatten()->count();
 
         // A result whose parent is not in this framework is shown as a root.
@@ -118,15 +115,35 @@ trait ReadsProposalFramework
             'name' => $indicator->name,
             'unit' => $indicator->unit,
             'target' => $indicator->target === null ? null : (float) $indicator->target,
-            'actual' => $indicator->progress->last()?->value === null ? null : (float) $indicator->progress->last()->value,
+            'actual' => $indicator->latestValue(),
             'percent' => $indicator->percentAchieved(),
             'frequency' => $indicator->frequency->label(),
-            'centres' => array_values($proposalTargets
-                ->filter(fn (PlanIndicator $target): bool => $target->center_id !== null)
-                ->map(fn (PlanIndicator $target): array => ['name' => Center::remembered($target->center_id)->name ?? '#'.$target->center_id, 'target' => (float) $target->target])
-                ->all()),
+            'committedTargets' => $proposalTargets->map(fn (PlanIndicator $target): array => [
+                'id' => $target->id,
+                'value' => (float) $target->target,
+                'deletable' => $target->reports->isEmpty(),
+            ])->values()->all(),
+            'centres' => $proposalTargets
+                ->map(fn (PlanIndicator $target): array => ['name' => $this->targetPlaceName($target), 'target' => (float) $target->target])
+                ->values()->all(),
             'unreported' => $proposalTargets->isNotEmpty() && $proposalTargets->every(fn (PlanIndicator $target): bool => $target->reports->isEmpty()),
         ];
+    }
+
+    /**
+     * Where a proposal target reports: its location row as the Centre
+     * targets dialog names it (field work and shared centres included),
+     * else its own centre for a target with no row.
+     */
+    private function targetPlaceName(PlanIndicator $target): string
+    {
+        $row = collect($this->centreTargetRows)->firstWhere('locationId', $target->proposal_location_id);
+
+        if ($row !== null) {
+            return $row['label'];
+        }
+
+        return $target->center_id === null ? __('targets.column_center_not_set') : (Center::remembered($target->center_id)?->name ?? '#'.$target->center_id);
     }
 
     /**
@@ -182,12 +199,6 @@ trait ReadsProposalFramework
 
         if ($late > 0) {
             $issues[] = trans_choice('proposals.framework.issue_late', $late, ['count' => $late]);
-        }
-
-        $happened = count(array_filter($result['risks'], fn (array $risk): bool => $risk['happened']));
-
-        if ($happened > 0) {
-            $issues[] = trans_choice('proposals.framework.issue_risks_happened', $happened, ['count' => $happened]);
         }
 
         $atRisk = count(array_filter($result['assumptions'], fn (array $assumption): bool => $assumption['status'] !== AssumptionStatus::Holds));

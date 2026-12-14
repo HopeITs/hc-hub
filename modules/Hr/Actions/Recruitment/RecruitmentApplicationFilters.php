@@ -12,13 +12,14 @@ use Modules\Hr\Enums\RecruitmentApplicationStatus;
 use Modules\Hr\Enums\RecruitmentEvaluationRecommendation;
 use Modules\Hr\Enums\RecruitmentFileScanStatus;
 use Modules\Hr\Models\HiringCampaign;
+use Modules\Hr\Models\RecruitmentAiScreening;
 use Modules\Hr\Models\RecruitmentApplicant;
 use Modules\Hr\Models\RecruitmentApplicantFile;
 use Modules\Hr\Models\RecruitmentApplication;
-use Modules\Hr\Models\RecruitmentApplicationEndorsement;
 use Modules\Hr\Models\RecruitmentApplicationFlag;
 use Modules\Hr\Models\RecruitmentRequest;
 use Modules\Hr\Models\RecruitmentTag;
+use Modules\Hr\Support\Recruitment\Access;
 use Throwable;
 
 /**
@@ -54,9 +55,11 @@ class RecruitmentApplicationFilters
 
     public const MATCH_UNSCORED = 'unscored';
 
+    public const AI_NONE = 'none';
+
     /**
      * @param  array<string, mixed>  $filters  campaign, status, city, tag, source, cv,
-     *                                         previous, endorsement_group, evaluation, match,
+     *                                         previous, ai_suggestion, evaluation, match,
      *                                         submitted_from, submitted_to, search
      * @return Builder<RecruitmentApplication>
      */
@@ -73,8 +76,10 @@ class RecruitmentApplicationFilters
         $this->source($query, $filters['source'] ?? null);
         $this->cv($query, $filters['cv'] ?? null);
         $this->previousApplicant($query, $filters['previous'] ?? null);
-        $this->endorsementGroup($query, $filters['endorsement_group'] ?? null);
-        $this->evaluationRecommendation($query, $filters['evaluation'] ?? null);
+        $this->aiSuggestion($query, $filters['ai_suggestion'] ?? null);
+        if (Access::hasActivePermission($user, 'recruitment-applicants.view-evaluations')) {
+            $this->evaluationRecommendation($query, $filters['evaluation'] ?? null);
+        }
         $this->matchScore($query, $filters['match'] ?? null);
         $this->submittedBetween($query, $filters['submitted_from'] ?? null, $filters['submitted_to'] ?? null);
         $this->search($query, $filters['search'] ?? null);
@@ -125,11 +130,8 @@ class RecruitmentApplicationFilters
             return $query;
         }
 
-        return $query->whereIn($query->qualifyColumn('campaign_id'), HiringCampaign::query()
-            ->select('hiring_campaigns.id')
-            ->join('vacancies', 'vacancies.id', '=', 'hiring_campaigns.vacancy_id')
-            ->join('recruitment_requests', 'recruitment_requests.id', '=', 'vacancies.created_from_request_id')
-            ->whereIn('recruitment_requests.scope_city_id', $ids));
+        return $query->whereIn($query->qualifyColumn('campaign_id'), $this->campaignsInCities(HiringCampaign::query(), $ids)
+            ->select('hiring_campaigns.id'));
     }
 
     /**
@@ -264,16 +266,36 @@ class RecruitmentApplicationFilters
     }
 
     /**
-     * Applications with at least one active reviewer recommendation of the
-     * selected value, or with no active evaluation at all. Conflicting
-     * reviewers remain visible under each recommendation they submitted.
+     * What the AI screening suggested, or 'none' for an application with no
+     * completed screening. It narrows a list; the suggestion itself changes
+     * nothing until a person accepts it.
      *
      * @param  Builder<RecruitmentApplication>  $query
      * @return Builder<RecruitmentApplication>
      */
+    public function aiSuggestion(Builder $query, mixed $value): Builder
+    {
+        if (! is_string($value) || ! in_array($value, [...RecruitmentAiScreening::SUGGESTIONS, self::AI_NONE], true)) {
+            return $query;
+        }
+
+        $screenings = DB::table('recruitment_ai_screenings')
+            ->selectRaw('1')
+            ->whereColumn('recruitment_ai_screenings.application_id', $query->qualifyColumn('id'))
+            ->where('recruitment_ai_screenings.status', RecruitmentAiScreening::COMPLETED);
+
+        return $value === self::AI_NONE
+            ? $query->whereNotExists($screenings)
+            : $query->whereExists($screenings->where('recruitment_ai_screenings.suggestion', $value));
+    }
+
+    /**
+     * Match M6 indicator marks from active evaluations and application flags.
+     * Historical recommendation values remain valid for existing filter links.
+     */
     public function evaluationRecommendation(Builder $query, mixed $value): Builder
     {
-        $allowed = [...RecruitmentEvaluationRecommendation::values(), 'none'];
+        $allowed = [...RecruitmentEvaluationRecommendation::values(), 'green', 'red', 'general_red', 'none'];
 
         if (! is_string($value) || ! in_array($value, $allowed, true)) {
             return $query;
@@ -281,11 +303,52 @@ class RecruitmentApplicationFilters
 
         $evaluations = $this->activeEvaluations($query);
 
-        if ($value === 'none') {
-            return $query->whereNotExists($evaluations);
+        if (in_array($value, RecruitmentEvaluationRecommendation::values(), true)) {
+            return $query->whereExists($evaluations->where('evaluations.recommendation', $value));
         }
 
-        return $query->whereExists($evaluations->where('evaluations.recommendation', $value));
+        $flags = DB::table('recruitment_application_flags as evaluation_flags')
+            ->selectRaw('1')
+            ->whereColumn('evaluation_flags.application_id', $query->qualifyColumn('id'))
+            ->whereNotNull('evaluation_flags.indicator_snapshot');
+
+        $marks = $value === 'none' ? RecruitmentApplicationFlag::types() : [$value === 'general_red' ? 'red' : $value];
+        $flags->whereIn('evaluation_flags.type', $marks);
+        if ($value === 'general_red') {
+            $flags->where('evaluation_flags.indicator_snapshot->scope', 'general');
+        }
+
+        $grammar = $evaluations->getGrammar();
+        $indicatorAnswers = $grammar->wrap('evaluations.indicator_answers');
+
+        if ($query->getConnection()->getDriverName() === 'sqlite') {
+            $answerAlias = $grammar->wrapTable('answers');
+            $evaluations->whereExists(function (QueryBuilder $answers) use ($marks, $value, $indicatorAnswers, $answerAlias): void {
+                $answers->selectRaw('1')
+                    ->fromRaw("json_each({$indicatorAnswers}) as {$answerAlias}")
+                    ->whereIn('answers.value->mark', $marks);
+                if ($value === 'general_red') {
+                    $answers->where('answers.value->scope', 'general');
+                }
+            });
+        } else {
+            $evaluations->where(function (QueryBuilder $matches) use ($marks, $value, $indicatorAnswers): void {
+                foreach ($marks as $mark) {
+                    $answer = ['mark' => $mark];
+                    if ($value === 'general_red') {
+                        $answer['scope'] = 'general';
+                    }
+
+                    $matches->orWhereRaw("json_contains(json_extract({$indicatorAnswers}, '$.*'), ?) = 1", [json_encode($answer, JSON_THROW_ON_ERROR)]);
+                }
+            });
+        }
+
+        if ($value === 'none') {
+            return $query->whereNotExists($evaluations)->whereNotExists($flags);
+        }
+
+        return $query->where(fn (Builder $applications) => $applications->whereExists($evaluations)->orWhereExists($flags));
     }
 
     /**
@@ -335,28 +398,42 @@ class RecruitmentApplicationFilters
     // --------------------------------------------
 
     /** @return array<int, string> */
-    public function campaignOptions(User $user): array
+    public function campaignOptions(User $user, mixed $city = null): array
     {
-        return HiringCampaign::query()
-            ->whereIn('id', RecruitmentApplication::query()
-                ->profileVisibleTo($user)
-                ->select('campaign_id'))
+        $query = HiringCampaign::query()
+            ->where(fn (Builder $query) => $query
+                ->whereIn('id', RecruitmentApplication::query()
+                    ->profileVisibleTo($user)
+                    ->select('campaign_id'))
+                // M5: candidates of an interviews-only campaign are added on
+                // this list, so it is listed before it has any.
+                ->orWhere(fn (Builder $query) => $query
+                    ->where('link_mode', HiringCampaign::NO_APPLICATION)
+                    ->visibleTo($user)));
+        $cityIds = $this->ids($city);
+        if ($cityIds !== []) {
+            $this->campaignsInCities($query, $cityIds);
+        }
+
+        $showGovernorate = count($cityIds) !== 1;
+
+        return $query
             ->with('vacancy.position')
+            ->when($showGovernorate, fn (Builder $campaigns) => $campaigns->with('vacancy.createdFromRequest.scopeCity'))
             ->latest('id')
             ->get()
-            ->mapWithKeys(fn (HiringCampaign $campaign): array => [
-                $campaign->getKey() => __('hr_recruitment.applicant_ui.campaign_number', ['number' => $campaign->getKey()])
-                    .' · '.($campaign->vacancy?->position->title ?? '—')
-                    .($campaign->starts_at ? ' · '.$campaign->starts_at->format('Y-m-d') : ''),
-            ])
+            ->mapWithKeys(function (HiringCampaign $campaign) use ($showGovernorate): array {
+                $city = $showGovernorate ? $campaign->vacancy?->createdFromRequest?->scopeCity : null;
+                $label = __('hr_recruitment.applicant_ui.campaign_number', ['number' => $campaign->getKey()])
+                    .' · '.($campaign->vacancy?->position->title ?? '—');
+
+                return [$campaign->getKey() => $label
+                    .($city ? ' · '.($city->name ?? $city->slug) : '')];
+            })
             ->all();
     }
 
-    /**
-     * Governorates the user has at least one visible request in.
-     *
-     * @return array<int, string>
-     */
+    /** Governorates the user has at least one visible request in. */
     public function cityOptions(User $user): array
     {
         return City::query()
@@ -433,6 +510,17 @@ class RecruitmentApplicationFilters
             ->all();
     }
 
+    /** @return array<string, string> */
+    public function aiSuggestionOptions(): array
+    {
+        return collect(RecruitmentAiScreening::SUGGESTIONS)
+            ->mapWithKeys(fn (string $suggestion): array => [
+                $suggestion => __('hr_recruitment.applicant_ui.ai_screening.suggestions.'.$suggestion),
+            ])
+            ->put(self::AI_NONE, __('hr_recruitment.applicant_ui.ai_screening.filter_none'))
+            ->all();
+    }
+
     /** @return array<int, string> */
     public function previousOptions(): array
     {
@@ -443,29 +531,15 @@ class RecruitmentApplicationFilters
     }
 
     /** @return array<string, string> */
-    public function endorsementGroupOptions(): array
-    {
-        return [
-            'preferred' => __('hr_recruitment.applicant_ui.endorsement.group_preferred'),
-            'alternative' => __('hr_recruitment.applicant_ui.endorsement.group_alternative'),
-            'unvoted' => __('hr_recruitment.applicant_ui.endorsement.group_unvoted'),
-        ];
-    }
-
-    /** @return array<string, string> */
     public function evaluationRecommendationOptions(): array
     {
-        return collect(RecruitmentEvaluationRecommendation::values())
-            ->mapWithKeys(fn (string $recommendation): array => [
-                $recommendation => __('hr_recruitment.applicant_ui.evaluations.recommendations.'.$recommendation),
+        return collect(['green', 'red', 'general_red'])
+            ->mapWithKeys(fn (string $indicator): array => [
+                $indicator => __('hr_recruitment.applicant_ui.dashboard.'.$indicator),
             ])
-            ->put('none', __('hr_recruitment.applicant_ui.dashboard.not_evaluated'))
+            ->put('none', __('hr_recruitment.applicant_ui.dashboard.no_marked_indicators'))
             ->all();
     }
-
-    // --------------------------------------------
-    // Internals
-    // --------------------------------------------
 
     /**
      * Did this applicant apply to anything before this application — in any
@@ -489,30 +563,10 @@ class RecruitmentApplicationFilters
             ->limit(1);
     }
 
-    /**
-     * Filter by endorsement group: 'preferred' (HR + manager), 'alternative'
-     * (one side only), 'unvoted' (neither side).
-     *
-     * Uses a distinct-role subquery so two HR votes never count as preferred.
-     *
-     * @param  Builder<RecruitmentApplication>  $query
-     * @return Builder<RecruitmentApplication>
-     */
-    public function endorsementGroup(Builder $query, mixed $group): Builder
+    /** @param list<int> $cityIds */
+    private function campaignsInCities(Builder $query, array $cityIds): Builder
     {
-        if (! in_array($group, ['preferred', 'alternative', 'unvoted'], true)) {
-            return $query;
-        }
-
-        $voted = fn () => RecruitmentApplicationEndorsement::query()
-            ->select('application_id')
-            ->groupBy('application_id');
-
-        return match ($group) {
-            'preferred' => $query->whereIn($query->qualifyColumn('id'), $voted()->havingRaw('count(distinct voter_role) >= 2')),
-            'alternative' => $query->whereIn($query->qualifyColumn('id'), $voted()->havingRaw('count(distinct voter_role) = 1')),
-            'unvoted' => $query->whereNotIn($query->qualifyColumn('id'), $voted()),
-        };
+        return $query->whereHas('vacancy.createdFromRequest', fn (Builder $request) => $request->whereIn('scope_city_id', $cityIds));
     }
 
     /**

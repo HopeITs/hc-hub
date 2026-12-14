@@ -56,6 +56,18 @@ class HiringCampaignPolicy
         return Access::hasActivePermission($user, 'recruitment-campaigns.manage') && $this->inScope($user, $campaign);
     }
 
+    /**
+     * M5: add a candidate by hand to a campaign with no application stage.
+     * Applicant data, so the applicant permissions (as for invitations),
+     * within the campaign's scope; the mode and the window are the service's.
+     */
+    public function addCandidate(User $user, HiringCampaign $campaign): bool
+    {
+        return Access::hasActivePermission($user, 'recruitment-applicants.manage')
+            && Access::hasActivePermission($user, 'recruitment-applicants.view')
+            && $this->inScope($user, $campaign);
+    }
+
     private function inScope(User $user, HiringCampaign $campaign): bool
     {
         $request = $campaign->vacancy()->with('createdFromRequest')->first()?->createdFromRequest;

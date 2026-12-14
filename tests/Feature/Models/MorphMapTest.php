@@ -7,7 +7,9 @@ use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\Hr\Models\AttendanceMonth;
 use Modules\Hr\Models\Contract;
+use Modules\Hr\Models\ContractAmendment;
 use Modules\Hr\Models\Course;
 use Modules\Hr\Models\Department as HrDepartment;
 use Modules\Hr\Models\Education;
@@ -17,6 +19,8 @@ use Modules\Hr\Models\Folder;
 use Modules\Hr\Models\LeaveRequest;
 use Modules\Hr\Models\News;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Models\RecruitmentInterview;
+use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\MediaRequests\Models\MediaAssistantLesson;
 use Modules\MediaRequests\Models\MediaAssistantLog;
 use Modules\MediaRequests\Models\MediaPackFile;
@@ -33,7 +37,6 @@ use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
@@ -51,10 +54,14 @@ use Modules\Tracking\Models\TransfersTracking;
 
 test('the morph map registers exactly the target sources, task sources, media owners, the permission model side and the activity subjects', function () {
     expect(Relation::morphMap())->toBe([
+        // HR file owners (HrServiceProvider::registerFileOwners), for the encrypted copies.
+        'contract_amendment' => ContractAmendment::class,
+        'attendance_month' => AttendanceMonth::class,
+        'recruitment_interview' => RecruitmentInterview::class,
+        'recruitment_job_offer' => RecruitmentJobOffer::class,
         'annual_plan' => AnnualPlan::class,
         'proposal' => Proposal::class,
         'proposal_status_note' => ProposalStatusNote::class,
-        'project' => Project::class,
         'program' => Program::class,
         'department' => HrDepartment::class,
         'user' => User::class,
@@ -103,7 +110,6 @@ test('the morph map is enforced so an unmapped model has no morph class', functi
     expect(Relation::requiresMorphMap())->toBeTrue()
         ->and((new AnnualPlan)->getMorphClass())->toBe('annual_plan')
         ->and((new Proposal)->getMorphClass())->toBe('proposal')
-        ->and((new Project)->getMorphClass())->toBe('project')
         ->and((new Program)->getMorphClass())->toBe('program')
         ->and((new HrDepartment)->getMorphClass())->toBe('department')
         ->and((new User)->getMorphClass())->toBe('user')

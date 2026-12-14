@@ -8,13 +8,11 @@ use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Result;
 
 beforeEach(function () {
     $this->program = Program::factory()->create();
-    $this->project = Project::factory()->create(['program_id' => $this->program->id]);
     $this->plan = AnnualPlan::factory()->create(['program_id' => $this->program->id, 'year' => 2026]);
 });
 
@@ -36,7 +34,6 @@ function resultsTabIndicator(Result $result, string $name, ?float $achieved): In
     if ($achieved !== null) {
         $target = PlanIndicator::factory()->create([
             'source_id' => test()->plan->id,
-            'project_id' => test()->project->id,
             'indicator_id' => $indicator->id,
             'target' => 10,
         ]);

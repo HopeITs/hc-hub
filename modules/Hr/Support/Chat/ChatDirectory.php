@@ -100,6 +100,37 @@ class ChatDirectory
             ->values();
     }
 
+    /**
+     * Who a "Message" button is offered for (x-hr::chat.message-button): an
+     * active employee with an account, the same people the new-chat picker
+     * lists. Keyed by employee id; one query per request however many people
+     * a page shows.
+     *
+     * @return array<int, int> employee id => user id
+     */
+    public static function messageableEmployees(): array
+    {
+        return once(fn (): array => User::query()
+            ->whereNotNull('employee_id')
+            ->whereHas('employee', fn (Builder $employee) => $employee->where('is_active', true))
+            ->orderBy('id')
+            ->pluck('id', 'employee_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all());
+    }
+
+    /**
+     * Whether a "Message" button for this employee is offered to the viewer.
+     */
+    public static function canMessage(?User $viewer, int $employeeId): bool
+    {
+        return (bool) config('chat.enabled')
+            && $viewer !== null
+            && $employeeId > 0
+            && (int) $viewer->employee_id !== $employeeId
+            && isset(self::messageableEmployees()[$employeeId]);
+    }
+
     public function nameOf(?User $user): string
     {
         $name = trim((string) $user?->employee?->name);

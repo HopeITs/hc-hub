@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Tracking\Enums\NarrativeQuestionFrequency;
+use Modules\Tracking\Enums\QuestionResponder;
 
 /**
  * A question in the org-wide narrative bank (contracts.md §12.4, D-43),
@@ -27,12 +28,13 @@ use Modules\Tracking\Enums\NarrativeQuestionFrequency;
  * @property string $text_ar
  * @property string|null $text_en
  * @property NarrativeQuestionFrequency $frequency
+ * @property QuestionResponder $answered_by
  * @property bool $is_active
  * @property int $sort_order
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['text_ar', 'text_en', 'frequency'])]
+#[Fillable(['text_ar', 'text_en', 'frequency', 'answered_by'])]
 class NarrativeQuestion extends Model
 {
     /** @use HasFactory<NarrativeQuestionFactory> */
@@ -46,6 +48,7 @@ class NarrativeQuestion extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'answered_by' => 'center',
         'is_active' => true,
         'sort_order' => 0,
     ];
@@ -57,6 +60,7 @@ class NarrativeQuestion extends Model
     {
         return [
             'frequency' => NarrativeQuestionFrequency::class,
+            'answered_by' => QuestionResponder::class,
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

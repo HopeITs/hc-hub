@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentEvaluationIndicator;
+use Modules\Hr\Support\Recruitment\NoApplicationPosts;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
 
 /**
@@ -32,15 +33,8 @@ class RecruitmentEvaluationIndicators
             $scopes[] = 'department';
         }
 
-        $titles = array_map(
-            $this->normalizeTitle(...),
-            RecruitmentConfig::get('recruitment.no_application_position_titles', ['Center Keeper', 'مدبرة مركز']),
-        );
-
-        if (array_intersect($titles, [
-            $this->normalizeTitle($position->title_en),
-            $this->normalizeTitle($position->title_ar),
-        ]) !== []) {
+        // M5 defines the list and how titles compare (diacritics included).
+        if (NoApplicationPosts::includes($position)) {
             $scopes[] = 'position_title';
         }
 
@@ -68,10 +62,5 @@ class RecruitmentEvaluationIndicators
         $position = $positionId === null ? null : Position::query()->with('jobLevel')->find($positionId);
 
         return $position === null ? new Collection : $this->forPosition($position);
-    }
-
-    private function normalizeTitle(?string $title): string
-    {
-        return mb_strtolower(trim((string) $title));
     }
 }

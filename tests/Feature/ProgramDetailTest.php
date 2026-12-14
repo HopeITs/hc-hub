@@ -268,6 +268,18 @@ test('program detail renders a program with nothing attached', function () {
         ->assertSeeText('No projects yet');
 });
 
+test('the monthly reports figure opens the program\'s matrix for combined readers and its Report Tracker month for everyone else', function () {
+    $program = Program::factory()->create();
+    $month = now()->subMonthNoOverflow()->format('Y-m');
+    $figureLink = fn (string $url): string => '/href="'.preg_quote(e($url), '/').'"[^>]*data-program-reports/';
+    $page = fn (User $user): string => Livewire::actingAs($user)->test('tracking::programs.show', ['program' => $program])->html();
+
+    expect($page(User::factory()->role('General Manager')->create()))
+        ->toMatch($figureLink(route('reports.monthly-matrix', ['program' => $program->id])))
+        ->and($page(User::factory()->role('Team Member')->create()))
+        ->toMatch($figureLink(route('active-reports.index', ['kind' => 'monthly', 'program' => $program->id, 'from' => $month, 'to' => $month])));
+});
+
 test('program detail links each annual plan year to its plan', function () {
     $program = Program::factory()->create();
     $plan = AnnualPlan::factory()->create(['program_id' => $program->id, 'year' => 2026]);
@@ -282,7 +294,7 @@ test('MEAL sets the program donor attribution and it is logged', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $program = Program::factory()->create();
 
-    Livewire::actingAs(User::factory()->role('MEAL')->create())
+    Livewire::actingAs(mealManager())
         ->test('tracking::programs.show', ['program' => $program])
         ->assertSeeText(__('programs.donor_attribution'))
         ->call('setDonorAttribution', 'split')
@@ -299,6 +311,18 @@ test('only report-templates.manage holders set the donor attribution', function 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::programs.show', ['program' => $program])
         ->assertSeeText(DonorAttribution::Shared->label())
+        ->call('setDonorAttribution', 'split')
+        ->assertForbidden();
+
+    expect(DB::table('programs')->where('id', $program->id)->value('donor_attribution'))->toBe('shared');
+});
+
+test('a MEAL officer who is not the MEAL Manager cannot post the donor attribution', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    $program = Program::factory()->create();
+
+    Livewire::actingAs(User::factory()->role('MEAL')->create())
+        ->test('tracking::programs.show', ['program' => $program])
         ->call('setDonorAttribution', 'split')
         ->assertForbidden();
 

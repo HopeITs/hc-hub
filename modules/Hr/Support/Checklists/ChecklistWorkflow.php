@@ -171,6 +171,37 @@ final class ChecklistWorkflow
     }
 
     /**
+     * The person meant to take an item back left: whoever holds their
+     * position now receives it (SeatSuccession). Null when nothing changed.
+     */
+    public function reassignReturn(int $checklistId, Employee $receiver): ?Checklist
+    {
+        $row = DB::transaction(function () use ($checklistId, $receiver): ?Checklist {
+            $checklist = Checklist::query()
+                ->whereKey($checklistId)
+                ->where('returned_status', self::PENDING)
+                ->lockForUpdate()
+                ->first();
+
+            if ($checklist === null || (int) $checklist->receiver_id === $receiver->id) {
+                return null;
+            }
+
+            $from = $checklist->receiver_id;
+            $checklist->update(['receiver_id' => $receiver->id]);
+            $this->record($checklist, 'checklist_return_reassigned', 'receiver_id', $from === null ? null : (string) $from, (string) $receiver->id);
+
+            return $checklist;
+        });
+
+        if ($row !== null) {
+            $this->notifier->assigned($row, ChecklistNotifier::RECEIVE);
+        }
+
+        return $row;
+    }
+
+    /**
      * A volunteer's contract just stopped renewing: start the return cycle
      * for whatever of their equipment is still out, and remind whoever is
      * meant to collect it. Only delivered items with no return cycle yet are

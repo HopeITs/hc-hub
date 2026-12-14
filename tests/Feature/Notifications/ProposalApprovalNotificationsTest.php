@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Actions\Proposals\ApproveProposal;
 use Modules\Tracking\Enums\ProposalStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 
 beforeEach(function () {
@@ -29,17 +28,17 @@ function approvalRecipients(Activity $activity): array
 /**
  * A project activity written by hand, so only the resolver is under test.
  */
-function fundingEvent(Project $project, string $event, ?int $actorId): Activity
+function fundingEvent(ProposalLocation $project, string $event, ?int $actorId): Activity
 {
     return Activity::withoutRecording(fn () => Activity::query()->create([
         'actor_id' => $actorId,
-        'subject_type' => 'project',
+        'subject_type' => 'proposal_location',
         'subject_id' => $project->id,
         'program_id' => $project->program_id,
         'module' => 'projects',
         'event' => $event,
         'changes' => [],
-        'properties' => ['label' => $project->name, 'notify' => true],
+        'properties' => ['label' => $project->headline(), 'notify' => true],
     ]));
 }
 
@@ -52,10 +51,10 @@ test('project.approved and project.activated reach the owner, the program manage
     $bystander = userWithRole('Media Team');
     $actor = userWithRole('Financial');
 
-    $project = Activity::withoutRecording(fn () => Project::factory()->create([
+    $project = placeRowFrom([
         'user_id' => $ownerEmployee,
         'program_id' => Program::factory()->create(['manager_id' => $managerEmployee])->id,
-    ]));
+    ]);
 
     $ids = approvalRecipients(fundingEvent($project, $event, $actor->id));
 
@@ -132,8 +131,6 @@ test('the General Manager is told when the Public Relations Manager approves a p
 test('a rolled-back approval leaves no activity and no notification', function () {
     $actor = userWithRole('Public Relations Manager');
     $proposal = Proposal::factory()->create(['status' => ProposalStatus::Submitted, 'planned_date_begin' => '2026-11-01', 'planned_date_end' => '2027-10-31']);
-    $project = Project::factory()->create();
-    $proposal->projects()->attach($project->id, ['target_beneficiaries' => 10]);
     approvablePlace($proposal);
     $before = Activity::query()->count();
 

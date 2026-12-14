@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Hr\Livewire\Concerns\Employees;
 
 use Closure;
+use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -14,6 +16,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Modules\Core\Models\City;
 use Modules\Hr\Actions\Employees\CreateEmployeeAccount;
 use Modules\Hr\Actions\Employees\SaveEmployee;
+use Modules\Hr\Actions\Employees\TemporaryPassword;
 use Modules\Hr\Enums\Gender;
 use Modules\Hr\Enums\MaritalStatus;
 use Modules\Hr\Enums\Nationality;
@@ -340,6 +343,43 @@ trait ManagesEmployeeForm
                 'city' => City::nameOf($existing->city_id) ?: __('common.unknown_city'),
             ]));
         }
+    }
+
+    /**
+     * The login's temporary password state for HR (TemporaryPassword): the
+     * password to hand over and until when, or that it lapsed unused. Null
+     * when there is no login waiting on its first sign-in.
+     *
+     * @return array{password: string|null, expires: string|null}|null
+     */
+    public function temporaryPasswordState(): ?array
+    {
+        $account = $this->employeeId === null ? null : Employee::query()->find($this->employeeId)?->account()->first();
+
+        if ($account === null || ! $account->must_change_password) {
+            return null;
+        }
+
+        return [
+            'password' => $account->handableTemporaryPassword(),
+            'expires' => $account->temporary_password_expires_at?->translatedFormat(__('formats.date')),
+        ];
+    }
+
+    /**
+     * Give a login still waiting on its first sign-in a new temporary password.
+     */
+    public function reissueTemporaryPassword(): void
+    {
+        $employee = Employee::query()->findOrFail($this->employeeId);
+        Gate::authorize('update', $employee);
+        abort_unless(HrAccess::is(Auth::user(), 'HR', 'super-admin') && HrAccess::canAccessCity(Auth::user(), $employee->city_id), 403);
+
+        $account = $employee->account()->first();
+        abort_if($account === null || ! $account->must_change_password, 404);
+
+        app(TemporaryPassword::class)->issue($account);
+        Flux::toast(variant: 'success', text: __('hr_employees.form.temporary_password_reissued'));
     }
 
     /**

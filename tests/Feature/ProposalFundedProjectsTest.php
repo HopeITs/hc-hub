@@ -2,7 +2,6 @@
 
 use Livewire\Livewire;
 use Modules\Core\Models\User;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 
 test('a project running past the grant term is flagged', function () {
@@ -12,14 +11,11 @@ test('a project running past the grant term is flagged', function () {
         'planned_date_end' => '2026-12-31',
     ]);
 
-    $project = Project::factory()->create([
+    placeRowFrom([
         'name' => 'Overrunning Water Network',
         'start_date' => '2026-02-01',
         'end_date' => '2027-06-30',
-    ]);
-    $proposal->projects()->attach($project);
-    // Y-16 (D-93): the section lists the proposal's places and dates them.
-    proposalRowForProject($proposal, $project)->update(['start_date' => '2026-02-01', 'end_date' => '2027-06-30']);
+    ], proposal: $proposal);
 
     Livewire::actingAs($user)
         ->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])
@@ -36,15 +32,11 @@ test('a project ending inside the grant term is not flagged', function () {
         'planned_date_end' => '2026-12-31',
     ]);
 
-    $project = Project::factory()->create([
+    $row = placeRowFrom([
         'name' => 'Contained Mobile Clinic',
         'start_date' => '2026-02-01',
         'end_date' => '2026-11-30',
-    ]);
-    $proposal->projects()->attach($project);
-    // Y-16 (D-93): the section lists the proposal's places and dates them.
-    $row = proposalRowForProject($proposal, $project);
-    $row->update(['start_date' => '2026-02-01', 'end_date' => '2026-11-30']);
+    ], proposal: $proposal);
 
     Livewire::actingAs($user)
         ->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])

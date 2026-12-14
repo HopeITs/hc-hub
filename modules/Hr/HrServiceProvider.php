@@ -14,7 +14,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +31,7 @@ use Modules\Hr\Console\BackfillEntitlementsCommand;
 use Modules\Hr\Console\CheckBoardAccessCommand;
 use Modules\Hr\Console\CheckContractAmendmentsCommand;
 use Modules\Hr\Console\CheckEmployeeIntegrityCommand;
+use Modules\Hr\Console\CompareAnnualLeave2027Command;
 use Modules\Hr\Console\CopyHrFilesCommand;
 use Modules\Hr\Console\CreateMissingAccountsCommand;
 use Modules\Hr\Console\DeactivateExpiredContractsCommand;
@@ -45,9 +48,11 @@ use Modules\Hr\Console\LoadMailListsCommand;
 use Modules\Hr\Console\MoveHrMediaCommand;
 use Modules\Hr\Console\NotifyBirthdayConflictsCommand;
 use Modules\Hr\Console\NotifyCriticalPositionsCommand;
+use Modules\Hr\Console\OpenHireAccountsCommand;
 use Modules\Hr\Console\ProcessContractAutoRenewalsCommand;
 use Modules\Hr\Console\PurgeUploadedPunchesCommand;
 use Modules\Hr\Console\QueueMailListStartersCommand;
+use Modules\Hr\Console\RecalculateLeaveBalancesCommand;
 use Modules\Hr\Console\RecountPositionSeatsCommand;
 use Modules\Hr\Console\RemindMissingLeavingReasonsCommand;
 use Modules\Hr\Console\ReportAccountGapsCommand;
@@ -60,14 +65,20 @@ use Modules\Hr\Console\SendLeaveReviewDigestCommand;
 use Modules\Hr\Console\StartProbationReviewsCommand;
 use Modules\Hr\Console\SyncOrgRolesCommand;
 use Modules\Hr\Http\Middleware\DevicePushEnabled;
+use Modules\Hr\Livewire\Assistant\Panel as AssistantPanel;
 use Modules\Hr\Livewire\Chat\Dock as ChatDock;
 use Modules\Hr\Livewire\Chat\HeaderButton as ChatHeaderButton;
 use Modules\Hr\Livewire\Chat\Page as ChatPage;
 use Modules\Hr\Livewire\Chat\Window as ChatWindow;
+use Modules\Hr\Livewire\People\ProfileDrawer;
+use Modules\Hr\Models\AttendanceMonth;
 use Modules\Hr\Models\Contract;
+use Modules\Hr\Models\ContractAmendment;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\MailList;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Models\RecruitmentInterview;
+use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\Hr\Support\Access\OrgRoleSync;
 use Modules\Hr\Support\Calendar\AddHolidayDayAction;
 use Modules\Hr\Support\Calendar\BirthdayCalendarLayer;
@@ -88,11 +99,13 @@ use Modules\Hr\Support\Inbox\EvaluationWorkItems;
 use Modules\Hr\Support\Inbox\HrSubjectLinks;
 use Modules\Hr\Support\Inbox\InboxWorkItems;
 use Modules\Hr\Support\Journeys\JourneyHooks;
+use Modules\Hr\Support\Leave\CopyToLeaveCover;
 use Modules\Hr\Support\MailLists\MailListSync;
 use Modules\Hr\Support\Metrics\HrMetrics;
 use Modules\Hr\Support\Pickers\HrPickerScopes;
 use Modules\Hr\Support\Recruitment\Console\AnalyzeRecruitmentCvs;
 use Modules\Hr\Support\Recruitment\Console\ApplyDueRecruitmentRequests;
+use Modules\Hr\Support\Recruitment\Console\AutoShortlistRecruitmentCampaigns;
 use Modules\Hr\Support\Recruitment\Console\CheckRecruitmentScanner;
 use Modules\Hr\Support\Recruitment\Console\ExpireDueHiringCampaigns;
 use Modules\Hr\Support\Recruitment\Console\ExpireRecruitmentJobOffers;
@@ -131,6 +144,20 @@ use Throwable;
  */
 class HrServiceProvider extends ServiceProvider
 {
+    /**
+     * HR's own file owners in the morph map, beside the ones the app lists:
+     * an encrypted HR file's `media` row names its owner by alias (HrFiles).
+     */
+    private function registerFileOwners(): void
+    {
+        Relation::morphMap([
+            'contract_amendment' => ContractAmendment::class,
+            'attendance_month' => AttendanceMonth::class,
+            'recruitment_interview' => RecruitmentInterview::class,
+            'recruitment_job_offer' => RecruitmentJobOffer::class,
+        ]);
+    }
+
     public function register(): void
     {
         $this->app->singleton(SalaryCipher::class);
@@ -143,6 +170,7 @@ class HrServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        $this->registerFileOwners();
         $this->loadViewsFrom(__DIR__.'/resources/views', 'hr');
         Livewire::addNamespace('hr', viewPath: __DIR__.'/resources/views/pages');
         $this->registerCoreBridge();
@@ -166,6 +194,8 @@ class HrServiceProvider extends ServiceProvider
             StartProbationReviewsCommand::class,
             SendLeaveDecisionRemindersCommand::class,
             SendLeaveReviewDigestCommand::class,
+            RecalculateLeaveBalancesCommand::class,
+            CompareAnnualLeave2027Command::class,
             RecountPositionSeatsCommand::class,
             CheckEmployeeIntegrityCommand::class,
             SendAttendanceRemindersCommand::class,
@@ -173,12 +203,14 @@ class HrServiceProvider extends ServiceProvider
             QueueMailListStartersCommand::class,
             NotifyBirthdayConflictsCommand::class,
             NotifyCriticalPositionsCommand::class,
+            OpenHireAccountsCommand::class,
             PurgeUploadedPunchesCommand::class,
             CheckBoardAccessCommand::class,
             EnsureNextBoardMeetingCommand::class,
             SendBoardMeetingRemindersCommand::class,
             AnalyzeRecruitmentCvs::class,
             ApplyDueRecruitmentRequests::class,
+            AutoShortlistRecruitmentCampaigns::class,
             CheckRecruitmentScanner::class,
             ExpireDueHiringCampaigns::class,
             ExpireRecruitmentJobOffers::class,
@@ -232,6 +264,9 @@ class HrServiceProvider extends ServiceProvider
 
         // A sign-in brings the user's HR roles in line with the org chart (OrgRoleSync; HR role
         // names only, Tracking roles are never touched). Nothing here may stop a sign-in.
+        // A manager on leave: their alternative gets a copy of the work that waits on them.
+        Event::listen(NotificationSending::class, [CopyToLeaveCover::class, 'copy']);
+
         Event::listen(Login::class, function (Login $event): void {
             if (! $event->user instanceof User) {
                 return;
@@ -343,6 +378,10 @@ class HrServiceProvider extends ServiceProvider
         Livewire::component('hr.chat.window', ChatWindow::class);
         Livewire::component('hr.chat.header-button', ChatHeaderButton::class);
         Livewire::component('hr.chat.page', ChatPage::class);
+        // The person card any name can open (data-open-profile), in the app frame.
+        Livewire::component('hr.people.profile-drawer', ProfileDrawer::class);
+        // The floating assistant's panel (layouts: x-hr::assistant.widget).
+        Livewire::component('hr.assistant.panel', AssistantPanel::class);
 
         require __DIR__.'/routes/broadcast/chat-channels.php';
     }

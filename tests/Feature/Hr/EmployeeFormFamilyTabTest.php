@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Media;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -9,6 +10,7 @@ use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\Relative;
 use Modules\Hr\Support\Employees\HrMedia;
+use Modules\Hr\Support\Files\HrFiles;
 use Modules\Hr\Support\Settings\HrAccess;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -90,7 +92,10 @@ test('an attachment row needs a file and saves with its name and category', func
     $media = HrMedia::for(HrMedia::EMPLOYEE, $this->employee->id, 'attachments');
     expect($media)->toHaveCount(1)
         ->and(HrMedia::property($media->first(), 'category'))->toBe('personal_documents');
-    Storage::disk('hr')->assertExists(HrMedia::path($media->first()));
+    // Stored encrypted in the hub's file store, never in the clear on the HR disk (D8).
+    Storage::disk('hr')->assertMissing(HrMedia::path($media->first()));
+    expect(Media::query()->where('hr_media_id', $media->first()->id)->sole()->isEncrypted())->toBeTrue()
+        ->and(HrFiles::contents($media->first()))->not->toBeNull();
 });
 
 test('removing a saved attachment deletes its row and file', function () {

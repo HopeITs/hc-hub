@@ -28,14 +28,15 @@ $groups = [
     'transfers' => ['view', 'create', 'update', 'delete'],
     'strategies' => ['view', 'create', 'update', 'delete', 'approve-unmanaged'],
     'annual-plans' => ['view', 'create', 'update', 'delete', 'review'],
-    'reports' => ['view', 'create', 'update', 'delete', 'approve', 'mark-seen', 'reopen', 'aggregate', 'reopen-stand-in'],
+    'reports' => ['view', 'create', 'update', 'delete', 'approve', 'mark-seen', 'reopen', 'aggregate', 'reopen-stand-in', 'combined'],
     'meal-coverage' => ['manage', 'stand-in'],
     'supervisions' => ['manage'],
     'sectors' => ['view', 'manage'],
     'risk-library' => ['manage'],
-    'report-templates' => ['manage'],
+    'report-templates' => ['view', 'manage', 'library'],
     'evidence-types' => ['manage'],
     'narrative-questions' => ['manage'],
+    'stage-task-templates' => ['manage'],
     'tasks' => ['view', 'create', 'update', 'delete'],
     'calendar' => ['view'],
     'accounts' => ['view', 'create', 'update', 'delete'],
@@ -93,7 +94,7 @@ $hrGroups = [
     'recruitment-links' => ['view', 'manage'],
     'recruitment-indicators' => ['manage'],
     'recruitment-applicants' => [
-        'view', 'manage', 'download-cv', 'add-notes', 'delete-notes', 'archive-cv', 'change-status', 'endorse',
+        'view', 'manage', 'download-cv', 'add-notes', 'delete-notes', 'archive-cv', 'change-status',
         'tag', 'bulk-tag', 'manage-tags', 'accept', 'bulk-reject', 'schedule-interviews', 'view-evaluations',
         'correct-evaluations', 'view-offers', 'manage-offers', 'view-offer-salary', 'convert-hires', 'export',
         'request-erasure',
@@ -125,7 +126,11 @@ $financeViews = ['transfers.view', 'funding-agreements.view', 'accounts.view'];
 $fundraisingViews = ['donors.view', 'proposals.view'];
 // Other people's timesheets (attendance.view) go to managers and the General
 // Manager only; everyone sees their own (attendance.view-own).
-$restrictedViews = ['activity-log.view', 'attendance.view', ...$financeViews, ...$fundraisingViews];
+// Report templates are read by the roles that fill, review or fund from them
+// (the Report Template Builder, 2026-12-02), so their view is added back per role.
+$templateViews = ['report-templates.view'];
+$templateLibrary = ['report-templates.view', 'report-templates.library'];
+$restrictedViews = ['activity-log.view', 'attendance.view', ...$financeViews, ...$fundraisingViews, ...$templateViews];
 $viewEverything = [
     ...array_values(array_filter(
         $allPermissions,
@@ -381,6 +386,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Temporary passwords
+    |--------------------------------------------------------------------------
+    |
+    | How long a new account's temporary password can be used before HR has
+    | to issue another (TemporaryPassword, from hc-hr, decided 2026-12-02).
+    */
+    'temporary_password_days' => (int) env('TEMPORARY_PASSWORD_DAYS', 14),
+
+    /*
+    |--------------------------------------------------------------------------
     | Task department scoping
     |--------------------------------------------------------------------------
     |
@@ -409,8 +424,17 @@ return [
     | it matches this name against job_levels.name_en or name_ar on a
     | normalised string, since HR may store the dash differently. Unrelated to
     | the task_department_* keys above, which scope what a user sees at all.
+    |
+    | The name is what HR stores, not what D-65 writes. The ruling says
+    | "Department Manager – Grade 5"; `hr.job_levels` holds `Department
+    | Manager` with `grade` 5, and the grade is a column, not part of the
+    | name. Matched against the ruling's wording the predicate was true for
+    | 0 of 270 employees, so every department read as having no manager —
+    | W-14's whole scope and W-12's final-report milestone with it. Checked
+    | on the live HR data: this value matches 9 employees, one per department
+    | that has one. Flagged for Dev 1.
     */
-    'department_manager_job_level' => 'Department Manager – Grade 5',
+    'department_manager_job_level' => 'Department Manager',
 
     /*
     |--------------------------------------------------------------------------
@@ -435,30 +459,38 @@ return [
         // General Manager approves it.
         'Public Relations' => [
             ...$viewEverything, ...$fundraisingViews, ...$taskWriter, ...$reportWriter,
+            ...$templateLibrary,
             'proposals.create', 'proposals.update', 'proposals.manage-partners',
+            'reports.combined',
             ...$mediaRequester,
             ...$aiDrafter,
         ],
         'Public Relations Manager' => [
             ...$viewEverything, ...$fundraisingViews, ...$taskWriter, ...$reportWriter,
+            ...$templateLibrary,
             'donors.create', 'donors.update',
             'proposals.create', 'proposals.update', 'proposals.manage-reviewers', 'proposals.correct-status', 'proposals.manage-partners',
             // D-70: recording the donor's approval belongs to this role only.
             'proposals.approve',
             'projects.create',
             'funding-agreements.view', 'funding-agreements.create', 'funding-agreements.update',
-            'reports.reopen', 'reports.aggregate', ...$reopenStandIn,
+            'reports.reopen', 'reports.aggregate', 'reports.combined', ...$reopenStandIn,
             ...$mediaRequester,
             ...$aiDrafter,
+            // The stage task templates are the PR Manager's list (D-63).
+            'stage-task-templates.manage',
+            // D-68: tracking owns programs, so they are added here, not in HR.
+            'programs.create',
         ],
         'MEAL' => [
             ...$viewEverything, ...$taskWriter, ...$reportWriter, 'reports.approve', 'reports.mark-seen',
+            ...$templateLibrary,
             'proposals.edit-details',
             'indicators.create', 'indicators.update', 'indicators.delete', 'indicators.record',
             'results.create', 'results.update', 'results.delete',
             'targets.create', 'targets.update', 'targets.delete',
             'indicator-library.create', 'indicator-library.update', 'indicator-library.delete',
-            'reports.reopen', 'reports.aggregate',
+            'reports.reopen', 'reports.aggregate', 'reports.combined',
             ...$mealOnly, ...$mealStandIn, 'sectors.manage', 'risk-library.manage',
             ...$mediaRequester,
             ...$aiDrafter,
@@ -474,6 +506,7 @@ return [
         ],
         'Managers' => [
             ...$viewEverything, ...$taskWriter, 'tasks.delete', ...$reportWriter,
+            ...$templateViews,
             'proposals.edit-details',
             'strategies.create', 'strategies.update', 'strategies.delete',
             // A proposal location may open a new program or center (A2, 2026-11-11).
@@ -488,6 +521,8 @@ return [
             // Their direct reports' Permissions Library items (Entitlements::canAssign).
             'entitlements.assign',
             ...$mediaRequester, 'media-requests.approve',
+            // Combined reports, limited to the programs they manage (reports.combined).
+            'reports.combined',
             ...$aiDrafter,
         ],
         'General Manager' => array_values(array_diff($allPermissions, [

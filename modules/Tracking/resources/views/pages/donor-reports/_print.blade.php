@@ -16,5 +16,9 @@
         </x-button>
     </div>
 
-    <x-tracking::donor-reports.snapshot :snapshot="$report->snapshot" :show-finance="$showFinance" print />
+    @if (($report->snapshot['schema_version'] ?? 1) === 2)
+        <x-tracking::donor-reports.special-snapshot :snapshot="$report->snapshot" :show-finance="$showFinance" print />
+    @else
+        <x-tracking::donor-reports.snapshot :snapshot="$report->snapshot" :show-finance="$showFinance" print />
+    @endif
 </x-layouts::print>

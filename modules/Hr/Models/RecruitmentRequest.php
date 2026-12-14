@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Recruitment\RecruitmentScopeResolver;
+use Modules\Hr\Casts\PayloadWithEncryptedSalary;
 use Modules\Hr\Enums\RecruitmentRequestStatus;
 use Modules\Hr\Enums\RecruitmentRequestType;
 
@@ -198,7 +199,7 @@ class RecruitmentRequest extends Model
             'request_type' => 'integer',
             'mode' => 'integer',
 
-            'draft_payload_json' => 'array',
+            'draft_payload_json' => PayloadWithEncryptedSalary::class,
             'direct_opened_at' => 'datetime',
             'submitted_at' => 'datetime',
             'applied_at' => 'datetime',

@@ -7,18 +7,19 @@ namespace Modules\Hr\Support\Employees;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Hr\Support\Files\HrFiles;
+use RuntimeException;
 use stdClass;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Files the HR app stored: rows of `hr_media` (the old media-library table)
- * and the bytes on the `hr` disk, at <public|private>/<id>/<file_name>.
+ * Files the HR app stored: rows of `hr_media` (the old media-library table).
  *
  * Reads and writes go straight to the table: the hub enforces a morph map,
- * so the old class names in model_type are plain strings here. New uploads
- * land on the private side of the same disk.
+ * so the old class names in model_type are plain strings here. The bytes are
+ * HrFiles' business: encrypted in the hub's file store, or the original on
+ * the `hr` disk at <public|private>/<id>/<file_name> (decision D8).
  */
 final class HrMedia
 {
@@ -37,8 +38,6 @@ final class HrMedia
     public const ATTENDANCE_MONTH = 'App\Models\AttendanceMonth';
 
     /** hr_media.disk => folder on the `hr` disk. */
-    private const DISK_FOLDERS = ['public' => 'public', 'local' => 'private'];
-
     private const COLUMNS = ['id', 'model_type', 'model_id', 'collection_name', 'name', 'file_name', 'mime_type', 'disk', 'size', 'custom_properties', 'created_at'];
 
     /**
@@ -77,21 +76,17 @@ final class HrMedia
         return is_array($properties) && is_scalar($properties[$key] ?? null) ? (string) $properties[$key] : $default;
     }
 
+    /**
+     * Where the original sits on the `hr` disk (HrFiles::originalPath).
+     */
     public static function path(stdClass $media): ?string
     {
-        $folder = self::DISK_FOLDERS[$media->disk] ?? null;
-        $fileName = (string) $media->file_name;
-
-        if ($folder === null || $fileName === '' || basename($fileName) !== $fileName) {
-            return null;
-        }
-
-        return $folder.'/'.$media->id.'/'.$fileName;
+        return HrFiles::originalPath($media);
     }
 
     public static function extension(stdClass $media): string
     {
-        return strtolower(pathinfo((string) $media->file_name, PATHINFO_EXTENSION));
+        return HrFiles::extension($media);
     }
 
     /**
@@ -125,7 +120,7 @@ final class HrMedia
             'updated_at' => now(),
         ]);
 
-        Storage::disk('hr')->putFileAs('private/'.$id, $file, $fileName);
+        HrFiles::put(self::find($id) ?? throw new RuntimeException("hr_media #{$id} vanished."), (string) file_get_contents((string) $file->getRealPath()));
 
         return $id;
     }
@@ -158,11 +153,7 @@ final class HrMedia
             return;
         }
 
-        $folder = self::DISK_FOLDERS[$media->disk] ?? null;
-
-        if ($folder !== null) {
-            Storage::disk('hr')->deleteDirectory($folder.'/'.$media->id);
-        }
+        HrFiles::forget($media);
 
         DB::table('hr_media')->where('id', $id)->delete();
     }
@@ -180,11 +171,6 @@ final class HrMedia
      */
     public static function response(stdClass $media, bool $inline = false): Response
     {
-        $path = self::path($media);
-        $disk = Storage::disk('hr');
-
-        abort_if($path === null || ! $disk->exists($path), 404);
-
         $extension = self::extension($media);
         $inlineType = match ($extension) {
             'jpg', 'jpeg' => 'image/jpeg',
@@ -201,7 +187,7 @@ final class HrMedia
             ->limit(120, '');
         $downloadName = ($base->isNotEmpty() ? (string) $base : 'file').($extension !== '' ? '.'.$extension : '');
 
-        return $disk->response($path, $downloadName, [
+        return HrFiles::response($media, $downloadName, [
             'Content-Type' => $inline ? $inlineType : 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store, max-age=0',

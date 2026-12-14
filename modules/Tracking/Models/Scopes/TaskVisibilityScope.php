@@ -77,7 +77,6 @@ class TaskVisibilityScope implements Scope
 
         $departmentId = $user->departmentId();
         $departmentEmployeeIds = $user->departmentEmployeeIds();
-        $ownedProjectIds = TrackingDuties::for($user)->ownedProjectIds();
         $ownedLocationIds = TrackingDuties::for($user)->ownedLocationIds();
         $managedProgramIds = $user->managedProgramIds();
         $isProposalEditor = $user->can('proposals.update');
@@ -87,7 +86,7 @@ class TaskVisibilityScope implements Scope
         $sourceId = $query->qualifyColumn('source_id');
         $taskDepartmentId = $query->qualifyColumn('department_id');
 
-        $query->where(function (Builder $query) use ($user, $departmentId, $departmentEmployeeIds, $ownedProjectIds, $ownedLocationIds, $managedProgramIds, $isProposalEditor, $createdBy, $sourceType, $sourceId, $taskDepartmentId): void {
+        $query->where(function (Builder $query) use ($user, $departmentId, $departmentEmployeeIds, $ownedLocationIds, $managedProgramIds, $isProposalEditor, $createdBy, $sourceType, $sourceId, $taskDepartmentId): void {
             $query->where($createdBy, $user->id);
 
             if ($departmentId !== null) {
@@ -113,12 +112,8 @@ class TaskVisibilityScope implements Scope
                     ->orWhereIn($createdBy, User::query()->select('id')->whereIn('employee_id', $departmentEmployeeIds));
             }
 
-            if ($ownedProjectIds !== []) {
-                $query->orWhere(fn (Builder $query) => $query->where($sourceType, 'project')->whereIn($sourceId, $ownedProjectIds));
-            }
-
-            // Y-12: the row is where a task lives now. The `project` arm
-            // above stays until Y-18 for tasks the backfill could not map.
+            // Y-12: the row is where a task lives (Y-18 retired the
+            // `project` source with the table).
             if ($ownedLocationIds !== []) {
                 $query->orWhere(fn (Builder $query) => $query->where($sourceType, 'proposal_location')->whereIn($sourceId, $ownedLocationIds));
             }

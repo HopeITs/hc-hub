@@ -18,6 +18,7 @@ use Modules\Tracking\Actions\AnnualPlans\SubmitActivityPlan;
 use Modules\Tracking\Enums\ActivityPlanStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivityPlan;
+use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Support\ActivityPlanScope;
@@ -255,7 +256,7 @@ test('MEAL sends a plan back with a reason, then approves it and its calendar is
 
     expect($approved->status)->toBe(ActivityPlanStatus::Approved)
         ->and($approved->followUps()->count())->toBe(1)
-        ->and(DB::table('activity_schedules')->where('result_id', $this->basic->id)->whereNull('project_id')->count())->toBe(2);
+        ->and(DB::table('activity_schedules')->where('result_id', $this->basic->id)->whereNull('proposal_location_id')->count())->toBe(2);
 });
 
 test('only the MEAL manager reviews', function () {
@@ -749,4 +750,50 @@ test('a send-back reason written over several lines keeps its shape wherever it 
     Livewire::actingAs($this->pm)->test('tracking::annual-plans.plans')
         ->assertSeeHtml('<span class="whitespace-pre-line" dir="auto">')
         ->assertSee($reason);
+});
+
+test('the review lists the MEAL officer of each governorate, and the MEAL Manager assigns a missing one there', function () {
+    $plan = sentPlan();
+    holdMealManagerSlot($this->meal->employee_id);
+    $officer = insertHrEmployee(firstNameEn: 'Huda', lastNameEn: 'Officer');
+    userWithRole('MEAL', $officer);
+
+    $page = Livewire::actingAs($this->meal)->test('tracking::annual-plans.plan', ['activityPlan' => $plan])
+        ->assertSeeHtml('data-plan-officer-missing="'.$this->aleppo.'"')
+        ->assertSeeHtml('data-plan-officer-missing="'.$this->homs.'"')
+        ->call('pickPlanOfficer', $this->aleppo)
+        ->assertSeeHtml('data-plan-officer-form')
+        ->call('savePlanOfficer')
+        ->assertHasErrors('officerEmployeeId')
+        ->set('officerEmployeeId', (string) $officer)
+        ->call('savePlanOfficer')
+        ->assertHasNoErrors()
+        ->assertDontSeeHtml('data-plan-officer-missing="'.$this->aleppo.'"')
+        ->assertSeeHtml('data-plan-officer-missing="'.$this->homs.'"')
+        ->assertSee('Huda Officer');
+
+    expect(MealCoverageAssignment::query()->where('scope_type', 'city')->where('city_id', $this->aleppo)->value('employee_id'))->toBe($officer);
+});
+
+test('the officer picker on the review offers only people who can approve reports', function () {
+    $plan = sentPlan();
+    holdMealManagerSlot($this->meal->employee_id);
+    userWithRole('MEAL', insertHrEmployee(firstNameEn: 'Huda', lastNameEn: 'Officer'));
+    insertHrEmployee(firstNameEn: 'Olga', lastNameEn: 'Noaccount');
+
+    Livewire::actingAs($this->meal)->test('tracking::annual-plans.plan', ['activityPlan' => $plan])
+        ->call('pickPlanOfficer', $this->aleppo)
+        ->assertSee('Huda Officer')
+        ->assertDontSee('Olga Noaccount');
+});
+
+test('a MEAL user who is not the MEAL Manager sees the officers but cannot assign them', function () {
+    $plan = sentPlan();
+    holdMealManagerSlot();
+
+    Livewire::actingAs($this->meal)->test('tracking::annual-plans.plan', ['activityPlan' => $plan])
+        ->assertSeeHtml('data-plan-officer-missing="'.$this->aleppo.'"')
+        ->assertDontSeeHtml('data-test="pick-plan-officer-'.$this->aleppo.'"')
+        ->call('pickPlanOfficer', $this->aleppo)
+        ->assertForbidden();
 });

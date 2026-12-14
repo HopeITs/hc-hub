@@ -28,6 +28,7 @@ use Modules\Hr\Support\Contracts\ContractWorkPatterns;
 use Modules\Hr\Support\Contracts\PositionSeats;
 use Modules\Hr\Support\Contracts\WeekendClause;
 use Modules\Hr\Support\Employees\HrAccess;
+use Modules\Hr\Support\Leave\CarryOverChoice;
 
 /**
  * Create, edit or renew a contract (HR's ContractForm::save()).
@@ -127,6 +128,7 @@ class SaveContract
 
             $target = $contract ?? new Contract;
             $target->fill($payload);
+            $target->leave_carry_over = $this->carryOverAnswer($target, $data);
 
             if (! $target->canAutoRenew()) {
                 $target->auto_renew = false;
@@ -171,6 +173,32 @@ class SaveContract
         app(ActivateEmployeeForContract::class)->handle($saved);
 
         return $saved;
+    }
+
+    /**
+     * HR's answer after a gap of more than 30 days (2027 rules R10): 'carry'
+     * or 'reset', required whenever the question arises and stored as null
+     * when it does not.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    private function carryOverAnswer(Contract $target, array $data): ?string
+    {
+        $choices = app(CarryOverChoice::class);
+
+        if ($choices->question($target) === null) {
+            return null;
+        }
+
+        $answer = $choices->normalize($target, is_string($data['leave_carry_over'] ?? null) ? $data['leave_carry_over'] : null);
+
+        if ($answer === null) {
+            throw ValidationException::withMessages(['form.leave_carry_over' => __('hr_contracts.leave_carry_over.required')]);
+        }
+
+        return $answer;
     }
 
     /**
@@ -400,7 +428,7 @@ class SaveContract
      * "Renew as is": the next contract on the source's terms over the given
      * period, with its own leave balances (hc-hr's ContractRenewModal).
      */
-    public function renewAsIs(Contract $source, string $startDate, string $endDate, User $actor): Contract
+    public function renewAsIs(Contract $source, string $startDate, string $endDate, User $actor, ?string $leaveCarryOver = null): Contract
     {
         $source = Contract::query()->findOrFail($source->id);
         $payHidden = ! HrAccess::canViewSalary($actor);
@@ -413,6 +441,8 @@ class SaveContract
             'terminated_at' => '',
             'termination_reason_id' => '',
             'reason_of_termination' => '',
+            // The source's answer was about the gap before it, not this one.
+            'leave_carry_over' => $leaveCarryOver ?? '',
         ];
 
         if ((int) $source->type === ContractTypeEnum::Draft->value) {

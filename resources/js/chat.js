@@ -14,6 +14,19 @@ const live = () => window.Echo?.connector?.pusher?.connection?.state === 'connec
 
 window.hcChatLive = live;
 
+// "Message" beside a person anywhere in the hub (x-hr::chat.message-button):
+// the dock opens their private chat as a tab, on top of the page. In the
+// capture phase, so the click never also opens the card or row around the
+// button. Drawers close themselves on the same window event ('chat-start').
+document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element && event.target.closest('[data-chat-with]');
+    if (!button) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    window.Livewire?.dispatch('chat-start', { employeeId: Number(button.dataset.chatWith) });
+}, true);
+
 let subscribed = false;
 
 function subscribe() {

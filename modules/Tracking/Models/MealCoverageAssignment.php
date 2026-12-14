@@ -21,36 +21,25 @@ use Modules\Tracking\Enums\MealCoverageScope;
 use Modules\Tracking\Support\MealCoverage;
 
 /**
- * The MEAL officer of one governorate (HR city) or of one project
- * (contracts §12.3). Routing reads it through Modules\Tracking\Support\MealCoverage; the
+ * The MEAL officer of one governorate (HR city) or of one reporting place
+ * (contracts §12.3; the project scope went with `meal_coverages.project_id`, Y-18). Routing reads it through Modules\Tracking\Support\MealCoverage; the
  * only writer is Modules\Tracking\Actions\Cities\AssignMealCoverage.
  *
  * @property int $id
  * @property MealCoverageScope $scope_type
  * @property int|null $city_id
- * @property int|null $project_id
  * @property int $employee_id
  * @property int|null $assigned_by
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['scope_type', 'city_id', 'project_id', 'program_id', 'center_id', 'city_wide', 'scope_key', 'employee_id', 'assigned_by'])]
+#[Fillable(['scope_type', 'city_id', 'program_id', 'center_id', 'city_wide', 'scope_key', 'employee_id', 'assigned_by'])]
 class MealCoverageAssignment extends Model implements TracksActivity
 {
     /** @use HasFactory<MealCoverageAssignmentFactory> */
     use HasFactory, RecordsActivity;
 
     protected $table = 'meal_coverages';
-
-    /**
-     * The project this row covers, when scoped to a project.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
 
     /**
      * The tracking user who made the assignment.
@@ -72,7 +61,6 @@ class MealCoverageAssignment extends Model implements TracksActivity
         return [
             'scope_type' => MealCoverageScope::class,
             'city_id' => 'integer',
-            'project_id' => 'integer',
             'program_id' => 'integer',
             'center_id' => 'integer',
             'city_wide' => 'boolean',
@@ -97,10 +85,6 @@ class MealCoverageAssignment extends Model implements TracksActivity
             return implode(' · ', array_filter([$program, $site]));
         }
 
-        if ($this->coversProject()) {
-            return (string) Project::query()->whereKey($this->activityAttribute('project_id'))->value('name');
-        }
-
         return trim((string) City::query()->whereKey($this->activityAttribute('city_id'))->value('name_en'));
     }
 
@@ -110,7 +94,7 @@ class MealCoverageAssignment extends Model implements TracksActivity
             return (int) $this->activityAttribute('program_id');
         }
 
-        return $this->coversProject() ? Project::programIdFor($this->activityAttribute('project_id')) : null;
+        return null;
     }
 
     /**
@@ -147,7 +131,7 @@ class MealCoverageAssignment extends Model implements TracksActivity
     }
 
     /**
-     * The new officer's name in both languages, and for a project the
+     * The new officer's name in both languages, and for a place the
      * governorate officer it overrides (who is told about it).
      *
      * @return array<string, mixed>
@@ -159,17 +143,8 @@ class MealCoverageAssignment extends Model implements TracksActivity
 
         if ($this->activityAttribute('scope_type') === MealCoverageScope::Place) {
             $properties['governorate_officer_id'] = MealCoverage::officerOfCity((int) $this->activityAttribute('city_id'));
-        } elseif ($this->coversProject()) {
-            $project = Project::query()->select(['id', 'city_id', 'center_id'])->whereKey($this->activityAttribute('project_id'))->first();
-            $cityId = $project === null ? null : MealCoverage::cityIdOf($project);
-            $properties['governorate_officer_id'] = $cityId === null ? null : MealCoverage::officerOfCity($cityId);
         }
 
         return $properties;
-    }
-
-    private function coversProject(): bool
-    {
-        return $this->activityAttribute('scope_type') === MealCoverageScope::Project;
     }
 }

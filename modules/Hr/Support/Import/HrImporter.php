@@ -8,6 +8,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Hr\Support\HrTables;
+use Modules\Hr\Support\PlainPayFigures;
 use RuntimeException;
 use Spatie\Permission\PermissionRegistrar;
 use stdClass;
@@ -32,6 +33,7 @@ use stdClass;
  *    users.active_role_id where it is still empty.
  * 4. Every HR-owned table (HrTables) is emptied and reloaded from HR.
  * 5. password_reset_tokens rows are upserted by email.
+ * 6. Pay figures hc-hr keeps in the clear are encrypted (PlainPayFigures).
  *
  * Source tables that do not exist are reported as missing and skipped.
  */
@@ -114,6 +116,9 @@ final class HrImporter
                 }
 
                 $this->importPasswordResetTokens();
+
+                // hc-hr keeps a badge's money and a request's salary in the clear; the hub never does.
+                app(PlainPayFigures::class)->encrypt();
 
                 $orphans = OrphanCheck::make()->foreignKeys();
 

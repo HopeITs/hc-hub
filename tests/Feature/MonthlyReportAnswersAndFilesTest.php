@@ -24,12 +24,13 @@ use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\MonthlyReportAnswer;
+use Modules\Tracking\Models\MonthlyReportFieldValue;
 use Modules\Tracking\Models\MonthlyReportFile;
 use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\MonthlyReportLineShare;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ReportTemplate;
+use Modules\Tracking\Models\ReportTemplateField;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Models\ReportTemplateQuestion;
 
@@ -48,21 +49,21 @@ beforeEach(function () {
     Activity::withoutRecording(fn () => MealCoverageAssignment::factory()->forCity($this->city)->create(['employee_id' => $this->officerEmployee]));
     $this->officer = userWithRole('MEAL', $this->officerEmployee);
 
-    $this->project = Activity::withoutRecording(fn (): Project => Project::factory()->active()->create([
+    $this->row = placeRowFrom([
         'program_id' => Program::factory()->create()->id,
         'city_id' => $this->city,
-        'center_id' => null,
+        'city_wide' => true,
         'user_id' => $this->ownerEmployee,
         'start_date' => '2026-10-01',
         'end_date' => '2026-12-31',
-    ]));
-    $this->template = Activity::withoutRecording(fn (): ReportTemplate => ReportTemplate::factory()->confirmed()->create(['project_id' => $this->project->id]));
+    ], 'active');
+    $this->template = Activity::withoutRecording(fn (): ReportTemplate => ReportTemplate::factory()->confirmed()->forPlace($this->row->place(), $this->row->proposal)->create());
     $this->evidenceType = EvidenceType::factory()->create();
 });
 
-function mafReport(string $month = '2026-12-01', ?Project $project = null): MonthlyReport
+function mafReport(string $month = '2026-12-01'): MonthlyReport
 {
-    return Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->create(['project_id' => ($project ?? test()->project)->id, 'period' => $month]));
+    return Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->create(['report_template_id' => test()->template->id, 'period' => $month]));
 }
 
 /**
@@ -74,7 +75,7 @@ function mafLine(MonthlyReport $report, array $requiredTypeIds = [], IndicatorCo
 {
     return Activity::withoutRecording(function () use ($report, $requiredTypeIds, $enteredBy): MonthlyReportLine {
         $library = LibraryIndicator::factory()->create();
-        $target = PlanIndicator::factory()->forProposal()->create(['project_id' => $report->project_id]);
+        $target = PlanIndicator::factory()->forProposal(test()->row->proposal)->create(['proposal_location_id' => test()->row->id]);
         $templateLine = ReportTemplateLine::factory()->confirmed()->create(['report_template_id' => test()->template->id, 'plan_indicator_id' => $target->id]);
         $templateLine->evidenceTypes()->attach($requiredTypeIds);
         $line = MonthlyReportLine::factory()->create([
@@ -136,9 +137,8 @@ it('asks quarter-end questions only in quarter-end months', function () {
         ->toThrow(ModelNotFoundException::class);
 });
 
-it('rejects a question of another project and refuses a user outside the preparer side', function () {
-    $otherProject = Activity::withoutRecording(fn (): Project => Project::factory()->active()->create());
-    $foreign = ReportTemplateQuestion::factory()->create(['report_template_id' => ReportTemplate::factory()->create(['project_id' => $otherProject->id])->id]);
+it('rejects a question of another place and refuses a user outside the preparer side', function () {
+    $foreign = ReportTemplateQuestion::factory()->create(['report_template_id' => templateAtRow(placeRow())->id]);
     $report = mafReport();
 
     $this->actingAs($this->owner);
@@ -156,6 +156,20 @@ function mafPage(MonthlyReport $report, ?User $as = null): Testable
 {
     return Livewire::actingAs($as ?? test()->owner)->test('tracking::monthly-reports.show', ['monthlyReport' => $report->fresh()]);
 }
+
+it('saves answers sent as one whole array and refuses an over-long one with a readable message', function () {
+    $question = ReportTemplateQuestion::factory()->create(['report_template_id' => $this->template->id]);
+    $report = mafReport();
+    $message = __('monthly_reports.answer_too_long', ['max' => 5000]);
+
+    $page = mafPage($report)->set('answers', [(string) $question->id => 'All went well'])->assertHasNoErrors();
+    expect(MonthlyReportAnswer::query()->sole()->answer)->toBe('All went well');
+
+    $page->set('answers.'.$question->id, str_repeat('a', 5001))
+        ->assertHasErrors(['answers.'.$question->id => $message])
+        ->assertSee($message);
+    expect(MonthlyReportAnswer::query()->sole()->answer)->toBe('All went well');
+});
 
 it('asks a new question in a draft at once and hides a switched-off one', function () {
     $kept = ReportTemplateQuestion::factory()->create(['report_template_id' => $this->template->id, 'text_ar' => 'سؤال باقٍ']);
@@ -196,12 +210,12 @@ it('keeps the stored answers and question text of a submitted or validated repor
     $first = ReportTemplateQuestion::factory()->create(['report_template_id' => $this->template->id, 'text_ar' => 'السؤال الأول كما أُجيب', 'sort_order' => 1]);
     $second = ReportTemplateQuestion::factory()->create(['report_template_id' => $this->template->id, 'text_ar' => 'السؤال الثاني كما أُجيب', 'sort_order' => 2]);
     ReportTemplateQuestion::factory()->create(['report_template_id' => $this->template->id, 'text_ar' => 'سؤال بلا جواب', 'sort_order' => 3]);
-    $report = Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->{$state}()->create(['project_id' => $this->project->id, 'period' => '2026-12-01']));
+    $report = Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->{$state}()->create(['report_template_id' => $this->template->id, 'period' => '2026-12-01']));
     MonthlyReportAnswer::factory()->create(['monthly_report_id' => $report->id, 'report_template_question_id' => null, 'question_text' => 'سؤال حُذف لاحقاً', 'answer' => 'Answer to a removed question.']);
     MonthlyReportAnswer::factory()->create(['monthly_report_id' => $report->id, 'report_template_question_id' => $second->id, 'question_text' => 'السؤال الثاني كما أُجيب', 'answer' => 'Second answer.']);
     MonthlyReportAnswer::factory()->create(['monthly_report_id' => $report->id, 'report_template_question_id' => $first->id, 'question_text' => 'السؤال الأول كما أُجيب', 'answer' => 'First answer.']);
 
-    $this->actingAs($this->officer);
+    $this->actingAs(mealManager());
     app(SaveReportTemplateQuestion::class)->handle($this->template, $first->id, ['text_ar' => 'نص معدَّل بعد الإرسال', 'frequency' => 'monthly']);
     app(SetReportTemplateQuestionActive::class)->handle($this->template, $second->id, false);
     app(SaveReportTemplateQuestion::class)->handle($this->template, null, ['text_ar' => 'سؤال أُضيف بعد الإرسال', 'frequency' => 'monthly']);
@@ -254,18 +268,20 @@ it('lets the manager attach to manager lines only and the validator to meal line
         ->and(mafUpload($report, lineId: $mealLine->id, expected: MonthlyReportStatus::Submitted)->monthly_report_line_id)->toBe($mealLine->id);
 });
 
-it('blocks submit until every required evidence type is attached', function () {
+it('blocks submit until every kind the template requires is attached, not per line', function () {
     $second = EvidenceType::factory()->create();
+    $this->template->requiredFileTypes()->attach([$this->evidenceType->id, $second->id]);
     $report = mafReport();
-    $line = mafLine($report, [$this->evidenceType->id, $second->id]);
+    $line = mafLine($report, [$second->id]);
     mafLine($report, [$second->id], IndicatorCollector::Meal);
     mafUpload($report, lineId: $line->id);
 
     $this->actingAs($this->owner);
+    fillBeneficiaries($report, withFile: false);
     $errors = mafErrors(fn () => app(SubmitMonthlyReport::class)->handle($report->fresh(), MonthlyReportStatus::Draft));
-    expect($errors['lines'])->toBe([__('monthly_reports.evidence_required')]);
+    expect($errors['files'])->toBe([__('monthly_reports.supporting_file_kinds_required', ['types' => $second->localizedName()])]);
 
-    mafUpload($report, lineId: $line->id, typeId: $second->id);
+    mafUpload($report, typeId: $second->id);
     $this->actingAs($this->owner);
     expect(app(SubmitMonthlyReport::class)->handle($report->fresh(), MonthlyReportStatus::Draft)->status)->toBe(MonthlyReportStatus::Submitted);
 });
@@ -286,7 +302,8 @@ it('deletes a file from disk only after commit', function () {
 
 it('refuses to delete another report\'s file and removes the files of a deleted draft', function () {
     $report = mafReport();
-    $other = mafReport('2026-11-01');
+    // A month not started yet: a started month with lines is never deleted.
+    $other = mafReport('2027-01-01');
     $foreign = mafUpload($other, lineId: mafLine($other)->id);
     $this->actingAs($this->owner);
 
@@ -296,4 +313,33 @@ it('refuses to delete another report\'s file and removes the files of a deleted 
 
     Storage::disk('local')->assertMissing($foreign->path);
     expect(MonthlyReportFile::query()->count())->toBe(0);
+});
+
+it('sends only the questions and fields active when sent, and keeps a sent report as it was', function () {
+    $active = ReportTemplateQuestion::factory()->create(['report_template_id' => $this->template->id]);
+    $switchedOff = ReportTemplateQuestion::factory()->create(['report_template_id' => $this->template->id]);
+    $keptField = ReportTemplateField::factory()->create(['report_template_id' => $this->template->id, 'is_required' => false]);
+    $removedField = ReportTemplateField::factory()->create(['report_template_id' => $this->template->id, 'is_required' => false]);
+    $report = mafReport();
+    $this->actingAs($this->owner);
+    app(SaveMonthlyReportAnswers::class)->handle($report, MonthlyReportStatus::Draft, [
+        ['question_id' => $active->id, 'answer' => 'Kept answer.'],
+        ['question_id' => $switchedOff->id, 'answer' => 'Dropped answer.'],
+    ]);
+    foreach ([$keptField, $removedField] as $field) {
+        MonthlyReportFieldValue::factory()->create(['monthly_report_id' => $report->id, 'report_template_field_id' => $field->id, 'value' => 'Value of '.$field->id]);
+    }
+    $switchedOff->forceFill(['is_active' => false])->save();
+    $removedField->forceFill(['removed_from' => '2026-12-01'])->save();
+
+    fillBeneficiaries($report);
+    app(SubmitMonthlyReport::class)->handle($report->fresh(), MonthlyReportStatus::Draft);
+
+    expect($report->answers()->pluck('answer')->all())->toBe(['Kept answer.'])
+        ->and($report->fieldValues()->pluck('report_template_field_id')->all())->toBe([$keptField->id]);
+
+    $active->forceFill(['is_active' => false])->save();
+
+    expect($report->answers()->pluck('answer')->all())->toBe(['Kept answer.']);
+    mafPage($report, $this->officer)->assertSeeText('Kept answer.')->assertDontSeeText('Dropped answer.');
 });

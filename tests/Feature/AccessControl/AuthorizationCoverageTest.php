@@ -35,6 +35,7 @@ function authorizationCoverageExemptions(): array
 {
     return [
         'resources/views/pages/notifications/⚡settings.blade.php:updatedPopups' => 'Saves only the signed-in user\'s own popup preference.',
+        'resources/views/pages/settings/⚡security.blade.php:updatePassword' => 'Changes only the signed-in user\'s own password, after checking their current one.',
         'resources/views/pages/notifications/⚡settings.blade.php:toggleMute' => 'Mutes a module for the signed-in user only, and only one they may already see.',
         'resources/views/pages/settings/⚡security.blade.php:setEmailTwoFactor' => 'Changes the signed-in user\'s own sign-in codes, behind password confirmation.',
         'resources/views/pages/settings/⚡security.blade.php:signOutOtherDevices' => 'Ends only the signed-in user\'s own sessions, behind password confirmation.',

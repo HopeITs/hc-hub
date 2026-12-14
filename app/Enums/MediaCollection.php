@@ -38,6 +38,9 @@ enum MediaCollection: string
     case Credential = 'credential';
     case ArchiveFile = 'archive_file';
     case NewsImage = 'news_image';
+    case SignedTimesheet = 'signed_timesheet';
+    case SignedAmendment = 'signed_amendment';
+    case RecruitmentFile = 'recruitment_file';
     case MediaRequestBrief = 'media_request_brief';
     case MediaRequestDraft = 'media_request_draft';
     case MediaRequestResult = 'media_request_result';
@@ -45,12 +48,14 @@ enum MediaCollection: string
     /**
      * Whether only a staff record holds files of this collection: a person's
      * photo and papers, the certificate behind a qualification, an HR archive
-     * folder's files, a news item's picture (roadmap 4.10). Project and
+     * folder's files, a news item's picture (roadmap 4.10), a signed
+     * timesheet or contract amendment, an interview's attachment or an offer's
+     * signed reply (D8, 2026-12-11). Project and
      * proposal file pickers never offer it.
      */
     public function isStaffRecordOnly(): bool
     {
-        return in_array($this, [self::Avatar, self::EmployeeAttachment, self::Credential, self::ArchiveFile, self::NewsImage], true);
+        return in_array($this, [self::Avatar, self::EmployeeAttachment, self::Credential, self::ArchiveFile, self::NewsImage, self::SignedTimesheet, self::SignedAmendment, self::RecruitmentFile], true);
     }
 
     /**

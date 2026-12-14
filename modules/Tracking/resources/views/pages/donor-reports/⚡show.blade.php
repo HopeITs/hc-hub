@@ -16,8 +16,8 @@ use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -29,7 +29,8 @@ use Livewire\WithFileUploads;
 | files and the submission. Rendered from the snapshot alone; finance only
 | for funding-agreements.view holders. The route checks the view policy.
 */
-new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Component {
+new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Component
+{
     use SubmitsDonorReport;
     use WithFileUploads;
 
@@ -73,7 +74,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
     }
 
     /**
-     * Every version saved for the same agreement, type and period.
+     * Every version saved for the same agreement, type, period and series.
      *
      * @return Collection<int, DonorReport>
      */
@@ -91,6 +92,7 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
             ->where('type', $report->type->value)
             ->whereDate('period_start', $report->period_start->toDateString())
             ->whereDate('period_end', $report->period_end->toDateString())
+            ->where('series', $report->series)
             ->orderByDesc('version')
             ->get(['id', 'version', 'submitted_on', 'created_at']);
     }
@@ -250,26 +252,37 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $responsible = $this->responsible;
     $canSeeAgreement = auth()->user()->can('funding-agreements.view');
-    // The way back is the Donor reports list for everyone who may open a report (page review 6 Nov 2026: it led to the builder).
+    // The way back is the Report Tracker's Donor view (the Donor reports list is gone), or the Desk for someone who may not open the Tracker.
+    $canOpenTracker = auth()->user()->can('reports.view');
+    $backUrl = $canOpenTracker ? route('active-reports.index', ['kind' => 'donor']) : route('dashboard');
     $breadcrumbs = [
-        ['label' => __('navigation.donor_reports'), 'url' => route('donor-reports.index')],
+        ['label' => $canOpenTracker ? __('titles.active_reports') : __('desk.your_desk'), 'url' => $backUrl],
         ['label' => $report->title],
     ];
     $donorName = $report->donorProposal?->donor?->name ?? ($header['donor_name'] ?? null);
     $reportProposal = $report->donorProposal?->proposal;
+    // A special report covers several proposals of one donor (2026-12-09): name them all.
+    $proposalNames = $report->isSpecial() && is_array($snapshot['proposals'] ?? null)
+        ? array_map(fn (array $block): string => (string) ($block['header']['proposal_name'] ?? ''), $snapshot['proposals'])
+        : [$reportProposal?->name];
 @endphp
 
 <section class="@container/detail flex w-full flex-1 flex-col gap-8 text-secondary-dark dark:text-ink" data-donor-report-page>
-    <x-ui.detail-header :back="\App\Support\BackUrl::for(route('donor-reports.index'))" :breadcrumbs="$breadcrumbs" :title="$report->title">
+    <x-ui.detail-header :back="\App\Support\BackUrl::for($backUrl)" :breadcrumbs="$breadcrumbs" :title="$report->title">
         <x-slot:meta>
             {{-- Whose report it is, first: several reports share a title. --}}
             @if (filled($donorName) || $reportProposal !== null)
-                <span class="font-semibold" data-report-owner><bdi>{{ collect([$donorName, $reportProposal?->name])->filter()->implode(' · ') }}</bdi></span>
+                <span class="font-semibold" data-report-owner><bdi>{{ collect([$donorName, collect($proposalNames)->filter()->implode(', ')])->filter()->implode(' · ') }}</bdi></span>
             @endif
-            <span>{{ $report->type->label() }}</span>
+            {{-- A custom report (2026-12-09) names itself and its months in words; it covers several agreements, so no single agreement link. --}}
+            <span>{{ $report->isSpecial() ? __('donor_reports.special.kind') : $report->type->label() }}</span>
             <span>{{ $report->audience->label() }}</span>
             @if ($report->isComposed())
-                <span class="tabular-nums" dir="ltr">{{ $report->period_start->format('Y-m') }} – {{ $report->period_end->format('Y-m') }}</span>
+                @if ($report->isSpecial())
+                    <span class="tabular-nums">{{ $report->period_start->translatedFormat('M Y') }} – {{ $report->period_end->translatedFormat('M Y') }}</span>
+                @else
+                    <span class="tabular-nums" dir="ltr">{{ $report->period_start->format('Y-m') }} – {{ $report->period_end->format('Y-m') }}</span>
+                @endif
                 <span class="tabular-nums" data-report-version>{{ __('donor_reports.version_number', ['version' => $report->version]) }}</span>
             @endif
             <span>{{ __('donor_reports.due_on_date', ['date' => $report->due_on->translatedFormat(__('formats.date'))]) }}</span>
@@ -279,23 +292,13 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
             @if ($report->donorProposal?->proposal?->mainPartner !== null)
                 <x-tracking::proposals.partner-note :partner="$report->donorProposal->proposal->mainPartner" for="reports" class="font-semibold" />
             @endif
-            @if ($canSeeAgreement && $report->donorProposal !== null)
+            @if ($canSeeAgreement && $report->donorProposal !== null && ! $report->isSpecial())
                 <a href="{{ route('funding-agreements.show', $report->donorProposal) }}" wire:navigate class="hover:underline" data-agreement-link>{{ __('donor_reports.open_agreement') }}</a>
             @endif
         </x-slot:meta>
 
         <x-slot:actions>
-            @if (! $report->isSubmitted()
-                && $report->type === \Modules\Tracking\Enums\DonorReportType::Narrative
-                && $report->isResponsible(auth()->user())
-                && auth()->user()->can('reports.aggregate')
-                && ($proposal = $report->donorProposal?->proposal)?->status->isApprovedByDonor()
-                && ! $proposal->isPayroll()
-                && $proposal->donor?->is_internal === false)
-                <x-button variant="quiet" icon="document-plus" :href="route('donor-reports.compose', ['proposal' => $proposal->id])" wire:navigate data-test="compose-assigned-donor-report">
-                    {{ __('navigation.donor_report_builder') }}
-                </x-button>
-            @endif
+            {{-- No builder button here: the builder makes custom reports only (owner, 2026-12-09). --}}
             @if ($report->isSubmitted())
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-status-good-soft px-3 py-1 text-sm font-semibold text-status-good" data-report-submitted>
                     <flux:icon.check-circle variant="mini" class="size-4" />
@@ -411,7 +414,9 @@ new #[Layout('layouts::desk'), Title('titles.donor_report')] class extends Compo
         </nav>
     @endif
 
-    @if ($snapshot !== null)
+    @if ($snapshot !== null && ($snapshot['schema_version'] ?? 1) === 2)
+        <x-tracking::donor-reports.special-snapshot :snapshot="$snapshot" :show-finance="$this->showFinance" />
+    @elseif ($snapshot !== null)
         <x-tracking::donor-reports.snapshot :snapshot="$snapshot" :show-finance="$this->showFinance" />
     @else
         <x-center-empty-state icon="document-text" :title="__('donor_reports.hand_entered_title')" :description="__('donor_reports.hand_entered_help')" />

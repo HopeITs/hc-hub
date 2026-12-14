@@ -19,6 +19,7 @@ use App\Support\Desk\Money;
 use App\Support\Metrics\OrgMetrics;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -67,8 +68,10 @@ new class extends Component {
             $total = MonthlyReport::query()->whereDate('period', $lastMonth)->count();
             $validatedLastMonth = $validated($lastMonth);
             $figures[] = [
-                ...$this->figure('reports', $validatedLastMonth.'/'.$total, $validatedLastMonth - $validated($lastMonth->subMonth()), upIsGood: true, href: 'reports.monthly-matrix'),
+                ...$this->figure('reports', $validatedLastMonth.'/'.$total, $validatedLastMonth - $validated($lastMonth->subMonth()), upIsGood: true, href: null),
                 'label' => __('desk.glance.reports', ['month' => $lastMonth->translatedFormat('F')]),
+                // Every place's months for whoever reads them combined, else the Report Tracker's Monthly view.
+                'href' => Gate::allows('reports.combined') ? route('reports.monthly-matrix') : route('active-reports.index', ['kind' => 'monthly']),
             ];
         }
 
@@ -95,11 +98,11 @@ new class extends Component {
 
         if ($this->canView('targets') && $this->canView('indicators')) {
             $yearStart = $today->startOfYear();
-            $rated = Indicator::query()->whereNotNull('target')->with('progress:id,indicator_id,date,value')->get(['id', 'baseline', 'target'])
+            $rated = Indicator::query()->whereNotNull('target')->with(['progress:id,indicator_id,date,value', 'approvedMonthlyMeasurements'])->get(['id', 'baseline', 'target', 'measure'])
                 ->map(fn (Indicator $indicator): ?RagStatus => $indicator->ragStatus($yearStart, $today->endOfYear()))
                 ->filter();
             $figures[] = [
-                ...$this->figure('targets', $rated->filter(fn (RagStatus $rag): bool => $rag === RagStatus::Green)->count().'/'.$rated->count(), null, upIsGood: true, href: 'targets.index'),
+                ...$this->figure('targets', $rated->filter(fn (RagStatus $rag): bool => $rag === RagStatus::Green)->count().'/'.$rated->count(), null, upIsGood: true, href: 'results.index'),
             ];
         }
 

@@ -116,6 +116,23 @@
         transition: transform 160ms ease, border-color 160ms ease;
     }
 
+    /* The message button sits on the card's corner, outside its link. On a mouse it shows on hover or focus; on touch it stays. */
+    .tc-card-wrap { position: relative; }
+    .tc-chat {
+        position: absolute;
+        inset-block-start: 0.25rem;
+        inset-inline-end: 0.25rem;
+        width: 2rem;
+        height: 2rem;
+        background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+    @media (hover: hover) {
+        .tc-chat { opacity: 0; transition: opacity 160ms ease; }
+        .tc-card-wrap:hover .tc-chat,
+        .tc-card-wrap:focus-within .tc-chat { opacity: 1; }
+    }
+
     a.tc-card:hover { border-color: var(--color-desk-ink-3); transform: translateY(-2px); }
     a.tc-card:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 

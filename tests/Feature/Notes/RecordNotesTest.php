@@ -11,7 +11,6 @@ use Modules\Core\Models\User;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Models\Donor;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Spatie\Permission\Models\Permission;
 
@@ -44,7 +43,7 @@ function recordViewer(string $module, bool $editor = false): User
 }
 
 dataset('record contexts', [
-    'a project' => ['project', 'projects', fn (): Model => Project::factory()->create()],
+    'a project' => ['proposal_location', 'projects', fn (): Model => placeRow()],
     'a proposal' => ['proposal', 'proposals', fn (): Model => Proposal::factory()->create()],
     'a program' => ['program', 'programs', fn (): Model => Program::factory()->create()],
     'a donor' => ['donor', 'donors', fn (): Model => Donor::factory()->create()],
@@ -118,12 +117,12 @@ test('the record page carries the Notes panel of its own record', function (stri
     $subject = $record();
     $admin = userWithRole('Super Admin', insertHrEmployee());
 
-    $this->actingAs($admin)->get(route($route, $subject instanceof Employee ? ['employee' => $subject->username] : ($subject instanceof Project ? rowFor($subject) : $subject)))
+    $this->actingAs($admin)->get(route($route, $subject instanceof Employee ? ['employee' => $subject->username] : $subject))
         ->assertOk()
         ->assertSee('data-record-notes="'.$type.'"', false)
         ->assertSee('data-test="notes-panel"', false);
 })->with([
-    'a project' => ['project', 'projects.show', fn (): Model => projectWithRow()],
+    'a project' => ['proposal_location', 'projects.show', fn (): Model => placeRow()],
     'a proposal' => ['proposal', 'proposals.show', fn (): Model => Proposal::factory()->create()],
     'a program' => ['program', 'programs.show', fn (): Model => Program::factory()->create()],
     'a donor' => ['donor', 'donors.show', fn (): Model => Donor::factory()->create()],
@@ -132,7 +131,7 @@ test('the record page carries the Notes panel of its own record', function (stri
 ]);
 
 test('a record page shows no Notes panel to someone who may not view the record', function () {
-    $project = Project::factory()->create();
+    $project = placeRow();
     $outsider = User::factory()->create();
 
     $this->actingAs($outsider);

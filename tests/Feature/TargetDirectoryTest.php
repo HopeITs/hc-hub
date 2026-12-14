@@ -10,7 +10,6 @@ use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -125,7 +124,6 @@ test('a target with no project reads as organisation wide', function () {
         'source_type' => 'annual_plan',
         'source_id' => AnnualPlan::factory()->create()->id,
         'indicator_id' => Indicator::factory()->create()->id,
-        'project_id' => null,
     ]);
 
     Livewire::actingAs($user)->test('tracking::targets.index')->assertSee('Organisation-wide');
@@ -360,11 +358,14 @@ test('a result with more targets than a page never splits across pages', functio
     $plan = AnnualPlan::factory()->create();
     $indicator = Indicator::factory()->create(['name' => 'Crowded indicator']);
 
-    PlanIndicator::factory()->count(20)->create([
-        'source_type' => 'annual_plan',
-        'source_id' => $plan->id,
-        'indicator_id' => $indicator->id,
-    ]);
+    // One target per place (contracts §12.1, `place_key`): twenty places.
+    PlanIndicator::factory()->count(20)
+        ->sequence(fn ($sequence): array => ['city_id' => 9000 + $sequence->index, 'program_id' => $plan->program_id])
+        ->create([
+            'source_type' => 'annual_plan',
+            'source_id' => $plan->id,
+            'indicator_id' => $indicator->id,
+        ]);
 
     $component = Livewire::actingAs($user)->test('tracking::targets.index');
 
@@ -387,7 +388,6 @@ test('targets can be filtered by donor, program and year', function () {
         'source_type' => $type,
         'source_id' => $sourceId,
         'indicator_id' => Indicator::factory()->create(['name' => $name])->id,
-        'project_id' => null,
     ]);
 
     $make('Programme plan indicator', 'annual_plan', $plan2026->id);
@@ -510,9 +510,8 @@ test('a target that does not fit its chain is refused', function () {
 test('a proposal target picks a location row and takes its place and project (Y-10)', function () {
     $user = mealManager();
     $proposal = Proposal::factory()->create();
-    $project = Project::factory()->create();
-    $row = proposalRowForProject($proposal, $project);
-    $second = insertHrCenter((int) $project->city_id, 'Second '.Str::random(5));
+    $row = placeRow(['proposal_id' => $proposal->id]);
+    $second = insertHrCenter((int) $row->city_id, 'Second '.Str::random(5));
     $row->centers()->create(['center_id' => $second]);
     $indicator = Indicator::factory()->create();
 
@@ -527,9 +526,8 @@ test('a proposal target picks a location row and takes its place and project (Y-
 
     $form()->assertSee(__('targets.location'))->call('saveTarget')->assertHasNoErrors();
 
-    expect(PlanIndicator::query()->sole()->only(['proposal_location_id', 'project_id', 'center_id', 'all_centers']))->toBe([
+    expect(PlanIndicator::query()->sole()->only(['proposal_location_id', 'center_id', 'all_centers']))->toBe([
         'proposal_location_id' => $row->id,
-        'project_id' => $project->id,
         'center_id' => null,
         'all_centers' => true,
     ]);
@@ -647,13 +645,13 @@ test('the program filter reaches an organisation-wide proposal target through it
         ->assertSee('Program logframe indicator');
 });
 
-test('each target links to recording a report against it', function () {
+test('a target no longer links to recording a report against it', function () {
     $user = User::factory()->role('General Manager')->create();
     $target = PlanIndicator::factory()->create();
 
     Livewire::actingAs($user)
         ->test('tracking::targets.index')
-        ->assertSeeHtml('href="'.e(route('reports.index', ['create' => 1, 'target' => $target->id])).'"');
+        ->assertDontSeeHtml('/reports?create=1');
 });
 
 test('each row says its status in one plain word and the headline buttons carry the same counts', function () {

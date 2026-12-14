@@ -4,7 +4,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Enums\ProjectMemberRole;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
 use Spatie\Permission\Models\Permission;
 
@@ -21,10 +20,10 @@ beforeEach(function () {
     $this->owner->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
     $this->owner = $this->owner->fresh();
 
-    $this->project = Project::factory()->create(['owner_employee_id' => $this->ownerEmployee->id]);
+    $this->project = placeRowFrom(['user_id' => $this->ownerEmployee->id]);
 
     $this->memberEmployee = Employee::factory()->create(['first_name_en' => 'Sami', 'last_name_en' => 'Nassar']);
-    $this->membership = ProjectMember::factory()->create(['project_id' => $this->project->id, 'employee_id' => $this->memberEmployee->id, 'role' => 'member', 'starts_on' => '2026-10-01']);
+    $this->membership = ProjectMember::factory()->create(['proposal_location_id' => $this->project->id, 'employee_id' => $this->memberEmployee->id, 'role' => 'member', 'starts_on' => '2026-10-01']);
 
     $this->regular = User::factory()->create(['employee_id' => $this->memberEmployee->id]);
     $this->regular->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
@@ -33,7 +32,7 @@ beforeEach(function () {
 
 test('the project page has a Team section listing the current team', function () {
     $this->actingAs($this->regular)
-        ->get(route('projects.show', ['project' => rowFor($this->project), 'view' => 'team']))
+        ->get(route('projects.show', ['project' => $this->project, 'view' => 'team']))
         ->assertOk()
         ->assertSee('data-section="team"', false)
         ->assertSee('data-test="project-team"', false)

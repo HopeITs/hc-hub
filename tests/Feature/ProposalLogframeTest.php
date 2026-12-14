@@ -11,7 +11,11 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Enums\TaskKind;
 use Modules\Tracking\Enums\TaskStatus;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\Indicator;
+use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\MonthlyReportLine;
+use Modules\Tracking\Models\MonthlyReportLineShare;
+use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\Result;
@@ -56,6 +60,58 @@ function logframeNode(Proposal $proposal, ResultType $type, ?Result $parent = nu
         'program_id' => $parent?->program_id ?? $programId,
     ]);
 }
+
+test('MEAL can record a measurement in the proposal logframe when there is no report line', function () {
+    $result = logframeNode($this->proposal, ResultType::Output);
+    $indicator = Indicator::factory()->for($result)->create();
+    $meal = mealManager();
+
+    logframeTab($meal, $this->proposal)
+        ->call('openProgressModal', $indicator->id)
+        ->set('progressValue', '12')
+        ->call('saveProgress')
+        ->assertHasNoErrors();
+
+    expect($indicator->progress()->sole()->recorded_by)->toBe($meal->id)
+        ->and($indicator->fresh()->latestValue())->toBe(12.0);
+});
+
+test('the logframe measurement action enforces permission and proposal scope', function () {
+    $local = Indicator::factory()->for(logframeNode($this->proposal, ResultType::Output))->create();
+    $foreign = Indicator::factory()->for(logframeNode(logframeProposal($this->program), ResultType::Output))->create();
+
+    logframeTab(User::factory()->role('Financial')->create(), $this->proposal)
+        ->call('openProgressModal', $local->id)
+        ->assertForbidden();
+
+    logframeTab(mealManager(), $this->proposal)
+        ->call('openProgressModal', $foreign->id)
+        ->assertNotFound();
+});
+
+test('a report share blocks manual measurement only in its own month', function () {
+    $this->travelTo('2026-11-26');
+    $indicator = Indicator::factory()->for(logframeNode($this->proposal, ResultType::Output))->create();
+    $target = PlanIndicator::factory()->forProposal()->for($indicator)->create();
+    $report = MonthlyReport::factory()->create(['period' => '2026-11-01']);
+    $line = MonthlyReportLine::factory()->for($report)->create();
+    MonthlyReportLineShare::factory()->for($line, 'line')->for($target)->create();
+
+    logframeTab(mealManager(), $this->proposal)
+        ->call('openProgressModal', $indicator->id)
+        ->set('progressValue', '12')
+        ->call('saveProgress')
+        ->assertHasErrors(['progressDate']);
+
+    expect($indicator->progress()->exists())->toBeFalse();
+
+    logframeTab(mealManager(), $this->proposal)
+        ->call('openProgressModal', $indicator->id)
+        ->set('progressDate', '2026-10-31')
+        ->set('progressValue', '10')
+        ->call('saveProgress')
+        ->assertHasNoErrors();
+});
 
 test('the proposal page shows the logical framework inside the proposal card', function () {
     $user = User::factory()->role('Financial')->create();
@@ -367,4 +423,26 @@ test('the Public Relations Manager may reopen a proposal framework through the s
 
     expect(app(SyncLogframeTask::class)->mayReopen(userWithRole('Public Relations Manager'), $proposal))->toBeTrue()
         ->and(app(SyncLogframeTask::class)->mayReopen(userWithRole('Team Member'), $proposal))->toBeFalse();
+});
+
+test('the activity calendar starts closed behind a toggle', function () {
+    $meal = mealManager();
+    $impact = logframeNode($this->proposal, ResultType::Impact, programId: $this->program->id);
+    $output = logframeNode($this->proposal, ResultType::Output, logframeNode($this->proposal, ResultType::Outcome, $impact));
+    logframeNode($this->proposal, ResultType::Activity, $output);
+
+    Livewire::actingAs($meal)
+        ->test('proposals.activity-calendar', ['proposalId' => $this->proposal->id])
+        ->assertSeeHtml("calendarOpen: window.location.hash === '#activity-calendar'")
+        ->assertSeeHtml('data-test="calendar-toggle"');
+});
+
+test('the framework box shows the activity calendar under the framework', function () {
+    $meal = mealManager();
+    $impact = logframeNode($this->proposal, ResultType::Impact, programId: $this->program->id);
+    $output = logframeNode($this->proposal, ResultType::Output, logframeNode($this->proposal, ResultType::Outcome, $impact));
+    logframeNode($this->proposal, ResultType::Activity, $output);
+
+    logframeTab($meal, $this->proposal)
+        ->assertSeeHtmlInOrder(['data-test="framework-body"', 'id="activity-calendar"', 'data-test="activity-calendar"']);
 });

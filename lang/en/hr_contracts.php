@@ -35,6 +35,14 @@ return [
         'all_types' => 'All contract types',
     ],
 
+    'leave_notice_hint' => 'Optional. Annual leave stops accruing on this date; annual leave must be requested before it and cannot run past it.',
+    'leave_carry_over' => [
+        'label' => 'Previous annual leave',
+        'gap' => 'This contract starts :gap days after the previous one ended. Choose what happens to the leave left from it.',
+        'carry' => 'Add the previous balance (:days days)',
+        'reset' => 'Start from zero',
+        'required' => 'Choose whether the previous annual leave balance is added or the contract starts from zero.',
+    ],
     'fields' => [
         'employee_id' => 'Employee',
         'position_id' => 'Position',
@@ -46,6 +54,7 @@ return [
         'start_date' => 'Start date',
         'end_date' => 'End date',
         'terminated_at' => 'Termination date',
+        'leave_notice_at' => 'Termination notice date',
         'termination_reason_id' => 'Termination reason',
         'reason_of_termination' => 'Termination notes',
         'weekly_hours' => 'Hours per week',

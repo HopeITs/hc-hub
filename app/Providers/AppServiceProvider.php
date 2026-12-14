@@ -84,7 +84,6 @@ use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
@@ -295,6 +294,7 @@ class AppServiceProvider extends ServiceProvider
         'resources/views/components/ui/form-select.blade.php',
         'resources/views/components/ui/form-textarea.blade.php',
         'modules/Tracking/resources/views/components/funding/agreement-modal.blade.php',
+        'modules/Tracking/resources/views/components/monthly-reports/_beneficiary-kind-name.blade.php',
         'modules/Tracking/resources/views/components/monthly-reports/line-entry.blade.php',
         'modules/Tracking/resources/views/components/monthly-reports/line-row.blade.php',
         'modules/Tracking/resources/views/components/projects/sector-picker.blade.php',
@@ -310,10 +310,10 @@ class AppServiceProvider extends ServiceProvider
         'modules/Tracking/resources/views/components/proposals/_framework-modals.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-node.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-picker.blade.php',
+        'modules/Tracking/resources/views/components/proposals/_framework-risks.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-tab-panel.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-tabs.blade.php',
         'modules/Tracking/resources/views/components/proposals/_framework-task.blade.php',
-        'modules/Tracking/resources/views/components/proposals/_logframe-risks-drawer.blade.php',
         'modules/Tracking/resources/views/components/proposals/partner-picker.blade.php',
         'modules/Tracking/resources/views/components/admin/_supervision-card.blade.php',
         'modules/Tracking/resources/views/components/tasks/add-task-modal.blade.php',
@@ -492,7 +492,6 @@ class AppServiceProvider extends ServiceProvider
             'annual_plan' => AnnualPlan::class,
             'proposal' => Proposal::class,
             'proposal_status_note' => ProposalStatusNote::class,
-            'project' => Project::class,
             'program' => Program::class,
             'department' => Department::class,
             'user' => User::class,

@@ -11,7 +11,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
 
 /*
@@ -26,8 +25,8 @@ beforeEach(function () {
     $this->self = User::factory()->create(['employee_id' => $this->employee->id])->fresh();
 
     $this->contract = Contract::factory()->for($this->employee)->create(['start_date' => '2025-01-01', 'end_date' => '2025-12-31', 'terminated_at' => null]);
-    $this->project = Project::factory()->create(['name' => 'Winter shelter']);
-    ProjectMember::factory()->endedOn('2025-09-30')->create(['project_id' => $this->project->id, 'employee_id' => $this->employee->id, 'starts_on' => '2025-03-01']);
+    $this->project = placeRowFrom(['name' => 'Winter shelter']);
+    ProjectMember::factory()->endedOn('2025-09-30')->create(['proposal_location_id' => $this->project->id, 'employee_id' => $this->employee->id, 'starts_on' => '2025-03-01']);
 
     $itemId = DB::table('checklist_items')->insertGetId(['name' => 'Laptop', 'order' => 1, 'created_at' => now(), 'updated_at' => now()]);
     DB::table('checklists')->insert([
@@ -68,7 +67,7 @@ test('the timeline stands when the activity log has been emptied', function () {
 });
 
 test('a membership whose start was never recorded is listed without a date', function () {
-    ProjectMember::factory()->create(['project_id' => Project::factory()->create(['name' => 'Inferred one'])->id, 'employee_id' => $this->employee->id, 'starts_on' => null]);
+    ProjectMember::factory()->create(['proposal_location_id' => placeRowFrom(['name' => 'Inferred one'])->id, 'employee_id' => $this->employee->id, 'starts_on' => null]);
 
     $entries = app(EmployeeTimeline::class)->entries($this->self, $this->employee->id);
 
@@ -104,7 +103,7 @@ test('an activity about an employee carries their id, and a reader of the log se
 });
 
 test('an activity that names no employee, or one that does not exist, is about no one', function () {
-    $project = Project::factory()->create();
+    $project = placeRow();
 
     $plain = $project->recordActivity('project.updated');
     $unknown = $project->recordActivity('project.member_added', properties: ['employee_id' => 999999]);
@@ -118,7 +117,7 @@ test('an activity that names no employee, or one that does not exist, is about n
 test('the migration fills employee_id from what each row already says, and rolls back', function () {
     $migration = 'database/migrations/2026_11_20_100300_add_employee_id_to_activities_table.php';
     $this->employee->update(['last_name_en' => 'Changed']);
-    Project::factory()->create()->recordActivity('project.member_added', properties: ['employee_id' => $this->employee->id]);
+    placeRow()->recordActivity('project.member_added', properties: ['employee_id' => $this->employee->id]);
     $about = DB::table('activities')->whereNotNull('employee_id')->count();
 
     Artisan::call('migrate:rollback', ['--path' => $migration]);

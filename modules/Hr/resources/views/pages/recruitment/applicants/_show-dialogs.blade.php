@@ -85,7 +85,15 @@
                 <option value="{{ $indicator->key }}">{{ $indicator->label() }}</option>
             @endforeach
         </x-ui.form-select>
-        <x-ui.form-textarea wire:model="flagNote" :label="__('hr_recruitment.evaluation_indicators.note')" :required="$flagType === RecruitmentApplicationFlag::TYPE_RED" rows="2" maxlength="1000" dir="auto" />
+        {{-- Where HR's assessment comes from (a reference check, a call): always asked, it can move the candidate. --}}
+        <x-ui.form-textarea wire:model="flagNote" :label="__('hr_recruitment.automatic_selection.assessment_source_label')" required rows="2" maxlength="1000" dir="auto" />
+        @php $flagStatus = $this->applications->firstWhere('id', $flagApplicationId)?->status; @endphp
+        @if ($flagStatus)
+            <p class="text-sm" data-flag-impact>
+                {{ __('hr_recruitment.automatic_selection.assessment_confirm_status', ['status' => __('hr_recruitment.applicant_ui.statuses.'.$flagStatus)]) }}
+                {{ __('hr_recruitment.automatic_selection.assessment_confirm_impact') }}
+            </p>
+        @endif
     @endif
     <x-slot:actions>
         <x-button type="submit" variant="primary" target="createFlag">{{ __('hr_recruitment.applicant_ui.flags.add') }}</x-button>

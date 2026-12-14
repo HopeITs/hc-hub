@@ -154,6 +154,7 @@ beforeEach(function () {
         'recruitment_reason' => 'operational_need',
         'priority' => 'normal',
         'volunteer_type' => 'onsite',
+        'skills' => ['Excel'],
         'weekly_hours' => 20,
         'needed_by_date' => '2026-12-01',
         'volunteer_period_start_date' => '2026-12-01',
@@ -319,7 +320,8 @@ test('the offer starts from the approved request, marks what HR changed, and tel
 
     $approved = ApprovedRequestTerms::forApplication($application);
     expect($approved)->toMatchArray([
-        'salary' => '100', 'currency' => Currency::USD->value, 'salaryPer' => SalaryPer::Month->value,
+        // The request's salary is an encrypted figure, read back with two decimals.
+        'salary' => '100.00', 'currency' => Currency::USD->value, 'salaryPer' => SalaryPer::Month->value,
         'contractTypeId' => $this->trial->id, 'place' => ContractPlace::Onsite->value, 'weeklyHours' => 20,
         'startDate' => '2026-12-01', 'endDate' => '2027-02-28',
         // What the request leaves out starts from the contract rules: 20 hours a week is part time.

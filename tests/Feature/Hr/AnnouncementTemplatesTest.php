@@ -220,3 +220,11 @@ test('a profile offers the announcements about one person, with the Arabic name 
     $this->blade('<x-hr::employees.message-template-menu :employee="$employee" />', ['employee' => $employee])
         ->assertDontSee('data-announcement-link', false);
 });
+
+test('the ready-made emails open from any page, once, for whoever may use templates', function () {
+    $html = $this->actingAs(announcementUser())->get(route('dashboard'))->assertOk()->getContent();
+
+    expect(substr_count($html, 'data-announcement-open'))->toBe(1);
+
+    $this->actingAs(announcementUser(false))->get(route('dashboard'))->assertOk()->assertDontSee('data-announcement-open', false);
+});

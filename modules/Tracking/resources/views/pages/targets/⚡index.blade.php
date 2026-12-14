@@ -9,7 +9,7 @@ use Modules\Tracking\Livewire\Concerns\Targets\NarrowsTargetFormOptions;
 use Modules\Tracking\Livewire\Concerns\Targets\ReadsTargets;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Support\Locations\ProjectSuccessor;
+use Modules\Tracking\Support\Locations\ProjectRedirects;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -106,7 +106,7 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
         }
 
         if ($legacy !== '' && ctype_digit($legacy)) {
-            $this->location = (string) (app(ProjectSuccessor::class)->rowFor((int) $legacy)?->id ?? '');
+            $this->location = (string) (app(ProjectRedirects::class)->rowFor((int) $legacy)?->id ?? '');
         }
     }
 };

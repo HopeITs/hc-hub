@@ -24,12 +24,12 @@ use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Models\Task;
+use Modules\Tracking\Support\Reporting\PlaceBridge;
 
 /**
  * The project Story (Tracking Desk stage 3): where the project stands on its
@@ -132,7 +132,7 @@ trait ReadsProjectStory
         $row = ProposalLocation::query()
             // city_id, city_wide and the centers are the row's place, which is
             // how it reaches its monthly reports (Y-16).
-            ->select(['id', 'proposal_id', 'project_id', 'program_id', 'city_id', 'city_wide', 'status', 'start_date', 'end_date', 'responsible_employee_id', 'created_at'])
+            ->select(['id', 'proposal_id', 'program_id', 'city_id', 'city_wide', 'status', 'start_date', 'end_date', 'responsible_employee_id', 'created_at'])
             ->with([
                 'proposal:id,name,status,created_at',
                 'proposal.donorNames',
@@ -231,7 +231,7 @@ trait ReadsProjectStory
                 $text = (string) __('story.next.confirm_template');
                 $owner = null;
                 $meal = true;
-                $href = route('monthly-reports.index');
+                $href = route('active-reports.index', ['kind' => 'monthly']);
                 break;
             case 5:
                 [$text, $owner, $href, $meal] = $this->runningStep($row);
@@ -424,7 +424,9 @@ trait ReadsProjectStory
     {
         return array_values(ReportTemplateLine::query()
             ->select(['report_template_lines.id', 'report_template_lines.report_template_id', 'report_template_lines.plan_indicator_id'])
-            ->whereHas('template', fn ($query) => $query->where('project_id', $this->locationId))
+            // The row's own templates (Y-18: it compared the template's dropped
+            // project_id with the row id).
+            ->whereIn('report_template_lines.report_template_id', app(PlaceBridge::class)->templateIdsOfRow($this->location))
             ->with(['planIndicator:id,indicator_id', 'planIndicator.indicator:id,code,name,library_indicator_id', 'planIndicator.indicator.libraryIndicator:id,is_disaggregated'])
             ->orderBy('report_template_lines.id')
             ->get()

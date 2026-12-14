@@ -203,6 +203,8 @@ class SendLeaveDecisionRemindersCommand extends Command
             subjectType: null,
             subjectId: null,
             link: ['route' => 'hr.leave.show', 'parameters' => ['leaveRequest' => $leave->id]],
+            // The manager's reminder reaches the alternative they named while they are away.
+            copiesToLeaveCover: $type === 'manager',
         );
     }
 }

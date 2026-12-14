@@ -34,7 +34,7 @@ beforeEach(function () {
     Activity::withoutRecording(function (): void {
         $aleppo = insertHrCity('Aleppo', 'حلب');
         $homs = insertHrCity('Homs', 'حمص');
-        $program = Program::factory()->create(['name' => 'Education']);
+        $program = Program::factory()->create(['name_en' => 'Education']);
         $centerOne = insertHrCenter($aleppo, 'Center One', 'المركز الأول');
         $centerThree = insertHrCenter($homs, 'Center Three', 'المركز الثالث');
         $donor = Donor::factory()->create();
@@ -96,7 +96,7 @@ function mxeLine(ReportTemplate $template, string $month, LibraryIndicator $libr
         MonthlyReportStatus::Submitted => MonthlyReport::factory()->submitted(),
         MonthlyReportStatus::Validated => MonthlyReport::factory()->validated(),
     };
-    $report = $factory->create(['project_id' => null, 'report_template_id' => $template->id, 'period' => $period->toDateString()]);
+    $report = $factory->create(['report_template_id' => $template->id, 'period' => $period->toDateString()]);
     $line = MonthlyReportLine::factory()->create(['monthly_report_id' => $report->id, 'library_indicator_id' => $library->id, 'value' => $value]);
     $share = MonthlyReportLineShare::factory()->create(['monthly_report_line_id' => $line->id, 'plan_indicator_id' => $target->id, 'value' => $value]);
 
@@ -207,4 +207,23 @@ test('an Arabic page exports Arabic labels, the Arabic name only and Arabic mont
     ])
         ->and($file['heading'])->toContain(trans('reports.matrix.indicator', [], 'ar'))->toContain('آب 2026')
         ->and(implode(',', $file['rows'][0]))->toContain('الأطفال المسجلون')->not->toContain('Children enrolled');
+});
+
+test('the file holds the rows the search and the pressed summary card keep, and its header says so', function () {
+    $page = Livewire::actingAs(userWithRole('MEAL'))
+        ->withQueryParams(['from' => '2026-07', 'to' => '2026-10'])
+        ->test('tracking::reports.monthly-matrix')
+        ->set('search', 'Homs');
+    $centerOf = fn (array $file): array => collect($file['rows'])->pluck(array_search(__('reports.matrix.center'), $file['heading'], true))->all();
+
+    expect($page->instance()->pagedRows->total())->toBe(1);
+    $searched = mxeFile($page->call('exportCsv'));
+
+    expect($centerOf($searched))->toBe(['Center Three · Homs'])
+        ->and($searched['header'])->toContain([__('reports.matrix.export.search'), 'Homs']);
+
+    $focused = mxeFile($page->set('search', '')->call('setFocus', 'waiting')->call('exportCsv'));
+
+    expect($centerOf($focused))->toBe(['Center One · Aleppo'])
+        ->and($focused['header'])->toContain([__('reports.matrix.export.focus'), __('reports.matrix.summary_waiting')]);
 });

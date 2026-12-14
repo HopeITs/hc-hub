@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\Program;
+use Modules\Hr\Casts\EncryptedSalary;
 
 /**
  * @property int $id
@@ -32,7 +33,7 @@ use Modules\Core\Models\Program;
  * @property int|null $weekly_hours
  * @property string|null $priority
  * @property string|null $volunteer_type
- * @property int|null $salary_amount
+ * @property string|null $salary_amount
  * @property int|null $currency
  * @property int|null $salary_per
  * @property string|null $main_duties
@@ -121,7 +122,7 @@ class RecruitmentRequestPositionDetail extends Model
             'current_headcount' => 'integer',
             'requested_headcount' => 'integer',
             'weekly_hours' => 'integer',
-            'salary_amount' => 'integer',
+            'salary_amount' => EncryptedSalary::class,
             'currency' => 'integer',
             'salary_per' => 'integer',
             'required_experience_years' => 'integer',

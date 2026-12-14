@@ -22,6 +22,10 @@ final readonly class ExtractionFilter
 
     public ?CarbonImmutable $to;
 
+    /**
+     * @param  list<int>|null  $programIds  limits every read to these programs (a program manager's own, Task 3.1); null is no limit, an empty list selects nothing
+     * @param  bool  $coveredOnly  limits every read to the places the signed-in MEAL officer covers (CombinedReportsScope::coveredPlacesOnly), like "my places" but not a choice
+     */
     public function __construct(
         public ?int $proposalId = null,
         public ?int $cityId = null,
@@ -35,6 +39,8 @@ final readonly class ExtractionFilter
         public bool $mine = false,
         public bool $cityWide = false,
         public bool $centerUnset = false,
+        public ?array $programIds = null,
+        public bool $coveredOnly = false,
     ) {
         $this->centerId = $cityWide || $centerUnset ? null : $centerId;
         $this->from = $from?->startOfMonth()->startOfDay();

@@ -14,7 +14,6 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\MonthlyReportLine;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -22,6 +21,12 @@ use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Notifications\Alerts\OverdueScanner;
 use Modules\Tracking\Support\MonthlyReportNames;
 use Modules\Tracking\Support\Reporting\ReportPlace;
+
+/*
+| These tests count days on a Monday-to-Friday week with a 5 working day
+| report deadline; the site default is now Sunday to Thursday and 3 days.
+*/
+beforeEach(fn () => app(NotificationSettings::class)->save(['working_days' => [1, 2, 3, 4, 5], 'monthly_report_due_working_days' => 5]));
 
 /*
 | Monthly report deadlines (contracts §13, §13.1 item 2, §15.2): one item per
@@ -74,14 +79,14 @@ test('one item per started, required, unsubmitted month, due five working days a
 
     $items = collect(mraAlertItems())->keyBy('subjectId');
 
-    expect($items->keys()->all())->toEqualCanonicalizing([$october->id, $november->id])
+    expect($items->keys()->all())->toEqualCanonicalizing([$october->id, $november->id, $lineless->id])
         ->and($items[$october->id]->dueDate->toDateString())->toBe('2026-11-06')  // Sat 31 Oct + 5 working days
         ->and($items[$november->id]->dueDate->toDateString())->toBe('2026-12-07') // Mon 30 Nov + 5 working days
         ->and($items[$october->id]->eventKey)->toBe('monthly_report')
         ->and($items[$october->id]->module)->toBe('monthly-reports')
         ->and($items[$october->id]->directUserIds)->toBe([$this->owner->id])
-        ->and($items[$october->id]->projectId)->toBeNull()
-        ->and($items->has($lineless->id))->toBeFalse();
+        ->and($items[$october->id]->locationId)->toBe($this->project->id)
+        ->and($items->has($lineless->id))->toBeTrue(); // a started month is required even before its lines are built
 });
 
 test('the due date follows the Notification Rules setting and the dueOnOrBefore window', function () {
@@ -140,7 +145,7 @@ function mraPlacedReport(ReportPlace $place, string $proposalName, int $responsi
         $row = ProposalLocation::factory()->create(['proposal_id' => $proposal->id, 'city_id' => $place->cityId, 'program_id' => $place->programId, 'responsible_employee_id' => $responsibleEmployeeId]);
         $row->centers()->create(['center_id' => $place->centerId]);
         $template = ReportTemplate::factory()->confirmed()->forPlace($place, $proposal)->create();
-        $report = MonthlyReport::factory()->create(['project_id' => null, 'report_template_id' => $template->id, 'period' => '2026-10-01']);
+        $report = MonthlyReport::factory()->create(['report_template_id' => $template->id, 'period' => '2026-10-01']);
         MonthlyReportLine::factory()->create(['monthly_report_id' => $report->id]);
 
         return ['template' => $template, 'report' => $report, 'proposal' => $proposal];
@@ -159,7 +164,7 @@ test('a month\'s alert goes to the row responsible and the preparer, not to the 
 
     expect($item->directUserIds)->toEqualCanonicalizing([$responsible->id, $preparer->id])
         ->and($item->directUserIds)->not->toContain($this->owner->id)
-        ->and($item->projectId)->toBeNull();
+        ->and($item->locationId)->toBe(ProposalLocation::query()->where('proposal_id', $report->template->proposals()->value('proposals.id'))->value('id'));
 });
 
 test('two templates of one place give two alerts told apart by their proposals', function () {

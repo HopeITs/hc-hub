@@ -6,7 +6,6 @@ use App\Notifications\Alerts\NotificationSettings;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Modules\Tracking\Enums\ProposalStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Notifications\Alerts\OnHoldReminderScanner;
 
@@ -31,7 +30,7 @@ function heldProposal(string $remindOn, bool $held = true): Proposal
 {
     return Activity::withoutRecording(function () use ($remindOn, $held): Proposal {
         $proposal = Proposal::factory()->create(['name' => 'Winter Kits', 'status' => ProposalStatus::Submitted, 'status_remind_on' => $remindOn, 'on_hold_since' => $held ? '2026-10-01' : null]);
-        $proposal->projects()->attach(Project::factory()->create(['user_id' => test()->ownerEmployee])->id);
+        placeRowFrom(['user_id' => test()->ownerEmployee], proposal: $proposal);
 
         return $proposal;
     });

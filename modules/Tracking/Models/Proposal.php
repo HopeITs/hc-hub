@@ -185,16 +185,6 @@ class Proposal extends Model implements TracksActivity
     }
 
     /**
-     * The projects this proposal funds.
-     *
-     * @return BelongsToMany<Project, $this>
-     */
-    public function projects(): BelongsToMany
-    {
-        return $this->belongsToMany(Project::class)->withPivot('target_beneficiaries')->withTimestamps();
-    }
-
-    /**
      * The location rows of this proposal (contracts.md §7, W-34a): one per
      * city and program, in form order. Written only through SaveProposal,
      * the link wrappers and the backfill.
@@ -348,8 +338,9 @@ class Proposal extends Model implements TracksActivity
     }
 
     /**
-     * The owners of each proposal — the owners (HR employees) of the projects
-     * it funds: a proposal has no owner of its own (contracts §15.2).
+     * The owners of each proposal — the responsibles (HR employees) of its
+     * location rows: a proposal has no owner of its own (contracts §15.2;
+     * Y-18: they were the owners of the projects it funded, D-93).
      *
      * @param  array<int>  $proposalIds
      * @return array<int, list<int>> proposal id => owner employee ids
@@ -361,14 +352,14 @@ class Proposal extends Model implements TracksActivity
         }
 
         $owners = [];
-        $rows = DB::table('project_proposal')
-            ->join('projects', 'projects.id', '=', 'project_proposal.project_id')
-            ->whereIn('project_proposal.proposal_id', $proposalIds)
-            ->whereNotNull('projects.owner_employee_id')
-            ->get(['project_proposal.proposal_id', 'projects.owner_employee_id']);
+        $rows = DB::table('proposal_locations')
+            ->whereIn('proposal_id', $proposalIds)
+            ->whereNotNull('responsible_employee_id')
+            ->orderBy('id')
+            ->get(['proposal_id', 'responsible_employee_id']);
 
         foreach ($rows as $row) {
-            $owners[(int) $row->proposal_id][(int) $row->owner_employee_id] = (int) $row->owner_employee_id;
+            $owners[(int) $row->proposal_id][(int) $row->responsible_employee_id] = (int) $row->responsible_employee_id;
         }
 
         return array_map(fn (array $ids): array => array_values($ids), $owners);

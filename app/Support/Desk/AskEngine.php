@@ -71,9 +71,8 @@ final class AskEngine
         'transfers' => ['route' => 'transfers.index', 'create' => 'transfers.create', 'label' => 'desk.ask_new.transfer'],
         'funding-agreements' => ['route' => 'funding-agreements.index', 'create' => 'funding-agreements.create', 'label' => 'desk.ask_new.agreement'],
         'risks' => ['route' => 'risks.index', 'create' => 'risks.create', 'label' => 'desk.ask_new.risk'],
-        'indicators' => ['route' => 'indicators.index', 'create' => 'indicators.create', 'label' => 'desk.ask_new.indicator'],
-        'targets' => ['route' => 'targets.index', 'create' => 'targets.create', 'label' => 'desk.ask_new.target'],
-        'reports' => ['route' => 'reports.index', 'create' => 'reports.create', 'label' => 'desk.ask_new.report'],
+        'indicators' => ['route' => 'results.index', 'create' => 'indicators.create', 'label' => 'desk.ask_new.indicator'],
+        'targets' => ['route' => 'results.index', 'create' => 'targets.create', 'label' => 'desk.ask_new.target'],
         'results' => ['route' => 'results.index', 'create' => 'results.create', 'label' => 'desk.ask_new.result'],
         'annual-plans' => ['route' => 'annual-plans.index', 'create' => 'annual-plans.create', 'label' => 'desk.ask_new.annual_plan'],
         'strategies' => ['route' => 'strategies.index', 'create' => 'strategies.create', 'label' => 'desk.ask_new.strategy'],
@@ -91,9 +90,8 @@ final class AskEngine
         'reviews.index' => ['review', 'reviews', 'approve', 'approvals', 'مراجعه', 'مراجعات'],
         'programs.index' => ['program', 'programs', 'programme', 'برنامج', 'برامج'],
         'reports.monthly-matrix' => ['matrix', 'monthly', 'مصفوفه', 'شهري'],
-        'monthly-reports.index' => ['monthly', 'شهريه', 'شهري'],
-        'donor-reports.compose' => ['builder', 'compose', 'donor', 'منشئ'],
-        'donor-reports.index' => ['duties', 'obligations', 'deadlines', 'التزامات', 'واجبات'],
+        // The monthly and donor report lists live in the Report Tracker (2026-12-07); its Donor view holds the report builder's button.
+        'active-reports.index' => ['tracker', 'monthly', 'donor', 'duties', 'obligations', 'deadlines', 'builder', 'compose', 'شهريه', 'شهري', 'مانح', 'التزامات', 'واجبات', 'منشئ'],
         'calendar.index' => ['calendar', 'schedule', 'agenda', 'تقويم', 'رزنامه'],
         'notifications.index' => ['notifications', 'inbox', 'alerts', 'messages', 'اشعارات', 'تنبيهات'],
         'admin.users.index' => ['users', 'people', 'staff', 'employees', 'roles', 'permissions', 'access', 'مستخدمين', 'موظفين', 'صلاحيات', 'ادوار'],
@@ -265,7 +263,9 @@ final class AskEngine
             $actions[] = [
                 'module' => $module,
                 'label' => __($action['label']),
-                'href' => route($action['route'], ['quick' => 'create']),
+                'href' => route($action['route'], match ($action['create']) {
+                    'indicators.create' => ['newIndicator' => 1], 'targets.create' => ['newTarget' => 1], default => ['quick' => 'create']
+                }),
             ];
         }
 

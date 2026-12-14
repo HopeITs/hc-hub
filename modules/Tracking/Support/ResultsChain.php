@@ -27,8 +27,8 @@ use Modules\Tracking\Models\Result;
  * cross-cutting roots in their own group, each node with its indicators, the
  * per-center targets and their achievement, and the gaps in the line.
  *
- * One builder for the proposal Logical Framework tab, the program page and
- * the annual plan page. Each loader reads a fixed set of queries (results with
+ * One builder for the program page and the annual plan page (the proposal
+ * page's own framework box reads ProposalFramework since its redesign). Each loader reads a fixed set of queries (results with
  * indicators, library entries, targets and reports; the target sources),
  * then the tree, the filters, the gaps and the options are resolved in
  * memory, so the count never grows with the chain. Achievement is read only
@@ -82,19 +82,6 @@ final class ResultsChain
      * @var array<int, int>|null
      */
     private ?array $centerLocations = null;
-
-    /**
-     * The proposal's own framework.
-     *
-     * @param  array<string, string>  $filters
-     * @return Chain
-     */
-    public static function forProposal(Proposal $proposal, array $filters): array
-    {
-        $results = self::resultsQuery()->proposalFramework($proposal->id)->get();
-
-        return (new self($results, self::idSet($results), $filters))->build();
-    }
 
     /**
      * The program framework, with every proposal framework whose roots
@@ -171,7 +158,7 @@ final class ResultsChain
     }
 
     /**
-     * Statements with their indicators, library entries, targets (+ project)
+     * Statements with their indicators, library entries, targets (+ place)
      * and the reports achievement is measured from.
      *
      * @param  (callable(HasMany<PlanIndicator, Indicator>): mixed)|null  $targetScope
@@ -186,20 +173,15 @@ final class ResultsChain
                 'proposal:id,name,slug,donor_id',
                 'proposal.donor:id,name,slug',
                 'indicators' => fn ($query) => $query
-                    ->select(['id', 'name', 'result_id', 'library_indicator_id', 'code', 'project_id', 'proposal_location_id', 'measure', 'unit'])
+                    ->select(['id', 'name', 'result_id', 'library_indicator_id', 'code', 'proposal_location_id', 'measure', 'unit'])
                     ->with([
                         'libraryIndicator:id,code,name_ar,name_en,is_active',
                         'planIndicators' => function ($query) use ($targetScope): void {
-                            $query->select(['id', 'indicator_id', 'source_type', 'source_id', 'target', 'project_id', 'proposal_location_id', 'period'])
+                            $query->select(['id', 'indicator_id', 'source_type', 'source_id', 'target', 'proposal_location_id', 'city_id', 'program_id', 'center_id', 'city_wide', 'all_centers', 'period'])
                                 ->with([
                                     // chainIssues() reads the row now (Y-16, D-93),
                                     // and a scoped target names the place it is
                                     // committed at, which label() builds.
-                                    // D-44: an annual plan's target carries no
-                                    // row, so the plan's own list still names the
-                                    // project it was committed against.
-                                    'project:id,name,city_id',
-                                    'project.city:id,name_en,name_ar',
                                     'location:id,proposal_id,program_id,city_id,city_wide',
                                     'location.city:id,name_en,name_ar',
                                     'location.program:id',
@@ -430,7 +412,7 @@ final class ResultsChain
 
         if ($activityIds !== []) {
             $statuses = ProjectActivityStatus::query()
-                ->select(['id', 'project_id', 'proposal_location_id', 'result_id', 'status'])
+                ->select(['id', 'proposal_location_id', 'result_id', 'status'])
                 ->whereIn('result_id', $activityIds)
                 ->with(['location', 'location.city', 'location.program', 'location.centers'])
                 ->orderBy('proposal_location_id')

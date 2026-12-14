@@ -4,20 +4,23 @@ use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ReportTemplateStatus;
 use App\Livewire\Concerns\Desk\IsDeskPanel;
 use Modules\Hr\Models\Employee;
+use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
+use Modules\Tracking\Support\Locations\MonthlyReportsAtRows;
 use Modules\Tracking\Models\ReportTemplate;
+use Modules\Tracking\Policies\ReportTemplatePolicy;
 use Modules\Tracking\Support\MealCoverage;
 use Modules\Tracking\Support\Reporting\PlaceBridge;
 use Modules\Tracking\Support\ReportTemplatePrefiller;
 use Flux\Flux;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Support\Locations\MonthlyReportsAtRows;
 
 /**
- * Report templates status, for MEAL and managers (report-templates.manage):
+ * Report templates status, for the MEAL Manager (ReportTemplatePolicy::buildsTemplates):
  * every running project with where its monthly-report template stands —
  * missing (needs creating), pending (waiting for MEAL to confirm) or
  * approved — its responsible MEAL officer and a link to the project, where
@@ -33,19 +36,19 @@ new class extends Component {
     public const array States = ['missing', 'pending', 'approved'];
 
     /**
-     * @return Collection<int, array{project: Project, state: string, lines: int}>
+     * @return Collection<int, array{project: ProposalLocation, state: string, lines: int, templateId: int|null}>
      */
     #[Computed]
     public function rows(): Collection
     {
-        if (! auth()->user()->can('report-templates.manage')) {
+        if (! ReportTemplatePolicy::buildsTemplates(auth()->user())) {
             return new Collection;
         }
 
         // Y-16 (D-93): one line per **place** waiting for its report template,
         // which is where a template's place points (D-75).
         $projects = ProposalLocation::query()
-            ->select(['id', 'proposal_id', 'project_id', 'slug', 'status', 'city_id', 'city_wide', 'program_id', 'responsible_employee_id'])
+            ->select(['id', 'proposal_id', 'slug', 'status', 'city_id', 'city_wide', 'program_id', 'responsible_employee_id'])
             ->whereIn('proposal_locations.status', [ProjectStatus::Active, ProjectStatus::Approved])
             ->with(['city:id,name_en,name_ar', 'program:id', 'centers', 'proposal:id,name'])
             ->get()
@@ -71,6 +74,7 @@ new class extends Component {
                         default => 'approved',
                     },
                     'lines' => (int) ($template?->lines_count ?? 0),
+                    'templateId' => $template?->id,
                 ];
             })
             ->sortBy(fn (array $row): int => array_search($row['state'], self::States, true))
@@ -98,15 +102,15 @@ new class extends Component {
      * "Create" on a place with no template: pre-fill it now from the
      * place's donor-approved proposal targets and its HC.* annual-plan
      * targets (ReportTemplatePrefiller, the same writer the donor approval
-     * runs), then open the place's Report template tab. A place with no
+     * runs), then open the template page. A place with no
      * target to plan gets no template, and the toast says so.
      *
-     * The pre-filler still writes against the project the place carries
-     * (Y-17 moves it), reached through `project_id`.
+     * The row is of one proposal (D-93), so the pre-fill runs for that
+     * proposal; the row's own templates tell whether anything was planned.
      */
     public function createTemplate(int $locationId, ReportTemplatePrefiller $prefiller, PlaceBridge $places): void
     {
-        Gate::authorize('report-templates.manage');
+        abort_unless(ReportTemplatePolicy::buildsTemplates(auth()->user()), 403);
 
         $row = $this->rows->first(fn (array $row): bool => $row['project']->id === $locationId);
 
@@ -115,16 +119,18 @@ new class extends Component {
         }
 
         $project = $row['project'];
-        $prefiller->prefillProject((int) $project->project_id);
+        $prefiller->prefillForProposal(Proposal::query()->findOrFail($project->proposal_id));
 
-        if ($places->templateIdsOfProject((int) $project->project_id) === []) {
+        $templateIds = $places->templateIdsOfRow($project);
+
+        if ($templateIds === []) {
             Flux::toast(variant: 'warning', text: __('desk.template_nothing_to_plan', ['project' => $project->headline()]));
 
             return;
         }
 
         unset($this->rows);
-        $this->redirectRoute('projects.show', ['project' => $project, 'tab' => 'template'], navigate: true);
+        $this->redirectRoute('report-templates.show', ['reportTemplate' => $templateIds[0]], navigate: true);
     }
 
     /**
@@ -160,7 +166,7 @@ new class extends Component {
                     @if ($row['state'] === 'missing')
                         <button type="button" class="dk-btn dk-sm dk-primary dk-tp-a" wire:click="createTemplate({{ $row['project']->id }})" wire:loading.attr="disabled" wire:target="createTemplate({{ $row['project']->id }})" data-template-create="{{ $row['project']->id }}">{{ __('desk.template_action.missing') }}</button>
                     @else
-                        <a href="{{ route('projects.show', ['project' => $row['project'], 'tab' => 'template']) }}" wire:navigate @class(['dk-btn dk-sm dk-tp-a', 'dk-primary' => $row['state'] !== 'approved'])>{{ __('desk.template_action.'.$row['state']) }}</a>
+                        <a href="{{ route('report-templates.show', $row['templateId']) }}" wire:navigate @class(['dk-btn dk-sm dk-tp-a', 'dk-primary' => $row['state'] !== 'approved'])>{{ __('desk.template_action.'.$row['state']) }}</a>
                     @endif
                 </li>
             @endforeach

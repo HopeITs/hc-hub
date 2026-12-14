@@ -56,7 +56,7 @@ beforeEach(function () {
 function mrstReport(ReportPlace $place, array $targets): MonthlyReport
 {
     $template = ReportTemplate::factory()->confirmed()->forPlace($place, test()->proposal)->create();
-    $report = MonthlyReport::factory()->create(['project_id' => null, 'report_template_id' => $template->id, 'period' => '2026-10-01']);
+    $report = MonthlyReport::factory()->create(['report_template_id' => $template->id, 'period' => '2026-10-01']);
 
     foreach ($targets as $target) {
         $line = MonthlyReportLine::factory()->create(['monthly_report_id' => $report->id]);

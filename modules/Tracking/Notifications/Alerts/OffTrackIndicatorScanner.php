@@ -15,7 +15,7 @@ use App\Notifications\RecipientResolver;
 use Carbon\CarbonImmutable;
 use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Models\Indicator;
-use Modules\Tracking\Support\Locations\ProjectSuccessor;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * Indicators behind pace or silent past their reporting frequency. Like
@@ -38,14 +38,14 @@ final class OffTrackIndicatorScanner implements Scanner
             return 0;
         }
 
-        $indicators = Indicator::query()->notPaused()->with('progress')->get();
-        $owners = $this->ownerUsers(array_values($indicators->pluck('project_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->all()));
+        $indicators = Indicator::query()->notPaused()->with(['progress', 'approvedMonthlyMeasurements'])->get();
+        $owners = $this->ownerUsers(array_values($indicators->pluck('proposal_location_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->all()));
         $meal = $this->resolver->usersWithRoles(['MEAL']);
         $paceStage = 'pace:'.$now->year;
         $sent = 0;
 
         foreach ($indicators as $indicator) {
-            $direct = array_filter([$owners[$indicator->project_id] ?? null]);
+            $direct = array_filter([$owners[$indicator->proposal_location_id] ?? null]);
 
             if ($this->isOffPace($indicator, $now)) {
                 $payload = $this->dispatcher->payload('indicators', NotificationPriority::Important, 'notifications.alerts.off_track.pace', [
@@ -59,7 +59,7 @@ final class OffTrackIndicatorScanner implements Scanner
                 $this->ledger->release('off_track', 'indicator', $indicator->id, $paceStage);
             }
 
-            $lastReading = $indicator->progress->last()->date ?? $indicator->created_at;
+            $lastReading = $indicator->latestMeasurementDate() ?? $indicator->created_at;
 
             if ($lastReading !== null && $lastReading->lt($now->subMonths($this->windowMonths($indicator->frequency)))) {
                 $payload = $this->dispatcher->payload('indicators', NotificationPriority::Important, 'notifications.alerts.off_track.silent', [
@@ -107,26 +107,19 @@ final class OffTrackIndicatorScanner implements Scanner
     }
 
     /**
-     * The owner of each place a target is committed at (Y-16, D-93). A target
-     * that still carries only a project is answered by the row that took that
-     * project over (D-94).
+     * The owner of each place an indicator is scoped to (Y-16, D-93).
      *
-     * @param  list<int>  $projectIds
-     * @return array<int, int> project id => owner user id
+     * @param  list<int>  $locationIds
+     * @return array<int, int> location row id => owner user id
      */
-    private function ownerUsers(array $projectIds): array
+    private function ownerUsers(array $locationIds): array
     {
-        $successor = app(ProjectSuccessor::class);
-        $ownerEmployees = [];
-
-        foreach ($projectIds as $projectId) {
-            $row = $successor->rowFor($projectId);
-            $employeeId = $row?->responsible_employee_id;
-
-            if ($employeeId !== null) {
-                $ownerEmployees[$projectId] = (int) $employeeId;
-            }
-        }
+        $ownerEmployees = ProposalLocation::query()
+            ->whereIn('id', $locationIds)
+            ->whereNotNull('responsible_employee_id')
+            ->pluck('responsible_employee_id', 'id')
+            ->map(fn (mixed $employeeId): int => (int) $employeeId)
+            ->all();
 
         $users = $this->employees->usersFor(array_values($ownerEmployees));
 

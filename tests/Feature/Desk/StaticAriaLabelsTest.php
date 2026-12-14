@@ -6,7 +6,7 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Models\Strategy;
 
 test('program cards print their labels instead of handing PHP to Alpine', function () {
-    $program = Program::factory()->create(['name' => 'Children University']);
+    $program = Program::factory()->create(['name_en' => 'Children University']);
 
     Livewire::actingAs(User::factory()->role('Super Admin')->create())
         ->test('tracking::programs.index')
@@ -17,7 +17,7 @@ test('program cards print their labels instead of handing PHP to Alpine', functi
 
 test('the strategy page prints its menu and row labels instead of handing PHP to Alpine', function () {
     $strategy = Strategy::factory()->create();
-    $program = Program::factory()->create(['name' => 'Children University', 'strategy_id' => $strategy->id]);
+    $program = Program::factory()->create(['name_en' => 'Children University', 'strategy_id' => $strategy->id]);
 
     Livewire::actingAs(User::factory()->role('Super Admin')->create())
         ->test('tracking::strategies.show', ['strategy' => $strategy])

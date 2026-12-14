@@ -40,36 +40,52 @@ final class XlsxExport
      */
     public static function sheets(string $filename, array $sheets): StreamedResponse
     {
-        return response()->streamDownload(function () use ($sheets): void {
-            $writer = new Writer;
-            $writer->openToFile('php://output');
-            $heading = new Style(fontBold: true);
-            $used = [];
+        return response()->streamDownload(fn () => self::write('php://output', $sheets), $filename, ['Content-Type' => self::CONTENT_TYPE]);
+    }
 
-            foreach ($sheets as $index => $sheet) {
-                $current = $index === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
-                $name = self::sheetName($sheet['title'], $index + 1);
+    /**
+     * The same workbook written to a file, for a console report.
+     *
+     * @param  list<array{title: string, headings: list<string>, rows: iterable<array<int, mixed>>, preamble?: list<list<string>>}>  $sheets
+     */
+    public static function store(string $path, array $sheets): void
+    {
+        self::write($path, $sheets);
+    }
 
-                for ($copy = 2; in_array(mb_strtolower($name), $used, true); $copy++) {
-                    $name = mb_substr(self::sheetName($sheet['title'], $index + 1), 0, 28).' '.$copy;
-                }
+    /**
+     * @param  list<array{title: string, headings: list<string>, rows: iterable<array<int, mixed>>, preamble?: list<list<string>>}>  $sheets
+     */
+    private static function write(string $target, array $sheets): void
+    {
+        $writer = new Writer;
+        $writer->openToFile($target);
+        $heading = new Style(fontBold: true);
+        $used = [];
 
-                $used[] = mb_strtolower($name);
-                $current->setName($name);
+        foreach ($sheets as $index => $sheet) {
+            $current = $index === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
+            $name = self::sheetName($sheet['title'], $index + 1);
 
-                foreach ($sheet['preamble'] ?? [] as $line) {
-                    $writer->addRow(self::row($line));
-                }
-
-                $writer->addRow(self::row($sheet['headings'], $heading));
-
-                foreach ($sheet['rows'] as $row) {
-                    $writer->addRow(self::row(array_values($row)));
-                }
+            for ($copy = 2; in_array(mb_strtolower($name), $used, true); $copy++) {
+                $name = mb_substr(self::sheetName($sheet['title'], $index + 1), 0, 28).' '.$copy;
             }
 
-            $writer->close();
-        }, $filename, ['Content-Type' => self::CONTENT_TYPE]);
+            $used[] = mb_strtolower($name);
+            $current->setName($name);
+
+            foreach ($sheet['preamble'] ?? [] as $line) {
+                $writer->addRow(self::row($line));
+            }
+
+            $writer->addRow(self::row($sheet['headings'], $heading));
+
+            foreach ($sheet['rows'] as $row) {
+                $writer->addRow(self::row(array_values($row)));
+            }
+        }
+
+        $writer->close();
     }
 
     /**

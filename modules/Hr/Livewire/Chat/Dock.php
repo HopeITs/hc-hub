@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Livewire\Chat;
 
+use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -101,6 +102,36 @@ class Dock extends Component
 
         $this->launcherMode = 'chats';
         $this->peopleSearch = '';
+        $this->openConversation($conversation->id);
+    }
+
+    /**
+     * "Message" beside a person anywhere in the hub (x-hr::chat.message-button):
+     * their private chat opens as a tab. The same rules as the new-chat picker
+     * are checked again here; someone who can't be written to gets a toast,
+     * since the launcher may be closed.
+     */
+    #[On('chat-start')]
+    public function startWithEmployee(int $employeeId): void
+    {
+        $userId = ChatDirectory::messageableEmployees()[$employeeId] ?? null;
+        $other = $userId === null ? null : User::query()->find($userId);
+
+        if ($other === null || (int) $other->id === (int) $this->viewer()->id) {
+            Flux::toast(variant: 'danger', text: __('hr_chat.errors.inactive_user'));
+
+            return;
+        }
+
+        try {
+            $conversation = app(ChatService::class)->openPrivate($this->viewer(), $other);
+        } catch (ValidationException $e) {
+            Flux::toast(variant: 'danger', text: (string) collect($e->errors())->flatten()->first());
+
+            return;
+        }
+
+        $this->launcherOpen = false;
         $this->openConversation($conversation->id);
     }
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Hr\Support\News;
 
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Modules\Hr\Models\News;
+use Modules\Hr\Support\Files\HrFiles;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -22,11 +22,10 @@ final class ShowNewsCover
         }
 
         $cover = NewsCover::of((int) $news->id);
-        $disk = Storage::disk('hr');
 
-        abort_if($cover === null || ! $disk->exists($cover['path']), 404);
+        abort_if($cover === null, 404);
 
-        return $disk->response($cover['path'], null, [
+        return HrFiles::response((object) $cover['media'], null, [
             'Content-Type' => $cover['mime'],
             'Cache-Control' => 'private, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',

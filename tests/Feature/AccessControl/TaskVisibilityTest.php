@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Modules\Core\Models\Program;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Scopes\TaskVisibilityScope;
@@ -20,9 +19,8 @@ beforeEach(function () {
 
     $this->member = userWithRole('Team Member', $this->mediaEmployee);
 
-    $this->project = Project::factory()->create();
     // Y-16 (D-93): delivery work hangs off the place.
-    $this->row = rowFor($this->project);
+    $this->row = placeRow();
 
     $this->financeTask = Task::factory()->create([
         'title' => 'Finance-only task',
@@ -66,23 +64,21 @@ test('the calendar never shows another department\'s tasks, whoever is picked', 
 });
 
 test('the project page hides other departments\' tasks', function () {
-    Livewire::actingAs($this->member)->test('tracking::projects.show', ['project' => rowFor($this->project)->slug])
+    Livewire::actingAs($this->member)->test('tracking::projects.show', ['project' => $this->row->slug])
         ->set('tab', 'tasks')
         ->assertDontSee('Finance-only task');
 });
 
 test('a project owner sees every task in their own project', function () {
-    $this->project->update(['user_id' => $this->mediaEmployee]);
-    // Y-16 (D-93): a place carries its own responsible; the mirror leaves it alone.
     $this->row->update(['responsible_employee_id' => $this->mediaEmployee]);
 
-    Livewire::actingAs($this->member->fresh())->test('tracking::projects.show', ['project' => rowFor($this->project)->slug])
+    Livewire::actingAs($this->member->fresh())->test('tracking::projects.show', ['project' => $this->row->slug])
         ->set('tab', 'tasks')
         ->assertSee('Finance-only task');
 });
 
 test('a manager sees every task', function () {
-    Livewire::actingAs(userWithRole('Managers'))->test('tracking::projects.show', ['project' => rowFor($this->project)->slug])
+    Livewire::actingAs(userWithRole('Managers'))->test('tracking::projects.show', ['project' => $this->row->slug])
         ->set('tab', 'tasks')
         ->assertSee('Finance-only task');
 });
@@ -104,9 +100,7 @@ test('proposal progress counts every task, including hidden ones', function () {
 });
 
 test('a Media Team editor moves status on department tasks but cannot edit them, and only views owned-project tasks', function () {
-    $editor = $this->member->syncRoles(['Media Team']);
-    $this->project->update(['user_id' => $this->mediaEmployee]);
-    // Y-16 (D-93): a place carries its own responsible; the mirror leaves it alone.
+    $editor = userWithRole('Media Team', $this->mediaEmployee);
     $this->row->update(['responsible_employee_id' => $this->mediaEmployee]);
     $colleague = insertHrEmployee(firstNameEn: 'Media', lastNameEn: 'Colleague');
     insertHrContract($colleague, insertHrPosition($this->mediaDepartment));

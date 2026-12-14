@@ -3,6 +3,7 @@
 use App\Models\Activity;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\Tracking\Support\ProgramImport;
 
 test('seeding the database records no activity apart from the demo notifications', function () {
     insertHrSeedReferenceData();
@@ -12,14 +13,25 @@ test('seeding the database records no activity apart from the demo notifications
     expect(Activity::query()->whereNull('actor_id')->count())->toBe(0);
 });
 
-test('mirroring hr programs records no activity', function () {
+test('bringing hr programs over records no activity', function () {
     insertHrProgram('Hope Center');
 
-    Program::syncFromHr();
+    app(ProgramImport::class)->apply();
 
     expect(Program::query()->count())->toBe(1)
         ->and(Activity::query()->count())->toBe(0);
 })->skip('Obsolete since one database (A2): Program::syncFromHr and User::syncFromHrAccounts/pruneInactiveHrAccounts are gone.');
+
+test('syncing the hr program managers records no activity', function () {
+    $program = Activity::withoutRecording(fn (): Program => Program::factory()->unassigned()->create());
+    $manager = insertHrEmployee();
+    insertHrContract($manager, insertHrPosition(insertHrDepartment(), 'Program Manager', $program->id));
+
+    Program::syncFromHr();
+
+    expect($program->refresh()->manager_id)->toBe($manager)
+        ->and(Activity::query()->count())->toBe(0);
+});
 
 test('bulk creating and pruning users from hr accounts records no activity', function () {
     $hrUserId = insertHrUser(insertHrEmployee(), 'someone@example.org');

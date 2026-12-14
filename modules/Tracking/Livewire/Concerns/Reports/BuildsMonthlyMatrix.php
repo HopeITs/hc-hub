@@ -26,6 +26,7 @@ use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\StrategicPillar;
 use Modules\Tracking\Support\MealCoverage;
+use Modules\Tracking\Support\Reporting\CombinedReportsScope;
 use Modules\Tracking\Support\Reporting\ExtractionFilter;
 use Modules\Tracking\Support\Reporting\PlaceBridge;
 use Modules\Tracking\Support\Reporting\ReportExtraction;
@@ -75,6 +76,7 @@ use stdClass;
  * @property-read LengthAwarePaginator<int, array<string, mixed>> $pagedRows
  * @property-read bool $hasNoAssignedProjects
  * @property-read string|null $emptyReason
+ * @property-read array{overall: array<string, array{male: int, female: int, total: int, with_disability: int}>, groups: list<array{key: string, label: string, completed: array{male: int, female: int, total: int, with_disability: int}, reached: array{male: int, female: int, total: int, with_disability: int}}>} $beneficiaryGroups
  * @property-read Collection<int, stdClass> $proposalOptions
  * @property-read Collection<int, stdClass> $donorOptions
  * @property-read Collection<int, stdClass> $programOptions
@@ -96,6 +98,15 @@ trait BuildsMonthlyMatrix
     /** @var array<string, ReportExtraction> */
     private array $extractionMemo = [];
 
+    /** @var array{ids: list<int>|null}|null the viewer's program limit, read once */
+    private ?array $programLimitMemo = null;
+
+    /** @var array{on: bool}|null whether the viewer sees only the places they cover, read once */
+    private ?array $coveredOnlyMemo = null;
+
+    /** @var list<int>|null */
+    private ?array $limitedProposalMemo = null;
+
     /**
      * The id filters that name a record that exists; an unknown or
      * malformed one resolves to null ("all").
@@ -106,8 +117,8 @@ trait BuildsMonthlyMatrix
     public function resolvedFilters(): array
     {
         return [
-            'proposal' => $this->existingId($this->proposal, Proposal::class),
-            'donor' => $this->existingId($this->donor, Donor::class),
+            'proposal' => $this->existingId($this->proposal, Proposal::class, $this->limitedProposalIds()),
+            'donor' => $this->existingId($this->donor, Donor::class, $this->limitedDonorIds()),
             'city' => $this->existingId($this->city, null, array_values($this->allCities()->keys()->all())),
             'program' => $this->existingId($this->program, Program::class),
             'indicator' => $this->existingId($this->indicator, LibraryIndicator::class),
@@ -315,12 +326,62 @@ trait BuildsMonthlyMatrix
     }
 
     /**
+     * The beneficiaries and people reached totals of the validated reports in
+     * the window: overall, per group (one per place in the center view, one
+     * per proposal in the donor view) and per age group, all through
+     * ReportExtraction. `layout` follows the programs' settings as the
+     * reports saved them (ReportExtraction::beneficiaryLayout): People
+     * reached only when some report counts it, ages only when every report
+     * splits by the same groups (`ages` is empty otherwise).
+     *
+     * @return array{overall: array<string, array{male: int, female: int, total: int, with_disability: int}>, groups: list<array{key: string, label: string, completed: array{male: int, female: int, total: int, with_disability: int}, reached: array{male: int, female: int, total: int, with_disability: int}}>, layout: array{people_reached: bool, reached_partial: bool, age_groups: list<string>|null, ages_mixed: bool}, ages: list<array{key: string, label: string, completed: array{male: int, female: int, total: int, with_disability: int}, reached: array{male: int, female: int, total: int, with_disability: int}}>}
+     */
+    #[Computed]
+    public function beneficiaryGroups(): array
+    {
+        $extraction = $this->extraction();
+        $groups = [];
+
+        if ($this->extractionFilter->isDonorView()) {
+            $totals = $extraction->beneficiaryTotalsByProposal();
+            $names = DB::table('proposals')->whereIn('id', array_keys($totals))->pluck('name', 'id');
+
+            foreach ($totals as $id => $figures) {
+                $groups[] = ['key' => 'proposal-'.$id, 'label' => (string) ($names[$id] ?? '#'.$id), ...$figures];
+            }
+        } else {
+            foreach ($extraction->beneficiaryTotalsByPlace() as $key => $figures) {
+                $place = self::placeOfKey($key);
+                $groups[] = ['key' => 'place-'.$key, 'label' => $place === null ? $key : Program::nameOf($place->programId).' · '.$this->placeLabel($place)['center'], ...$figures];
+            }
+        }
+
+        usort($groups, fn (array $a, array $b): int => strcmp(mb_strtolower($a['label']), mb_strtolower($b['label'])));
+
+        $layout = $extraction->beneficiaryLayout();
+        $ages = [];
+
+        if ($layout['age_groups'] !== null) {
+            $byAge = $extraction->beneficiaryTotalsByAge();
+            $none = ['male' => 0, 'female' => 0, 'total' => 0, 'with_disability' => 0];
+
+            foreach ($layout['age_groups'] as $group) {
+                $ages[] = ['key' => 'age-'.$group, 'label' => __('reports.matrix.beneficiaries_age', ['group' => $group]), ...($byAge[$group] ?? ['completed' => $none, 'reached' => $none])];
+            }
+        }
+
+        return ['overall' => $extraction->beneficiaryTotals(), 'groups' => $groups, 'layout' => $layout, 'ages' => $ages];
+    }
+
+    /**
      * @return Collection<int, stdClass> rows of id, name
      */
     #[Computed]
     public function proposalOptions(): Collection
     {
-        return DB::table('proposals')->orderBy('name')->orderBy('id')->get(['id', 'name']);
+        $limit = $this->limitedProposalIds();
+
+        return DB::table('proposals')->when($limit !== null, fn ($query) => $query->whereIn('id', $limit))->orderBy('name')->orderBy('id')->get(['id', 'name']);
     }
 
     /**
@@ -329,7 +390,9 @@ trait BuildsMonthlyMatrix
     #[Computed]
     public function donorOptions(): Collection
     {
-        return DB::table('donors')->orderBy('name')->orderBy('id')->get(['id', 'name']);
+        $limit = $this->limitedDonorIds();
+
+        return DB::table('donors')->when($limit !== null, fn ($query) => $query->whereIn('id', $limit))->orderBy('name')->orderBy('id')->get(['id', 'name']);
     }
 
     /**
@@ -340,7 +403,12 @@ trait BuildsMonthlyMatrix
     #[Computed]
     public function programOptions(): Collection
     {
-        return collect(Program::options()->all())->map(fn (Program $program): stdClass => self::programOption($program))->values();
+        $limit = $this->programLimit();
+
+        return collect(Program::options()->all())
+            ->filter(fn (Program $program): bool => $limit === null || in_array($program->id, $limit, true))
+            ->map(fn (Program $program): stdClass => self::programOption($program))
+            ->values();
     }
 
     /**
@@ -367,8 +435,10 @@ trait BuildsMonthlyMatrix
     public function centerOptions(): array
     {
         $filters = $this->resolvedFilters;
+        $limit = $this->programLimit();
+        $templateIds = $limit === null ? null : array_values(ReportTemplate::query()->whereIn('program_id', $limit)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
 
-        return $this->centerOptionsFor($filters['city'], $filters['program']);
+        return $this->centerOptionsFor($filters['city'], $filters['program'], $templateIds);
     }
 
     /**
@@ -401,10 +471,10 @@ trait BuildsMonthlyMatrix
     }
 
     /**
-     * The monthly-reports list at one month of a row (Y-05): the page's
-     * proposal, the row's place (or the page's place filters when the row
-     * spans several places or has none) and every status; null when the cell
-     * shows no monthly report. Built from the row alone: no query.
+     * The Report Tracker's monthly view at one month of a row: the row's
+     * program (or the page's program filter when the row spans several
+     * places or has none); null when the cell shows no monthly report.
+     * Built from the row alone: no query.
      *
      * @param  array<string, mixed>  $row
      */
@@ -417,16 +487,12 @@ trait BuildsMonthlyMatrix
         }
 
         $place = count($row['place_keys']) === 1 ? self::placeOfKey($row['place_keys'][0]) : null;
-        $place = $place === null
-            ? ['city' => $this->resolvedFilters['city'], 'program' => $this->resolvedFilters['program'], 'center' => $this->centerArguments() === [] ? null : $this->center]
-            : ['city' => $place->cityId, 'program' => $place->programId, 'center' => $this->centerValueOf($place)];
 
-        return route('monthly-reports.index', array_filter([
-            'proposal' => $this->resolvedFilters['proposal'],
-            ...$place,
+        return route('active-reports.index', array_filter([
+            'kind' => 'monthly',
+            'program' => $place === null ? $this->resolvedFilters['program'] : $place->programId,
             'from' => $month->format('Y-m'),
             'to' => $month->format('Y-m'),
-            'status' => 'all',
         ], fn (mixed $value): bool => $value !== null && $value !== ''));
     }
 
@@ -525,6 +591,57 @@ trait BuildsMonthlyMatrix
     }
 
     /**
+     * The programs the viewer's combined reports are limited to (a program
+     * manager's own); null when they see every program.
+     *
+     * @return list<int>|null
+     */
+    protected function programLimit(): ?array
+    {
+        return ($this->programLimitMemo ??= ['ids' => CombinedReportsScope::programIdsFor(Auth::user())])['ids'];
+    }
+
+    /**
+     * Whether the viewer is a MEAL officer who sees only the places they
+     * cover (CombinedReportsScope::coveredPlacesOnly).
+     */
+    protected function coveredPlacesOnly(): bool
+    {
+        return ($this->coveredOnlyMemo ??= ['on' => CombinedReportsScope::coveredPlacesOnly(Auth::user())])['on'];
+    }
+
+    /**
+     * The proposals a limited viewer may pick: those with a target or a
+     * report template in their programs; null when the viewer is not limited.
+     *
+     * @return list<int>|null
+     */
+    protected function limitedProposalIds(): ?array
+    {
+        $limit = $this->programLimit();
+
+        if ($limit === null) {
+            return null;
+        }
+
+        return $this->limitedProposalMemo ??= array_values(DB::table('plan_indicators')->where('source_type', 'proposal')->whereIn('program_id', $limit)->pluck('source_id')
+            ->merge(DB::table('proposal_report_template as prt')->join('report_templates as rt', 'rt.id', '=', 'prt.report_template_id')->whereIn('rt.program_id', $limit)->pluck('prt.proposal_id'))
+            ->map(fn (mixed $id): int => (int) $id)->unique()->all());
+    }
+
+    /**
+     * The donors of limitedProposalIds(); null when the viewer is not limited.
+     *
+     * @return list<int>|null
+     */
+    protected function limitedDonorIds(): ?array
+    {
+        $proposals = $this->limitedProposalIds();
+
+        return $proposals === null ? null : array_values(DB::table('proposals')->whereIn('id', $proposals)->whereNotNull('donor_id')->pluck('donor_id')->map(fn (mixed $id): int => (int) $id)->unique()->all());
+    }
+
+    /**
      * The extraction of the page's filters, built once per request.
      */
     protected function extraction(): ReportExtraction
@@ -554,7 +671,7 @@ trait BuildsMonthlyMatrix
     private function filterArguments(array $names): array
     {
         $filters = $this->resolvedFilters;
-        $arguments = [];
+        $arguments = ['programIds' => $this->programLimit(), 'coveredOnly' => $this->coveredPlacesOnly()];
 
         foreach ($names as $name) {
             $arguments = [...$arguments, ...match ($name) {

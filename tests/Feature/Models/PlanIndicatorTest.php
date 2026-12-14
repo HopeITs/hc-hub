@@ -7,7 +7,6 @@ use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -39,20 +38,6 @@ test('a target stores the short morph key rather than the class name', function 
     ]);
 
     expect(PlanIndicator::factory()->forProposal()->create()->source_type)->toBe('proposal');
-});
-
-test('a target belongs to an indicator and optionally a project', function () {
-    $indicator = Indicator::factory()->create();
-    $project = Project::factory()->create();
-
-    $target = PlanIndicator::factory()->create([
-        'indicator_id' => $indicator->id,
-        'project_id' => $project->id,
-    ]);
-
-    expect($target->indicator->id)->toBe($indicator->id)
-        ->and($target->project->id)->toBe($project->id)
-        ->and(PlanIndicator::factory()->create()->project)->toBeNull();
 });
 
 test('a target has the actuals reported against it', function () {
@@ -167,48 +152,14 @@ test('the achievement sql agrees with the model for both measures', function () 
     expect($numeric->achievementStatus())->toBe('achieved');
 });
 
-test('a target that fits its chain reports no issues', function () {
-    $program = Program::factory()->create();
-    $plan = AnnualPlan::factory()->for($program)->create();
-    $project = Project::factory()->for($program)->create();
-    $indicator = Indicator::factory()->for(Result::factory()->for($program))->create(['project_id' => $project->id]);
-
-    expect(PlanIndicator::chainIssuesFor($plan, $indicator->load('result'), $project))->toBe([]);
-});
-
-test('a target that does not fit its chain names every broken rule', function () {
-    $plan = AnnualPlan::factory()->create();
-    $otherProject = Project::factory()->create();
-    $indicator = Indicator::factory()
-        ->for(Result::factory()->for(Program::factory()))
-        ->create(['project_id' => Project::factory()->create()->id]);
-
-    expect(PlanIndicator::chainIssuesFor($plan, $indicator->load('result'), $otherProject))->toBe([
-        'targets.issue_project_differs_from_indicator',
-        'targets.issue_plan_program_differs_from_result',
-        'targets.issue_project_outside_plan_program',
-    ]);
-});
-
 test('an annual plan cannot target an indicator of a proposal framework', function () {
     $program = Program::factory()->create();
     $plan = AnnualPlan::factory()->for($program)->create();
     $proposalResult = Result::factory()->for($program)->create(['proposal_id' => Proposal::factory()->create()->id]);
     $indicator = Indicator::factory()->for($proposalResult)->create();
 
-    expect(PlanIndicator::chainIssuesFor($plan, $indicator->load('result'), null))
+    expect(PlanIndicator::chainIssuesForRow($plan, $indicator->load('result'), null))
         ->toBe(['targets.issue_plan_target_on_proposal_framework']);
-});
-
-test('a proposal target may only be delivered by a project the proposal funds', function () {
-    $proposal = Proposal::factory()->create();
-    $funded = Project::factory()->create();
-    $proposal->projects()->attach($funded);
-    $indicator = Indicator::factory()->create();
-
-    expect(PlanIndicator::chainIssuesFor($proposal, $indicator, $funded))->toBe([])
-        ->and(PlanIndicator::chainIssuesFor($proposal, $indicator, Project::factory()->create()))
-        ->toBe(['targets.issue_project_not_on_proposal']);
 });
 
 test('an approved NULL value (Not measured) adds nothing and never becomes the latest level', function (IndicatorMeasure $measure, float $expected) {
@@ -238,7 +189,7 @@ test('an approved NULL value (Not measured) adds nothing and never becomes the l
  */
 function placedTarget(array $columns, ?Proposal $proposal = null): PlanIndicator
 {
-    return PlanIndicator::factory()->forProposal($proposal)->create(['project_id' => null, ...$columns]);
+    return PlanIndicator::factory()->forProposal($proposal)->create($columns);
 }
 
 test('a target without a city has no place', function () {
@@ -437,7 +388,6 @@ test('previousYearReference matches last year by place, so a new row at the same
     $newTarget = PlanIndicator::factory()->forProposal($renewal)->create([
         'indicator_id' => Indicator::factory()->create(['library_indicator_id' => $library])->id,
         'proposal_location_id' => ProposalLocation::factory()->create(['proposal_id' => $renewal->id])->id,
-        'project_id' => null,
         'target' => 200,
         ...$place,
     ]);
@@ -459,7 +409,6 @@ test('previousYearReference ignores last year a target at another place', functi
     $renewal = Proposal::factory()->create(['previous_proposal_id' => $previous->id]);
     $newTarget = PlanIndicator::factory()->forProposal($renewal)->create([
         'indicator_id' => Indicator::factory()->create(['library_indicator_id' => $library])->id,
-        'project_id' => null,
         'city_id' => 7, 'program_id' => $program->id, 'center_id' => 11, 'city_wide' => false,
     ]);
 
@@ -481,7 +430,6 @@ test('previousYearReference matches a shared target with a shared target', funct
     $renewal = Proposal::factory()->create(['previous_proposal_id' => $previous->id]);
     $newTarget = PlanIndicator::factory()->forProposal($renewal)->create([
         'indicator_id' => Indicator::factory()->create(['library_indicator_id' => $library])->id,
-        'project_id' => null,
         ...$shared,
     ]);
 

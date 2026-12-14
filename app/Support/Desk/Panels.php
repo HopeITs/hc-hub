@@ -72,11 +72,10 @@ final class Panels
     private const array RoutePanels = [
         'reviews.index' => 'reviews',
         'projects.index' => 'projects',
-        'targets.index' => 'targets',
+        'results.index' => 'targets',
         'reports.monthly-matrix' => 'matrix',
-        'monthly-reports.index' => 'validate',
+        'active-reports.index' => 'tracker',
         'report-templates.index' => 'templates',
-        'donor-reports.index' => 'duties',
         'donors.index' => 'donors',
         'proposals.index' => 'pipeline',
         'transfers.index' => 'transfers',
@@ -113,7 +112,6 @@ final class Panels
      */
     private const array QuickActions = [
         ['key' => 'task', 'route' => 'tasks.index', 'ability' => 'tasks.create', 'icon' => 'clipboard-document-check'],
-        ['key' => 'report', 'route' => 'reports.index', 'ability' => 'reports.create', 'icon' => 'document-chart-bar'],
         ['key' => 'proposal', 'route' => 'proposals.index', 'ability' => 'proposals.create', 'icon' => 'document-plus'],
         ['key' => 'donor', 'route' => 'donors.index', 'ability' => 'donors.create', 'icon' => 'gift'],
         ['key' => 'project', 'route' => 'projects.index', 'ability' => 'projects.create', 'icon' => 'folder-plus'],
@@ -226,7 +224,7 @@ final class Panels
         'impact' => ['core' => 'targets', 'rows' => [
             [['targets', 7, 5], ['validate', 5, 5]],
             [['matrix', 12, 4]],
-            [['templates', 4, 3], ['p-indicators', 4, 3], ['p-results', 4, 3]],
+            [['templates', 4, 3], ['p-indicator-library', 4, 3], ['p-results', 4, 3]],
         ]],
         'fundraising' => ['core' => 'pipeline', 'rows' => [
             [['pipeline', 8, 5], ['reviews', 4, 5]],
@@ -254,7 +252,7 @@ final class Panels
         'money' => 'money', 'transfers' => 'money', 'pipeline' => 'money', 'donors' => 'money',
         'myteam' => 'people', 'waiting' => 'people', 'reviews' => 'people',
         'needs' => 'work', 'coming' => 'work', 'overdue' => 'work', 'tasks' => 'work', 'deliverables' => 'work', 'projects' => 'work', 'flow' => 'work', 'todo' => 'work', 'plan-milestones' => 'work',
-        'targets' => 'results', 'validate' => 'results', 'matrix' => 'results', 'templates' => 'results', 'duties' => 'results', 'glance' => 'results',
+        'targets' => 'results', 'validate' => 'results', 'matrix' => 'results', 'templates' => 'results', 'duties' => 'results', 'tracker' => 'results', 'glance' => 'results',
     ];
 
     /**
@@ -932,16 +930,18 @@ final class Panels
             'pipeline' => ['icon' => 'chart', 'size' => 'L', 'register' => 'proposals.index', 'allows' => $can('proposals.view')],
             'money' => ['icon' => 'coins', 'size' => 'L', 'register' => 'funding-agreements.index', 'allows' => fn (User $user): bool => $user->can('funding-agreements.view') && $user->can('transfers.view')],
             'transfers' => ['icon' => 'coins', 'size' => 'M', 'register' => 'transfers.index', 'allows' => $can('transfers.view')],
-            'matrix' => ['icon' => 'table', 'size' => 'XL', 'register' => 'reports.monthly-matrix', 'allows' => $can('reports.view')],
+            'matrix' => ['icon' => 'table', 'size' => 'XL', 'register' => 'reports.monthly-matrix', 'allows' => $can('reports.combined')],
+            /* Report Tracker in panel form: its doors, counted as the page counts them. */
+            'tracker' => ['icon' => 'file', 'size' => 'L', 'rows' => 3, 'register' => 'active-reports.index', 'allows' => $can('reports.view')],
             'validate' => ['icon' => 'check', 'size' => 'M', 'register' => 'monthly-reports.index', 'allows' => fn (User $user): bool => $user->hasRole('MEAL')],
             'templates' => ['icon' => 'file', 'size' => 'M', 'register' => null, 'allows' => $can('report-templates.manage')],
             'reviews' => ['icon' => 'search', 'size' => 'M', 'register' => 'reviews.index', 'allows' => $this->hasReviews(...)],
             'tasks' => ['icon' => 'check', 'size' => 'L', 'register' => 'tasks.index', 'allows' => $can('tasks.view')],
-            'plan-milestones' => ['icon' => 'flag', 'size' => 'L', 'register' => null, 'allows' => fn (User $user): bool => $user->can('annual-plans.view') && ($user->managedProgramIds() !== [] || TrackingDuties::for($user)->ownedProjectIds() !== [])],
+            'plan-milestones' => ['icon' => 'flag', 'size' => 'L', 'register' => null, 'allows' => fn (User $user): bool => $user->can('annual-plans.view') && ($user->managedProgramIds() !== [] || TrackingDuties::for($user)->ownedLocationIds() !== [])],
             /* Department work waits in the Tasks register; the panel shows it by the department-queue rule (W-14, D-65). */
             'deliverables' => ['icon' => 'board', 'size' => 'M', 'register' => 'tasks.index', 'allows' => fn (User $user): bool => $user->can('viewDepartmentQueue', Task::class)],
             'myteam' => ['icon' => 'users', 'size' => 'M', 'register' => null, 'allows' => fn (User $user): bool => $user->employee_id !== null || $user->isAdministrator()],
-            'targets' => ['icon' => 'chart', 'size' => 'L', 'register' => 'targets.index', 'allows' => $can('targets.view')],
+            'targets' => ['icon' => 'chart', 'size' => 'L', 'register' => 'results.index', 'allows' => $can('targets.view')],
             'duties' => ['icon' => 'file', 'size' => 'M', 'register' => 'donor-reports.index', 'allows' => fn (User $user): bool => $user->can('reports.aggregate') || $user->can('funding-agreements.update') || TrackingDuties::for($user)->hasReportingDuties()],
             'donors' => ['icon' => 'users', 'size' => 'L', 'register' => 'donors.index', 'allows' => $can('donors.view')],
             /* Each module's panels (ModuleRegistry, e.g. the HR cards "hr-…"): defined, permitted and drawn by the module. */

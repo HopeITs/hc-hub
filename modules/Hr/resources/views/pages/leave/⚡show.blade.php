@@ -110,6 +110,23 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
     }
 
     /**
+     * Whom the requester covers for on these dates, for the open decision:
+     * colleagues who named them as their alternative. Advisory, like the
+     * balance: it never blocks the decision.
+     *
+     * @return list<array{employee_id: int, name: string, status: string, from: string, to: string}>
+     */
+    #[Computed]
+    public function decisionCoverDuties(): array
+    {
+        if ($this->leaveRequest->status !== LeaveRequestStatus::Pending->value) {
+            return [];
+        }
+
+        return app(\Modules\Hr\Support\Leave\ManagerAbsence::class)->coverDuties($this->leaveRequest);
+    }
+
+    /**
      * The decision dialog's covering-colleague choices and whether the one the
      * request names is busy in its period; null once the request is decided.
      *
@@ -415,6 +432,26 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.request')] class extends C
                                 </dd>
                             </div>
                         </dl>
+                    </section>
+                @endif
+                @if ($this->decisionCoverDuties !== [])
+                    {{-- The requester is the named alternative of colleagues away on these dates. Advisory only. --}}
+                    <section class="rounded-lg border-s-4 border-secondary-dark bg-secondary-soft/40 px-3 py-2.5 text-sm dark:border-ink dark:bg-surface-2" role="note" data-cover-duty>
+                        <p class="flex items-center gap-1.5 font-semibold">
+                            <x-tag>{{ __('hr_leave.cover_duty.badge') }}</x-tag>
+                            {{ __('hr_leave.cover_duty.title') }}
+                        </p>
+                        <ul class="mt-1 space-y-0.5">
+                            @foreach ($this->decisionCoverDuties as $duty)
+                                <li>{{ __('hr_leave.cover_duty.line', [
+                                    'name' => $duty['name'],
+                                    'status' => __('hr_leave.status.'.$duty['status']),
+                                    'from' => \Carbon\Carbon::parse($duty['from'])->format('d-m'),
+                                    'to' => \Carbon\Carbon::parse($duty['to'])->format('d-m'),
+                                ]) }}</li>
+                            @endforeach
+                        </ul>
+                        <p class="mt-1 text-xs {{ $muted }}">{{ __('hr_leave.cover_duty.advisory') }}</p>
                     </section>
                 @endif
                 @if ($decision === 'reject')

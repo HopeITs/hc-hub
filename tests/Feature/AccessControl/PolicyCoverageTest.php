@@ -59,6 +59,7 @@ use Modules\Hr\Models\PolicyAcknowledgement;
 use Modules\Hr\Models\PolicyDocument;
 use Modules\Hr\Models\PositionEntitlement;
 use Modules\Hr\Models\ProfileChangeRequest;
+use Modules\Hr\Models\RecruitmentAiScreening;
 use Modules\Hr\Models\RecruitmentApplicationAnswer;
 use Modules\Hr\Models\RecruitmentApplicationDecision;
 use Modules\Hr\Models\RecruitmentApplicationEndorsement;
@@ -109,16 +110,21 @@ use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\IndicatorProgress;
 use Modules\Tracking\Models\MonthlyReportActivityEntry;
 use Modules\Tracking\Models\MonthlyReportAnswer;
+use Modules\Tracking\Models\MonthlyReportBeneficiary;
+use Modules\Tracking\Models\MonthlyReportFieldValue;
 use Modules\Tracking\Models\MonthlyReportFile;
 use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\MonthlyReportLineBreakdown;
 use Modules\Tracking\Models\MonthlyReportLineShare;
+use Modules\Tracking\Models\MonthlyReportNote;
 use Modules\Tracking\Models\MonthlyReportReopenRequest;
+use Modules\Tracking\Models\MonthlyReportRisk;
 use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\PlanUpdateFile;
 use Modules\Tracking\Models\PlanUpdateNumber;
 use Modules\Tracking\Models\PlanUpdateQuestion;
 use Modules\Tracking\Models\PlanUpdateWeek;
+use Modules\Tracking\Models\ProgramTemplateField;
 use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\ProposalAttentionDismissal;
 use Modules\Tracking\Models\ProposalChangeRequest;
@@ -127,8 +133,13 @@ use Modules\Tracking\Models\ProposalLocationCenter;
 use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\ReportFile;
+use Modules\Tracking\Models\ReportTemplateChangeRequest;
+use Modules\Tracking\Models\ReportTemplateComment;
+use Modules\Tracking\Models\ReportTemplateField;
+use Modules\Tracking\Models\ReportTemplateFiller;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Models\ReportTemplateQuestion;
+use Modules\Tracking\Models\ReportTemplateWatcher;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\ScheduleBaseline;
 use Modules\Tracking\Models\ScheduleBaselineItem;
@@ -213,12 +224,13 @@ function modelsGuardedWithoutPolicy(): array
         ProfileChangeRequest::class => ['employees', 'Part of its employee: copied in by hub:import-hr, listed only in the work inbox under employees.update, never written here.'],
         RecruitmentApplicationAnswer::class => ['recruitment-applicants', 'Part of its application: written only by PublicRecruitmentApplicationService through the public link, read under RecruitmentApplicationPolicy.'],
         RecruitmentApplicationDecision::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentApplicationStatusService under RecruitmentApplicationPolicy (changeStatus, bulkReject).'],
-        RecruitmentApplicationEndorsement::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentEndorsementService, which refuses anyone off the review panel.'],
+        RecruitmentApplicationEndorsement::class => ['recruitment-applicants', 'Part of its application: history only. M7 automatic selection replaced endorsements, so nothing writes one any more.'],
         RecruitmentApplicationFlag::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentApplicationFlagService under RecruitmentApplicationPolicy::tag.'],
         RecruitmentApplicationIndicatorSnapshot::class => ['recruitment-indicators', 'Part of its application (RecruitmentApplicationPolicy): written only by RecruitmentMatchingIndicators.'],
         RecruitmentApplicationParticipant::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentApplicationParticipantService under RecruitmentApplicationPolicy (manageReviewParticipants, bulkManageReviewParticipants).'],
         RecruitmentApplicationTag::class => ['recruitment-applicants', 'Part of its application: written only by RecruitmentTagService under RecruitmentApplicationPolicy (tag, bulkTag).'],
         RecruitmentEvaluationIndicator::class => ['recruitment-indicators', 'The evaluation indicator catalogue: written only on the catalogue page, behind recruitment-indicators.manage; reviewers and HR flags only read it.'],
+        RecruitmentAiScreening::class => ['recruitment-applicants', 'Part of its application (RecruitmentApplicationPolicy): written only by RecruitmentAiScreeningService after a CV reading; shown to whoever may download the CV.'],
         RecruitmentCvAnalysis::class => ['recruitment-applicants', 'Part of its application (RecruitmentApplicationPolicy): written only by RecruitmentCvAnalysisService from the AnalyzeRecruitmentCv job.'],
         RecruitmentIndicatorCriteriaVersion::class => ['recruitment-indicators', 'Written only by RecruitmentMatchingIndicators.'],
         RecruitmentIndicatorSetting::class => ['recruitment-indicators', 'Written only by RecruitmentIndicatorRules from the rules page under recruitment-indicators.manage.'],
@@ -253,9 +265,11 @@ function modelsGuardedWithoutPolicy(): array
         MediaRequestComment::class => ['media-requests', 'Part of its media request: written only by MediaRequestWorkflow::comment() under MediaRequestPolicy.'],
         Media::class => [null, 'Files follow their owner\'s policy (project, proposal) and the download controllers check it.'],
         MonthlyReportActivityEntry::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportActivities.'],
+        MonthlyReportRisk::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportRisks.'],
         MonthlyReportAnswer::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportAnswers.'],
         MonthlyReportFile::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update, fillMealLines); loaded through the report and downloaded through T17B\'s protected route.'],
         MonthlyReportLine::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update, fillMealLines); loaded through the report.'],
+        MonthlyReportNote::class => ['reports', 'A program manager note on an approved monthly report: written only by AddMonthlyReportNote under MonthlyReportPolicy::addNote; read through the report.'],
         MonthlyReportLineBreakdown::class => ['reports', 'Part of its monthly report line (MonthlyReportPolicy::update, fillMealLines); loaded through the line.'],
         MonthlyReportLineShare::class => ['reports', 'Part of its monthly report line (MonthlyReportPolicy::update, fillMealLines); loaded through the line.'],
         MonthlyReportReopenRequest::class => ['reports', 'Raised and decided under MonthlyReportPolicy::requestReopen and decideReopen; never deleted.'],
@@ -275,6 +289,14 @@ function modelsGuardedWithoutPolicy(): array
         ProposalChangeRequestReview::class => ['proposals', 'Part of its change request; written only by RequestProposalChange and ReviewProposalChange under ProposalPolicy::reviewChange (Y-09).'],
         ProposalReviewer::class => ['proposals', 'Written only by the review actions under ProposalPolicy::transition, manageReviewers and markReviewed (T07).'],
         ReportFile::class => ['reports', 'Follows its report (ReportPolicy); the download controllers check it.'],
+        MonthlyReportBeneficiary::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update, locked through MonthlyReportGuard); written only by SaveMonthlyReportBeneficiaries.'],
+        MonthlyReportFieldValue::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update, locked through MonthlyReportGuard); written only by SaveMonthlyReportFieldValues.'],
+        ProgramTemplateField::class => ['report-templates', 'Part of a program template: written only by the Modules\Tracking\Actions\ProgramTemplates actions (SaveProgramTemplateField, ApplyProgramTemplate, DuplicateProgramTemplate) under ProgramTemplatePolicy::manage.'],
+        ReportTemplateChangeRequest::class => ['report-templates', 'Part of a report template: raised by RequestReportTemplateChange under ReportTemplatePolicy::requestChange and decided by DecideReportTemplateChange under ReportTemplatePolicy::manage.'],
+        ReportTemplateComment::class => ['report-templates', 'Part of a report template: written only by CommentOnReportTemplate under ReportTemplatePolicy::comment.'],
+        ReportTemplateField::class => ['report-templates', 'Part of a report template: written only by the report template actions (SaveReportTemplateField, MoveReportTemplateField, RemoveReportTemplateField) under ReportTemplatePolicy::manage.'],
+        ReportTemplateFiller::class => ['report-templates', 'Part of a report template: written only by SaveReportTemplateFillers under ReportTemplatePolicy::manage.'],
+        ReportTemplateWatcher::class => ['report-templates', 'Part of a report template: written only by SaveReportTemplateWatchers under ReportTemplatePolicy::manage.'],
         ReportTemplateLine::class => ['report-templates', 'Part of a report template: written only by the report template actions under ReportTemplatePolicy::manage (T33).'],
         ReportTemplateQuestion::class => ['report-templates', 'Part of a report template: written only by the report template actions under ReportTemplatePolicy::manage (T33).'],
         Result::class => ['results', 'results.* permissions on the results page.'],

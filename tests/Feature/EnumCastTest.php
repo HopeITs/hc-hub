@@ -15,7 +15,6 @@ use Modules\Tracking\Enums\IndicatorCollector;
 use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\Period;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReopenRequestStatus;
 use Modules\Tracking\Enums\ReportAudience;
@@ -36,7 +35,6 @@ use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\MonthlyReportLineBreakdown;
 use Modules\Tracking\Models\MonthlyReportReopenRequest;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalStatusNote;
@@ -170,16 +168,6 @@ function enumColumns(): array
             'stored' => 'bilateral',
             'default' => null,
             'badCasing' => 'Bilateral',
-        ]],
-        'projects.status' => [[
-            'model' => Project::class,
-            'table' => 'projects',
-            'column' => 'status',
-            'width' => 50,
-            'assign' => ProjectStatus::Archived,
-            'stored' => 'archived',
-            'default' => ProjectStatus::Draft,
-            'badCasing' => 'Draft',
         ]],
         'reports.status' => [[
             'model' => Report::class,

@@ -7,9 +7,14 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\ProjectStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Notifications\Alerts\ProjectDatesScanner;
+
+/*
+| These tests count days on a Monday-to-Friday week with a 5 working day
+| report deadline; the site default is now Sunday to Thursday and 3 days.
+*/
+beforeEach(fn () => app(NotificationSettings::class)->save(['working_days' => [1, 2, 3, 4, 5], 'monthly_report_due_working_days' => 5]));
 
 // 2026-10-14 is a Wednesday; 2026-10-17/18 is a weekend (Mon–Fri default).
 beforeEach(function () {

@@ -13,7 +13,6 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Hr\Enums\RecruitmentInterviewStatus;
-use Modules\Hr\Enums\RecruitmentInterviewType;
 use Modules\Hr\Livewire\Concerns\Recruitment\AuthorizesRecruitment;
 use Modules\Hr\Livewire\Concerns\Recruitment\ReadsInterviews;
 use Modules\Hr\Models\HiringCampaign;
@@ -43,9 +42,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
 
     #[Url(except: '')]
     public string $search = '';
-
-    #[Url(except: '')]
-    public string $type = '';
 
     #[Url(except: '')]
     public string $campaign = '';
@@ -82,7 +78,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['search', 'type', 'campaign', 'participant', 'dateFrom', 'dateTo', 'mine'], true)) {
+        if (in_array($property, ['search', 'campaign', 'participant', 'dateFrom', 'dateTo', 'mine'], true)) {
             $this->resetPage();
             $this->limits = array_fill_keys(self::LANES, self::LANE_PAGE);
         }
@@ -97,7 +93,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'type', 'campaign', 'participant', 'dateFrom', 'dateTo', 'mine');
+        $this->reset('search', 'campaign', 'participant', 'dateFrom', 'dateTo', 'mine');
         $this->resetPage();
         $this->limits = array_fill_keys(self::LANES, self::LANE_PAGE);
     }
@@ -111,6 +107,25 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
             ->orderByDesc('recruitment_interviews.scheduled_at')
             ->orderByDesc('recruitment_interviews.id')
             ->paginate(25);
+    }
+
+    /**
+     * M7 tie-break drafts: no date yet, so outside the dated lanes. Oldest
+     * first, the longest waiting is scheduled first. A date filter hides
+     * them, as they have no date to match.
+     *
+     * @return array{count: int, items: \Illuminate\Support\Collection}
+     */
+    #[Computed]
+    public function awaitingScheduling(): array
+    {
+        $query = $this->filtered()->awaitingScheduling()
+            ->orderBy('recruitment_interviews.created_at')->orderBy('recruitment_interviews.id');
+
+        return [
+            'count' => (clone $query)->count(),
+            'items' => $query->select($this->interviewColumns())->with($this->interviewRelations())->limit(self::LANE_PAGE)->get(),
+        ];
     }
 
     /** @return array<string, array{count: int, items: \Illuminate\Support\Collection}> */
@@ -246,7 +261,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
 
         return RecruitmentInterview::query()
             ->visibleTo($user)
-            ->when(in_array($this->type, RecruitmentInterviewType::values(), true), fn (Builder $q) => $q->where('recruitment_interviews.interview_type', $this->type))
             ->when(ctype_digit($this->campaign), fn (Builder $q) => $q->whereHas('application', fn (Builder $a) => $a->where('campaign_id', (int) $this->campaign)))
             ->when(ctype_digit($this->participant), fn (Builder $q) => $q->whereHas('currentParticipants', fn (Builder $p) => $p->where('user_id', (int) $this->participant)))
             ->when($this->validDate($this->dateFrom), fn (Builder $q) => $q->whereDate('recruitment_interviews.scheduled_at', '>=', $this->dateFrom))
@@ -277,7 +291,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
     $zoned = fn ($interview, $date) => $date?->copy()->setTimezone(\Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::TIMEZONE);
     $briefing = $this->briefing;
     $options = $this->options;
-    $filtering = $search !== '' || $type !== '' || $campaign !== '' || $participant !== '' || $dateFrom !== '' || $dateTo !== '' || $mine;
+    $filtering = $search !== '' || $campaign !== '' || $participant !== '' || $dateFrom !== '' || $dateTo !== '' || $mine;
     $total = match ($view) {
         'table' => $this->rows->total(),
         default => null,
@@ -308,12 +322,6 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
     </x-slot:search>
 
     <x-slot:filters>
-        <x-ui.header-filter-select :label="__($t.'board.round')" wire:model.live="type" :value="$type">
-            <option value="">{{ __($t.'board.all_rounds') }}</option>
-            @foreach (RecruitmentInterviewType::values() as $value)
-                <option value="{{ $value }}">{{ __($t.'types.'.$value) }}</option>
-            @endforeach
-        </x-ui.header-filter-select>
         @if ($options['campaigns'] !== [])
             <x-ui.header-filter-select :label="__($t.'board.campaign')" wire:model.live="campaign" :value="$campaign">
                 <option value="">{{ __($t.'board.all_campaigns') }}</option>
@@ -351,7 +359,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                 @endphp
                 <div class="space-y-1 p-4 text-sm">
                     <a href="{{ route('hr.recruitment.interviews.show', ['interviewId' => $next->id]) }}" wire:navigate class="text-base font-semibold underline-offset-4 hover:underline" dir="auto">{{ $next->application?->applicant?->full_name }}</a>
-                    <p class="{{ $muted }}" dir="auto">{{ $next->application?->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy') }} · {{ __($t.'types.'.$next->interview_type) }}</p>
+                    <p class="{{ $muted }}" dir="auto">{{ $next->application?->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy') }} · {{ $next->title() }}</p>
                     <p class="tabular-nums">{{ $start->translatedFormat('l j F Y') }} · {{ $start->format('H:i') }}@if ($end)–{{ $end->format('H:i') }}@endif
                         <span class="{{ $muted }}">({{ \Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::TIMEZONE }})</span></p>
                     <p>{{ __($t.'location_types.'.$next->location_type) }}@if ($next->location_value) · <span dir="auto">{{ $next->location_value }}</span>@endif</p>
@@ -379,7 +387,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                         <li class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm" wire:key="waiting-{{ $waiting->id }}">
                             <div class="min-w-0">
                                 <p class="font-semibold" dir="auto">{{ $waiting->application?->applicant?->full_name }}</p>
-                                <p class="text-xs {{ $muted }}">{{ __($t.'types.'.$waiting->interview_type) }} · <span class="tabular-nums">{{ $zoned($waiting, $waiting->scheduled_at)->format('Y-m-d H:i') }}</span></p>
+                                <p class="text-xs {{ $muted }}">{{ $waiting->title() }} · <span class="tabular-nums">{{ $zoned($waiting, $waiting->scheduled_at)->format('Y-m-d H:i') }}</span></p>
                             </div>
                             <x-button size="sm" variant="quiet" :href="route('hr.recruitment.interviews.show', ['interviewId' => $waiting->id]).'#my-evaluation'" wire:navigate>{{ __($t.'board.evaluate') }}</x-button>
                         </li>
@@ -395,8 +403,28 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
     @if ($view === 'calendar')
         <x-desk.month-calendar :month="$this->calendarMonthStart()->toDateString()" :items="$this->calendarItems" />
     @elseif ($view === 'board')
-        @php $lanes = $this->lanes; @endphp
+        @php
+            $lanes = $this->lanes;
+            $awaitingScheduling = $this->awaitingScheduling;
+        @endphp
         <x-desk.board data-test="interview-board">
+            @if ($awaitingScheduling['count'] > 0)
+                {{-- M7 tie-break drafts: no date yet, so they come first, each waiting on HR to give it a slot. --}}
+                <x-desk.board-column :label="__($t.'draft.board_title')" :count="$awaitingScheduling['count']" key="scheduling" wire:key="interview-lane-scheduling" data-test="board-awaiting-scheduling">
+                    <p class="dk-small">{{ __($t.'draft.board_hint') }}</p>
+                    @foreach ($awaitingScheduling['items'] as $card)
+                        <x-desk.board-card :href="route('hr.recruitment.interviews.edit', ['interviewId' => $card->id])" wire:key="interview-card-{{ $card->id }}">
+                            <strong dir="auto">{{ $card->application?->applicant?->full_name ?? '—' }}</strong>
+                            <span class="dk-is" dir="auto">{{ $card->application?->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy') }}</span>
+                            <span class="dk-small">{{ $card->title() }}@if ($source = $card->sourceLabel()) · {{ $source }}@endif</span>
+                        </x-desk.board-card>
+                    @endforeach
+                    @if ($awaitingScheduling['count'] > $awaitingScheduling['items']->count())
+                        @php $moreAwaiting = $awaitingScheduling['count'] - $awaitingScheduling['items']->count(); @endphp
+                        <p class="dk-small">{{ trans_choice($t.'draft.board_more', $moreAwaiting, ['count' => $moreAwaiting]) }}</p>
+                    @endif
+                </x-desk.board-column>
+            @endif
             @foreach (['upcoming', 'awaiting', 'held', 'closed'] as $lane)
                 <x-desk.board-column :label="__($t.'board.lanes.'.$lane)" :count="$lanes[$lane]['count']" :key="$lane" wire:key="interview-lane-{{ $lane }}">
                     @foreach ($lanes[$lane]['items'] as $card)
@@ -404,7 +432,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                         <x-desk.board-card :href="route('hr.recruitment.interviews.show', ['interviewId' => $card->id])" wire:key="interview-card-{{ $card->id }}">
                             <strong dir="auto">{{ $card->application?->applicant?->full_name ?? '—' }}</strong>
                             <span class="dk-is" dir="auto">{{ $card->application?->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy') }}</span>
-                            <span class="dk-small">{{ __($t.'types.'.$card->interview_type) }} · <span class="dk-num">{{ $cardStart->format('Y-m-d H:i') }}</span></span>
+                            <span class="dk-small">{{ $card->title() }} · <span class="dk-num">{{ $cardStart->format('Y-m-d H:i') }}</span></span>
                             @if ($lane === 'awaiting' && isset($lanes['pending'][$card->id]))
                                 <x-ui.enum-badge class="self-start" :case="'pending'" :label="__('hr_recruitment.applicant_ui.evaluations.my_pending')" :tone="\App\Enums\StatusTone::Warn" />
                             @elseif ($lane === 'closed')
@@ -423,7 +451,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
         @if ($rows->isEmpty())
             <x-center-empty-state icon="calendar-days" :title="$filtering ? __($t.'board.no_match') : __($t.'none_yet')" />
         @else
-            <x-ui.data-table loading-target="search,type,campaign,participant,dateFrom,dateTo,mine,gotoPage,nextPage,previousPage,clearFilters" :caption="__('hr_recruitment.hub.titles.interviews')">
+            <x-ui.data-table loading-target="search,campaign,participant,dateFrom,dateTo,mine,gotoPage,nextPage,previousPage,clearFilters" :caption="__('hr_recruitment.hub.titles.interviews')">
                 <x-slot:head>
                     <th>{{ __('hr_recruitment.applicant_ui.name') }}</th>
                     <th>{{ __('hr_recruitment.campaign_ui.position') }}</th>
@@ -440,9 +468,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                     <tr wire:key="interview-{{ $interview->id }}">
                         <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.name')"><span class="font-semibold" dir="auto">{{ $interview->application?->applicant?->full_name ?? '—' }}</span></x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('hr_recruitment.campaign_ui.position')"><span dir="auto">{{ $interview->application?->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy') }}</span></x-ui.data-table.cell>
-                        <x-ui.data-table.cell :label="__($t.'type')">{{ __($t.'types.'.$interview->interview_type) }}</x-ui.data-table.cell>
-                        <x-ui.data-table.cell :label="__($t.'when')"><span class="whitespace-nowrap tabular-nums">{{ $start->format('Y-m-d H:i') }}</span></x-ui.data-table.cell>
-                        <x-ui.data-table.cell :label="__($t.'location')">{{ __($t.'location_types.'.$interview->location_type) }}</x-ui.data-table.cell>
+                        <x-ui.data-table.cell :label="__($t.'type')">{{ $interview->title() }}</x-ui.data-table.cell>
+                        <x-ui.data-table.cell :label="__($t.'when')">@if ($start)<span class="whitespace-nowrap tabular-nums">{{ $start->format('Y-m-d H:i') }}</span>@else<span class="text-xs {{ $muted }}">{{ __($t.'statuses.'.$interview->status) }}</span>@endif</x-ui.data-table.cell>
+                        <x-ui.data-table.cell :label="__($t.'location')">{{ $interview->location_type ? __($t.'location_types.'.$interview->location_type) : '—' }}</x-ui.data-table.cell>
                         <x-ui.data-table.cell :label="__('hr_recruitment.applicant_ui.status')">
                             <x-ui.enum-badge :case="$interview->status" :label="__($t.'statuses.'.$interview->status)" :tone="Labels::tone($interview->status)" />
                         </x-ui.data-table.cell>

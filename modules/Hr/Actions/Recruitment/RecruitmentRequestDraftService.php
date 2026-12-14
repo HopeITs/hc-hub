@@ -243,7 +243,9 @@ class RecruitmentRequestDraftService
                 ],
                 'detailed_explanation' => ['required', 'string'],
                 // M4: the keywords every CV of this vacancy is scored against.
-                'skills' => ['nullable', 'array', 'max:'.$this->maxKeywords()],
+                // Required: the automatic shortlist has nothing else to rank by
+                // and HR does not screen by hand (decision 2026-12-01).
+                'skills' => ['required', 'array', 'min:1', 'max:'.$this->maxKeywords()],
                 'skills.*' => ['string', 'max:'.(int) RecruitmentConfig::get('recruitment.cv.keyword_max_length', 60)],
             ];
         }
@@ -295,7 +297,7 @@ class RecruitmentRequestDraftService
     /** M4: how many keywords a vacancy may name (`recruitment.cv.max_keywords`). */
     public function maxKeywords(): int
     {
-        return max(1, (int) RecruitmentConfig::get('recruitment.cv.max_keywords', 10));
+        return max(1, (int) RecruitmentConfig::get('recruitment.cv.max_keywords', 15));
     }
 
     /**
@@ -540,6 +542,13 @@ class RecruitmentRequestDraftService
         $refused = [];
 
         foreach (app(RecruitmentRequestChangeClassifier::class)->payloadChanges($before, $after) as $field => $ignored) {
+            // M4: a request saved before keywords were required may always
+            // add them, whatever the approver opened, or it could never be
+            // resubmitted.
+            if ($field === 'skills' && empty($before['skills'])) {
+                continue;
+            }
+
             if (! in_array($field, $permitted, true)) {
                 $refused['data.'.$field] = __('hr_recruitment.field_is_locked', [
                     'field' => __('hr_recruitment.fields.'.$field),

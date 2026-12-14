@@ -217,6 +217,17 @@ class EnsureAccountIsActive
     }
 
     /**
+     * Keep this session signed in after its own user changed the password
+     * here: it carries the new fingerprint, while every other session still
+     * holds the old one and is signed out.
+     */
+    public static function acceptNewPassword(User $user): void
+    {
+        session()->put(self::PasswordFingerprintSessionKey, Auth::guard('web')->hashPasswordForCookie((string) $user->password));
+        Cache::forget(self::cacheKey($user));
+    }
+
+    /**
      * The cache key holding one user's last account check.
      */
     public static function cacheKey(User $user): string

@@ -6,7 +6,7 @@
     $fillsNarrative = $this->fillsNarrative();
     $mutedText = 'text-secondary-medium dark:text-ink-muted';
     $field = 'w-full rounded-md border border-secondary-light bg-white px-2 py-1.5 text-sm text-secondary-dark outline-none focus:border-secondary-medium focus:ring-2 focus:ring-secondary-light dark:border-field-line dark:bg-surface-2 dark:text-ink dark:focus:border-ink-muted';
-    $chip = 'inline-flex cursor-pointer items-center gap-1 rounded-full border border-secondary-light px-3 py-1 text-xs font-semibold text-secondary-dark hover:bg-secondary-soft has-checked:border-transparent has-checked:bg-secondary-dark has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-secondary-light dark:border-line-strong dark:text-ink dark:hover:bg-white/[0.06] dark:has-checked:bg-ink dark:has-checked:text-surface-0';
+    $chip = 'relative inline-flex cursor-pointer items-center gap-1 rounded-full border border-secondary-light px-3 py-1 text-xs font-semibold text-secondary-dark hover:bg-secondary-soft has-checked:border-transparent has-checked:bg-secondary-dark has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-secondary-light dark:border-line-strong dark:text-ink dark:hover:bg-white/[0.06] dark:has-checked:bg-ink dark:has-checked:text-surface-0';
     $reasonStatuses = ['not_started', 'suspended', 'cancelled'];
     $dateFields = ['started' => 'started_on', 'completed' => 'completed_on', 'conducted' => 'executed_on'];
     $statusTone = fn (?ActivityStatus $status): string => match ($status) {
@@ -45,9 +45,8 @@
                     $more = array_values(array_filter($allowed, fn (ActivityStatus $status): bool => ! in_array($status, $primary, true)));
                     $chosenInMore = collect($more)->contains(fn (ActivityStatus $status): bool => $status->value === $chosen);
                     $noteOpen = filled($state['note'] ?? '') || $errors->has($key.'.note');
+                    $tone = $statusTone($activity['status']);
                 @endphp
-
-                @php($tone = $statusTone($activity['status']))
                 <li class="mrp-act mrp-act-{{ $tone }}" wire:key="activity-{{ $activity['id'] }}" data-activity="{{ $activity['id'] }}">
                     @unless ($fillsNarrative)
                         <span class="mrp-act-mark" aria-hidden="true"><flux:icon :name="$statusIcon[$tone]" variant="micro" class="size-4" /></span>
@@ -144,12 +143,20 @@
                                 <x-tracking::monthly-reports.files-cell :files="$activity['files']" :editable="true" :entry-id="$activity['entry_id']" :label="$activity['statement']" />
                             @endif
                         </div>
+                        @if ($activity['needs_evidence'])
+                            <p class="flex items-center gap-1.5 text-xs font-semibold text-status-critical" data-activity-needs-evidence="{{ $activity['id'] }}">
+                                <flux:icon.exclamation-circle variant="micro" class="size-3.5 shrink-0" aria-hidden="true" />
+                                {{ __('monthly_reports.activity_needs_evidence') }}
+                            </p>
+                        @endif
                         @error($key)
                             <p class="text-xs text-status-critical">{{ $message }}</p>
                         @enderror
                     @else
                         {{-- Read only: dates on one line, then the reason and note as plain text, never clickable. --}}
-                        @php($shownDates = array_filter(array_map(fn (string $field): ?string => $activity[$field] === null ? null : __('monthly_reports.'.$field).' '.$longDate($activity[$field]), $dateFields)))
+                        @php
+                            $shownDates = array_filter(array_map(fn (string $field): ?string => $activity[$field] === null ? null : __('monthly_reports.'.$field).' '.$longDate($activity[$field]), $dateFields));
+                        @endphp
                         @if ($shownDates !== [])
                             <p class="mrp-act-meta tabular-nums">{{ implode(' · ', $shownDates) }}</p>
                         @endif

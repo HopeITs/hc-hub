@@ -600,7 +600,7 @@ class LeaveRequestPricing
         $sectionMonths = (int) ceil(max(1, (int) $start->diffInMonths($end)) / 3);
         $sectionsPassed = (int) floor((int) $start->diffInMonths($now) / max(1, $sectionMonths)) + 1;
 
-        return round(min($sectionsPassed * $total / 3, $total));
+        return round(min($sectionsPassed * $total / 3, $total), 2);
     }
 
     // ---------------------------------------------------------------------------

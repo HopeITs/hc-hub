@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Support\Desk\Destinations;
 use App\Support\Desk\Panels;
 use App\Support\Home\HomeLayout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Modules\Core\Models\User;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ToggleDeskItemController extends Controller
@@ -22,7 +24,8 @@ class ToggleDeskItemController extends Controller
      * The item is named by its id (a panel, page card or button), by a
      * page's route, or by a page's address (a Desk tab's), which resolve to
      * whatever stands for that page (Panels::itemForRoute); a record's page
-     * stands in for its register. Only an item the person may see is accepted.
+     * stands in for the page its sidebar link opens, else its register. Only
+     * an item the person may see is accepted.
      */
     public function __invoke(Request $request, Panels $panels, HomeLayout $home): JsonResponse
     {
@@ -38,7 +41,7 @@ class ToggleDeskItemController extends Controller
         $route = filled($validated['route'] ?? null) ? (string) $validated['route'] : $this->routeAt((string) ($validated['url'] ?? ''));
         $item = filled($validated['item'] ?? null)
             ? $validated['item']
-            : ($route === null ? null : ($panels->itemForRoute($user, $route) ?? $panels->itemForRoute($user, Str::beforeLast($route, '.').'.index')));
+            : ($route === null ? null : $this->itemForPage($panels, $user, $route));
 
         abort_unless(is_string($item) && isset($available[$item]), 422);
 
@@ -55,6 +58,18 @@ class ToggleDeskItemController extends Controller
             'title' => $available[$item]['title'],
             'placed' => $wanted,
         ]);
+    }
+
+    /**
+     * What stands for a page: its own item, else what stands for the page its
+     * sidebar link opens (Destinations::currentFor: a monthly report, a donor
+     * report or a target report → the Report Tracker), else its register's.
+     */
+    private function itemForPage(Panels $panels, User $user, string $route): ?string
+    {
+        return $panels->itemForRoute($user, $route)
+            ?? $panels->itemForRoute($user, app(Destinations::class)->currentFor($user, $route)['route'] ?? '')
+            ?? $panels->itemForRoute($user, Str::beforeLast($route, '.').'.index');
     }
 
     /**

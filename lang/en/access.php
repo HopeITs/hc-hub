@@ -80,6 +80,8 @@ return [
         'mark-seen' => 'Mark seen',
         'reopen' => 'Reopen',
         'aggregate' => 'Aggregate',
+        'combined' => 'Combined reports',
+        'library' => 'Library',
         'manage-reviewers' => 'Manage reviewers',
         'correct-status' => 'Correct status',
         'manage-partners' => 'Manage Main Partners and Partners',

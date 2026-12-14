@@ -11,7 +11,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Modules\Tracking\Models\Assignment;
-use Modules\Tracking\Models\Project;
 
 /**
  * The owner assignment on projects/show: the assignment that stands for the

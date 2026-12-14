@@ -35,6 +35,14 @@ trait ManagesMonthlyReportFiles
 {
     use WithFileUploads;
 
+    /**
+     * The error keys of the attach dialog: opening or closing it clears only
+     * these, so a refused figure elsewhere on the page keeps its message.
+     *
+     * @var list<string>
+     */
+    private const array FileDialogErrors = ['newFile', 'newFileTypeId'];
+
     public bool $showFileModal = false;
 
     public bool $showDeleteFileModal = false;
@@ -65,10 +73,26 @@ trait ManagesMonthlyReportFiles
             $this->authorizeFileSide(false);
         }
 
-        $this->resetErrorBag();
+        $this->resetErrorBag(self::FileDialogErrors);
         $this->fileLineId = $lineId;
         $this->fileEntryId = $lineId === null ? $entryId : null;
         $this->newFileTypeId = '';
+        $this->newFile = null;
+        $this->showFileModal = true;
+    }
+
+    /**
+     * The "Supporting files" section: a file for the whole report (no line,
+     * no entry), of the required kind chosen, or of any kind when none is.
+     */
+    public function openReportFileModal(?int $evidenceTypeId = null): void
+    {
+        $this->authorizeFileSide(false);
+
+        $this->resetErrorBag(self::FileDialogErrors);
+        $this->fileLineId = null;
+        $this->fileEntryId = null;
+        $this->newFileTypeId = $evidenceTypeId === null ? '' : (string) $evidenceTypeId;
         $this->newFile = null;
         $this->showFileModal = true;
     }
@@ -109,6 +133,7 @@ trait ManagesMonthlyReportFiles
 
     public function closeFileModal(): void
     {
+        $this->resetErrorBag(self::FileDialogErrors);
         $this->showFileModal = false;
         $this->fileLineId = null;
         $this->fileEntryId = null;

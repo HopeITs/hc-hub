@@ -5,7 +5,6 @@ use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Enums\RagStatus;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\IndicatorProgress;
-use Modules\Tracking\Models\Project;
 
 test('an indicator reports its readings oldest first', function () {
     $indicator = Indicator::factory()->create();
@@ -27,14 +26,6 @@ test('a reading belongs to its indicator and its recorder', function () {
 
     expect($reading->indicator->id)->toBe($indicator->id)
         ->and($reading->recorder->name)->toBe('Layla Haddad');
-});
-
-test('an indicator may be scoped to a project as well as its result', function () {
-    $project = Project::factory()->create();
-    $indicator = Indicator::factory()->forProject($project->id)->create();
-
-    expect($indicator->project->id)->toBe($project->id)
-        ->and($indicator->result)->not->toBeNull();
 });
 
 test('an indicator with no project scope reports null rather than failing', function () {

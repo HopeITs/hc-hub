@@ -16,6 +16,7 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveRequest;
+use Modules\Hr\Support\Journeys\DeliveryLedger;
 use Throwable;
 
 /**
@@ -48,7 +49,8 @@ class LeaveNotificationService
     {
         $audience = $this->newRequestAudience($leaveRequest, $actor);
 
-        $this->send($audience['managers']->merge($audience['hr']), $leaveRequest, 'new_request', $actor, NotificationPriority::Important, directIds: $this->ids($audience['managers']));
+        $this->send($audience['managers'], $leaveRequest, 'new_request', $actor, NotificationPriority::Important, directIds: $this->ids($audience['managers']), copiesToLeaveCover: true);
+        $this->send($audience['hr']->reject(fn (User $user): bool => $audience['managers']->contains('id', $user->id))->values(), $leaveRequest, 'new_request', $actor, NotificationPriority::Important);
     }
 
     /**
@@ -89,6 +91,85 @@ class LeaveNotificationService
             $actor,
             NotificationPriority::Info,
         );
+
+        $this->sendCoverNamed($leaveRequest, $actor);
+    }
+
+    /** The reasons a named alternative no longer covers an accepted leave. */
+    public const string RELEASED_CANCELLED = 'cancelled';
+
+    public const string RELEASED_REOPENED = 'reopened';
+
+    public const string RELEASED_REPLACED = 'replaced';
+
+    /**
+     * The alternative of an accepted leave is told they cover it (hc-hr,
+     * decided 2026-12-02). Once per leave and person, whichever path names
+     * them; a release gives the claim back, so being named again tells again.
+     */
+    public function sendCoverNamed(LeaveRequest $leaveRequest, ?User $actor = null): void
+    {
+        if ((int) $leaveRequest->status !== LeaveRequestStatus::Accepted->value) {
+            return;
+        }
+
+        $leaveRequest = $this->loadContext($leaveRequest);
+        $ledger = app(DeliveryLedger::class);
+
+        foreach ($this->alternativeRecipients($leaveRequest, [$actor?->id]) as $user) {
+            if ($ledger->claim('leave-cover-named', (int) $user->id, [(int) $leaveRequest->id], $leaveRequest->start_at) === []) {
+                continue;
+            }
+
+            $this->sendToCover(collect([$user]), $leaveRequest, 'cover_named', $actor);
+        }
+    }
+
+    /**
+     * The alternative of a leave that WAS accepted no longer covers it:
+     * cancelled, sent back to the manager by HR, or another colleague named.
+     * Callers send it only for a request that had been accepted.
+     *
+     * @param  self::RELEASED_*  $reason
+     */
+    public function sendAlternativeReleased(LeaveRequest $leaveRequest, string $reason, ?User $actor = null, ?int $alternativeId = null): void
+    {
+        $leaveRequest = $this->loadContext($leaveRequest);
+        $recipients = $this->alternativeRecipients($leaveRequest, [$actor?->id], $alternativeId);
+
+        $this->sendToCover($recipients, $leaveRequest, 'cover_released_'.$reason, $actor);
+
+        $ledger = app(DeliveryLedger::class);
+
+        foreach ($recipients as $user) {
+            $ledger->release('leave-cover-named', (int) $user->id, [(int) $leaveRequest->id], $leaveRequest->start_at);
+        }
+    }
+
+    /**
+     * An accepted leave was edited. Its alternative was told on acceptance,
+     * so: a replaced one hears they no longer cover it, a newly named one is
+     * told as on acceptance, and one who stays is told the new period when it
+     * moved. Nothing for a content-only edit.
+     */
+    public function sendAcceptedLeaveEdited(LeaveRequest $leaveRequest, ?int $fromId, bool $periodChanged, ?User $actor = null): void
+    {
+        $leaveRequest = $this->loadContext($leaveRequest);
+        $toId = $leaveRequest->alternative_employee_id === null ? null : (int) $leaveRequest->alternative_employee_id;
+
+        if ($fromId !== $toId) {
+            if ($fromId !== null) {
+                $this->sendAlternativeReleased($leaveRequest, self::RELEASED_REPLACED, $actor, $fromId);
+            }
+
+            $this->sendCoverNamed($leaveRequest, $actor);
+
+            return;
+        }
+
+        if ($periodChanged) {
+            $this->sendToCover($this->alternativeRecipients($leaveRequest, [$actor?->id]), $leaveRequest, 'cover_moved', $actor);
+        }
     }
 
     /**
@@ -110,6 +191,7 @@ class LeaveNotificationService
 
         $this->send($employee, $leaveRequest, 'cancelled_you', $actor, NotificationPriority::Important, $date, $this->ids($employee));
         $this->send($managers->merge($hr), $leaveRequest, 'cancelled', $actor, NotificationPriority::Info, $date, $this->ids($managers));
+        $this->sendAlternativeReleased($leaveRequest, self::RELEASED_CANCELLED, $actor);
     }
 
     /**
@@ -221,6 +303,7 @@ class LeaveNotificationService
         ];
 
         $this->dispatch($requester, 'alternative_changed', $params, $actor, ['route' => 'hr.leave.show', 'parameters' => ['leaveRequest' => $leaveRequest->id]], NotificationPriority::Info, $this->ids($requester));
+        $this->sendCoverNamed($leaveRequest, $actor);
     }
 
     private function loadContext(LeaveRequest $leaveRequest): LeaveRequest
@@ -317,7 +400,7 @@ class LeaveNotificationService
      * @param  array<string, mixed>  $extra
      * @param  list<int>  $directIds  recipients this event is addressed to; a mute never drops them
      */
-    private function send(Collection $recipients, LeaveRequest $leaveRequest, string $event, ?User $actor, NotificationPriority $priority, array $extra = [], array $directIds = []): void
+    private function send(Collection $recipients, LeaveRequest $leaveRequest, string $event, ?User $actor, NotificationPriority $priority, array $extra = [], array $directIds = [], bool $copiesToLeaveCover = false): void
     {
         $type = $leaveRequest->leaveBalance?->leaveType;
         $params = [
@@ -326,7 +409,63 @@ class LeaveNotificationService
             'reason' => (string) $leaveRequest->reject_reason,
         ] + $extra;
 
-        $this->dispatch($recipients, $event, $params, $actor, ['route' => 'hr.leave.show', 'parameters' => ['leaveRequest' => $leaveRequest->id]], $priority, $directIds);
+        $this->dispatch($recipients, $event, $params, $actor, ['route' => 'hr.leave.show', 'parameters' => ['leaveRequest' => $leaveRequest->id]], $priority, $directIds, $copiesToLeaveCover);
+    }
+
+    /**
+     * A notice to the named alternative. No link: they may not open the
+     * request, and they decide nothing (hc-hr, decided 2026-12-02).
+     *
+     * @param  Collection<int, User>  $recipients
+     */
+    private function sendToCover(Collection $recipients, LeaveRequest $leaveRequest, string $event, ?User $actor): void
+    {
+        $employee = $leaveRequest->leaveBalance?->contract?->employee;
+        $params = [
+            'employee' => $this->localizedName($employee),
+            'period' => ['localized' => ['en' => $this->period($leaveRequest, 'en'), 'ar' => $this->period($leaveRequest, 'ar')]],
+        ];
+
+        $this->dispatch($recipients, $event, $params, $actor, [], NotificationPriority::Info, $this->ids($recipients));
+    }
+
+    /**
+     * The alternative's account, read by id rather than through a loaded
+     * relation: the decision may just have named someone else.
+     *
+     * @param  array<int, int|null>  $excludedIds
+     * @return Collection<int, User>
+     */
+    private function alternativeRecipients(LeaveRequest $leaveRequest, array $excludedIds = [], ?int $alternativeId = null): Collection
+    {
+        $alternativeId ??= $leaveRequest->alternative_employee_id === null ? null : (int) $leaveRequest->alternative_employee_id;
+        $alternative = $alternativeId === null ? null : Employee::query()->with('account')->find($alternativeId);
+
+        if ($alternative === null || ! $alternative->is_active) {
+            return collect();
+        }
+
+        return $this->unique(collect([$alternative->account]), $excludedIds);
+    }
+
+    private function period(LeaveRequest $leaveRequest, string $locale): string
+    {
+        $start = $leaveRequest->start_at;
+        $end = $leaveRequest->end_at ?? $start;
+
+        if ($start === null) {
+            return '';
+        }
+
+        if ($leaveRequest->type === 'hour') {
+            return __('hr_leave.cover_period.hours', ['date' => $start->format('Y-m-d'), 'from' => $start->format('H:i'), 'to' => $end->format('H:i')], $locale);
+        }
+
+        if ($start->isSameDay($end)) {
+            return __('hr_leave.cover_period.day', ['date' => $start->format('Y-m-d')], $locale);
+        }
+
+        return __('hr_leave.cover_period.days', ['from' => $start->format('Y-m-d'), 'to' => $end->format('Y-m-d')], $locale);
     }
 
     /**
@@ -335,7 +474,7 @@ class LeaveNotificationService
      * @param  array{route?: string, parameters?: array<string, mixed>}  $link
      * @param  list<int>  $directIds
      */
-    private function dispatch(Collection $recipients, string $event, array $params, ?User $actor, array $link, NotificationPriority $priority = NotificationPriority::Info, array $directIds = []): void
+    private function dispatch(Collection $recipients, string $event, array $params, ?User $actor, array $link, NotificationPriority $priority = NotificationPriority::Info, array $directIds = [], bool $copiesToLeaveCover = false): void
     {
         $kept = $this->filter->apply($this->ids($recipients), self::MODULE, $actor?->id, $directIds);
         $recipients = $recipients->filter(fn (User $user): bool => in_array((int) $user->id, $kept, true))->values();
@@ -354,6 +493,7 @@ class LeaveNotificationService
             subjectId: null,
             actorId: $actor?->id,
             link: $link,
+            copiesToLeaveCover: $copiesToLeaveCover,
         );
 
         foreach ($recipients as $recipient) {

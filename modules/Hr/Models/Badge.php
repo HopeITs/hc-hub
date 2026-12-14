@@ -45,7 +45,8 @@ class Badge extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'decimal:2',
+            // A fine or reward in money, or the days of a leave badge: encrypted like every pay figure.
+            'amount' => EncryptedSalary::class,
             'date' => 'datetime:d-m-Y',
             'current_salary' => EncryptedSalary::class,
             'new_salary' => EncryptedSalary::class,

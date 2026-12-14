@@ -21,7 +21,6 @@ use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReviewerSlot;
 use Modules\Tracking\Enums\ReviewStage;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalReviewer;
@@ -61,9 +60,7 @@ function configureReviewSlot(ReviewerSlot $slot, ?int $positionId): void
 function reviewableProposal(ProposalStatus $status = ProposalStatus::ConceptNote): Proposal
 {
     $proposal = Proposal::factory()->create(['status' => $status, 'requested_budget' => '120000.00', 'requested_currency' => Currency::Usd]);
-    $project = Project::factory()->create();
-    $proposal->projects()->attach($project->id, ['target_beneficiaries' => 400]);
-    ProposalLocation::factory()->for($proposal)->forProject($project)->create(['target_beneficiaries' => 100]);
+    ProposalLocation::factory()->for($proposal)->complete()->withCenters()->create(['target_beneficiaries' => 100]);
 
     return $proposal;
 }

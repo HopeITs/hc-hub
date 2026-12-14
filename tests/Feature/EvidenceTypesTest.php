@@ -12,6 +12,8 @@ use Modules\Tracking\Actions\EvidenceTypes\ReactivateEvidenceType;
 use Modules\Tracking\Actions\EvidenceTypes\SaveEvidenceType;
 use Modules\Tracking\Models\EvidenceType;
 use Modules\Tracking\Models\MonthlyReportFile;
+use Modules\Tracking\Models\ProgramTemplate;
+use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Support\DefaultEvidenceTypes;
 
@@ -308,6 +310,19 @@ describe('a type only an uploaded file uses', function () {
         Livewire::actingAs(userWithRole('MEAL'))->test('tracking::admin.evidence-types')
             ->call('confirmDelete', $evidenceType->id)
             ->assertSet('deletingEvidenceTypeInUse', true);
+    });
+});
+
+describe('a type only a template asks for as a supporting file', function () {
+    it('counts as in use for a report template and for a program template', function () {
+        $forReport = EvidenceType::factory()->create();
+        $forProgram = EvidenceType::factory()->create();
+        ReportTemplate::factory()->create()->requiredFileTypes()->attach($forReport->id);
+        ProgramTemplate::factory()->create()->requiredFileTypes()->attach($forProgram->id);
+
+        expect($forReport->isInUse())->toBeTrue()
+            ->and($forProgram->isInUse())->toBeTrue()
+            ->and(EvidenceType::factory()->create()->isInUse())->toBeFalse();
     });
 });
 

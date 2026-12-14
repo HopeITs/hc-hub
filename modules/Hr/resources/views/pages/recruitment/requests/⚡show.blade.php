@@ -120,7 +120,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
             ->forUser($this->viewer())
             ->where('pending_requests.id', $this->requestId)
             ->first()
-            ?->loadMissing(['workflowStep', 'workflowInstance.requestVersion']);
+            ?->loadMissing(['workflowStep', 'workflowInstance.requestVersion', 'assignedUser.employee']);
     }
 
     /** @return array<string, string> the draft's ids named, for a draft that has no version yet */
@@ -461,6 +461,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.request')] class
                 <div>
                     <h2 class="text-base font-semibold">{{ __('hr_recruitment.your_decision') }}</h2>
                     <p class="text-sm {{ $muted }}">{{ Labels::enum('WorkflowStepKey', (int) $pendingStep->workflowStep?->step_key) }}</p>
+                    @if ($pendingStep->assigned_user_id !== null && (int) $pendingStep->assigned_user_id !== (int) auth()->id())
+                        {{-- The approver is on leave and this user decides in their place; the decision is recorded that way. --}}
+                        <p class="mt-1 text-sm font-semibold" data-test="decide-on-behalf">{{ __('hr_recruitment.workflow_ui.deciding_on_behalf', ['name' => $pendingStep->assignedUser?->employee?->name ?? $pendingStep->assignedUser?->email]) }}</p>
+                    @endif
                 </div>
                 @if (! $askingForChanges && ! $rejecting)
                     <div class="flex flex-wrap gap-2">

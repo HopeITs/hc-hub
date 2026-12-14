@@ -39,6 +39,9 @@ use Modules\Hr\Support\News\NewsCover;
  * @property NewsStatus $status
  * @property int|null $created_by
  * @property int|null $updated_by
+ * @property int|null $reviewed_by
+ * @property mixed|null $reviewed_at
+ * @property string|null $review_note
  * @property string $title_ar
  * @property string|null $title_en
  * @property string $description_ar
@@ -76,6 +79,7 @@ class News extends Model
             'published_at' => 'datetime',
             'display_until' => 'datetime',
             'archived_at' => 'datetime',
+            'reviewed_at' => 'datetime',
             'event_date' => 'date',
             'event_starts_at' => 'datetime',
             'event_ends_at' => 'datetime',
@@ -143,6 +147,16 @@ class News extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * The HR user who approved or rejected a manager's wide item (NewsApproval).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     /**
@@ -219,6 +233,8 @@ class News extends Model
         return match ($state) {
             NewsState::Draft => $query->where('news.status', NewsStatus::Draft->value),
             NewsState::Archived => $query->where('news.status', NewsStatus::Archived->value),
+            NewsState::Pending => $query->where('news.status', NewsStatus::Pending->value),
+            NewsState::Rejected => $query->where('news.status', NewsStatus::Rejected->value),
             NewsState::Scheduled => $query->where('news.status', NewsStatus::Published->value)
                 ->where(fn (Builder $q) => $q->whereNull('news.published_at')->orWhere('news.published_at', '>', $now)),
             NewsState::Expired => $query->released($now)

@@ -22,7 +22,6 @@ use Modules\Tracking\Enums\ProposalKind;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Events\ProposalLocationsChanged;
 use Modules\Tracking\Models\Donor;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
@@ -109,7 +108,7 @@ final class SaveProposal
             ]);
 
             if ($rows !== null) {
-                $this->announceLocations($proposal, app(ProposalLocationRows::class)->replace($proposal, $rows, $actor), $actor);
+                $this->announceLocations($proposal, app(ProposalLocationRows::class)->replace($proposal, $rows), $actor);
             }
 
             if ($kind === ProposalKind::Payroll || $input['startingStage'] === ProposalStatus::ProposalDraft->value) {
@@ -167,7 +166,7 @@ final class SaveProposal
             if ($rows !== null) {
                 $counts = $isApproved
                     ? app(ProposalLocationRows::class)->fillEmpty($locked, $rows)
-                    : app(ProposalLocationRows::class)->replace($locked, $rows, $actor);
+                    : app(ProposalLocationRows::class)->replace($locked, $rows);
 
                 $this->announceLocations($locked, $counts, $actor);
             }
@@ -241,7 +240,7 @@ final class SaveProposal
         }
 
         if ($rows !== null) {
-            $this->announceLocations($locked, app(ProposalLocationRows::class)->replace($locked, $rows, $actor), $actor);
+            $this->announceLocations($locked, app(ProposalLocationRows::class)->replace($locked, $rows), $actor);
         }
     }
 
@@ -327,7 +326,7 @@ final class SaveProposal
      * program: `from` and `to` are the row's centers, field-work flag and
      * responsible (null for an added or a dropped row). Ids only.
      *
-     * @param  list<array{city_id: int|null, program_id: int|null, responsible_employee_id: int|null, center_ids: list<int>, is_new: bool, city_wide: bool, new_program_name_en: string, new_program_name_ar: string}>  $rows
+     * @param  list<array{city_id: int|null, program_id: int|null, responsible_employee_id: int|null, center_ids: list<int>, is_new: bool, city_wide: bool}>  $rows
      * @return list<array{field: string, row: array{city_id: int, program_id: int|null}, from: array{responsible_employee_id: int|null, center_ids: list<int>, city_wide: bool, is_new: bool}|null, to: array{responsible_employee_id: int|null, center_ids: list<int>, city_wide: bool, is_new: bool}|null}>
      *
      * @throws ValidationException a dropped row that still carries a project
@@ -361,10 +360,6 @@ final class SaveProposal
             $place = ['city_id' => (int) $row->city_id, 'program_id' => $row->program_id];
 
             if (! array_key_exists($key, $sent)) {
-                if ($row->project_id !== null) {
-                    throw ValidationException::withMessages(['locations' => __('proposals.location_row_has_project')]);
-                }
-
                 $differences[] = ['field' => 'locations', 'row' => $place, 'from' => $from, 'to' => null];
 
                 continue;

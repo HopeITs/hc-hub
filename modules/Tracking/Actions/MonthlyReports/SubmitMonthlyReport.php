@@ -6,6 +6,7 @@ namespace Modules\Tracking\Actions\MonthlyReports;
 
 use App\Models\Activity;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,23 +16,33 @@ use Modules\Tracking\Enums\DonorAttribution;
 use Modules\Tracking\Enums\IndicatorCollector;
 use Modules\Tracking\Enums\MonthlyReportEntryKind;
 use Modules\Tracking\Enums\MonthlyReportStatus;
+use Modules\Tracking\Models\EvidenceType;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\MonthlyReportFile;
 use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\MonthlyReportLineShare;
-use Modules\Tracking\Models\ReportTemplateLine;
+use Modules\Tracking\Support\MealCoverage;
 use Modules\Tracking\Support\MonthlyReportGuard;
 use Modules\Tracking\Support\MonthlyReportLineBuilder;
 use Modules\Tracking\Support\MonthlyReportMirrors;
 use Modules\Tracking\Support\MonthlyReportPeriods;
+use Modules\Tracking\Support\MonthlyReportSupportingFiles;
+use Modules\Tracking\Support\Reporting\BeneficiaryLayout;
 
 /**
  * Submit a draft (contracts §13 Workflow, §13.1 items 2 and 5, D-07, D-08):
  * not before the month's last working day, not while the nearest earlier
  * month with lines is unsubmitted, and only with every manager line filled
- * (MEAL lines are exempt) and the required evidence attached. No partial
+ * (MEAL lines are exempt), every row of the beneficiaries table filled and
+ * the required evidence attached, and only where the place has a MEAL
+ * officer to receive it (Rami's answers, 2026-12-04). No partial
  * submit. Mirrors missing a row are
  * created, and every mirror moves to `reviewed`.
+ *
+ * A sent report is a new version: the earlier return to the center and the
+ * MEAL Manager's return note are cleared (their history stays in the
+ * activity log), and the beneficiaries layout is snapshotted if no save did
+ * it yet, so template changes never reshape a sent report.
  */
 final class SubmitMonthlyReport
 {
@@ -41,11 +52,16 @@ final class SubmitMonthlyReport
     {
         return DB::transaction(function () use ($report, $expectedStatus): MonthlyReport {
             $locked = MonthlyReportGuard::lock($report, $expectedStatus, 'submit');
+            if (MealCoverage::officerForPlace($locked->template->place()) === null) {
+                throw ValidationException::withMessages(['status' => __('monthly_reports.approval.no_officer')]);
+            }
+
             $reason = MonthlyReportPeriods::for($locked->template)->canSubmit($locked);
 
             if ($reason !== null) {
                 throw ValidationException::withMessages(['status' => $reason]);
             }
+
             $attribution = MonthlyReportLineBuilder::attributionOf($locked->template);
             $lines = $locked->lines()->with(['libraryIndicator', 'shares.mirror', 'shares.planIndicator.indicator'])->get();
 
@@ -56,7 +72,16 @@ final class SubmitMonthlyReport
                 throw ValidationException::withMessages(['lines' => __('monthly_reports.value_required')]);
             }
 
-            self::ensureEvidence($locked, $lines);
+            SaveMonthlyReportFieldValues::ensureRequiredFilled($locked);
+
+            if ($locked->beneficiary_layout === null) {
+                $locked->forceFill(['beneficiary_layout' => BeneficiaryLayout::forReport($locked)]);
+            }
+
+            self::ensureBeneficiaries($locked);
+            self::ensureEvidence($locked);
+
+            self::dropInactiveNarrative($locked);
 
             $actorId = (int) Auth::id();
 
@@ -67,6 +92,14 @@ final class SubmitMonthlyReport
                 'submitted_at' => now(),
                 'submitted_by' => $actorId,
                 'prepared_by' => $locked->prepared_by ?? $actorId,
+                'officer_approved_at' => null,
+                'officer_approved_by' => null,
+                'manager_returned_at' => null,
+                'manager_returned_by' => null,
+                'manager_return_reason' => null,
+                'returned_at' => null,
+                'returned_by' => null,
+                'return_reason' => null,
             ])->save();
 
             $this->mirrors->moveTo($locked, CarbonImmutable::today());
@@ -76,13 +109,45 @@ final class SubmitMonthlyReport
     }
 
     /**
-     * Required evidence (D-42, contracts §13): every manager line carries a
-     * file of each type its template lines require, and every Completed or
-     * Conducted activity entry carries a file. Three queries.
-     *
-     * @param  Collection<int, MonthlyReportLine>  $lines
+     * The sent report shows only the questions and fields that were active
+     * when it was sent (user decision 2026-12-09): the draft's answers to a
+     * question switched off (or deleted) and its values of an extra field
+     * removed (or deleted) are dropped. Active ones are never touched, and a
+     * report already sent keeps what it had when sent.
      */
-    private static function ensureEvidence(MonthlyReport $report, Collection $lines): void
+    private static function dropInactiveNarrative(MonthlyReport $report): void
+    {
+        $report->answers()
+            ->where(fn (Builder $answer) => $answer->whereNull('report_template_question_id')
+                ->orWhereHas('question', fn (Builder $question) => $question->where('is_active', false)))
+            ->delete();
+
+        $report->fieldValues()
+            ->where(fn (Builder $value) => $value->whereNull('report_template_field_id')
+                ->orWhereHas('field', fn (Builder $field) => $field->whereNotNull('removed_from')))
+            ->delete();
+    }
+
+    /**
+     * Every row of the beneficiaries table is filled (zero counts as filled).
+     */
+    private static function ensureBeneficiaries(MonthlyReport $report): void
+    {
+        $saved = $report->beneficiaries()->get(['kind', 'age_group'])->map(fn ($row): string => $row->kind->value.'|'.$row->age_group)->all();
+        $needed = collect(BeneficiaryLayout::rows(BeneficiaryLayout::forReport($report)))->map(fn (array $row): string => $row['kind']->value.'|'.$row['age_group']);
+
+        if ($needed->diff($saved)->isNotEmpty()) {
+            throw ValidationException::withMessages(['beneficiaries' => __('monthly_reports.beneficiaries_required')]);
+        }
+    }
+
+    /**
+     * Required evidence (D-42, contracts §13): every Completed or Conducted
+     * activity entry carries a file, and the report carries supporting files
+     * for the whole report (MonthlyReportSupportingFiles): at least one, and
+     * one of each kind its template names.
+     */
+    private static function ensureEvidence(MonthlyReport $report): void
     {
         /** @var Collection<int, MonthlyReportFile> $files */
         $files = $report->files()->get(['id', 'monthly_report_line_id', 'monthly_report_activity_entry_id', 'evidence_type_id']);
@@ -96,30 +161,18 @@ final class SubmitMonthlyReport
             throw ValidationException::withMessages(['activities' => __('monthly_reports.activity_evidence_required')]);
         }
 
-        $managerLines = $lines->filter(fn (MonthlyReportLine $line): bool => $line->entered_by !== IndicatorCollector::Meal);
-        $targetIds = $managerLines->flatMap(fn (MonthlyReportLine $line) => $line->shares->pluck('plan_indicator_id'))->unique()->values();
+        $supporting = MonthlyReportSupportingFiles::status($report, $files);
 
-        if ($targetIds->isEmpty()) {
-            return;
+        if ($supporting['missing']->isNotEmpty()) {
+            $separator = app()->getLocale() === 'ar' ? '، ' : ', ';
+
+            throw ValidationException::withMessages(['files' => __('monthly_reports.supporting_file_kinds_required', [
+                'types' => $supporting['missing']->map(fn (EvidenceType $type): string => $type->localizedName())->implode($separator),
+            ])]);
         }
 
-        /** @var Collection<int, list<int>> $requiredByTarget */
-        $requiredByTarget = ReportTemplateLine::query()
-            ->where('report_template_id', $report->report_template_id)
-            ->whereIn('plan_indicator_id', $targetIds)
-            ->with('evidenceTypes:id')
-            ->get(['id', 'report_template_id', 'plan_indicator_id'])
-            ->mapWithKeys(fn (ReportTemplateLine $templateLine): array => [$templateLine->plan_indicator_id => $templateLine->evidenceTypes->modelKeys()]);
-
-        $missing = $managerLines->contains(function (MonthlyReportLine $line) use ($files, $requiredByTarget): bool {
-            $required = $line->shares->flatMap(fn (MonthlyReportLineShare $share): array => $requiredByTarget->get($share->plan_indicator_id, []))->unique();
-            $attached = $files->where('monthly_report_line_id', $line->id)->pluck('evidence_type_id');
-
-            return $required->diff($attached)->isNotEmpty();
-        });
-
-        if ($missing) {
-            throw ValidationException::withMessages(['lines' => __('monthly_reports.evidence_required')]);
+        if (! $supporting['hasFile']) {
+            throw ValidationException::withMessages(['files' => __('monthly_reports.supporting_file_required')]);
         }
     }
 

@@ -7,7 +7,6 @@ namespace Modules\Tracking\Support;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
 use WeakMap;
 
@@ -27,11 +26,6 @@ final class TrackingDuties
     /**
      * @var list<int>|null
      */
-    private ?array $ownedProjectIds = null;
-
-    /**
-     * @var list<int>|null
-     */
     private ?array $ownedLocationIds = null;
 
     private ?bool $hasReportingDuties = null;
@@ -43,35 +37,6 @@ final class TrackingDuties
         self::$duties ??= new WeakMap;
 
         return self::$duties[$user] ??= new self($user);
-    }
-
-    /**
-     * Projects this user answers for: the ones they own (projects.owner_employee_id
-     * is their HR employee) and every project in a program they manage.
-     *
-     * @return list<int>
-     */
-    public function ownedProjectIds(): array
-    {
-        if ($this->ownedProjectIds !== null) {
-            return $this->ownedProjectIds;
-        }
-
-        $employeeId = $this->user->employee_id;
-
-        if ($employeeId === null) {
-            return $this->ownedProjectIds = [];
-        }
-
-        $programIds = $this->user->managedProgramIds();
-
-        return $this->ownedProjectIds = array_values(Project::query()
-            ->where(fn (Builder $query) => $query
-                ->where('owner_employee_id', $employeeId)
-                ->when($programIds !== [], fn (Builder $query) => $query->orWhereIn('program_id', $programIds)))
-            ->pluck('id')
-            ->map(fn (mixed $id): int => (int) $id)
-            ->all());
     }
 
     /**

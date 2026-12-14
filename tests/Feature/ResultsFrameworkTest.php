@@ -8,11 +8,11 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\AnnualPlan;
+use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\IndicatorProgress;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Result;
@@ -21,9 +21,35 @@ test('guests are redirected from the results framework', function () {
     $this->get(route('results.index'))->assertRedirect(route('login'));
 });
 
+test('the framework target form opens a target for its program indicator', function () {
+    $user = User::factory()->role('Super Admin')->create();
+    $indicator = Indicator::factory()->for(Result::factory())->create();
+
+    Livewire::actingAs($user)
+        ->test('targets.framework-form')
+        ->call('openCreateModal', $indicator->id)
+        ->assertSet('showTargetModal', true)
+        ->assertSet('targetIndicatorId', (string) $indicator->id);
+});
+
+test('MEAL can record a program indicator reading without an eligible monthly report', function () {
+    $user = User::factory()->role('MEAL')->create();
+    $indicator = Indicator::factory()->for(Result::factory())->create();
+
+    Livewire::actingAs($user)
+        ->test('tracking::results.index')
+        ->call('openProgressModal', $indicator->id)
+        ->set('progressValue', '12')
+        ->call('saveProgress')
+        ->assertHasNoErrors();
+
+    expect($indicator->fresh()->latestValue())->toBe(12.0)
+        ->and($indicator->progress()->sole()->recorded_by)->toBe($user->id);
+});
+
 test('results render as a nested logframe grouped by program', function () {
     $user = User::factory()->role('General Manager')->create();
-    $program = Program::factory()->create(['name' => 'Water Security']);
+    $program = Program::factory()->create(['name_en' => 'Water Security']);
 
     $impact = Result::factory()->create([
         'program_id' => $program->id,
@@ -39,6 +65,7 @@ test('results render as a nested logframe grouped by program', function () {
 
     Livewire::actingAs($user)
         ->test('tracking::results.index')
+        ->set('openedNodes', Result::query()->pluck('id')->all())
         ->assertSee('Water Security')
         ->assertSee('Reduced waterborne disease.')
         ->assertSee('Improved access to safe water.')
@@ -79,7 +106,7 @@ test('results can be filtered by program', function () {
 
 test('a program with a purely numeric name does not break either view', function () {
     $user = User::factory()->role('General Manager')->create();
-    $program = Program::factory()->create(['name' => '2024']);
+    $program = Program::factory()->create(['name_en' => '2024']);
 
     Result::factory()->create([
         'program_id' => $program->id,
@@ -239,6 +266,7 @@ test('the framework lists every visible statement, nested under its program', fu
 
     Livewire::actingAs($user)
         ->test('tracking::results.index')
+        ->set('openedNodes', Result::query()->pluck('id')->all())
         ->assertSee('Matrix impact statement.')
         ->assertSee('Matrix output statement.')
         ->assertSee('data-tree-depth="1"', false);
@@ -288,6 +316,7 @@ test('a statement shows the plan, the proposal and the donor its targets were co
 
     Livewire::actingAs($user)
         ->test('tracking::results.index')
+        ->set('openedNodes', Result::query()->pluck('id')->all())
         ->assertSee('Funded output statement.')
         // The plan the target sits in, the proposal, and the donor behind it.
         ->assertSee('Annual plan 2026')
@@ -419,7 +448,7 @@ test('a program move is refused when it would strand an indicator or a plan targ
     $to = Program::factory()->create();
 
     $scoped = Result::factory()->type(ResultType::Outcome)->create(['program_id' => $from->id]);
-    Indicator::factory()->create(['result_id' => $scoped->id, 'project_id' => Project::factory()->create(['program_id' => $from->id])->id]);
+    Indicator::factory()->create(['result_id' => $scoped->id, 'proposal_location_id' => placeRowFrom(['program_id' => $from->id])->id]);
 
     $planned = Result::factory()->type(ResultType::Outcome)->create(['program_id' => $from->id]);
     PlanIndicator::factory()
@@ -451,6 +480,7 @@ test('a target reads its achievement from approved reports only, and an unmeasur
 
     Livewire::actingAs($user)
         ->test('tracking::results.index')
+        ->set('openedNodes', Result::query()->pluck('id')->all())
         ->assertSee('25% achieved')
         ->assertDontSee('100% achieved')
         ->assertSeeHtml('data-test="add-indicator-for-result-'.$unmeasured->id.'"');
@@ -458,7 +488,7 @@ test('a target reads its achievement from approved reports only, and an unmeasur
 
 test('proposal frameworks stay off the program logframes and show as cards after them', function () {
     $user = User::factory()->role('General Manager')->create();
-    $program = Program::factory()->create(['name' => 'Water Security']);
+    $program = Program::factory()->create(['name_en' => 'Water Security']);
     $proposal = Proposal::factory()->create(['name' => 'Dry Season Response']);
     Proposal::factory()->create(['name' => 'No Logframe Yet']);
     $programImpact = Result::factory()->type(ResultType::Impact)->create(['program_id' => $program->id, 'statement' => 'Program-level impact.']);
@@ -475,11 +505,11 @@ test('proposal frameworks stay off the program logframes and show as cards after
     expect($component->instance()->groupedRoots->keys()->all())->toBe(['Water Security']);
 });
 
-test('the program filter offers only programs with a logframe and narrows the proposal cards too', function () {
+test('the top program filter offers only programs with a logframe and leaves the proposal cards alone', function () {
     $user = User::factory()->role('General Manager')->create();
-    $water = Program::factory()->create(['name' => 'Water Security']);
-    $health = Program::factory()->create(['name' => 'Health Access']);
-    Program::factory()->create(['name' => 'Empty Program']);
+    $water = Program::factory()->create(['name_en' => 'Water Security']);
+    $health = Program::factory()->create(['name_en' => 'Health Access']);
+    Program::factory()->create(['name_en' => 'Empty Program']);
     Result::factory()->type(ResultType::Impact)->create(['program_id' => $water->id, 'statement' => 'Water impact.']);
     Result::factory()->type(ResultType::Impact)->create(['program_id' => $health->id, 'statement' => 'Health impact.']);
     $waterProposal = Proposal::factory()->create(['name' => 'Water Proposal']);
@@ -496,10 +526,10 @@ test('the program filter offers only programs with a logframe and narrows the pr
         ->assertSee('Water impact.')
         ->assertDontSee('Health impact.')
         ->assertSee('Water Proposal')
-        ->assertDontSee('Health Proposal');
+        ->assertSee('Health Proposal');
 });
 
-test('the search opens the matching path and narrows the proposal cards by title', function () {
+test('the top search opens the matching path and leaves the proposal cards alone', function () {
     $user = User::factory()->role('General Manager')->create();
     $program = Program::factory()->create();
     $impact = Result::factory()->type(ResultType::Impact)->create(['program_id' => $program->id, 'statement' => 'Healthier families.']);
@@ -516,7 +546,48 @@ test('the search opens the matching path and narrows the proposal cards by title
         ->assertDontSee('Unrelated impact.')
         ->assertSeeHtml('x-data="{ open: true }"')
         ->assertSee('Winter Clean Water')
-        ->assertDontSee('Summer Schools');
+        ->assertSee('Summer Schools');
+});
+
+test('the proposal logframes have their own search, program and donor filters', function () {
+    $user = User::factory()->role('General Manager')->create();
+    $water = Program::factory()->create(['name_en' => 'Water Security']);
+    $health = Program::factory()->create(['name_en' => 'Health Access']);
+    $giz = Donor::factory()->create(['name' => 'GIZ Fund']);
+    $unicef = Donor::factory()->create(['name' => 'UNICEF Fund']);
+    $winter = Proposal::factory()->create(['name' => 'Winter Clean Water', 'donor_id' => $giz->id]);
+    $summer = Proposal::factory()->create(['name' => 'Summer Schools', 'donor_id' => $unicef->id]);
+    $clinic = Proposal::factory()->create(['name' => 'Mobile Clinic', 'donor_id' => $giz->id]);
+    Result::factory()->create(['program_id' => $water->id, 'proposal_id' => $winter->id]);
+    Result::factory()->create(['program_id' => $health->id, 'proposal_id' => $summer->id]);
+    Result::factory()->create(['program_id' => $health->id, 'proposal_id' => $clinic->id]);
+    $winter->donors()->attach($giz->id, ['budget' => 1000]);
+    $summer->donors()->attach($unicef->id, ['budget' => 1000]);
+    $clinic->donors()->attach($giz->id, ['budget' => 1000]);
+
+    $page = Livewire::actingAs($user)->test('tracking::results.index');
+
+    expect($page->instance()->proposalProgramOptions)->toBe([$health->id => 'Health Access', $water->id => 'Water Security'])
+        ->and($page->instance()->proposalDonorOptions)->toBe([$giz->id => 'GIZ Fund', $unicef->id => 'UNICEF Fund']);
+
+    $page->set('proposalSearch', 'clinic')
+        ->assertSee('Mobile Clinic')
+        ->assertDontSee('Winter Clean Water')
+        ->assertDontSee('Summer Schools')
+        ->call('clearProposalFilters')
+        ->set('proposalProgram', (string) $health->id)
+        ->assertSee('Summer Schools')
+        ->assertSee('Mobile Clinic')
+        ->assertDontSee('Winter Clean Water')
+        ->set('proposalDonor', (string) $giz->id)
+        ->assertSee('Mobile Clinic')
+        ->assertDontSee('Summer Schools')
+        ->set('proposalSearch', 'nothing like it')
+        ->assertSeeHtml('data-test="proposal-logframes-none"')
+        ->call('clearProposalFilters')
+        ->assertSee('Winter Clean Water')
+        ->assertSee('Summer Schools')
+        ->assertSee('Mobile Clinic');
 });
 
 test('a proposal node cannot be reached from the results page', function () {
@@ -568,7 +639,7 @@ test('the results page holds a flat query count across both kinds of framework',
 
 describe('the create deep link (T14)', function () {
     beforeEach(function () {
-        $this->program = Program::factory()->create(['name' => 'Water Security']);
+        $this->program = Program::factory()->create(['name_en' => 'Water Security']);
         $this->deepLink = fn (User $user, array $query) => Livewire::withQueryParams($query)->actingAs($user)->test('tracking::results.index');
     });
 
@@ -643,4 +714,18 @@ test('every program logframe and every statement starts folded', function () {
         ->assertDontSeeHtml('data-test="focus-chip-')
         ->assertDontSeeHtml('data-test="more-filters-button"')
         ->assertDontSeeHtml('data-test="results-view-tree"');
+});
+
+test('a folded statement draws its branch only once it is opened', function () {
+    $user = User::factory()->role('General Manager')->create();
+    $program = Program::factory()->create();
+    $impact = Result::factory()->create(['program_id' => $program->id, 'statement' => 'Lazy impact statement.', 'type' => ResultType::Impact]);
+    Result::factory()->create(['program_id' => $program->id, 'parent_id' => $impact->id, 'statement' => 'Lazy output statement.', 'type' => ResultType::Output]);
+
+    Livewire::actingAs($user)
+        ->test('tracking::results.index')
+        ->assertSee('Lazy impact statement.')
+        ->assertDontSee('Lazy output statement.')
+        ->call('openNode', $impact->id)
+        ->assertSee('Lazy output statement.');
 });

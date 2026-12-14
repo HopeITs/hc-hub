@@ -73,6 +73,7 @@ use Modules\Tracking\Observers\ScheduleItemObserver;
     'source_type',
     'source_id',
     'department_id',
+    'stage_template_id',
     'kind',
     'media_kinds',
     'delivery_state',
@@ -208,7 +209,6 @@ class Task extends Model implements TracksActivity
         $programId = match ($this->activityAttribute('source_type')) {
             'program' => $sourceId,
             'proposal_location' => ProposalLocation::programIdFor($sourceId),
-            'project' => Project::query()->whereKey($sourceId)->value('program_id'),
             default => null,
         };
 
@@ -350,16 +350,12 @@ class Task extends Model implements TracksActivity
             return $pausedIds === null ? $source->isPaused() : in_array($source->id, $pausedIds, true);
         }
 
-        // The `project` source stays readable until Y-18, for tasks the Y-12
-        // backfill could not map; it looks its own paused list up.
-        $projectId = $source instanceof Project ? $source->id : null;
-
-        return $projectId !== null && in_array($projectId, Project::pausedIds(), true);
+        return false;
     }
 
     /**
-     * Leaves out the tasks of a paused project: those whose source is the
-     * project. Program-, proposal- and
+     * Leaves out the tasks of a paused place: those whose source is the
+     * location row. Program-, proposal- and
      * annual-plan-level tasks are never paused.
      *
      * @param  Builder<Task>  $query
@@ -367,7 +363,6 @@ class Task extends Model implements TracksActivity
     #[Scope]
     protected function notPaused(Builder $query): void
     {
-        $paused = Project::query()->paused()->select('projects.id');
         $pausedRows = ProposalLocation::query()
             ->select('proposal_locations.id')
             ->where('proposal_locations.city_wide', false)
@@ -376,7 +371,6 @@ class Task extends Model implements TracksActivity
                 ->whereIn('center_id', Center::inactiveIds()));
 
         $query->where(fn (Builder $inner) => $inner
-            ->where(fn (Builder $project) => $project->where('tasks.source_type', '!=', 'project')->orWhereNotIn('tasks.source_id', $paused))
             ->where(fn (Builder $row) => $row->where('tasks.source_type', '!=', 'proposal_location')->orWhereNotIn('tasks.source_id', $pausedRows)));
     }
 

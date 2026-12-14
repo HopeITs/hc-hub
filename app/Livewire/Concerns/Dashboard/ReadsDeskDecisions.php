@@ -23,6 +23,7 @@ use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Policies\ActivityPlanPolicy;
+use Modules\Tracking\Support\MonthlyReportNames;
 use Modules\Tracking\Support\ProposalStoryLink;
 
 /**
@@ -65,7 +66,7 @@ trait ReadsDeskDecisions
         $reviews = ProposalReviewer::query()
             ->when($user->employee_id === null, fn (Builder $query) => $query->whereRaw('1 = 0'), fn (Builder $query) => $query->forEmployee((int) $user->employee_id))
             ->awaitingReview()
-            ->with(['proposal:id,slug,name,status', 'proposal.projects:projects.id,projects.slug', 'addedBy:id,employee_id,email'])
+            ->with(['proposal:id,slug,name,status', 'addedBy:id,employee_id,email'])
             ->oldest('id')
             ->get()
             ->unique('proposal_id')
@@ -83,13 +84,16 @@ trait ReadsDeskDecisions
         $reports = $this->visible(MonthlyReport::query(), 'reports')
             ->validatableBy($user)
             ->where('status', MonthlyReportStatus::Submitted)
-            ->with(['project:id,name', 'preparer:id,employee_id,email'])
+            ->with(['template', 'preparer:id,employee_id,email'])
             ->orderBy('submitted_at')
-            ->get()
+            ->get();
+        // A report names its template's place (Y-18).
+        $reportPlaces = app(MonthlyReportNames::class)->placesFor($reports->pluck('template'));
+        $reports = $reports
             ->map(fn (MonthlyReport $report): array => $this->decision(
                 key: 'report-'.$report->id,
                 kind: 'validate',
-                title: $report->project->name ?? '—',
+                title: $reportPlaces[$report->report_template_id] ?? '—',
                 context: __('desk.decision.validate', ['month' => $report->period->translatedFormat('F Y')]),
                 who: $report->preparer->name ?? '',
                 since: $report->submitted_at,
@@ -174,7 +178,7 @@ trait ReadsDeskDecisions
         return Proposal::query()
             ->select(['proposals.id', 'proposals.slug', 'proposals.name', 'proposals.status', 'proposals.updated_at'])
             ->whereIn('proposals.status', array_keys($steps))
-            ->whereHas('projects', fn (Builder $query) => $query->where('projects.owner_employee_id', $user->employee_id))
+            ->whereHas('locations', fn (Builder $query) => $query->where('proposal_locations.responsible_employee_id', $user->employee_id))
             ->oldest('proposals.updated_at')
             ->get()
             ->map(fn (Proposal $proposal): array => $this->decision(

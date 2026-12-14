@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Support\AgreementMoney;
@@ -98,6 +99,30 @@ class DonorProposal extends Model implements TracksActivity
     }
 
     /**
+     * What the installment schedule covers, in the agreement's own currency:
+     * the PHP twin of AgreementMoney::SCHEDULED_SQL. Reads the loaded
+     * `installments` relation when there is one, else asks the database once.
+     */
+    public function scheduledInInstallments(): float
+    {
+        $installments = $this->relationLoaded('installments')
+            ? $this->installments
+            : $this->installments()->get(['id', 'funding_agreement_id', 'amount', 'currency']);
+
+        return round((float) $installments
+            ->filter(fn (FundingAgreementInstallment $installment): bool => $installment->currency === $this->currency)
+            ->sum(fn (FundingAgreementInstallment $installment): float => (float) $installment->amount), 2);
+    }
+
+    /**
+     * The part of the budget no installment covers yet.
+     */
+    public function unscheduledInInstallments(): float
+    {
+        return max(0.0, round((float) $this->budget - $this->scheduledInInstallments(), 2));
+    }
+
+    /**
      * The reports owed to the donor under this agreement.
      *
      * @return HasMany<DonorReport, $this>
@@ -108,6 +133,17 @@ class DonorProposal extends Model implements TracksActivity
     }
 
     /**
+     * Special donor reports (2026-12-09) that cover this agreement, whether
+     * as their lead or as one of their other proposals.
+     *
+     * @return BelongsToMany<DonorReport, $this>
+     */
+    public function specialReports(): BelongsToMany
+    {
+        return $this->belongsToMany(DonorReport::class, 'donor_proposal_donor_report', 'donor_proposal_id', 'donor_report_id')->withTimestamps();
+    }
+
+    /**
      * Left-join every agreement's money, aliased `money` (see AgreementMoney).
      *
      * @param  Builder<static>  $query
@@ -115,7 +151,8 @@ class DonorProposal extends Model implements TracksActivity
     #[Scope]
     protected function joinMoney(Builder $query, ?int $year = null, bool $yearOnly = false): void
     {
-        $query->leftJoinSub(AgreementMoney::perAgreement($year, $yearOnly), 'money', 'money.donor_proposal_id', '=', 'donor_proposal.id');
+        $query->leftJoinSub(AgreementMoney::perAgreement($year, $yearOnly), 'money', 'money.donor_proposal_id', '=', 'donor_proposal.id')
+            ->leftJoinSub(AgreementMoney::perAgreementSchedule($year, $yearOnly), 'schedule', 'schedule.funding_agreement_id', '=', 'donor_proposal.id');
     }
 
     /**

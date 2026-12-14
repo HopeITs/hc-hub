@@ -9,6 +9,7 @@ use Modules\Core\Models\User;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentApplicationFlag;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
+use Modules\Hr\Support\Recruitment\Notifications\RecruitmentAssessmentChanged;
 
 class RecruitmentApplicationFlagService
 {
@@ -29,8 +30,8 @@ class RecruitmentApplicationFlagService
             throw ValidationException::withMessages(['flagIndicator' => __('hr_recruitment.evaluation_indicators.invalid')]);
         }
 
-        if ($type === RecruitmentApplicationFlag::TYPE_RED && $note === '') {
-            throw ValidationException::withMessages(['flagNote' => __('hr_recruitment.evaluation_indicators.red_note_required')]);
+        if ($note === '') {
+            throw ValidationException::withMessages(['flagNote' => __('hr_recruitment.automatic_selection.assessment_source_required')]);
         }
 
         if (mb_strlen($note) > 1000) {
@@ -56,6 +57,13 @@ class RecruitmentApplicationFlagService
             $this->activity->log('recruitment_flag.created', subject: $application, causer: $actor, properties: [
                 'flag_id' => $flag->getKey(), 'type' => $type, 'indicator' => $indicator->key,
             ], logName: 'recruitment-flags');
+
+            // The stored status, even when this copy of the model was never read back.
+            $before = (string) ($application->status ?? RecruitmentApplication::query()->whereKey($application->getKey())->value('status'));
+            DB::afterCommit(function () use ($application, $actor, $before, $note, $flag): void {
+                app(RecruitmentAutomaticSelectionService::class)->checkAfterFlag($application, $actor);
+                RecruitmentAssessmentChanged::sendToReviewers($actor, $application, 'flag_added', $before, $note, $flag->indicator_snapshot);
+            });
 
             return $flag;
         });

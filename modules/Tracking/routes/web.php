@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
+use App\Notifications\SubjectLinks;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\Tracking\Http\Controllers\ActivityPlanExportController;
 use Modules\Tracking\Http\Controllers\DonorReportExportController;
@@ -16,7 +19,8 @@ use Modules\Tracking\Http\Controllers\ReportFileDownloadController;
 use Modules\Tracking\Http\Controllers\ReportFilePreviewController;
 use Modules\Tracking\Http\Controllers\TaskFileDownloadController;
 use Modules\Tracking\Http\Controllers\TaskFilePreviewController;
-use Modules\Tracking\Models\DonorReport;
+use Modules\Tracking\Models\ProgramTemplate;
+use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\RiskLibrary;
 
 /*
@@ -113,11 +117,34 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->can('indicator-library.view')
         ->name('indicator-library.index');
 
-    Route::livewire('indicators', 'tracking::indicators.index')
+    Route::get('indicators', function (Request $request, SubjectLinks $links): RedirectResponse {
+        $indicatorId = $request->integer('inspect');
+        $destination = $indicatorId > 0 ? $links->routeFor('indicator', $indicatorId) : null;
+
+        $parameters = $request->boolean('create') || $request->query('quick') === 'create'
+            ? ['newIndicator' => 1, 'location' => $request->integer('location') ?: null]
+            : [];
+
+        return redirect()->to($destination ?? route('results.index', $parameters), 301);
+    })
         ->can('indicators.view')
         ->name('indicators.index');
 
-    Route::livewire('targets', 'tracking::targets.index')
+    Route::get('targets', function (Request $request, SubjectLinks $links): RedirectResponse {
+        $indicatorId = $request->integer('indicator');
+        $destination = $indicatorId > 0 ? $links->routeFor('indicator', $indicatorId) : null;
+
+        if ($request->boolean('create') || $request->query('quick') === 'create') {
+            [$url, $fragment] = array_pad(explode('#', $destination ?? route('results.index'), 2), 2, null);
+            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query([
+                'newTarget' => 1,
+                'targetIndicator' => $indicatorId > 0 && $destination !== null ? $indicatorId : null,
+            ]);
+            $destination = $url.($fragment === null ? '' : '#'.$fragment);
+        }
+
+        return redirect()->to($destination ?? route('results.index'), 301);
+    })
         ->can('targets.view')
         ->name('targets.index');
 
@@ -173,8 +200,10 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->can('funding-agreements.view')
         ->name('funding-agreements.show');
 
-    Route::livewire('donor-reports', 'tracking::donor-reports.index')
-        ->can('viewAny', DonorReport::class)
+    // The Donor reports list is gone (user, 2026-12-07): donor reports live in
+    // the Report Tracker's Donor view. The name stays so stored notification
+    // links, desk cards and old bookmarks land there.
+    Route::permanentRedirect('donor-reports', '/active-reports?kind=donor')
         ->name('donor-reports.index');
 
     Route::livewire('donor-reports/compose', 'tracking::donor-reports.compose')
@@ -204,9 +233,9 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->name('donor-reports.files.download');
 
     // The My Reporting Duties page is gone (Managers UAT, 2026-11-10): Donor
-    // Reports already shows each person the reports they are responsible for.
-    // The name stays only so links stored in old notifications still open.
-    Route::permanentRedirect('reporting-duties', '/donor-reports')
+    // "My reporting duties" is a view of the Report Tracker (2026-11-26). The
+    // name stays so links stored in old notifications still open.
+    Route::permanentRedirect('reporting-duties', '/active-reports?kind=duties')
         ->name('reporting-duties.index');
 
     Route::livewire('transfers', 'tracking::transfers.index')
@@ -217,20 +246,18 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->can('reports.view')
         ->name('active-reports.index');
 
-    Route::livewire('reports', 'tracking::reports.index')
-        ->can('reports.view')
-        ->name('reports.index');
-
     Route::livewire('reports/monthly-matrix', 'tracking::reports.monthly-matrix')
-        ->can('reports.view')
+        ->can('reports.combined')
         ->name('reports.monthly-matrix');
 
     Route::livewire('reports/{report}', 'tracking::reports.show')
         ->can('reports.view')
         ->name('reports.show');
 
-    Route::livewire('monthly-reports', 'tracking::monthly-reports.index')
-        ->can('reports.view')
+    // The Monthly reports list is gone (user, 2026-12-07): monthly reports live
+    // in the Report Tracker's Monthly view. The name stays so stored
+    // notification links, desk panels and old bookmarks land there.
+    Route::permanentRedirect('monthly-reports', '/active-reports?kind=monthly')
         ->name('monthly-reports.index');
 
     // The page authorizes MonthlyReportPolicy::view() in mount().
@@ -271,13 +298,28 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->can('evidence-types.manage')
         ->name('admin.evidence-types.index');
 
-    Route::livewire('admin/narrative-questions', 'tracking::admin.narrative-questions')
-        ->can('narrative-questions.manage')
+    Route::get('admin/narrative-questions', fn () => redirect()->route('report-templates.library.index', ['tab' => 'bank']))
         ->name('admin.narrative-questions.index');
 
+    Route::livewire('report-templates/library', 'tracking::report-templates.library.index')
+        ->can('viewAny', ProgramTemplate::class)
+        ->name('report-templates.library.index');
+
+    Route::livewire('report-templates/library/{programTemplate}', 'tracking::report-templates.library.show')
+        ->can('view', 'programTemplate')
+        ->name('report-templates.library.show');
+
     Route::livewire('report-templates', 'tracking::report-templates.index')
-        ->can('report-templates.manage')
+        ->can('report-templates.view')
         ->name('report-templates.index');
+
+    Route::livewire('report-templates/create', 'tracking::report-templates.create')
+        ->can('create', ReportTemplate::class)
+        ->name('report-templates.create');
+
+    Route::livewire('report-templates/{reportTemplate}', 'tracking::report-templates.show')
+        ->can('view', 'reportTemplate')
+        ->name('report-templates.show');
 
     Route::livewire('admin/accounts', 'tracking::admin.accounts')
         ->can('accounts.view')

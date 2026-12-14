@@ -3,10 +3,11 @@
 {{-- M4: the vacancy's keywords. Every CV of the campaign is scored against
      them, so the list is short on purpose (recruitment.cv.max_keywords).
      Enter or a comma adds one; the server trims, drops repeats and enforces
-     the limits again. Optional, like every field of the description. Read the
+     the limits again. At least one is required: the automatic shortlist ranks
+     by them (hc-hr decision 2026-12-01). Read the
      shared $errors bag, so this file stays plain Blade (AppServiceProvider::BladeOnlyComponents). --}}
 @php
-    $max = max(1, (int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.cv.max_keywords', 10));
+    $max = max(1, (int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.cv.max_keywords', 15));
     $maxLength = (int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.cv.keyword_max_length', 60);
     $error = $errors->first('data.skills') ?: collect($errors->getMessages())
         ->filter(fn ($messages, $key) => str_starts_with((string) $key, 'data.skills.'))
@@ -36,7 +37,7 @@
     data-request-keywords
 >
     <div class="mb-1 flex flex-wrap items-center gap-2">
-        <label for="request-keywords" class="form-label">{{ __('hr_recruitment.skills') }}</label>
+        <label for="request-keywords" class="form-label">{{ __('hr_recruitment.skills') }} <span class="text-status-critical" aria-hidden="true">*</span></label>
         <span class="ms-auto text-xs text-secondary-medium tabular-nums dark:text-ink-muted" aria-live="polite"
             x-text="@js(__('hr_recruitment.form_ui.skills_count', ['count' => '__C__', 'max' => $max])).replace('__C__', list.length)"></span>
     </div>

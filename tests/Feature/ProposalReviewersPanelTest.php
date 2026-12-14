@@ -18,7 +18,6 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReviewerSlot;
 use Modules\Tracking\Enums\ReviewStage;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalReviewer;
 

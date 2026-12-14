@@ -14,22 +14,14 @@ use App\Support\FileKeyring;
 use App\Support\StoredFiles;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Modules\Core\Models\User;
-use Modules\Hr\Models\Course;
-use Modules\Hr\Models\Education;
-use Modules\Hr\Models\Employee;
-use Modules\Hr\Models\Experience;
-use Modules\Hr\Models\Folder;
-use Modules\Hr\Models\News;
 use Modules\Hr\Support\Employees\HrMedia;
-use RuntimeException;
+use Modules\Hr\Support\Files\HrFiles;
 use stdClass;
 use Throwable;
 
@@ -50,44 +42,13 @@ use Throwable;
  * - --verify: decrypts every copy and compares its sha256 with the original's.
  *
  * Nothing is guessed. An owner type, a collection or a file extension missing
- * from the tables below is reported and its files are left where they are.
- * No page reads the copies yet: switching the reading is a later, separate
- * step.
+ * from HrFiles' tables is reported and its files are left where they are.
+ * Pages read the copies through HrFiles as soon as they exist (and new
+ * uploads are stored encrypted from the start); the originals stay until
+ * they are archived by hand.
  */
 class MoveHrMediaCommand extends Command
 {
-    /**
-     * The old app's owner types (hr_media.model_type) and what they are in the
-     * hub: the model, whose morph map key becomes media.mediable_type, and
-     * what each of its collections becomes.
-     *
-     * @var array<string, array{model: class-string<Model>, collections: array<string, MediaCollection>}>
-     */
-    private const array Owners = [
-        HrMedia::EMPLOYEE => ['model' => Employee::class, 'collections' => ['avatar' => MediaCollection::Avatar, 'attachments' => MediaCollection::EmployeeAttachment]],
-        HrMedia::EDUCATION => ['model' => Education::class, 'collections' => ['file' => MediaCollection::Credential]],
-        HrMedia::EXPERIENCE => ['model' => Experience::class, 'collections' => ['file' => MediaCollection::Credential]],
-        HrMedia::COURSE => ['model' => Course::class, 'collections' => ['file' => MediaCollection::Credential]],
-        HrMedia::FOLDER => ['model' => Folder::class, 'collections' => ['archived_files' => MediaCollection::ArchiveFile]],
-        'App\Models\News' => ['model' => News::class, 'collections' => ['news-image' => MediaCollection::NewsImage]],
-    ];
-
-    /**
-     * The file extensions `media` can hold (media.type is a FileType).
-     *
-     * @var array<string, FileType>
-     */
-    private const array FileTypes = [
-        'pdf' => FileType::Pdf,
-        'docx' => FileType::Docx,
-        'xlsx' => FileType::Xlsx,
-        'jpg' => FileType::Jpg,
-        'jpeg' => FileType::Jpg,
-        'png' => FileType::Png,
-    ];
-
-    private const string TargetDisk = 'local';
-
     private const array CsvHeadings = ['hr_media_id', 'old_type', 'old_owner_id', 'old_collection', 'old_disk', 'source_path', 'exists', 'readable', 'owner', 'collection', 'file_type', 'status', 'note', 'media_id'];
 
     protected $signature = 'hub:move-hr-media
@@ -246,16 +207,11 @@ class MoveHrMediaCommand extends Command
     {
         $plan = ['status' => 'ready', 'note' => '', 'path' => HrMedia::path($row), 'exists' => false, 'readable' => false, 'owner' => null, 'model' => null, 'collection' => null, 'type' => null];
 
-        $owner = self::Owners[(string) $row->model_type] ?? null;
-        $alias = $owner === null ? null : Relation::getMorphAlias($owner['model']);
-
-        if ($owner !== null && is_string($alias) && $alias !== $owner['model']) {
-            $plan['owner'] = $alias;
-            $plan['model'] = $owner['model'];
-            $plan['collection'] = $owner['collections'][(string) $row->collection_name] ?? null;
-        }
-
-        $plan['type'] = self::FileTypes[HrMedia::extension($row)] ?? null;
+        $mapped = HrFiles::plan($row);
+        $plan['owner'] = $mapped['owner'];
+        $plan['model'] = $mapped['model'];
+        $plan['collection'] = $mapped['collection'];
+        $plan['type'] = $mapped['type'];
 
         if ($plan['path'] !== null) {
             $disk = Storage::disk('hr');
@@ -304,31 +260,9 @@ class MoveHrMediaCommand extends Command
             return ['file unreadable', null];
         }
 
-        $target = 'media/hr/'.$plan['owner'].'/'.Str::random(40).'.'.$plan['type']->value;
-        $keyId = StoredFiles::putEncrypted(self::TargetDisk, $target, $bytes);
-
         try {
-            if (! hash_equals(hash('sha256', $bytes), hash('sha256', StoredFiles::contents(self::TargetDisk, $target, $keyId)))) {
-                throw new RuntimeException('The copy does not read back as the original.');
-            }
-
-            $media = Media::query()->create([
-                'mediable_type' => $plan['owner'],
-                'mediable_id' => (int) $row->model_id,
-                'collection' => $plan['collection'],
-                'disk' => self::TargetDisk,
-                'path' => $target,
-                'original_name' => StoredFiles::nameWithExtension((string) ($row->name ?: pathinfo((string) $row->file_name, PATHINFO_FILENAME)), $plan['type']),
-                'mime_type' => $plan['type']->mimeType(),
-                'size' => strlen($bytes),
-                'encryption_key_id' => $keyId,
-                'type' => $plan['type'],
-                'uploaded_at' => $row->created_at ?? now(),
-                'uploaded_by' => $uploaderId,
-                'hr_media_id' => (int) $row->id,
-            ]);
+            $media = HrFiles::encryptCopy($row, $bytes, $uploaderId);
         } catch (Throwable $exception) {
-            StoredFiles::forget(self::TargetDisk, $target, 'copied HR file', ['hr_media_id' => $row->id]);
             report($exception);
 
             return ['copy failed', null];

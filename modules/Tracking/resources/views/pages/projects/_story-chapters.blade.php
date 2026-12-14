@@ -29,11 +29,10 @@
         'funding' => ['label' => __('story.sections.funding'), 'count' => 1 ?: null],
         'files' => ['label' => __('story.sections.files'), 'count' => $project->media_count ?: null],
     ];
-    $carriedProject = $this->carriedProject;
-    $canSeeTeam = $carriedProject !== null && \Illuminate\Support\Facades\Gate::allows('viewAny', [\Modules\Tracking\Models\ProjectMember::class, $carriedProject]);
+    $canSeeTeam = \Illuminate\Support\Facades\Gate::allows('viewAny', [\Modules\Tracking\Models\ProjectMember::class, $project]);
 
     if ($canSeeTeam) {
-        $sections['team'] = ['label' => __('projects.team.title'), 'count' => $carriedProject->current_members_count ?: null];
+        $sections['team'] = ['label' => __('projects.team.title'), 'count' => $this->currentMembersCount ?: null];
     }
 
     if ($openSection === 'team' && ! $canSeeTeam) {
@@ -178,7 +177,7 @@
             <div class="dk-card dk-span-5" data-test="story-reporting">
                 <div class="dk-card-h">
                     <h3>{{ __('story.monthly_reports') }}</h3>
-                    <a class="dk-link" href="{{ route('monthly-reports.index') }}" wire:navigate>{{ __('story.open.monthly_reports') }}</a>
+                    <a class="dk-link" href="{{ route('active-reports.index', ['kind' => 'monthly']) }}" wire:navigate>{{ __('story.open.monthly_reports') }}</a>
                 </div>
                 <div class="dk-card-b">
                     @if ($story['months'] === [] && $this->templateLines === [])
@@ -209,9 +208,6 @@
                     @case('targets')
                         @include('tracking::pages.projects._show-targets-tab')
                         @break
-                    @case('template')
-                        @include('tracking::pages.projects._show-template-tab')
-                        @break
                     @default
                         @include('tracking::pages.projects._show-tasks-tab')
                 @endswitch
@@ -241,13 +237,13 @@
             </div>
         </div>
 
-        <x-notes.record :subject="$carriedProject ?? $project" class="mt-4" />
+        <x-notes.record :subject="$project" class="mt-4" />
     </section>
 
     {{-- Team (roadmap 2.4): who works on the project now and who did before. --}}
     @if ($canSeeTeam)
     <section class="dk-pjsec @container/detail" id="dk-section-team" role="tabpanel" aria-labelledby="dk-tab-team" x-show="section === 'team'" x-transition:enter="transition-opacity ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" @if ($openSection !== 'team') style="display: none" @endif data-section="team">
-        <livewire:projects.team :project-id="$carriedProject->id" :key="'project-team-'.$carriedProject->id" />
+        <livewire:projects.team :project-id="$project->id" :key="'project-team-'.$project->id" />
     </section>
     @endif
 </div>

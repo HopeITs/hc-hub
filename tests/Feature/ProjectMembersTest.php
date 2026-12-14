@@ -11,14 +11,14 @@ use Modules\Tracking\Actions\ProjectMembers\AddProjectMember;
 use Modules\Tracking\Actions\ProjectMembers\EndProjectMember;
 use Modules\Tracking\Enums\ProjectMemberRole;
 use Modules\Tracking\Enums\ProjectMemberSource;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
 use Spatie\Permission\Models\Permission;
 
 /*
 | A project's team (roadmap 2.2, D4): members are employees with a role and
 | dates. The project's manager adds and ends them; ending fills ends_on and
-| never deletes the row. The Owner row follows projects.owner_employee_id.
+| never deletes the row. The Owner row follows the location row's responsible (Y-18: the row is
+| the project).
 */
 
 beforeEach(function () {
@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->owner->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
     $this->owner = $this->owner->fresh();
 
-    $this->project = Project::factory()->create(['owner_employee_id' => $this->ownerEmployee->id]);
+    $this->project = placeRowFrom(['user_id' => $this->ownerEmployee->id]);
     $this->colleague = Employee::factory()->create();
 
     $this->actingAs($this->owner);
@@ -100,7 +100,7 @@ test('the same person cannot hold the same role twice at once, but may again aft
 });
 
 test('the database itself refuses a second open row for the same person and role', function () {
-    $row = ['project_id' => $this->project->id, 'employee_id' => $this->colleague->id, 'role' => 'member', 'source' => 'manual', 'created_at' => now(), 'updated_at' => now()];
+    $row = ['proposal_location_id' => $this->project->id, 'employee_id' => $this->colleague->id, 'role' => 'member', 'source' => 'manual', 'created_at' => now(), 'updated_at' => now()];
     DB::table('project_members')->insert($row);
 
     expect(fn () => DB::table('project_members')->insert($row))->toThrow(QueryException::class);
@@ -108,7 +108,7 @@ test('the database itself refuses a second open row for the same person and role
 
 test('the database refuses an end before the start', function () {
     expect(fn () => DB::table('project_members')->insert([
-        'project_id' => $this->project->id, 'employee_id' => $this->colleague->id, 'role' => 'member', 'source' => 'manual',
+        'proposal_location_id' => $this->project->id, 'employee_id' => $this->colleague->id, 'role' => 'member', 'source' => 'manual',
         'starts_on' => '2026-09-01', 'ends_on' => '2026-08-01', 'created_at' => now(), 'updated_at' => now(),
     ]))->toThrow(QueryException::class);
 });
@@ -148,7 +148,7 @@ test('a holder of projects.update manages any project team', function () {
 });
 
 test('a new project starts with its owner on the team from today', function () {
-    $owner = ProjectMember::query()->where('project_id', $this->project->id)->sole();
+    $owner = ProjectMember::query()->where('proposal_location_id', $this->project->id)->sole();
 
     expect($owner->employee_id)->toBe($this->ownerEmployee->id)
         ->and($owner->role)->toBe(ProjectMemberRole::Owner)
@@ -160,9 +160,9 @@ test('a new owner ends the previous owner row today and opens their own', functi
     $this->travelTo('2026-11-20 09:00:00');
     $newOwner = Employee::factory()->create();
 
-    $this->project->update(['owner_employee_id' => $newOwner->id]);
+    $this->project->update(['responsible_employee_id' => $newOwner->id]);
 
-    $rows = ProjectMember::query()->where('project_id', $this->project->id)->where('role', 'owner')->orderBy('id')->get();
+    $rows = ProjectMember::query()->where('proposal_location_id', $this->project->id)->where('role', 'owner')->orderBy('id')->get();
 
     expect($rows)->toHaveCount(2)
         ->and($rows[0]->employee_id)->toBe($this->ownerEmployee->id)
@@ -172,7 +172,7 @@ test('a new owner ends the previous owner row today and opens their own', functi
 });
 
 test('the owner row is not ended by hand', function () {
-    $owner = ProjectMember::query()->where('project_id', $this->project->id)->sole();
+    $owner = ProjectMember::query()->where('proposal_location_id', $this->project->id)->sole();
 
     expect(fn () => app(EndProjectMember::class)->handle($owner))->toThrow(ValidationException::class);
 

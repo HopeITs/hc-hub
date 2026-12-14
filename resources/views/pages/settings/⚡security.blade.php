@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Fortify\TrustedDevices;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use App\Http\UserAgent;
 use App\Livewire\Concerns\RequiresConfirmedPassword;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -75,6 +77,34 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
      */
     #[Locked]
     public string $confirmingAction = '';
+
+    public string $currentPassword = '';
+
+    public string $newPassword = '';
+
+    public string $newPassword_confirmation = '';
+
+    /**
+     * Change the signed-in user's own password. A temporary password HR
+     * handed over ends here (User::booted() clears it).
+     */
+    public function updatePassword(): void
+    {
+        $this->validate([
+            'currentPassword' => ['required', 'string', 'current_password'],
+            'newPassword' => ['required', 'string', Password::defaults(), 'confirmed', 'different:currentPassword'],
+        ], [], [
+            'currentPassword' => __('settings.current_password'),
+            'newPassword' => __('settings.new_password'),
+        ]);
+
+        $user = auth()->user();
+        $user->forceFill(['password' => $this->newPassword])->save();
+        EnsureAccountIsActive::acceptNewPassword($user);
+
+        $this->reset('currentPassword', 'newPassword', 'newPassword_confirmation');
+        Flux::toast(variant: 'success', text: __('settings.password_changed'));
+    }
 
     /**
      * Ask before an action that weakens sign-in protection or signs devices out.
@@ -459,6 +489,13 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
                 <p class="max-w-xl text-secondary-medium dark:text-ink-muted">{{ $protectionDetail }}</p>
             </div>
 
+            @if (auth()->user()->must_change_password)
+                <flux:callout variant="warning" icon="key" data-test="temporary-password-notice">
+                    <flux:callout.heading>{{ __('settings.temporary_password_heading') }}</flux:callout.heading>
+                    <flux:callout.text>{{ __('settings.temporary_password_explanation') }}</flux:callout.text>
+                </flux:callout>
+            @endif
+
             @if ($appStepAvailable && $twoFactorRequired && ! $twoFactorEnabled)
                 <flux:callout variant="warning" icon="shield-exclamation" data-test="two-factor-required-notice">
                     <flux:callout.heading>{{ __('settings.two_factor_required_heading') }}</flux:callout.heading>
@@ -471,9 +508,15 @@ new #[Layout('layouts::desk'), Title('titles.security_settings')] class extends 
                     :title="__('common.password')"
                     :state="__('settings.state_always_on')"
                     :on="true"
-                    data-test="hr-password-notice"
+                    data-test="password-step"
                 >
-                    <x-slot:description>{{ __('settings.your_password_is_managed_in_the_hr_system_change_it_there_th') }}</x-slot:description>
+                    <x-slot:description>{{ __('settings.password_step_detail') }}</x-slot:description>
+                    <form wire:submit="updatePassword" class="mt-3 grid max-w-md gap-3" data-test="change-password-form" novalidate>
+                        <x-ui.form-input type="password" viewable :label="__('settings.current_password')" wire:model="currentPassword" autocomplete="current-password" required />
+                        <x-ui.form-input type="password" viewable :label="__('settings.new_password')" wire:model="newPassword" autocomplete="new-password" required />
+                        <x-ui.form-input type="password" viewable :label="__('settings.confirm_new_password')" wire:model="newPassword_confirmation" autocomplete="new-password" required />
+                        <div><x-button type="submit" variant="primary" size="sm">{{ __('settings.change_password') }}</x-button></div>
+                    </form>
                 </x-security.step>
 
                 <x-security.step

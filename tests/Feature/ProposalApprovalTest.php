@@ -19,7 +19,6 @@ use Modules\Tracking\Events\LocationPeriodChanged;
 use Modules\Tracking\Events\ProposalStatusChanged;
 use Modules\Tracking\Models\Assignment;
 use Modules\Tracking\Models\DonorProposal;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
@@ -398,8 +397,7 @@ test('a proposal approves every place it has, and creates no project', function 
 
     expect($proposal->fresh()->status)->toBe(ProposalStatus::Approved)
         ->and($result->approvedLocationIds)->toEqualCanonicalizing([$first->id, $second->id])
-        ->and($result->warnings)->not->toContain('location_linked_existing')
-        ->and(Project::query()->count())->toBe(0);
+        ->and($result->warnings)->not->toContain('location_linked_existing');
 });
 
 test('the donor approval needs a file or a note of at least ten characters', function () {

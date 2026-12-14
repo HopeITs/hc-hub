@@ -8,7 +8,6 @@ use Modules\Hr\Models\Employee;
 use Modules\Tracking\Enums\DonorAttribution;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\IndicatorProgress;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Result;
@@ -27,20 +26,20 @@ test('tracking relations on an employee eager load and filter', function () {
     $other = Employee::find(insertHrEmployee());
 
     AnnualPlan::factory()->create(['manager_id' => $employee->id]);
-    Project::factory()->create(['user_id' => $employee->id]);
+    placeRowFrom(['user_id' => $employee->id]);
     $task = Task::factory()->create();
     $task->taskAssignees()->delete();
     $task->taskAssignees()->create(['employee_id' => $employee->id]);
 
     $loaded = Employee::query()
-        ->with(['managedAnnualPlans', 'projects', 'assignedTasks'])
+        ->with(['managedAnnualPlans', 'locations', 'assignedTasks'])
         ->findOrFail($employee->id);
 
     expect($loaded->managedAnnualPlans)->toHaveCount(1)
-        ->and($loaded->projects)->toHaveCount(1)
+        ->and($loaded->locations)->toHaveCount(1)
         ->and($loaded->assignedTasks->modelKeys())->toBe([$task->id]);
 
-    foreach (['managedAnnualPlans', 'projects', 'assignedTasks'] as $relation) {
+    foreach (['managedAnnualPlans', 'locations', 'assignedTasks'] as $relation) {
         expect(Employee::query()->whereKey([$employee->id, $other->id])->whereHas($relation)->pluck('id')->all())
             ->toBe([$employee->id]);
     }
@@ -97,21 +96,21 @@ test('a program reaches its manager, strategy, pillar and tracking rows through 
     ]);
     $other = Program::factory()->unassigned()->create();
 
-    Project::factory()->create(['program_id' => $program->id]);
+    placeRowFrom(['program_id' => $program->id]);
     AnnualPlan::factory()->create(['program_id' => $program->id]);
     Result::factory()->create(['program_id' => $program->id]);
     Result::factory()->create(['program_id' => $program->id, 'proposal_id' => Proposal::factory()]);
 
-    $loaded = Program::query()->with(['manager', 'strategy', 'pillar', 'projects', 'annualPlans', 'results'])->findOrFail($program->id);
+    $loaded = Program::query()->with(['manager', 'strategy', 'pillar', 'locations', 'annualPlans', 'results'])->findOrFail($program->id);
 
     expect($loaded->manager?->id)->toBe($managerId)
         ->and($loaded->strategy?->id)->toBe($pillar->strategy_id)
         ->and($loaded->pillar?->id)->toBe($pillar->id)
-        ->and($loaded->projects)->toHaveCount(1)
+        ->and($loaded->locations)->toHaveCount(1)
         ->and($loaded->annualPlans)->toHaveCount(1)
         ->and($loaded->results)->toHaveCount(1);
 
-    foreach (['manager', 'strategy', 'pillar', 'projects', 'annualPlans', 'results'] as $relation) {
+    foreach (['manager', 'strategy', 'pillar', 'locations', 'annualPlans', 'results'] as $relation) {
         expect(Program::query()->whereKey([$program->id, $other->id])->whereHas($relation)->pluck('id')->all())
             ->toBe([$program->id]);
     }
@@ -141,19 +140,19 @@ test('a city and a center reach their hr positions, employees and contracts', fu
         ->and(Center::query()->whereHas('contracts')->pluck('id')->all())->toBe([$center->id]);
 });
 
-test('tracking duties list the projects a user owns or manages through a program', function () {
+test('tracking duties list the location rows a user is responsible for or manages through a program', function () {
     $employeeId = insertHrEmployee();
     $user = User::factory()->create(['employee_id' => $employeeId]);
     $program = Program::factory()->create(['manager_id' => $employeeId]);
 
-    $owned = Project::factory()->create(['user_id' => $employeeId]);
-    $managed = Project::factory()->create(['program_id' => $program->id]);
-    Project::factory()->create();
+    $owned = placeRowFrom(['user_id' => $employeeId]);
+    $managed = placeRowFrom(['program_id' => $program->id]);
+    placeRow();
 
-    $ids = TrackingDuties::for($user)->ownedProjectIds();
+    $ids = TrackingDuties::for($user)->ownedLocationIds();
     sort($ids);
 
     expect($ids)->toBe([$owned->id, $managed->id])
-        ->and(TrackingDuties::for(User::factory()->withoutEmployee()->create())->ownedProjectIds())->toBe([])
+        ->and(TrackingDuties::for(User::factory()->withoutEmployee()->create())->ownedLocationIds())->toBe([])
         ->and(TrackingDuties::for($user)->hasReportingDuties())->toBeFalse();
 });

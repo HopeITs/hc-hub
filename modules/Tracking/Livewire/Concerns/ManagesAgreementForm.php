@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Livewire\Concerns;
 
+use Carbon\CarbonImmutable;
 use Closure;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Modules\Tracking\Actions\FundingAgreements\DeleteFundingAgreement;
-use Modules\Tracking\Actions\FundingAgreements\SaveAgreementInstallments;
 use Modules\Tracking\Actions\FundingAgreements\SaveFundingAgreement;
 use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalStatus;
@@ -56,18 +55,6 @@ trait ManagesAgreementForm
     public string $agreementCurrency = 'USD';
 
     public string $externalProjectNumber = '';
-
-    /**
-     * The installment rows being edited; the sequence is the row's position.
-     *
-     * @var list<array{amount: string, scheduled_date: string}>
-     */
-    public array $installments = [];
-
-    /**
-     * The user's explicit yes to a schedule that does not add up to the budget.
-     */
-    public bool $confirmInstallmentSum = false;
 
     /**
      * Called after an agreement is recorded or edited.
@@ -187,48 +174,39 @@ trait ManagesAgreementForm
     }
 
     /**
-     * What the rows add up to, for the running total beside the budget.
+     * The chosen proposal's main facts, shown under Parties. Null until a proposal is chosen.
+     *
+     * @return array{name: string, number: string|null, donor: string|null, begin: CarbonImmutable|null, end: CarbonImmutable|null, extended: bool, budget: string|null, currency: string|null}|null
      */
     #[Computed]
-    public function installmentsTotal(): string
+    public function agreementProposalInfo(): ?array
     {
-        return SaveAgreementInstallments::sumOf($this->installments);
-    }
+        $proposalId = (int) ($this->agreementProposalScope() ?? $this->agreementProposalId);
 
-    /**
-     * Whether a schedule is entered that does not add up to the budget.
-     */
-    #[Computed]
-    public function installmentsDifferFromBudget(): bool
-    {
-        return $this->installments !== [] && is_numeric($this->budget)
-            && SaveAgreementInstallments::sumDiffersFromBudget($this->budget, $this->installments);
-    }
+        if ($proposalId === 0) {
+            return null;
+        }
 
-    public function addInstallment(): void
-    {
-        $this->installments[] = ['amount' => '', 'scheduled_date' => ''];
-        $this->confirmInstallmentSum = false;
-    }
+        $proposal = Proposal::query()
+            ->with('donor:id,name')
+            ->whereKey($proposalId)
+            ->first(['id', 'name', 'internal_project_number', 'donor_id', 'requested_budget', 'requested_currency', 'planned_date_begin', 'planned_date_end', 'actual_date_begin', 'actual_date_end', 'extended_date_end']);
 
-    public function removeInstallment(int $index): void
-    {
-        $this->installments = array_values(array_filter(
-            $this->installments,
-            fn (int $position): bool => $position !== $index,
-            ARRAY_FILTER_USE_KEY,
-        ));
-        $this->confirmInstallmentSum = false;
-    }
+        if ($proposal === null) {
+            return null;
+        }
 
-    public function updatedInstallments(): void
-    {
-        $this->confirmInstallmentSum = false;
-    }
-
-    public function updatedBudget(): void
-    {
-        $this->confirmInstallmentSum = false;
+        return [
+            'name' => $proposal->name,
+            'number' => $proposal->internal_project_number,
+            'donor' => $proposal->donor?->name,
+            'begin' => $proposal->actual_date_begin ?? $proposal->planned_date_begin,
+            'end' => $proposal->effectiveDateEnd() ?? $proposal->planned_date_end,
+            'extended' => $proposal->extended_date_end !== null,
+            // The money a proposal asked for is shown only to people who may record agreements.
+            'budget' => Gate::allows('funding-agreements.create') || Gate::allows('funding-agreements.update') ? $proposal->requested_budget : null,
+            'currency' => $proposal->requested_currency?->value,
+        ];
     }
 
     /**
@@ -238,6 +216,8 @@ trait ManagesAgreementForm
      */
     public function updatedAgreementProposalId(): void
     {
+        unset($this->agreementProposalInfo);
+
         if ($this->editingAgreementId === null) {
             $this->prefillFromProposal();
         }
@@ -260,7 +240,7 @@ trait ManagesAgreementForm
         }
 
         $this->budget = $proposal->requested_budget === null ? '' : (string) $proposal->requested_budget;
-        $this->agreementCurrency = $proposal->requested_currency->value ?? 'USD';
+        $this->agreementCurrency = $proposal->requested_currency?->value ?? 'USD';
         unset($this->agreementDonorName);
     }
 
@@ -279,13 +259,15 @@ trait ManagesAgreementForm
 
         $agreement = DonorProposal::query()
             ->whereKey($this->editingAgreementId)
-            ->withCount(['transfers', 'reports'])
+            ->withCount(['transfers', 'reports', 'specialReports'])
             ->first(['id']);
+        // A special report lists its lead agreement in the pivot too: count each report once.
+        $reports = $agreement === null ? 0 : max($agreement->reports_count, $agreement->special_reports_count);
 
         return match (true) {
             $agreement === null => null,
             $agreement->transfers_count > 0 => trans_choice('funding_agreements.cannot_delete_agreement_with_tranches', $agreement->transfers_count, ['count' => $agreement->transfers_count]),
-            $agreement->reports_count > 0 => trans_choice('funding_agreements.cannot_delete_agreement_with_reports', $agreement->reports_count, ['count' => $agreement->reports_count]),
+            $reports > 0 => trans_choice('funding_agreements.cannot_delete_agreement_with_reports', $reports, ['count' => $reports]),
             default => null,
         };
     }
@@ -323,11 +305,6 @@ trait ManagesAgreementForm
         $this->budget = (string) $agreement->budget;
         $this->agreementCurrency = $agreement->currency->value;
         $this->externalProjectNumber = $agreement->external_project_number ?? '';
-        $this->installments = array_values($agreement->installments()
-            ->get(['id', 'funding_agreement_id', 'sequence', 'amount', 'scheduled_date'])
-            ->map(fn ($installment): array => ['amount' => (string) $installment->amount, 'scheduled_date' => $installment->scheduled_date->toDateString()])
-            ->all());
-        $this->confirmInstallmentSum = false;
         unset($this->agreementDonorName, $this->agreementStatusWarning, $this->agreementProposalLabel, $this->proposalOptions);
         $this->showAgreementModal = true;
     }
@@ -371,7 +348,6 @@ trait ManagesAgreementForm
                 },
             ],
             'externalProjectNumber' => ['nullable', 'string', 'max:50'],
-            'installments' => ['array'],
         ], [
             'agreementProposalId.required' => __('funding_agreements.select_the_proposal_being_funded'),
             'agreementProposalId.exists' => __('funding_agreements.select_the_proposal_being_funded'),
@@ -381,27 +357,8 @@ trait ManagesAgreementForm
             'agreementCurrency.required' => __('funding_agreements.select_the_currency_this_budget_is_stated_in'),
         ]);
 
-        $rows = $this->installmentPayload($validated['agreementCurrency']);
-
-        // A schedule that does not add up is allowed, once the user says so.
-        if ($rows !== [] && ! $this->confirmInstallmentSum && SaveAgreementInstallments::sumDiffersFromBudget($validated['budget'], $rows)) {
-            $this->addError('confirmInstallmentSum', __('funding_agreements.installments_sum_mismatch', ['sum' => number_format((float) SaveAgreementInstallments::sumOf($rows), 2)]));
-
-            return;
-        }
-
-        // One transaction: the agreement and its schedule are saved together or not at all.
-        $agreement = DB::transaction(function () use ($existing, $validated, $rows): DonorProposal {
-            $agreement = app(SaveFundingAgreement::class)->handle($existing, $validated);
-
-            // Clearing a schedule that exists is refused by the action; an agreement
-            // that never had one (a legacy agreement with manual tranches) is left alone.
-            if ($rows !== [] || $agreement->installments()->exists()) {
-                app(SaveAgreementInstallments::class)->handle($agreement, $rows);
-            }
-
-            return $agreement;
-        });
+        // Installments are managed one by one on the agreement page, never through this form.
+        $agreement = app(SaveFundingAgreement::class)->handle($existing, $validated);
 
         $isCreate = $agreement->wasRecentlyCreated;
 
@@ -413,28 +370,6 @@ trait ManagesAgreementForm
             variant: 'success',
             text: $isCreate ? __('funding_agreements.funding_agreement_recorded') : __('funding_agreements.funding_agreement_updated'),
         );
-    }
-
-    /**
-     * The rows in the shape SaveAgreementInstallments takes: the sequence is
-     * the position, the currency is the agreement's and never typed per row.
-     *
-     * @return list<array{sequence: int, amount: string, currency: string, scheduled_date: string}>
-     */
-    private function installmentPayload(string $currency): array
-    {
-        $rows = [];
-
-        foreach ($this->installments as $index => $row) {
-            $rows[] = [
-                'sequence' => $index + 1,
-                'amount' => trim((string) $row['amount']),
-                'currency' => $currency,
-                'scheduled_date' => trim((string) $row['scheduled_date']),
-            ];
-        }
-
-        return $rows;
     }
 
     /**
@@ -512,8 +447,6 @@ trait ManagesAgreementForm
         $this->budget = '';
         $this->agreementCurrency = 'USD';
         $this->externalProjectNumber = '';
-        $this->installments = [];
-        $this->confirmInstallmentSum = false;
-        unset($this->agreementDeleteBlocker, $this->agreementStatusWarning, $this->agreementCurrencyLocked, $this->agreementDonorName, $this->agreementProposalLabel, $this->proposalOptions, $this->installmentsTotal, $this->installmentsDifferFromBudget);
+        unset($this->agreementDeleteBlocker, $this->agreementStatusWarning, $this->agreementCurrencyLocked, $this->agreementDonorName, $this->agreementProposalLabel, $this->proposalOptions, $this->agreementProposalInfo);
     }
 }

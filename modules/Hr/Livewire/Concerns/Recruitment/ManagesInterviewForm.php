@@ -10,7 +10,6 @@ use Modules\Core\Models\User;
 use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
 use Modules\Hr\Enums\RecruitmentApplicationStatus;
 use Modules\Hr\Enums\RecruitmentInterviewLocationType;
-use Modules\Hr\Enums\RecruitmentInterviewType;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentInterviewParticipant;
@@ -23,6 +22,11 @@ use Modules\Hr\Support\Recruitment\StaffPicker;
  * reason; the service decides that from what changed. The status and start
  * time the form opened with are locked and handed to the service, which
  * refuses if someone else changed the interview in between.
+ *
+ * An M7 tie-break draft (AwaitingScheduling) opens through the edit route but
+ * is not an edit: it has no slot to change, so the form starts empty, asks
+ * for no reschedule reason, and save gives the draft its first slot through
+ * scheduleDraft(), which keeps the draft's number and round.
  */
 trait ManagesInterviewForm
 {
@@ -38,7 +42,20 @@ trait ManagesInterviewForm
     #[Locked]
     public ?string $expectedStartsAt = null;
 
-    public string $type = RecruitmentInterviewType::Hr;
+    public const OBJECTIVE_OTHER = 'other';
+
+    /** The interview is an M7 tie-break draft being given its first slot. */
+    #[Locked]
+    public bool $isDraft = false;
+
+    /**
+     * A preset key from config recruitment.interviews.objectives, OBJECTIVE_OTHER,
+     * or none ('' or null: the select sends null for its empty option).
+     */
+    public ?string $objective = null;
+
+    /** HR's own words, when $objective is OBJECTIVE_OTHER. */
+    public string $objectiveOther = '';
 
     /** Local wall-clock time, Y-m-d\TH:i, in Damascus time. */
     public string $startsAt = '';
@@ -72,11 +89,17 @@ trait ManagesInterviewForm
 
     protected function fillForEdit(RecruitmentInterview $interview, RecruitmentInterviewSchedulingService $scheduling): void
     {
+        if ($interview->isAwaitingScheduling()) {
+            $this->fillForDraft($interview, $scheduling);
+
+            return;
+        }
+
         $this->interviewId = $interview->getKey();
         $this->applicationId = $interview->application_id;
         $this->expectedStatus = $interview->status;
         $this->expectedStartsAt = $interview->scheduled_at->toIso8601String();
-        $this->type = $interview->interview_type;
+        $this->fillObjective($interview->objective);
         $this->startsAt = $interview->scheduled_at->copy()->setTimezone($scheduling->timezone())->format('Y-m-d\TH:i');
         $this->duration = $interview->ends_at ? (int) $interview->scheduled_at->diffInMinutes($interview->ends_at) : 60;
         $this->locationType = $interview->location_type;
@@ -101,7 +124,7 @@ trait ManagesInterviewForm
         }
 
         if ($application->status === RecruitmentApplicationStatus::Finalist) {
-            $this->type = RecruitmentInterviewType::Final;
+            $this->fillObjective('final_interview');
         }
     }
 
@@ -132,7 +155,7 @@ trait ManagesInterviewForm
     protected function interviewInput(): array
     {
         return [
-            'type' => $this->type,
+            'objective' => $this->objectiveValue(),
             'startsAt' => $this->startsAt,
             'duration' => $this->duration,
             'locationType' => $this->locationType,
@@ -152,6 +175,51 @@ trait ManagesInterviewForm
     protected function staffOptions(): array
     {
         return StaffPicker::options(User::query());
+    }
+
+    /**
+     * A tie-break draft: nothing to edit yet, so the slot starts empty, as for
+     * a new interview, and the panel from the seats' owners. Scheduling it is
+     * scheduling for its application, so that ability is asked too.
+     */
+    private function fillForDraft(RecruitmentInterview $draft, RecruitmentInterviewSchedulingService $scheduling): void
+    {
+        Gate::authorize('schedule', [RecruitmentInterview::class, $draft->application]);
+
+        $this->isDraft = true;
+        $this->interviewId = $draft->getKey();
+        $this->applicationId = $draft->application_id;
+        $this->expectedStatus = $draft->status;
+        $this->expectedStartsAt = '';
+        $this->fillObjective($draft->objective);
+        $this->duration = (int) RecruitmentConfig::get('recruitment.interviews.default_duration_minutes', 60);
+        $this->fillRequiredSeats($scheduling->requiredParticipantAssignments($this->viewer(), $draft->application, $draft));
+        $this->participants = $draft->currentParticipants()
+            ->whereNotIn('user_id', array_values($this->requiredParticipants))
+            ->pluck('role', 'user_id')->all();
+    }
+
+    /** What is stored: a preset key, HR's own words, or null. */
+    private function objectiveValue(): ?string
+    {
+        $value = $this->objective === self::OBJECTIVE_OTHER ? $this->objectiveOther : (string) $this->objective;
+
+        return trim($value) ?: null;
+    }
+
+    private function fillObjective(?string $stored): void
+    {
+        $stored = trim((string) $stored);
+
+        if ($stored === '' || in_array($stored, RecruitmentInterview::objectivePresets(), true)) {
+            $this->objective = $stored;
+            $this->objectiveOther = '';
+
+            return;
+        }
+
+        $this->objective = self::OBJECTIVE_OTHER;
+        $this->objectiveOther = $stored;
     }
 
     /** @param  array<string, array{owner_id: int, attendee_id: int}>  $assignments */

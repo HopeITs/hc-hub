@@ -10,16 +10,20 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\Hr\Actions\News\SaveNews;
 use Modules\Hr\Enums\News\AudienceType;
+use Modules\Hr\Enums\News\NewsStatus;
 use Modules\Hr\Enums\News\NewsType;
 use Modules\Hr\Livewire\Concerns\News\ManagesNewsForm;
+use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\News;
+use Modules\Hr\Support\News\NewsApproval;
 
 /**
  * Write or change a news item, announcement or event: both languages, tags,
  * who sees it, when it goes out, the event's times, when it stops showing,
  * and a cover picture. "Save draft" keeps it hidden; "Publish" sends it out
- * now or at the chosen time. Rules live in ManagesNewsForm, the write in
- * SaveNews, the permission in NewsPolicy.
+ * now or at the chosen time. A manager starts with their own team as the
+ * audience; anything wider waits for HR (NewsApproval). Rules live in
+ * ManagesNewsForm, the write in SaveNews, the permission in NewsPolicy.
  */
 new #[Layout('layouts::desk'), Title('hr_news.titles.form')] class extends Component {
     use ManagesNewsForm;
@@ -39,6 +43,27 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.form')] class extends Compo
         }
 
         Gate::authorize('create', News::class);
+
+        // A manager writes to their own team unless they choose more (which then waits for HR).
+        if (! NewsApproval::publishesDirectly(auth()->user())) {
+            $this->audienceType = AudienceType::Employees->value;
+            $this->audienceIds = array_map('strval', Employee::query()
+                ->whereKey(NewsApproval::teamEmployeeIds(auth()->user()))
+                ->where('is_active', true)
+                ->pluck('id')
+                ->all());
+        }
+    }
+
+    /**
+     * Whether pressing Publish sends this audience to HR first.
+     */
+    #[Computed]
+    public function needsApproval(): bool
+    {
+        $audience = AudienceType::tryFrom($this->audienceType) ?? AudienceType::All;
+
+        return NewsApproval::needsApproval(auth()->user(), $audience, $this->audienceIds);
     }
 
     #[Computed]
@@ -66,7 +91,13 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.form')] class extends Compo
         $values = $this->validatedNews($news);
         $saved = app(SaveNews::class)->handle(auth()->user(), $news, $values, $intent, $this->photo);
 
-        Flux::toast(variant: 'success', text: __($intent === SaveNews::Publish ? 'hr_news.form.published' : 'hr_news.form.saved_draft'));
+        $message = match (true) {
+            $intent === SaveNews::Draft => 'hr_news.form.saved_draft',
+            $saved->status === NewsStatus::Pending => 'hr_news.form.sent_for_review',
+            default => 'hr_news.form.published',
+        };
+
+        Flux::toast(variant: 'success', text: __($message));
 
         $this->redirectRoute('hr.news.preview', ['news' => $saved->id], navigate: true);
     }
@@ -143,9 +174,13 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.form')] class extends Compo
             <x-ui.form-file :label="__('hr_news.form.fields.photo')" wire:model="photo" accept="image/jpeg,image/png,image/gif,image/webp" types="JPG, PNG, GIF, WEBP" max-size="2 MB" />
         </x-ui.form-section>
 
+        @if ($this->needsApproval)
+            <p class="text-sm text-secondary-medium dark:text-ink-muted" role="status" data-test="hr-news-needs-approval">{{ __('hr_news.form.needs_approval') }}</p>
+        @endif
+
         <div class="flex flex-wrap justify-end gap-3">
             <x-button type="button" variant="ghost" wire:click="save('draft')" data-test="hr-news-save-draft">{{ __('hr_news.form.save_draft') }}</x-button>
-            <x-button type="submit" variant="primary" data-test="hr-news-publish">{{ $publishMode === 'schedule' ? __('hr_news.form.schedule') : __('hr_news.form.publish') }}</x-button>
+            <x-button type="submit" variant="primary" data-test="hr-news-publish">{{ $this->needsApproval ? __('hr_news.form.send_for_review') : ($publishMode === 'schedule' ? __('hr_news.form.schedule') : __('hr_news.form.publish')) }}</x-button>
         </div>
     </form>
 </x-desk.register>

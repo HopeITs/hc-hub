@@ -13,8 +13,8 @@ use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\MonthlyReportReopenRequest;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -38,34 +38,25 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
 beforeEach(function () {
     $this->aleppo = insertHrCity('Aleppo');
     $this->ownerEmployee = insertHrEmployee(firstNameEn: 'Omar', lastNameEn: 'Owner');
-    $this->project = Activity::withoutRecording(fn () => Project::factory()->active()->create([
-        'city_id' => $this->aleppo, 'center_id' => null, 'user_id' => $this->ownerEmployee,
-    ]));
+    $this->row = placeRowFrom(['city_id' => $this->aleppo, 'user_id' => $this->ownerEmployee], 'active');
+    $this->template = Activity::withoutRecording(fn (): ReportTemplate => ReportTemplate::factory()
+        ->forPlace($this->row->place(), $this->row->proposal)->create());
     $this->owner = userWithRole('Public Relations', $this->ownerEmployee);
 });
 
 /**
- * A monthly report of the test project in the given state, prepared and
+ * A monthly report of the test place's template in the given state, prepared and
  * submitted by the owner where the state implies it.
  */
-function monthlyReportIn(Project $project, MonthlyReportStatus $status, ?User $preparer = null): MonthlyReport
+function monthlyReportIn(ReportTemplate $template, MonthlyReportStatus $status, ?User $preparer = null): MonthlyReport
 {
-    $attributes = ['project_id' => $project->id, 'period' => '2026-10-01', 'prepared_by' => $preparer?->id];
+    $attributes = ['report_template_id' => $template->id, 'period' => '2026-10-01', 'prepared_by' => $preparer?->id];
 
     return Activity::withoutRecording(fn () => match ($status) {
         MonthlyReportStatus::Draft => MonthlyReport::factory()->create($attributes),
         MonthlyReportStatus::Submitted => MonthlyReport::factory()->submitted()->create([...$attributes, 'submitted_by' => $preparer?->id ?? User::factory()]),
         MonthlyReportStatus::Validated => MonthlyReport::factory()->validated()->create([...$attributes, 'submitted_by' => $preparer?->id ?? User::factory()]),
     });
-}
-
-/**
- * The project's (legacy) template, the one its reports are filed against.
- */
-function mrauTemplate(Project $project): ReportTemplate
-{
-    return ReportTemplate::query()->where('project_id', $project->id)->orderBy('id')->first()
-        ?? Activity::withoutRecording(fn (): ReportTemplate => ReportTemplate::factory()->create(['project_id' => $project->id]));
 }
 
 /**
@@ -80,7 +71,7 @@ function governorateOfficer(int $cityId): User
 }
 
 test('report viewers see monthly reports; others do not', function () {
-    $report = monthlyReportIn($this->project, MonthlyReportStatus::Draft);
+    $report = monthlyReportIn($this->template, MonthlyReportStatus::Draft);
     $roleless = Activity::withoutRecording(fn () => User::factory()->create());
 
     expect(userWithRole('Team Member')->can('viewAny', MonthlyReport::class))->toBeTrue()
@@ -89,44 +80,54 @@ test('report viewers see monthly reports; others do not', function () {
 });
 
 test('the project owner opens, edits, submits and deletes a never-submitted draft', function () {
-    $draft = monthlyReportIn($this->project, MonthlyReportStatus::Draft, $this->owner);
+    $draft = monthlyReportIn($this->template, MonthlyReportStatus::Draft, $this->owner);
 
-    expect($this->owner->can('open', [MonthlyReport::class, mrauTemplate($this->project)]))->toBeTrue()
+    expect($this->owner->can('open', [MonthlyReport::class, $this->template]))->toBeTrue()
         ->and($this->owner->can('update', $draft))->toBeTrue()
         ->and($this->owner->can('submit', $draft))->toBeTrue()
         ->and($this->owner->can('delete', $draft))->toBeTrue();
 });
 
+test('a started draft with lines cannot be deleted, so no Delete is offered; a month not started yet can be', function () {
+    $this->travelTo('2026-11-10 10:00:00');
+    $started = monthlyReportIn($this->template, MonthlyReportStatus::Draft, $this->owner);
+    $upcoming = Activity::withoutRecording(fn () => MonthlyReport::factory()->create(['report_template_id' => $this->template->id, 'period' => '2026-12-01', 'prepared_by' => $this->owner->id]));
+    Activity::withoutRecording(fn () => collect([$started, $upcoming])->each(fn (MonthlyReport $report) => MonthlyReportLine::factory()->create(['monthly_report_id' => $report->id])));
+
+    expect($this->owner->can('delete', $started))->toBeFalse()
+        ->and($this->owner->can('delete', $upcoming))->toBeTrue();
+});
+
 test('a report writer who neither owns nor supervises the project is refused', function () {
-    $draft = monthlyReportIn($this->project, MonthlyReportStatus::Draft);
+    $draft = monthlyReportIn($this->template, MonthlyReportStatus::Draft);
     $stranger = userWithRole('Public Relations', insertHrEmployee(firstNameEn: 'Sara', lastNameEn: 'Stranger'));
 
-    expect($stranger->can('open', [MonthlyReport::class, mrauTemplate($this->project)]))->toBeFalse()
+    expect($stranger->can('open', [MonthlyReport::class, $this->template]))->toBeFalse()
         ->and($stranger->can('update', $draft))->toBeFalse()
         ->and($stranger->can('submit', $draft))->toBeFalse();
 });
 
 test('a supervisor of the owner prepares on their behalf', function () {
-    $draft = monthlyReportIn($this->project, MonthlyReportStatus::Draft);
+    $draft = monthlyReportIn($this->template, MonthlyReportStatus::Draft);
     $supervisorEmployee = insertHrEmployee(firstNameEn: 'Hadi', lastNameEn: 'Supervisor');
     Activity::withoutRecording(fn () => Supervision::factory()->create([
         'supervisor_employee_id' => $supervisorEmployee, 'supervisee_employee_id' => $this->ownerEmployee,
     ]));
     $supervisor = userWithRole('Public Relations', $supervisorEmployee);
 
-    expect($supervisor->can('open', [MonthlyReport::class, mrauTemplate($this->project)]))->toBeTrue()
+    expect($supervisor->can('open', [MonthlyReport::class, $this->template]))->toBeTrue()
         ->and($supervisor->can('update', $draft))->toBeTrue();
 });
 
 test('the owner without a report-writing permission is refused', function () {
     $viewer = $this->owner->syncRoles(['Team Member']);
 
-    expect($viewer->can('open', [MonthlyReport::class, mrauTemplate($this->project)]))->toBeFalse();
+    expect($viewer->can('open', [MonthlyReport::class, $this->template]))->toBeFalse();
 });
 
 test('a submitted report is locked for the preparer and a returned one cannot be deleted', function () {
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
-    $returned = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($this->project)->create([
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
+    $returned = Activity::withoutRecording(fn () => MonthlyReport::factory()->create(['report_template_id' => $this->template->id,
         'period' => '2026-11-01', 'submitted_at' => '2026-11-30 10:00:00', 'submitted_by' => $this->owner->id,
         'returned_at' => '2026-12-02 10:00:00',
     ]));
@@ -138,12 +139,13 @@ test('a submitted report is locked for the preparer and a returned one cannot be
         ->and($this->owner->can('delete', $returned))->toBeFalse();
 });
 
-test('the governorate officer validates, returns, fills MEAL lines and marks seen a submitted report', function () {
+test('the governorate officer approves, returns, fills MEAL lines and marks seen a submitted report', function () {
     $officer = governorateOfficer($this->aleppo);
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
-    $draft = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($this->project)->create(['period' => '2026-11-01']));
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
+    $draft = Activity::withoutRecording(fn () => MonthlyReport::factory()->create(['report_template_id' => $this->template->id, 'period' => '2026-11-01']));
 
-    expect($officer->can('validate', $submitted))->toBeTrue()
+    expect($officer->can('approveAsOfficer', $submitted))->toBeTrue()
+        ->and($officer->can('validate', $submitted))->toBeFalse()
         ->and($officer->can('return', $submitted))->toBeTrue()
         ->and($officer->can('fillMealLines', $submitted))->toBeTrue()
         ->and($officer->can('markSeen', $submitted))->toBeTrue()
@@ -154,35 +156,40 @@ test('the governorate officer validates, returns, fills MEAL lines and marks see
 test('the officer of another governorate cannot validate', function () {
     governorateOfficer($this->aleppo);
     $otherOfficer = governorateOfficer(insertHrCity('Idlib'));
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
 
     expect($otherOfficer->can('validate', $submitted))->toBeFalse()
         ->and($otherOfficer->can('return', $submitted))->toBeFalse();
 });
 
-test('an officer from another governorate assigned to the project validates it', function () {
+test('an officer from another governorate assigned to the project approves it', function () {
     $aleppoOfficer = governorateOfficer($this->aleppo);
     $idlibEmployee = insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Idlib');
     Activity::withoutRecording(fn () => MealCoverageAssignment::factory()->forCity(insertHrCity('Idlib'))->create(['employee_id' => $idlibEmployee]));
+    Activity::withoutRecording(fn () => MealCoverageAssignment::factory()->forPlace($this->row->place())->create(['employee_id' => $idlibEmployee]));
     $projectOfficer = userWithRole('MEAL', $idlibEmployee);
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
-    // Coverage is by place now, and a place with no center must be city-wide to be a place at all (D-82).
-    $submitted->template->forceFill(['city_wide' => true])->save();
-    Activity::withoutRecording(fn () => MealCoverageAssignment::factory()->forPlace($submitted->template->place())->create(['employee_id' => $idlibEmployee]));
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
 
-    expect($projectOfficer->can('validate', $submitted))->toBeTrue()
-        ->and($aleppoOfficer->can('validate', $submitted))->toBeFalse();
+    expect($projectOfficer->can('approveAsOfficer', $submitted))->toBeTrue()
+        ->and($aleppoOfficer->can('approveAsOfficer', $submitted))->toBeFalse();
 });
 
-test('the MEAL Manager slot holder validates even when an officer is responsible', function () {
+test('where an officer is responsible, the MEAL Manager slot holder validates only after the officer approved', function () {
     governorateOfficer($this->aleppo);
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
+    $manager = mealManager();
 
-    expect(mealManager()->can('validate', $submitted))->toBeTrue();
+    expect($manager->can('validate', $submitted))->toBeFalse()
+        ->and($manager->can('return', $submitted))->toBeFalse();
+
+    $submitted->forceFill(['officer_approved_at' => now()])->saveQuietly();
+
+    expect($manager->can('validate', $submitted))->toBeTrue()
+        ->and($manager->can('returnToOfficer', $submitted))->toBeTrue();
 });
 
 test('any MEAL role holder validates only when no one is responsible', function () {
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
     $meal = userWithRole('MEAL', insertHrEmployee(firstNameEn: 'Rami', lastNameEn: 'Meal'));
 
     expect($meal->can('validate', $submitted))->toBeTrue();
@@ -194,10 +201,10 @@ test('any MEAL role holder validates only when no one is responsible', function 
 
 test('the preparer or submitter never validates their own report', function () {
     $officer = governorateOfficer($this->aleppo);
-    $preparedByOfficer = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($this->project)->submitted()->create([
+    $preparedByOfficer = Activity::withoutRecording(fn () => MonthlyReport::factory()->submitted()->create(['report_template_id' => $this->template->id,
         'period' => '2026-10-01', 'prepared_by' => $officer->id, 'submitted_by' => $this->owner->id,
     ]));
-    $submittedByOfficer = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($this->project)->submitted()->create([
+    $submittedByOfficer = Activity::withoutRecording(fn () => MonthlyReport::factory()->submitted()->create(['report_template_id' => $this->template->id,
         'period' => '2026-11-01', 'prepared_by' => $this->owner->id, 'submitted_by' => $officer->id,
     ]));
 
@@ -210,7 +217,7 @@ test('the General Manager never validates, even as the responsible officer', fun
     $gmEmployee = insertHrEmployee(firstNameEn: 'Ghada', lastNameEn: 'General');
     Activity::withoutRecording(fn () => MealCoverageAssignment::factory()->forCity($this->aleppo)->create(['employee_id' => $gmEmployee]));
     $generalManager = userWithRole('General Manager', $gmEmployee);
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
 
     expect($generalManager->can('validate', $submitted))->toBeFalse()
         ->and($generalManager->can('return', $submitted))->toBeFalse()
@@ -219,8 +226,8 @@ test('the General Manager never validates, even as the responsible officer', fun
 });
 
 test('the preparer side requests a reopen of a validated report only', function () {
-    $validated = monthlyReportIn($this->project, MonthlyReportStatus::Validated, $this->owner);
-    $draft = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($this->project)->create(['period' => '2026-11-01']));
+    $validated = monthlyReportIn($this->template, MonthlyReportStatus::Validated, $this->owner);
+    $draft = Activity::withoutRecording(fn () => MonthlyReport::factory()->create(['report_template_id' => $this->template->id, 'period' => '2026-11-01']));
     $stranger = userWithRole('Public Relations', insertHrEmployee(firstNameEn: 'Sara', lastNameEn: 'Stranger'));
 
     expect($this->owner->can('requestReopen', $validated))->toBeTrue()
@@ -229,7 +236,7 @@ test('the preparer side requests a reopen of a validated report only', function 
 });
 
 test('the MEAL Manager slot holder decides a reopen; Public Relations Managers only when the slot is vacant', function () {
-    $validated = monthlyReportIn($this->project, MonthlyReportStatus::Validated, $this->owner);
+    $validated = monthlyReportIn($this->template, MonthlyReportStatus::Validated, $this->owner);
     $request = Activity::withoutRecording(fn () => MonthlyReportReopenRequest::factory()->create([
         'monthly_report_id' => $validated->id, 'requested_by' => $this->owner->id,
     ]));
@@ -245,7 +252,7 @@ test('the MEAL Manager slot holder decides a reopen; Public Relations Managers o
 
 test('the requester, the preparer and the General Manager never decide a reopen', function () {
     $slotHolder = mealManager();
-    $validated = monthlyReportIn($this->project, MonthlyReportStatus::Validated, $slotHolder);
+    $validated = monthlyReportIn($this->template, MonthlyReportStatus::Validated, $slotHolder);
     $request = Activity::withoutRecording(fn () => MonthlyReportReopenRequest::factory()->create([
         'monthly_report_id' => $validated->id, 'requested_by' => $this->owner->id,
     ]));
@@ -260,8 +267,8 @@ test('the requester, the preparer and the General Manager never decide a reopen'
 
 test('a decided request or a request of another report cannot be decided', function () {
     $slotHolder = mealManager();
-    $validated = monthlyReportIn($this->project, MonthlyReportStatus::Validated, $this->owner);
-    $other = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($this->project)->validated()->create(['period' => '2026-11-01']));
+    $validated = monthlyReportIn($this->template, MonthlyReportStatus::Validated, $this->owner);
+    $other = Activity::withoutRecording(fn () => MonthlyReport::factory()->validated()->create(['report_template_id' => $this->template->id, 'period' => '2026-11-01']));
     $denied = Activity::withoutRecording(fn () => MonthlyReportReopenRequest::factory()->create([
         'monthly_report_id' => $validated->id, 'requested_by' => $this->owner->id, 'status' => 'denied',
     ]));
@@ -274,7 +281,7 @@ test('a decided request or a request of another report cannot be decided', funct
 });
 
 test('the generic Reports policy and file actions refuse a monthly report mirror', function () {
-    $report = monthlyReportIn($this->project, MonthlyReportStatus::Draft, $this->owner);
+    $report = monthlyReportIn($this->template, MonthlyReportStatus::Draft, $this->owner);
     $mirror = fn (ReportStatus $status): Report => Activity::withoutRecording(fn () => Report::factory()->create([
         'monthly_report_id' => $report->id, 'user_id' => $this->owner->id, 'status' => $status,
     ]));
@@ -297,70 +304,45 @@ test('the generic Reports policy and file actions refuse a monthly report mirror
         ->and(fn () => app(DeleteReportFile::class)->handle($draft, $file))->toThrow(AuthorizationException::class);
 });
 
-test('the validator queue holds the officer\'s projects, every project for the slot holder, none for the General Manager or the preparer', function () {
+test('the validator queue holds the officer\'s places, the slot holder only where his approval is the only one, none for the General Manager or the preparer', function () {
     $officer = governorateOfficer($this->aleppo);
-    $covered = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
-    $elsewhere = Activity::withoutRecording(fn () => MonthlyReport::factory()->submitted()->create([
-        'project_id' => Project::factory()->active()->create(['city_id' => insertHrCity('Homs'), 'center_id' => null]),
-        'period' => '2026-10-01',
-    ]));
-    $prepared = Activity::withoutRecording(fn () => MonthlyReport::factory()->for($this->project)->submitted()->create([
+    $covered = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
+    $elsewhere = mrauHomsReport();
+    $prepared = Activity::withoutRecording(fn () => MonthlyReport::factory()->submitted()->create(['report_template_id' => $this->template->id,
         'period' => '2026-11-01', 'prepared_by' => $officer->id,
     ]));
     $slotHolder = mealManager();
 
     expect(MonthlyReport::query()->validatableBy($officer)->pluck('id')->all())->toBe([$covered->id])
-        ->and(MonthlyReport::query()->validatableBy($slotHolder)->orderBy('id')->pluck('id')->all())->toBe([$covered->id, $elsewhere->id, $prepared->id])
+        // Two-step approval: Aleppo's reports wait on its officer first; Homs has no officer, so the slot holder's approval is final there,
+        // and so it is on the report Aleppo's officer prepared himself (he may not approve his own work).
+        ->and(MonthlyReport::query()->validatableBy($slotHolder)->orderBy('id')->pluck('id')->all())->toBe([$elsewhere->id, $prepared->id])
         ->and(MonthlyReport::query()->validatableBy(userWithRole('General Manager'))->count())->toBe(0);
 });
 
+test('the Super Admin queue holds every submitted report except their own, and they may validate it', function () {
+    $superAdmin = userWithRole('Super Admin');
+    $elsewhere = mrauHomsReport();
+    $own = Activity::withoutRecording(fn () => MonthlyReport::factory()->submitted()->create([
+        'period' => '2026-11-01', 'prepared_by' => $superAdmin->id, 'submitted_by' => $superAdmin->id,
+    ]));
+
+    expect(MonthlyReport::query()->validatableBy($superAdmin)->pluck('id')->all())->toBe([$elsewhere->id])
+        ->and($superAdmin->can('validate', $elsewhere))->toBeTrue()
+        ->and($superAdmin->can('validate', $own))->toBeFalse();
+});
+
 test('with nobody responsible any MEAL role holder sees the project in the queue', function () {
-    $report = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
+    $report = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
     $meal = userWithRole('MEAL', insertHrEmployee(firstNameEn: 'Huda', lastNameEn: 'Meal'));
 
     expect(MonthlyReport::query()->validatableBy($meal)->pluck('id')->all())->toBe([$report->id]);
 });
 
-test('a report on a template with no project and no center reaches the queue through its own project', function () {
-    $template = Activity::withoutRecording(fn (): ReportTemplate => ReportTemplate::factory()->create([
-        'project_id' => null, 'city_id' => $this->aleppo, 'program_id' => $this->project->program_id, 'center_id' => null,
-    ]));
-    $report = Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->submitted()->create([
-        'report_template_id' => $template->id, 'project_id' => $this->project->id, 'period' => '2026-10-01',
-    ]));
-    $meal = userWithRole('MEAL', insertHrEmployee(firstNameEn: 'Huda', lastNameEn: 'Meal'));
-
-    expect($template->place()->isUnset())->toBeTrue()
-        ->and(MonthlyReport::query()->validatableBy($meal)->pluck('id')->all())->toBe([$report->id]);
-
-    $officer = governorateOfficer($this->aleppo);
-    $otherOfficer = governorateOfficer(insertHrCity('Homs'));
-
-    expect(MonthlyReport::query()->validatableBy($officer)->pluck('id')->all())->toBe([$report->id])
-        ->and(MonthlyReport::query()->validatableBy($otherOfficer)->count())->toBe(0)
-        ->and(MonthlyReport::query()->validatableBy($meal)->count())->toBe(0);
-});
-
-test('on a template with no project and no center only the officer responsible for the report\'s project validates', function () {
-    $template = Activity::withoutRecording(fn (): ReportTemplate => ReportTemplate::factory()->create([
-        'project_id' => null, 'city_id' => $this->aleppo, 'program_id' => $this->project->program_id, 'center_id' => null,
-    ]));
-    $report = Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->submitted()->create([
-        'report_template_id' => $template->id, 'project_id' => $this->project->id, 'period' => '2026-10-01',
-    ]));
-    $meal = userWithRole('MEAL', insertHrEmployee(firstNameEn: 'Huda', lastNameEn: 'Meal'));
-    $officer = governorateOfficer($this->aleppo);
-    $otherOfficer = governorateOfficer(insertHrCity('Homs'));
-
-    expect($officer->can('validate', $report))->toBeTrue()
-        ->and($meal->can('validate', $report))->toBeFalse()
-        ->and($otherOfficer->can('validate', $report))->toBeFalse();
-});
-
 test('the Public Relations Manager cannot validate or return a submitted report', function () {
     governorateOfficer($this->aleppo);
     $prManager = userWithRole('Public Relations Manager');
-    $submitted = monthlyReportIn($this->project, MonthlyReportStatus::Submitted, $this->owner);
+    $submitted = monthlyReportIn($this->template, MonthlyReportStatus::Submitted, $this->owner);
 
     expect($prManager->can('validate', $submitted))->toBeFalse()
         ->and($prManager->can('return', $submitted))->toBeFalse();
@@ -416,7 +398,7 @@ function mrauRow(Proposal $proposal, int $programId, int $responsibleEmployeeId,
 function mrauDraftOf(ReportTemplate $template, string $period = '2026-10-01'): MonthlyReport
 {
     return Activity::withoutRecording(fn (): MonthlyReport => MonthlyReport::factory()->create([
-        'project_id' => null, 'report_template_id' => $template->id, 'period' => $period,
+        'report_template_id' => $template->id, 'period' => $period,
     ]));
 }
 
@@ -490,7 +472,11 @@ test('D-84: the responsible without reports.create or reports.update is refused'
 });
 
 test('D-84: a migrated template with no center is prepared by its row responsible', function () {
-    $template = mrauTemplate($this->project);
+    $template = Activity::withoutRecording(function (): ReportTemplate {
+        $row = placeRowFrom(['city_id' => $this->aleppo, 'user_id' => $this->ownerEmployee, 'center_id' => null], 'active');
+
+        return ReportTemplate::factory()->forPlace($row->place(), $row->proposal)->create();
+    });
 
     expect($template->center_id)->toBeNull()
         ->and($template->city_wide)->toBeFalse()
@@ -501,9 +487,22 @@ test('BOLA: the preparer of one template cannot touch a report of another templa
     $responsibleEmployee = insertHrEmployee(firstNameEn: 'Rana', lastNameEn: 'Responsible');
     [$template] = mrauPlacedTemplate($responsibleEmployee);
     mrauDraftOf($template);
-    $foreign = monthlyReportIn($this->project, MonthlyReportStatus::Draft);
+    $foreign = monthlyReportIn($this->template, MonthlyReportStatus::Draft);
     $responsible = userWithRole('Public Relations', $responsibleEmployee);
 
     expect($responsible->can('update', $foreign))->toBeFalse()
         ->and($responsible->can('delete', $foreign))->toBeFalse();
 });
+
+/**
+ * A submitted report of a place in Homs, outside the test place's governorate.
+ */
+function mrauHomsReport(): MonthlyReport
+{
+    return Activity::withoutRecording(function (): MonthlyReport {
+        $row = placeRowFrom(['city_id' => insertHrCity('Homs')], 'active');
+        $template = ReportTemplate::factory()->forPlace($row->place(), $row->proposal)->create();
+
+        return MonthlyReport::factory()->submitted()->create(['report_template_id' => $template->id, 'period' => '2026-10-01']);
+    });
+}

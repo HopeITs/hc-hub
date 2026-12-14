@@ -27,7 +27,7 @@
         $this->centerSummary === null ? null : ['label' => $this->centerSummary['unavailable'] ? '#'.$this->centerSummary['id'].' · '.__('common.hr_unavailable') : $this->centerSummary['name']],
         ['label' => $project->city?->name ?? __('common.unknown_city')],
     ]))"
-    :title="$project->label()"
+    :title="$project->headline()"
     :unread="app(\App\Notifications\UnreadSubjects::class)->has(auth()->user(), 'proposal_location', $project->id)"
     data-test="project-crumb"
 >

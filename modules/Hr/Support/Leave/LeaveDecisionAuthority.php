@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Leave;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
 use Modules\Hr\Enums\LeaveRequestStatus;
@@ -253,17 +252,7 @@ final class LeaveDecisionAuthority
 
     private function askIsOnLeaveNow(Employee $employee): bool
     {
-        $now = now();
-
-        return LeaveRequest::query()
-            ->where('status', LeaveRequestStatus::Accepted->value)
-            ->whereHas('leaveBalance.contract', fn (Builder $contract) => $contract->where('employee_id', $employee->id))
-            ->where(fn (Builder $covers) => $covers
-                ->where(fn (Builder $hour) => $hour->where('type', 'hour')->where('start_at', '<=', $now)->where('end_at', '>=', $now))
-                ->orWhere(fn (Builder $day) => $day->where('type', '!=', 'hour')
-                    ->whereDate('start_at', '<=', $now->toDateString())
-                    ->whereDate('end_at', '>=', $now->toDateString())))
-            ->exists();
+        return app(ManagerAbsence::class)->isAway($employee);
     }
 
     private function askIsManageableBy(User $user, int $id): bool

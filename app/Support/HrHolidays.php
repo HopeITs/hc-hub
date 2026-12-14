@@ -9,7 +9,6 @@ use Carbon\CarbonInterface;
 use Closure;
 use Modules\Hr\Models\Holiday;
 use Modules\Hr\Models\HolidayProject;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /**
@@ -26,16 +25,6 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
  */
 final class HrHolidays
 {
-    /**
-     * The test for the project's holidays.
-     *
-     * @return Closure(CarbonInterface): bool
-     */
-    public static function forProject(Project $project): Closure
-    {
-        return self::forPair($project->program_id, $project->city_id);
-    }
-
     /**
      * The test for the holidays of a place (Y-03): its program and city.
      *

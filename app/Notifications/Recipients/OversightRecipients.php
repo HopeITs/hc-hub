@@ -10,7 +10,6 @@ use App\Notifications\EmployeeRecipients;
 use App\Notifications\EventCatalog;
 use App\Support\EmployeeProfile;
 use Modules\Core\Models\User;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Support\MealCoverage;
 

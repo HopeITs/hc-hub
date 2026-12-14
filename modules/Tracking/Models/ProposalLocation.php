@@ -34,6 +34,7 @@ use Modules\Tracking\Concerns\HasAssignments;
 use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ProposalStatus;
+use Modules\Tracking\Observers\ProjectOwnerMemberObserver;
 use Modules\Tracking\Observers\ProposalLocationObserver;
 use Modules\Tracking\Support\Locations\MonthlyReportsAtRows;
 use Modules\Tracking\Support\Reporting\ReportPlace;
@@ -41,11 +42,10 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
 /**
  * One location row of a proposal (contracts.md §7, W-34a, D-62): a city, and
  * optionally the program, the responsible employee and the centers the work
- * runs from. `is_new` says no project exists for it yet; `city_wide` (D-88)
- * says the program runs across the city with no center, so the row holds
- * none; `project_id` is
- * filled when the row is linked to an existing project or materialised on
- * approval. City, employee and center ids are HR ids, never copied names.
+ * runs from. `is_new` says the place is new to the organisation; `city_wide` (D-88) says the
+ * program runs across the city with no center, so the row holds none. The
+ * row is the place itself (D-93; Y-18 dropped the project it once carried).
+ * City, employee and center ids are HR ids, never copied names.
  *
  * Rows are written only by SaveProposal (as a set), the link wrappers and
  * the backfill. Their changes are recorded once on the proposal as
@@ -59,7 +59,6 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
  * @property int|null $responsible_employee_id
  * @property bool $is_new
  * @property bool $city_wide
- * @property int|null $project_id
  * @property int $sort
  * @property string|null $slug
  * @property ProjectStatus $status
@@ -83,7 +82,6 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
     'responsible_employee_id',
     'is_new',
     'city_wide',
-    'project_id',
     'sort',
     'status',
     'start_date',
@@ -97,7 +95,7 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
     'target_boys',
     'target_girls',
 ])]
-#[ObservedBy([MediaOwnerObserver::class, ProposalLocationObserver::class])]
+#[ObservedBy([MediaOwnerObserver::class, ProposalLocationObserver::class, ProjectOwnerMemberObserver::class])]
 class ProposalLocation extends Model implements TracksActivity
 {
     /** @use HasFactory<ProposalLocationFactory> */
@@ -126,7 +124,7 @@ class ProposalLocation extends Model implements TracksActivity
     protected function slugSource(): string
     {
         // Read from the table, not $this->proposal: callers often have the
-        // relation loaded with a narrow select (ProjectSuccessor does), and
+        // relation loaded with a narrow select, and
         // strict mode raises MissingAttributeException on the missing column.
         $number = Proposal::query()->whereKey($this->proposal_id)->value('internal_project_number');
 
@@ -150,7 +148,6 @@ class ProposalLocation extends Model implements TracksActivity
             'responsible_employee_id' => 'integer',
             'is_new' => 'boolean',
             'city_wide' => 'boolean',
-            'project_id' => 'integer',
             'sort' => 'integer',
             'status' => ProjectStatus::class,
             'start_date' => 'date',
@@ -178,16 +175,6 @@ class ProposalLocation extends Model implements TracksActivity
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);
-    }
-
-    /**
-     * The project this row stands for, once linked or materialised.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     /**
@@ -376,29 +363,13 @@ class ProposalLocation extends Model implements TracksActivity
     }
 
     /**
-     * The owner assignment this place stands for, wherever it is filed.
-     *
-     * The place is what a person is put in charge of (Y-16, D-93), but the
-     * owner column still lives on the project until Y-18, and so does the
-     * assignment raised when it changes. A place that holds none of its own
-     * answers with the project's, so the banner, the bell and "mark as seen"
-     * all see the same pending request.
+     * The owner assignment this place stands for: the one raised when its
+     * responsible changed (Y-16, D-93), so the banner, the bell and "mark as
+     * seen" all see the same pending request.
      */
     public function currentOwnerAssignment(): ?Assignment
     {
-        $own = $this->currentAssignment('responsible_employee_id');
-
-        if ($own !== null || $this->project_id === null) {
-            return $own;
-        }
-
-        return Assignment::query()
-            ->current()
-            ->where('assignable_type', 'project')
-            ->where('assignable_id', $this->project_id)
-            ->where('field', 'user_id')
-            ->latest('id')
-            ->first();
+        return $this->currentAssignment('responsible_employee_id');
     }
 
     /**
@@ -466,13 +437,14 @@ class ProposalLocation extends Model implements TracksActivity
      * How this row is named wherever a record is listed by name — the
      * sidebar's recently used records, for one (Y-16).
      *
-     * Its place, which is what the Projects screen calls it.
+     * Its proposal's name, which is what the Projects screen and the row's
+     * own page call it (`headline()`).
      */
     public function activityLabel(): string
     {
-        $this->loadMissing(['city', 'program', 'centers']);
+        $this->loadMissing(['proposal', 'city', 'program', 'centers']);
 
-        return $this->label();
+        return $this->headline();
     }
 
     /**

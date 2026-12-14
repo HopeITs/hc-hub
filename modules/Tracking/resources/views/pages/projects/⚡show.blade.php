@@ -9,7 +9,6 @@ use Modules\Tracking\Livewire\Concerns\Projects\ArchivesProjects;
 use Modules\Tracking\Livewire\Concerns\Projects\ManagesProjectAssignment;
 use Modules\Tracking\Livewire\Concerns\Projects\ManagesProjectFiles;
 use Modules\Tracking\Livewire\Concerns\Projects\ManagesProjectForm;
-use Modules\Tracking\Livewire\Concerns\Projects\ManagesReportTemplate;
 use Modules\Tracking\Livewire\Concerns\Projects\ReadsProjectDelivery;
 use Modules\Tracking\Livewire\Concerns\Projects\ReadsProjectFunding;
 use Modules\Tracking\Livewire\Concerns\Projects\ReadsProjectStory;
@@ -17,12 +16,14 @@ use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Core\Models\Center as HrCenter;
 use Modules\Hr\Models\Employee;
 use Modules\Core\Models\Program;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProjectMember;
 use Modules\Tracking\Models\ProposalLocation;
+use Modules\Tracking\Support\Reporting\PlaceBridge;
 use Modules\Tracking\Support\Locations\LocationFromSlug;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -42,7 +43,6 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
         ManagesProjectAssignment::refreshFromInbox insteadof ManagesProjectForm;
     }
     use ManagesProjectFiles;
-    use ManagesReportTemplate;
     use ReadsProjectDelivery;
     use ReadsProjectFunding;
     use ReadsProjectStory;
@@ -84,7 +84,14 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
 
             abort_if($successor === null, 404);
 
-            return $this->redirectRoute('projects.show', [$successor, ...request()->query()], navigate: false);
+            // An old project link (`project_redirects`, Y-18): moved for good.
+            throw new HttpResponseException(redirect()->route('projects.show', [$successor, ...request()->query()], 301));
+        }
+
+        // The template tab moved to its own page (Task 1.9): an old link follows
+        // the row's place to it, or falls through to the default tab.
+        if ($this->tab === 'template' && ($templateId = $this->templateIdOfRow($row)) !== null) {
+            return $this->redirectRoute('report-templates.show', ['reportTemplate' => $templateId], navigate: false);
         }
 
         $this->locationId = $row->id;
@@ -104,6 +111,19 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
         $this->section = $this->resolveSection($row);
 
         return null;
+    }
+
+    /**
+     * The template an old `?tab=template` link opens: the `?template=` id when
+     * it is one of the row's templates, else the row's first. Found by place
+     * and proposal, never through project_id.
+     */
+    private function templateIdOfRow(ProposalLocation $row): ?int
+    {
+        $ids = app(PlaceBridge::class)->templateIdsOfRow($row);
+        $asked = (int) request()->query('template');
+
+        return in_array($asked, $ids, true) ? $asked : ($ids[0] ?? null);
     }
 
     /**
@@ -206,19 +226,12 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
     }
 
     /**
-     * The project whose team and notes the page still shows. Both are kept
-     * on the project in the hub, so the row hands it over.
+     * How many people are on the row's team now (the Team tab's count).
      */
     #[Computed]
-    public function carriedProject(): ?Project
+    public function currentMembersCount(): int
     {
-        if ($this->location->project_id === null) {
-            return null;
-        }
-
-        return Project::query()
-            ->withCount(['members as current_members_count' => fn ($query) => $query->whereNull('ends_on')])
-            ->find($this->location->project_id);
+        return ProjectMember::query()->where('proposal_location_id', $this->location->id)->current()->count();
     }
 
     /**
@@ -241,7 +254,6 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
                 'program.strategy:id,name',
                 'centers',
                 'responsible:id,first_name_en,last_name_en,first_name_ar,last_name_ar',
-                'project:id,slug',
                 'sectors' => fn ($query) => $query->select(['sectors.id', 'sectors.name_ar', 'sectors.name_en', 'sectors.is_active'])->ordered(),
                 'ownerAssignment',
                 'media' => fn ($query) => $query
@@ -314,17 +326,13 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
             ['key' => 'targets', 'label' => __('common.targets'), 'count' => $this->location->targets_count],
         ];
 
-        if ($this->canViewReportTemplate) {
-            array_splice($tabs, 5, 0, [['key' => 'template', 'label' => __('report_templates.tab.title'), 'count' => (int) $this->reportTemplate?->getAttribute('pending_lines_count') ?: null]]);
-        }
-
         return $tabs;
     }
 
     #[Computed]
     public function deliveryTab(): string
     {
-        return in_array($this->tab, ['tasks', 'targets', ...($this->canViewReportTemplate ? ['template'] : [])], true) ? $this->tab : 'tasks';
+        return in_array($this->tab, ['tasks', 'targets'], true) ? $this->tab : 'tasks';
     }
 };
 ?>
@@ -375,10 +383,6 @@ new #[Layout('layouts::desk'), Title('titles.project')] class extends Component 
     @include('tracking::pages.projects._story-chapters')
 
     @include('tracking::pages.projects._show-modals')
-
-    @if ($this->canManageReportTemplate)
-        @include('tracking::pages.projects._show-template-modals')
-    @endif
 
     <x-ui.confirm-modal
         icon="lock-closed"

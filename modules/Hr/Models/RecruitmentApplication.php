@@ -189,6 +189,16 @@ class RecruitmentApplication extends Model
     }
 
     /**
+     * What the AI made of this application's CV (hc-hr M4).
+     *
+     * @return HasOne<RecruitmentAiScreening, $this>
+     */
+    public function aiScreening(): HasOne
+    {
+        return $this->hasOne(RecruitmentAiScreening::class, 'application_id');
+    }
+
+    /**
      * @return HasOne<RecruitmentRejectionNotice, $this>
      */
     public function rejectionNotice(): HasOne
@@ -273,6 +283,18 @@ class RecruitmentApplication extends Model
      * @param  Builder<RecruitmentApplication>  $query
      * @return Builder<RecruitmentApplication>
      */
+    /** M5: who added this candidate by hand; null for every application made by the candidate. */
+    public function addedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'added_by_user_id');
+    }
+
+    /** M5: added by HR to a campaign with no application stage. */
+    public function wasAddedByHr(): bool
+    {
+        return $this->added_by_user_id !== null;
+    }
+
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return app(RecruitmentScopeResolver::class)->scopeApplications($query, $user);

@@ -14,7 +14,6 @@ use Modules\Tracking\Enums\DeliveryState;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\TaskKind;
 use Modules\Tracking\Enums\TaskStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Notifications\Alerts\DueSoonScanner;
@@ -126,10 +125,8 @@ test('a department removed from HR hands its alerts to the proposal owners', fun
     $ownerEmployee = insertHrEmployee();
     $owner = userWithRole('Managers', $ownerEmployee);
     Activity::withoutRecording(function () use ($ownerEmployee): void {
-        // Still read through project_proposal by Proposal::ownerEmployeeIdsFor():
-        // the reader moves to the rows with slice 2, and this fixture with it.
-        $project = Project::factory()->create(['user_id' => $ownerEmployee]);
-        $project->proposals()->attach($this->proposal);
+        // Proposal::ownerEmployeeIdsFor() reads the responsible of each row.
+        placeRowFrom(['user_id' => $ownerEmployee], proposal: $this->proposal);
     });
     departmentAlertTask('2026-09-28', assigned: false, departmentId: 999_999);
 
@@ -169,6 +166,8 @@ test('a finished department task is quiet', function () {
 });
 
 test('a new department task tells its department; a delivery tells the requester; a return tells the assignee and department', function () {
+    // A fixed "today" before the fixed due date below, so the test never ages out.
+    $this->travelTo(CarbonImmutable::parse('2026-11-20 09:00'));
     $manager = userWithRole('Public Relations Manager', insertHrEmployee());
     Proposal::query()->whereKey($this->proposal->id)->update(['status' => ProposalStatus::ConceptNote->value]);
     $this->actingAs($manager);

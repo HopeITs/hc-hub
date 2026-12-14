@@ -81,7 +81,7 @@ test('security settings page renders without two factor when feature is disabled
         ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('security.edit'))
         ->assertOk()
-        ->assertSee('Your password is managed in the HR system.')
+        ->assertSee(__('settings.password_step_detail'))
         ->assertDontSee('Manage your passkeys for passwordless sign-in')
         ->assertDontSee('Add a passkey to sign in without a password')
         ->assertDontSee('Authenticator app (optional)');
@@ -109,16 +109,16 @@ test('two factor authentication disabled when confirmation abandoned between req
     ]);
 });
 
-test('the security page sends people to hr to change their password', function () {
+test('the security page lets people change their own password', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('security.edit'))
         ->assertOk()
-        ->assertSee('Your password is managed in the HR system.')
-        ->assertDontSee('update-password-button', false)
-        ->assertDontSee('New password');
+        ->assertSee(__('settings.password_step_detail'))
+        ->assertSee('data-test="change-password-form"', false)
+        ->assertSee(__('settings.new_password'));
 });
 
 test('switching off two factor sends a lapsed password confirmation back to be confirmed', function () {

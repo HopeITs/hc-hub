@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivitySchedule;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
@@ -20,8 +19,8 @@ use Modules\Tracking\Models\Result;
  */
 beforeEach(function () {
     $this->proposal = Proposal::factory()->create(['planned_date_begin' => '2026-01-01', 'planned_date_end' => '2026-12-31']);
-    $this->row = proposalRowForProject($this->proposal, Project::factory()->create(), false);
-    $this->otherRow = proposalRowForProject($this->proposal, Project::factory()->create(), false);
+    $this->row = placeRowFrom(['city_wide' => true], proposal: $this->proposal);
+    $this->otherRow = placeRowFrom(['city_wide' => true], proposal: $this->proposal);
     $output = Result::factory()->type(ResultType::Output)->create(['proposal_id' => $this->proposal->id]);
     $this->activity = Result::factory()->activity($output)->create(['proposal_id' => $this->proposal->id]);
 });
@@ -36,7 +35,6 @@ function effectiveMonth(Result $activity, ?ProposalLocation $row, string $month,
     ActivitySchedule::factory()->create([
         'result_id' => $activity->id,
         'proposal_location_id' => $row?->id,
-        'project_id' => $row?->project_id,
         'month' => $month.'-01',
         'weeks' => $weeks,
     ]);

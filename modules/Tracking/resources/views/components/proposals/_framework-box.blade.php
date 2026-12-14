@@ -15,7 +15,7 @@
     $problemCount = count(array_filter($fw['results'], fn (array $result): bool => $result['issues'] !== []));
     $layerWarn = [
         'activities' => collect($fw['activities'])->contains('status', 'late'),
-        'risks' => collect($fw['results'])->contains(fn (array $result): bool => collect($result['risks'])->contains('happened', true)),
+        'risks' => $this->proposalRisks->contains('happened', true),
         'assumptions' => collect($fw['results'])->contains(fn (array $result): bool => collect($result['assumptions'])->contains(fn (array $a): bool => $a['status'] !== \Modules\Tracking\Enums\AssumptionStatus::Holds)),
     ];
     $icon = [
@@ -120,6 +120,15 @@
         @else
             @include('tracking::components.proposals._framework-tabs')
         @endif
+
+        @if ($layout !== 'board' && ($layers['risks'] ?? false))
+            @include('tracking::components.proposals._framework-risks')
+        @endif
+
+        {{-- The months each activity runs, which the monthly report asks about. Re-mounted when an activity changes above. --}}
+        <div id="activity-calendar" class="mt-6 scroll-mt-24" data-test="framework-activity-calendar">
+            <livewire:proposals.activity-calendar :proposal-id="$this->proposalId" wire:key="activity-calendar-{{ $this->activitiesFingerprint }}" />
+        </div>
     </div>
 
     @include('tracking::components.proposals._framework-modals')

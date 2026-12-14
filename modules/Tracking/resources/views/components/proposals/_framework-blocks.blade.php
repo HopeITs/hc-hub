@@ -1,6 +1,6 @@
 {{--
-    The editable lists under one result (indicators, activities, risks,
-    assumptions), shared by the tree node and the outcome tabs. Expects
+    The editable lists under one result (indicators, activities,
+    assumptions; risks sit on the whole framework, _framework-risks), shared by the tree node and the outcome tabs. Expects
     $node, $resultId and $only (null for every layer the person shows, or
     the layers to keep).
 
@@ -11,21 +11,9 @@
 @php
     $cap = $only === null ? 4 : null;
     $number = fn ($value): string => rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
-    $ratingKey = fn ($value): string => ['1' => 'low', '2' => 'medium', '3' => 'high'][(string) min(3, max(1, (int) $value))];
     $showIndicators = ($only === null || in_array('indicators', $only, true)) && ($layers['indicators'] ?? false);
     $showActivities = ($only === null || in_array('activities', $only, true)) && ($layers['activities'] ?? false) && $node['type'] === \Modules\Tracking\Enums\ResultType::Output;
-    $showRisks = ($only === null || in_array('risks', $only, true)) && ($layers['risks'] ?? false);
     $showAssumptions = ($only === null || in_array('assumptions', $only, true)) && ($layers['assumptions'] ?? false);
-    $risks = collect($node['risks'])
-        ->map(function (array $risk): array {
-            $risk['score'] = max(1, (int) $risk['likelihood']) * max(1, (int) $risk['severity']);
-            $risk['level'] = $risk['score'] >= 6 ? 'high' : ($risk['score'] >= 3 ? 'medium' : 'low');
-
-            return $risk;
-        })
-        ->sortByDesc('score')
-        ->values()
-        ->all();
 @endphp
 <div @class(['pp-blocks', 'pp-fw', 'pp-fw-capped' => $cap !== null])>
     @if ($showIndicators)
@@ -48,6 +36,9 @@
                         <span class="pp-fw-freq">
                             <span class="pp-mini">{{ $indicator['frequency'] }}</span>
                             @if ($indicator['unreported'])<span class="pp-mini pp-mini-red">{{ __('proposals.framework.no_report_yet') }}</span>@endif
+                            @can('indicators.record')
+                                <button type="button" class="pp-link" wire:click.stop="openProgressModal({{ $indicator['id'] }})" data-test="record-indicator-{{ $indicator['id'] }}">{{ __('indicators.log_reading') }}</button>
+                            @endcan
                         </span>
                         @if ($layers['targets'] ?? false)
                             <span class="pp-centre-t pp-fw-centres">
@@ -59,6 +50,22 @@
                                 @if ($canEditTargets)
                                     <x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click.stop="openCentreTargets({{ $indicator['id'] }})" data-test="edit-centre-targets-{{ $indicator['id'] }}">{{ __('proposals.framework.edit_targets') }}</x-button>
                                 @endif
+                                @can('targets.create')
+                                    <button type="button" class="pp-link" wire:click.stop="$dispatch('commit-framework-target', { indicatorId: {{ $indicator['id'] }} })">{{ __('targets.commit_target') }}</button>
+                                @endcan
+                                @foreach ($indicator['committedTargets'] as $target)
+                                    <span wire:key="proposal-target-actions-{{ $target['id'] }}">
+                                        <b>{{ $number($target['value']) }}</b>
+                                        @can('targets.update')
+                                            <button type="button" class="pp-link" wire:click.stop="$dispatch('edit-framework-target', { targetId: {{ $target['id'] }} })">{{ __('targets.edit_target') }}</button>
+                                        @endcan
+                                        @can('targets.delete')
+                                            @if ($target['deletable'])
+                                                <button type="button" class="pp-link" wire:click.stop="$dispatch('delete-framework-target', { targetId: {{ $target['id'] }} })">{{ __('targets.delete_target') }}</button>
+                                            @endif
+                                        @endcan
+                                    </span>
+                                @endforeach
                             </span>
                         @endif
                     </div>
@@ -67,7 +74,7 @@
         </div>
     @endif
 
-    @if ($showActivities || $showRisks || $showAssumptions)
+    @if ($showActivities || $showAssumptions)
         <div class="pp-fw-trio">
             @if ($showActivities)
                 @php
@@ -97,31 +104,6 @@
                         <div class="pp-fw-empty">{{ __('proposals.framework.none_yet') }}</div>
                     @endforelse
                     @include('tracking::components.proposals._framework-blocks-foot', ['total' => $total, 'board' => true])
-                </div>
-            @endif
-
-            @if ($showRisks)
-                @php
-                    $total = count($risks);
-                @endphp
-                <div class="pp-fw-card pp-fw-list" x-data="{ all: false }">
-                    <div class="pp-fw-hd"><b>{{ __('proposals.framework.layer_risks') }} · {{ $total }}</b>@if ($this->canManageRisks && in_array($node['type'], [\Modules\Tracking\Enums\ResultType::Outcome, \Modules\Tracking\Enums\ResultType::Output], true))<x-button variant="ghost" size="sm" type="button" class="pp-link" wire:click="openRisks({{ $resultId }})" data-test="result-risks-{{ $resultId }}">+ {{ __('proposals.framework.add') }}</x-button>@endif</div>
-                    @forelse ($risks as $index => $risk)
-                        <div class="pp-fw-row" wire:key="risk-{{ $risk['id'] }}" @if ($cap !== null && $index >= $cap) x-show="all" x-cloak @endif>
-                            <span @class(['pp-fw-score', 'pp-fw-score-'.$risk['level']]) title="{{ __('proposals.framework.risk_score_'.$risk['level']) }}">{{ __('proposals.framework.risk_letter_'.$risk['level']) }}</span>
-                            <span class="pp-fw-body">
-                                <span class="pp-fw-name" dir="auto">{{ $risk['name'] }}</span>
-                                <span class="pp-fw-sub">
-                                    @if ($risk['likelihood'])<span>{{ __('risks.likelihood').': '.__('risks.rating_'.$ratingKey($risk['likelihood'])) }}</span>@endif
-                                    @if ($risk['severity'])<span>{{ __('risks.severity').': '.__('risks.rating_'.$ratingKey($risk['severity'])) }}</span>@endif
-                                </span>
-                            </span>
-                            @if ($risk['happened'])<span class="pp-fw-tag">{{ __('proposals.framework.happened') }}</span>@else<span></span>@endif
-                        </div>
-                    @empty
-                        <div class="pp-fw-empty">{{ __('proposals.framework.none_yet') }}</div>
-                    @endforelse
-                    @include('tracking::components.proposals._framework-blocks-foot', ['total' => $total, 'board' => false])
                 </div>
             @endif
 

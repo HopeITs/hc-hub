@@ -31,6 +31,8 @@ trait ReadsInterviews
             'recruitment_interviews.status', 'recruitment_interviews.scheduled_at', 'recruitment_interviews.ends_at',
             'recruitment_interviews.timezone', 'recruitment_interviews.location_type', 'recruitment_interviews.location_value',
             'recruitment_interviews.outcome_recorded_at', 'recruitment_interviews.evaluations_closed_at',
+            'recruitment_interviews.interview_number', 'recruitment_interviews.objective', 'recruitment_interviews.tie_break_round',
+            'recruitment_interviews.created_at',
         ];
     }
 

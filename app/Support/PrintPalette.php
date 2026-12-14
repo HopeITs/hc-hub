@@ -8,7 +8,8 @@ namespace App\Support;
  * custom properties cannot resolve there.
  *
  * Every constant listed in TOKENS carries the value of the design token it is
- * mapped to in resources/css/tokens.css; tests/Unit/PrintPaletteTest.php keeps
+ * mapped to in resources/css/tokens.css, resolved as the browser resolves it
+ * (hc-hr's palette, since 2026-12-11); tests/Unit/PrintPaletteTest.php keeps
  * the two from drifting. Constants prefixed Print have no token.
  */
 final class PrintPalette
@@ -23,23 +24,23 @@ final class PrintPalette
 
     public const string Heading = '#414042';
 
-    public const string DeskInk = '#232427';
+    public const string DeskInk = '#414042';
 
-    public const string DeskLine = '#e1e1e3';
+    public const string DeskLine = '#e6e7e8';
 
-    public const string DeskLine2 = '#c6c7c9';
+    public const string DeskLine2 = '#bcbec0';
 
-    public const string SecondaryDark = '#58595b';
+    public const string SecondaryDark = '#414042';
 
     public const string SecondaryMedium = '#6d6e71';
 
     public const string SecondaryLight = '#939598';
 
-    public const string SecondarySoft = '#dcddde';
+    public const string SecondarySoft = '#e6e7e8';
 
-    public const string StatusGood = '#1d7a4c';
+    public const string StatusGood = '#414042';
 
-    public const string StatusActive = '#2563a8';
+    public const string StatusActive = '#414042';
 
     public const string PrintWarn = '#d6941f';
 

@@ -10,7 +10,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\TaskStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TaskAttachment;
 
@@ -21,11 +20,11 @@ test('creating a task records who created it, in which program', function () {
     [$program, $project] = Activity::withoutRecording(function (): array {
         $program = Program::factory()->create();
 
-        return [$program, Project::factory()->create(['program_id' => $program->id])];
+        return [$program, placeRowFrom(['program_id' => $program->id])];
     });
 
     $this->actingAs($actor);
-    $task = Task::factory()->create(['source_type' => 'project', 'source_id' => $project->id, 'title' => 'Plan']);
+    $task = Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $project->id, 'title' => 'Plan']);
 
     $activity = Activity::query()->where('event', 'task.created')->sole();
 

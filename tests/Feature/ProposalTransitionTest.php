@@ -12,7 +12,6 @@ use Modules\Tracking\Enums\DonorApprovalStatus;
 use Modules\Tracking\Enums\ProposalKind;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Events\ProposalStatusChanged;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
@@ -360,4 +359,21 @@ test('the status modal asks for the missing beneficiaries and the move then goes
 
     expect($proposal->fresh()->status)->toBe(ProposalStatus::ProposalReview)
         ->and((int) $proposal->locations()->sole()->target_beneficiaries)->toBe(250);
+});
+
+test('a refused move keeps none of the beneficiaries typed for it', function () {
+    $proposal = transitionableProposal(ProposalStatus::ProposalDraft);
+    $project = $proposal->locations()->first();
+    $project->forceFill(['target_beneficiaries' => null])->save();
+    $proposal->forceFill(['requested_budget' => null])->save();
+
+    Livewire::actingAs(userWithRole('Financial'))
+        ->test('tracking::proposals.show', ['proposal' => $proposal])
+        ->call('openStatusModal', $proposal->id)
+        ->set('newStatus', ProposalStatus::ProposalReview->value)
+        ->set('statusBeneficiaries.'.$project->id, '250')
+        ->call('changeStatus');
+
+    expect($proposal->fresh()->status)->toBe(ProposalStatus::ProposalDraft)
+        ->and($proposal->locations()->first()->target_beneficiaries)->toBeNull();
 });

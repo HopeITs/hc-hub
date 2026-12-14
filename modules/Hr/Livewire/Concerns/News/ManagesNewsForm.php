@@ -101,7 +101,7 @@ trait ManagesNewsForm
 
     protected function fillNewsForm(News $news): void
     {
-        $scheduled = $news->published_at !== null && ($news->published_at->isFuture() || $news->status === NewsStatus::Draft);
+        $scheduled = $news->published_at !== null && ($news->published_at->isFuture() || in_array($news->status, [NewsStatus::Draft, NewsStatus::Pending, NewsStatus::Rejected], true));
         $moment = fn (?CarbonInterface $value): string => $value?->format('Y-m-d\TH:i') ?? '';
 
         $this->type = $news->type->value;

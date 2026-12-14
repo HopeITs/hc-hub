@@ -1,6 +1,10 @@
 <?php
 
 use Flux\Flux;
+use Modules\Tracking\Models\Indicator;
+use Modules\Tracking\Support\MonthlyReportLineBuilder;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -15,6 +19,7 @@ use Modules\Tracking\Actions\Results\SaveAssumption;
 use Modules\Tracking\Enums\AssumptionStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Enums\TaskStatus;
+use Modules\Tracking\Livewire\Concerns\Indicators\ManagesIndicatorReadings;
 use Modules\Tracking\Livewire\Concerns\Proposals\CopiesProgramFramework;
 use Modules\Tracking\Livewire\Concerns\Proposals\EditsCentreTargets;
 use Modules\Tracking\Livewire\Concerns\Proposals\ManagesFrameworkBoard;
@@ -48,10 +53,8 @@ new class extends Component {
     use CopiesProgramFramework;
     use EditsCentreTargets;
     use ManagesFrameworkBoard;
-    use ManagesProposalRisks {
-        attachRisks as attachLibraryRisks;
-        detachRisk as detachLibraryRisk;
-    }
+    use ManagesIndicatorReadings;
+    use ManagesProposalRisks;
     use ManagesResultForm;
     use ReadsProposalFramework;
 
@@ -111,6 +114,7 @@ new class extends Component {
     public function mount(int $proposalId): void
     {
         $this->proposalId = $proposalId;
+        abort_if($this->proposal->isPayroll(), 404);
         $this->formProposalId = $proposalId;
         $this->applyPrefs();
     }
@@ -398,6 +402,21 @@ new class extends Component {
         $user->forceFill(['page_prefs' => $prefs])->saveQuietly();
     }
 
+    /**
+     * A short fingerprint of the framework's activities (ids, statements,
+     * kinds, parents), read from the results already loaded. The activity
+     * calendar is keyed on it, so it re-mounts when an activity is added,
+     * renamed, retyped or removed above it.
+     */
+    #[Computed]
+    public function activitiesFingerprint(): string
+    {
+        return substr(sha1($this->allResults
+            ->filter(fn (Result $result): bool => $result->type === ResultType::Activity)
+            ->map(fn (Result $result): string => $result->id.':'.$result->parent_id.':'.$result->activity_kind?->value.':'.$result->statement)
+            ->implode('|')), 0, 12);
+    }
+
     /* ---------------- The framework task ---------------- */
 
     #[Computed]
@@ -561,7 +580,7 @@ new class extends Component {
                 return true;
             }
 
-            $text = $result['statement'].' '.implode(' ', array_column($result['indicators'], 'name')).' '.implode(' ', array_column($result['risks'], 'name')).' '.implode(' ', array_column($result['assumptions'], 'statement'))
+            $text = $result['statement'].' '.implode(' ', array_column($result['indicators'], 'name')).' '.implode(' ', array_column($result['assumptions'], 'statement'))
                 .' '.implode(' ', array_map(fn (int $id): string => $framework['activities'][$id]['name'] ?? '', $result['activities']));
 
             return str_contains(mb_strtolower($text), $query);
@@ -599,6 +618,30 @@ new class extends Component {
         unset($this->allResults, $this->framework, $this->visibleIds, $this->rail, $this->subtreeTotals, $this->focusedId, $this->checks, $this->logframeTask, $this->taskPeople, $this->proposalRisks);
     }
 
+    /** @return Builder<Indicator> */
+    protected function readingIndicators(): Builder
+    {
+        return Indicator::query()->whereIn('result_id', $this->frameworkResults()->select('id'));
+    }
+
+    protected function authorizeReadingPeriod(Indicator $indicator, CarbonImmutable $date): void
+    {
+        if (app(MonthlyReportLineBuilder::class)->canCarryMeasurement($indicator, $date)) {
+            throw ValidationException::withMessages(['progressDate' => __('indicators.measurement_belongs_in_monthly_report')]);
+        }
+    }
+
+    protected function forgetIndicators(): void
+    {
+        $this->forgetFramework();
+    }
+
+    #[On('framework-target-saved')]
+    public function refreshFrameworkTargets(): void
+    {
+        $this->forgetFramework();
+    }
+
     protected function forgetFramework(): void
     {
         foreach (['allResults', 'resultsById', 'childCounts', 'measurements', 'groupedRoots', 'parentOptions', 'contributesToOptions'] as $property) {
@@ -608,15 +651,11 @@ new class extends Component {
         $this->forgetBox();
     }
 
-    public function attachRisks(): void
+    /**
+     * A risk write changes the layer counts and warnings too.
+     */
+    protected function forgetRisks(): void
     {
-        $this->attachLibraryRisks();
-        $this->forgetBox();
-    }
-
-    public function detachRisk(int $riskId): void
-    {
-        $this->detachLibraryRisk($riskId);
         $this->forgetBox();
     }
 };

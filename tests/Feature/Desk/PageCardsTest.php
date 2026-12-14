@@ -3,6 +3,7 @@
 use App\Support\Desk\PageCards;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
+use Modules\Tracking\Enums\DonorReportState;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
@@ -22,8 +23,8 @@ use Modules\Tracking\Models\Strategy;
  * @var list<string>
  */
 const DeskPageCardRoutes = [
-    'strategies.index', 'programs.index', 'annual-plans.index', 'results.index', 'indicator-library.index', 'indicators.index',
-    'reports.index', 'donor-reports.index', 'funding-agreements.index', 'admin.accounts.index', 'admin.users.index', 'activity.index',
+    'strategies.index', 'programs.index', 'annual-plans.index', 'results.index', 'indicator-library.index',
+    'donor-reports.index', 'funding-agreements.index', 'admin.accounts.index', 'admin.users.index', 'activity.index',
     'admin.cities.index', 'admin.sectors.index', 'admin.risk-library.index', 'admin.evidence-types.index', 'admin.narrative-questions.index',
 ];
 
@@ -148,4 +149,17 @@ test('a donor report card shows a responsible person only the reports they answe
     $rows = app(PageCards::class)->for('donor-reports.index')->rows($user)->pluck('title')->all();
 
     expect($rows)->toBe(['My quarterly report']);
+});
+
+test('the donor report card counts as submitted what the Report Tracker\'s Submitted lane holds', function () {
+    DonorReport::factory()->submitted()->create(['due_on' => '2026-06-30']);
+    DonorReport::factory()->submitted()->create(['due_on' => '2025-06-30']);
+    DonorReport::factory()->create(['due_on' => '2026-10-30']);
+    $user = User::factory()->role('MEAL')->create();
+    $card = app(PageCards::class)->for('donor-reports.index');
+    $submitted = DonorReportState::Submitted->label();
+
+    expect(collect($card->figures($user))->firstWhere('label', $submitted)['value'])->toBe('1')
+        ->and(collect($card->breakdown($user))->firstWhere('label', $submitted)['count'])->toBe(1)
+        ->and(Livewire::actingAs($user)->test('tracking::active-reports.index')->instance()->doorCounts['donor']['done'])->toBe(1);
 });

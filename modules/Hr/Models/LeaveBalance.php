@@ -22,7 +22,7 @@ use Modules\Hr\Enums\LeaveTypeCases;
  * @property int $id
  * @property int $contract_id
  * @property int $type_id
- * @property int $deserved
+ * @property float $deserved
  * @property float $used
  * @property float $amendment_offset
  * @property CarbonImmutable|null $created_at
@@ -50,7 +50,7 @@ class LeaveBalance extends Model
     protected function casts(): array
     {
         return [
-            'deserved' => 'integer',
+            'deserved' => 'float',
             'used' => 'float',
             'amendment_offset' => 'float',
         ];
@@ -86,6 +86,19 @@ class LeaveBalance extends Model
     public function remainingHours(): float
     {
         return (float) $this->deserved - $this->used;
+    }
+
+    /**
+     * Whether the balance belongs to a contract priced by the 2027 rules
+     * (R15): kept to the half day, so shown to the half day and the minute.
+     */
+    public function usesNewRules(): bool
+    {
+        $start = $this->contract?->start_date;
+
+        return $start !== null
+            && CarbonImmutable::parse($start)->startOfDay()
+                ->gte(CarbonImmutable::parse((string) config('leave.annual.new_rules_from', '2027-01-01'))->startOfDay());
     }
 
     public function isAnnual(): bool

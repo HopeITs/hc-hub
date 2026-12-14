@@ -9,7 +9,6 @@ use Livewire\Component;
 use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
 use Modules\Hr\Enums\RecruitmentApplicationStatus;
 use Modules\Hr\Enums\RecruitmentInterviewLocationType;
-use Modules\Hr\Enums\RecruitmentInterviewType;
 use Modules\Hr\Livewire\Concerns\Recruitment\AuthorizesRecruitment;
 use Modules\Hr\Livewire\Concerns\Recruitment\ManagesInterviewForm;
 use Modules\Hr\Livewire\Concerns\Recruitment\ReadsInterviews;
@@ -37,7 +36,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
         if ($interviewId !== null) {
             $interview = RecruitmentInterview::query()->visibleTo($this->viewer())->findOrFail($interviewId);
             Gate::authorize('manage', $interview);
-            abort_unless($interview->isOpen(), 404);
+            abort_unless($interview->isOpen() || $interview->isAwaitingScheduling(), 404);
             $this->fillForEdit($interview, $scheduling);
 
             return;
@@ -46,6 +45,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
         abort_if($applicationId === null, 404);
         $application = $this->findApplication($applicationId);
         Gate::authorize('schedule', [RecruitmentInterview::class, $application]);
+
+        // A tie-break draft is waiting: a new interview would be refused on
+        // save (draft_pending), so open the draft instead of an empty form.
+        $draftId = RecruitmentInterview::query()->where('application_id', $application->getKey())->awaitingScheduling()->value('id');
+        if ($draftId !== null) {
+            $this->redirectRoute('hr.recruitment.interviews.edit', ['interviewId' => $draftId], navigate: true);
+
+            return;
+        }
+
         $this->fillForCreate($application, $scheduling);
     }
 
@@ -71,8 +80,21 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
         // Errors from a previous attempt must not outlive the fix.
         $this->resetErrorBag();
 
+        if ($this->objective === self::OBJECTIVE_OTHER && trim($this->objectiveOther) === '') {
+            $this->addError('objective', __('hr_recruitment.applicant_ui.interviews.errors.objective_other_required'));
+
+            return;
+        }
+
         try {
-            if ($this->interviewId !== null) {
+            if ($this->isDraft) {
+                $draft = RecruitmentInterview::query()->visibleTo($this->viewer())->findOrFail($this->interviewId);
+                Gate::authorize('manage', $draft);
+                Gate::authorize('schedule', [RecruitmentInterview::class, $this->findApplication((int) $draft->application_id)]);
+
+                $interview = $scheduling->scheduleDraft($this->viewer(), $draft, $this->interviewInput(), $this->notifyCandidate);
+                session()->flash('recruitment_toast', __('hr_recruitment.applicant_ui.interviews.draft.scheduled'));
+            } elseif ($this->interviewId !== null) {
                 $interview = RecruitmentInterview::query()->visibleTo($this->viewer())->findOrFail($this->interviewId);
                 Gate::authorize('manage', $interview);
 
@@ -123,17 +145,22 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
     $staff = $this->staff;
     $directory = \Modules\Core\Models\User::directory();
     $nameOf = fn ($userId) => $directory[(int) $userId]['name'] ?? '#'.$userId;
-    $editing = $interviewId !== null;
-    $title = $editing ? __($t.'edit_title') : __($t.'schedule_title');
+    // A draft is given its first slot: it reads like a new interview, not an edit.
+    $editing = $interviewId !== null && ! $isDraft;
+    $title = $isDraft ? __($t.'draft.title') : ($editing ? __($t.'edit_title') : __($t.'schedule_title'));
+    $interviewNumber = $interviewId !== null
+        ? (int) RecruitmentInterview::query()->whereKey($interviewId)->value('interview_number')
+        : RecruitmentInterview::nextNumberFor((int) $application->getKey());
+    $objectivePresets = RecruitmentInterview::objectivePresets();
     $applicantUrl = Route::has('hr.recruitment.applicants.show') ? route('hr.recruitment.applicants.show', ['applicantId' => $application->applicant_id]) : null;
-    $backUrl = $editing ? route('hr.recruitment.interviews.show', ['interviewId' => $interviewId]) : ($applicantUrl ?? route('hr.recruitment.interviews.index'));
+    $backUrl = $interviewId !== null ? route('hr.recruitment.interviews.show', ['interviewId' => $interviewId]) : ($applicantUrl ?? route('hr.recruitment.interviews.index'));
     $required = array_map('intval', array_values($requiredParticipants));
     $candidates = array_diff_key($staff, array_flip(array_merge(array_map('intval', array_keys($participants)), $required)));
     $scheduling = app(\Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::class);
     $timezone = $scheduling->timezone();
     /* A move to a time less than this many hours away is flagged before saving. */
     $shortNoticeHours = max(0, (int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.interviews.reschedule_warning_hours', 24));
-    $newTime = $editing && $expectedStartsAt !== null ? $scheduling->parseLocal($startsAt) : null;
+    $newTime = $editing && filled($expectedStartsAt) ? $scheduling->parseLocal($startsAt) : null;
     $shortNoticeReschedule = $newTime !== null
         && $startsAt !== \Illuminate\Support\Carbon::parse($expectedStartsAt)->setTimezone($timezone)->format('Y-m-d\TH:i')
         && $newTime->isFuture()
@@ -153,20 +180,38 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
         </x-slot:meta>
     </x-ui.detail-header>
 
+    @if ($isDraft)
+        <p role="status" class="rounded-md border border-panel-border bg-secondary-soft/40 p-3 text-sm dark:bg-surface-2">
+            {{ __($t.'draft.intro') }}
+            <span class="mt-1 block text-xs {{ $muted }}">{{ __($t.'draft.panel_rule') }}</span>
+        </p>
+    @endif
+
     @error('interview')
         <p role="alert" class="rounded-md border border-status-critical/40 bg-white p-3 text-sm text-status-critical dark:bg-surface-1">{{ $message }}</p>
     @enderror
 
     <form wire:submit="save" class="space-y-6">
-        <x-ui.unsaved-guard :watch="['type', 'startsAt', 'duration', 'locationType', 'locationValue', 'meetingUrl', 'participants', 'requiredParticipants', 'reason', 'notifyCandidate']" />
+        <x-ui.unsaved-guard :watch="['objective', 'objectiveOther', 'startsAt', 'duration', 'locationType', 'locationValue', 'meetingUrl', 'participants', 'requiredParticipants', 'reason', 'notifyCandidate']" />
 
         <x-card flush :title="__($t.'details')" :clip="false">
             <div class="grid gap-5 p-4 md:grid-cols-3">
-                <x-ui.form-select wire:model="type" :label="__($t.'type')" :help="__($t.'type_hint')" required>
-                    @foreach (RecruitmentInterviewType::values() as $value)
-                        <option value="{{ $value }}">{{ __($t.'types.'.$value) }}</option>
+                <div>
+                    <p class="text-sm font-medium">{{ __($t.'number') }}</p>
+                    <p class="mt-1 text-base font-semibold tabular-nums">{{ __($t.'number_label', ['number' => $interviewNumber]) }}</p>
+                </div>
+                <x-ui.form-select wire:model.live="objective" :label="__($t.'objective')" :help="__($t.'objective_hint')">
+                    <option value="">{{ __($t.'objective_none') }}</option>
+                    @foreach ($objectivePresets as $preset)
+                        <option value="{{ $preset }}">{{ __($t.'objectives.'.$preset) }}</option>
                     @endforeach
+                    <option value="{{ $this::OBJECTIVE_OTHER }}">{{ __($t.'objective_other') }}</option>
                 </x-ui.form-select>
+                @if ($objective === $this::OBJECTIVE_OTHER)
+                    <x-ui.form-input wire:model="objectiveOther" :label="__($t.'objective_other_label')" :placeholder="__($t.'objective_other_placeholder')" maxlength="{{ (int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.interviews.objective_max_length', 120) }}" required dir="auto" />
+                @else
+                    <div class="hidden md:block"></div>
+                @endif
                 <x-ui.form-input wire:model.live.blur="startsAt" type="datetime-local" :label="__($t.'starts_at')" :help="__($t.'times_in', ['timezone' => $timezone])" required />
                 <x-ui.form-select wire:model="duration" :label="__($t.'duration')" required>
                     @foreach ([15, 30, 45, 60, 90, 120, 180, 240] as $minutes)
@@ -274,7 +319,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                 <flux:checkbox wire:model.live="notifyCandidate" :label="$editing ? __($t.'notify_candidate_change') : __($t.'notify_candidate')" :description="__($t.'notify_candidate_hint')" />
                 <div class="flex justify-end gap-2">
                     <x-button variant="ghost" :href="$backUrl" wire:navigate>{{ __('hr_recruitment.hub.cancel') }}</x-button>
-                    <x-button type="submit" variant="primary" target="save">{{ $editing ? __($t.'save_changes') : __($t.'schedule') }}</x-button>
+                    <x-button type="submit" variant="primary" target="save">{{ $isDraft ? __($t.'draft.save') : ($editing ? __($t.'save_changes') : __($t.'schedule')) }}</x-button>
                 </div>
             </div>
         </x-card>

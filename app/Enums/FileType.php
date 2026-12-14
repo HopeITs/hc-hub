@@ -12,10 +12,13 @@ namespace App\Enums;
  * the stored `path` is built from it, so a row's type and the extension on
  * disk always agree.
  *
- * Two kinds of member. The five hub types are what every upload form accepts
- * (values() is that list). The design sources (.ai, .psd, ...) are stored
- * only for media request drafts and results, which add them on purpose
- * (media-requests.open_files); they are never shown in the browser.
+ * Three kinds of member. The five hub types are what every upload form
+ * accepts (values() is that list). The design sources (.ai, .psd, ...) are
+ * stored only for media request drafts and results, which add them on purpose
+ * (media-requests.open_files); they are never shown in the browser. The HR
+ * kinds (.webp, .doc, .txt, ...) are what HR's own forms take besides the hub
+ * types; they reach `media` only as HR's encrypted files (HrFiles), never
+ * through a hub upload form.
  *
  * Values are lower case and casing is part of the value — 'PDF' is not 'pdf'.
  */
@@ -42,6 +45,13 @@ enum FileType: string
     case Xd = 'xd';
     case Afdesign = 'afdesign';
     case Afphoto = 'afphoto';
+    case Webp = 'webp';
+    case Gif = 'gif';
+    case Doc = 'doc';
+    case Pptx = 'pptx';
+    case Txt = 'txt';
+    case Eml = 'eml';
+    case Msg = 'msg';
 
     /**
      * The hub upload types: what every upload form accepts. Design sources
@@ -69,7 +79,18 @@ enum FileType: string
      */
     public function isDesignSource(): bool
     {
-        return ! in_array($this, self::uploadTypes(), true);
+        return ! in_array($this, [...self::uploadTypes(), ...self::hrTypes()], true);
+    }
+
+    /**
+     * The formats HR's own forms take besides the hub upload types, kept in
+     * `media` only as HR's encrypted files.
+     *
+     * @return list<self>
+     */
+    public static function hrTypes(): array
+    {
+        return [self::Webp, self::Gif, self::Doc, self::Pptx, self::Txt, self::Eml, self::Msg];
     }
 
     /**
@@ -87,6 +108,13 @@ enum FileType: string
             self::Xlsx => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             self::Jpg => 'image/jpeg',
             self::Png => 'image/png',
+            self::Webp => 'image/webp',
+            self::Gif => 'image/gif',
+            self::Doc => 'application/msword',
+            self::Pptx => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            self::Txt => 'text/plain',
+            self::Eml => 'message/rfc822',
+            self::Msg => 'application/vnd.ms-outlook',
             self::Ai, self::Psd, self::Psb, self::Eps, self::Indd, self::Idml, self::Cdr, self::Aep,
             self::Prproj, self::Drp, self::Fig, self::Sketch, self::Xd, self::Afdesign, self::Afphoto => 'application/octet-stream',
         };

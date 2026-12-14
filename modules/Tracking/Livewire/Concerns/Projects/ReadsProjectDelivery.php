@@ -11,7 +11,6 @@ use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
@@ -89,7 +88,7 @@ trait ReadsProjectDelivery
         // proposal behind it (D-93): a row is of exactly one proposal, so the
         // pivot is gone and so is the "rows carrying this project" lookup.
         return Risk::query()
-            ->select(['id', 'name', 'name_en', 'impact', 'solution', 'happened', 'likelihood', 'severity', 'project_id', 'proposal_location_id', 'proposal_id', 'result_id'])
+            ->select(['id', 'name', 'name_en', 'impact', 'solution', 'happened', 'likelihood', 'severity', 'proposal_location_id', 'proposal_id', 'result_id'])
             ->with(['proposal:id,name', 'location:id,program_id,city_id', 'location.program:id'])
             ->where(fn (Builder $query) => $query
                 ->where(fn (Builder $logframe) => $logframe
@@ -106,7 +105,7 @@ trait ReadsProjectDelivery
     public function targets(): Collection
     {
         return PlanIndicator::query()
-            ->select(['id', 'source_type', 'source_id', 'indicator_id', 'target', 'project_id', 'proposal_location_id', 'period'])
+            ->select(['id', 'source_type', 'source_id', 'indicator_id', 'target', 'proposal_location_id', 'period'])
             ->where('proposal_location_id', $this->locationId)
             ->with(['indicator:id,name,result_id,proposal_location_id,measure,unit', 'indicator.result:id,statement,type'])
             ->withCount('reports')
@@ -156,7 +155,7 @@ trait ReadsProjectDelivery
         $programId = $this->location->program_id;
 
         $indicators = Indicator::query()
-            ->select(['id', 'name', 'code', 'result_id', 'library_indicator_id', 'project_id', 'proposal_location_id', 'measure', 'unit'])
+            ->select(['id', 'name', 'code', 'result_id', 'library_indicator_id', 'proposal_location_id', 'measure', 'unit'])
             ->whereIn('result_id', Result::query()
                 ->select('id')
                 ->where(fn (Builder $query): Builder => $query

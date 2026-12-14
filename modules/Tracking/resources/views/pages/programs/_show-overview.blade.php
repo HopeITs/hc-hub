@@ -241,7 +241,7 @@
                     <span class="dk-prog-setting-l" aria-hidden="true">{{ __('programs.donor_attribution') }}</span>
                     <p class="dk-small dk-muted">{{ __('programs.donor_attribution_help') }}</p>
                 </div>
-                @can('report-templates.manage')
+                @if (\Modules\Tracking\Policies\ReportTemplatePolicy::buildsTemplates(auth()->user()))
                     <div class="w-full max-w-72">
                         <x-ui.form-select id="program-donor-attribution" wire:model.live="donorAttribution" :label="__('programs.donor_attribution')" class="[&_.form-label]:sr-only">
                             @foreach (\Modules\Tracking\Enums\DonorAttribution::cases() as $attribution)
@@ -249,7 +249,7 @@
                             @endforeach
                         </x-ui.form-select>
                     </div>
-                @endcan
+                @endif
             </div>
         </div>
     </section>

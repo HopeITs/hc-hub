@@ -13,7 +13,6 @@ use Modules\Tracking\Actions\Proposals\TransitionProposal;
 use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\StatusNoteKind;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Notifications\Alerts\OnHoldReminderScanner;
 

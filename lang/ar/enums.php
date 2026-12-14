@@ -55,6 +55,23 @@ return [
         'monthly' => 'شهري',
         'quarter_end' => 'نهاية الربع',
     ],
+    'extra_field_type' => [
+        'number' => 'رقم',
+        'short_text' => 'نص قصير',
+        'long_text' => 'نص طويل',
+        'date' => 'تاريخ',
+        'yes_no' => 'نعم / لا',
+        'choice' => 'اختيار',
+    ],
+    'question_responder' => [
+        'center' => 'المركز',
+        'meal' => 'مسؤول MEAL',
+    ],
+    'template_change_request_status' => [
+        'open' => 'مفتوح',
+        'done' => 'تم',
+        'declined' => 'مرفوض',
+    ],
     'report_template_status' => [
         'pending' => 'بانتظار التأكيد',
         'confirmed' => 'مؤكَّد',
@@ -94,6 +111,9 @@ return [
         'credential' => 'شهادة',
         'archive_file' => 'ملف أرشيف',
         'news_image' => 'صورة خبر',
+        'signed_timesheet' => 'جدول دوام موقّع',
+        'signed_amendment' => 'ملحق عقد موقّع',
+        'recruitment_file' => 'ملف توظيف',
         'media_request_brief' => 'مرفق طلب ميديا',
         'media_request_draft' => 'مسودة طلب ميديا',
         'media_request_result' => 'نتيجة طلب ميديا',
@@ -112,7 +132,6 @@ return [
     'active_report_type' => [
         'monthly' => 'تقرير شهري',
         'donor' => 'تقرير مانح',
-        'report' => 'تقرير',
     ],
     'donor_report_state' => [
         'due' => 'بانتظار التسليم',

@@ -144,6 +144,7 @@ new #[Layout('layouts::desk'), Title('hr_positions.titles.team')] class extends 
             ->get()
             ->each(function (Contract $contract) use (&$holders): void {
                 $holders[$contract->position_id][] = [
+                    'id' => (int) $contract->employee_id,
                     'name' => (string) $contract->employee?->name,
                     'first' => (string) $contract->employee?->first_name,
                     'last' => (string) $contract->employee?->last_name,

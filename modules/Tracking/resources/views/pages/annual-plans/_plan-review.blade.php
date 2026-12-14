@@ -25,6 +25,45 @@
     <div class="flex flex-col gap-2" data-follow-ups>
         <h3 class="type-label text-desk-ink-3">{{ __('annual_plans.wf.follow_ups_title') }}</h3>
         <p class="text-sm text-desk-ink-2">{{ __('annual_plans.wf.follow_ups_help') }}</p>
+
+        {{-- Who gets the tasks: each governorate's MEAL officer, assigned here by the MEAL Manager (AssignsPlanOfficers). --}}
+        <div class="flex flex-col gap-2" data-plan-officers>
+            <span class="type-label text-desk-ink-3">{{ __('annual_plans.wf.officers_title') }}</span>
+            @foreach ($this->planOfficers as $cityId => $row)
+                <div class="flex flex-wrap items-center gap-2 rounded-lg border border-desk-line bg-tint p-2.5" wire:key="officer-{{ $cityId }}" data-plan-officer="{{ $cityId }}">
+                    <b class="min-w-0" dir="auto">{{ $row['name'] }}</b>
+                    @if ($row['officer'] === null)
+                        <span class="text-sm font-semibold text-status-critical" data-plan-officer-missing="{{ $cityId }}">{{ __('annual_plans.wf.officer_missing') }}</span>
+                    @else
+                        <span class="text-sm" dir="auto">{{ $row['officer']['name'] }}</span>
+                        @if ($row['officer']['inactive'])
+                            <span class="text-sm font-semibold text-status-warn">{{ __('cities.responsible_inactive') }}</span>
+                        @endif
+                    @endif
+                    <span class="min-w-0 flex-1"></span>
+                    @if ($this->canAssignPlanOfficers && $officerCityId !== $cityId)
+                        <x-button variant="quiet" size="sm" type="button" wire:click="pickPlanOfficer({{ $cityId }})" data-test="pick-plan-officer-{{ $cityId }}">
+                            {{ $row['officer'] === null ? __('cities.assign_meal_officer') : __('cities.change_meal_officer') }}
+                        </x-button>
+                    @endif
+                </div>
+                @if ($this->canAssignPlanOfficers && $officerCityId === $cityId)
+                    <x-ui.section :title="$row['name']" :level="3" wire:key="officer-form-{{ $cityId }}" data-plan-officer-form>
+                        <div class="flex flex-col gap-4">
+                            <x-ui.form-select wire:model="officerEmployeeId" :label="__('cities.meal_officer_for_name', ['name' => $row['name']])" :placeholder="__('common.select')" required searchable data-test="plan-officer-employee">
+                                @foreach ($this->planOfficerChoices as $employeeId => $employeeName)
+                                    <option value="{{ $employeeId }}">{{ $employeeName }}</option>
+                                @endforeach
+                            </x-ui.form-select>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <x-button variant="quiet" size="sm" type="button" wire:click="cancelPlanOfficer">{{ __('annual_plans.wf.cancel') }}</x-button>
+                                <x-button variant="primary" size="sm" type="button" wire:click="savePlanOfficer" target="savePlanOfficer" data-test="save-plan-officer">{{ __('common.save_changes') }}</x-button>
+                            </div>
+                        </div>
+                    </x-ui.section>
+                @endif
+            @endforeach
+        </div>
         @foreach ($plan->followUps as $followUp)
             @php $followItem = $plan->items->firstWhere('id', $followUp->activity_plan_item_id); @endphp
             <div class="flex flex-wrap items-center gap-2 rounded-lg border border-desk-line bg-tint p-2.5" wire:key="fu-{{ $followUp->id }}" data-follow-up="{{ $followUp->id }}">

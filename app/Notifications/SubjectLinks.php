@@ -13,13 +13,16 @@ use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
+use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
+use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\Strategy;
 use Modules\Tracking\Models\Task;
-use Modules\Tracking\Support\Locations\ProjectSuccessor;
+use Modules\Tracking\Support\Locations\ProjectRedirects;
 
 /**
  * Where a notification or activity row leads. Returns null when the record
@@ -29,6 +32,79 @@ use Modules\Tracking\Support\Locations\ProjectSuccessor;
  */
 final class SubjectLinks
 {
+    /**
+     * Records fetched ahead by preload(), class => id => record, so a list
+     * of links asks once per type instead of once per row.
+     *
+     * @var array<class-string<Model>, array<int, Model>>
+     */
+    private array $preloaded = [];
+
+    /**
+     * Successor rows fetched ahead by preload(), project id => row (null: none).
+     *
+     * @var array<int, ?ProposalLocation>
+     */
+    private array $successors = [];
+
+    /**
+     * Fetch every record routeFor() will look up for these ids, one query
+     * per type, before a list draws its links.
+     *
+     * @param  array<string, list<int>>  $idsByType
+     */
+    public function preload(array $idsByType): void
+    {
+        foreach ($idsByType as $type => $ids) {
+            $ids = array_values(array_unique(array_map(intval(...), $ids)));
+
+            if ($ids === []) {
+                continue;
+            }
+
+            if ($type === 'project') {
+                $rows = app(ProjectRedirects::class)->rowForMany($ids);
+
+                foreach ($ids as $id) {
+                    $this->successors[$id] = $rows[$id] ?? null;
+                }
+
+                continue;
+            }
+
+            $class = self::ShowRouteModels[$type] ?? null;
+
+            if ($class === null) {
+                continue;
+            }
+
+            $found = $class::query()->whereKey($ids)->get()->keyBy(fn (Model $record): int => (int) $record->getKey())->all();
+
+            foreach ($ids as $id) {
+                $this->preloaded[$class][$id] = $found[$id] ?? null;
+            }
+        }
+    }
+
+    /**
+     * The types whose page is a show route bound to the record itself.
+     *
+     * @var array<string, class-string<Model>>
+     */
+    private const array ShowRouteModels = [
+        'task' => Task::class,
+        'proposal_location' => ProposalLocation::class,
+        'program' => Program::class,
+        'annual_plan' => AnnualPlan::class,
+        'strategy' => Strategy::class,
+        'proposal' => Proposal::class,
+        'report' => Report::class,
+        'monthly_report' => MonthlyReport::class,
+        'donor' => Donor::class,
+        'donor_proposal' => DonorProposal::class,
+        'report_template' => ReportTemplate::class,
+    ];
+
     public function urlFor(UserNotification $notification): ?string
     {
         $link = $notification->data['link'] ?? [];
@@ -63,10 +139,9 @@ final class SubjectLinks
     {
         return match ($type) {
             'task' => $this->showRoute('tasks.show', Task::class, $id),
-            // Y-16 (D-93): the page is the row's. A notification stored before
-            // the backfill still names the project, which ProjectSuccessor
-            // answers with the row that took it over (D-94); Y-18 freezes
-            // those in `project_redirects`.
+            // Y-16 (D-93): the page is the row's. Anything still naming a
+            // project is answered by the row frozen in `project_redirects`
+            // (Y-18, D-94).
             'proposal_location' => $this->showRoute('projects.show', ProposalLocation::class, $id),
             'project' => $this->successorRoute($id),
             'program' => $this->showRoute('programs.show', Program::class, $id),
@@ -77,11 +152,12 @@ final class SubjectLinks
             'monthly_report' => $this->showRoute('monthly-reports.show', MonthlyReport::class, $id),
             'donor' => $this->showRoute('donors.show', Donor::class, $id),
             'donor_proposal' => $this->showRoute('funding-agreements.show', DonorProposal::class, $id),
+            'report_template' => $this->showRoute('report-templates.show', ReportTemplate::class, $id),
             'donor_report' => $this->donorReportRoute($id),
             'risk' => route('risks.index'),
-            'indicator' => route('indicators.index', ['inspect' => $id]),
+            'indicator' => $this->frameworkRoute(Indicator::query()->with('result.proposal')->find($id)),
             'library_indicator' => route('indicator-library.index', ['entry' => $id]),
-            'plan_indicator' => route('targets.index'),
+            'plan_indicator' => $this->frameworkRoute(PlanIndicator::query()->with('indicator.result.proposal')->find($id)?->indicator),
             'result' => route('results.index'),
             'transfer' => route('transfers.index'),
             'account' => route('admin.accounts.index'),
@@ -91,6 +167,21 @@ final class SubjectLinks
             'supervision' => route('admin.users.index', ['tab' => 'supervision']),
             default => app(ModuleRegistry::class)->subjectLinkSourceFor($type)?->routeFor($type, $id),
         };
+    }
+
+    public function frameworkRoute(?Indicator $indicator): ?string
+    {
+        $result = $indicator?->result;
+
+        if ($result === null) {
+            return null;
+        }
+
+        if ($result->proposal !== null) {
+            return route('proposals.show', ['proposal' => $result->proposal, 'ptab' => 'logframe']);
+        }
+
+        return route('results.index', ['program' => $result->program_id ?? 'none']).'#framework-result-'.$result->id;
     }
 
     /**
@@ -134,18 +225,18 @@ final class SubjectLinks
      */
     private function showRoute(string $routeName, string $modelClass, int $id): ?string
     {
-        $record = $modelClass::query()->find($id);
+        $record = array_key_exists($id, $this->preloaded[$modelClass] ?? []) ? $this->preloaded[$modelClass][$id] : $modelClass::query()->find($id);
 
         return $record === null ? null : route($routeName, $record);
     }
 
     /**
-     * The page of the row that took a project over (Y-16, D-94), for a
-     * notification or activity stored before the backfill re-pointed it.
+     * The page of the row that took a project over (D-94, frozen in
+     * `project_redirects` by Y-18).
      */
     private function successorRoute(int $projectId): ?string
     {
-        $row = app(ProjectSuccessor::class)->rowFor($projectId);
+        $row = array_key_exists($projectId, $this->successors) ? $this->successors[$projectId] : app(ProjectRedirects::class)->rowFor($projectId);
 
         return $row === null ? null : route('projects.show', $row);
     }

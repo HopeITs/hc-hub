@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr\Support\Leave;
 
 use Modules\Hr\Enums\LeaveRequestStatus;
+use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveRequest;
 
 /**
@@ -82,6 +83,29 @@ final class LeaveFormat
         $text = implode(__('hr_leave.units.and'), $parts);
 
         return $negative ? '−'.$text : $text;
+    }
+
+    /**
+     * A balance figure for the employee's own cards. A contract under the
+     * 2027 rules keeps half days and minutes, so it is shown as it is: "17½
+     * days" when exactly half a working day is left over, otherwise days,
+     * hours and minutes, never below zero (R7, R13). Older balances keep
+     * rounded().
+     */
+    public static function forBalance(LeaveBalance $balance, float $hours, ?float $hoursPerDay): string
+    {
+        if (! $balance->usesNewRules()) {
+            return self::rounded($hours, $hoursPerDay);
+        }
+
+        $hours = max(0.0, round($hours, 2));
+        [$days, $rest] = LeaveRequestPricing::splitDays($hours, $hoursPerDay);
+
+        if ($hoursPerDay && $rest > 0 && abs($rest - $hoursPerDay / 2) < 0.01) {
+            return trans_choice('hr_leave.units.days_half', (int) $days, ['count' => DayFigure::format($days + 0.5)]);
+        }
+
+        return self::hours($hours, $hoursPerDay);
     }
 
     /** How long a stored request is (its snapshot, else the legacy rule). */

@@ -56,6 +56,13 @@
                     <livewire:hr.chat.header-button />
                 @endif
 
+                @if ($showsInbox && $user?->can('use', \Modules\Hr\Models\MessageTemplate::class))
+                    {{-- Ready-made emails from any page (hc-hr's header envelope). --}}
+                    <button type="button" class="dk-iconbtn dk-tip" x-on:click="Livewire.dispatch('announcement-compose')" aria-label="{{ __('hr_messages.announcements.title') }}" data-tip="{{ __('hr_messages.announcements.title') }}" data-announcement-open>
+                        <flux:icon.envelope variant="outline" class="size-5" />
+                    </button>
+                @endif
+
                 @if ($showsInbox)
                     <livewire:notifications.bell />
                 @endif
@@ -75,6 +82,14 @@
                             <flux:icon.book-open variant="outline" class="dk-menu-ic" />
                             <span class="dk-menu-t"><strong>{{ __('navigation.guideline') }}</strong><small>{{ __('navigation.help_guideline_hint') }}</small></span>
                             <flux:icon.arrow-up-right variant="micro" class="dk-menu-ext dk-flip" />
+                        </a>
+                        <button type="button" role="menuitem" x-on:click="close(); window.dispatchEvent(new CustomEvent('help-open'))" data-help-open>
+                            <flux:icon.question-mark-circle variant="outline" class="dk-menu-ic" />
+                            <span class="dk-menu-t"><strong>{{ __('help.panel.open') }}</strong><small>{{ __('navigation.help_page_hint') }}</small></span>
+                        </button>
+                        <a role="menuitem" href="{{ route('hr.feedback.index') }}" wire:navigate x-on:click="close()" data-send-feedback>
+                            <flux:icon.chat-bubble-bottom-center-text variant="outline" class="dk-menu-ic" />
+                            <span class="dk-menu-t"><strong>{{ __('navigation.send_feedback') }}</strong><small>{{ __('navigation.help_feedback_hint') }}</small></span>
                         </a>
                         <a role="menuitem" href="{{ $reportUrl }}" target="_blank" rel="noopener noreferrer" x-on:click="close()" data-report-bug>
                             <flux:icon.bug-ant variant="outline" class="dk-menu-ic" />

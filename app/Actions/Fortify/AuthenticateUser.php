@@ -155,6 +155,14 @@ class AuthenticateUser
             ]);
         }
 
+        // A temporary password HR handed over lapses unused (TemporaryPassword):
+        // HR issues a new one from the employee's page.
+        if ($user->must_change_password && ! $user->temporary_password_expires_at?->isFuture()) {
+            throw ValidationException::withMessages([
+                'password' => [trans('auth.temporary_password_expired')],
+            ]);
+        }
+
         RateLimiter::clear($backoffKey);
         BackoffThrottle::clear($backoffKey);
 

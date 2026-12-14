@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tracking;
 
+use App\Models\Activity;
 use App\Support\Modules\ModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,32 +17,18 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
-use Modules\Tracking\Console\Commands\BackfillActivityStatusRows;
 use Modules\Tracking\Console\Commands\BackfillIndicatorRows;
-use Modules\Tracking\Console\Commands\BackfillMealCoveragePlaces;
 use Modules\Tracking\Console\Commands\BackfillMonthlyReports;
-use Modules\Tracking\Console\Commands\BackfillPlanIndicatorRows;
-use Modules\Tracking\Console\Commands\BackfillPlanUpdateRows;
-use Modules\Tracking\Console\Commands\BackfillProjectMembers;
-use Modules\Tracking\Console\Commands\BackfillRiskRows;
-use Modules\Tracking\Console\Commands\BackfillScheduleOverrideRows;
-use Modules\Tracking\Console\Commands\BackfillScheduleRows;
-use Modules\Tracking\Console\Commands\BackfillStoredSubjects;
-use Modules\Tracking\Console\Commands\BackfillTaskRows;
 use Modules\Tracking\Console\Commands\EnsureAnnualPlans2026;
 use Modules\Tracking\Console\Commands\ImportProgramFramework;
 use Modules\Tracking\Console\Commands\ImportStrategyPillars;
-use Modules\Tracking\Console\Commands\PlaceBackfillPlanIndicators;
-use Modules\Tracking\Console\Commands\PlaceBackfillReportTemplates;
 use Modules\Tracking\Console\Commands\PrefillActiveReportTemplates;
 use Modules\Tracking\Console\Commands\PrepareMonthlyReports;
-use Modules\Tracking\Console\Commands\ProjectsRetireAudit;
 use Modules\Tracking\Console\Commands\RemindAnnualPlanUpdates;
 use Modules\Tracking\Console\Commands\RemindProposalOwners;
 use Modules\Tracking\Console\Commands\ScanPlanMilestones;
 use Modules\Tracking\Console\Commands\SeedIndicatorLibrary;
 use Modules\Tracking\Console\Commands\SendMonthlyDigest;
-use Modules\Tracking\Console\Commands\TemplateBackfillMonthlyReports;
 use Modules\Tracking\Console\TrackingSchedule;
 use Modules\Tracking\Enums\DonorAttribution;
 use Modules\Tracking\Events\FundingAgreementRecorded;
@@ -54,21 +41,32 @@ use Modules\Tracking\Listeners\PrefillReportTemplates;
 use Modules\Tracking\Listeners\RebaseProposalPlanOnApproval;
 use Modules\Tracking\Listeners\ShiftActivitySchedulesOnApproval;
 use Modules\Tracking\Models\AnnualPlan;
+use Modules\Tracking\Models\Donor;
+use Modules\Tracking\Models\DonorProposal;
+use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\IndicatorProgress;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\MealCoverageAssignment;
+use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
+use Modules\Tracking\Models\ReportTemplate;
+use Modules\Tracking\Models\ReportTemplateFiller;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\StrategicPillar;
 use Modules\Tracking\Models\Strategy;
+use Modules\Tracking\Models\Supervision;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TaskAssignee;
 use Modules\Tracking\Observers\ProgramObserver;
 use Modules\Tracking\Policies\ProgramPolicy;
+use Modules\Tracking\Support\ApprovalFollowUp;
 use Modules\Tracking\Support\EmployeeProjectsTab;
 use Modules\Tracking\Support\Metrics\TrackingMetrics;
+use Modules\Tracking\Support\MonthlyReportPreparers;
 use Modules\Tracking\Support\ProjectMembersTimelineSource;
+use Modules\Tracking\Support\Reporting\ActiveReports;
 use Modules\Tracking\Support\ReviewWorkItems;
 use Modules\Tracking\Support\SupervisionMap;
 
@@ -88,6 +86,8 @@ class TrackingServiceProvider extends ServiceProvider
     {
         // One instance per request or job, so queue workers never hold stale values.
         $this->app->scoped(SupervisionMap::class);
+        $this->app->scoped(ApprovalFollowUp::class);
+        $this->app->scoped(MonthlyReportPreparers::class);
     }
 
     public function boot(): void
@@ -105,6 +105,7 @@ class TrackingServiceProvider extends ServiceProvider
         $this->registerListeners();
         $this->registerEmployeeRelations();
         $this->registerCoreRelations();
+        $this->forgetActiveReportsOnChange();
 
         $this->app->make(ModuleRegistry::class)->addEmployeeTabs(EmployeeProjectsTab::class);
         $this->app->make(ModuleRegistry::class)->addTimeline(ProjectMembersTimelineSource::class);
@@ -113,32 +114,18 @@ class TrackingServiceProvider extends ServiceProvider
         $this->app->make(ModuleRegistry::class)->addWorkItems(ReviewWorkItems::class);
 
         $this->commands([
-            BackfillActivityStatusRows::class,
             BackfillIndicatorRows::class,
-            BackfillMealCoveragePlaces::class,
             BackfillMonthlyReports::class,
-            BackfillProjectMembers::class,
-            BackfillPlanIndicatorRows::class,
-            BackfillPlanUpdateRows::class,
-            BackfillRiskRows::class,
-            BackfillScheduleOverrideRows::class,
-            BackfillScheduleRows::class,
-            BackfillStoredSubjects::class,
-            BackfillTaskRows::class,
             EnsureAnnualPlans2026::class,
             ImportProgramFramework::class,
             ImportStrategyPillars::class,
-            PlaceBackfillPlanIndicators::class,
-            PlaceBackfillReportTemplates::class,
             PrefillActiveReportTemplates::class,
             PrepareMonthlyReports::class,
-            ProjectsRetireAudit::class,
             RemindAnnualPlanUpdates::class,
             RemindProposalOwners::class,
             ScanPlanMilestones::class,
             SeedIndicatorLibrary::class,
             SendMonthlyDigest::class,
-            TemplateBackfillMonthlyReports::class,
         ]);
 
         if (! $this->app->routesAreCached()) {
@@ -150,6 +137,38 @@ class TrackingServiceProvider extends ServiceProvider
      * The listeners event discovery used to find in app/Listeners, registered
      * the same way discovery registers them (Class@method).
      */
+    /**
+     * The Report Tracker keeps each viewer's rows for a few minutes
+     * (ActiveReports); a change to any record they are read from forgets them.
+     */
+    protected function forgetActiveReportsOnChange(): void
+    {
+        $models = [
+            MonthlyReport::class,
+            DonorReport::class,
+            ReportTemplate::class,
+            ProposalLocation::class,
+            Proposal::class,
+            DonorProposal::class,
+            Donor::class,
+            MealCoverageAssignment::class,
+            ReportTemplateFiller::class,
+            Supervision::class,
+            Program::class,
+        ];
+
+        foreach ($models as $model) {
+            $model::saved(fn () => ActiveReports::forget());
+            $model::deleted(fn () => ActiveReports::forget());
+        }
+
+        Activity::created(function (Activity $activity): void {
+            if (in_array($activity->event, ['user.role_changed', 'user.permissions_changed', 'role.permissions_changed', 'notification_settings.meal_manager_changed'], true)) {
+                ActiveReports::forget();
+            }
+        });
+    }
+
     protected function registerListeners(): void
     {
         Event::listen(FundingAgreementRecorded::class, GenerateExpectedTransfersOnAgreementRecorded::class.'@handle');
@@ -168,7 +187,6 @@ class TrackingServiceProvider extends ServiceProvider
     protected function registerEmployeeRelations(): void
     {
         Employee::resolveRelationUsing('managedAnnualPlans', fn (Employee $employee): HasMany => $employee->hasMany(AnnualPlan::class, 'manager_id'));
-        Employee::resolveRelationUsing('projects', fn (Employee $employee): HasMany => $employee->hasMany(Project::class, 'owner_employee_id'));
         Employee::resolveRelationUsing('locations', fn (Employee $employee): HasMany => $employee->hasMany(ProposalLocation::class, 'responsible_employee_id'));
         ProjectMember::resolveRelationUsing('employee', fn (ProjectMember $member): BelongsTo => $member->belongsTo(Employee::class, 'employee_id', 'id', 'employee'));
         ProposalLocation::resolveRelationUsing('responsible', fn (ProposalLocation $location): BelongsTo => $location->belongsTo(Employee::class, 'responsible_employee_id', 'id', 'responsible'));
@@ -188,7 +206,6 @@ class TrackingServiceProvider extends ServiceProvider
 
         Program::resolveRelationUsing('strategy', fn (Program $program): BelongsTo => $program->belongsTo(Strategy::class, 'strategy_id', 'id', 'strategy'));
         Program::resolveRelationUsing('pillar', fn (Program $program): BelongsTo => $program->belongsTo(StrategicPillar::class, 'strategic_pillar_id', 'id', 'pillar'));
-        Program::resolveRelationUsing('projects', fn (Program $program): HasMany => $program->hasMany(Project::class));
         Program::resolveRelationUsing('locations', fn (Program $program): HasMany => $program->hasMany(ProposalLocation::class));
         Program::resolveRelationUsing('annualPlans', fn (Program $program): HasMany => $program->hasMany(AnnualPlan::class));
         Program::resolveRelationUsing('results', fn (Program $program): HasMany => $program->hasMany(Result::class)->programFramework());

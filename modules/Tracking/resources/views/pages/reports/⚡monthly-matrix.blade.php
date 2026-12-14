@@ -311,6 +311,14 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
                     <span wire:loading.remove wire:target="exportCsv">{{ __('reports.matrix.export_csv') }}</span>
                     <span wire:loading wire:target="exportCsv">{{ __('reports.matrix.exporting') }}</span>
                 </x-button>
+                <x-button variant="outline" icon="table-cells" wire:click="exportExcel" wire:loading.attr="disabled" wire:target="exportExcel" data-test="export-excel">
+                    <span wire:loading.remove wire:target="exportExcel">{{ __('reports.matrix.export_excel') }}</span>
+                    <span wire:loading wire:target="exportExcel">{{ __('reports.matrix.exporting') }}</span>
+                </x-button>
+                <x-button variant="outline" icon="document-text" wire:click="exportPdf" wire:loading.attr="disabled" wire:target="exportPdf" data-test="export-pdf">
+                    <span wire:loading.remove wire:target="exportPdf">{{ __('reports.matrix.export_pdf') }}</span>
+                    <span wire:loading wire:target="exportPdf">{{ __('reports.matrix.exporting') }}</span>
+                </x-button>
             </span>
         </x-slot:actions>
 
@@ -354,8 +362,11 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         @include('tracking::pages.reports._monthly-matrix-toolbar')
         @include('tracking::pages.reports._monthly-matrix-empty', ['emptyIcon' => 'table-cells', 'emptyHeading' => __('reports.matrix.no_matching_indicators')])
     @else
+        @include('tracking::pages.reports._monthly-matrix-summary')
+        @include('tracking::pages.reports._monthly-matrix-beneficiaries')
         @include('tracking::pages.reports._monthly-matrix-toolbar')
         @include('tracking::pages.reports._monthly-matrix-cards')
+        <p class="mm-pooled-note" data-matrix-pooled-note>{{ __('reports.matrix.pooled_note') }}</p>
     @endif
     {{-- Loading recipe (x-ui.skeleton): after the delay a skeleton covers the stale table. --}}
     <div class="hidden" wire:loading.delay.class.remove="hidden" wire:target="proposal,donor,center,city,program,indicator,pillar,from,to,year,mine,view,group,search,tab,pwd,focus,thisYear,wholeGrant,toggleMine,setFocus,groupBy,clearFilters,gotoPage,nextPage,previousPage">

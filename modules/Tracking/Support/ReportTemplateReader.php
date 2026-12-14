@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Modules\Tracking\Actions\ReportTemplates\ConfirmReportTemplate;
 use Modules\Tracking\Enums\DenominatorBasis;
 use Modules\Tracking\Enums\IndicatorCollector;
+use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\LineSchedule;
 use Modules\Tracking\Enums\NarrativeQuestionFrequency;
 use Modules\Tracking\Enums\ProposalStatus;
@@ -18,7 +19,6 @@ use Modules\Tracking\Enums\ReportTemplateStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivitySchedule;
 use Modules\Tracking\Models\AnnualPlan;
-use Modules\Tracking\Models\EvidenceType;
 use Modules\Tracking\Models\MonthlyReportAnswer;
 use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\Proposal;
@@ -46,7 +46,7 @@ final class ReportTemplateReader
     /**
      * @return array{
      *     template: array{id: int, status: ReportTemplateStatus, pendingCount: int, confirmableCount: int, lineCount: int, proposals: list<array{id: int, name: string, number: string|null}>},
-     *     groups: list<array{key: string, title: string, code: string|null, lines: list<array{id: int, name: string, code: string|null, target: string|null, status: ReportTemplateLineStatus, schedule: LineSchedule, scheduleLabel: string, scheduleMonths: list<int>, onceAfterMonths: int|null, enteredBy: IndicatorCollector, evidence: list<string>, evidenceTypeIds: list<int>, window: string, fixedDenominator: int|null, updatedAt: string, unlinked: bool, needsMonths: bool, missingFixedDenominator: bool, confirmable: bool}>, unlinkedTargets: list<array{id: int, name: string, code: string|null, target: string|null}>}>,
+     *     groups: list<array{key: string, title: string, code: string|null, lines: list<array{id: int, name: string, code: string|null, target: string|null, status: ReportTemplateLineStatus, schedule: LineSchedule, scheduleLabel: string, scheduleMonths: list<int>, onceAfterMonths: int|null, enteredBy: IndicatorCollector, window: string, fixedDenominator: int|null, denominatorBasis: DenominatorBasis|null, denominatorLabel: string|null, updatedAt: string, unlinked: bool, needsMonths: bool, missingFixedDenominator: bool, missingDenominatorBasis: bool, confirmable: bool}>, unlinkedTargets: list<array{id: int, name: string, code: string|null, target: string|null}>}>,
      *     questions: list<array{id: int, text: string, textAr: string, textEn: string|null, frequency: NarrativeQuestionFrequency, isActive: bool, fromBank: bool, hasAnswers: bool, position: int, updatedAt: string}>
      * }|null
      */
@@ -59,8 +59,7 @@ final class ReportTemplateReader
                 'lines' => fn ($query) => $query->orderBy('id'),
                 'lines.planIndicator:id,source_type,source_id,indicator_id,target',
                 'lines.planIndicator.indicator:id,name,code,library_indicator_id',
-                'lines.planIndicator.indicator.libraryIndicator:id,code,name_ar,name_en,frequency,denominator_basis',
-                'lines.evidenceTypes' => fn ($query) => $query->select(['evidence_types.id', 'evidence_types.name_ar', 'evidence_types.name_en'])->ordered(),
+                'lines.planIndicator.indicator.libraryIndicator:id,code,name_ar,name_en,frequency,measure,denominator_basis,denominator_label',
                 'questions' => fn ($query) => $query->ordered()->select('report_template_questions.*')->addSelect([
                     'has_answers' => MonthlyReportAnswer::query()
                         ->selectRaw('1')
@@ -205,39 +204,42 @@ final class ReportTemplateReader
 
     /**
      * The donor-approved proposal targets of this template's proposals that
-     * cover its place (or, for a template that still carries a project, that
-     * project's), whose indicator has no library link and no line yet: "Link
-     * it to the library first".
+     * cover its place, whose indicator has no library link and no line yet:
+     * "Link it to the library first".
      *
      * @return Collection<int, PlanIndicator>
      */
     private function unlinkedTargets(ReportTemplate $template): Collection
     {
         $targets = PlanIndicator::query()
-            ->select(['plan_indicators.id', 'plan_indicators.source_type', 'plan_indicators.source_id', 'plan_indicators.project_id', 'plan_indicators.indicator_id', 'plan_indicators.target'])
+            // The place columns are read by targetCoversPlace() below.
+            ->select(['plan_indicators.id', 'plan_indicators.source_type', 'plan_indicators.source_id', 'plan_indicators.indicator_id', 'plan_indicators.target',
+                'plan_indicators.city_id', 'plan_indicators.program_id', 'plan_indicators.center_id', 'plan_indicators.city_wide', 'plan_indicators.all_centers'])
             ->with('indicator:id,name,code,proposal_location_id')
             ->where('plan_indicators.source_type', 'proposal')
-            ->whereNotNull('plan_indicators.project_id')
-            ->when($template->project_id !== null, fn ($query) => $query->where('plan_indicators.project_id', $template->project_id))
+            ->whereNotNull('plan_indicators.proposal_location_id')
             ->whereIn('plan_indicators.source_id', Proposal::query()
                 ->select('id')
-                ->when($template->project_id === null, fn ($query) => $query->whereIn('id', $template->proposals->modelKeys()))
+                ->whereIn('id', $template->proposals->modelKeys())
                 ->whereIn('status', array_map(fn (ProposalStatus $status): string => $status->value, ProposalStatus::approvedByDonor())))
             ->whereIn('plan_indicators.indicator_id', fn ($query) => $query->select('id')->from('indicators')->whereNull('library_indicator_id'))
             ->whereNotIn('plan_indicators.id', $template->lines->pluck('plan_indicator_id')->all())
             ->orderBy('plan_indicators.id')
             ->get();
 
-        if ($template->project_id === null) {
-            $place = $template->place();
-            $targets = $targets->filter(fn (PlanIndicator $target): bool => $this->places->targetCoversPlace($target, $place));
-        }
+        // A template whose centre is not set (D-82) covers the targets of its
+        // city and program, as MonthlyReportPreparers reads such a place; it
+        // reached them through its legacy project until Y-18 dropped
+        // `report_templates.project_id`.
+        $place = $template->place();
 
-        return $targets->values()->toBase();
+        return $targets->filter(fn (PlanIndicator $target): bool => $place->isUnset()
+            ? (int) $target->city_id === $place->cityId && (int) $target->program_id === $place->programId
+            : $this->places->targetCoversPlace($target, $place))->values()->toBase();
     }
 
     /**
-     * @return array{id: int, name: string, code: string|null, target: string|null, status: ReportTemplateLineStatus, schedule: LineSchedule, scheduleLabel: string, scheduleMonths: list<int>, onceAfterMonths: int|null, enteredBy: IndicatorCollector, evidence: list<string>, evidenceTypeIds: list<int>, window: string, fixedDenominator: int|null, updatedAt: string, unlinked: bool, needsMonths: bool, missingFixedDenominator: bool, confirmable: bool}
+     * @return array{id: int, name: string, code: string|null, target: string|null, status: ReportTemplateLineStatus, schedule: LineSchedule, scheduleLabel: string, scheduleMonths: list<int>, onceAfterMonths: int|null, enteredBy: IndicatorCollector, window: string, fixedDenominator: int|null, denominatorBasis: DenominatorBasis|null, denominatorLabel: string|null, updatedAt: string, unlinked: bool, needsMonths: bool, missingFixedDenominator: bool, missingDenominatorBasis: bool, confirmable: bool}
      */
     private function lineItem(ReportTemplateLine $line): array
     {
@@ -261,14 +263,16 @@ final class ReportTemplateReader
             'scheduleMonths' => $months,
             'onceAfterMonths' => $line->once_after_months,
             'enteredBy' => $line->entered_by,
-            'evidence' => array_values($line->evidenceTypes->map(fn (EvidenceType $type): string => $type->localizedName())->all()),
-            'evidenceTypeIds' => array_values($line->evidenceTypes->map(fn (EvidenceType $type): int => $type->id)->all()),
             'window' => $this->window($line),
             'fixedDenominator' => $line->fixed_denominator,
+            'denominatorBasis' => $library?->denominator_basis,
+            'denominatorLabel' => $library?->denominator_label,
             'updatedAt' => (string) $line->updated_at?->toDateTimeString(),
             'unlinked' => $unlinked,
             'needsMonths' => $needsMonths,
             'missingFixedDenominator' => $library?->denominator_basis === DenominatorBasis::Fixed && $line->fixed_denominator === null,
+            // A percentage with no basis has nothing to divide by: the center could never report it.
+            'missingDenominatorBasis' => $library?->measure === IndicatorMeasure::Percentage && $library->denominator_basis === null,
             'confirmable' => $line->status === ReportTemplateLineStatus::Pending && ! $unlinked && ! $needsMonths,
         ];
     }

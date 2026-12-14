@@ -24,7 +24,6 @@ use Modules\Tracking\Support\PlanCalendar;
  *   proposal calendar (no location). One running in some governorates
  *   writes a calendar for each of the plan's location rows in them (Y-15,
  *   D-93), and none for the proposal, so rows elsewhere see no month at all.
- *   Each row's `project_id` is still written until Y-18.
  */
 final class SyncActivitySchedules
 {
@@ -58,7 +57,6 @@ final class SyncActivitySchedules
                         ActivitySchedule::query()->create([
                             'result_id' => $item->result_id,
                             'proposal_location_id' => $location?->id,
-                            'project_id' => $location?->project_id,
                             'month' => $month.'-01',
                             'weeks' => $weeks,
                         ]);
@@ -121,7 +119,7 @@ final class SyncActivitySchedules
         return array_values($plan->proposal->locations()
             ->where('program_id', $plan->program_id)
             ->orderBy('id')
-            ->get(['id', 'proposal_id', 'city_id', 'project_id'])
+            ->get(['id', 'proposal_id', 'city_id'])
             ->all());
     }
 }

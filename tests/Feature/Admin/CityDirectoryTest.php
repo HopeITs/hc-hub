@@ -7,7 +7,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\MealCoverageAssignment;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ReportTemplate;
 
 test('guests are redirected from the city directory', function () {
@@ -63,7 +62,9 @@ test('each city shows how many projects run in it', function () {
     $aleppo = insertHrCity('Aleppo');
     insertHrCity('Homs');
     // Y-16 (D-93): the city directory counts the places that run in a city.
-    Project::factory(2)->create(['city_id' => $aleppo])->each(fn ($project) => rowFor($project));
+    foreach (range(1, 2) as $ignored) {
+        placeRowFrom(['city_id' => $aleppo], 'active');
+    }
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -92,8 +93,8 @@ test('the summary strip reports the portfolio footprint independent of the searc
     $aleppo = insertHrCity('Aleppo');
     insertHrCity('Homs');
     insertHrCity('Tartus', 'طرطوس', isActive: false);
-    rowFor(Project::factory()->active()->create(['city_id' => $aleppo, 'target_beneficiaries' => 500]));
-    rowFor(Project::factory()->closed()->create(['city_id' => $aleppo, 'target_beneficiaries' => 300]));
+    placeRowFrom(['city_id' => $aleppo, 'target_beneficiaries' => 500], 'active');
+    placeRowFrom(['city_id' => $aleppo, 'target_beneficiaries' => 300], 'closed');
 
     $component = Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -129,8 +130,10 @@ test('the directory filters by active status', function () {
 test('the directory sorts cities by project count', function () {
     $aleppo = insertHrCity('Aleppo');
     $homs = insertHrCity('Homs');
-    Project::factory(3)->create(['city_id' => $aleppo]);
-    Project::factory(1)->create(['city_id' => $homs]);
+    foreach (range(1, 3) as $ignored) {
+        placeRowFrom(['city_id' => $aleppo], 'active');
+    }
+    placeRowFrom(['city_id' => $homs], 'active');
 
     $component = Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -228,7 +231,7 @@ test('the place officers section shows direct and inherited officers and searche
 
 test('the meal manager assigns a governorate officer through the modal', function () {
     $aleppo = insertHrCity('Aleppo');
-    $officer = insertHrEmployee(firstNameEn: 'Nour', lastNameEn: 'Ali');
+    $officer = tap(insertHrEmployee(firstNameEn: 'Nour', lastNameEn: 'Ali'), fn (int $id) => userWithRole('MEAL', $id));
 
     Livewire::actingAs(mealManager())
         ->test('tracking::admin.cities')
@@ -247,8 +250,8 @@ test('the meal manager assigns a governorate officer through the modal', functio
 
 test('the meal manager assigns and reassigns a place officer through the modal', function () {
     $place = cityCoverageTemplate(insertHrCity('Aleppo'), 'Wells Of Hope')->place();
-    $officer = insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Haddad');
-    $next = insertHrEmployee(firstNameEn: 'Nour', lastNameEn: 'Ali');
+    $officer = tap(insertHrEmployee(firstNameEn: 'Lina', lastNameEn: 'Haddad'), fn (int $id) => userWithRole('MEAL', $id));
+    $next = tap(insertHrEmployee(firstNameEn: 'Nour', lastNameEn: 'Ali'), fn (int $id) => userWithRole('MEAL', $id));
 
     Livewire::actingAs(mealManager())
         ->test('tracking::admin.cities')
@@ -279,12 +282,14 @@ test('the modal refuses an employee inactive in hr and warns about a city inacti
     expect(DB::table('meal_coverages')->count())->toBe(0);
 });
 
-test('the officer picker excludes inactive HR records and warns about the current inactive officer', function () {
+test('the officer picker offers only active people who can approve reports and warns about the current inactive officer', function () {
     $place = cityCoverageTemplate(insertHrCity('Aleppo'), 'Wells Of Hope')->place();
     $manager = mealManager();
     $current = insertHrEmployee(firstNameEn: 'Former', lastNameEn: 'Officer', isActive: false);
     $inactive = insertHrEmployee(firstNameEn: 'Other', lastNameEn: 'Inactive', isActive: false);
-    $eligible = insertHrEmployee(firstNameEn: 'Eligible', lastNameEn: 'Officer');
+    $eligible = tap(insertHrEmployee(firstNameEn: 'Eligible', lastNameEn: 'Officer'), fn (int $id) => userWithRole('MEAL', $id));
+    $cannotApprove = tap(insertHrEmployee(firstNameEn: 'Center', lastNameEn: 'Manager'), fn (int $id) => userWithRole('Managers', $id));
+    $withoutAccount = insertHrEmployee(firstNameEn: 'No', lastNameEn: 'Account');
     Activity::withoutRecording(fn () => MealCoverageAssignment::factory()->forPlace($place)->create(['employee_id' => $current]));
 
     Livewire::actingAs($manager)
@@ -294,6 +299,8 @@ test('the officer picker excludes inactive HR records and warns about the curren
         ->assertSee('Former Officer · '.__('cities.responsible_inactive'))
         ->assertDontSeeHtml('data-option-value="'.$current.'"')
         ->assertDontSeeHtml('data-option-value="'.$inactive.'"')
+        ->assertDontSeeHtml('data-option-value="'.$cannotApprove.'"')
+        ->assertDontSeeHtml('data-option-value="'.$withoutAccount.'"')
         ->assertSeeHtml('data-option-value="'.$eligible.'"')
         ->set('mealEmployeeId', (string) $eligible)
         ->call('saveMealCoverage')
@@ -308,7 +315,7 @@ test('without the meal manager slot the assign controls are hidden and the actio
     $employeeId = insertHrEmployee();
     holdMealManagerSlot();
     $user = userWithRole('MEAL', $employeeId);
-    Project::factory()->create(['city_id' => $aleppo]);
+    placeRowFrom(['city_id' => $aleppo], 'active');
     $fresh = fn () => Livewire::actingAs($user)->test('tracking::admin.cities')->set('view', 'grid');
 
     $fresh()->assertDontSeeHtml('data-test="assign-meal-officer-');
@@ -352,7 +359,9 @@ test('meal coverage adds a flat number of queries however many cities and projec
         $cover();
     }
 
-    $render(); // new programs expire the remembered program names; this render reads them once
+    // The new programs drop the remembered program names (Program::namesById), one reload that is not per city.
+    $render();
+
     expect($render())->toBe($few);
 });
 
@@ -370,7 +379,7 @@ test('meal coverage adds a flat number of queries however many cities and projec
 
 test('the beneficiary figure is the target, formatted, never "reached"', function () {
     $aleppo = insertHrCity('Aleppo');
-    rowFor(Project::factory()->active()->create(['city_id' => $aleppo, 'target_beneficiaries' => 65750]));
+    placeRowFrom(['city_id' => $aleppo, 'target_beneficiaries' => 65750], 'active');
 
     Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -382,8 +391,10 @@ test('the beneficiary figure is the target, formatted, never "reached"', functio
 test('projects whose city HR does not list are counted apart and shown, not lost', function () {
     $aleppo = insertHrCity('Aleppo');
     $missingCityId = $aleppo + 100;
-    rowFor(Project::factory()->active()->create(['city_id' => $aleppo]));
-    Schema::withoutForeignKeyConstraints(fn () => Project::factory()->active()->count(2)->create(['city_id' => $missingCityId])->each(fn (Project $project) => rowFor($project)));
+    placeRowFrom(['city_id' => $aleppo], 'active');
+    foreach (range(1, 2) as $ignored) {
+        placeRowFrom(['city_id' => $missingCityId], 'active');
+    }
 
     $component = Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::admin.cities')
@@ -431,4 +442,37 @@ test('the card badge is one word with the full HR meaning as its tooltip, so the
         ->assertSeeHtml('title="'.__('cities.hr_closed').'"')
         ->assertSeeText(__('cities.hr_closed_short'))
         ->assertSeeHtml('class="text-base font-bold break-words');
+});
+
+test('a Super Admin assigns officers, and others are told who can', function () {
+    $aleppo = insertHrCity('Aleppo');
+    holdMealManagerSlot(insertHrEmployee(firstNameEn: 'Rami', lastNameEn: 'Osman'));
+    placeRowFrom(['city_id' => $aleppo], 'active');
+    $admin = userWithRole('Super Admin', insertHrEmployee());
+
+    Livewire::actingAs($admin)->test('tracking::admin.cities')->set('view', 'grid')
+        ->assertSeeHtml('data-test="assign-meal-officer-city-'.$aleppo.'"')
+        ->call('openMealModal', 'city', $aleppo)
+        ->set('mealEmployeeId', (string) tap(insertHrEmployee(), fn (int $id) => userWithRole('MEAL', $id)))
+        ->call('saveMealCoverage')
+        ->assertHasNoErrors();
+
+    expect(DB::table('meal_coverages')->where('city_id', $aleppo)->count())->toBe(1);
+
+    Livewire::actingAs(userWithRole('MEAL', insertHrEmployee()))->test('tracking::admin.cities')
+        ->assertSeeHtml('data-meal-manager-only')
+        ->assertSee(__('cities.meal_manager_only', ['name' => 'Rami Osman']))
+        ->assertDontSeeHtml('data-test="assign-meal-officer-');
+});
+
+test('while the MEAL Manager seat is vacant any MEAL user assigns officers and the page says so', function () {
+    $aleppo = insertHrCity('Aleppo');
+    placeRowFrom(['city_id' => $aleppo], 'active');
+
+    Livewire::actingAs(userWithRole('MEAL', insertHrEmployee()))->test('tracking::admin.cities')->set('view', 'grid')
+        ->assertSeeHtml('data-meal-manager-vacant')
+        ->assertSeeHtml('data-test="assign-meal-officer-city-'.$aleppo.'"');
+
+    Livewire::actingAs(userWithRole('Team Member', insertHrEmployee()))->test('tracking::admin.cities')->set('view', 'grid')
+        ->assertDontSeeHtml('data-test="assign-meal-officer-');
 });

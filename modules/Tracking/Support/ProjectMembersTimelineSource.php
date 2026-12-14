@@ -41,13 +41,13 @@ final class ProjectMembersTimelineSource implements TimelineSource
     {
         $entries = [];
 
-        foreach (ProjectMember::query()->where('employee_id', $employeeId)->with('project:id,name,slug')->get() as $membership) {
-            if ($membership->project === null) {
+        foreach (ProjectMember::query()->where('employee_id', $employeeId)->with(['location:id,slug,proposal_id', 'location.proposal:id,name'])->get() as $membership) {
+            if ($membership->location === null) {
                 continue;
             }
 
-            $detail = $membership->project->name.' · '.$membership->role->label();
-            $href = route('projects.show', $membership->project);
+            $detail = $membership->location->headline().' · '.$membership->role->label();
+            $href = route('projects.show', $membership->location);
 
             $entries[] = [
                 'date' => $membership->starts_on === null ? null : CarbonImmutable::parse($membership->starts_on),

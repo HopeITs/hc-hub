@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Support\Leave;
 
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Modules\Hr\Enums\Gender;
 use Modules\Hr\Enums\LeaveRequestStatus;
@@ -52,6 +53,12 @@ class LeaveEligibility
 
     public const REASON_MATERNITY_TAKEN = 'maternity-taken';
 
+    /** Annual leave once the termination notice date has come (2027 rules R12). */
+    public const REASON_ANNUAL_NOTICE_SUBMITTED = 'annual-notice-submitted';
+
+    /** Annual leave that would run past the termination notice date. */
+    public const REASON_ANNUAL_NOTICE_PERIOD = 'annual-notice-period';
+
     /**
      * The employee's active-contract balances they may request now, with the
      * leave type loaded, in leave-type order.
@@ -86,6 +93,10 @@ class LeaveEligibility
         // Read the stored row, never a value the caller may have changed.
         $balance = $balances->first(fn (LeaveBalance $own) => $own->getKey() === $balance->getKey());
 
+        if (($reason = $this->annualNoticeReason($balance)) !== null) {
+            return $reason;
+        }
+
         if ($this->remainingHours($balance) <= self::EPSILON) {
             return self::REASON_NO_BALANCE;
         }
@@ -111,9 +122,35 @@ class LeaveEligibility
     }
 
     /**
+     * Why annual leave is refused under a termination notice, or null: none
+     * once the notice date has come, and none that would end past it.
+     */
+    public function annualNoticeReason(LeaveBalance $balance, ?CarbonInterface $endsOn = null): ?string
+    {
+        if ((int) $balance->type_id !== LeaveTypeCases::Annual) {
+            return null;
+        }
+
+        $notice = $balance->contract?->leave_notice_at;
+
+        if ($notice === null) {
+            return null;
+        }
+
+        if (today()->greaterThanOrEqualTo($notice)) {
+            return self::REASON_ANNUAL_NOTICE_SUBMITTED;
+        }
+
+        return $endsOn !== null && $endsOn->copy()->startOfDay()->greaterThan($notice)
+            ? self::REASON_ANNUAL_NOTICE_PERIOD
+            : null;
+    }
+
+    /**
      * Remaining hours on a balance: the pricing service's "available"
      * (eligible-to-date − used for annual, deserved − used otherwise).
-     * Negative when more was used than is eligible; callers treat ≤ 0 as none.
+     * Annual leave has no debt when usage exceeds the entitlement; another
+     * type may go negative, and callers treat ≤ 0 as none.
      */
     public function remainingHours(LeaveBalance $balance): float
     {
@@ -121,7 +158,9 @@ class LeaveEligibility
             ? LeaveRequestPricing::eligibleAnnualHours($balance)
             : (float) ($balance->deserved ?? 0);
 
-        return round($base - (float) ($balance->used ?? 0), 2);
+        $remaining = round($base - (float) ($balance->used ?? 0), 2);
+
+        return (int) $balance->type_id === LeaveTypeCases::Annual ? max(0.0, $remaining) : $remaining;
     }
 
     /** True once the employee has an Accepted request on a balance of $typeId, on any contract. */

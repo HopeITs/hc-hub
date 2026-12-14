@@ -55,7 +55,5 @@
         </flux:menu>
     </flux:dropdown>
 
-    @once
-        <livewire:hr::message-templates.announcements />
-    @endonce
+    {{-- The composer itself is mounted once in the app frame (layouts/app/sidebar). --}}
 @endif

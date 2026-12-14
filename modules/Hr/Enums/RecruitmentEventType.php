@@ -69,6 +69,9 @@ enum RecruitmentEventType: int
     /** M3: somebody with a say added a note to the request. */
     case CommentAdded = 25;
 
+    /** The approver of an open step left their seat; the step went to whoever holds it now. */
+    case StepReassigned = 26;
+
     /**
      * @return array<string, mixed>
      */
@@ -100,6 +103,7 @@ enum RecruitmentEventType: int
             self::ExternalConfirmationRecorded->value => ['text' => ['en' => 'External confirmation recorded', 'ar' => 'سُجّل تأكيد خارجي'], 'color' => 'secondary-light'],
             self::NotifiedPartiesInformed->value => ['text' => ['en' => 'Accounts and HR Syria informed', 'ar' => 'أُعلم المحاسبون وHR سوريا'], 'color' => 'secondary-light'],
             self::CommentAdded->value => ['text' => ['en' => 'Note added', 'ar' => 'أُضيفت ملاحظة'], 'color' => 'secondary-light'],
+            self::StepReassigned->value => ['text' => ['en' => 'Step handed to the new holder', 'ar' => 'انتقلت الخطوة إلى شاغل المنصب الجديد'], 'color' => 'secondary-light'],
             default => ['text' => ['en' => 'Unknown', 'ar' => 'غير معروف'], 'color' => 'secondary-light'],
         };
 

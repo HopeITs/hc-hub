@@ -22,7 +22,6 @@ use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
@@ -241,7 +240,6 @@ function extTemplateLine(ProposalLocation $place, string $to, ?ReportTemplateLin
 
         if ($template === null) {
             $template = ReportTemplate::factory()->confirmed()->create([
-                'project_id' => null,
                 'city_id' => $place->city_id,
                 'program_id' => $place->program_id,
                 'center_id' => $place->centerIds()[0] ?? null,

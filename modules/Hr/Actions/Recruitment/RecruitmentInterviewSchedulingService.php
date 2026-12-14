@@ -11,7 +11,6 @@ use Modules\Core\Models\User;
 use Modules\Hr\Enums\RecruitmentApplicationStatus as ApplicationStatus;
 use Modules\Hr\Enums\RecruitmentInterviewLocationType as Location;
 use Modules\Hr\Enums\RecruitmentInterviewStatus as Status;
-use Modules\Hr\Enums\RecruitmentInterviewType as Type;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentInterviewNotice as Notice;
@@ -118,92 +117,37 @@ class RecruitmentInterviewSchedulingService
     }
 
     /**
-     * @param  array{type?: mixed, startsAt?: mixed, duration?: mixed, locationType?: mixed, locationValue?: mixed, meetingUrl?: mixed, participants?: mixed, requiredParticipants?: mixed}  $input
+     * Schedules a new interview. Refused while the application has an M7
+     * tie-break draft waiting: that draft is the round's interview, and is
+     * scheduled through scheduleDraft() instead.
+     *
+     * @param  array{objective?: mixed, startsAt?: mixed, duration?: mixed, locationType?: mixed, locationValue?: mixed, meetingUrl?: mixed, participants?: mixed}  $input
      */
     public function schedule(User $actor, RecruitmentApplication $application, array $input, bool $notifyCandidate = true): RecruitmentInterview
     {
-        Gate::forUser($actor)->authorize('schedule', [RecruitmentInterview::class, $application]);
+        return $this->place($actor, $application, null, $input, $notifyCandidate);
+    }
 
-        $details = $this->validateDetails($input);
-        $participants = $this->validateParticipants($input['participants'] ?? [], []);
-        $required = array_key_exists('requiredParticipants', $input)
-            ? $this->validateRequiredParticipants($actor, $application, $input['requiredParticipants'])
-            : [];
-        $participants = $this->withRequiredParticipants($participants, $required);
-        $notices = [];
-
-        $interview = DB::transaction(function () use ($actor, $application, $details, $participants, $required, $notifyCandidate, &$notices): RecruitmentInterview {
-            $locked = $this->lockApplication($application);
-            $this->assertSchedulable($locked);
-            $this->assertSlotAvailable($locked, $details, array_keys($participants));
-
-            $interview = RecruitmentInterview::query()->forceCreate([
-                'application_id' => $locked->getKey(),
-                'interview_type' => $details['type'],
-                'status' => Status::Scheduled,
-                'scheduled_at' => $details['starts'],
-                'ends_at' => $details['ends'],
-                'timezone' => $this->timezone(),
-                'location_type' => $details['location_type'],
-                'location_value' => $details['location_value'],
-                'meeting_url' => $details['meeting_url'],
-                'slot_set_at' => now(),
-                'created_by_user_id' => $actor->getKey(),
-                'updated_by_user_id' => $actor->getKey(),
-            ]);
-
-            foreach ($participants as $userId => $role) {
-                $interview->participants()->forceCreate([
-                    'user_id' => $userId,
-                    'role' => $role,
-                    'notification_status' => Participant::NOTIFICATION_PENDING,
-                    'added_by_user_id' => $actor->getKey(),
-                ]);
-            }
-
-            $this->syncRequiredParticipants($interview, $required);
-
-            if ($locked->status !== ApplicationStatus::InterviewScheduled) {
-                $this->statuses->applyInterviewTransition($actor, $locked, ApplicationStatus::InterviewScheduled);
-            }
-
-            // Any date may be chosen, a past one included (recording an
-            // interview already held); the candidate is invited only to a
-            // slot still ahead.
-            if ($notifyCandidate && $details['starts']->isFuture()) {
-                $notices[] = $this->notices->prepare($actor, $interview, Notice::KIND_SCHEDULED);
-            }
-
-            $this->activity->log(
-                'recruitment_interview.scheduled',
-                subject: $interview,
-                causer: $actor,
-                properties: [
-                    'application_id' => $locked->getKey(),
-                    'type' => $details['type'],
-                    'scheduled_at' => $details['starts']->toIso8601String(),
-                    'ends_at' => $details['ends']->toIso8601String(),
-                    'location_type' => $details['location_type'],
-                    'participant_ids' => array_keys($participants),
-                    'candidate_notified' => ($notices[0] ?? null) !== null,
-                    'role' => Access::myRole($actor),
-                ],
-                logName: self::AUDIT_LOG,
-            );
-
-            return $interview;
-        });
-
-        $this->notices->dispatchAfterCommit($notices);
-        DB::afterCommit(fn () => $this->notifier->notify($interview, array_keys($participants), ParticipantNotice::SCHEDULED));
-
-        return $interview;
+    /**
+     * Gives an M7 tie-break draft (AwaitingScheduling) its slot, place and
+     * panel: the same checks, records and invitations as schedule() for a new
+     * interview, on the draft's own row — its number and tie-break round stay.
+     * It is not a reschedule: no history row, nothing about an earlier slot.
+     *
+     * The draft is locked and must still be awaiting scheduling, so a second
+     * confirm (another tab, a double click) is refused and sends nothing.
+     *
+     * @param  array{objective?: mixed, startsAt?: mixed, duration?: mixed, locationType?: mixed, locationValue?: mixed, meetingUrl?: mixed, participants?: mixed}  $input
+     */
+    public function scheduleDraft(User $actor, RecruitmentInterview $draft, array $input, bool $notifyCandidate = true): RecruitmentInterview
+    {
+        return $this->place($actor, $draft->application()->firstOrFail(), $draft, $input, $notifyCandidate);
     }
 
     /**
      * Edits an open interview. A change of time or place is a reschedule: it
      * needs a reason, moves the status to Rescheduled, and is kept in the
-     * history. Type and participant changes are recorded in the activity log.
+     * history. Objective and participant changes are recorded in the activity log.
      *
      * $expectedStatus / $expectedStartsAt are what the user was looking at;
      * if someone else changed the interview since, this refuses.
@@ -253,6 +197,7 @@ class RecruitmentInterviewSchedulingService
                 ? $this->validateRequiredParticipants($actor, $application, $input['requiredParticipants'], $locked)
                 : [];
             $participants = $this->withRequiredParticipants($participants, $required);
+            $this->assertTieBreakPanel($application, $participants);
             $this->assertSlotAvailable($application, $details, array_keys($participants), $locked->getKey());
 
             $changes = [];
@@ -315,9 +260,11 @@ class RecruitmentInterviewSchedulingService
                 );
             }
 
-            if ($details['type'] !== $locked->interview_type) {
-                $changes['type'] = ['from' => $locked->interview_type, 'to' => $details['type']];
-                $locked->interview_type = $details['type'];
+            // The interview's number never changes; only what it is for can.
+            // A caller that does not send an objective (a pure reschedule) keeps it.
+            if (array_key_exists('objective', $input) && $details['objective'] !== $locked->objective) {
+                $changes['objective'] = ['from' => $locked->objective, 'to' => $details['objective']];
+                $locked->objective = $details['objective'];
             }
 
             [$added, $removed, $roleChanged] = $this->syncParticipants($actor, $locked, $existing, $participants);
@@ -394,10 +341,14 @@ class RecruitmentInterviewSchedulingService
 
         $notices = [];
         $participantIds = [];
+        $wasDraft = false;
 
-        $interview = DB::transaction(function () use ($actor, $interview, $expectedStatus, $expectedStartsAt, $reasonCode, $note, $notifyCandidate, &$notices, &$participantIds): RecruitmentInterview {
+        $interview = DB::transaction(function () use ($actor, $interview, $expectedStatus, $expectedStartsAt, $reasonCode, $note, $notifyCandidate, &$notices, &$participantIds, &$wasDraft): RecruitmentInterview {
             $application = $this->lockApplication($interview->application()->firstOrFail());
-            $locked = $this->lockInterview($interview, $expectedStatus, $expectedStartsAt);
+            $locked = $this->lockInterview($interview, $expectedStatus, $expectedStartsAt, allowDraft: true);
+            // A tie-break draft was never announced to anyone, so its
+            // cancellation is not announced either.
+            $wasDraft = $locked->isAwaitingScheduling();
 
             $this->close($locked, Status::Cancelled, $actor, [
                 'cancelled_at' => now(),
@@ -407,7 +358,7 @@ class RecruitmentInterviewSchedulingService
             ]);
 
             // An email about an interview already past would only confuse.
-            if ($notifyCandidate && $locked->scheduled_at->isFuture()) {
+            if (! $wasDraft && $notifyCandidate && $locked->scheduled_at?->isFuture()) {
                 $notices[] = $this->notices->prepare($actor, $locked, Notice::KIND_CANCELLED);
             }
 
@@ -422,17 +373,22 @@ class RecruitmentInterviewSchedulingService
                     'reason_code' => $reasonCode,
                     'candidate_notified' => $notices !== [] && $notices[0] !== null,
                     'role' => Access::myRole($actor),
-                ],
+                ] + ($wasDraft ? ['tie_break_draft' => true] : []),
                 logName: self::AUDIT_LOG,
             );
 
-            $participantIds = $locked->currentParticipants()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+            $participantIds = $wasDraft ? [] : $locked->currentParticipants()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
 
             return $locked;
         });
 
+        if ($wasDraft) {
+            return $interview;
+        }
+
         $this->notices->dispatchAfterCommit($notices);
         DB::afterCommit(fn () => $this->notifier->notify($interview, $participantIds, ParticipantNotice::CANCELLED));
+        DB::afterCommit(fn () => app(RecruitmentAutomaticSelectionService::class)->check($interview, $actor));
 
         return $interview;
     }
@@ -482,6 +438,8 @@ class RecruitmentInterviewSchedulingService
                 DB::afterCommit(fn () => $this->notifier->notify($locked, $reviewerIds, ParticipantNotice::EVALUATION_OPEN));
             }
 
+            DB::afterCommit(fn () => app(RecruitmentAutomaticSelectionService::class)->check($locked, $actor));
+
             $this->activity->log(
                 'recruitment_interview.'.$outcome,
                 subject: $locked,
@@ -504,9 +462,10 @@ class RecruitmentInterviewSchedulingService
      */
     public function closeForApplication(RecruitmentApplication $application): void
     {
+        // Tie-break drafts too: never announced, so cancelled without a word.
         $open = RecruitmentInterview::query()
             ->where('application_id', $application->getKey())
-            ->open()
+            ->whereIn('status', [...Status::open(), Status::AwaitingScheduling])
             ->lockForUpdate()
             ->get();
 
@@ -517,6 +476,7 @@ class RecruitmentInterviewSchedulingService
         $actor = auth()->user();
 
         foreach ($open as $interview) {
+            $wasDraft = $interview->isAwaitingScheduling();
             $this->close($interview, Status::Cancelled, $actor, [
                 'cancelled_at' => now(),
                 'cancelled_by_user_id' => $actor?->getKey(),
@@ -532,28 +492,40 @@ class RecruitmentInterviewSchedulingService
                     'reason_code' => self::REASON_APPLICATION_CLOSED,
                     'application_status' => $application->status,
                     'candidate_notified' => false,
-                ],
+                ] + ($wasDraft ? ['tie_break_draft' => true] : []),
                 logName: self::AUDIT_LOG,
             );
+
+            if ($wasDraft) {
+                continue;
+            }
 
             $userIds = $interview->currentParticipants()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
 
             // Participants hear about it only once the status change commits.
             DB::afterCommit(fn () => $this->notifier->notify($interview, $userIds, ParticipantNotice::CANCELLED));
         }
+
+        $lastCancelled = $open->last();
+        $triggeredBy = $actor ?? $lastCancelled->creator;
+        if ($triggeredBy !== null) {
+            DB::afterCommit(fn () => app(RecruitmentAutomaticSelectionService::class)->check($lastCancelled, $triggeredBy));
+        }
     }
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{type: string, starts: Carbon, ends: Carbon, location_type: string, location_value: ?string, meeting_url: ?string}
+     * @return array{objective: ?string, starts: Carbon, ends: Carbon, location_type: string, location_value: ?string, meeting_url: ?string}
      */
     public function validateDetails(array $input): array
     {
         $errors = [];
 
-        $type = is_string($input['type'] ?? null) ? $input['type'] : '';
-        if (! in_array($type, Type::values(), true)) {
-            $errors['type'] = __('hr_recruitment.applicant_ui.interviews.errors.type_required');
+        // Optional: a preset key or HR's own words. It does not decide the number.
+        $objective = is_scalar($input['objective'] ?? null) ? (trim((string) $input['objective']) ?: null) : null;
+        $maxObjective = (int) RecruitmentConfig::get('recruitment.interviews.objective_max_length', 120);
+        if ($objective !== null && mb_strlen($objective) > $maxObjective) {
+            $errors['objective'] = __('hr_recruitment.applicant_ui.interviews.errors.objective_too_long', ['max' => $maxObjective]);
         }
 
         $starts = $this->parseLocal($input['startsAt'] ?? null);
@@ -593,7 +565,7 @@ class RecruitmentInterviewSchedulingService
         }
 
         return [
-            'type' => $type,
+            'objective' => $objective,
             'starts' => $starts,
             'ends' => $starts->copy()->addMinutes($duration),
             'location_type' => $locationType,
@@ -699,6 +671,107 @@ class RecruitmentInterviewSchedulingService
         }
 
         return null;
+    }
+
+    /** schedule() and scheduleDraft(): a new row, or the draft's row filled in. */
+    private function place(User $actor, RecruitmentApplication $application, ?RecruitmentInterview $draft, array $input, bool $notifyCandidate): RecruitmentInterview
+    {
+        Gate::forUser($actor)->authorize('schedule', [RecruitmentInterview::class, $application]);
+
+        $details = $this->validateDetails($input);
+        $participants = $this->validateParticipants($input['participants'] ?? [], []);
+        $required = array_key_exists('requiredParticipants', $input)
+            ? $this->validateRequiredParticipants($actor, $application, $input['requiredParticipants'], $draft)
+            : [];
+        $participants = $this->withRequiredParticipants($participants, $required);
+        $notices = [];
+
+        $interview = DB::transaction(function () use ($actor, $application, $draft, $details, $participants, $required, $notifyCandidate, &$notices): RecruitmentInterview {
+            $locked = $this->lockApplication($application);
+            $lockedDraft = $draft === null ? null : $this->lockDraft($draft, $locked);
+            $this->assertSchedulable($locked);
+
+            if ($lockedDraft === null && RecruitmentInterview::query()
+                ->where('application_id', $locked->getKey())->awaitingScheduling()->exists()) {
+                throw ValidationException::withMessages(['interview' => __('hr_recruitment.applicant_ui.interviews.errors.draft_pending')]);
+            }
+
+            $this->assertTieBreakPanel($locked, $participants);
+            $this->assertSlotAvailable($locked, $details, array_keys($participants), $lockedDraft?->getKey());
+
+            $slot = [
+                'objective' => $details['objective'],
+                'status' => Status::Scheduled,
+                'scheduled_at' => $details['starts'],
+                'ends_at' => $details['ends'],
+                'timezone' => $this->timezone(),
+                'location_type' => $details['location_type'],
+                'location_value' => $details['location_value'],
+                'meeting_url' => $details['meeting_url'],
+                'slot_set_at' => now(),
+                'updated_by_user_id' => $actor->getKey(),
+            ];
+
+            if ($lockedDraft !== null) {
+                // The number and the tie-break round were fixed when the draft was made.
+                $lockedDraft->forceFill($slot)->save();
+                $interview = $lockedDraft;
+            } else {
+                $interview = RecruitmentInterview::query()->forceCreate([
+                    'application_id' => $locked->getKey(),
+                    // Under the application's row lock, so no one else is numbering it now.
+                    'interview_number' => RecruitmentInterview::nextNumberFor($locked->getKey()),
+                    'created_by_user_id' => $actor->getKey(),
+                ] + $slot);
+            }
+
+            foreach ($participants as $userId => $role) {
+                $interview->participants()->forceCreate([
+                    'user_id' => $userId,
+                    'role' => $role,
+                    'notification_status' => Participant::NOTIFICATION_PENDING,
+                    'added_by_user_id' => $actor->getKey(),
+                ]);
+            }
+
+            $this->syncRequiredParticipants($interview, $required);
+
+            if ($locked->status !== ApplicationStatus::InterviewScheduled) {
+                $this->statuses->applyInterviewTransition($actor, $locked, ApplicationStatus::InterviewScheduled);
+            }
+
+            // Any date may be chosen, a past one included (recording an
+            // interview already held); the candidate is invited only to a
+            // slot still ahead.
+            if ($notifyCandidate && $details['starts']->isFuture()) {
+                $notices[] = $this->notices->prepare($actor, $interview, Notice::KIND_SCHEDULED);
+            }
+
+            $this->activity->log(
+                'recruitment_interview.scheduled',
+                subject: $interview,
+                causer: $actor,
+                properties: [
+                    'application_id' => $locked->getKey(),
+                    'interview_number' => $interview->interview_number,
+                    'objective' => $details['objective'],
+                    'scheduled_at' => $details['starts']->toIso8601String(),
+                    'ends_at' => $details['ends']->toIso8601String(),
+                    'location_type' => $details['location_type'],
+                    'participant_ids' => array_keys($participants),
+                    'candidate_notified' => ($notices[0] ?? null) !== null,
+                    'role' => Access::myRole($actor),
+                ] + ($lockedDraft === null ? [] : ['tie_break_round' => $interview->tie_break_round]),
+                logName: self::AUDIT_LOG,
+            );
+
+            return $interview;
+        });
+
+        $this->notices->dispatchAfterCommit($notices);
+        DB::afterCommit(fn () => $this->notifier->notify($interview, array_keys($participants), ParticipantNotice::SCHEDULED));
+
+        return $interview;
     }
 
     /**
@@ -851,12 +924,25 @@ class RecruitmentInterviewSchedulingService
         return RecruitmentApplication::query()->whereKey($application->getKey())->lockForUpdate()->firstOrFail();
     }
 
-    private function lockInterview(RecruitmentInterview $interview, string $expectedStatus, string $expectedStartsAt): RecruitmentInterview
+    /**
+     * A tie-break draft has no start: its expected start is ''. Only cancel()
+     * takes a draft ($allowDraft); editing it or recording its outcome is
+     * refused — it is scheduled through scheduleDraft() first.
+     */
+    private function lockInterview(RecruitmentInterview $interview, string $expectedStatus, string $expectedStartsAt, bool $allowDraft = false): RecruitmentInterview
     {
         $locked = RecruitmentInterview::query()->whereKey($interview->getKey())->lockForUpdate()->firstOrFail();
 
-        if ($locked->status !== $expectedStatus || $locked->scheduled_at->toIso8601String() !== $expectedStartsAt) {
+        if ($locked->status !== $expectedStatus || ($locked->scheduled_at?->toIso8601String() ?? '') !== $expectedStartsAt) {
             throw ValidationException::withMessages(['interview' => __('hr_recruitment.applicant_ui.interviews.errors.stale')]);
+        }
+
+        if ($locked->isAwaitingScheduling()) {
+            if ($allowDraft) {
+                return $locked;
+            }
+
+            throw ValidationException::withMessages(['interview' => __('hr_recruitment.applicant_ui.interviews.errors.draft_not_editable')]);
         }
 
         if (! $locked->isOpen()) {
@@ -864,6 +950,39 @@ class RecruitmentInterviewSchedulingService
         }
 
         return $locked;
+    }
+
+    /** The draft being scheduled, locked; refused once it is no longer awaiting scheduling. */
+    private function lockDraft(RecruitmentInterview $draft, RecruitmentApplication $application): RecruitmentInterview
+    {
+        $locked = RecruitmentInterview::query()->whereKey($draft->getKey())->lockForUpdate()->firstOrFail();
+
+        if ((int) $locked->application_id !== (int) $application->getKey()) {
+            throw ValidationException::withMessages(['interview' => __('hr_recruitment.applicant_ui.interviews.errors.not_allowed')]);
+        }
+
+        if (! $locked->isAwaitingScheduling()) {
+            throw ValidationException::withMessages(['interview' => __('hr_recruitment.applicant_ui.interviews.errors.draft_already_scheduled')]);
+        }
+
+        return $locked;
+    }
+
+    /** @param array<int, string> $participants */
+    private function assertTieBreakPanel(RecruitmentApplication $application, array $participants): void
+    {
+        $tie = $application->vacancy()->first()?->automatic_selection_tie['candidates'] ?? null;
+        if ($tie === null) {
+            return;
+        }
+
+        if (! isset($tie[$application->id])) {
+            throw ValidationException::withMessages(['participants' => __('hr_recruitment.automatic_selection.tied_candidates_only')]);
+        }
+
+        if (! in_array(count(array_intersect($participants, (array) RecruitmentConfig::get('recruitment.evaluations.reviewer_roles', []))), [2, 3], true)) {
+            throw ValidationException::withMessages(['participants' => __('hr_recruitment.automatic_selection.panel_required')]);
+        }
     }
 
     private function assertSchedulable(RecruitmentApplication $locked): void

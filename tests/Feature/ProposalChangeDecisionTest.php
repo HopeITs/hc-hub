@@ -16,7 +16,6 @@ use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalChangeRequestStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Events\ProposalChangeDecided;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalChangeRequest;
 

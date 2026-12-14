@@ -11,7 +11,6 @@ use Modules\Tracking\Livewire\Concerns\Projects\ArchivesProjects;
 use Modules\Tracking\Livewire\Concerns\Projects\ManagesProjectAssignment;
 use Modules\Tracking\Livewire\Concerns\Projects\ManagesProjectFiles;
 use Modules\Tracking\Livewire\Concerns\Projects\ManagesProjectForm;
-use Modules\Tracking\Livewire\Concerns\Projects\ManagesReportTemplate;
 use Modules\Tracking\Livewire\Concerns\Projects\ReadsProjectDelivery;
 use Modules\Tracking\Livewire\Concerns\Projects\ReadsProjectFunding;
 use Modules\Tracking\Livewire\Concerns\Projects\ReadsProjectStory;
@@ -33,7 +32,6 @@ abstract class ProjectsShowPageHost extends Component
         ManagesProjectAssignment::refreshFromInbox insteadof ManagesProjectForm;
     }
     use ManagesProjectFiles;
-    use ManagesReportTemplate;
     use ReadsProjectDelivery;
     use ReadsProjectFunding;
     use ReadsProjectStory;

@@ -29,7 +29,6 @@ test('every applicants filter names what it filters when empty', function (strin
         'all_tags' => 'applicant_ui.tags.title',
         'all_flag_types' => 'applicant_ui.flags.type',
         'all_flag_categories' => 'applicant_ui.flags.category',
-        'all_endorsements' => 'applicant_ui.endorsement.groups_label',
         'all_evaluations' => 'applicant_ui.dashboard.evaluation_filter',
     ];
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Actions\ReportTemplates;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -11,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\TemplatePlacementStatus;
 use Modules\Tracking\Models\PlanIndicator;
+use Modules\Tracking\Models\ProgramTemplate;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\ReportTemplatePlacement;
@@ -22,16 +24,23 @@ final class JoinReportTemplate
 {
     public function __construct(private ReportTemplatePrefiller $prefiller, private PlaceBridge $places) {}
 
-    /** @param list<int> $planIndicatorIds */
-    public function handle(Proposal $proposal, ReportTemplate $template, array $planIndicatorIds, string $expectedStatus = 'pending'): ReportTemplate
+    /**
+     * `$from` (the joined template's own program template when null) only
+     * sets who enters the lines added; the joined template keeps its own
+     * questions and program template.
+     *
+     * @param  list<int>  $planIndicatorIds
+     */
+    public function handle(Proposal $proposal, ReportTemplate $template, array $planIndicatorIds, string $expectedStatus = 'pending', ?ProgramTemplate $from = null): ReportTemplate
     {
         Gate::authorize('report-templates.manage');
 
-        return DB::transaction(function () use ($proposal, $template, $planIndicatorIds, $expectedStatus): ReportTemplate {
+        return DB::transaction(function () use ($proposal, $template, $planIndicatorIds, $expectedStatus, $from): ReportTemplate {
             Program::query()->whereKey($template->program_id)->lockForUpdate()->firstOrFail();
             $proposal = Proposal::query()->whereKey($proposal->id)->lockForUpdate()->firstOrFail();
             $place = $template->place();
-            $placement = ReportTemplatePlacement::query()->where('proposal_id', $proposal->id)->atPlace($place)->lockForUpdate()->firstOrFail();
+            $placement = $this->prefiller->lockedPlacementForDecision($proposal, $place)
+                ?? throw (new ModelNotFoundException)->setModel(ReportTemplatePlacement::class);
             Gate::authorize('manage', $placement);
             $template = ReportTemplate::query()->whereKey($template->id)->lockForUpdate()->firstOrFail();
 
@@ -63,7 +72,7 @@ final class JoinReportTemplate
             }
 
             $template->proposals()->syncWithoutDetaching([$proposal->id => ['joined_at' => now(), 'joined_by' => Auth::id()]]);
-            $this->prefiller->addPlacementLines($template, array_intersect_key($planned, array_flip($wanted)));
+            $this->prefiller->addPlacementLines($template, $this->prefiller->withEnteredBy(array_intersect_key($planned, array_flip($wanted)), $from ?? $template->programTemplate));
             $placement->forceFill(['status' => TemplatePlacementStatus::Joined, 'report_template_id' => $template->id, 'decided_at' => now(), 'decided_by' => Auth::id()])->save();
 
             return $template;

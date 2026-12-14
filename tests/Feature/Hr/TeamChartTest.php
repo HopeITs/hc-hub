@@ -54,3 +54,20 @@ test('the canvas carries its zoom, fit and expand controls', function () {
         ->assertSee(__('hr_positions.team.collapse_all'))
         ->assertSee(__('hr_positions.team.compact_view'));
 });
+
+test('a card carries a message button beside the link to the profile, never on your own card', function () {
+    $chart = fn () => Livewire::actingAs($this->viewer)->test('hr::positions.team');
+
+    config(['chat.enabled' => false]);
+    $chart()->assertDontSeeHtml('data-chat-with="'.$this->person->id.'"');
+
+    config(['chat.enabled' => true]);
+    $holder = User::factory()->create(['employee_id' => $this->person->id]);
+    $chart()->assertSeeHtml('data-chat-with="'.$this->person->id.'"')
+        ->assertSeeHtml(e(route('hr.employees.show', 'layla.haddad')));
+
+    $holder->givePermissionTo('positions.view');
+    Livewire::actingAs($holder->fresh())->test('hr::positions.team')
+        ->assertSee('Layla')
+        ->assertDontSeeHtml('data-chat-with="'.$this->person->id.'"');
+});

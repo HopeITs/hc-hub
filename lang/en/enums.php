@@ -55,6 +55,23 @@ return [
         'monthly' => 'Monthly',
         'quarter_end' => 'Quarter end',
     ],
+    'extra_field_type' => [
+        'number' => 'Number',
+        'short_text' => 'Short text',
+        'long_text' => 'Long text',
+        'date' => 'Date',
+        'yes_no' => 'Yes / No',
+        'choice' => 'Choice',
+    ],
+    'question_responder' => [
+        'center' => 'The center',
+        'meal' => 'The MEAL officer',
+    ],
+    'template_change_request_status' => [
+        'open' => 'Open',
+        'done' => 'Done',
+        'declined' => 'Declined',
+    ],
     'report_template_status' => [
         'pending' => 'Pending',
         'confirmed' => 'Confirmed',
@@ -94,6 +111,9 @@ return [
         'credential' => 'Certificate',
         'archive_file' => 'Archive file',
         'news_image' => 'News picture',
+        'signed_timesheet' => 'Signed timesheet',
+        'signed_amendment' => 'Signed contract amendment',
+        'recruitment_file' => 'Recruitment file',
         'media_request_brief' => 'Media request brief',
         'media_request_draft' => 'Media request draft',
         'media_request_result' => 'Media request result',
@@ -112,7 +132,6 @@ return [
     'active_report_type' => [
         'monthly' => 'Monthly report',
         'donor' => 'Donor report',
-        'report' => 'Report',
     ],
     'donor_report_state' => [
         'due' => 'To submit',

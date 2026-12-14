@@ -8,7 +8,6 @@ use Modules\Tracking\Actions\Tasks\ChangeTaskStatus;
 use Modules\Tracking\Actions\Tasks\CompleteTask;
 use Modules\Tracking\Enums\DependencyType;
 use Modules\Tracking\Enums\TaskStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ScheduleDependency;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TaskAttachment;
@@ -110,7 +109,7 @@ test('done waits for open subtasks, open predecessors and required evidence', fu
     $subtask->forceFill(['status' => TaskStatus::Done])->save();
     $before = workflowTask($me, [$me->employee_id], ['title' => 'Buy pipes']);
     ScheduleDependency::query()->create([
-        'project_id' => Project::factory()->create()->id,
+        'proposal_location_id' => placeRow()->id,
         'predecessor_type' => 'task', 'predecessor_id' => $before->id,
         'successor_type' => 'task', 'successor_id' => $task->id,
         'type' => DependencyType::FinishToStart, 'lag_days' => 0,

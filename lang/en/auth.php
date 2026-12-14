@@ -14,6 +14,7 @@ return [
     */
 
     'failed' => 'Please check your credentials.',
+    'temporary_password_expired' => 'This temporary password has expired. Ask HR for a new one.',
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
     'confirm_throttle' => 'Too many password attempts. Please try again in :seconds seconds.',

@@ -12,7 +12,6 @@ use Modules\Tracking\Actions\MonthlyReports\SaveMonthlyReportActivities;
 use Modules\Tracking\Actions\MonthlyReports\SaveMonthlyReportAnswers;
 use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\MonthlyReportAnswer;
 
 /**
  * Activities this month and the narrative answers of monthly-reports/show
@@ -47,7 +46,8 @@ trait EditsMonthlyReportActivities
     /**
      * Save the activity row whose field just changed. Livewire sends the
      * whole array (no key) when several fields changed in one request, so
-     * then every row is saved.
+     * then every row is saved; a row left entirely blank that has no saved
+     * entry is skipped (saveActivityEntry), so no empty entry appears.
      */
     public function updatedActivityEntries(mixed $value, ?string $key = null): void
     {
@@ -67,6 +67,12 @@ trait EditsMonthlyReportActivities
 
         foreach (['status', 'reason', 'started_on', 'completed_on', 'executed_on', 'note'] as $field) {
             $entry[$field] = self::filledText($state[$field] ?? null);
+        }
+
+        $blank = array_filter($entry, fn (mixed $value, string $field): bool => $field !== 'result_id' && $value !== null, ARRAY_FILTER_USE_BOTH) === [];
+
+        if ($blank && $this->report->activityEntries->firstWhere('result_id', $resultId) === null) {
+            return;
         }
 
         try {
@@ -95,23 +101,28 @@ trait EditsMonthlyReportActivities
      */
     public function updatedAnswers(mixed $value, ?string $key = null): void
     {
-        $questionIds = $key === null ? array_keys($this->answers) : [explode('.', $key)[0]];
+        $slotKeys = $key === null ? array_keys($this->answers) : [explode('.', $key)[0]];
 
-        foreach ($questionIds as $questionId) {
-            $this->saveAnswer((int) $questionId);
+        foreach ($slotKeys as $slotKey) {
+            $this->saveAnswer((string) $slotKey);
         }
     }
 
-    protected function saveAnswer(int $questionId): void
+    /**
+     * Save one answer by its slot key: the question id, with `-{proposal id}`
+     * for a quarter-end question (SaveMonthlyReportAnswers::slotKey()).
+     */
+    protected function saveAnswer(string $slotKey): void
     {
-        $this->forgetErrorsUnder('answers.'.$questionId);
+        $this->forgetErrorsUnder('answers.'.$slotKey);
+        [$questionId, $proposalId] = SaveMonthlyReportAnswers::parseSlotKey($slotKey);
 
         try {
             app(SaveMonthlyReportAnswers::class)->handle($this->report, $this->renderedStatus(), [
-                ['question_id' => $questionId, 'answer' => self::filledText($this->answers[$questionId] ?? null)],
+                ['question_id' => $questionId, 'proposal_id' => $proposalId, 'answer' => self::filledText($this->answers[$slotKey] ?? null)],
             ]);
         } catch (ValidationException $exception) {
-            $this->showNarrativeErrors($exception->errors(), 'answers.0.answer', 'answers.'.$questionId);
+            $this->showNarrativeErrors($exception->errors(), 'answers.0.answer', 'answers.'.$slotKey);
 
             return;
         } catch (AuthorizationException) {
@@ -119,7 +130,7 @@ trait EditsMonthlyReportActivities
 
             return;
         } catch (ModelNotFoundException) {
-            unset($this->answers[$questionId]);
+            unset($this->answers[$slotKey]);
 
             return;
         }
@@ -145,13 +156,12 @@ trait EditsMonthlyReportActivities
             ];
         }
 
-        $stored = $this->report->answers->keyBy('report_template_question_id');
         $this->answers = [];
 
-        foreach ($this->questions as $question) {
-            /** @var MonthlyReportAnswer|null $answer */
-            $answer = $stored->get($question->id);
-            $this->answers[$question->id] = $answer->answer ?? '';
+        foreach ($this->narrativeBlocks as $block) {
+            if ($block['editable']) {
+                $this->answers[$block['key']] = $block['answer'] ?? '';
+            }
         }
     }
 
@@ -183,10 +193,19 @@ trait EditsMonthlyReportActivities
      */
     protected function refuseNarrativeSave(): void
     {
+        $this->refuseSave();
+        $this->seedNarrative();
+    }
+
+    /**
+     * Say why a save was refused and reload the report, leaving every input
+     * as typed: the caller puts back only the inputs of what it saved.
+     */
+    protected function refuseSave(): void
+    {
         $locked = $this->report->status !== MonthlyReportStatus::Draft;
         Flux::toast(variant: 'danger', text: $locked ? __('monthly_reports.locked') : __('monthly_reports.not_allowed'));
         $this->forgetMonthlyReport();
-        $this->seedNarrative();
     }
 
     protected function forgetErrorsUnder(string $path): void

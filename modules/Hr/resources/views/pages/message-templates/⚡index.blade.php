@@ -247,7 +247,7 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
         </x-slot:actions>
     </x-ui.modal>
 
-    <livewire:hr::message-templates.announcements />
+    {{-- The ready-made emails composer is mounted once in the app frame (layouts/app/sidebar). --}}
 
     <x-ui.confirm-modal
         wire:model="showDeleteModal"

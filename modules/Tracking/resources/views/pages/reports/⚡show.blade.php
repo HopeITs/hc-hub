@@ -9,6 +9,7 @@ use Modules\Tracking\Livewire\Concerns\Reports\RunsReportWorkflow;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\ReportFile;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -27,9 +28,19 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
     #[Locked]
     public int $reportId;
 
+    /**
+     * A report that copies a monthly report opens that monthly report when the
+     * viewer may see it; otherwise this page renders as it always did.
+     */
     public function mount(Report $report): void
     {
         $this->reportId = $report->id;
+
+        $monthlyReport = $report->isMirror() ? $report->monthlyReport : null;
+
+        if ($monthlyReport !== null && Gate::allows('view', $monthlyReport)) {
+            $this->redirectRoute('monthly-reports.show', $monthlyReport, navigate: false);
+        }
     }
 
     #[Computed]
@@ -42,10 +53,12 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
                 'lessons_learned', 'next_period_plans', 'submit_date', 'is_seen_by_meal', 'monthly_report_id',
             ])
             ->with([
-                'planIndicator:id,indicator_id,target,period,source_type,source_id,project_id',
+                'planIndicator:id,indicator_id,target,period,source_type,source_id,proposal_location_id',
                 'planIndicator.indicator:id,name,result_id,measure,unit',
                 'planIndicator.indicator.result:id,statement,type',
-                'planIndicator.project:id,name',
+                'planIndicator.location.city',
+                'planIndicator.location.program',
+                'planIndicator.location.centers',
                 'planIndicator.source',
                 // Every figure on the target, for its achievement by the shared rule.
                 'planIndicator.reports:id,plan_indicator_id,status,planned_date,value',
@@ -62,7 +75,7 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
 
     protected function reportDeleted(): void
     {
-        $this->redirectRoute('reports.index', navigate: true);
+        $this->redirectRoute('active-reports.index', navigate: true);
     }
 
     /**
@@ -156,17 +169,17 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
         [
             'label' => __('common.indicator_name'),
             'value' => $planIndicator->indicator->name,
-            'href' => route('indicators.index', ['inspect' => $planIndicator->indicator_id]),
+            'href' => app(\App\Notifications\SubjectLinks::class)->routeFor('indicator', $planIndicator->indicator_id) ?? route('results.index'),
         ],
         [
             'label' => __('reports.target'),
             'value' => $formatFigure((float) $planIndicator->target).$unit.' · '.$planIndicator->period->label(),
-            'href' => route('targets.index', ['indicator' => $planIndicator->indicator_id]),
+            'href' => app(\App\Notifications\SubjectLinks::class)->routeFor('plan_indicator', $planIndicator->id) ?? route('results.index'),
         ],
         [
             'label' => __('common.project'),
-            'value' => $planIndicator->project?->name ?? __('common.organisation_wide'),
-            'href' => $planIndicator->project !== null ? route('projects.show', $planIndicator->project) : null,
+            'value' => $planIndicator->location?->label() ?? __('common.organisation_wide'),
+            'href' => $planIndicator->location !== null ? route('projects.show', $planIndicator->location) : null,
         ],
         ['label' => __('reports.committed_via'), 'value' => $sourceValue, 'href' => $sourceHref],
     ];
@@ -174,9 +187,9 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
 
 <section class="@container/detail flex w-full flex-1 flex-col gap-8 text-secondary-dark dark:text-ink">
     <x-ui.detail-header
-        :back="\App\Support\BackUrl::for(route('reports.index'))"
+        :back="\App\Support\BackUrl::for(route('active-reports.index'))"
         :breadcrumbs="[
-            ['label' => __('common.reports'), 'url' => route('reports.index')],
+            ['label' => __('titles.active_reports'), 'url' => route('active-reports.index')],
             ['label' => $planIndicator->indicator->name],
         ]"
         :title="$planIndicator->indicator->name"
@@ -185,8 +198,8 @@ new #[Layout('layouts::desk'), Title('titles.report')] class extends Component {
     >
         <x-slot:meta>
             <span class="tabular-nums">{{ __('reports.period_to_date', ['date' => $report->planned_date?->translatedFormat(__('formats.date'))]) }}</span>
-            @if ($planIndicator->project !== null)
-                <a href="{{ route('projects.show', $planIndicator->project) }}" wire:navigate class="hover:underline">{{ $planIndicator->project->name }}</a>
+            @if ($planIndicator->location !== null)
+                <a href="{{ route('projects.show', $planIndicator->location) }}" wire:navigate class="hover:underline"><bdi>{{ $planIndicator->location->label() }}</bdi></a>
             @else
                 <span>{{ __('common.organisation_wide') }}</span>
             @endif

@@ -15,7 +15,6 @@ use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\IndicatorProgress;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -394,7 +393,7 @@ test('the page shows what was achieved against what was committed, counting appr
 
     $component->call('openInspectModal', $indicator->id)
         ->assertSee('150 pending approval')
-        ->assertSeeHtml('href="'.e(route('reports.index', ['create' => 1, 'target' => $target->id])).'"');
+        ->assertDontSeeHtml('/reports?create=1');
 });
 
 test('a draft report past its planned date counts as reporting overdue', function () {
@@ -487,11 +486,12 @@ test('the project page can open the form already scoped to a location row', func
 
 test('an old project deep link opens the form on the row that took the project over', function () {
     $user = User::factory()->role('General Manager')->create();
-    $project = Project::factory()->create();
-    $row = proposalRowForProject(Proposal::factory()->create(), $project);
+    $row = placeRow();
+    // The old project id is answered by `project_redirects` (contracts §7).
+    DB::table('project_redirects')->insert(['slug' => 'old-wells', 'project_id' => 4242, 'proposal_location_id' => $row->id, 'created_at' => now(), 'updated_at' => now()]);
 
     Livewire::actingAs($user)
-        ->withQueryParams(['create' => 1, 'project' => $project->id])
+        ->withQueryParams(['create' => 1, 'project' => 4242])
         ->test('tracking::indicators.index')
         ->assertSet('openIndicatorEntryOnLoad', true)
         ->assertSet('initialIndicatorLocationId', $row->id);
@@ -668,7 +668,7 @@ test('the focus tabs and the indicator list render inside the Livewire component
     $user = User::factory()->role('General Manager')->create();
     Indicator::factory()->create(['result_id' => Result::factory()->create()->id, 'name' => 'People reached']);
 
-    $html = $this->actingAs($user)->get(route('indicators.index'))->assertOk()->getContent();
+    $html = Livewire::actingAs($user)->test('tracking::indicators.index')->html();
 
     $document = new DOMDocument;
     @$document->loadHTML('<?xml encoding="utf-8"?>'.$html);
@@ -777,7 +777,7 @@ test('a reading far above the target shows a warning but can still be saved', fu
 
 test('the result list names the program so similar results can be told apart', function () {
     $user = User::factory()->role('General Manager')->create();
-    $program = Program::factory()->create(['name' => 'Study Zone']);
+    $program = Program::factory()->create(['name_en' => 'Study Zone']);
     Result::factory()->create(['program_id' => $program->id, 'statement' => 'Students supported.']);
 
     Livewire::actingAs($user)

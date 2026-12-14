@@ -10,15 +10,20 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Modules\Tracking\Actions\MonthlyReports\AddMonthlyReportNote;
+use Modules\Tracking\Actions\MonthlyReports\ApproveMonthlyReportAsOfficer;
 use Modules\Tracking\Actions\MonthlyReports\DecideMonthlyReportReopen;
 use Modules\Tracking\Actions\MonthlyReports\DeleteMonthlyReport;
 use Modules\Tracking\Actions\MonthlyReports\MarkMonthlyReportSeen;
+use Modules\Tracking\Actions\MonthlyReports\MarkMonthlyReportSeenByProgramManager;
 use Modules\Tracking\Actions\MonthlyReports\RefreshMonthlyReportLines;
 use Modules\Tracking\Actions\MonthlyReports\RequestMonthlyReportReopen;
 use Modules\Tracking\Actions\MonthlyReports\ReturnMonthlyReport;
+use Modules\Tracking\Actions\MonthlyReports\ReturnMonthlyReportToOfficer;
 use Modules\Tracking\Actions\MonthlyReports\SubmitMonthlyReport;
 use Modules\Tracking\Actions\MonthlyReports\ValidateMonthlyReport;
 use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Support\MonthlyReportGuard;
 
 /**
  * The workflow of monthly-reports/show (T17B, contracts §13 Workflow): each
@@ -44,6 +49,14 @@ trait RunsMonthlyReportWorkflow
 
     public bool $showDeleteModal = false;
 
+    public bool $showOfficerApproveModal = false;
+
+    public bool $showReturnToOfficerModal = false;
+
+    public string $managerReturnReason = '';
+
+    public string $noteBody = '';
+
     public string $returnReason = '';
 
     public string $reopenReason = '';
@@ -52,6 +65,24 @@ trait RunsMonthlyReportWorkflow
 
     #[Locked]
     public ?int $decidingRequestId = null;
+
+    /**
+     * The approval step the page rendered (MonthlyReportGuard::stepOf()),
+     * sent with the moves that keep the status `submitted`: a report the
+     * officer approved, the MEAL Manager returned or the center sent again
+     * since then is stale, not "not allowed".
+     */
+    #[Locked]
+    public string $renderedStep = '';
+
+    /**
+     * Livewire trait hook, after the render: remember the step of the report
+     * the page just showed. A dehydrate hook, so the browser cannot call it.
+     */
+    public function dehydrateRunsMonthlyReportWorkflow(): void
+    {
+        $this->renderedStep = MonthlyReportGuard::stepOf($this->report);
+    }
 
     public function openSubmitModal(): void
     {
@@ -76,8 +107,69 @@ trait RunsMonthlyReportWorkflow
 
     public function validateReport(): void
     {
-        if ($this->runWorkflow(fn () => app(ValidateMonthlyReport::class)->handle($this->report, $this->renderedStatus()), __('monthly_reports.toast_validated'))) {
+        if ($this->runWorkflow(fn () => app(ValidateMonthlyReport::class)->handle($this->report, $this->renderedStatus(), $this->renderedStep), __('monthly_reports.toast_validated'))) {
             $this->showValidateModal = false;
+        }
+    }
+
+    /**
+     * The MEAL officer's approval (two-step approval, Rami's answers
+     * 2026-12-04): the report moves on to the MEAL Manager.
+     */
+    public function openOfficerApproveModal(): void
+    {
+        Gate::authorize('approveAsOfficer', $this->report);
+        $this->resetErrorBag('workflow');
+        $this->showOfficerApproveModal = true;
+    }
+
+    public function approveAsOfficer(): void
+    {
+        if ($this->runWorkflow(fn () => app(ApproveMonthlyReportAsOfficer::class)->handle($this->report, $this->renderedStatus(), $this->renderedStep), __('monthly_reports.approval.toast_officer_approved'))) {
+            $this->showOfficerApproveModal = false;
+        }
+    }
+
+    /**
+     * The MEAL Manager sends an officer-approved report back to the officer.
+     */
+    public function openReturnToOfficerModal(): void
+    {
+        Gate::authorize('returnToOfficer', $this->report);
+        $this->resetErrorBag();
+        $this->managerReturnReason = '';
+        $this->showReturnToOfficerModal = true;
+    }
+
+    public function returnToOfficer(): void
+    {
+        $succeeded = $this->runWorkflow(
+            fn () => app(ReturnMonthlyReportToOfficer::class)->handle($this->report, $this->renderedStatus(), $this->managerReturnReason, $this->renderedStep),
+            __('monthly_reports.approval.toast_returned_to_officer'),
+            ['reason' => 'managerReturnReason'],
+        );
+
+        if ($succeeded) {
+            $this->showReturnToOfficerModal = false;
+            $this->managerReturnReason = '';
+        }
+    }
+
+    /**
+     * The program manager's "Seen" on an approved report.
+     */
+    public function markSeenAsProgramManager(): void
+    {
+        $this->runWorkflow(fn () => app(MarkMonthlyReportSeenByProgramManager::class)->handle($this->report), __('monthly_reports.approval.toast_pm_seen'));
+    }
+
+    /**
+     * The program manager's note on an approved report.
+     */
+    public function addNote(): void
+    {
+        if ($this->runWorkflow(fn () => app(AddMonthlyReportNote::class)->handle($this->report, $this->noteBody), __('monthly_reports.approval.toast_note_added'), ['body' => 'noteBody'])) {
+            $this->noteBody = '';
         }
     }
 
@@ -92,7 +184,7 @@ trait RunsMonthlyReportWorkflow
     public function returnReport(): void
     {
         $succeeded = $this->runWorkflow(
-            fn () => app(ReturnMonthlyReport::class)->handle($this->report, $this->renderedStatus(), $this->returnReason),
+            fn () => app(ReturnMonthlyReport::class)->handle($this->report, $this->renderedStatus(), $this->returnReason, $this->renderedStep),
             __('monthly_reports.toast_returned'),
             ['reason' => 'returnReason'],
         );
@@ -192,7 +284,7 @@ trait RunsMonthlyReportWorkflow
         );
 
         if ($deleted) {
-            $this->redirectRoute('monthly-reports.index', navigate: true);
+            $this->redirectRoute('active-reports.index', ['kind' => 'monthly'], navigate: true);
         }
     }
 
@@ -244,6 +336,7 @@ trait RunsMonthlyReportWorkflow
         Flux::toast(variant: 'danger', text: $message);
         $this->showSubmitModal = $this->showValidateModal = $this->showReturnModal = false;
         $this->showReopenModal = $this->showDecisionModal = $this->showDeleteModal = false;
+        $this->showOfficerApproveModal = $this->showReturnToOfficerModal = false;
         $this->forgetMonthlyReport();
         $this->seedFigures();
     }

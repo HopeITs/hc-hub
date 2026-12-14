@@ -129,7 +129,7 @@ test('no stylesheet sets a literal border radius outside the documented exceptio
     $tokenOrZero = '(?:var\(--(?:radius-(?:inset|control|surface|round|panel)|panel-r|prog-radius|qa-r)\)|0|50%|inherit)';
     $offenders = [];
 
-    foreach (glob(dirname(__DIR__, 2).'/resources/css/*.css') as $file) {
+    foreach (guardedStylesheets() as $file) {
         preg_match_all('/(?:border(?:-(?:start|end)-(?:start|end)|-(?:top|bottom)-(?:left|right))?-radius|--panel-r|--prog-radius|--qa-r)\s*:\s*([^;}]+)/', file_get_contents($file), $matches);
 
         foreach ($matches[1] as $value) {
@@ -299,6 +299,8 @@ test('views reference colours through design tokens rather than raw hex', functi
         'print/contract-legal/_styles.blade.php',
         'pages/annual-plans/_plan-print.blade.php',
         'pages/annual-plans/_update-print.blade.php',
+        // The monthly matrix PDF (mPDF reads no CSS variables).
+        'pdf/matrix/styles.blade.php',
     ];
     $offenders = [];
 
@@ -363,7 +365,7 @@ test('one global focus ring: an ink token in both themes, never red, and no styl
     $allowed = ['base.css' => 3, 'desk-bell.css' => 1, 'desk-customize.css' => 1];
     $found = [];
 
-    foreach (glob($css.'*.css') as $file) {
+    foreach (guardedStylesheets() as $file) {
         $count = preg_match_all('/outline:\s*(?:none|0)(?![\d.])/', file_get_contents($file));
 
         if ($count > 0) {
@@ -376,7 +378,7 @@ test('one global focus ring: an ink token in both themes, never red, and no styl
 
     expect($found)->toBe($allowed);
 
-    foreach (glob($css.'*.css') as $file) {
+    foreach (guardedStylesheets() as $file) {
         expect(file_get_contents($file))->not->toMatch('/:focus(?:-visible|-within)?[^{}]*\{[^{}]*outline[^{}]*(?:--color-primary|--color-brand|--rules-accent)/');
     }
 });
@@ -475,7 +477,7 @@ test('desk avatar tones and the HR avatar stay on the brand palette', function (
 });
 
 test('critical text reads in the critical text token, not the red fill, in every stylesheet', function () {
-    foreach (glob(dirname(__DIR__, 2).'/resources/css/*.css') as $file) {
+    foreach (guardedStylesheets() as $file) {
         // D2: the red fill tokens are 2.3 : 1 on the dark surfaces, so no text colour may use them.
         $redFill = str_starts_with(basename($file), 'desk')
             ? '--bad|--color-status-critical|--color-primary|--color-red-\d+'
@@ -498,7 +500,8 @@ test('no visible text is set below 12px', function () {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
             $path = str_replace('\\', '/', $file->getPathname());
 
-            if (! preg_match('/\.(css|js|php)$/', $path) || str_contains($path, 'print') || str_contains($path, '/vendor/')) {
+            if (! preg_match('/\.(css|js|php)$/', $path) || str_contains($path, 'print') || str_contains($path, '/pdf/') || str_contains($path, '/vendor/')
+                || (str_ends_with($path, '.css') && in_array(basename($path), hcHrStylesheets(), true))) {
                 continue;
             }
 

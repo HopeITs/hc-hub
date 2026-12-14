@@ -193,7 +193,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
         $linkReady = $activeLink !== null;
         $isDraft = $effective === Status::Draft->value;
         $startsInFuture = ! $states->hasStarted($campaign);
-        $allReady = $postReady && $formReady && $linkReady;
+        // M5: a campaign with no application stage needs its advert and
+        // nothing else; the link, if any, only shares the announcement.
+        $noApplication = $campaign->isNoApplication();
+        $allReady = $noApplication ? $postReady : $postReady && $formReady && $linkReady;
 
         return [
             'effective' => $effective,
@@ -205,10 +208,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
             'formReady' => $formReady,
             'linkReady' => $linkReady,
             'linkCurrent' => $activeLink === null || app(PublicRecruitmentLinkService::class)->isCurrent($activeLink, $campaign),
-            'readyCount' => 1 + (int) $postReady + (int) $formReady + (int) $linkReady,
+            'noApplication' => $noApplication,
+            'readyTotal' => $noApplication ? 2 : 4,
+            'readyCount' => $noApplication ? 1 + (int) $postReady : 1 + (int) $postReady + (int) $formReady + (int) $linkReady,
             'allReady' => $allReady,
             'canLaunch' => $mayPublish && $isDraft && ! $states->hasEnded($campaign),
-            'canPublishOnly' => $mayPublish && $isDraft && $postReady && $formReady,
+            'canPublishOnly' => $mayPublish && $isDraft && $postReady && ($formReady || $noApplication),
             'available' => $mayManage ? array_keys(array_filter([
                 'open' => $effective === Status::Published->value && $states->can($campaign, 'open') && ! $states->hasEnded($campaign) && ! $startsInFuture && $allReady,
                 'close' => $states->can($campaign, 'close') && $effective === Status::Open->value,
@@ -273,7 +278,8 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
     $steps = [
         ['key' => 'details', 'done' => true, 'url' => null, 'action' => null],
         ['key' => 'post', 'done' => $state['postReady'], 'url' => $state['canManageJobPost'] ? route('hr.recruitment.campaigns.job-post.edit', ['campaignId' => $campaign->id]) : null, 'action' => $campaign->jobPost ? 'open_post' : 'create_post'],
-        ['key' => 'form', 'done' => $state['formReady'], 'url' => $state['canManageForm'] ? route('hr.recruitment.campaigns.application-form.edit', ['campaignId' => $campaign->id]) : null, 'action' => $campaign->applicationForm ? 'open_form' : 'create_form'],
+        // M5: a campaign with no application stage has no form to wait for.
+        ...($state['noApplication'] ? [] : [['key' => 'form', 'done' => $state['formReady'], 'url' => $state['canManageForm'] ? route('hr.recruitment.campaigns.application-form.edit', ['campaignId' => $campaign->id]) : null, 'action' => $campaign->applicationForm ? 'open_form' : 'create_form']]),
         ['key' => 'link', 'done' => $state['linkReady'], 'url' => $state['canSeeLinks'] ? route('hr.recruitment.campaigns.links', ['campaignId' => $campaign->id]) : null, 'action' => null],
     ];
 @endphp
@@ -374,7 +380,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
             </x-card>
 
             {{-- The publishing checklist. --}}
-            <x-card flush :title="__('hr_recruitment.campaign_ui.page.checklist')" :subtitle="__('hr_recruitment.campaign_ui.page.ready_count', ['done' => $state['readyCount'], 'total' => 4])">
+            <x-card flush :title="__('hr_recruitment.campaign_ui.page.checklist')" :subtitle="__('hr_recruitment.campaign_ui.page.ready_count', ['done' => $state['readyCount'], 'total' => $state['readyTotal']])">
                 <ol class="divide-y divide-panel-border">
                     @foreach ($steps as $step)
                         <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" wire:key="step-{{ $step['key'] }}">
@@ -383,7 +389,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                                     @if ($step['done'])<flux:icon.check variant="micro" class="size-3" />@endif
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="text-sm font-semibold">{{ __('hr_recruitment.campaign_ui.page.step_'.$step['key']) }}</p>
+                                    <p class="text-sm font-semibold">{{ $step['key'] === 'link' && $state['noApplication'] ? __('hr_recruitment.campaign_ui.page.step_announcement') : __('hr_recruitment.campaign_ui.page.step_'.$step['key']) }}</p>
                                     <p class="text-xs {{ $muted }}">
                                         {{ $step['done'] ? __('hr_recruitment.campaign_ui.page.done') : __('hr_recruitment.campaign_ui.page.to_do') }}
                                         @if ($step['key'] === 'link' && ! $state['linkCurrent']) · {{ __('hr_recruitment.campaign_ui.page.link_waits') }}@endif
@@ -397,6 +403,15 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                         </li>
                     @endforeach
                 </ol>
+                @if ($state['noApplication'])
+                    {{-- M5: no form. An optional link shares the announcement only; HR adds the candidates. --}}
+                    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-panel-border px-4 py-3 text-sm {{ $muted }}" data-add-candidates-hint>
+                        <span>{{ __('hr_recruitment.campaign_ui.page.add_candidates_hint') }}</span>
+                        @can('viewAny', \Modules\Hr\Models\RecruitmentApplicant::class)
+                            <a href="{{ route('hr.recruitment.applicants.index', ['campaign' => $campaign->id]) }}" wire:navigate class="font-semibold underline underline-offset-4">{{ __('hr_recruitment.applicant_ui.add_candidate.open') }}</a>
+                        @endcan
+                    </p>
+                @endif
                 @if ($state['canLaunch'] || $state['canPublishOnly'])
                     <div class="flex flex-wrap items-center justify-end gap-2 border-t border-panel-border px-4 py-3">
                         @if (! $state['allReady'])
@@ -411,6 +426,46 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.campaign')] clas
                     </div>
                 @endif
             </x-card>
+
+            {{-- M4: what the automatic shortlist did, or why it is waiting. --}}
+            @php $auto = $campaign->auto_shortlist_summary_json; @endphp
+            @if ($campaign->auto_shortlist_pending_since || $auto)
+                @php $shortlistLimit = $auto['limit'] ?? \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.cv.shortlist_limit'); @endphp
+                <x-card flush :title="__('hr_recruitment.campaign_ui.auto_shortlist.title')" data-auto-shortlist>
+                    <div class="space-y-3 p-4 text-sm">
+                        @if ($campaign->auto_shortlist_pending_since)
+                            <x-ui.enum-badge case="waiting" :label="__('hr_recruitment.campaign_ui.auto_shortlist.waiting')" :tone="\App\Enums\StatusTone::Warn" />
+                            <p class="{{ $muted }}">
+                                {{ __('hr_recruitment.campaign_ui.auto_shortlist.waiting_help', [
+                                    'date' => $campaign->auto_shortlist_pending_since->copy()->addHours((int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.cv.analysis_wait_hours', 24))->translatedFormat(__('formats.datetime')),
+                                ]) }}
+                            </p>
+                        @else
+                            <dl class="grid grid-cols-2 gap-3 text-center">
+                                @foreach (['shortlisted', 'archived'] as $key)
+                                    <div class="rounded-md bg-secondary-soft/60 px-2 py-3 dark:bg-surface-2">
+                                        <dt class="text-xs {{ $muted }}">{{ __('hr_recruitment.campaign_ui.auto_shortlist.'.$key) }}</dt>
+                                        <dd class="mt-1 text-xl font-semibold tabular-nums">{{ $auto[$key] ?? 0 }}</dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                            <p class="{{ $muted }}">
+                                @if (($auto['outcome'] ?? null) === \Modules\Hr\Actions\Recruitment\AutoShortlistService::NO_CRITERIA)
+                                    {{ __('hr_recruitment.campaign_ui.auto_shortlist.no_criteria', ['limit' => $shortlistLimit]) }}
+                                @else
+                                    {{ __('hr_recruitment.campaign_ui.auto_shortlist.ran_help', ['limit' => $shortlistLimit]) }}
+                                @endif
+                            </p>
+                            @if (! empty($auto['missing_cvs']))
+                                <p class="{{ $muted }}">{{ __('hr_recruitment.campaign_ui.auto_shortlist.missing', ['count' => count($auto['missing_cvs'])]) }}</p>
+                            @endif
+                            @if ($campaign->auto_shortlist_ran_at)
+                                <p class="text-xs {{ $muted }}"><time datetime="{{ $campaign->auto_shortlist_ran_at->toIso8601String() }}" class="tabular-nums">{{ $campaign->auto_shortlist_ran_at->translatedFormat(__('formats.datetime')) }}</time></p>
+                            @endif
+                        @endif
+                    </div>
+                </x-card>
+            @endif
         </div>
 
         <aside class="space-y-4 xl:sticky xl:top-24">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Hr\Livewire\Concerns\Contracts;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -20,6 +21,9 @@ use Modules\Hr\Models\Position;
 use Modules\Hr\Support\Contracts\ContractOptions;
 use Modules\Hr\Support\Contracts\WeekendClause;
 use Modules\Hr\Support\Employees\HrAccess;
+use Modules\Hr\Support\Leave\CarryOverChoice;
+use Modules\Hr\Support\Leave\EntitlementNote;
+use Modules\Hr\Support\Leave\LeaveBalanceService;
 
 /**
  * The contract form's state: create, edit, or renew (a new contract
@@ -34,7 +38,7 @@ trait ManagesContractForm
         'work_hours_2_from', 'work_hours_2_to', 'work_day_from', 'work_day_to', 'work_weekdays', 'show_days_per_week',
         'show_hours_per_week', 'show_hours_per_day', 'show_day_range', 'show_weekend_clause', 'flex_days_per_week', 'flex_hours_per_week',
         'flex_hours_per_month', 'flex_varies_by_requirements', 'flex_coordinated_with_manager', 'flex_custom_en',
-        'flex_custom_ar', 'pay_mode', 'currency', 'salary', 'salary_per', 'session_duration',
+        'flex_custom_ar', 'pay_mode', 'currency', 'salary', 'salary_per', 'session_duration', 'leave_carry_over',
     ];
 
     private const PAY_FIELDS = ['pay_mode', 'currency', 'salary', 'salary_per', 'session_duration'];
@@ -110,6 +114,7 @@ trait ManagesContractForm
             'salary' => '',
             'salary_per' => (string) SalaryPer::Month->value,
             'session_duration' => '',
+            'leave_carry_over' => '',
         ];
         $this->tiers = [];
     }
@@ -157,6 +162,8 @@ trait ManagesContractForm
         $this->form['terminated_at'] = '';
         $this->form['termination_reason_id'] = '';
         $this->form['reason_of_termination'] = '';
+        // The source's answer was about the gap before it, not this one.
+        $this->form['leave_carry_over'] = '';
 
         // The days worked at the end of the old term, a day off moved since included.
         if ($source->end_date !== null && ($lastDays = $source->workWeekdaysOn($source->end_date)) !== null) {
@@ -324,6 +331,98 @@ trait ManagesContractForm
     /**
      * @return array<string, mixed>
      */
+    /**
+     * HR's carry/reset question after a gap of more than 30 days (2027 rules
+     * R10), for the contract this form describes; null when it does not arise.
+     *
+     * @return array{gapDays: int, carryDays: float, previousId: int}|null
+     */
+    #[Computed]
+    public function carryQuestion(): ?array
+    {
+        if (! filled($this->form['employee_id'] ?? null) || ! filled($this->form['start_date'] ?? null) || strtotime((string) $this->form['start_date']) === false) {
+            return null;
+        }
+
+        $probe = new Contract;
+        $probe->employee_id = (int) $this->form['employee_id'];
+        $probe->start_date = (string) $this->form['start_date'];
+        $probe->end_date = filled($this->form['end_date'] ?? null) ? (string) $this->form['end_date'] : null;
+
+        if ($this->contractId !== null) {
+            $probe->setAttribute('id', $this->contractId);
+        }
+
+        return app(CarryOverChoice::class)->question($probe);
+    }
+
+    /**
+     * The annual leave this contract would get, in days, and for a contract
+     * under the 2027 rules the line that explains it ("18 months of service,
+     * tier 14 days until March, then 18"). Null until the dates and the
+     * employee are set.
+     *
+     * @return array{days: float, note: ?string}|null
+     */
+    #[Computed]
+    public function annualPreview(): ?array
+    {
+        $probe = $this->previewContract();
+
+        if ($probe === null) {
+            return null;
+        }
+
+        $service = app(LeaveBalanceService::class);
+
+        try {
+            $days = $service->previewAnnual($probe);
+            $explained = $days === null ? null : $service->explainAnnual($probe);
+        } catch (ModelNotFoundException) {
+            // No annual leave rule is set up yet: the preview is a hint, never a reason to break the form.
+            return null;
+        }
+
+        if ($days === null) {
+            return null;
+        }
+
+        return [
+            'days' => $days,
+            'note' => $explained ? EntitlementNote::for($explained['result'], $explained['carriedDays']) : null,
+        ];
+    }
+
+    /** An unsaved stand-in for the contract this form describes, or null while it is incomplete. */
+    private function previewContract(): ?Contract
+    {
+        foreach (['employee_id', 'start_date', 'end_date', 'contract_type_id', 'weekly_hours'] as $field) {
+            if (! filled($this->form[$field] ?? null)) {
+                return null;
+            }
+        }
+
+        if (strtotime((string) $this->form['start_date']) === false || strtotime((string) $this->form['end_date']) === false) {
+            return null;
+        }
+
+        $probe = new Contract([
+            'employee_id' => (int) $this->form['employee_id'],
+            'contract_type_id' => (int) $this->form['contract_type_id'],
+            'type' => (int) ($this->form['type'] ?? ContractTypeEnum::FullTime->value),
+            'start_date' => (string) $this->form['start_date'],
+            'end_date' => (string) $this->form['end_date'],
+            'weekly_hours' => (int) $this->form['weekly_hours'],
+        ]);
+        $probe->leave_carry_over = filled($this->form['leave_carry_over'] ?? null) ? (string) $this->form['leave_carry_over'] : null;
+
+        if ($this->contractId !== null) {
+            $probe->setAttribute('id', $this->contractId);
+        }
+
+        return $probe;
+    }
+
     protected function formData(): array
     {
         return $this->form;

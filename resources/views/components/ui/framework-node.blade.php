@@ -1,4 +1,5 @@
-@props(['node', 'depth' => 0, 'order' => 0, 'editable' => true, 'riskCounts' => null, 'collapsed' => false])
+@props(['node', 'depth' => 0, 'order' => 0, 'editable' => true, 'collapsed' => false, 'recordReadings' => false, 'lazy' => false, 'opened' => []])
+{{-- lazy: a folded node draws its indicator drawer and branch only once opened ($wire.openNode, listed in $opened), so a big framework costs little until explored. --}}
 
 @php
     use Modules\Tracking\Enums\RagStatus;
@@ -63,6 +64,9 @@
     };
 @endphp
 
+@php
+    $drawInner = ! ($lazy && $collapsed) || in_array($result->id, $opened, true);
+@endphp
 <div
     {{ $attributes }}
     id="framework-result-{{ $result->id }}"
@@ -161,6 +165,7 @@
                 <button
                     type="button"
                     x-on:click="measuresOpen = ! measuresOpen"
+                    @unless ($drawInner) x-on:click.once="$wire.openNode({{ $result->id }})" @endunless
                     x-bind:aria-expanded="measuresOpen.toString()"
                     aria-controls="framework-measures-{{ $result->id }}"
                     class="inline-flex items-center gap-1.5 rounded-md type-meta font-semibold text-secondary-dark hover:text-primary dark:hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:text-ink"
@@ -250,6 +255,7 @@
         {{-- Indicator drawer: baseline, latest reading and target for every measure on this statement. --}}
         @if ($indicatorCount > 0)
             <div id="framework-measures-{{ $result->id }}" x-show="measuresOpen" x-collapse>
+                @if ($drawInner)
                 <ul class="divide-y divide-secondary-soft border-t border-secondary-soft dark:divide-line dark:border-line">
                     @foreach ($indicatorRows as $row)
                         @php
@@ -266,8 +272,16 @@
                           <div class="flex flex-col gap-2.5 @2xl/directory:flex-row @2xl/directory:items-center @2xl/directory:gap-4">
                             <div class="min-w-0 @2xl/directory:flex-1">
                                 <p class="flex flex-wrap items-center gap-2">
-                                    <a href="{{ route('indicators.index', ['inspect' => $indicator->id]) }}" wire:navigate class="truncate text-sm font-semibold text-secondary-dark hover:text-primary dark:hover:text-brand-text hover:underline dark:text-ink">{{ $indicator->name }}</a>
+                                    <a href="{{ route('results.index', ['program' => $result->program_id ?? 'none']).'#framework-result-'.$result->id }}" wire:navigate class="truncate text-sm font-semibold text-secondary-dark hover:text-primary dark:hover:text-brand-text hover:underline dark:text-ink">{{ $indicator->name }}</a>
                                     <x-ui.enum-badge :case="$indicator->measure" class="shrink-0" />
+                                    @if ($recordReadings)
+                                        @can('targets.create')
+                                            <button type="button" class="type-meta font-semibold hover:underline" wire:click="$dispatch('commit-framework-target', { indicatorId: {{ $indicator->id }} })">{{ __('targets.commit_target') }}</button>
+                                        @endcan
+                                        @can('indicators.record')
+                                            <button type="button" class="type-meta font-semibold hover:underline" wire:click="openProgressModal({{ $indicator->id }})" data-test="record-indicator-{{ $indicator->id }}">{{ __('indicators.log_reading') }}</button>
+                                        @endcan
+                                    @endif
                                     @if ($editable)
                                         @can('indicators.update')<x-button
                                             variant="ghost"
@@ -340,6 +354,18 @@
                                     {{-- Two rows inside the card: where it was committed, then what was committed. Keeps the
                                          source name readable at 375px instead of truncating it to a single letter. --}}
                                     <li class="flex flex-1 flex-col gap-1.5 rounded-lg border border-secondary-soft px-2.5 py-2 @xl/directory:min-w-72 dark:border-line" wire:key="framework-target-{{ $targetRow['target']->id }}">
+                                        @if ($recordReadings)
+                                            <div class="flex gap-2">
+                                                @can('targets.update')
+                                                    <button type="button" class="type-meta font-semibold hover:underline" wire:click="$dispatch('edit-framework-target', { targetId: {{ $targetRow['target']->id }} })">{{ __('targets.edit_target') }}</button>
+                                                @endcan
+                                                @can('targets.delete')
+                                                    @if ($targetRow['reports'] === 0)
+                                                        <button type="button" class="type-meta font-semibold hover:underline" wire:click="$dispatch('delete-framework-target', { targetId: {{ $targetRow['target']->id }} })">{{ __('targets.delete_target') }}</button>
+                                                    @endif
+                                                @endcan
+                                            </div>
+                                        @endif
                                         <div class="flex min-w-0 items-center gap-2">
                                             <span @class([
                                                 'inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold',
@@ -402,7 +428,7 @@
                 </ul>
 
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-secondary-soft px-4 py-2 dark:border-line">
-                    <a href="{{ route('indicators.index', ['result' => $result->id]) }}" wire:navigate class="type-meta font-semibold text-secondary-medium hover:text-primary dark:hover:text-brand-text hover:underline dark:text-ink-muted">
+                    <a href="{{ route('results.index', ['program' => $result->program_id ?? 'none']).'#framework-result-'.$result->id }}" wire:navigate class="type-meta font-semibold text-secondary-medium hover:text-primary dark:hover:text-brand-text hover:underline dark:text-ink-muted">
                         {{ __('results_framework.manage_indicators') }}
                     </a>
                     @if ($editable)
@@ -412,30 +438,17 @@
                         </button>@endcan
                     @endif
                     @if ($measurement['targets'] > 0)
-                        <a href="{{ route('targets.index', ['result' => $result->id]) }}" wire:navigate class="type-meta font-semibold text-secondary-medium hover:text-primary dark:hover:text-brand-text hover:underline dark:text-ink-muted">
+                        <a href="{{ route('results.index', ['program' => $result->program_id ?? 'none']).'#framework-result-'.$result->id }}" wire:navigate class="type-meta font-semibold text-secondary-medium hover:text-primary dark:hover:text-brand-text hover:underline dark:text-ink-muted">
                             {{ __('results_framework.view_targets') }}
                         </a>
                     @endif
                 </div>
+                @else
+                    <p class="border-t border-secondary-soft px-4 py-2 type-meta text-secondary-medium dark:border-line dark:text-ink-muted">{{ __('common.loading') }}</p>
+                @endif
             </div>
         @endif
 
-        {{-- W-09: outcomes and outputs carry risks picked from the MEAL library; null riskCounts (results/index) shows nothing. --}}
-        @if ($riskCounts !== null && in_array($result->type, [ResultType::Outcome, ResultType::Output], true))
-            @php
-                $riskTotal = (int) ($riskCounts[$result->id] ?? 0);
-            @endphp
-            <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-secondary-soft px-4 py-2.5 dark:border-line" data-risks-row>
-                <flux:icon.shield-exclamation variant="micro" class="size-4 text-secondary-medium dark:text-ink-muted" aria-hidden="true" />
-                <span class="type-label text-secondary-medium dark:text-ink-muted">{{ __('risks.risks_and_assumptions') }}</span>
-                <span class="inline-flex items-center rounded-md border border-secondary-light px-2 py-0.5 text-xs font-semibold tabular-nums text-secondary-dark dark:border-line-strong dark:text-ink" data-test="risk-count-{{ $result->id }}">{{ trans_choice('risks.node_risk_count', $riskTotal, ['count' => $riskTotal]) }}</span>
-                <x-button
-                    variant="ghost" size="sm" icon="shield-exclamation" class="ms-auto"
-                    wire:click="openRisks({{ $result->id }})" target="openRisks({{ $result->id }})"
-                    data-test="result-risks-{{ $result->id }}"
-                >{{ __('risks.open_risks') }}</x-button>
-            </div>
-        @endif
     </article>
 
     @if ($children !== [])
@@ -443,6 +456,7 @@
             <button
                 type="button"
                 x-on:click="branchOpen = ! branchOpen"
+                @unless ($drawInner) x-on:click.once="$wire.openNode({{ $result->id }})" @endunless
                 x-bind:aria-expanded="branchOpen.toString()"
                 aria-controls="framework-branch-{{ $result->id }}"
                 class="mt-2 inline-flex items-center gap-1.5 rounded-md type-meta font-semibold text-secondary-medium hover:text-primary dark:hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:text-ink-muted"
@@ -452,7 +466,7 @@
             </button>
 
             <ol id="framework-branch-{{ $result->id }}" x-show="branchOpen" x-collapse class="mt-2 space-y-4">
-                @foreach ($children as $child)
+                @foreach ($drawInner ? $children : [] as $child)
                     <li class="relative ps-6" wire:key="framework-child-{{ $child['result']->id }}">
                         <span aria-hidden="true" @class([
                             'absolute start-0 top-0 w-px bg-secondary-soft dark:bg-line-strong',
@@ -461,7 +475,7 @@
                         ])></span>
                         <span aria-hidden="true" class="absolute start-0 top-7 h-px w-6 bg-secondary-soft dark:bg-line-strong"></span>
 
-                        <x-ui.framework-node :node="$child" :depth="$depth + 1" :order="$loop->index" :editable="$editable" :risk-counts="$riskCounts" :collapsed="$collapsed" />
+                        <x-ui.framework-node :node="$child" :depth="$depth + 1" :order="$loop->index" :editable="$editable" :collapsed="$collapsed" :record-readings="$recordReadings" :lazy="$lazy" :opened="$opened" />
                     </li>
                 @endforeach
             </ol>

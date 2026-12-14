@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Core\Models\User;
+use Modules\Hr\Casts\PayloadWithEncryptedSalary;
 
 /**
  * @property int $id
@@ -77,7 +78,7 @@ class RecruitmentRequestVersion extends Model
     {
         return [
             'version_no' => 'integer',
-            'snapshot_json' => 'array',
+            'snapshot_json' => PayloadWithEncryptedSalary::class,
             'submitted_at' => 'datetime',
         ];
     }

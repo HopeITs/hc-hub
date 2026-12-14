@@ -1,5 +1,4 @@
 @use('Modules\Tracking\Enums\TaskStatus')
-@use('Modules\Tracking\Models\Project')
 @use('Modules\Tracking\Models\Task')
 @use('Carbon\CarbonImmutable')
 @php

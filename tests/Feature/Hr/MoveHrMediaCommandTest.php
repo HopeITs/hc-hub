@@ -135,7 +135,7 @@ test('a file the conversion tables do not know is reported and left where it is'
 })->with([
     'an owner type from the old app' => ['App\Models\Vehicle', 'file', 'car.pdf', 'unknown owner type'],
     'a collection the owner never had' => ['App\Models\Employee', 'payslips', 'may.pdf', 'unknown collection'],
-    'a format media does not hold' => ['App\Models\Employee', 'attachments', 'scan.webp', 'file type not allowed in media'],
+    'a format media does not hold' => ['App\Models\Employee', 'attachments', 'scan.svg', 'file type not allowed in media'],
 ]);
 
 test('a copy refuses to start without the account to record as the uploader', function (array $options) {
@@ -186,6 +186,9 @@ test('the staff collections are never offered for project or proposal files', fu
         MediaCollection::Credential,
         MediaCollection::ArchiveFile,
         MediaCollection::NewsImage,
+        MediaCollection::SignedTimesheet,
+        MediaCollection::SignedAmendment,
+        MediaCollection::RecruitmentFile,
     ]);
 });
 

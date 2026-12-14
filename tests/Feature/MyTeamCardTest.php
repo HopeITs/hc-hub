@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\TaskStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Supervision;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Support\SupervisionMap;
@@ -94,13 +93,13 @@ test('the team adds project people and department colleagues, each once under th
         ->assertDontSee('Fadi');
 });
 
-test('people on tasks of a project I own are on my team', function () {
+test('people on tasks of a place I own are on my team', function () {
     $me = userWithRole('Managers', insertHrEmployee());
     $worker = insertHrEmployee(firstNameEn: 'Lina');
-    $project = Activity::withoutRecording(fn () => Project::factory()->create(['user_id' => $me->employee_id]));
+    $project = placeRowFrom(['user_id' => $me->employee_id]);
 
     Activity::withoutRecording(function () use ($project, $worker): void {
-        $task = Task::factory()->create(['source_type' => 'project', 'source_id' => $project->id, 'status' => TaskStatus::InProgress]);
+        $task = Task::factory()->create(['source_type' => 'proposal_location', 'source_id' => $project->id, 'status' => TaskStatus::InProgress]);
         $task->taskAssignees()->delete();
         $task->taskAssignees()->create(['employee_id' => $worker]);
     });

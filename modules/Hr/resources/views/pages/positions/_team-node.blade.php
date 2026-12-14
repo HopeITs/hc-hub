@@ -25,7 +25,9 @@
                     @php
                         $tag = $person['username'] ? 'a' : 'div';
                     @endphp
-                    <{{ $tag }} class="tc-card" @if ($person['username']) href="{{ route('hr.employees.show', $person['username']) }}" wire:navigate aria-label="{{ $person['name'] }}" @endif data-team-person>
+                    {{-- Message this person straight from the chart (hc-hr org-chart chat button). Outside the card's link: a button cannot sit in an anchor. --}}
+                    <div class="tc-card-wrap">
+                    <{{ $tag }} class="tc-card" @if ($person['username']) href="{{ route('hr.employees.show', $person['username']) }}" wire:navigate aria-label="{{ $person['name'] }}" data-open-profile="{{ $person['id'] }}" @endif data-team-person>
                         <div class="tc-photo"><img src="{{ $person['avatar'] }}" alt="" loading="lazy" draggable="false"></div>
                         <div class="tc-info">
                             <span class="tc-name" dir="auto">{{ $person['first'] }}</span>
@@ -39,6 +41,10 @@
                             @endif
                         </div>
                     </{{ $tag }}>
+                    @if ($person['id'])
+                        <x-hr::chat.message-button :employee-id="$person['id']" :name="$person['name']" variant="icon" class="tc-chat" />
+                    @endif
+                    </div>
                 @endforeach
 
                 @for ($seat = 0; $seat < $shownVacant; $seat++)

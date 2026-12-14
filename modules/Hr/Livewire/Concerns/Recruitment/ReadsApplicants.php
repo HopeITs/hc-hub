@@ -12,7 +12,6 @@ use Livewire\Attributes\Computed;
 use Modules\Hr\Actions\Recruitment\RecruitmentApplicationFilters;
 use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
 use Modules\Hr\Actions\Recruitment\RecruitmentMatchingIndicators;
-use Modules\Hr\Enums\RecruitmentApplicationStatus;
 use Modules\Hr\Models\RecruitmentApplicant;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Support\Recruitment\MatchingIndicatorSet;
@@ -39,7 +38,6 @@ use Modules\Hr\Support\Recruitment\MatchingIndicatorSet;
  * @property string $cv page filter
  * @property string $match page filter
  * @property string $previous page filter
- * @property string $endorsement page filter
  * @property string $evaluation page filter
  * @property string $from page filter
  * @property string $to page filter
@@ -67,7 +65,6 @@ trait ReadsApplicants
             'cv' => $this->cv,
             'match' => $this->match,
             'previous' => $this->previous,
-            'endorsement_group' => $this->endorsement,
             'evaluation' => $this->mayViewEvaluations() ? $this->evaluation : '',
             'submitted_from' => $this->from,
             'submitted_to' => $this->to,
@@ -93,6 +90,7 @@ trait ReadsApplicants
                 'recruitment_applications.id', 'recruitment_applications.applicant_id', 'recruitment_applications.campaign_id',
                 'recruitment_applications.vacancy_id', 'recruitment_applications.form_version_id', 'recruitment_applications.status',
                 'recruitment_applications.submitted_at', 'recruitment_applications.email_normalized', 'recruitment_applications.match_score',
+                'recruitment_applications.added_by_user_id',
             ])
             ->addSelect(['has_previous_application' => $filters->earlierApplication(RecruitmentApplication::query())])
             ->whereIn('recruitment_applications.id', $representatives)
@@ -102,7 +100,6 @@ trait ReadsApplicants
                 'campaign.vacancy:id,position_id,created_from_request_id',
                 'campaign.vacancy.position:id,title_en,title_ar',
                 'cvFiles',
-                'endorsements:id,application_id,voter_role',
                 'tags',
                 'flags:id,application_id,type,category,reason,indicator_snapshot',
             ])
@@ -168,10 +165,10 @@ trait ReadsApplicants
     }
 
     /**
-     * The campaign lenses: votes, evaluations and finalists only mean
-     * something inside one campaign.
+     * The campaign lens: the interview indicators only mean something
+     * inside one campaign.
      *
-     * @return array{endorsements: array<string, int>, evaluations: ?array<string, int>, finalists: int, finalistCvScans: list<string>}|null
+     * @return array{evaluations: ?array<string, int>}|null
      */
     #[Computed]
     public function campaignLens(): ?array
@@ -183,11 +180,6 @@ trait ReadsApplicants
         $filters = app(RecruitmentApplicationFilters::class);
         $base = fn (): Builder => RecruitmentApplication::query()->profileVisibleTo($this->viewer())->where('recruitment_applications.campaign_id', (int) $this->campaign);
 
-        $endorsements = [];
-        foreach (['preferred', 'alternative', 'unvoted'] as $group) {
-            $endorsements[$group] = $filters->endorsementGroup($base(), $group)->count();
-        }
-
         $evaluations = null;
         if ($this->mayViewEvaluations()) {
             $evaluations = [];
@@ -196,19 +188,8 @@ trait ReadsApplicants
             }
         }
 
-        $finalists = $base()->where('recruitment_applications.status', RecruitmentApplicationStatus::Finalist);
-        $finalistCount = (clone $finalists)->count();
-
-        // The one finalist who is about to get an offer: what their active CVs' scans say.
-        $finalistCvScans = $finalistCount === 1 && $this->may('recruitment-applicants.accept')
-            ? array_values(array_map('strval', $finalists->first()?->cvFiles()->whereNull('archived_at')->distinct()->pluck('scan_status')->all() ?? []))
-            : [];
-
         return [
-            'endorsements' => $endorsements,
             'evaluations' => $evaluations,
-            'finalists' => $finalistCount,
-            'finalistCvScans' => $finalistCvScans,
         ];
     }
 
@@ -220,7 +201,8 @@ trait ReadsApplicants
         $user = $this->viewer();
 
         return [
-            'campaigns' => $filters->campaignOptions($user),
+            // The campaign list follows the chosen governorate, so a campaign of another one cannot be picked.
+            'campaigns' => $filters->campaignOptions($user, ctype_digit($this->city) ? (int) $this->city : null),
             'cities' => $filters->cityOptions($user),
             'statuses' => $filters->statusOptions(),
             'sources' => $filters->sourceOptions($user),
@@ -230,7 +212,6 @@ trait ReadsApplicants
             'cv' => $filters->cvOptions(),
             'matchScores' => $filters->matchScoreOptions(),
             'previous' => $filters->previousOptions(),
-            'endorsements' => $filters->endorsementGroupOptions(),
             'evaluations' => $this->mayViewEvaluations() ? $filters->evaluationRecommendationOptions() : [],
         ];
     }
@@ -261,7 +242,6 @@ trait ReadsApplicants
         $filters->cv($query, $values['cv'] ?? null);
         $filters->matchScore($query, $values['match'] ?? null);
         $filters->previousApplicant($query, $values['previous'] ?? null);
-        $filters->endorsementGroup($query, $values['endorsement_group'] ?? null);
         $filters->evaluationRecommendation($query, $values['evaluation'] ?? null);
         $filters->submittedBetween($query, $values['submitted_from'] ?? null, $values['submitted_to'] ?? null);
         $filters->search($query, $values['search'] ?? null);

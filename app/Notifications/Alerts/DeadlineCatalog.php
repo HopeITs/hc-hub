@@ -23,7 +23,6 @@ use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -200,7 +199,7 @@ final class DeadlineCatalog
     }
 
     /**
-     * One item per started, required (at least one line), unsubmitted
+     * One item per started (MonthlyReportPeriods::whereRequired), unsubmitted
      * monthly report (contracts §13, §13.1 item 2), due on
      * MonthlyReportPeriods::dueDate(): the configured working days after the
      * month's end on the template's calendar. Months not started raise
@@ -220,9 +219,7 @@ final class DeadlineCatalog
     {
         $reports = MonthlyReport::query()
             ->where('status', MonthlyReportStatus::Draft->value)
-            ->whereDate('period', '<=', CarbonImmutable::today()->startOfMonth()->toDateString())
-            ->has('lines')
-            ->withCount('lines')
+            ->tap(MonthlyReportPeriods::whereRequired(...))
             ->orderBy('period')
             ->get(['id', 'report_template_id', 'period', 'status', 'prepared_by', 'revised_due_on']);
 
@@ -234,7 +231,7 @@ final class DeadlineCatalog
         $workingDays = MonthlyReportPeriods::workingDaysOf($templates);
         $responsibles = app(MonthlyReportPreparers::class)->responsiblesByTemplate($templates);
         $users = $this->employees->usersFor(array_values(array_unique(array_merge([], ...array_values($responsibles)))));
-        $legacyProjectIds = app(PlaceBridge::class)->legacyProjectIdsFor($templates);
+        $rows = app(PlaceBridge::class)->rowsFor($templates);
         $names = $this->englishNames($templates);
         $items = [];
 
@@ -259,7 +256,7 @@ final class DeadlineCatalog
 
                 $items[] = new DeadlineItem(
                     'monthly_report', $report->id, 'monthly-reports', $label, $due,
-                    $this->unique([...$preparers, $report->prepared_by]), ['MEAL'], 'monthly_report', projectId: $legacyProjectIds[$templateId] ?? null,
+                    $this->unique([...$preparers, $report->prepared_by]), ['MEAL'], 'monthly_report', locationId: ($rows[$templateId] ?? null)?->id,
                 );
             }
         }
@@ -288,10 +285,13 @@ final class DeadlineCatalog
     /**
      * Unsubmitted donor reports (contracts §14.3, §15.2 `donor_report.due` /
      * `.overdue`), due on their manual `due_on` (D-32). The responsible
-     * person hears without funding-agreements.view and is sent to My
-     * Reporting Duties. When they are inactive in HR or have no login, the
+     * person hears without funding-agreements.view; like every notification
+     * about one report, it opens the report itself (whose Back leads to the
+     * Report Tracker). When they are inactive in HR or have no login, the
      * default slot holder of the report's type hears instead; with neither,
-     * Financial and the Public Relations Manager. Four queries.
+     * Financial and the Public Relations Manager. Three queries (the reports,
+     * their responsibles' HR records and logins), plus the slot holder's for
+     * each report type whose responsible cannot act.
      *
      * @return list<DeadlineItem>
      */
@@ -330,7 +330,7 @@ final class DeadlineCatalog
                 'donor_report', $report->id, 'donor-reports', $report->title, $report->due_on, $direct, self::FinanceWatchers,
                 eventKey: 'donor_report',
                 exemptUserIds: $direct,
-                link: $reachable ? ['route' => 'donor-reports.index'] : [],
+                link: [],
             );
         })->all());
     }
@@ -445,7 +445,7 @@ final class DeadlineCatalog
             ->whereNotNull('end_date')
             ->whereDate('end_date', '<=', $limit)
             ->with(['centers', 'city:id,name_en,name_ar', 'program:id', 'proposal:id,name'])
-            ->get(['id', 'proposal_id', 'project_id', 'city_id', 'city_wide', 'program_id', 'end_date', 'responsible_employee_id']);
+            ->get(['id', 'proposal_id', 'city_id', 'city_wide', 'program_id', 'end_date', 'responsible_employee_id']);
 
         $users = $this->employees->usersFor($rows->pluck('responsible_employee_id')->filter()->map(fn ($id): int => (int) $id)->unique()->values()->all());
 

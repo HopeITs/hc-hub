@@ -3,11 +3,17 @@
 use App\Models\Activity;
 use App\Notifications\NotificationPresenter;
 use App\Notifications\SubjectLinks;
+use Illuminate\Support\Facades\DB;
+use Modules\Core\Models\User;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
+use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\PlanIndicator;
+use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Report;
+use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Strategy;
 
@@ -27,14 +33,48 @@ test('every directory-only subject type leads to its directory', function (strin
     expect(app(SubjectLinks::class)->routeFor($type, 5))->toBe($expected());
 })->with([
     'risk' => ['risk', fn () => route('risks.index')],
-    'indicator' => ['indicator', fn () => route('indicators.index', ['inspect' => 5])],
     'library indicator' => ['library_indicator', fn () => route('indicator-library.index', ['entry' => 5])],
-    'target' => ['plan_indicator', fn () => route('targets.index')],
     'result' => ['result', fn () => route('results.index')],
     'transfer' => ['transfer', fn () => route('transfers.index')],
     'account' => ['account', fn () => route('admin.accounts.index')],
     'supervision' => ['supervision', fn () => route('admin.users.index', ['tab' => 'supervision'])],
 ]);
+
+test('indicator and target notifications open their proposal logframe', function () {
+    [$indicator, $target, $proposal] = Activity::withoutRecording(function (): array {
+        $proposal = Proposal::factory()->create();
+        $result = Result::factory()->for($proposal)->create();
+        $indicator = Indicator::factory()->for($result)->create();
+        $target = PlanIndicator::factory()->forProposal($proposal)->for($indicator)->create();
+
+        return [$indicator, $target, $proposal];
+    });
+    $links = app(SubjectLinks::class);
+    $logframe = route('proposals.show', ['proposal' => $proposal, 'ptab' => 'logframe']);
+
+    expect($links->routeFor('indicator', $indicator->id))->toBe($logframe)
+        ->and($links->routeFor('plan_indicator', $target->id))->toBe($logframe);
+
+    $this->actingAs(User::factory()->role('Super Admin')->create())
+        ->get(route('indicators.index', ['inspect' => $indicator->id]))
+        ->assertStatus(301)
+        ->assertRedirect($logframe);
+
+    $this->get(route('targets.index', ['indicator' => $indicator->id]))
+        ->assertStatus(301)
+        ->assertRedirect($logframe);
+
+    $this->get(route('targets.index', ['indicator' => $indicator->id, 'create' => 1]))
+        ->assertStatus(301)
+        ->assertRedirect($logframe.'&newTarget=1&targetIndicator='.$indicator->id);
+});
+
+test('program indicator notifications open the result row', function () {
+    $indicator = Activity::withoutRecording(fn () => Indicator::factory()->for(Result::factory())->create());
+
+    expect(app(SubjectLinks::class)->routeFor('indicator', $indicator->id))
+        ->toBe(route('results.index', ['program' => 'none']).'#framework-result-'.$indicator->result_id);
+});
 
 test('routeFor returns null for a show-route subject that no longer exists', function () {
     expect(app(SubjectLinks::class)->routeFor('report', 999999))->toBeNull();
@@ -60,4 +100,18 @@ test('a list of names renders in the reader language', function () {
 
     expect(app(NotificationPresenter::class)->param($names, 'en'))->toBe('Nour, Rami')
         ->and(app(NotificationPresenter::class)->param($names, 'ar'))->toBe('نور، رامي');
+});
+
+test('preloaded subjects lead to the same pages without a query per row', function () {
+    $reports = Activity::withoutRecording(fn () => Report::factory()->count(3)->create());
+    $donor = Activity::withoutRecording(fn () => Donor::factory()->create());
+    $links = new SubjectLinks;
+
+    $links->preload(['report' => [...$reports->modelKeys(), 999999], 'donor' => [$donor->id]]);
+
+    DB::enableQueryLog();
+    $urls = [...$reports->map(fn (Report $report) => $links->routeFor('report', $report->id))->all(), $links->routeFor('donor', $donor->id), $links->routeFor('report', 999999)];
+
+    expect($urls)->toBe([...$reports->map(fn (Report $report) => route('reports.show', $report))->all(), route('donors.show', $donor), null])
+        ->and(DB::getQueryLog())->toBe([]);
 });

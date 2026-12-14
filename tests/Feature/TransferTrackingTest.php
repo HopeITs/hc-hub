@@ -8,6 +8,7 @@ use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
+use Modules\Tracking\Models\FundingAgreementInstallment;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\TransfersTracking;
 
@@ -56,6 +57,7 @@ test('a tranche can be scheduled with no account assigned', function () {
         ->test('tracking::transfers.index')
         ->call('openCreateModal')
         ->set('transferAgreementId', (string) $agreement->id)
+        ->set('transferInstallmentId', (string) FundingAgreementInstallment::factory()->create(['funding_agreement_id' => $agreement->id, 'currency' => $agreement->fresh()->currency])->id)
         ->set('transferAccountId', '')
         ->set('paymentAmount', '100000.00')
         ->set('transferredCurrency', Currency::Usd->value)
@@ -78,6 +80,7 @@ test('a pending tranche with no received figures saves those columns as null', f
         ->test('tracking::transfers.index')
         ->call('openCreateModal')
         ->set('transferAgreementId', (string) $agreement->id)
+        ->set('transferInstallmentId', (string) FundingAgreementInstallment::factory()->create(['funding_agreement_id' => $agreement->id, 'currency' => $agreement->fresh()->currency])->id)
         ->set('paymentAmount', '100000.00')
         ->set('transferredCurrency', Currency::Usd->value)
         ->set('scheduledDate', '')
@@ -103,6 +106,7 @@ test('the three currency columns are recorded independently', function () {
         ->test('tracking::transfers.index')
         ->call('openCreateModal')
         ->set('transferAgreementId', (string) $agreement->id)
+        ->set('transferInstallmentId', (string) FundingAgreementInstallment::factory()->create(['funding_agreement_id' => $agreement->id, 'currency' => $agreement->fresh()->currency])->id)
         ->set('transferAccountId', (string) $account->id)
         ->set('paymentAmount', '100000.00')
         ->set('transferredCurrency', Currency::Usd->value)
@@ -188,6 +192,7 @@ test('choosing an agreement for a new tranche takes its currency', function () {
     Livewire::actingAs($user)->test('tracking::transfers.index')
         ->call('openTransferCreate')
         ->set('transferAgreementId', (string) $agreement->id)
+        ->set('transferInstallmentId', (string) FundingAgreementInstallment::factory()->create(['funding_agreement_id' => $agreement->id, 'currency' => $agreement->fresh()->currency])->id)
         ->assertSet('transferredCurrency', 'EUR')
         ->assertSet('feesCurrency', 'EUR')
         ->assertSet('receivedCurrency', 'EUR');
@@ -558,7 +563,7 @@ test('a small fee is never reported as a zero percent shortfall', function () {
         ->assertSee('<0.1%');
 });
 
-test('landed in full is never claimed while money is still outstanding', function () {
+test('the overview makes no currency-wide landed-in-full claim, only per transfer', function () {
     $user = User::factory()->role('Financial')->create();
 
     $settled = [
@@ -592,12 +597,12 @@ test('landed in full is never claimed while money is still outstanding', functio
         'ar_status' => ArStatus::Pending,
     ]);
 
-    // The row badge may still say "Landed in full" — that tranche did. It is
-    // the currency-wide headline that must no longer make the claim.
+    // The row badge may still say "Landed in full" — that tranche did. The
+    // per-currency ledger that made a currency-wide claim is gone.
     Livewire::actingAs($user)
         ->test('tracking::transfers.index')
         ->set('view', 'overview')
-        ->assertSee('Settled money landed in full');
+        ->assertDontSee('Settled money landed in full');
 });
 
 test('the transfers ledger finds a tranche by either project number', function () {

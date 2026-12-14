@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\SyncProgramsFromHr;
-use App\Models\Activity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -10,9 +9,14 @@ use Modules\Core\Models\Program as HrProgram;
 use Modules\Tracking\Models\ProposalLocation;
 use Symfony\Component\HttpFoundation\Response;
 
-test('syncing mirrors every hr program under its hr id, inactive ones included', function () {
-    $hopeId = insertHrProgram('Hope Center');
-    $cygId = insertHrProgram('CYG', isActive: false);
+/**
+ * Since W-34b (D-68) tracking owns the programs. The sync that used to mirror
+ * HR's table creates nothing any more: all it still does is follow HR's
+ * Program Manager position, because a manager is an HR employee.
+ */
+test('syncing creates no program, however many HR has', function () {
+    insertHrProgram('Hope Center');
+    insertHrProgram('CYG', isActive: false);
 
     Program::syncFromHr();
 
@@ -59,7 +63,7 @@ test('syncing refreshes a renamed program but keeps its strategy and manager', f
         ->manager_id->toBe($managerId);
 })->skip('Obsolete since one database (A2): Program::syncFromHr and the SyncProgramsFromHr middleware are gone; programs are Core rows loaded by hub:import-hr.');
 
-test('a program removed from hr keeps its mirror and the delivery under it', function () {
+test('a program removed from hr keeps the delivery under it', function () {
     $program = Program::factory()->create();
     placeRow(['program_id' => $program->id]);
     DB::table('programs')->where('id', $program->id)->delete();
@@ -79,8 +83,9 @@ test('syncing never writes to hr', function () {
     expect(DB::table('programs')->get()->toArray())->toEqual($before);
 })->skip('Obsolete since one database (A2): Program::syncFromHr and the SyncProgramsFromHr middleware are gone; programs are Core rows loaded by hub:import-hr.');
 
-test('a program points at the hr program it mirrors', function () {
-    $program = Program::factory()->create(['name' => 'Sha8er']);
+test('a program can still reach HR’s copy of it, for the import and the drift report', function () {
+    $hrId = insertHrProgram('Sha8er');
+    $program = Program::factory()->create(['id' => $hrId, 'name_en' => 'Sha8er']);
 
     expect($program->hrProgram)->toBeInstanceOf(HrProgram::class)
         ->and($program->hrProgram->name)->toBe('Sha8er');
@@ -95,15 +100,24 @@ test('an unassigned program has no strategy or manager', function () {
 
 test('the sync middleware runs at most once a minute', function () {
     Cache::forget(SyncProgramsFromHr::CacheKey);
+    $department = insertHrDepartment();
+    $first = insertHrEmployee();
+    $second = insertHrEmployee(firstNameEn: 'Lina');
+    $program = Program::factory()->unassigned()->create();
+    $position = insertHrPosition($department, 'Program Manager', $program->id);
+    insertHrContract($first, $position);
+
     $middleware = new SyncProgramsFromHr;
     $next = fn (): Response => new Response;
 
-    insertHrProgram('First');
-    $middleware->handle(Request::create('/'), $next);
-    insertHrProgram('Second');
     $middleware->handle(Request::create('/'), $next);
 
-    expect(Program::query()->get()->pluck('name')->all())->toBe(['First']);
+    expect($program->refresh()->manager_id)->toBe($first);
+
+    DB::connection('hr')->table('contracts')->where('position_id', $position)->update(['employee_id' => $second]);
+    $middleware->handle(Request::create('/'), $next);
+
+    expect($program->refresh()->manager_id)->toBe($first);
 
     $this->travel(61)->seconds();
     $middleware->handle(Request::create('/'), $next);

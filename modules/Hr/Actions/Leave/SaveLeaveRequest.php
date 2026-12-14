@@ -117,7 +117,9 @@ final class SaveLeaveRequest
         $balance = $this->balanceOf($contract, $draft);
         $window = $this->requireWindow($draft);
 
-        $saved = DB::transaction(function () use ($actor, $leaveRequestId, $employee, $draft, $balance, $window): LeaveRequest {
+        $acceptedEdit = null;
+
+        $saved = DB::transaction(function () use ($actor, $leaveRequestId, $employee, $draft, $balance, $window, &$acceptedEdit): LeaveRequest {
             // Lock order: request, then employee, then balance(s).
             $original = LeaveContext::request($leaveRequestId, lock: true);
             Gate::forUser($actor)->authorize('update', $original);
@@ -132,6 +134,14 @@ final class SaveLeaveRequest
             }
 
             $accepted = (int) $original->status === LeaveRequestStatus::Accepted->value;
+
+            if ($accepted) {
+                $acceptedEdit = [
+                    'from' => $original->alternative_employee_id === null ? null : (int) $original->alternative_employee_id,
+                    'start' => $original->start_at?->toDateTimeString(),
+                    'end' => $original->end_at?->toDateTimeString(),
+                ];
+            }
 
             if ($accepted && ! $draft->differsFrom($original, $balance, $window)) {
                 $original->update($this->requestData($draft));
@@ -162,6 +172,19 @@ final class SaveLeaveRequest
 
             return $original;
         });
+
+        // After the commit: the alternative of an accepted leave hears when
+        // they were replaced, newly named, or the period they cover moved.
+        if ($acceptedEdit !== null) {
+            $saved->refresh();
+
+            app(LeaveNotificationService::class)->sendAcceptedLeaveEdited(
+                $saved,
+                $acceptedEdit['from'],
+                $acceptedEdit['start'] !== $saved->start_at?->toDateTimeString() || $acceptedEdit['end'] !== $saved->end_at?->toDateTimeString(),
+                $actor,
+            );
+        }
 
         return $saved;
     }
@@ -469,6 +492,14 @@ final class SaveLeaveRequest
 
         if ($balance->isAnnual() && $quote->requestedHours > 0 && $projected < -self::EPSILON) {
             $errors['leave_balance_id'][] = __(LeaveQuote::messageKey(LeaveQuote::EXCEEDS_BALANCE));
+        }
+
+        // Under a termination notice annual leave stops on its date (2027 rules R12).
+        if (($reason = $this->eligibility->annualNoticeReason($balance, $window->endDate)) !== null) {
+            $field = $reason === LeaveEligibility::REASON_ANNUAL_NOTICE_PERIOD
+                ? ($window->isHourly() ? 'leave_date' : 'end_at')
+                : 'leave_balance_id';
+            $errors[$field][] = $this->eligibility->message($reason);
         }
 
         if ($errors !== []) {

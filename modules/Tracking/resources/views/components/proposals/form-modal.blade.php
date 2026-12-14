@@ -94,6 +94,10 @@
         __('proposals.section_notes') => ['notes'],
     ];
 
+    /* The first location row that holds a failure, so the summary can name it. */
+    $firstFailingRow = collect(array_keys($locations))->first(fn (int $index): bool => collect(['city_id', 'program_id', 'responsible_employee_id', 'center_ids', 'city_wide', 'new_program_name_en', 'new_program_name_ar', 'new_center_name_en', 'new_center_name_ar'])
+        ->contains(fn (string $field): bool => $errors->has("locations.{$index}.{$field}")));
+
     $failingSections = array_keys(array_filter(
         $sectionFields,
         fn (array $fields): bool => collect($fields)->contains(fn (string $field): bool => $errors->has($field)),
@@ -379,11 +383,6 @@
                                         <option value="new">{{ __('proposals.location_new_program') }}</option>
                                     @endif
                                 </x-ui.form-select>
-
-                                @if ($isNewProgram)
-                                    <x-ui.form-input wire:model="locations.{{ $index }}.new_program_name_en" :label="__('proposals.location_program_name_en')" maxlength="255" required dir="ltr" />
-                                    <x-ui.form-input wire:model="locations.{{ $index }}.new_program_name_ar" :label="__('proposals.location_program_name_ar')" maxlength="255" required dir="rtl" />
-                                @endif
 
                                 <x-ui.form-select wire:model="locations.{{ $index }}.responsible_employee_id" :label="__('proposals.location_responsible')" :placeholder="__('proposals.location_select_responsible')" :help="__('proposals.location_responsible_help')" employees />
 

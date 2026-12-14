@@ -100,7 +100,7 @@ trait TracksProgramHealth
         // Y-16 (D-93): the ledger is one line per **place** of the program,
         // which is what the projects directory counts when filtered by it.
         $projects = ProposalLocation::query()
-            ->select(['id', 'proposal_id', 'project_id', 'slug', 'status', 'start_date', 'end_date', 'program_id', 'responsible_employee_id', 'city_id', 'city_wide'])
+            ->select(['id', 'proposal_id', 'slug', 'status', 'start_date', 'end_date', 'program_id', 'responsible_employee_id', 'city_id', 'city_wide'])
             ->where('program_id', $this->programId)
             ->with(['responsible', 'city', 'centers', 'program:id', 'proposal:id,name'])
             ->withCount([
@@ -440,13 +440,13 @@ trait TracksProgramHealth
 
         $missing = $ledger->filter(fn (array $row): bool => $row['reportExpected'] && $row['report'] === null)->count();
         if ($missing > 0) {
-            $items[] = ['key' => 'reports_missing', 'tone' => 'warn', 'mine' => false, 'href' => route('monthly-reports.index', ['month' => $month->format('Y-m'), 'status' => '']), 'label' => __('programs.attention_open_reports'),
+            $items[] = ['key' => 'reports_missing', 'tone' => 'warn', 'mine' => false, 'href' => route('active-reports.index', ['kind' => 'monthly', 'program' => $this->programId, 'from' => $month->format('Y-m'), 'to' => $month->format('Y-m')]), 'label' => __('programs.attention_open_reports'),
                 'text' => trans_choice('programs.attention_reports_missing', $missing, ['count' => $missing, 'month' => $month->translatedFormat('F')])];
         }
 
         $awaiting = $ledger->filter(fn (array $row): bool => $row['report'] === MonthlyReportStatus::Submitted)->count();
         if ($awaiting > 0 && auth()->user()?->can('reports.approve') === true) {
-            $items[] = ['key' => 'reports_validate', 'tone' => 'warn', 'mine' => true, 'href' => route('monthly-reports.index', ['month' => $month->format('Y-m')]), 'label' => __('programs.attention_validate_reports'),
+            $items[] = ['key' => 'reports_validate', 'tone' => 'warn', 'mine' => true, 'href' => route('active-reports.index', ['kind' => 'monthly', 'program' => $this->programId, 'from' => $month->format('Y-m'), 'to' => $month->format('Y-m'), 'show' => 'wait']), 'label' => __('programs.attention_validate_reports'),
                 'text' => trans_choice('programs.attention_reports_to_validate', $awaiting, ['count' => $awaiting, 'month' => $month->translatedFormat('F')])];
         }
 

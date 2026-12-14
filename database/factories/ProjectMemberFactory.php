@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Hr\Models\Employee;
 use Modules\Tracking\Enums\ProjectMemberRole;
 use Modules\Tracking\Enums\ProjectMemberSource;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * @extends Factory<ProjectMember>
@@ -25,7 +25,7 @@ class ProjectMemberFactory extends Factory
     public function definition(): array
     {
         return [
-            'project_id' => Project::factory(),
+            'proposal_location_id' => ProposalLocation::factory(),
             'employee_id' => Employee::factory(),
             'role' => ProjectMemberRole::Member->value,
             'source' => ProjectMemberSource::Manual->value,

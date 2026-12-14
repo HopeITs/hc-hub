@@ -13,6 +13,7 @@ use Modules\Hr\Console\Journeys\SendOnboardingStepReminders;
 use Modules\Hr\Console\Journeys\SendOrientationReminders;
 use Modules\Hr\Console\Journeys\TrackRenewalJourneys;
 use Modules\Hr\Support\Recruitment\Console\ApplyDueRecruitmentRequests;
+use Modules\Hr\Support\Recruitment\Console\AutoShortlistRecruitmentCampaigns;
 use Modules\Hr\Support\Recruitment\Console\ExpireRecruitmentJobOffers;
 use Modules\Hr\Support\Recruitment\Console\RedispatchRecruitmentRejectionNotices;
 use Modules\Hr\Support\Recruitment\Console\ScanRecruitmentFiles;
@@ -72,6 +73,8 @@ final class HrSchedule implements ScheduleSource
 
         // Critical positions with no holder: HR of the city and the direct manager (once per episode).
         $schedule->command(NotifyCriticalPositionsCommand::class)->dailyAt('07:40')->withoutOverlapping()->onOneServer();
+        // A recruitment hire's account opens on the morning their contract starts.
+        $schedule->command(OpenHireAccountsCommand::class)->dailyAt('07:00')->withoutOverlapping()->onOneServer();
 
         // The board: next week's meeting opened on Thursday afternoon (and checked each morning in
         // case the week has none), and the reminder the day before.
@@ -85,6 +88,8 @@ final class HrSchedule implements ScheduleSource
         // queue held; retention dates and erasure requests at night.
         $schedule->command(ApplyDueRecruitmentRequests::class)->dailyAt('00:30')->onOneServer();
         $schedule->command(SyncRecruitmentCampaignStates::class)->everyMinute()->withoutOverlapping()->onOneServer();
+        // M4: closed or expired campaigns rank their applications into the shortlist.
+        $schedule->command(AutoShortlistRecruitmentCampaigns::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
         $schedule->command(ScanRecruitmentFiles::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
         $schedule->command(SendRecruitmentInterviewReminders::class)->everyFiveMinutes()->withoutOverlapping()->onOneServer();
         $schedule->command(ExpireRecruitmentJobOffers::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();

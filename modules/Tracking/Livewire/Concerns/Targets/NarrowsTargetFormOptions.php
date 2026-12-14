@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 
@@ -45,8 +44,8 @@ trait NarrowsTargetFormOptions
             return null;
         }
 
-        return Indicator::query()
-            ->select(['id', 'name', 'result_id', 'project_id', 'proposal_location_id', 'measure', 'unit', 'frequency'])
+        return $this->targetIndicators()
+            ->select(['id', 'name', 'result_id', 'proposal_location_id', 'measure', 'unit', 'frequency'])
             ->with(['result:id,statement,program_id', 'location', 'location.city', 'location.program', 'location.centers'])
             ->find((int) $this->targetIndicatorId);
     }
@@ -90,7 +89,7 @@ trait NarrowsTargetFormOptions
     #[Computed]
     public function indicatorOptions(): Collection
     {
-        return Indicator::query()
+        return $this->targetIndicators()
             ->select(['id', 'name', 'result_id', 'measure'])
             ->with('result:id,statement')
             ->orderBy('name')

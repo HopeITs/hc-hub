@@ -50,7 +50,7 @@
                 <p class="text-sm {{ $muted }}">{{ __('hr_recruitment.evaluation_indicators.legacy') }}</p>
                 @include('hr::pages.recruitment.interviews._evaluation-content', ['evaluation' => $own])
             @else
-                <form wire:submit="saveEvaluation" class="space-y-4">
+                <form wire:submit="{{ $expectedVersion === null ? 'saveEvaluation' : 'reviewRevision' }}" class="space-y-4">
                     @error('indicatorAnswers')<p role="alert" class="text-sm text-status-critical">{{ $message }}</p>@enderror
                     @foreach ($state['indicators'] as $indicator)
                         <div wire:key="indicator-{{ $indicator->key }}" class="space-y-2 rounded-md border border-panel-border p-3">
@@ -67,9 +67,20 @@
                     <x-ui.form-textarea wire:model="notes" :label="__($e.'notes')" rows="3" maxlength="{{ $state['maxLength'] }}" dir="auto" />
 
                     <div class="flex justify-end">
-                        <x-button type="submit" variant="primary" target="saveEvaluation">{{ $own ? __($e.'update') : __($e.'submit') }}</x-button>
+                        <x-button type="submit" variant="primary" target="saveEvaluation,reviewRevision">{{ $own ? __($e.'update') : __($e.'submit') }}</x-button>
                     </div>
                 </form>
+
+                {{-- A revision can move the candidate in the automatic selection, so it is confirmed first. --}}
+                <x-ui.modal wire:model="confirmRevision" size="sm" :title="__('hr_recruitment.automatic_selection.assessment_confirm_title')" submit="saveEvaluation" data-confirm-revision>
+                    @if ($interview->application?->status)
+                        <p class="text-sm">{{ __('hr_recruitment.automatic_selection.assessment_confirm_status', ['status' => __('hr_recruitment.applicant_ui.statuses.'.$interview->application->status)]) }}</p>
+                    @endif
+                    <p class="text-sm">{{ __('hr_recruitment.automatic_selection.assessment_revision_impact') }}</p>
+                    <x-slot:actions>
+                        <x-button type="submit" variant="primary" target="saveEvaluation">{{ __($e.'update') }}</x-button>
+                    </x-slot:actions>
+                </x-ui.modal>
             @endif
 
             @if ($own && $own->revisions->count() > 1)

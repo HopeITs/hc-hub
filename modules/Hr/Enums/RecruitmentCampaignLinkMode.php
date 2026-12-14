@@ -13,6 +13,9 @@ enum RecruitmentCampaignLinkMode: string
 
     case InvitationOnly = 'invitation_only';
 
+    /** M5: no application stage; HR adds the candidates, who go to interview. */
+    case NoApplication = 'no_application';
+
     /**
      * @return array<string, mixed>
      */
@@ -20,6 +23,7 @@ enum RecruitmentCampaignLinkMode: string
     {
         $label = match ($value) {
             self::InvitationOnly->value => ['en' => 'Invitation only', 'ar' => 'للمدعوين فقط'],
+            self::NoApplication->value => ['en' => 'Interviews only', 'ar' => 'مقابلات فقط'],
             self::Internal->value => ['en' => 'Staff only', 'ar' => 'للموظفين فقط'],
             default => ['en' => 'Public link', 'ar' => 'رابط عام'],
         };

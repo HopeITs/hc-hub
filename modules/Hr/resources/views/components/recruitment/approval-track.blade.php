@@ -80,6 +80,7 @@
                                 @if ($stop['by'] || $stop['at'] || ! empty($stop['role']))
                                     <p class="mt-0.5 text-xs {{ $muted }}">
                                         @if ($stop['by'])<span class="block font-medium" dir="auto">{{ $stop['by'] }}</span>@endif
+                                        @if (! empty($stop['on_behalf_of']))<span class="block" data-test="track-on-behalf">{{ __('hr_recruitment.workflow_ui.on_behalf_of', ['name' => $stop['on_behalf_of']]) }}</span>@endif
                                         @if (! empty($stop['role']))<span class="block">{{ \Modules\Hr\Support\Recruitment\Text::roleLabel($stop['role']) }}</span>@endif
                                         @if ($stop['at'])<span class="block tabular-nums">{{ $stop['at'] }}</span>@endif
                                     </p>

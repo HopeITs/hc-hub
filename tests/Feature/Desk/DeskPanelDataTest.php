@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Activity;
+use App\Notifications\SubjectLinks;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
@@ -18,14 +19,13 @@ use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
-use Modules\Tracking\Support\Reporting\PlaceBridge;
+use Modules\Tracking\Support\MonthlyReportNames;
 
 beforeEach(function () {
     $this->travelTo('2026-09-15 09:00:00');
@@ -171,11 +171,9 @@ test('a task outside the viewer\'s list cannot be completed from the panel', fun
 test('waiting on others lists my monthly reports at MEAL and my late tasks held by others', function () {
     $me = userWithRole('Managers', insertHrEmployee());
     $colleague = insertHrEmployee(firstNameEn: 'Rana');
-    // The panel still names the report's legacy project (MonthlyReport::project);
-    // slice 2 moves it to the row, and this fixture with it.
-    $project = Project::factory()->create(['name' => 'Aleppo Wells', 'user_id' => $me->employee_id]);
-    $row = rowFor($project);
-    MonthlyReport::factory()->submitted()->create(['project_id' => $project->id, 'period' => '2026-08-01', 'submitted_by' => $me->id]);
+    // The panel names a report by its template's place (Y-18).
+    $row = placeRowFrom(['name' => 'Aleppo Wells', 'user_id' => $me->employee_id]);
+    $report = MonthlyReport::factory()->submitted()->create(['report_template_id' => templateAtRow($row)->id, 'period' => '2026-08-01', 'submitted_by' => $me->id]);
     Activity::withoutRecording(function () use ($me, $colleague): void {
         $task = Task::factory()->create(['title' => 'Book the venue', 'due_date' => '2026-09-01', 'created_by' => $me->id]);
         $task->taskAssignees()->delete();
@@ -184,7 +182,7 @@ test('waiting on others lists my monthly reports at MEAL and my late tasks held 
 
     Livewire::actingAs($me)->test('desk.panels.waiting', ['size' => 'M'])
         ->assertSee('Book the venue')
-        ->assertSee('Aleppo Wells');
+        ->assertSee(app(MonthlyReportNames::class)->place($report->template));
 });
 
 test('donor reporting shows every open report to agreement viewers and only one\'s own to others', function () {
@@ -200,6 +198,23 @@ test('donor reporting shows every open report to agreement viewers and only one\
     Livewire::actingAs(userWithRole('Financial'))->test('desk.panels.duties', ['size' => 'M'])
         ->assertSee('Mine to write')
         ->assertSee('Someone else');
+});
+
+test('To validate and Donor report duties open in full on their Report Tracker view, never for someone who may not open it', function () {
+    $openInFull = fn (string $url): array => ['<a href="'.e($url).'"', 'data-panel-register'];
+
+    Livewire::actingAs(userWithRole('MEAL'))->test('desk.panels.validate', ['size' => 'M'])
+        ->assertSeeHtmlInOrder($openInFull(route('active-reports.index', ['kind' => 'duties'])));
+
+    Livewire::actingAs(userWithRole('Financial'))->test('desk.panels.duties', ['size' => 'M'])
+        ->assertSeeHtmlInOrder($openInFull(route('active-reports.index', ['kind' => 'donor'])));
+
+    $employeeId = insertHrEmployee();
+    DonorReport::factory()->create(['title' => 'Mine without the Tracker', 'responsible_employee_id' => $employeeId, 'due_on' => '2026-09-30']);
+
+    Livewire::actingAs(User::factory()->create(['employee_id' => $employeeId]))->test('desk.panels.duties', ['size' => 'M'])
+        ->assertSee('Mine without the Tracker')
+        ->assertDontSeeHtml('data-panel-register');
 });
 
 test('department deliverables show the Media Team media work only and hide finance work from those without money', function () {
@@ -242,7 +257,7 @@ test('a target behind links to its indicator and to its place', function () {
     insertIndicatorProgress($indicator->id, $user->id, '2026-03-31', '10.00');
 
     Livewire::actingAs($user)->test('desk.panels.targets', ['size' => 'L'])
-        ->assertSeeHtml('href="'.route('indicators.index', ['inspect' => $indicator->id]).'" wire:navigate')
+        ->assertSeeHtml('href="'.app(SubjectLinks::class)->routeFor('indicator', $indicator->id).'" wire:navigate')
         ->assertSeeHtml('href="'.route('projects.show', $row).'" wire:navigate')
         ->assertSee('People reached')
         ->assertSee($row->label());
@@ -398,11 +413,11 @@ test('report templates status lists running places missing a template first, the
     $missing = $place('No Template Yet', ProjectStatus::Active);
     $pending = $place('Pending One', ProjectStatus::Active);
     $approved = $place('Approved One', ProjectStatus::Active);
-    ReportTemplate::factory()->create(['project_id' => $pending->project_id, 'city_id' => $pending->city_id, 'program_id' => $pending->program_id, 'center_id' => $pending->centerIds()[0], 'status' => ReportTemplateStatus::Pending]);
-    ReportTemplate::factory()->create(['project_id' => $approved->project_id, 'city_id' => $approved->city_id, 'program_id' => $approved->program_id, 'center_id' => $approved->centerIds()[0], 'status' => ReportTemplateStatus::Confirmed]);
+    ReportTemplate::factory()->forPlace($pending->place(), $pending->proposal)->create(['status' => ReportTemplateStatus::Pending]);
+    ReportTemplate::factory()->forPlace($approved->place(), $approved->proposal)->create(['status' => ReportTemplateStatus::Confirmed]);
     $place('Closed Long Ago', ProjectStatus::Closed);
 
-    $card = Livewire::actingAs(User::factory()->role('MEAL')->create())->test('desk.panels.templates', ['size' => 'M']);
+    $card = Livewire::actingAs(mealManager())->test('desk.panels.templates', ['size' => 'M']);
 
     expect($card->instance()->rows->map(fn (array $row): array => [$row['project']->headline(), $row['state']])->all())->toBe([
         ['No Template Yet', 'missing'], ['Pending One', 'pending'], ['Approved One', 'approved'],
@@ -412,35 +427,30 @@ test('report templates status lists running places missing a template first, the
 
 test('Create on a project with no template pre-fills it and opens its Report template tab; Review and Open link to that tab', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
-    $project = Project::factory()->approved()->create(['name' => 'Ready To Plan', 'start_date' => '2026-11-01', 'end_date' => '2027-10-31']);
     $pendingCity = insertHrCity('Pending City');
-    $pending = Project::factory()->create(['name' => 'Pending One', 'status' => ProjectStatus::Active, 'city_id' => $pendingCity, 'center_id' => insertHrCenter($pendingCity, 'Pending Center')]);
-    $pendingRow = rowFor($pending);
-    ReportTemplate::factory()->create(['project_id' => $pending->id, 'city_id' => $pendingRow->city_id, 'program_id' => $pendingRow->program_id, 'center_id' => $pendingRow->centerIds()[0], 'status' => ReportTemplateStatus::Pending]);
-    $proposal = Proposal::factory()->create(['status' => ProposalStatus::Approved, 'actual_date_begin' => '2026-11-15', 'actual_date_end' => '2027-10-20']);
-    $proposal->projects()->attach($project->id, ['target_beneficiaries' => 120]);
-    $row = proposalRowForProject($proposal, $project);
-    // The panel lists places still being delivered, so the row carries the
-    // project's own status (the mirror does this in the application).
-    $row->update(['status' => $project->status, 'start_date' => $project->start_date, 'end_date' => $project->end_date]);
-    $output = Result::factory()->create(['type' => ResultType::Output, 'program_id' => $project->program_id, 'proposal_id' => $proposal->id]);
+    $pendingRow = placeRowFrom(['name' => 'Pending One', 'status' => ProjectStatus::Active, 'city_id' => $pendingCity, 'center_id' => insertHrCenter($pendingCity, 'Pending Center')]);
+    $pendingTemplate = ReportTemplate::factory()->forPlace($pendingRow->place(), $pendingRow->proposal)->create(['status' => ReportTemplateStatus::Pending]);
+    $proposal = Proposal::factory()->create(['name' => 'Ready To Plan', 'status' => ProposalStatus::Approved, 'actual_date_begin' => '2026-11-15', 'actual_date_end' => '2027-10-20']);
+    // The panel lists places still being delivered (an approved place counts).
+    $row = placeRowFrom(['start_date' => '2026-11-01', 'end_date' => '2027-10-31', 'target_beneficiaries' => 120], 'approved', $proposal);
+    $output = Result::factory()->create(['type' => ResultType::Output, 'program_id' => $row->program_id, 'proposal_id' => $proposal->id]);
     $indicator = Indicator::factory()->create(['result_id' => $output->id, 'library_indicator_id' => LibraryIndicator::factory()->create()->id]);
-    PlanIndicator::factory()->forProposal($proposal)->create(['indicator_id' => $indicator->id, 'project_id' => $project->id]);
+    PlanIndicator::factory()->forProposal($proposal)->create(['indicator_id' => $indicator->id, 'proposal_location_id' => $row->id]);
 
-    Livewire::actingAs(User::factory()->role('MEAL')->create())->test('desk.panels.templates', ['size' => 'L'])
+    Livewire::actingAs(mealManager())->test('desk.panels.templates', ['size' => 'L'])
         ->assertSeeHtml('data-template-create="'.$row->id.'"')
-        ->assertSeeHtml(e(route('projects.show', ['project' => $pendingRow, 'tab' => 'template'])))
+        ->assertSeeHtml(e(route('report-templates.show', $pendingTemplate)))
         ->call('createTemplate', $row->id)
-        ->assertRedirect(route('projects.show', ['project' => $row, 'tab' => 'template']));
+        ->assertRedirect(route('report-templates.show', templatesOfRow($row)->sole()));
 
-    expect(ReportTemplate::query()->whereKey(app(PlaceBridge::class)->templateIdsOfProject($project->id))->value('status'))->toBe(ReportTemplateStatus::Pending);
+    expect(templatesOfRow($row)->value('status'))->toBe(ReportTemplateStatus::Pending);
 });
 
 test('Create on a place with nothing to plan makes no template and stays on the desk', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $row = placeRowFrom(['name' => 'No Targets Yet', 'status' => ProjectStatus::Active]);
 
-    Livewire::actingAs(User::factory()->role('MEAL')->create())->test('desk.panels.templates', ['size' => 'L'])
+    Livewire::actingAs(mealManager())->test('desk.panels.templates', ['size' => 'L'])
         ->call('createTemplate', $row->id)
         ->assertNoRedirect();
 

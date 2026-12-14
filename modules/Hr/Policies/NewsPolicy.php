@@ -7,6 +7,7 @@ namespace Modules\Hr\Policies;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\News;
 use Modules\Hr\Support\Desk\HrViewer;
+use Modules\Hr\Support\News\NewsApproval;
 use Modules\Hr\Support\News\NewsViewer;
 
 /**
@@ -16,7 +17,8 @@ use Modules\Hr\Support\News\NewsViewer;
  * HR, the general manager and administrators manage every item. A manager
  * may create news and manages only what they created. Everyone signed in
  * may read a released item addressed to them; an unreleased one (draft,
- * scheduled) is only for the people who manage it.
+ * scheduled) is only for the people who manage it. A manager's item for
+ * more than their team waits for HR, who review it (NewsApproval).
  */
 class NewsPolicy
 {
@@ -66,6 +68,14 @@ class NewsPolicy
     public function manage(User $user, News $news): bool
     {
         return $this->manages($user, $news);
+    }
+
+    /**
+     * Whether the user may approve or reject a manager's pending item (NewsApproval).
+     */
+    public function review(User $user, News $news): bool
+    {
+        return NewsApproval::canApprove($user, $news);
     }
 
     private function manages(User $user, News $news): bool

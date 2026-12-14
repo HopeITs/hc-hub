@@ -82,7 +82,7 @@ new class extends Component {
         }
 
         $templates = ReportTemplate::query()
-            ->select(['id', 'project_id', 'city_id', 'program_id', 'center_id', 'city_wide'])
+            ->select(['id', 'city_id', 'program_id', 'center_id', 'city_wide'])
             ->whereIn('id', MonthlyReport::query()->select('report_template_id'))
             ->with([
                 'program:id',
@@ -135,10 +135,9 @@ new class extends Component {
         }
 
         $responsibles = app(MonthlyReportPreparers::class)->responsiblesByTemplate($templates);
-        $byPlace = MealCoverage::responsibleForPlaces($templates->map(fn ($template) => $template->place()));
-        $officers = $templates->mapWithKeys(fn ($template): array => [
-            $template->id => $byPlace[$template->place()->key()] ?? null,
-        ])->all();
+        $officers = MealCoverage::responsibleForPlaces($templates->mapWithKeys(fn ($template): array => [
+            $template->id => $template->place(),
+        ])->all());
         $owners = array_map(fn (array $ids): ?int => $ids[0] ?? null, $responsibles);
         $names = Employee::query()->whereKey(array_values(array_unique(array_filter([...array_values($owners), ...array_values($officers)]))))->get(Employee::NameColumns)
             ->mapWithKeys(fn (Employee $employee): array => [$employee->id => $employee->name]);
@@ -275,7 +274,7 @@ new class extends Component {
                 @endphp
                 {{-- A row is a template: its place, then the proposals it covers, so two reports of one place are told apart. --}}
                 <div class="dk-mx2-r" role="row" wire:key="mx-{{ $template->id }}" data-matrix-template="{{ $template->id }}">
-                    <span class="dk-mx2-n" role="rowheader"><a href="{{ route('monthly-reports.index') }}" wire:navigate title="{{ $place }} · {{ $covers }}" dir="auto">{{ $place }}</a><span class="dk-is" title="{{ $covers }} · {{ __('desk.matrix_people', ['owner' => $owner, 'officer' => $officer]) }}"><span dir="auto" data-matrix-proposals>{{ $covers }}</span> · @if ($lateHere > 0)<b class="dk-mx2-late dk-num">{{ trans_choice('desk.matrix_row_late', $lateHere, ['count' => $lateHere]) }}</b>@endif{{ $owner }} → {{ $officer }}</span></span>
+                    <span class="dk-mx2-n" role="rowheader"><a href="{{ route('active-reports.index', ['kind' => 'monthly', 'program' => $template->program_id]) }}" wire:navigate title="{{ $place }} · {{ $covers }}" dir="auto">{{ $place }}</a><span class="dk-is" title="{{ $covers }} · {{ __('desk.matrix_people', ['owner' => $owner, 'officer' => $officer]) }}"><span dir="auto" data-matrix-proposals>{{ $covers }}</span> · @if ($lateHere > 0)<b class="dk-mx2-late dk-num">{{ trans_choice('desk.matrix_row_late', $lateHere, ['count' => $lateHere]) }}</b>@endif{{ $owner }} → {{ $officer }}</span></span>
                     @foreach ($months as $month)
                         @php
                             $report = $byMonth->get($month->format('Y-m'));

@@ -16,12 +16,10 @@ use Modules\Tracking\Enums\PlanUpdateStatus;
 
 /**
  * The monthly update of an annual plan for one centre and month. A centre is
- * a location row of the plan's proposal (Y-15, D-93); `project_id` is the
- * row's project, still written until Y-18.
+ * a location row of the plan's proposal (Y-15, D-93).
  *
  * @property int $id
  * @property int $activity_plan_id
- * @property int|null $project_id
  * @property int|null $proposal_location_id
  * @property CarbonImmutable $month
  * @property PlanUpdateStatus $status
@@ -50,7 +48,7 @@ use Modules\Tracking\Enums\PlanUpdateStatus;
  * @property CarbonImmutable|null $updated_at
  */
 #[Fillable([
-    'activity_plan_id', 'project_id', 'proposal_location_id', 'month', 'status',
+    'activity_plan_id', 'proposal_location_id', 'month', 'status',
     'activities_implemented', 'challenges', 'next_month', 'accountability',
     'males', 'females', 'with_disability',
     'sent_at', 'sent_by', 'resent', 'officer_approved_at', 'officer_approved_by',
@@ -76,16 +74,6 @@ class PlanUpdate extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(ActivityPlan::class, 'activity_plan_id');
-    }
-
-    /**
-     * The row's project, kept until Y-18 drops `project_id`.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     /**
@@ -179,7 +167,6 @@ class PlanUpdate extends Model
     {
         return [
             'activity_plan_id' => 'integer',
-            'project_id' => 'integer',
             'proposal_location_id' => 'integer',
             'month' => 'date',
             'status' => PlanUpdateStatus::class,

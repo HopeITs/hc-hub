@@ -4,22 +4,24 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Support;
 
-use App\Support\Slots;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ProjectStatus;
+use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReportTemplateLineStatus;
 use Modules\Tracking\Enums\ReportTemplateStatus;
 use Modules\Tracking\Enums\TemplatePlacementStatus;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Models\ReportTemplatePlacement;
-use Modules\Tracking\Support\Locations\ProjectSuccessor;
+use Modules\Tracking\Policies\ReportTemplatePolicy;
 use Modules\Tracking\Support\Reporting\PlaceBridge;
+use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /**
  * MEAL's "Templates to confirm" queue (contracts.md §12.4, T33 slice 3): the
@@ -33,19 +35,35 @@ use Modules\Tracking\Support\Reporting\PlaceBridge;
  */
 final class ReportTemplateQueue
 {
-    /** @return list<array<string, mixed>> */
+    /**
+     * The places waiting for a reporting choice that can still be decided:
+     * the proposal is donor-approved and the place is still one of its places
+     * (PlaceBridge::placesOfProposal()). A choice whose proposal went on hold
+     * or moved its row elsewhere is left out until that changes back.
+     *
+     * @return list<array<string, mixed>>
+     */
     public static function placementRowsFor(User $user): array
     {
-        return array_values(ReportTemplatePlacement::query()->manageableBy($user)
+        $placements = ReportTemplatePlacement::query()->manageableBy($user)
             ->where('status', TemplatePlacementStatus::Pending)
+            ->whereHas('proposal', fn (Builder $query) => $query->whereIn('status', array_map(fn (ProposalStatus $status): string => $status->value, ProposalStatus::approvedByDonor())))
             ->with(['proposal:id,name,internal_project_number', 'program', 'city'])
-            ->orderBy('id')->get()->map(function (ReportTemplatePlacement $placement): array {
+            ->orderBy('id')->get();
+        $placeKeys = array_map(
+            fn (array $places): array => array_map(fn (ReportPlace $place): string => $place->key(), $places),
+            app(PlaceBridge::class)->placesOfProposals(array_values(array_unique($placements->pluck('proposal_id')->map(intval(...))->all()))),
+        );
+
+        return array_values($placements
+            ->filter(fn (ReportTemplatePlacement $placement): bool => in_array($placement->place()->key(), $placeKeys[$placement->proposal_id] ?? [], true))
+            ->map(function (ReportTemplatePlacement $placement): array {
                 return [
                     'placement' => $placement, 'category' => 'placement', 'template' => null, 'project' => null,
                     'name' => $placement->proposal->name,
                     'status' => ReportTemplateStatus::Pending, 'pendingLineCount' => 0, 'annualPlanLineCount' => 0,
                     'templateProposals' => [], 'proposals' => [['id' => $placement->proposal_id, 'name' => $placement->proposal->name, 'number' => $placement->proposal->internal_project_number]],
-                    'cityId' => $placement->city_id, 'cityName' => $placement->city?->name,
+                    'cityId' => $placement->city_id, 'cityName' => $placement->city?->name, 'programId' => $placement->program_id,
                     'centerName' => $placement->city_wide ? __('report_templates.queue.field_work')
                         : Center::remembered($placement->center_id)?->name,
                     'programName' => $placement->program->name,
@@ -58,7 +76,7 @@ final class ReportTemplateQueue
      *
      * @return list<array{
      *     template: ReportTemplate,
-     *     project: object|null,
+     *     reviewRow: ProposalLocation|null,
      *     name: string,
      *     templateProposals: list<array{id: int, name: string, number: string|null}>,
      *     status: ReportTemplateStatus,
@@ -73,36 +91,31 @@ final class ReportTemplateQueue
     public static function rowsFor(User $user): array
     {
         $employeeId = $user->employee_id;
+        $buildsTemplates = ReportTemplatePolicy::buildsTemplates($user);
 
-        if ($employeeId === null) {
+        if ($employeeId === null && ! $buildsTemplates) {
             return [];
         }
 
         $query = ReportTemplate::query();
-        if ($employeeId !== Slots::holderOf('meal_manager')) {
+        if (! $buildsTemplates) {
             MealCoverage::scopeCoveredBy($query, $employeeId);
         }
 
         $templates = $query
-            ->select(['id', 'project_id', 'city_id', 'program_id', 'center_id', 'city_wide', 'status', 'updated_at'])
+            ->select(['id', 'city_id', 'program_id', 'center_id', 'city_wide', 'status', 'updated_at'])
             ->where(fn (Builder $query) => $query
                 ->where('status', ReportTemplateStatus::Pending->value)
                 ->orWhereHas('lines', fn (Builder $query) => $query->where('status', ReportTemplateLineStatus::Pending->value)))
             ->with(['program:id', 'proposals:id,name,slug,internal_project_number'])
             ->get();
 
-        $bridge = app(PlaceBridge::class);
-        $legacyIds = $bridge->legacyProjectIdsFor($templates);
-        $projects = $bridge->projectsByIds(array_values(array_unique(array_filter($legacyIds))));
+        $placeRows = app(PlaceBridge::class)->rowsFor($templates);
 
-        $templates = $templates->filter(function (ReportTemplate $template) use ($legacyIds, $projects): bool {
-            $project = $projects->get($legacyIds[$template->id] ?? 0);
+        $templates = $templates->filter(function (ReportTemplate $template) use ($placeRows): bool {
+            $row = $placeRows[$template->id] ?? null;
 
-            if ($project !== null && ! in_array($project->status, [ProjectStatus::Approved, ProjectStatus::Active], true)) {
-                return false;
-            }
-
-            return true;
+            return $row === null || in_array($row->status, [ProjectStatus::Approved, ProjectStatus::Active], true);
         })->values();
 
         if ($templates->isEmpty()) {
@@ -132,23 +145,19 @@ final class ReportTemplateQueue
         $knownCityIds = $templates->pluck('city_id')->unique()->values()->all();
         $cities = City::query()->whereKey($knownCityIds)->get(['id', 'name_en', 'name_ar'])->keyBy('id');
 
-        // Y-16 (D-93): Review opens the place the template is for. Resolved
-        // for the whole queue in one query, so the page does not ask per line.
-        $reviewRows = app(ProjectSuccessor::class)->rowForMany(array_values($projects->keys()->map(intval(...))->all()));
-
         $rows = [];
 
         foreach ($templates as $template) {
             $groups = $pendingGroups->where('report_template_id', $template->id);
             $templateProposalIds = $groups->where('source_type', 'proposal')->pluck('source_id')->map(fn (mixed $id): int => (int) $id)->all();
             $cityId = $template->city_id;
-            $project = $projects->get($legacyIds[$template->id] ?? 0);
+            // Y-16 (D-93): Review opens the row the template reports for.
+            $reviewRow = $placeRows[$template->id] ?? null;
 
             $rows[] = [
                 'template' => $template,
-                'project' => $project,
-                'reviewRow' => $project === null ? null : ($reviewRows[$project->id] ?? null),
-                'name' => $project->name ?? (string) $template->program?->name,
+                'reviewRow' => $reviewRow,
+                'name' => (string) $template->program?->name,
                 'status' => $template->status,
                 'pendingLineCount' => (int) $groups->sum('line_count'),
                 'annualPlanLineCount' => (int) $groups->where('source_type', 'annual_plan')->sum('line_count'),

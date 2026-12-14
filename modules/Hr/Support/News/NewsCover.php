@@ -8,8 +8,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Hr\Support\Files\HrFiles;
+use RuntimeException;
 
 /**
  * A news item's cover picture. The old HR app kept it in its media library:
@@ -36,7 +37,7 @@ final class NewsCover
     /**
      * Every cover, by news id (remembered five minutes; forgotten on a change).
      *
-     * @return array<int, array{path: string, mime: string, version: int}>
+     * @return array<int, array{media: array{id: int, disk: string, file_name: string}, path: string, mime: string, version: int}>
      */
     public static function all(): array
     {
@@ -52,6 +53,7 @@ final class NewsCover
                 }
 
                 $covers[(int) $row->model_id] = [
+                    'media' => ['id' => (int) $row->id, 'disk' => (string) $row->disk, 'file_name' => $fileName],
                     'path' => $folder.'/'.$row->id.'/'.$fileName,
                     'mime' => (string) $row->mime_type,
                     'version' => $row->updated_at === null ? (int) $row->id : (int) strtotime((string) $row->updated_at),
@@ -63,7 +65,7 @@ final class NewsCover
     }
 
     /**
-     * @return array{path: string, mime: string, version: int}|null
+     * @return array{media: array{id: int, disk: string, file_name: string}, path: string, mime: string, version: int}|null
      */
     public static function of(int $newsId): ?array
     {
@@ -106,14 +108,20 @@ final class NewsCover
             'updated_at' => $now,
         ]);
 
-        Storage::disk('hr')->putFileAs(self::DiskFolders['local'].'/'.$id, $file, $name);
+        HrFiles::put(DB::table('hr_media')->where('id', $id)->first() ?? throw new RuntimeException("hr_media #{$id} vanished."), (string) file_get_contents((string) $file->getRealPath()));
         Cache::forget(self::CacheKey);
     }
 
     public static function remove(int $newsId): void
     {
-        /* Only the row goes: the `hr` disk is still shared with the old HR app, whose own copy of the row may point at the file. */
-        DB::table('hr_media')->where('model_type', self::ModelType)->where('model_id', $newsId)->where('collection_name', self::Collection)->delete();
+        $rows = DB::table('hr_media')->where('model_type', self::ModelType)->where('model_id', $newsId)->where('collection_name', self::Collection);
+
+        /* The encrypted copy is the hub's own and goes with its row. The original stays: the `hr` disk is still shared with the old HR app, whose own copy of the row may point at the file. */
+        foreach ((clone $rows)->get(['id', 'disk', 'file_name']) as $row) {
+            HrFiles::forget($row, keepOriginal: true);
+        }
+
+        $rows->delete();
         Cache::forget(self::CacheKey);
     }
 }

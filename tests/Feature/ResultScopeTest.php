@@ -11,7 +11,6 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Actions\Results\DeleteResult;
 use Modules\Tracking\Actions\Results\SaveResult;
 use Modules\Tracking\Enums\ResultType;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Result;
 

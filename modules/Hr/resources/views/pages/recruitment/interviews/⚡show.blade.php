@@ -74,6 +74,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
 
     public string $notes = '';
 
+    /** A revision of a submitted evaluation is confirmed first: it may change the automatic selection. */
+    public bool $confirmRevision = false;
+
     /** HR's opinion note on one evaluation. */
     #[Locked]
     public ?int $noteEvaluationId = null;
@@ -125,7 +128,12 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
             'canSeeApplicant' => Gate::allows('viewApplicant', $interview),
             // Rendered only when allowed; never stored on the component.
             'meetingUrl' => Gate::allows('viewMeetingLink', $interview) ? $interview->meeting_url : null,
-            'hasStarted' => ! $interview->scheduled_at->isFuture(),
+            // A tie-break draft has no date: it has not started.
+            'hasStarted' => $interview->scheduled_at !== null && ! $interview->scheduled_at->isFuture(),
+            'isDraft' => $interview->isAwaitingScheduling(),
+            // Scheduling a draft is scheduling for its application: the form asks both.
+            'canScheduleDraft' => $interview->isAwaitingScheduling() && $canManage && $interview->application !== null
+                && Gate::allows('schedule', [RecruitmentInterview::class, $interview->application]),
             'notices' => $canManage ? $interview->notices()->latest('id')->get() : collect(),
             'attachments' => $interview->getMedia(RecruitmentInterview::ATTACHMENTS),
             'active' => $this->activeUserIds($interview->participants->pluck('user_id')->all()),
@@ -254,8 +262,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
     }
 
     /** The viewer's own evaluation; the service checks the locked version, so a stale tab is refused. */
+    /** Before a submitted evaluation changes: say what the candidate's status is and what a revision may do. */
+    public function reviewRevision(): void
+    {
+        Gate::authorize('evaluate', $this->findInterview($this->interviewId));
+        $this->confirmRevision = true;
+    }
+
     public function saveEvaluation(RecruitmentInterviewEvaluationService $evaluations): void
     {
+        $this->confirmRevision = false;
         $this->resetErrorBag();
         $interview = $this->findInterview($this->interviewId);
         Gate::authorize('evaluate', $interview);
@@ -343,13 +359,15 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
     {
         $interview = $this->findInterview($this->interviewId);
         Gate::authorize('manage', $interview);
-        abort_unless($interview->isOpen(), 403);
+        // A tie-break draft can only be cancelled (or scheduled, on the form).
+        abort_unless($interview->isOpen() || ($panel === 'cancel' && $interview->isAwaitingScheduling()), 403);
 
         $this->dismissPanel();
         $this->panel = $panel;
         $this->panelOpen = true;
         $this->expectedStatus = $interview->status;
-        $this->expectedStartsAt = $interview->scheduled_at->toIso8601String();
+        // A draft has no start; the service expects '' for it.
+        $this->expectedStartsAt = $interview->scheduled_at?->toIso8601String() ?? '';
     }
 
     private function runPanel(callable $action, string $message): void
@@ -425,7 +443,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
     $e = 'hr_recruitment.applicant_ui.evaluations.';
     $muted = 'text-secondary-medium dark:text-ink-muted';
     $timezone = \Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::TIMEZONE;
-    $starts = $interview->scheduled_at->copy()->setTimezone($timezone);
+    $starts = $interview->scheduled_at?->copy()->setTimezone($timezone);
     $ends = $interview->ends_at?->copy()->setTimezone($timezone);
     $application = $interview->application;
     $directory = \Modules\Core\Models\User::directory();
@@ -441,7 +459,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
     <x-ui.detail-header
         :back="\App\Support\BackUrl::for(route('hr.recruitment.interviews.index'))"
         :breadcrumbs="[['label' => __('hr_recruitment.hub.section')], ['label' => __('hr_recruitment.hub.titles.interviews'), 'url' => route('hr.recruitment.interviews.index')]]"
-        :title="__($t.'types.'.$interview->interview_type).' · '.($application?->applicant?->full_name ?? '—')"
+        :title="$interview->title().' · '.($application?->applicant?->full_name ?? '—')"
     >
         <x-slot:meta>
             <x-ui.enum-badge :case="$interview->status" :label="__($t.'statuses.'.$interview->status)" :tone="\Modules\Hr\Support\Recruitment\Labels::tone($interview->status)" />
@@ -450,7 +468,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                 <a href="{{ $applicantUrl }}" wire:navigate class="underline-offset-4 hover:underline">{{ __($t.'open_applicant') }}</a>
             @endif
         </x-slot:meta>
-        @if ($canManage && $interview->isOpen())
+        @if ($canManage && $state['isDraft'])
+            <x-slot:actions>
+                @if ($state['canScheduleDraft'])
+                    <x-button variant="primary" icon="calendar-days" :href="route('hr.recruitment.interviews.edit', ['interviewId' => $interview->id])" wire:navigate>{{ __($t.'draft.schedule') }}</x-button>
+                @endif
+            </x-slot:actions>
+            <x-slot:menu>
+                <flux:menu.item variant="danger" icon="x-circle" wire:click="beginCancel" data-test="interview-cancel">{{ __($t.'actions.cancel') }}</flux:menu.item>
+            </x-slot:menu>
+        @elseif ($canManage && $interview->isOpen())
             <x-slot:actions>
                 @if ($state['hasStarted'])
                     <x-button variant="primary" wire:click="beginOutcome('{{ RecruitmentInterviewStatus::Completed }}')">{{ __($t.'actions.completed') }}</x-button>
@@ -472,14 +499,19 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
                     <div>
                         <dt class="{{ $muted }}">{{ __($t.'when') }}</dt>
                         <dd class="font-medium">
+                            @if ($starts === null)
+                                {{ __($t.'statuses.'.$interview->status) }}
+                                <span class="block text-xs font-normal {{ $muted }}">{{ __($t.'draft.hint') }}</span>
+                            @else
                             {{ $starts->translatedFormat('l j F Y') }} · <span class="tabular-nums">{{ $starts->format('H:i') }}@if ($ends) – {{ $ends->format('H:i') }}@endif</span>
                             <span class="block text-xs font-normal {{ $muted }}">{{ $timezone }} ({{ __('common.utc_offset', ['offset' => $starts->format('P')]) }})</span>
+                            @endif
                         </dd>
                     </div>
                     <div>
                         <dt class="{{ $muted }}">{{ __($t.'location') }}</dt>
                         <dd class="font-medium">
-                            {{ __($t.'location_types.'.$interview->location_type) }}
+                            {{ $interview->location_type ? __($t.'location_types.'.$interview->location_type) : '—' }}
                             @if ($interview->location_value)
                                 <span class="block font-normal wrap-break-word" dir="auto">{{ $interview->location_value }}</span>
                             @endif

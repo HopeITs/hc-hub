@@ -29,7 +29,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
      * What a place's name needs (`ProposalLocation::placeLabels()`), so a page
      * of cards costs one HR query and none per row.
      */
-    private const PlaceRelations = ['location:id,slug,proposal_id,project_id,program_id,city_id', 'location.program:id'];
+    private const PlaceRelations = ['location:id,slug,proposal_id,program_id,city_id', 'location.program:id'];
 
     #[Url(except: '')]
     public string $search = '';
@@ -132,7 +132,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
         $search = trim($this->search);
         $places = $this->searchedPlaceIds;
 
-        return $this->whereLocationInStrategy(Risk::query(), 'risks.proposal_location_id')
+        return $this->whereLocationInStrategy(Risk::query()->whereNull('risks.program_id'), 'risks.proposal_location_id')
             ->when($search !== '', function ($query) use ($search, $places): void {
                 $query->where(Like::everyWord($search, fn ($query, string $word) => $query
                     ->where(Like::word('name', $word))
@@ -193,8 +193,8 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
     public function boardColumns(): array
     {
         $risks = $this->filteredQuery()
-            ->select(['id', 'name', 'happened', 'project_id', 'proposal_location_id'])
-            ->with([...self::PlaceRelations, 'project:id,name'])
+            ->select(['id', 'name', 'happened', 'proposal_location_id'])
+            ->with(self::PlaceRelations)
             ->latest('updated_at')
             ->get();
 
@@ -212,8 +212,8 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
     public function risks(): LengthAwarePaginator
     {
         return $this->filteredQuery()
-            ->select(['id', 'name', 'impact', 'solution', 'happened', 'project_id', 'proposal_location_id', 'updated_at'])
-            ->with([...self::PlaceRelations, 'project:id,name'])
+            ->select(['id', 'name', 'impact', 'solution', 'happened', 'proposal_location_id', 'updated_at'])
+            ->with(self::PlaceRelations)
             ->orderByDesc('happened')
             ->orderByDesc('id')
             ->paginate(15);
@@ -325,7 +325,6 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
         $labels = ProposalLocation::placeLabels(ProposalLocation::query()
             ->select(['id', 'program_id', 'city_id'])
             ->with('program:id')
-            ->whereNotNull('project_id')
             ->orderBy('id')
             ->get());
 
@@ -345,7 +344,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
     /** Quick-toggle a risk's materialised state directly from its card, without opening the edit modal. */
     public function setHappened(int $riskId, bool $happened): void
     {
-        $risk = Risk::query()->findOrFail($riskId);
+        $risk = Risk::query()->whereNull('program_id')->findOrFail($riskId);
 
         Gate::authorize('update', $risk);
 
@@ -360,7 +359,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
     public function openEditModal(int $riskId): void
     {
         $risk = Risk::query()
-            ->select(['id', 'name', 'impact', 'solution', 'happened', 'likelihood', 'severity', 'project_id', 'proposal_location_id'])
+            ->select(['id', 'name', 'impact', 'solution', 'happened', 'likelihood', 'severity', 'proposal_location_id'])
             ->findOrFail($riskId);
 
         Gate::authorize('update', $risk);
@@ -396,7 +395,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
             'happened' => ['boolean'],
             'likelihood' => ['nullable', 'integer', 'between:1,3'],
             'severity' => ['nullable', 'integer', 'between:1,3'],
-            'riskLocationId' => ['required', 'integer', Rule::exists(ProposalLocation::class, 'id')->whereNotNull('project_id')],
+            'riskLocationId' => ['required', 'integer', Rule::exists(ProposalLocation::class, 'id')],
         ], [
             'name.required' => __('risks.enter_a_short_risk_name'),
             'impact.required' => __('risks.describe_what_happens_if_this_risk_materialises'),
@@ -409,8 +408,8 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
             : Risk::query()->findOrFail($this->editingRiskId);
 
         // Y-13 (D-93): the risk belongs to the location row the form named,
-        // and carries that row's proposal and — until Y-18 — its project.
-        $row = ProposalLocation::query()->select(['id', 'proposal_id', 'project_id'])->findOrFail((int) $validated['riskLocationId']);
+        // and carries that row's proposal.
+        $row = ProposalLocation::query()->select(['id', 'proposal_id'])->findOrFail((int) $validated['riskLocationId']);
 
         // Logging a risk at a place, or moving one there, needs the right to
         // log risks on that row.
@@ -427,7 +426,6 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
             'severity' => $validated['severity'] === '' || $validated['severity'] === null ? null : (int) $validated['severity'],
             'proposal_location_id' => $row->id,
             'proposal_id' => $row->proposal_id,
-            'project_id' => $row->project_id,
         ])->save();
 
         $wasRecentlyCreated = $risk->wasRecentlyCreated;

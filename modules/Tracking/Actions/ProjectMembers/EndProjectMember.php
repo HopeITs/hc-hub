@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\Tracking\Enums\ProjectMemberRole;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * End someone's place on a project's team (roadmap 2.2, D4): ends_on and
  * ended_by are filled and the row stays, so the team's history is kept. The
  * end date is today unless one is given; it cannot be in the future or
- * before the membership started. The owner's row follows the project's owner
+ * before the membership started. The owner's row follows the row's responsible
  * and is not ended here.
  */
 class EndProjectMember
@@ -30,7 +30,7 @@ class EndProjectMember
      */
     public function handle(ProjectMember $member, ?string $endsOn = null): bool
     {
-        $project = Project::query()->findOrFail($member->project_id);
+        $project = ProposalLocation::query()->findOrFail($member->proposal_location_id);
 
         Gate::authorize('manage', [ProjectMember::class, $project]);
 

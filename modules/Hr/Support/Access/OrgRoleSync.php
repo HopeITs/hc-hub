@@ -49,11 +49,11 @@ class OrgRoleSync
     public function __construct(private readonly RoleAliases $aliases) {}
 
     /**
-     * @return array{added: list<string>, removed: list<string>, suspended: list<string>, restored: list<string>}
+     * @return array{added: list<string>, removed: list<string>, suspended: list<string>, restored: list<string>, inherited: list<string>}
      */
     public function syncUser(User $user, bool $notify = true): array
     {
-        $changes = ['added' => [], 'removed' => [], 'suspended' => [], 'restored' => []];
+        $changes = ['added' => [], 'removed' => [], 'suspended' => [], 'restored' => [], 'inherited' => []];
         $employee = $user->employee_id === null ? null : $user->employee;
 
         if ($employee === null || ! $employee->is_active) {
@@ -110,6 +110,9 @@ class OrgRoleSync
 
                     $suspension->delete();
                 });
+
+            // The raised roles of whoever held these positions before (SeatSuccession).
+            $changes['inherited'] = app(SeatSuccession::class)->inheritRoles($user);
         });
 
         $user->unsetRelation('roles');
@@ -120,19 +123,19 @@ class OrgRoleSync
 
         $user->recordRoleChange($before, $this->roleNames($user));
 
-        if ($notify && ($changes['suspended'] !== [] || $changes['restored'] !== [])) {
-            $this->notifyHrSyria($user, $changes['suspended'], $changes['restored']);
+        if ($notify && ($changes['suspended'] !== [] || $changes['restored'] !== [] || $changes['inherited'] !== [])) {
+            $this->notifyHrSyria($user, $changes['suspended'], $changes['restored'], $changes['inherited']);
         }
 
         return $changes;
     }
 
     /**
-     * @return array{added: int, removed: int, suspended: int, restored: int} how many users had each kind of change
+     * @return array{added: int, removed: int, suspended: int, restored: int, inherited: int} how many users had each kind of change
      */
     public function syncAll(): array
     {
-        $totals = ['added' => 0, 'removed' => 0, 'suspended' => 0, 'restored' => 0];
+        $totals = ['added' => 0, 'removed' => 0, 'suspended' => 0, 'restored' => 0, 'inherited' => 0];
 
         User::query()
             ->whereNotNull('employee_id')
@@ -241,8 +244,9 @@ class OrgRoleSync
     /**
      * @param  list<string>  $suspended
      * @param  list<string>  $restored
+     * @param  list<string>  $inherited
      */
-    private function notifyHrSyria(User $user, array $suspended, array $restored): void
+    private function notifyHrSyria(User $user, array $suspended, array $restored, array $inherited = []): void
     {
         $employee = $user->employee;
         $recipients = User::query()
@@ -260,6 +264,7 @@ class OrgRoleSync
         $notices = array_filter([
             'roles-suspended' => $suspended,
             'roles-restored' => $restored,
+            'roles-inherited' => $inherited,
         ]);
 
         foreach ($notices as $kind => $roles) {

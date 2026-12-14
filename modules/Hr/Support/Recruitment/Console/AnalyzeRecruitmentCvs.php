@@ -7,18 +7,21 @@ use Illuminate\Database\Eloquent\Collection;
 use Modules\Hr\Actions\Recruitment\Cv\CvAnalyzer;
 use Modules\Hr\Actions\Recruitment\RecruitmentCvAnalysisService;
 use Modules\Hr\Enums\RecruitmentFileScanStatus;
+use Modules\Hr\Models\RecruitmentAiScreening;
 use Modules\Hr\Models\RecruitmentApplicantFile;
 use Modules\Hr\Models\RecruitmentCvAnalysis;
 
 /**
  * Reads cleared CVs that have no reading yet, or — with --stale — whose
- * reading predates the current analyzer rules or failed for want of a tool.
+ * reading predates the current analyzer rules or failed for want of a tool,
+ * or — with --ai — that have no AI screening yet.
  * Writes analysis rows only; no status, decision or tag is touched.
  */
 class AnalyzeRecruitmentCvs extends Command
 {
     protected $signature = 'recruitment:analyze-cvs
         {--stale : Also redo readings from older rules, or that failed for a missing tool}
+        {--ai : Also read again CVs that have no AI screening yet, or whose screening failed}
         {--chunk=50 : CVs per batch}';
 
     protected $description = 'Extract skills, education, languages and experience from cleared CVs';
@@ -32,7 +35,11 @@ class AnalyzeRecruitmentCvs extends Command
                 ->whereDoesntHave('cvAnalysis')
                 ->when($this->option('stale'), fn ($query) => $query->orWhereHas('cvAnalysis', fn ($analysis) => $analysis
                     ->where('analyzer_version', '!=', CvAnalyzer::VERSION)
-                    ->orWhere('status', RecruitmentCvAnalysis::TOOL_MISSING))));
+                    ->orWhere('status', RecruitmentCvAnalysis::TOOL_MISSING)))
+                // CVs read before AI screening was switched on, or whose screening failed.
+                ->when($this->option('ai'), fn ($query) => $query->orWhereHas('application', fn ($application) => $application
+                    ->whereDoesntHave('aiScreening', fn ($screening) => $screening
+                        ->where('status', '!=', RecruitmentAiScreening::FAILED)))));
 
         $counts = [];
         $query->with('application.campaign.vacancy.createdFromRequest.latestVersion.positionDetail')

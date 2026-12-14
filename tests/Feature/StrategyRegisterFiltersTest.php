@@ -7,11 +7,6 @@ use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Indicator;
-use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
-use Modules\Tracking\Models\Proposal;
-use Modules\Tracking\Models\ProposalLocation;
-use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\Strategy;
@@ -21,8 +16,8 @@ beforeEach(function () {
     $this->travelTo('2026-06-15 09:00:00');
 
     $this->strategy = Strategy::factory()->create(['name' => 'Country Strategy 2026-2030']);
-    $this->ours = Project::factory()->create(['name' => 'Ours Project', 'program_id' => Program::factory()->create(['strategy_id' => $this->strategy->id])->id]);
-    $this->theirs = Project::factory()->create(['name' => 'Theirs Project']);
+    $this->ourRow = placeRowFrom(['program_id' => Program::factory()->create(['strategy_id' => $this->strategy->id])->id]);
+    $this->theirRow = placeRow();
     $this->user = User::factory()->role('Super Admin')->create();
 });
 
@@ -39,11 +34,9 @@ function openedFromStrategy(string $page, array $query = []): Testable
 }
 
 test('the risks register keeps only the strategy\'s high risks and shows a removable chip', function () {
-    $ourRow = ProposalLocation::factory()->forProject($this->ours)->create();
-    $theirRow = ProposalLocation::factory()->forProject($this->theirs)->create();
-    Risk::factory()->onRow($ourRow)->rated(3, 2)->create(['name' => 'Ours high']);
-    Risk::factory()->onRow($ourRow)->rated(1, 1)->create(['name' => 'Ours low']);
-    Risk::factory()->onRow($theirRow)->rated(3, 3)->create(['name' => 'Theirs high']);
+    Risk::factory()->onRow($this->ourRow)->rated(3, 2)->create(['name' => 'Ours high']);
+    Risk::factory()->onRow($this->ourRow)->rated(1, 1)->create(['name' => 'Ours low']);
+    Risk::factory()->onRow($this->theirRow)->rated(3, 3)->create(['name' => 'Theirs high']);
 
     openedFromStrategy('tracking::risks.index', ['high' => '1'])
         ->assertSeeText('Ours high')
@@ -56,31 +49,18 @@ test('the risks register keeps only the strategy\'s high risks and shows a remov
 });
 
 test('the indicators register keeps only indicators under the strategy\'s programs', function () {
-    $ourResult = Result::factory()->create(['program_id' => $this->ours->program_id]);
+    $ourResult = Result::factory()->create(['program_id' => $this->ourRow->program_id]);
     Indicator::factory()->create(['name' => 'Ours indicator', 'result_id' => $ourResult->id]);
-    Indicator::factory()->create(['name' => 'Theirs indicator', 'result_id' => Result::factory()->create(['program_id' => $this->theirs->program_id])->id]);
+    Indicator::factory()->create(['name' => 'Theirs indicator', 'result_id' => Result::factory()->create(['program_id' => $this->theirRow->program_id])->id]);
 
     openedFromStrategy('tracking::indicators.index')
         ->assertSeeText('Ours indicator')
         ->assertDontSeeText('Theirs indicator');
 });
 
-test('the reports register keeps only the strategy\'s overdue reports', function () {
-    $ours = Report::factory()->create(['plan_indicator_id' => PlanIndicator::factory()->create(['project_id' => $this->ours->id])->id, 'planned_date' => '2026-05-31', 'narrative_report_notes' => 'Ours late']);
-    Report::factory()->create(['plan_indicator_id' => PlanIndicator::factory()->create(['project_id' => $this->theirs->id])->id, 'planned_date' => '2026-05-31', 'narrative_report_notes' => 'Theirs late']);
-
-    $reports = openedFromStrategy('tracking::reports.index', ['overdue' => '1'])->instance()->reports;
-
-    expect($reports->pluck('id')->all())->toBe([$ours->id]);
-});
-
 test('the funding agreements register keeps only agreements funding the strategy\'s projects', function () {
-    $ourProposal = Proposal::factory()->create();
-    $this->ours->proposals()->attach($ourProposal->id);
-    $ours = DonorProposal::factory()->create(['proposal_id' => $ourProposal->id]);
-    $theirProposal = Proposal::factory()->create();
-    $this->theirs->proposals()->attach($theirProposal->id);
-    DonorProposal::factory()->create(['proposal_id' => $theirProposal->id]);
+    $ours = DonorProposal::factory()->create(['proposal_id' => $this->ourRow->proposal_id]);
+    DonorProposal::factory()->create(['proposal_id' => $this->theirRow->proposal_id]);
 
     $user = User::factory()->role('Financial')->create();
 
@@ -94,7 +74,7 @@ test('the funding agreements register keeps only agreements funding the strategy
 });
 
 test('an unknown strategy id narrows nothing and shows no chip', function () {
-    Risk::factory()->create(['name' => 'Theirs risk', 'project_id' => $this->theirs->id]);
+    Risk::factory()->onRow($this->theirRow)->create(['name' => 'Theirs risk']);
 
     Livewire::actingAs($this->user)
         ->withQueryParams(['strategy' => '999999'])

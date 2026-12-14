@@ -4,7 +4,6 @@ use App\Models\Activity;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
 
@@ -36,17 +35,7 @@ test('an instance with no result program takes the program of its location row',
     $row = ProposalLocation::factory()->create(['program_id' => $program->id]);
     $indicator = Indicator::factory()
         ->for(Result::factory()->create(['program_id' => null]))
-        ->create(['proposal_location_id' => $row->id, 'project_id' => null]);
-
-    expect($indicator->activityProgramId())->toBe($program->id);
-});
-
-test('an instance with no row falls back to the program of its project', function () {
-    $program = Program::factory()->create();
-    $project = Project::factory()->for($program)->create();
-    $indicator = Indicator::factory()
-        ->for(Result::factory()->create(['program_id' => null]))
-        ->create(['project_id' => $project->id, 'proposal_location_id' => null]);
+        ->create(['proposal_location_id' => $row->id]);
 
     expect($indicator->activityProgramId())->toBe($program->id);
 });
@@ -54,7 +43,7 @@ test('an instance with no row falls back to the program of its project', functio
 test('the deleted event remembers the responsible of the location row', function () {
     $employeeId = insertHrEmployee();
     $row = ProposalLocation::factory()->create(['responsible_employee_id' => $employeeId]);
-    $indicator = Indicator::factory()->create(['proposal_location_id' => $row->id, 'project_id' => null]);
+    $indicator = Indicator::factory()->create(['proposal_location_id' => $row->id]);
 
     $indicator->delete();
 

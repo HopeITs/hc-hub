@@ -20,11 +20,12 @@ final class AvatarThumbnail
     public const int Size = 160;
 
     /**
-     * The absolute path of the thumbnail for an HR photo, made on first use;
-     * null when the file cannot be read as an image (the caller then serves
-     * the original).
+     * The absolute path of the thumbnail for an HR photo, made on first use
+     * from $bytes (the photo as Employee::avatarBytes reads it); $sourcePath
+     * and $version only name the copy. Null when the bytes are not an image
+     * GD can read (the caller then serves the original).
      */
-    public static function pathFor(string $sourcePath, int $version): ?string
+    public static function pathFor(string $sourcePath, int $version, string $bytes): ?string
     {
         $local = Storage::disk('local');
         $thumbnailPath = 'avatar-thumbs/'.sha1($sourcePath.'|'.$version.'|'.self::Size).'.jpg';
@@ -33,8 +34,7 @@ final class AvatarThumbnail
             return $local->path($thumbnailPath);
         }
 
-        $bytes = Storage::disk('hr')->get($sourcePath);
-        $source = is_string($bytes) && $bytes !== '' ? @imagecreatefromstring($bytes) : false;
+        $source = $bytes !== '' ? @imagecreatefromstring($bytes) : false;
 
         if ($source === false) {
             return null;

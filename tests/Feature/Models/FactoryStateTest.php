@@ -6,7 +6,6 @@ use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\Account;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -115,21 +114,6 @@ test('a submitted donor report takes its submission date from the due date passe
     expect($report->submitted_on->toDateString())->toBe('2035-03-31');
 });
 
-test('a default project is a dateless draft', function () {
-    $project = Project::factory()->create()->fresh();
-
-    expect($project->status)->toBe(ProjectStatus::Draft)
-        ->and($project->start_date)->toBeNull()
-        ->and($project->end_date)->toBeNull();
-});
-
-test('the dated project states end after the start passed in', function (string $state) {
-    $project = Project::factory()->{$state}()->create(['start_date' => '2030-05-01'])->fresh();
-
-    expect($project->status)->toBe(ProjectStatus::from($state))
-        ->and($project->end_date->toDateString())->toBeGreaterThan('2030-05-01');
-})->with(['approved', 'active', 'closed']);
-
 test('the dated location-row states keep the status they name', function (string $state) {
     $row = ProposalLocation::factory()->{$state}()->create()->fresh();
 
@@ -166,13 +150,11 @@ test('a location row without demographics keeps its headline target', function (
 test('a place row stands on its own proposal with no project behind it', function () {
     $row = placeRow();
 
-    expect($row->project_id)->toBeNull()
-        ->and($row->proposal_id)->not->toBeNull()
+    expect($row->proposal_id)->not->toBeNull()
         ->and($row->program_id)->not->toBeNull()
         ->and($row->responsible_employee_id)->not->toBeNull()
         ->and($row->centers()->count())->toBe(1)
-        ->and($row->city_wide)->toBeFalse()
-        ->and(Project::query()->count())->toBe(0);
+        ->and($row->city_wide)->toBeFalse();
 });
 
 test('a field-work place row has no center and says so', function () {

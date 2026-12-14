@@ -6,7 +6,7 @@ use App\Models\Media;
 use App\Models\UserNotification;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Actions\FundingAgreements\SaveAgreementInstallments;
@@ -29,7 +29,6 @@ use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
@@ -48,7 +47,7 @@ beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 });
 
-test('a proposal goes from a draft place to an approved, active grant with an agreement and expected transfers', function () {
+test('a proposal goes from a draft place to an approved, active grant with an agreement and its installments', function () {
     $prManager = userWithRole('Public Relations Manager');
     $meal = userWithRole('MEAL');
     $generalManager = userWithRole('General Manager');
@@ -80,7 +79,7 @@ test('a proposal goes from a draft place to an approved, active grant with an ag
     expect($project->status)->toBe(ProjectStatus::Draft)
         ->and($project->start_date)->toBeNull()
         ->and($project->end_date)->toBeNull()
-        ->and(Project::query()->count())->toBe(0);
+        ->and(Schema::hasTable('projects'))->toBeFalse();
 
     // 2. Concept note → review → submitted to the donor → proposal draft → review → submitted.
     $this->actingAs($prManager);
@@ -122,7 +121,7 @@ test('a proposal goes from a draft place to an approved, active grant with an ag
     expect($project->fresh()->status)->toBe(ProjectStatus::Active)
         ->and($proposal->fresh()->status)->toBe(ProposalStatus::Active);
 
-    // 5. The agreement and its installments: three expected transfers, one agreement only.
+    // 5. The agreement and its installments: three installments, no transfers yet, one agreement only.
     $this->actingAs($finance);
     $agreement = app(SaveFundingAgreement::class)->handle(null, [
         'agreementProposalId' => (string) $proposal->id,
@@ -140,11 +139,9 @@ test('a proposal goes from a draft place to an approved, active grant with an ag
         'scheduled_date' => ['2026-11-15', '2027-02-15', '2027-05-15'][$sequence - 1],
     ])->all());
 
-    $transfers = TransfersTracking::query()->where('donor_proposal_id', $agreement->id)->orderBy('scheduled_date')->get();
-
-    expect($transfers)->toHaveCount(3)
-        ->and($transfers->pluck('source')->unique()->all())->toBe(['auto'])
-        ->and($transfers->pluck('payment_amount')->all())->toBe(['10000.00', '10000.00', '10000.00']);
+    // The schedule is the installments; no transfer exists until Finance records one.
+    expect($agreement->installments()->orderBy('sequence')->pluck('amount')->all())->toBe(['10000.00', '10000.00', '10000.00'])
+        ->and(TransfersTracking::query()->where('donor_proposal_id', $agreement->id)->count())->toBe(0);
 
     try {
         app(SaveFundingAgreement::class)->handle(null, [
@@ -202,7 +199,7 @@ test('the whole walk, with no projects row at any point: concept note to approve
 
     expect($proposal->status)->toBe(ProposalStatus::ConceptNote)
         ->and($row->status)->toBe(ProjectStatus::Draft)
-        ->and(Project::query()->count())->toBe(0);
+        ->and(Schema::hasTable('projects'))->toBeFalse();
 
     // 2. Through the stages to submitted. `proposal draft → proposal review`
     // wants a beneficiary figure on every place, and a place takes it on the
@@ -241,7 +238,7 @@ test('the whole walk, with no projects row at any point: concept note to approve
     expect($proposal->fresh()->status)->toBe(ProposalStatus::Approved)
         ->and($row->fresh()->status)->toBe(ProjectStatus::Draft)
         ->and($row->fresh()->start_date->toDateString())->toBe('2026-11-01')
-        ->and(Project::query()->count())->toBe(0);
+        ->and(Schema::hasTable('projects'))->toBeFalse();
 
     // 4. The responsible acknowledges being in charge: the place is approved.
     $assignment = $row->fresh()->currentAssignment('responsible_employee_id');
@@ -279,13 +276,13 @@ test('the whole walk, with no projects row at any point: concept note to approve
 
     expect($row->fresh()->status)->toBe(ProjectStatus::Active)
         ->and($proposal->fresh()->status)->toBe(ProposalStatus::Active)
-        ->and(Project::query()->count())->toBe(0);
+        ->and(Schema::hasTable('projects'))->toBeFalse();
 
     // 6. A monthly report exists for the template's own months.
     $reports = MonthlyReport::query()->where('report_template_id', $template->id)->get();
 
     expect($reports)->not->toBeEmpty()
-        ->and($reports->pluck('project_id')->filter()->all())->toBe([]);
+        ->and(Schema::hasColumn('monthly_reports', 'project_id'))->toBeFalse();
 
     // 7. The place is closed. It keeps its dates, and no project ever existed.
     $this->actingAs(userWithRole('General Manager'));
@@ -296,8 +293,7 @@ test('the whole walk, with no projects row at any point: concept note to approve
         ->start_date->not->toBeNull()
         ->end_date->not->toBeNull();
 
-    expect(Project::query()->count())->toBe(0)
-        ->and(DB::table('project_proposal')->count())->toBe(0);
+    expect(Schema::hasTable('projects'))->toBeFalse();
 });
 
 test('a payroll proposal goes from draft to completed with the final report only (W-32)', function () {
@@ -332,7 +328,7 @@ test('a payroll proposal goes from draft to completed with the final report only
 
     expect($result->approvedLocationIds)->toBe([])
         ->and($proposal->fresh()->status)->toBe(ProposalStatus::Active)
-        ->and(Project::query()->count())->toBe(0);
+        ->and(Schema::hasTable('projects'))->toBeFalse();
 
     // 3. The final report is filed and accepted: the proposal closes, with no milestone.
     Media::query()->findOrFail(insertMedia('proposal', $proposal->id, $finance->id))->update(['collection' => MediaCollection::FinalReport]);

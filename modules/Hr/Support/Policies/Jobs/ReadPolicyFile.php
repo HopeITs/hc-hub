@@ -8,9 +8,9 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Storage;
 use Modules\Hr\Models\PolicyDocument;
 use Modules\Hr\Support\Employees\HrMedia;
+use Modules\Hr\Support\Files\HrFiles;
 use Modules\Hr\Support\Journeys\PolicyAcknowledgements;
 use Modules\Hr\Support\Policies\PolicyFileReader;
 use Modules\Hr\Support\Policies\PolicyFileUnavailable;
@@ -37,14 +37,13 @@ class ReadPolicyFile implements ShouldQueue
     {
         $document = PolicyDocument::query()->find($this->documentId);
         $media = $document?->media_id !== null ? HrMedia::find((int) $document->media_id) : null;
-        $path = $media !== null ? HrMedia::path($media) : null;
-
-        if ($document === null || $path === null) {
+        if ($document === null || $media === null || HrMedia::path($media) === null) {
             return;
         }
 
         try {
-            $text = $reader->read(Storage::disk('hr')->path($path), HrMedia::extension($media));
+            $text = HrFiles::withLocalPath($media, fn (string $path): string => $reader->read($path, HrMedia::extension($media)))
+                ?? throw new PolicyFileUnavailable;
         } catch (PolicyFileUnavailable) {
             $this->fail($document, 'unavailable');
 

@@ -8,7 +8,12 @@ use App\Notifications\Alerts\OversightDigestScanner;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Modules\Core\Models\User;
-use Modules\Tracking\Models\Project;
+
+/*
+| These tests count days on a Monday-to-Friday week with a 5 working day
+| report deadline; the site default is now Sunday to Thursday and 3 days.
+*/
+beforeEach(fn () => app(NotificationSettings::class)->save(['working_days' => [1, 2, 3, 4, 5], 'monthly_report_due_working_days' => 5]));
 
 // 2026-10-14 is a Wednesday; 2026-10-17/18 is a weekend (Mon–Fri default).
 beforeEach(function () {
@@ -18,7 +23,7 @@ beforeEach(function () {
     $this->ownerEmployee = insertHrEmployee();
     $this->owner = userWithRole('Team Member', $this->ownerEmployee);
     $this->actor = userWithRole('Public Relations');
-    $this->project = Activity::withoutRecording(fn () => Project::factory()->create(['user_id' => $this->ownerEmployee]));
+    $this->project = placeRowFrom(['user_id' => $this->ownerEmployee]);
 });
 
 /**
@@ -26,7 +31,7 @@ beforeEach(function () {
  *
  * @param  array<string, mixed>  $properties
  */
-function movementAt(string $event, string $module, string $at, ?int $actorId, array $properties = [], string $subjectType = 'project', ?int $subjectId = null): void
+function movementAt(string $event, string $module, string $at, ?int $actorId, array $properties = [], string $subjectType = 'proposal_location', ?int $subjectId = null): void
 {
     Activity::withoutRecording(fn () => Activity::query()->create([
         'actor_id' => $actorId,

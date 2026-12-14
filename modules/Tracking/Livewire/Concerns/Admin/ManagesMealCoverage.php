@@ -19,6 +19,7 @@ use Modules\Tracking\Enums\MealCoverageScope;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
+use Modules\Tracking\Support\MealCoverage;
 use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /**
@@ -33,6 +34,7 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
  * @property-read Collection<int, City> $allCities  #[Computed] allCities()
  * @property-read array<int, array<string, mixed>> $mapCities  #[Computed] mapCities()
  * @property-read bool $canManageMealCoverage  #[Computed] canManageMealCoverage()
+ * @property-read string|null $mealManagerName  #[Computed] mealManagerName()
  * @property-read Collection<int, MealCoverageAssignment> $mealCoverages  #[Computed] mealCoverages()
  * @property-read Collection<int, Employee> $mealOfficers  #[Computed] mealOfficers()
  * @property-read array<int, array{name: string, inactive: bool}> $cityOfficers  #[Computed] cityOfficers()
@@ -63,6 +65,18 @@ trait ManagesMealCoverage
     public function canManageMealCoverage(): bool
     {
         return Gate::allows('manage', MealCoverageAssignment::class);
+    }
+
+    /**
+     * The MEAL Manager slot holder's name, or null while the slot is vacant
+     * (any MEAL role holder then assigns officers).
+     */
+    #[Computed]
+    public function mealManagerName(): ?string
+    {
+        $employeeId = MealCoverage::mealManagerEmployeeId();
+
+        return $employeeId === null ? null : (Employee::query()->find($employeeId, Employee::NameColumns)->name ?? '#'.$employeeId);
     }
 
     /**
@@ -194,15 +208,21 @@ trait ManagesMealCoverage
     }
 
     /**
-     * Who the dialog offers: active HR records only, so an inactive officer
-     * can be replaced but never picked again.
+     * The people the dialog offers: active in HR with an account that can
+     * approve monthly reports (MealCoverage::eligibleOfficerEmployeeIds()).
      *
      * @return Collection<int, Employee>
      */
     #[Computed]
     public function eligibleMealOfficers(): Collection
     {
-        return Employee::query()->where('is_active', true)->get(Employee::NameColumns)->sortBy('name')->values();
+        $employeeIds = MealCoverage::eligibleOfficerEmployeeIds();
+
+        return $employeeIds === [] ? collect() : Employee::query()
+            ->whereKey($employeeIds)
+            ->get(Employee::NameColumns)
+            ->sortBy('name')
+            ->values();
     }
 
     public function updatedProjectSearch(): void
@@ -229,7 +249,7 @@ trait ManagesMealCoverage
         $this->resetErrorBag();
         $this->mealScope = $coverageScope->value;
         $this->mealTargetId = $targetId;
-        $this->mealEmployeeId = $current !== null && $this->mealOfficers->get($current->employee_id)?->is_active
+        $this->mealEmployeeId = $current !== null && MealCoverage::eligibleOfficerEmployeeIds([$current->employee_id]) !== []
             ? (string) $current->employee_id
             : null;
         $this->showMealModal = true;

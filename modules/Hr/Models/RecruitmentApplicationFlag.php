@@ -31,41 +31,23 @@ class RecruitmentApplicationFlag extends Model
 
     protected $guarded = ['id'];
 
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return ['indicator_snapshot' => 'array'];
-    }
-
-    /**
-     * @return BelongsTo<RecruitmentApplication, $this>
-     */
     public function application(): BelongsTo
     {
         return $this->belongsTo(RecruitmentApplication::class);
     }
 
-    /**
-     * @return BelongsTo<User, $this>
-     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
     }
 
-    /**
-     * @return array<int, string>
-     */
+    /** @return array<int, string> */
     public static function types(): array
     {
         return [self::TYPE_GREEN, self::TYPE_RED];
     }
 
-    /**
-     * @return array<string, array<string, string>>
-     */
+    /** @return array<string, array<string, string>> */
     public static function reasons(): array
     {
         return [
@@ -98,6 +80,22 @@ class RecruitmentApplicationFlag extends Model
             return $this->indicator_snapshot[app()->getLocale() === 'ar' ? 'label_ar' : 'label_en'];
         }
 
+        $snapshot = $this->indicator_snapshot;
+        $locale = app()->getLocale() === 'ar' ? 'ar' : 'en';
+        $fallbackLocale = $locale === 'ar' ? 'en' : 'ar';
+
+        foreach ([$locale, $fallbackLocale] as $language) {
+            $label = $snapshot['label_'.$language] ?? null;
+            if (is_string($label) && trim($label) !== '') {
+                return $label;
+            }
+        }
+
         return __('hr_recruitment.applicant_ui.flags.reasons.'.$this->reason);
+    }
+
+    protected function casts(): array
+    {
+        return ['indicator_snapshot' => 'array'];
     }
 }

@@ -110,9 +110,10 @@ class ProposalLocationPolicy
 
     /**
      * The permission everywhere, or on this row through an active scoped
-     * grant: on the project the row took over, on its program or on its city
-     * (the hub's access grants, which name a project by its own id). A row
-     * loaded with only some of its columns is matched on the ones it carries.
+     * grant: on the project, which is the row itself since Y-18 (the hub's
+     * access grants name it by the row's id), on its program or on its city.
+     * A row loaded with only some of its columns is matched on the ones it
+     * carries.
      */
     private function holds(User $user, string $permission, ProposalLocation $location): bool
     {
@@ -127,7 +128,7 @@ class ProposalLocationPolicy
         $loaded = $location->getAttributes();
 
         return app(AccessScope::class)->grants($user, $permission, [
-            'project' => isset($loaded['project_id']) ? (int) $loaded['project_id'] : null,
+            'project' => isset($loaded['id']) ? (int) $loaded['id'] : null,
             'program' => isset($loaded['program_id']) ? (int) $loaded['program_id'] : null,
             'city' => isset($loaded['city_id']) ? (int) $loaded['city_id'] : null,
         ]);

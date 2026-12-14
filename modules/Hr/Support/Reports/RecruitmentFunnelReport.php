@@ -8,10 +8,12 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\User;
+use Modules\Hr\Actions\Recruitment\RecruitmentManualApplicantService;
 use Modules\Hr\Actions\Recruitment\RecruitmentScopeResolver;
 use Modules\Hr\Enums\RecruitmentApplicationStatus;
 use Modules\Hr\Enums\RecruitmentInterviewStatus;
 use Modules\Hr\Enums\RecruitmentRequestStatus;
+use Modules\Hr\Models\HiringCampaign;
 use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentHiringConversion;
 use Modules\Hr\Models\RecruitmentInterview;
@@ -53,13 +55,13 @@ class RecruitmentFunnelReport
 
         $applications = $scope->scopeApplications(RecruitmentApplication::query(), $this->viewer)
             ->when($from, fn ($q) => $q->where('submitted_at', '>=', $from))
-            ->get(['id', 'vacancy_id', 'status', 'submitted_at']);
+            ->get(['id', 'vacancy_id', 'campaign_id', 'campaign_invite_id', 'added_by_user_id', 'status', 'submitted_at']);
 
         $ids = $applications->pluck('id')->all();
 
         $interviews = $this->inChunks($ids, fn (array $chunk) => RecruitmentInterview::query()
             ->whereIn('application_id', $chunk)
-            ->where('status', '!=', RecruitmentInterviewStatus::Cancelled)
+            ->whereNotIn('status', [RecruitmentInterviewStatus::Cancelled, RecruitmentInterviewStatus::AwaitingScheduling])
             ->get(['application_id', 'scheduled_at']))->groupBy('application_id');
 
         $offers = $this->inChunks($ids, fn (array $chunk) => RecruitmentJobOffer::query()
@@ -123,6 +125,7 @@ class RecruitmentFunnelReport
             'offerAcceptancePercent' => $firstSent->count() ? round($accepted->count() / $firstSent->count() * 100, 1) : null,
             'offersExpired' => $offers->where('status', 'expired')->count(),
             'byStatus' => $this->statuses($applications, $total),
+            'bySource' => $this->sources($applications, $total),
             'byPosition' => $this->positions($applications, $interviews, $firstSent, $hiredAt),
         ];
     }
@@ -175,6 +178,35 @@ class RecruitmentFunnelReport
         return $applications->groupBy('status')
             ->map(fn (Collection $g, string $status): array => [
                 'label' => in_array($status, $known, true) ? (string) __('hr_reports.funnel.application_status.'.$status) : $status,
+                'count' => $g->count(),
+                'percent' => $total ? round($g->count() / $total * 100, 1) : 0.0,
+            ])->sortByDesc('count')->values();
+    }
+
+    /**
+     * M5: how each application arrived. A candidate HR added by hand (a
+     * campaign with no application stage) counts apart from those who applied
+     * through a link, an invitation or the staff-only form.
+     *
+     * @return Collection<int, array{key: string, label: string, count: int, percent: float}>
+     */
+    private function sources(Collection $applications, int $total): Collection
+    {
+        $modes = HiringCampaign::query()
+            ->whereIn('id', $applications->pluck('campaign_id')->unique()->all())
+            ->pluck('link_mode', 'id');
+
+        $sourceOf = fn ($application): string => match (true) {
+            $application->added_by_user_id !== null => RecruitmentManualApplicantService::SOURCE,
+            $application->campaign_invite_id !== null => 'invite',
+            ($modes[$application->campaign_id] ?? null) === HiringCampaign::INTERNAL => 'internal',
+            default => 'public_link',
+        };
+
+        return $applications->groupBy($sourceOf)
+            ->map(fn (Collection $g, string $source) => [
+                'key' => $source,
+                'label' => __('hr_recruitment.applicant_ui.sources.'.$source),
                 'count' => $g->count(),
                 'percent' => $total ? round($g->count() / $total * 100, 1) : 0.0,
             ])->sortByDesc('count')->values();

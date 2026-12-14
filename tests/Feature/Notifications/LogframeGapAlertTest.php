@@ -5,6 +5,7 @@ use App\Enums\OversightMode;
 use App\Http\Middleware\SyncProgramsFromHr;
 use App\Models\Activity;
 use App\Models\UserNotification;
+use App\Notifications\Alerts\NotificationSettings;
 use App\Notifications\EventCatalog;
 use App\Notifications\SubjectLinks;
 use Carbon\CarbonImmutable;
@@ -14,13 +15,18 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ResultType;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Notifications\Alerts\DataGapScanner;
 use Modules\Tracking\Notifications\Alerts\LogframeGapAlert;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpFoundation\Response;
+
+/*
+| These tests count days on a Monday-to-Friday week with a 5 working day
+| report deadline; the site default is now Sunday to Thursday and 3 days.
+*/
+beforeEach(fn () => app(NotificationSettings::class)->save(['working_days' => [1, 2, 3, 4, 5], 'monthly_report_due_working_days' => 5]));
 
 /**
  * The logframe-missing alerts a user holds.
@@ -136,25 +142,50 @@ describe('the daily rule', function () {
     });
 });
 
-describe('the HR sync', function () {
-    test('a direct syncFromHr() stays silent and returns only the new ids', function () {
-        $newId = insertHrProgram('Study Zone');
+describe('a program new to tracking', function () {
+    /**
+     * The question used to be asked for the rows the HR mirror inserted behind
+     * everyone's back. Since W-34b (D-68) nothing creates a program on its own
+     * except the one-time import, so that is what asks; the human path gets it
+     * in W-34b slice 2, when `SaveProgram` exists.
+     *
+     * The HR id below is pinned well clear of the tracking ids: the two
+     * databases number their rows independently, and the import matches on the
+     * id, so a program that happened to share an id with `$this->program`
+     * would read as an update rather than something new.
+     */
+    $hrOnlyProgram = fn (): int => tap(9001, fn (int $id) => DB::connection('hr')->table('programs')
+        ->insert(['id' => $id, 'name' => 'Study Zone', 'code' => '008', 'slug' => 'study-zone', 'is_active' => true]));
+
+    test('is asked about when the import brings it over from HR', function () use ($hrOnlyProgram) {
+        $newId = $hrOnlyProgram();
+
+        $this->artisan('programs:import-from-hr', ['--apply' => true])->assertExitCode(0);
 
         expect(Program::syncFromHr())->toBe([$newId])
             ->and(Program::syncFromHr())->toBe([])
             ->and(logframeAlertsFor($this->meal))->toHaveCount(0);
     })->skip('Obsolete since one database (A2): Program::syncFromHr and the SyncProgramsFromHr middleware were removed.');
 
-    test('seeding programs never alerts', function () {
-        insertHrProgram('Study Zone');
+    test('is not asked about again on a second import', function () use ($hrOnlyProgram) {
+        $hrOnlyProgram();
 
-        Activity::withoutRecording(fn () => Program::syncFromHr());
+        $this->artisan('programs:import-from-hr', ['--apply' => true])->assertExitCode(0);
+        $this->artisan('programs:import-from-hr', ['--apply' => true])->assertExitCode(0);
+
+        expect(logframeAlertsFor($this->meal))->toHaveCount(1);
+    });
+
+    test('a dry run asks about nothing', function () use ($hrOnlyProgram) {
+        $hrOnlyProgram();
+
+        $this->artisan('programs:import-from-hr')->assertExitCode(0);
 
         expect(logframeAlertsFor($this->meal))->toHaveCount(0);
     })->skip('Obsolete since one database (A2): Program::syncFromHr and the SyncProgramsFromHr middleware were removed.');
 
-    test('the request middleware alerts for the programs it newly mirrored', function () {
-        $newId = insertHrProgram('Study Zone');
+    test('a sync of the HR managers alerts for nothing', function () {
+        insertHrProgram('Study Zone');
         Cache::forget(SyncProgramsFromHr::CacheKey);
 
         (new SyncProgramsFromHr)->handle(Request::create('/'), fn () => new Response);

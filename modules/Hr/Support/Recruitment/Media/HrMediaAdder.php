@@ -9,6 +9,7 @@ use finfo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Modules\Hr\Support\Files\HrFiles;
 use RuntimeException;
 
 /**
@@ -81,17 +82,27 @@ final class HrMediaAdder
             'responsive_images' => [],
         ]);
 
-        $stream = fopen($path, 'rb');
+        if ($media->isOnHrDisk()) {
+            $bytes = file_get_contents($path);
 
-        if ($stream === false) {
-            throw new RuntimeException('Cannot read the file to store.');
-        }
+            if ($bytes === false) {
+                throw new RuntimeException('Cannot read the file to store.');
+            }
 
-        try {
-            $media->storage()->writeStream($media->getPathRelativeToRoot(), $stream);
-        } finally {
-            if (is_resource($stream)) {
-                fclose($stream);
+            HrFiles::put($media, $bytes);
+        } else {
+            $stream = fopen($path, 'rb');
+
+            if ($stream === false) {
+                throw new RuntimeException('Cannot read the file to store.');
+            }
+
+            try {
+                $media->storage()->writeStream($media->getPathRelativeToRoot(), $stream);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
             }
         }
 

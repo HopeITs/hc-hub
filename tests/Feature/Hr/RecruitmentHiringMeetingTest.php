@@ -148,6 +148,7 @@ beforeEach(function () {
         'detailed_explanation' => 'The seat is empty.',
         'volunteers_required' => 1,
         'vacancy_id' => null,
+        'skills' => ['Excel'],
         ...$overrides,
     ];
 
@@ -291,8 +292,8 @@ test('keywords are trimmed, deduplicated and frozen one per line into the requir
     expect($vacancy->createdFromRequest->latestVersion->positionDetail->required_skills)->toBe("Excel\nAccounting");
 });
 
-test('a request without keywords stays valid, and too many or too long ones are refused', function () {
-    expect(($this->draft)()->draft_payload_json)->not->toHaveKey('skills');
+test('a request needs at least one keyword, and too many or too long ones are refused', function () {
+    expect(fn () => ($this->draft)(['skills' => []]))->toThrow(ValidationException::class);
 
     $limit = (int) config('recruitment.cv.max_keywords');
     $tooMany = array_map(fn (int $i): string => "keyword {$i}", range(1, $limit + 1));
@@ -312,12 +313,12 @@ test('a change to the keywords is a descriptive change shown as a list', functio
 
 test('the CV analysis reads no more keywords than the limit', function () {
     $analyzer = app(CvAnalyzer::class);
-    $required = implode("\n", array_map(fn (int $i): string => "skill{$i}", range(1, 15)));
-    $text = implode(' ', array_map(fn (int $i): string => "skill{$i}", range(1, 15)));
+    $required = implode("\n", array_map(fn (int $i): string => "skill{$i}", range(1, 20)));
+    $text = implode(' ', array_map(fn (int $i): string => "skill{$i}", range(1, 20)));
 
     $comparison = $analyzer->compare($text, $analyzer->facts($text), null, null, $required);
 
-    expect($comparison['skills']['total'])->toBe(10)->and(CvAnalyzer::VERSION)->toBe('2');
+    expect($comparison['skills']['total'])->toBe(15)->and(CvAnalyzer::VERSION)->toBe('2');
 });
 
 // ---------------------------------------------------------------------

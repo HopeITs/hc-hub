@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tracking\Livewire\Concerns\Targets;
 
 use Flux\Flux;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,6 @@ use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 
@@ -69,7 +69,6 @@ trait ManagesTargetForm
      * Both source types pick a row now: a proposal target one of its own
      * proposal's rows, an annual-plan target any row of the plan's program.
      * Empty means organisation-wide, which only an annual-plan target may be.
-     * `project_id` follows the row and is still written until Y-18.
      */
     public string $targetLocationId = '';
 
@@ -84,7 +83,7 @@ trait ManagesTargetForm
      */
     protected function canDelete(int $targetId): bool
     {
-        $target = PlanIndicator::query()->select(['id'])->withCount('reports')->find($targetId);
+        $target = $this->editableTargets()->select(['id'])->withCount('reports')->find($targetId);
 
         return $target !== null && $target->reports_count === 0;
     }
@@ -115,6 +114,18 @@ trait ManagesTargetForm
         return null;
     }
 
+    /** @return Builder<Indicator> */
+    protected function targetIndicators(): Builder
+    {
+        return Indicator::query();
+    }
+
+    /** @return Builder<PlanIndicator> */
+    protected function editableTargets(): Builder
+    {
+        return PlanIndicator::query()->whereIn('indicator_id', $this->targetIndicators()->select('id'));
+    }
+
     public function openCreateModal(): void
     {
         Gate::authorize('targets.create');
@@ -127,8 +138,8 @@ trait ManagesTargetForm
     {
         Gate::authorize('targets.update');
 
-        $target = PlanIndicator::query()
-            ->select(['id', 'source_type', 'source_id', 'indicator_id', 'target', 'project_id', 'proposal_location_id', 'period'])
+        $target = $this->editableTargets()
+            ->select(['id', 'source_type', 'source_id', 'indicator_id', 'target', 'proposal_location_id', 'period'])
             ->findOrFail($targetId);
 
         $this->resetValidation();
@@ -176,7 +187,7 @@ trait ManagesTargetForm
             return;
         }
 
-        $indicator = Indicator::query()->with('result:id,program_id,proposal_id')->findOrFail((int) $validated['targetIndicatorId']);
+        $indicator = $this->targetIndicators()->with('result:id,program_id,proposal_id')->findOrFail((int) $validated['targetIndicatorId']);
         $row = null;
 
         if ($source instanceof Proposal) {
@@ -208,8 +219,6 @@ trait ManagesTargetForm
             }
         }
 
-        $projectId = $row?->project_id;
-
         // A percentage is read against 100; a target above it can never be met.
         if ($indicator->measure === IndicatorMeasure::Percentage && (float) $validated['targetValue'] > 100) {
             $this->addError('targetValue', __('targets.a_percentage_target_cannot_exceed_100'));
@@ -219,7 +228,7 @@ trait ManagesTargetForm
 
         $target = $this->editingTargetId === null
             ? new PlanIndicator
-            : PlanIndicator::query()->withCount('reports')->findOrFail($this->editingTargetId);
+            : $this->editableTargets()->withCount('reports')->findOrFail($this->editingTargetId);
 
         $target->fill([
             // The map key, never the class name.
@@ -227,7 +236,6 @@ trait ManagesTargetForm
             'source_id' => $source->id,
             'indicator_id' => $indicator->id,
             'target' => $validated['targetValue'],
-            'project_id' => $projectId,
             'proposal_location_id' => $row?->id,
             'period' => $validated['targetPeriod'],
         ]);
@@ -276,7 +284,7 @@ trait ManagesTargetForm
             ->where('source_id', $target->source_id)
             ->where('indicator_id', $target->indicator_id)
             ->when($row !== null, fn ($query) => $query->where('proposal_location_id', $row?->id))
-            ->when($row === null, fn ($query) => $query->where(fn ($query) => $projectId === null ? $query->whereNull('project_id') : $query->where('project_id', $projectId)))
+            ->when($row === null, fn ($query) => $query->whereNull('proposal_location_id')->whereNull('city_id'))
             ->when($target->exists, fn ($query) => $query->whereKeyNot($target->id))
             ->exists();
 
@@ -342,7 +350,7 @@ trait ManagesTargetForm
             return;
         }
 
-        PlanIndicator::query()->findOrFail($this->deletingTargetId)->delete();
+        $this->editableTargets()->findOrFail($this->deletingTargetId)->delete();
 
         $this->cancelDelete();
         $this->resetPage();

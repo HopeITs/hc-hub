@@ -30,8 +30,8 @@ new class extends Component {
         $today = CarbonImmutable::today();
 
         return DeskWork::newestVersions(DeskWork::openDonorReports(auth()->user())
-            ->select(['id', 'donor_proposal_id', 'title', 'type', 'period_start', 'period_end', 'version', 'due_on', 'responsible_employee_id', 'snapshot'])
-            ->with(['donorProposal:id,donor_id,proposal_id', 'donorProposal.donor:id,name', 'donorProposal.proposal:id,name', 'donorProposal.proposal.projects:id,name'])
+            ->select(['id', 'donor_proposal_id', 'title', 'type', 'period_start', 'period_end', 'version', 'series', 'due_on', 'responsible_employee_id', 'snapshot'])
+            ->with(['donorProposal:id,donor_id,proposal_id', 'donorProposal.donor:id,name', 'donorProposal.proposal:id,name'])
             ->orderByDesc('version')
             ->get())
             ->sortBy(fn (DonorReport $report): string => ($report->due_on->lt($today) ? '0' : '1').$report->due_on->toDateString().str_pad((string) $report->id, 10, '0', STR_PAD_LEFT))
@@ -88,9 +88,11 @@ new class extends Component {
     $today = CarbonImmutable::today();
     $late = $rows->filter(fn ($report): bool => $report->due_on->lt($today))->count();
     $pg = $this->paginate($rows, self::PerPage);
+    /* In full: the Report Tracker's Donor view, for whoever may open the Tracker. */
+    $registerUrl = auth()->user()->can('reports.view') ? route('active-reports.index', ['kind' => 'donor']) : null;
 @endphp
 
-<x-desk.panel :empty="$rows->isEmpty()" :facets="$pg['facets']" id="duties" register="donor-reports.index" :size="$size" :cols="$gridCols" :height="$gridRows" :index="$index" :total="$total" :count="$late > 0 ? $late : ($rows->count() ?: null)">
+<x-desk.panel :empty="$rows->isEmpty()" :facets="$pg['facets']" id="duties" :register-url="$registerUrl" :size="$size" :cols="$gridCols" :height="$gridRows" :index="$index" :total="$total" :count="$late > 0 ? $late : ($rows->count() ?: null)">
     @if ($rows->isNotEmpty())
         <p class="dk-pl-sum">{{ trans_choice('desk.duties_summary', $late, ['late' => $late, 'open' => $rows->count()]) }}</p>
     @endif

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Models;
 
-use App\Support\Slots;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,7 +11,7 @@ use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\TemplatePlacementStatus;
-use Modules\Tracking\Support\MealCoverage;
+use Modules\Tracking\Policies\ReportTemplatePolicy;
 use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /**
@@ -69,17 +68,9 @@ class ReportTemplatePlacement extends Model
     /** @param Builder<ReportTemplatePlacement> $query */
     public function scopeManageableBy(Builder $query, User $user): void
     {
-        if ($user->cannot('report-templates.manage') || $user->employee_id === null) {
+        if (! ReportTemplatePolicy::buildsTemplates($user)) {
             $query->whereRaw('1 = 0');
-
-            return;
         }
-
-        if ($user->employee_id === Slots::holderOf('meal_manager')) {
-            return;
-        }
-
-        MealCoverage::scopeCoveredBy($query, $user->employee_id);
     }
 
     protected function casts(): array

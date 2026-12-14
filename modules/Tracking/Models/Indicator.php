@@ -16,9 +16,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Modules\Tracking\Enums\DonorAttribution;
 use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Enums\RagStatus;
+use Modules\Tracking\Enums\ReportStatus;
 
 /**
  * @property int $id
@@ -27,7 +30,6 @@ use Modules\Tracking\Enums\RagStatus;
  * @property int|null $library_indicator_id
  * @property int|null $copied_from_id
  * @property string|null $code
- * @property int|null $project_id
  * @property int|null $proposal_location_id
  * @property IndicatorMeasure $measure
  * @property string|null $unit
@@ -38,7 +40,7 @@ use Modules\Tracking\Enums\RagStatus;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['name', 'result_id', 'library_indicator_id', 'copied_from_id', 'code', 'project_id', 'proposal_location_id', 'measure', 'unit', 'baseline', 'target', 'is_tracking_only', 'frequency'])]
+#[Fillable(['name', 'result_id', 'library_indicator_id', 'copied_from_id', 'code', 'proposal_location_id', 'measure', 'unit', 'baseline', 'target', 'is_tracking_only', 'frequency'])]
 class Indicator extends Model implements TracksActivity
 {
     /** @use HasFactory<IndicatorFactory> */
@@ -106,25 +108,11 @@ class Indicator extends Model implements TracksActivity
     }
 
     /**
-     * The project this indicator is scoped to, if any.
-     *
-     * Nullable: most indicators sit at outcome level and belong to no single
-     * project. `result_id` stays required, so an indicator always measures
-     * something.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
-    /**
      * The location row this instance belongs to, if any (Y-16, D-93).
      *
-     * One place of one proposal: it replaces `project()` as the scope of an
-     * instance. Nullable for the same reason `project_id` is, and null as well
-     * for an instance the Y-16 backfill could not map (D-80).
+     * One place of one proposal: the scope of an instance. Nullable: most
+     * indicators sit at outcome level and belong to no single place.
+     * `result_id` stays required, so an indicator always measures something.
      *
      * @return BelongsTo<ProposalLocation, $this>
      */
@@ -147,6 +135,20 @@ class Indicator extends Model implements TracksActivity
     }
 
     /**
+     * @return HasManyThrough<Report, PlanIndicator, $this>
+     */
+    public function approvedMonthlyMeasurements(): HasManyThrough
+    {
+        return $this->hasManyThrough(Report::class, PlanIndicator::class)
+            ->with('monthlyReport.template.program')
+            ->whereNotNull('reports.monthly_report_line_share_id')
+            ->where('reports.status', ReportStatus::Approved->value)
+            ->whereNotNull('reports.value')
+            ->orderByDesc('reports.planned_date')
+            ->orderByDesc('reports.id');
+    }
+
+    /**
      * The most recent recorded value, or null when nothing has been recorded.
      *
      * Answers from a loaded `progress` relation when there is one, so rendering
@@ -154,15 +156,47 @@ class Indicator extends Model implements TracksActivity
      */
     public function latestValue(): ?float
     {
-        if ($this->relationLoaded('progress')) {
-            $latest = $this->getRelation('progress')->last();
+        return $this->latestMeasurement()['value'] ?? null;
+    }
 
-            return $latest === null ? null : (float) $latest->value;
+    public function latestMeasurementDate(): ?CarbonImmutable
+    {
+        return $this->latestMeasurement()['date'] ?? null;
+    }
+
+    /** @return array{value: float, date: CarbonImmutable}|null */
+    private function latestMeasurement(): ?array
+    {
+        $manual = $this->relationLoaded('progress')
+            ? $this->progress->last()
+            : $this->progress()->reorder()->orderByDesc('date')->orderByDesc('id')->first();
+
+        $measurements = $this->relationLoaded('approvedMonthlyMeasurements')
+            ? $this->approvedMonthlyMeasurements
+            : $this->approvedMonthlyMeasurements()->get();
+        $latest = $measurements->first();
+
+        if ($latest !== null && ($manual === null || $latest->planned_date->gte($manual->date))) {
+            $shares = $measurements
+                ->filter(fn (Report $report): bool => $report->planned_date->isSameMonth($latest->planned_date))
+                ->unique(fn (Report $report): string => $report->monthlyReport?->template?->program?->donor_attribution === DonorAttribution::Shared
+                    ? 'shared:'.$report->monthly_report_id
+                    : 'share:'.$report->id);
+
+            $value = (float) $shares->sum('value');
+
+            if ($this->measure !== IndicatorMeasure::Numeric) {
+                $ratios = $shares->filter(fn (Report $report): bool => $report->numerator !== null && (float) $report->denominator > 0);
+                $denominator = (float) $ratios->sum('denominator');
+                $value = $denominator > 0
+                    ? round((float) $ratios->sum('numerator') / $denominator * ($this->measure === IndicatorMeasure::Percentage ? 100 : 1), 2)
+                    : (float) $latest->value;
+            }
+
+            return ['value' => $value, 'date' => CarbonImmutable::instance($latest->planned_date)];
         }
 
-        $value = $this->progress()->reorder()->orderByDesc('date')->orderByDesc('id')->value('value');
-
-        return $value === null ? null : (float) $value;
+        return $manual === null ? null : ['value' => (float) $manual->value, 'date' => CarbonImmutable::instance($manual->date)];
     }
 
     /**
@@ -247,16 +281,16 @@ class Indicator extends Model implements TracksActivity
     }
 
     /**
-     * Leaves out the indicators of a project whose center is inactive (D-66,
-     * W-02); an indicator with no project is never paused.
+     * Leaves out the indicators of a row whose center is inactive (D-66,
+     * W-02); an indicator with no row is never paused.
      *
      * @param  Builder<Indicator>  $query
      */
     #[Scope]
     protected function notPaused(Builder $query): void
     {
-        $query->where(fn (Builder $inner) => $inner->whereNull('indicators.project_id')
-            ->orWhereNotIn('indicators.project_id', Project::query()->paused()->select('projects.id')));
+        $query->where(fn (Builder $inner) => $inner->whereNull('indicators.proposal_location_id')
+            ->orWhereNotIn('indicators.proposal_location_id', ProposalLocation::query()->paused()->select('proposal_locations.id')));
     }
 
     public function activityModule(): string
@@ -271,9 +305,6 @@ class Indicator extends Model implements TracksActivity
 
     /**
      * The program of its result, else of its location row (Y-16, D-93).
-     *
-     * The project answers only while a row has not taken over — an instance
-     * the Y-16 backfill could not map (D-80). Y-18 drops that fallback.
      */
     public function activityProgramId(): ?int
     {
@@ -283,8 +314,7 @@ class Indicator extends Model implements TracksActivity
             return (int) $programId;
         }
 
-        return ProposalLocation::programIdFor($this->activityAttribute('proposal_location_id'))
-            ?? Project::programIdFor($this->activityAttribute('project_id'));
+        return ProposalLocation::programIdFor($this->activityAttribute('proposal_location_id'));
     }
 
     /**
@@ -304,15 +334,13 @@ class Indicator extends Model implements TracksActivity
 
     /**
      * The responsible of its location row, remembered for the deleted event
-     * (Y-16, D-93). The project owner answers only while a row has not taken
-     * over (D-80); Y-18 drops that fallback.
+     * (Y-16, D-93).
      *
      * @return array<string, mixed>
      */
     protected function activityPropertiesBeforeDelete(): array
     {
-        $employeeId = ProposalLocation::ownerEmployeeIdFor($this->activityAttribute('proposal_location_id'))
-            ?? Project::ownerEmployeeIdFor($this->activityAttribute('project_id'));
+        $employeeId = ProposalLocation::ownerEmployeeIdFor($this->activityAttribute('proposal_location_id'));
 
         return ['employee_ids' => array_filter([$employeeId])];
     }

@@ -202,6 +202,10 @@ return [
             'title' => 'Roles restored',
             'body' => ':name has a running contract again, so these roles were restored: :roles.',
         ],
+        'roles-inherited' => [
+            'title' => 'Roles inherited with the position',
+            'body' => ':name took over a position, so they were given the roles its last holder had: :roles.',
+        ],
         'contract-expiring' => [
             'title' => 'Contract renewal reminder',
             'body' => "Automatic renewal is on for :name's contract, which ends on :date (in :days days). If it should not renew, tell your governorate's HR.",

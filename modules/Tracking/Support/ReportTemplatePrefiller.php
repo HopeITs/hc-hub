@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\Tracking\Actions\ReportTemplates\SaveReportTemplateFillers;
 use Modules\Tracking\Enums\DenominatorBasis;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReportTemplateLineStatus;
@@ -29,8 +30,11 @@ use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\NarrativeQuestion;
 use Modules\Tracking\Models\PlanIndicator;
+use Modules\Tracking\Models\ProgramTemplate;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
+use Modules\Tracking\Models\ReportTemplateField;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Models\ReportTemplatePlacement;
 use Modules\Tracking\Support\Reporting\PlaceBridge;
@@ -100,22 +104,19 @@ final class ReportTemplatePrefiller
     }
 
     /**
-     * Pre-fill the places of the project's rows, for each of its
-     * donor-approved proposals (the launch command, one project at a time).
+     * Pre-fill the places of one location row when its proposal is
+     * donor-approved (the launch command, one row at a time; Y-18: one
+     * project at a time).
      */
-    public function prefillProject(int $projectId): PrefillResult
+    public function prefillRow(ProposalLocation $row): PrefillResult
     {
-        $result = new PrefillResult;
+        $proposal = $this->approvedProposalOf($row);
 
-        foreach ($this->approvedProposals($projectId) as $proposal) {
-            $result = $result->merge($this->prefillPlaces($proposal, $this->places->placesOfProject($proposal, $projectId)));
-        }
-
-        return $result;
+        return $proposal === null ? new PrefillResult : $this->prefillPlaces($proposal, $this->places->placesOfRow($row));
     }
 
     /**
-     * What prefillProject() would do, read-only: whether the project's
+     * What prefillRow() would do, read-only: whether the row's
      * places have or would get a template and whether any is new, the lines
      * already on them, the targets that would get a new line, the lines
      * whose `fixed_denominator` would be filled, the unlinked targets and the
@@ -125,7 +126,7 @@ final class ReportTemplatePrefiller
      *
      * @return array{hasTemplate: bool, createsTemplate: bool, existingLineCount: int, newLinePlanIndicatorIds: list<int>, refreshedLineIds: list<int>, unlinkedPlanIndicatorIds: list<int>, missingFixedDenominatorPlanIndicatorIds: list<int>, sharedFixedPlanIndicatorIds: list<int>}
      */
-    public function previewProject(int $projectId): array
+    public function previewRow(ProposalLocation $row): array
     {
         $preview = [
             'hasTemplate' => false,
@@ -139,8 +140,9 @@ final class ReportTemplatePrefiller
         ];
 
         $countedTemplateIds = [];
-        foreach ($this->approvedProposals($projectId) as $proposal) {
-            foreach ($this->places->placesOfProject($proposal, $projectId) as $place) {
+        $proposal = $this->approvedProposalOf($row);
+        foreach ($proposal === null ? [] : [$proposal] as $proposal) {
+            foreach ($this->places->placesOfRow($row) as $place) {
                 ['lines' => $lines, 'unlinked' => $unlinked, 'sharedFixed' => $sharedFixed] = $this->plannedLines($proposal, $place);
                 $preview['sharedFixedPlanIndicatorIds'] = [...$preview['sharedFixedPlanIndicatorIds'], ...$sharedFixed];
 
@@ -158,7 +160,7 @@ final class ReportTemplatePrefiller
                     || ($placement === null && $this->needsPlacementChoice($proposal, $place, $template))) {
                     continue;
                 }
-                if ($placement?->status === TemplatePlacementStatus::Joined) {
+                if ($this->keepsSelection($placement)) {
                     $lines = array_intersect_key($lines, $existing->all());
                 }
                 $new = [];
@@ -196,16 +198,14 @@ final class ReportTemplatePrefiller
     }
 
     /**
-     * The project's donor-approved proposals.
-     *
-     * @return Collection<int, Proposal>
+     * The row's proposal when the donor approved it, else null.
      */
-    private function approvedProposals(int $projectId): Collection
+    private function approvedProposalOf(ProposalLocation $row): ?Proposal
     {
-        return new Collection($this->places->proposalsOfProject($projectId, array_map(
-            fn (ProposalStatus $status): string => $status->value,
-            ProposalStatus::approvedByDonor(),
-        ))->all());
+        return Proposal::query()
+            ->whereKey($row->proposal_id)
+            ->whereIn('status', array_map(fn (ProposalStatus $status): string => $status->value, ProposalStatus::approvedByDonor()))
+            ->first();
     }
 
     /**
@@ -241,7 +241,7 @@ final class ReportTemplatePrefiller
                 return [new PrefillResult, null];
             }
 
-            if ($placement?->status === TemplatePlacementStatus::Joined) {
+            if ($this->keepsSelection($placement)) {
                 $selectedIds = ReportTemplateLine::query()->where('report_template_id', $placement->report_template_id)
                     ->pluck('plan_indicator_id')->all();
                 $lines = array_intersect_key($lines, array_flip($selectedIds));
@@ -344,13 +344,10 @@ final class ReportTemplatePrefiller
         $unlinked = [];
         $sharedFixed = [];
 
-        $useActual = $proposal->actual_date_begin !== null && $proposal->actual_date_end !== null;
-        $begin = $useActual ? $proposal->actual_date_begin : $proposal->planned_date_begin;
-        $end = $useActual ? $proposal->effectiveDateEnd() : $proposal->planned_date_end;
+        [$begin, $end] = $this->proposalDates($proposal);
 
         $proposalTargets = PlanIndicator::query()
             ->with('indicator.libraryIndicator')
-            ->whereNotNull('project_id')
             ->where('source_type', 'proposal')
             ->where('source_id', $proposal->id)
             ->orderBy('id')
@@ -407,22 +404,78 @@ final class ReportTemplatePrefiller
     }
 
     /**
+     * The last month of a line's window as pre-fill sets it, read from its
+     * target as it stands now: the proposal's end for a proposal target, the
+     * plan year cut to the latest end of the template's proposals for an
+     * `HC.*` annual-plan target. Null when the target has no window any more.
+     * Bringing a retired line back (BringBackReportTemplateLine) gives it
+     * this end again.
+     */
+    public function windowEndOf(ReportTemplateLine $line): ?CarbonImmutable
+    {
+        $target = $line->planIndicator()->with('source')->first();
+
+        if ($target === null) {
+            return null;
+        }
+
+        if ($target->source instanceof Proposal) {
+            return $this->proposalDates($target->source)[1]->startOfMonth();
+        }
+
+        if (! $target->source instanceof AnnualPlan) {
+            return null;
+        }
+
+        $year = $target->source->year;
+        $last = null;
+
+        foreach (ReportTemplate::query()->whereKey($line->report_template_id)->firstOrFail()->proposals()->get() as $proposal) {
+            [$begin, $end] = $this->proposalDates($proposal);
+            $to = $this->planWindow($begin, $end, $year)[1] ?? null;
+
+            if ($to !== null && ($last === null || $to->greaterThan($last))) {
+                $last = $to;
+            }
+        }
+
+        return $last;
+    }
+
+    /**
+     * A proposal's dates: the actual ones once both are set, else the planned.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    private function proposalDates(Proposal $proposal): array
+    {
+        $useActual = $proposal->actual_date_begin !== null && $proposal->actual_date_end !== null;
+
+        return $useActual
+            ? [$proposal->actual_date_begin, $proposal->effectiveDateEnd() ?? $proposal->actual_date_end]
+            : [$proposal->planned_date_begin, $proposal->planned_date_end];
+    }
+
+    /**
      * The annual-plan targets of institutional `HC.*` library entries
-     * (D-44) of the projects the proposal's rows carry.
+     * (D-44) in the cities and programs of the proposal's rows; the caller
+     * keeps the ones that cover each place (Y-18: they were read through the
+     * projects the rows carried).
      *
      * @return Collection<int, PlanIndicator>
      */
     private function institutionalPlanTargets(Proposal $proposal): Collection
     {
-        $projectIds = $proposal->locations()->whereNotNull('project_id')->pluck('project_id')->all();
+        $rows = $proposal->locations()->whereNotNull('program_id')->get(['id', 'city_id', 'program_id']);
 
-        if ($projectIds === []) {
+        if ($rows->isEmpty()) {
             return new Collection;
         }
 
         return PlanIndicator::query()
             ->with(['indicator.libraryIndicator', 'source'])
-            ->whereIn('project_id', $projectIds)
+            ->whereIn('city_id', $rows->pluck('city_id')->unique()->values()->all())
+            ->whereIn('program_id', $rows->pluck('program_id')->unique()->values()->all())
             ->where('source_type', 'annual_plan')
             ->whereHas('indicator.libraryIndicator', fn ($library) => $library->where('code', 'like', 'HC.%'))
             ->orderBy('id')
@@ -510,21 +563,64 @@ final class ReportTemplatePrefiller
     /**
      * Create the explicitly requested template, reusing all prefill defaults.
      * The caller holds the placement and program locks and authorizes MEAL.
+     * A program template seeds the questions and `entered_by` and is kept as
+     * `program_template_id`; `$planIndicatorIds` narrows the lines (all the
+     * place's lines when null).
+     *
+     * @param  list<int>|null  $planIndicatorIds
      */
-    public function createForPlacement(Proposal $proposal, ReportPlace $place): ReportTemplate
+    public function createForPlacement(Proposal $proposal, ReportPlace $place, ?ProgramTemplate $from = null, ?array $planIndicatorIds = null): ReportTemplate
     {
-        [$template, $created] = $this->lockedTemplate($proposal, $place);
+        [$template, $created] = $this->lockedTemplate($proposal, $place, $from);
         if ($created) {
-            $this->copyQuestions($template);
+            $this->copyQuestions($template, $from);
+            $this->copyFields($template, $from);
+            if ($from !== null) {
+                $template->requiredFileTypes()->sync($from->requiredFileTypes()->pluck('evidence_types.id')->all());
+            }
         }
 
         $planned = $this->plannedLines($proposal, $place)['lines'];
+        if ($planIndicatorIds !== null) {
+            if (array_diff($planIndicatorIds, array_keys($planned)) !== []) {
+                throw ValidationException::withMessages(['selectedPlacementTargets' => __('report_templates.placement_invalid_target')]);
+            }
+            $planned = array_intersect_key($planned, array_flip($planIndicatorIds));
+        }
         if ($planned === []) {
             throw ValidationException::withMessages(['placement' => __('report_templates.join_needs_one_line')]);
         }
-        $this->addPlacementLines($template, $planned);
+        $this->addPlacementLines($template, $this->withEnteredBy($planned, $from));
 
         return $template;
+    }
+
+    /**
+     * The planned lines with `entered_by` set to what the program template
+     * chose for their library indicator; a line it does not choose keeps the
+     * library default.
+     *
+     * @param  array<int, array{values: array<string, mixed>, fixed: bool}>  $planned
+     * @return array<int, array{values: array<string, mixed>, fixed: bool}>
+     */
+    public function withEnteredBy(array $planned, ?ProgramTemplate $from): array
+    {
+        if ($from === null || $planned === []) {
+            return $planned;
+        }
+
+        $chosen = $from->enteredByIndicator();
+        $libraryByTarget = PlanIndicator::query()->with('indicator:id,library_indicator_id')->whereKey(array_keys($planned))->get()
+            ->mapWithKeys(fn (PlanIndicator $target): array => [$target->id => $target->indicator->library_indicator_id])->all();
+
+        foreach ($planned as $targetId => $attributes) {
+            $enteredBy = $chosen[$libraryByTarget[$targetId] ?? 0] ?? null;
+            if ($enteredBy !== null) {
+                $planned[$targetId]['values']['entered_by'] = $enteredBy;
+            }
+        }
+
+        return $planned;
     }
 
     /**
@@ -537,6 +633,36 @@ final class ReportTemplatePrefiller
         }
 
         DB::afterCommit(fn () => $this->notifyPending($template));
+    }
+
+    /**
+     * Whether the proposal's placement keeps the MEAL Manager's selection: a
+     * joined one, or a created one MEAL decided (Start or separate report),
+     * so a later run never re-adds a line left unticked. A placement the
+     * prefiller recorded itself still takes new targets.
+     */
+    private function keepsSelection(?ReportTemplatePlacement $placement): bool
+    {
+        return $placement?->status === TemplatePlacementStatus::Joined
+            || ($placement?->status === TemplatePlacementStatus::Created && $placement->decided_by !== null);
+    }
+
+    /**
+     * The proposal's placement at the place for a Join or separate-report
+     * decision, locked. A place that other proposals fill and the proposal
+     * has no row for yet (never prefilled) gets its pending row here, inside
+     * the caller's transaction. Null when the place is not the proposal's.
+     */
+    public function lockedPlacementForDecision(Proposal $proposal, ReportPlace $place): ?ReportTemplatePlacement
+    {
+        $placement = ReportTemplatePlacement::query()->where('proposal_id', $proposal->id)->atPlace($place)->lockForUpdate()->first();
+
+        if ($placement !== null || $place->isUnset() || ! $proposal->status->isApprovedByDonor()
+            || ! collect($this->places->placesOfProposal($proposal))->contains(fn (ReportPlace $candidate): bool => $place->equals($candidate))) {
+            return $placement;
+        }
+
+        return $this->recordPlacement($proposal, $place, TemplatePlacementStatus::Pending);
     }
 
     private function recordPlacement(Proposal $proposal, ReportPlace $place, TemplatePlacementStatus $status, ?ReportTemplate $template = null): ReportTemplatePlacement
@@ -582,7 +708,7 @@ final class ReportTemplatePrefiller
      *
      * @return array{0: ReportTemplate, 1: bool}
      */
-    private function lockedTemplate(Proposal $proposal, ReportPlace $place): array
+    private function lockedTemplate(Proposal $proposal, ReportPlace $place, ?ProgramTemplate $from = null): array
     {
         Proposal::query()->whereKey($proposal->id)->lockForUpdate()->firstOrFail();
 
@@ -598,6 +724,12 @@ final class ReportTemplatePrefiller
             'program_id' => $place->programId,
             'center_id' => $place->centerId,
             'city_wide' => $place->cityWide,
+            'program_template_id' => $from?->id,
+            ...($from === null ? [] : [
+                'tracks_people_reached' => $from->tracks_people_reached,
+                'splits_by_age' => $from->splits_by_age,
+                'age_groups' => $from->age_groups === null ? null : json_encode($from->age_groups, JSON_UNESCAPED_UNICODE),
+            ]),
             'status' => 'pending',
             'created_at' => $now,
             'updated_at' => $now,
@@ -612,23 +744,42 @@ final class ReportTemplatePrefiller
 
         $template = ReportTemplate::query()->whereKey($id)->lockForUpdate()->firstOrFail();
         $this->activities->record($template, 'report_template.created', notify: false);
+        app(SaveReportTemplateFillers::class)->seedDefault($template);
 
         return [$template, true];
     }
 
     /**
-     * Copy the active bank questions into a new template, in bank order.
+     * Copy the extra fields of the program template a new template starts from.
      */
-    private function copyQuestions(ReportTemplate $template): void
+    private function copyFields(ReportTemplate $template, ?ProgramTemplate $from): void
     {
-        $questions = NarrativeQuestion::query()->active()->ordered()->get(['id', 'text_ar', 'text_en', 'frequency', 'sort_order']);
+        foreach ($from?->fields()->get() ?? [] as $source) {
+            ReportTemplateField::copiedFrom($source, $template)->save();
+        }
+    }
 
-        $template->questions()->createMany($questions->map(fn (NarrativeQuestion $question): array => [
-            'narrative_question_id' => $question->id,
-            'text_ar' => $question->text_ar,
-            'text_en' => $question->text_en,
-            'frequency' => $question->frequency,
-            'sort_order' => $question->sort_order,
+    /**
+     * Copy the questions into a new template: the active bank in bank order,
+     * or, when it starts from a program template, the active ones it chose in
+     * its own order.
+     */
+    private function copyQuestions(ReportTemplate $template, ?ProgramTemplate $from = null): void
+    {
+        $positions = $from?->questionPositions() ?? [];
+        $rows = $from === null
+            ? NarrativeQuestion::query()->active()->ordered()->get(['id', 'text_ar', 'text_en', 'frequency', 'answered_by', 'sort_order'])
+                ->map(fn (NarrativeQuestion $question): array => ['question' => $question, 'sort_order' => $question->sort_order])
+            : $from->questions()->active()->get()
+                ->map(fn (NarrativeQuestion $question): array => ['question' => $question, 'sort_order' => $positions[$question->id] ?? 0]);
+
+        $template->questions()->createMany($rows->map(fn (array $row): array => [
+            'narrative_question_id' => $row['question']->id,
+            'text_ar' => $row['question']->text_ar,
+            'text_en' => $row['question']->text_en,
+            'frequency' => $row['question']->frequency,
+            'answered_by' => $row['question']->answered_by,
+            'sort_order' => $row['sort_order'],
         ])->all());
     }
 
@@ -656,16 +807,14 @@ final class ReportTemplatePrefiller
             return;
         }
 
-        $project = $this->places->legacyProjectFor($template);
-        $subject = $project ?? $template;
         $payload = new NotificationPayload(
             kind: NotificationKind::Action,
             module: $event['module'],
             priority: NotificationPriority::Important,
             key: 'notifications.events.'.self::PendingEvent,
-            params: ['subject' => $project->name ?? $template->activityLabel()],
-            subjectType: $subject->getMorphClass(),
-            subjectId: $subject->getKey(),
+            params: ['subject' => $template->activityLabel()],
+            subjectType: $template->getMorphClass(),
+            subjectId: $template->getKey(),
         );
 
         foreach (User::query()->whereIn('id', $recipients)->get() as $user) {

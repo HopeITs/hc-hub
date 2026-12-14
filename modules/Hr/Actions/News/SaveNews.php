@@ -12,6 +12,7 @@ use Modules\Hr\Enums\News\AudienceType;
 use Modules\Hr\Enums\News\NewsStatus;
 use Modules\Hr\Enums\News\NewsType;
 use Modules\Hr\Models\News;
+use Modules\Hr\Support\News\NewsApproval;
 use Modules\Hr\Support\News\NewsCover;
 
 /**
@@ -21,7 +22,8 @@ use Modules\Hr\Support\News\NewsCover;
  * the publish time to the chosen one, or keeps the original time of an item
  * that is already out, or else now. An event's times are kept only for
  * events. The audience, the tags and the cover are saved in the same
- * transaction as the item.
+ * transaction as the item. A manager's item for more than their own team
+ * waits for HR instead of going out (NewsApproval).
  */
 final class SaveNews
 {
@@ -44,13 +46,23 @@ final class SaveNews
                 $news->updated_by = $actor->id;
             }
 
+            $wasLive = ! $isNew && $news->status === NewsStatus::Published && $news->published_at !== null && $news->published_at->lte(now());
+            $wasPending = ! $isNew && $news->status === NewsStatus::Pending;
+            $awaitsHr = false;
+
             if ($intent === self::Draft) {
                 $news->status = NewsStatus::Draft;
                 $news->published_at = $values['publish_at'];
+            } elseif (NewsApproval::needsApproval($actor, $values['audience_type'], $values['audience_ids'])) {
+                // A manager publishes to their own team only; anything wider
+                // waits for HR, whatever the browser sent.
+                $news->status = NewsStatus::Pending;
+                $news->published_at = $values['publish_at'];
+                $news->forceFill(['reviewed_by' => null, 'reviewed_at' => null, 'review_note' => null]);
+                $awaitsHr = true;
             } else {
-                $alreadyOut = ! $isNew && $news->status === NewsStatus::Published && $news->published_at !== null && $news->published_at->lte(now());
                 $news->status = NewsStatus::Published;
-                $news->published_at = $values['publish_at'] ?? ($alreadyOut ? $news->published_at : now());
+                $news->published_at = $values['publish_at'] ?? ($wasLive ? $news->published_at : now());
                 $news->archived_at = null;
             }
 
@@ -76,6 +88,15 @@ final class SaveNews
 
             if ($cover !== null) {
                 NewsCover::store((int) $news->id, $cover);
+            }
+
+            if ($intent !== self::Draft && ! NewsApproval::publishesDirectly($actor)) {
+                $approval = app(NewsApproval::class);
+                $notify = $awaitsHr && ! $wasPending ? $approval->requested(...) : (! $awaitsHr && ! $wasLive ? $approval->publishedToTeam(...) : null);
+
+                if ($notify !== null) {
+                    DB::afterCommit(fn () => $notify($news));
+                }
             }
 
             return $news;

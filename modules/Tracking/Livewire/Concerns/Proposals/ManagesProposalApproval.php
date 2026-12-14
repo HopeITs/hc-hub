@@ -20,9 +20,9 @@ use Modules\Tracking\Actions\Proposals\DeleteProposalFile;
 use Modules\Tracking\Actions\Proposals\MaterialiseProposalLocations;
 use Modules\Tracking\Actions\Proposals\SaveProposalFile;
 use Modules\Tracking\Enums\ProposalStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
+use Modules\Tracking\Support\ApprovalResult;
 use Throwable;
 
 /**
@@ -197,7 +197,7 @@ trait ManagesProposalApproval
         $savedFile = $isFile && $this->approveFile !== null ? $this->saveEvidenceFile($proposal) : null;
 
         try {
-            app(ApproveProposal::class)->handle($proposal, ProposalStatus::from($this->approveExpectedFrom), [
+            $result = app(ApproveProposal::class)->handle($proposal, ProposalStatus::from($this->approveExpectedFrom), [
                 'actual_date_begin' => $this->approveBegin,
                 'actual_date_end' => $this->approveEnd,
                 'decision_date' => $this->approveDecisionDate,
@@ -233,8 +233,10 @@ trait ManagesProposalApproval
             'skipped' => fn (string $names): string => __('proposals.approval_result_skipped', ['names' => $names]),
         ];
 
+        $outcomes = $this->approvalOutcomes($preview, $result);
+
         foreach ($summaries as $outcome => $summary) {
-            $names = collect($preview)->where('outcome', $outcome)->pluck('name')->implode(', ');
+            $names = collect($outcomes)->where('outcome', $outcome)->pluck('name')->implode(', ');
 
             if ($names !== '') {
                 Flux::toast(variant: $outcome === 'skipped' ? 'warning' : 'success', text: $summary($names));
@@ -244,6 +246,41 @@ trait ManagesProposalApproval
         if (! $proposal->donorProposals()->exists()) {
             Flux::toast(variant: 'warning', text: __('proposals.approval_warning_no_agreement'));
         }
+    }
+
+    /**
+     * What the approval did to each place, by name. The dialog's preview
+     * tells funded from extended; a row the approval completed after the
+     * preview was read is named from the result.
+     *
+     * @param  array<int, array{name: string, outcome: string}>  $preview
+     * @return list<array{name: string, outcome: string}>
+     */
+    private function approvalOutcomes(array $preview, ApprovalResult $result): array
+    {
+        $byResult = [
+            ...array_fill_keys($result->approvedLocationIds, ApproveProposal::OutcomeFunded),
+            ...array_fill_keys($result->waitingLocationIds, ApproveProposal::OutcomeWaiting),
+            ...array_fill_keys($result->skippedLocationIds, ApproveProposal::OutcomeSkipped),
+        ];
+        $unnamed = array_values(array_diff(array_keys($byResult), array_keys($preview)));
+        $names = $unnamed === [] ? collect() : ProposalLocation::query()
+            ->whereKey($unnamed)
+            ->with(['city', 'program', 'centers'])
+            ->get()
+            ->mapWithKeys(fn (ProposalLocation $row): array => [$row->id => $row->label()]);
+        $outcomes = [];
+
+        foreach ($byResult as $locationId => $outcome) {
+            $known = $preview[$locationId]['outcome'] ?? null;
+
+            $outcomes[] = [
+                'name' => (string) ($preview[$locationId]['name'] ?? $names->get($locationId)),
+                'outcome' => $known === ApproveProposal::OutcomeExtended && $outcome === ApproveProposal::OutcomeFunded ? $known : $outcome,
+            ];
+        }
+
+        return $outcomes;
     }
 
     public function closeApproveModal(): void

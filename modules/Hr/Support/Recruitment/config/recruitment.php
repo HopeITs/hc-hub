@@ -275,6 +275,19 @@ return [
         'max_duration_minutes' => 480,
         'default_duration_minutes' => 60,
         'max_participants' => 15,
+        // Suggested interview objectives (labels in
+        // hr_recruitment.applicant_ui.interviews.objectives.{key}). Optional;
+        // HR may write their own instead. They never decide the interview's
+        // number, which is simply the next one of its application (hc-hr).
+        'objectives' => [
+            'initial_screening',
+            'technical_assessment',
+            'hr_evaluation',
+            'final_interview',
+            'salary_discussion',
+            'follow_up',
+        ],
+        'objective_max_length' => 120,
         'cancellation_reasons' => [
             'candidate_declined',
             'candidate_unavailable',
@@ -462,14 +475,63 @@ return [
     |
     */
 
+    /*
+    | M4 (hc-hr, decided 2026-12-02): 15 keywords; the score that ranks blends
+    | the AI screening's score (60) with the rules score (40). Without a
+    | completed AI screening the rules score counts alone, stored as version
+    | `2`; a blended one as `2+ai`. When a campaign closes or expires, the
+    | best-scored applications fill the shortlist up to `shortlist_limit` and
+    | the rest are archived without a rejection notice (AutoShortlistService).
+    */
     'cv' => [
-        'max_keywords' => 10,
+        'max_keywords' => 15,
         'keyword_max_length' => 60,
-        'score_version' => '1',
+        'score_version' => '2',
+        // The rules score: how the CV reading's facets weigh inside it.
         'score_weights' => [
             'keywords' => 70,
             'experience' => 15,
             'education' => 15,
+        ],
+        // The score that ranks: AI screening score and rules score.
+        'score_blend' => [
+            'ai' => 60,
+            'rules' => 40,
+        ],
+        // Counts every application already on the shortlist or past it,
+        // whoever put it there: the shortlist holds at most this many.
+        'shortlist_limit' => 30,
+        // How long a closed campaign waits for CVs still in scan or analysis
+        // before it is ranked with what exists.
+        'analysis_wait_hours' => 24,
+        // Campaign link modes never ranked automatically. M5: a campaign with
+        // no application stage has nothing to rank; HR adds its candidates.
+        'auto_shortlist_excluded_modes' => ['no_application'],
+    ],
+
+    /*
+    | Posts recruited without an application stage (hc-hr M5): a new campaign
+    | on a vacancy whose position title is listed here starts in the "no
+    | application" mode. Compared without case, spacing or Arabic diacritics
+    | (NoApplicationPosts). M6's evaluation indicators read the same list.
+    */
+    'no_application_position_titles' => ['Center keeper', 'مدبرة مركز'],
+
+    /*
+    | AI CV screening (hc-hr M4): redacted CV text to the hub's AI gateway, a
+    | 0-100 score and a suggestion that feed the match score. Off unless
+    | RECRUITMENT_AI_SCREENING is on and an AI provider is set (config/ai.php).
+    */
+    'ai_screening' => [
+        'enabled' => env('RECRUITMENT_AI_SCREENING', false),
+        // Characters of redacted CV text sent to the model.
+        'max_chars' => 12000,
+        // Bump when the prompt changes, so old results can be told apart.
+        'prompt_version' => 'v1',
+        // The model proposes a decision; these keep it consistent with its score.
+        'thresholds' => [
+            'shortlist' => 75,
+            'reject' => 40,
         ],
     ],
 

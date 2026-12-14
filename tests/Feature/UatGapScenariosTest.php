@@ -29,7 +29,6 @@ use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\LibraryIndicator;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\TransfersTracking;
@@ -186,12 +185,12 @@ test('MG-05: the reopen decision shows on the Monthly Reports page and in the pr
     $city = insertHrCity('Aleppo');
     $ownerEmployee = insertHrEmployee(firstNameEn: 'Omar', lastNameEn: 'Owner');
     $owner = userWithRole('Public Relations', $ownerEmployee);
-    $project = Activity::withoutRecording(fn () => Project::factory()->active()->create([
+    $row = placeRowFrom([
         'city_id' => $city, 'center_id' => null, 'user_id' => $ownerEmployee,
         'start_date' => '2026-10-01', 'end_date' => '2026-12-31',
-    ]));
+    ], 'active');
     $report = Activity::withoutRecording(fn () => MonthlyReport::factory()->validated()->create([
-        'project_id' => $project->id, 'period' => '2026-10-01',
+        'report_template_id' => templateAtRow($row)->id, 'period' => '2026-10-01',
         'submitted_by' => $owner->id, 'prepared_by' => $owner->id,
     ]));
     $decider = mealManager();

@@ -4,11 +4,9 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ArStatus;
 use Modules\Tracking\Enums\ProposalStatus;
-use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Proposal;
-use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Risk;
 use Modules\Tracking\Models\TransfersTracking;
 
@@ -83,18 +81,6 @@ test('the transfers board sorts tranches by state and opens the form for a write
     $page->set('view', 'calendar')
         ->assertSeeHtml('data-desk-calendar-day="2026-10-08"');
     expect(collect($page->instance()->calendarItems)->pluck('date')->sort()->values()->all())->toBe(['2026-10-01', '2026-10-08']);
-});
-
-test('the reports register is one list: its board and calendar moved to Active Reports (M-02)', function () {
-    $draft = Report::factory()->create(['status' => ReportStatus::Draft, 'planned_date' => '2026-10-09']);
-    $approved = Report::factory()->create(['status' => ReportStatus::Approved, 'planned_date' => '2026-08-01']);
-
-    Livewire::actingAs(User::factory()->role('Super Admin')->create())
-        ->test('tracking::reports.index')
-        ->assertSeeHtml('href="'.route('reports.show', $draft).'"')
-        ->assertSeeHtml('href="'.route('reports.show', $approved).'"')
-        ->assertDontSeeHtml('data-desk-register-view=')
-        ->assertDontSeeHtml('data-test="report-board-card-'.$draft->id.'"');
 });
 
 test('the risks board separates potential risks from the ones that happened', function () {

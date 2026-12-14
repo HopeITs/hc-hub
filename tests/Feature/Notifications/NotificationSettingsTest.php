@@ -5,7 +5,7 @@ use App\Notifications\Alerts\NotificationSettings;
 test('settings fall back to the shipped defaults', function () {
     $settings = app(NotificationSettings::class);
 
-    expect($settings->get('working_days'))->toBe([1, 2, 3, 4, 5])
+    expect($settings->get('working_days'))->toBe([7, 1, 2, 3, 4])
         ->and($settings->get('due_soon_days'))->toBe([7, 3, 1])
         ->and($settings->get('overdue_repeat_days'))->toBe(3)
         ->and($settings->get('escalate_manager_after_days'))->toBe(5)
@@ -23,4 +23,21 @@ test('a saved value wins over the default and survives a fresh instance', functi
         ->and($fresh->get('overdue_repeat_days'))->toBe(2)
         ->and($fresh->get('stalled_proposal_days'))->toBe(30)
         ->and($fresh->all()['overdue_repeat_days'])->toBe(2);
+});
+
+test('settings are read once per request and a save is seen at once', function () {
+    $settings = app(NotificationSettings::class);
+    $settings->get('working_days');
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    foreach (range(1, 50) as $ignored) {
+        $settings->get('working_days');
+    }
+    expect(DB::getQueryLog())->toBe([]);
+    DB::disableQueryLog();
+
+    $settings->save(['monthly_report_due_working_days' => 9]);
+
+    expect($settings->get('monthly_report_due_working_days'))->toBe(9);
 });

@@ -17,14 +17,15 @@ use Modules\Tracking\Enums\ProjectMemberRole;
 use Modules\Tracking\Enums\ProjectMemberSource;
 
 /**
- * One person's part on a project team, with dates (roadmap 2.2, D4). The
+ * One person's part on a project team (a project is a proposal location
+ * row since Y-18), with dates (roadmap 2.2, D4). The
  * member is an employee; added_by and ended_by are the logins that acted.
  * Ending a membership fills ends_on and the row stays, so the team's history
  * is kept. A null starts_on means the start is not known. Membership grants
  * no permission. Writers: Modules\Tracking\Actions\ProjectMembers\*.
  *
  * @property int $id
- * @property int $project_id
+ * @property int $proposal_location_id
  * @property int $employee_id
  * @property ProjectMemberRole $role
  * @property CarbonImmutable|null $starts_on
@@ -39,18 +40,20 @@ use Modules\Tracking\Enums\ProjectMemberSource;
  * The `employee` relation is registered by TrackingServiceProvider, so this
  * model does not import HR.
  */
-#[Fillable(['project_id', 'employee_id', 'role', 'starts_on', 'ends_on', 'added_by', 'ended_by', 'source'])]
+#[Fillable(['proposal_location_id', 'employee_id', 'role', 'starts_on', 'ends_on', 'added_by', 'ended_by', 'source'])]
 class ProjectMember extends Model
 {
     /** @use HasFactory<ProjectMemberFactory> */
     use HasFactory;
 
     /**
-     * @return BelongsTo<Project, $this>
+     * The location row whose team this is.
+     *
+     * @return BelongsTo<ProposalLocation, $this>
      */
-    public function project(): BelongsTo
+    public function location(): BelongsTo
     {
-        return $this->belongsTo(Project::class);
+        return $this->belongsTo(ProposalLocation::class, 'proposal_location_id');
     }
 
     /**
@@ -104,7 +107,7 @@ class ProjectMember extends Model
     protected function casts(): array
     {
         return [
-            'project_id' => 'integer',
+            'proposal_location_id' => 'integer',
             'employee_id' => 'integer',
             'role' => ProjectMemberRole::class,
             'source' => ProjectMemberSource::class,

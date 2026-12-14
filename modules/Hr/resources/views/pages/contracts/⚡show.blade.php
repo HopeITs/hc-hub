@@ -17,6 +17,7 @@ use Modules\Hr\Actions\Contracts\TerminateContract;
 use Modules\Hr\Actions\Contracts\ToggleAutoRenew;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Support\Employees\HrAccess;
+use Modules\Hr\Support\Leave\CarryOverChoice;
 
 new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends Component {
     #[Locked]
@@ -29,13 +30,13 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
 
     public bool $showDeleteModal = false;
 
-    /** @var array{terminated_at: string, termination_reason_id: string, reason_of_termination: string} */
-    public array $termination = ['terminated_at' => '', 'termination_reason_id' => '', 'reason_of_termination' => ''];
+    /** @var array{terminated_at: string, termination_reason_id: string, reason_of_termination: string, leave_notice_at: string} */
+    public array $termination = ['terminated_at' => '', 'termination_reason_id' => '', 'reason_of_termination' => '', 'leave_notice_at' => ''];
 
     public bool $showRenewModal = false;
 
     /** @var array{start_date: string, end_date: string} */
-    public array $renewal = ['start_date' => '', 'end_date' => ''];
+    public array $renewal = ['start_date' => '', 'end_date' => '', 'leave_carry_over' => ''];
 
     /** One per opening of the renew modal, so a double click renews once. */
     #[Locked]
@@ -53,7 +54,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
     public function contract(): Contract
     {
         $columns = ['id', 'employee_id', 'position_id', 'contract_type_id', 'type', 'place', 'start_date', 'end_date', 'terminated_at',
-            'termination_reason_id', 'reason_of_termination', 'is_active', 'auto_renew', 'weekly_hours', 'schedule_mode',
+            'termination_reason_id', 'reason_of_termination', 'leave_notice_at', 'is_active', 'auto_renew', 'weekly_hours', 'schedule_mode',
             'work_hours_from', 'work_hours_to', 'work_hours_2_from', 'work_hours_2_to', 'work_day_from', 'work_day_to', 'work_weekdays',
             'flex_days_per_week', 'flex_hours_per_week', 'flex_hours_per_month', 'flex_varies_by_requirements',
             'flex_coordinated_with_manager', 'flex_custom_en', 'flex_custom_ar', 'created_at', 'updated_at'];
@@ -88,7 +89,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
         Gate::authorize('update', $this->contract);
 
         $this->resetValidation();
-        $this->termination = ['terminated_at' => today()->toDateString(), 'termination_reason_id' => '', 'reason_of_termination' => ''];
+        $this->termination = ['terminated_at' => today()->toDateString(), 'termination_reason_id' => '', 'reason_of_termination' => '', 'leave_notice_at' => ''];
         $this->showTerminateModal = true;
     }
 
@@ -120,9 +121,31 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
         [$start, $end] = $contract->renewalWindow();
 
         $this->resetValidation();
-        $this->renewal = ['start_date' => $start, 'end_date' => $end];
+        $this->renewal = ['start_date' => $start, 'end_date' => $end, 'leave_carry_over' => ''];
         $this->renewToken = (string) Str::uuid();
         $this->showRenewModal = true;
+    }
+
+    /**
+     * The carry/reset question (2027 rules R10) for the renewal period picked
+     * here, or null.
+     *
+     * @return array{gapDays: int, carryDays: float, previousId: int}|null
+     */
+    #[Computed]
+    public function renewalCarryQuestion(): ?array
+    {
+        $start = (string) ($this->renewal['start_date'] ?? '');
+
+        if (! $this->showRenewModal || preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) !== 1) {
+            return null;
+        }
+
+        $probe = new Contract;
+        $probe->employee_id = $this->contract->employee_id;
+        $probe->start_date = $start;
+
+        return app(CarryOverChoice::class)->question($probe);
     }
 
     public function closeRenew(): void
@@ -154,7 +177,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
                     return (int) $alreadyRenewed;
                 }
 
-                $renewed = app(SaveContract::class)->renewAsIs($source, $this->renewal['start_date'], $this->renewal['end_date'], Auth::user());
+                $renewed = app(SaveContract::class)->renewAsIs($source, $this->renewal['start_date'], $this->renewal['end_date'], Auth::user(), $this->renewal['leave_carry_over'] ?? null);
 
                 Cache::put($key, $renewed->id, now()->addDay());
 
@@ -326,6 +349,9 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
                     <x-hr::employees.fact :label="__('hr_contracts.fields.termination_reason_id')" :value="ContractOptions::terminationReasons()[$contract->termination_reason_id] ?? null" />
                     <x-hr::employees.fact class="@2xl/record:col-span-2" :label="__('hr_contracts.fields.reason_of_termination')" :value="$contract->reason_of_termination" />
                 @endif
+                @if ($contract->leave_notice_at)
+                    <x-hr::employees.fact :label="__('hr_contracts.fields.leave_notice_at')" :value="$date($contract->leave_notice_at)" />
+                @endif
             </dl>
         </x-card>
 
@@ -361,6 +387,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
                     @endforeach
                 </x-ui.form-select>
                 <x-ui.form-textarea wire:model="termination.reason_of_termination" :label="__('hr_contracts.fields.reason_of_termination')" rows="3" maxlength="2000" />
+                <x-ui.form-input wire:model="termination.leave_notice_at" :label="__('hr_contracts.fields.leave_notice_at')" type="date" :help="__('hr_contracts.leave_notice_hint')" data-test="leave-notice-at" />
             </div>
         @endif
     </x-ui.modal>
@@ -375,9 +402,12 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.show')] class extends 
                 </dl>
                 <p class="text-sm font-semibold">{{ __('hr_contracts.renew_modal.new_period') }}</p>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <x-ui.form-input wire:model="renewal.start_date" :label="__('hr_contracts.fields.start_date')" type="date" required />
+                    <x-ui.form-input wire:model.live.blur="renewal.start_date" :label="__('hr_contracts.fields.start_date')" type="date" required />
                     <x-ui.form-input wire:model="renewal.end_date" :label="__('hr_contracts.fields.end_date')" type="date" required />
                 </div>
+                @if ($this->renewalCarryQuestion)
+                    @include('hr::pages.contracts._leave-carry-over', ['question' => $this->renewalCarryQuestion, 'wireModel' => 'renewal.leave_carry_over', 'name' => 'renew_leave_carry_over'])
+                @endif
             </div>
         @endif
 

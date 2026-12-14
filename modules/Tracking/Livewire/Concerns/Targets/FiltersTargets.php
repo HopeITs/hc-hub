@@ -15,7 +15,6 @@ use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 
@@ -32,7 +31,7 @@ use Modules\Tracking\Models\ProposalLocation;
  *
  * Y-16 (D-93): the place filter is the location row. Its URL name is
  * `location`; an old `?project=<id>` link is answered by the row that took
- * that project over (ProjectSuccessor, D-94), translated once on mount.
+ * that project over (`project_redirects`, Y-18), translated once on mount.
  *
  * @property string $search
  * @property string $sourceType

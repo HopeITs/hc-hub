@@ -10,9 +10,8 @@ use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Support\Desk\Cards\DepartmentsCard;
 use Modules\Hr\Support\Desk\HrStatistics;
-use Modules\Tracking\Enums\ProjectStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProjectMember;
+use Modules\Tracking\Models\ProposalLocation;
 
 /*
 | One definition per organisational number (roadmap 4.12): modules register
@@ -34,9 +33,9 @@ function statisticsReader(string $role): User
 /**
  * Put an employee on a project team; $endedOn closes the membership.
  */
-function onProject(int $employeeId, Project $project, ?string $endedOn = null): void
+function onProject(int $employeeId, ProposalLocation $project, ?string $endedOn = null): void
 {
-    ProjectMember::factory()->create(['employee_id' => $employeeId, 'project_id' => $project->id, 'ends_on' => $endedOn]);
+    ProjectMember::factory()->create(['employee_id' => $employeeId, 'proposal_location_id' => $project->id, 'ends_on' => $endedOn]);
 }
 
 /**
@@ -56,7 +55,7 @@ function inProjectsOnReport(User $user, string $city = ''): int
 }
 
 beforeEach(function () {
-    $this->projects = Project::factory()->count(2)->create();
+    $this->projects = [placeRow(), placeRow()];
     ProjectMember::query()->delete();
 });
 
@@ -126,8 +125,9 @@ test('a regional HR reader gets the number of its governorates in both places', 
 });
 
 test('running projects are the active ones, and At a glance shows that number', function () {
-    Project::factory()->status(ProjectStatus::Active)->count(2)->create()->each(fn (Project $project) => rowFor($project));
-    rowFor(Project::factory()->status(ProjectStatus::Closed)->create());
+    placeRowFrom(state: 'active');
+    placeRowFrom(state: 'active');
+    placeRowFrom(state: 'closed');
 
     expect(app(OrgMetrics::class)->value('running_projects'))->toBe(2);
 

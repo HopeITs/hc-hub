@@ -28,8 +28,6 @@
     $forward = collect($targets)->reject(fn ($target) => $target === Stage::Rejected)->values();
     $set = $profile['indicatorSets'][$application->id] ?? null;
     $snapshot = $application->indicatorSnapshot;
-    $hrVoted = $application->endorsements->contains('voter_role', 'hr');
-    $managerVoted = $application->endorsements->contains('voter_role', 'manager');
     $fmt = fn ($date, $withTime = false) => $date?->translatedFormat($withTime ? __('formats.datetime') : __('formats.date'));
 @endphp
 
@@ -88,7 +86,7 @@
         </div>
 
         {{-- Decisions first: they are what people come here to do. --}}
-        @if ($state['inScope'] && ($targets !== [] || $profile['canEndorse'] || $application->rejectionNotice || $application->decisions->isNotEmpty()))
+        @if ($state['inScope'] && ($targets !== [] || $application->rejectionNotice || $application->decisions->isNotEmpty()))
             <section class="space-y-4 p-4" aria-labelledby="workflow-{{ $application->id }}">
                 <h4 id="workflow-{{ $application->id }}" class="{{ $label }}">{{ __('hr_recruitment.applicant_ui.profile.workflow') }}</h4>
 
@@ -105,22 +103,6 @@
                     </div>
                 @endif
 
-                @if ($profile['canEndorse'])
-                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-panel-border px-3 py-2">
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                            <span class="font-semibold">{{ __('hr_recruitment.applicant_ui.endorsement.title') }}</span>
-                            @foreach (['hr' => $hrVoted, 'manager' => $managerVoted] as $role => $voted)
-                                <span class="inline-flex items-center gap-1.5 {{ $voted ? 'font-semibold' : $muted }}">
-                                    <flux:icon :name="$voted ? 'check-circle' : 'minus-circle'" variant="micro" class="size-4" />
-                                    {{ __('hr_recruitment.applicant_ui.endorsement.role_'.$role) }}
-                                </span>
-                            @endforeach
-                        </div>
-                        @if ($state['myEndorsement'])
-                            <x-button variant="quiet" size="sm" wire:click="retractEndorsement({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.endorsement.retract') }}</x-button>
-                        @else
-                            <x-button variant="outline" size="sm" icon="hand-thumb-up" wire:click="endorse({{ $application->id }})">{{ __('hr_recruitment.applicant_ui.endorsement.endorse') }}</x-button>
-                        @endif
                     </div>
                 @endif
 
@@ -238,6 +220,11 @@
                         @include('hr::pages.recruitment.applicants._show-cv-analysis', ['analysis' => $cvFile->cvAnalysis])
                     @endif
                 @endforeach
+
+                {{-- The AI screening: written from the CV, so only for those who may open one of them. --}}
+                @if ($application->aiScreening && $cvFiles->contains(fn ($cvFile) => Gate::allows('download', $cvFile)))
+                    @include('hr::pages.recruitment.applicants._show-ai-screening', ['screening' => $application->aiScreening])
+                @endif
             </section>
 
             <section class="min-w-0">
@@ -314,7 +301,7 @@
                                 @endphp
                                 <li wire:key="application-interview-{{ $interview->id }}" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                                     <a href="{{ Route::has('hr.recruitment.interviews.show') ? route('hr.recruitment.interviews.show', ['interviewId' => $interview->id]) : '#' }}" wire:navigate class="min-w-0 underline-offset-4 hover:underline">
-                                        <span class="font-medium">{{ __('hr_recruitment.applicant_ui.interviews.types.'.$interview->interview_type) }}</span>
+                                        <span class="font-medium">{{ $interview->title() }}</span>
                                         · <span class="tabular-nums">{{ $interview->scheduled_at?->copy()->setTimezone($tz)->format('Y-m-d H:i') }}</span>
                                         · {{ __('hr_recruitment.applicant_ui.interviews.location_types.'.$interview->location_type) }}
                                         · {{ trans_choice('hr_recruitment.applicant_ui.interviews.participant_count', $interview->participants_count, ['count' => $interview->participants_count]) }}

@@ -138,6 +138,7 @@ beforeEach(function () {
             'recruitment_reason' => 'operational_need',
             'priority' => 'normal',
             'volunteer_type' => 'onsite',
+            'skills' => ['Excel'],
             'weekly_hours' => 20,
             'needed_by_date' => now()->addMonth()->toDateString(),
             'volunteer_period_start_date' => now()->addMonth()->toDateString(),

@@ -150,7 +150,7 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
 
     <form wire:submit="save" novalidate class="flex flex-col gap-5">
 
-        <x-ui.form-section :title="__('hr_contracts.form.identity')" :fields="['form.employee_id', 'form.position_id', 'form.contract_type_id', 'form.type', 'form.place', 'form.start_date', 'form.end_date', 'form.is_active', 'form.auto_renew']">
+        <x-ui.form-section :title="__('hr_contracts.form.identity')" :fields="['form.employee_id', 'form.position_id', 'form.contract_type_id', 'form.type', 'form.place', 'form.start_date', 'form.end_date', 'form.is_active', 'form.auto_renew', 'form.leave_carry_over']">
             <div class="{{ $grid }}">
                 <x-ui.form-select wire:model.live="form.employee_id" :label="__('hr_contracts.fields.employee_id')" :placeholder="__('common.select')" employees required :disabled="$contractId !== null || $renewalSourceId !== null" />
                 <x-ui.form-select wire:model.live="programFilter" :label="__('common.program')" :placeholder="__('common.all_programs')">
@@ -181,8 +181,8 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
                         <option value="{{ $place->value }}">{{ EnumLabel::of(ContractPlace::class, $place->value) }}</option>
                     @endforeach
                 </x-ui.form-select>
-                <x-ui.form-input wire:model="form.start_date" :label="__('hr_contracts.fields.start_date')" type="date" required />
-                <x-ui.form-input wire:model="form.end_date" :label="__('hr_contracts.fields.end_date')" :help="__('hr_contracts.form.end_date_help')" type="date" required />
+                <x-ui.form-input wire:model.live.blur="form.start_date" :label="__('hr_contracts.fields.start_date')" type="date" required />
+                <x-ui.form-input wire:model.live.blur="form.end_date" :label="__('hr_contracts.fields.end_date')" :help="__('hr_contracts.form.end_date_help')" type="date" required />
                 <div class="flex flex-col justify-end gap-2">
                     <flux:checkbox wire:model="form.is_active" :label="__('hr_contracts.fields.is_active')" />
                     @if ($canAutoRenew && $category !== 'trial')
@@ -190,6 +190,21 @@ new #[Layout('layouts::desk'), Title('hr_contracts.titles.form')] class extends 
                     @endif
                 </div>
             </div>
+            @if ($this->annualPreview)
+                {{-- What create() will write; under the 2027 rules, where the figure comes from. --}}
+                <div class="mt-4 rounded-lg border border-panel-border bg-surface-2 px-4 py-2.5 text-sm" data-annual-preview>
+                    <div class="flex items-baseline justify-between gap-3">
+                        <span class="type-label">{{ __('hr_leave.entitlement_note.heading') }}</span>
+                        <span class="font-semibold tabular-nums">{{ trans_choice('hr_leave.entitlement_note.days', (int) ceil($this->annualPreview['days']), ['count' => \Modules\Hr\Support\Leave\DayFigure::format($this->annualPreview['days'])]) }}</span>
+                    </div>
+                    @if ($this->annualPreview['note'])
+                        <p class="mt-1 text-xs text-secondary-medium dark:text-ink-muted" data-test="leave-preview-note">{{ $this->annualPreview['note'] }}</p>
+                    @endif
+                </div>
+            @endif
+            @if ($this->carryQuestion)
+                @include('hr::pages.contracts._leave-carry-over', ['question' => $this->carryQuestion, 'wireModel' => 'form.leave_carry_over', 'name' => 'contract_leave_carry_over'])
+            @endif
         </x-ui.form-section>
 
         @if ($termsLocked)

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Tracking\Models\Concerns\FillsProposalSlot;
 
 /**
  * A narrative answer of a monthly report (contracts §13, D-43a). Written
@@ -19,16 +20,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $monthly_report_id
  * @property int|null $report_template_question_id
+ * @property int|null $proposal_id
+ * @property int $slot_proposal_id
  * @property string $question_text
  * @property string|null $answer
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['monthly_report_id', 'report_template_question_id', 'question_text', 'answer'])]
+#[Fillable(['monthly_report_id', 'report_template_question_id', 'proposal_id', 'question_text', 'answer'])]
 class MonthlyReportAnswer extends Model
 {
     /** @use HasFactory<MonthlyReportAnswerFactory> */
-    use HasFactory;
+    use FillsProposalSlot, HasFactory;
 
     /**
      * @return BelongsTo<MonthlyReport, $this>
@@ -47,6 +50,16 @@ class MonthlyReportAnswer extends Model
     }
 
     /**
+     * The proposal a quarter-end answer is about; null for a monthly one.
+     *
+     * @return BelongsTo<Proposal, $this>
+     */
+    public function proposal(): BelongsTo
+    {
+        return $this->belongsTo(Proposal::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string|class-string>
@@ -56,6 +69,7 @@ class MonthlyReportAnswer extends Model
         return [
             'monthly_report_id' => 'integer',
             'report_template_question_id' => 'integer',
+            'proposal_id' => 'integer',
         ];
     }
 }

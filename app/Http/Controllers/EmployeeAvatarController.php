@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Support\AvatarThumbnail;
-use Illuminate\Support\Facades\Storage;
 use Modules\Hr\Models\Employee;
 use Symfony\Component\HttpFoundation\Response;
 
 class EmployeeAvatarController extends Controller
 {
     /**
-     * Stream an employee's photo from the HR application's storage.
+     * Stream an employee's photo, decrypted from the hub's file store or read
+     * from the HR originals (Employee::avatarBytes).
      *
      * HR treats staff photos as protection-sensitive and never puts them at a
      * guessable public URL, so tracking reads the file itself and hands it only
@@ -23,14 +23,14 @@ class EmployeeAvatarController extends Controller
     public function __invoke(int $employee): Response
     {
         $avatar = Employee::avatarOf($employee);
-        $disk = Storage::disk('hr');
+        $bytes = $avatar === null ? null : Employee::avatarBytes($employee);
 
-        if ($avatar === null || ! $disk->exists($avatar['path'])) {
+        if ($avatar === null || $bytes === null) {
             return response()
                 ->file(public_path(Employee::DefaultAvatar), ['Cache-Control' => 'private, max-age=300']);
         }
 
-        $thumbnail = AvatarThumbnail::pathFor($avatar['path'], $avatar['version']);
+        $thumbnail = AvatarThumbnail::pathFor($avatar['path'], $avatar['version'], $bytes);
 
         if ($thumbnail !== null) {
             return response()->file($thumbnail, [
@@ -40,10 +40,13 @@ class EmployeeAvatarController extends Controller
             ])->setPrivate();
         }
 
-        return $disk->response($avatar['path'], null, [
+        return response()->stream(function () use ($bytes): void {
+            echo $bytes;
+        }, 200, [
             'Content-Type' => $avatar['mime'],
             'Cache-Control' => 'private, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
-        ], 'inline');
+            'Content-Disposition' => 'inline',
+        ]);
     }
 }

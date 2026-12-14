@@ -11,17 +11,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use Modules\Tracking\Models\Project;
+use Modules\Tracking\Models\ProposalLocation;
 
 /*
 | Roadmap 4.4: a role or a permission given on one scope for a time. The
-| project policy reads it first. A grant counts only between its dates and
+| project policy reads it first; a project is a location row (Y-18), so a
+| `project` grant names the row. A grant counts only between its dates and
 | never once revoked; with the switch off it gives nothing.
 */
 
 beforeEach(function () {
     config()->set('access-control.access_grants.enabled', true);
-    $this->project = Project::factory()->create();
+    $this->project = placeRow();
     $this->member = userWithRole('Team Member');
     $this->grant = fn (array $state = []) => AccessGrant::factory()
         ->permission('projects.update')
@@ -35,7 +36,7 @@ test('without a grant a Team Member cannot edit the project', function () {
 
 test('an open grant on the project lets its holder edit that project and no other', function () {
     ($this->grant)();
-    $other = Project::factory()->create();
+    $other = placeRow();
 
     expect($this->member->can('update', $this->project))->toBeTrue()
         ->and($this->member->can('reassign', $this->project))->toBeTrue()
@@ -61,7 +62,7 @@ test('a grant counts only between its dates', function (string $at, bool $allowe
 
 test('an ended grant stops a real edit on the projects page', function () {
     ($this->grant)(['ends_at' => now()->addDay()]);
-    $edit = fn () => Livewire::actingAs($this->member)->test('tracking::projects.index')->call('openEditModal', rowFor($this->project)->id);
+    $edit = fn () => Livewire::actingAs($this->member)->test('tracking::projects.index')->call('openEditModal', $this->project->id);
 
     $edit()->assertOk();
 
@@ -83,7 +84,7 @@ test('a revoked grant gives nothing and its row stays', function () {
 
 test('a grant on the program or the city covers the projects under it', function (string $scopeType, string $column) {
     AccessGrant::factory()->permission('projects.update')->on($scopeType, $this->project->{$column})->create(['user_id' => $this->member->id]);
-    $elsewhere = Project::factory()->create();
+    $elsewhere = placeRow();
 
     expect($this->member->can('update', $this->project))->toBeTrue()
         ->and($this->member->can('update', $elsewhere))->toBeFalse();
@@ -104,7 +105,7 @@ test('a granted role gives the permissions that role holds, on that scope only',
 
 test('a project loaded with only some of its columns is still judged, on the scopes it carries', function () {
     ($this->grant)();
-    $partial = Project::query()->select(['id', 'name'])->findOrFail($this->project->id);
+    $partial = ProposalLocation::query()->select(['id', 'proposal_id'])->findOrFail($this->project->id);
 
     expect($this->member->can('update', $partial))->toBeTrue()
         ->and(userWithRole('Team Member')->can('view', $partial))->toBeTrue();

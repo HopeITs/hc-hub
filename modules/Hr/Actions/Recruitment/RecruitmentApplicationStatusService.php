@@ -2,6 +2,7 @@
 
 namespace Modules\Hr\Actions\Recruitment;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -15,6 +16,7 @@ use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
 use Modules\Hr\Support\Recruitment\Notifications\RecruitmentCandidateStageChanged;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
+use Throwable;
 
 /**
  * The decision action service: every application status change goes through
@@ -37,6 +39,8 @@ class RecruitmentApplicationStatusService
 
     public const REASON_CODE = 'manual_review';
 
+    public const REASON_AUTOMATIC_SELECTION = 'automatic_selection';
+
     public const REASON_OTHER = 'other';
 
     public const MIN_REASON = 10;
@@ -44,8 +48,9 @@ class RecruitmentApplicationStatusService
     /**
      * What a bulk rejection may move. Anyone past screening deserves a
      * decision taken on its own screen, not as one row of a batch.
+     * M4: submitted applications are screened by the system only.
      */
-    public const BULK_REJECTABLE = [Status::Submitted, Status::UnderReview, Status::Shortlisted];
+    public const BULK_REJECTABLE = [Status::Shortlisted];
 
     /*
     |--------------------------------------------------------------------------
@@ -91,12 +96,38 @@ class RecruitmentApplicationStatusService
 
     public const REASON_CONVERSION = 'hiring_conversion';
 
+    /*
+    |--------------------------------------------------------------------------
+    | M4 (automatic shortlist)
+    |--------------------------------------------------------------------------
+    |
+    | When a campaign closes, AutoShortlistService ranks the applications
+    | waiting for screening and moves the best ones to Shortlisted and the
+    | rest to Archived, through applyShortlistTransition(). The decision has
+    | no human actor (decided_by_user_id null) and never queues a rejection
+    | notice: archiving is silent.
+    |
+    | Screening is the system's alone (hiring meeting decision, 2026-12-01):
+    | HR neither shortlists nor rejects a submitted application by hand, one
+    | at a time or in bulk. HR brings an archived application back to the
+    | shortlist by hand, with a written reason, and decides from Shortlisted
+    | onwards as before.
+    |
+    */
+
+    public const REASON_AUTO_SHORTLIST = 'auto_shortlist';
+
+    /** M5: the decision that puts a candidate HR added straight on the shortlist. */
+    public const REASON_ADDED_BY_HR = 'added_by_hr';
+
     /** @var array<string, array<int, string>> */
     private const TRANSITIONS = [
         // HR now decides directly from a new submission: shortlist or reject.
-        Status::Submitted => [Status::Shortlisted, Status::Rejected],
-        // Legacy records may still be under review; let HR clear them forward.
-        Status::UnderReview => [Status::Shortlisted, Status::Rejected],
+        // M4: screening is the automatic shortlist's alone: Shortlisted, or
+        // Archived (a silent "not this time"). No manual rejection from here.
+        Status::Submitted => [Status::Shortlisted, Status::Archived],
+        // Legacy records may still be under review; the same run clears them.
+        Status::UnderReview => [Status::Shortlisted, Status::Archived],
         // Task 7: + InterviewScheduled (first interview scheduled).
         // Selection follows a completed interview; scheduling owns the move
         // into the interview state, and only Interviewed may be selected.
@@ -106,7 +137,7 @@ class RecruitmentApplicationStatusService
         // or is cancelled; Rejected stays a manual screening decision.
         Status::InterviewScheduled => [Status::Interviewed, Status::Finalist, Status::Rejected, Status::Shortlisted],
         // Task 7: + InterviewScheduled (an additional interview).
-        Status::Interviewed => [Status::Finalist, Status::Rejected, Status::InterviewScheduled],
+        Status::Interviewed => [Status::Rejected, Status::InterviewScheduled, Status::Selected],
         // Finalist means selected for the final comparison, not selected for
         // hire. It keeps a multi-candidate final list separate from offers.
         Status::Finalist => [Status::Selected, Status::Rejected, Status::InterviewScheduled],
@@ -120,7 +151,11 @@ class RecruitmentApplicationStatusService
         Status::OfferRejected => [Status::OfferSent, Status::Rejected],
         // Task 10: the accepted offer became an employee and a contract.
         Status::OfferAccepted => [Status::Hired],
-        Status::Rejected => [Status::Submitted],
+        // M4: reopened onto the shortlist, not back to Submitted, which only
+        // the automatic shortlist decides from now on.
+        Status::Rejected => [Status::Shortlisted],
+        // M4: HR brings an automatically archived applicant back.
+        Status::Archived => [Status::Shortlisted],
     ];
 
     /** @var array<int, array{0: string, 1: string}> [from, to] */
@@ -142,6 +177,14 @@ class RecruitmentApplicationStatusService
         [Status::OfferRejected, Status::OfferSent],  // a revised offer after a refusal
     ];
 
+    /** @var array<int, array{0: string, 1: string}> [from, to] — moves only the automatic shortlist makes */
+    private const AUTO_SHORTLIST_DRIVEN = [
+        [Status::Submitted, Status::Shortlisted],
+        [Status::UnderReview, Status::Shortlisted],
+        [Status::Submitted, Status::Archived],
+        [Status::UnderReview, Status::Archived],
+    ];
+
     /** @var array<int, array{0: string, 1: string}> [from, to] */
     private const CONVERSION_DRIVEN = [
         [Status::OfferAccepted, Status::Hired],      // employee and contract created
@@ -155,7 +198,53 @@ class RecruitmentApplicationStatusService
     /** @return array<int, string> the manual moves from here */
     public function targets(RecruitmentApplication $application): array
     {
-        return $this->manualTargetsFrom((string) $application->status);
+        if ($application->status === Status::Selected) {
+            return $application->vacancy_id !== null && $this->canReplaceAutomaticSelection($application)
+                ? [Status::Withdrawn]
+                : [];
+        }
+
+        $targets = $this->manualTargetsFrom((string) $application->status);
+
+        if (in_array($application->status, [Status::InterviewScheduled, Status::Interviewed, Status::Finalist], true)
+            && isset($application->vacancy?->automatic_selection_tie['candidates'][$application->id])) {
+            return [];
+        }
+
+        return $targets;
+    }
+
+    public function canReplaceAutomaticSelection(RecruitmentApplication $application): bool
+    {
+        return $application->status === Status::Selected
+            && $application->decisions()->latest('id')->value('reason_code') === self::REASON_AUTOMATIC_SELECTION
+            && ! $application->jobOffer()
+                ->where(fn (Builder $offers) => $offers->whereNotNull('sent_at')
+                    ->orWhereHas('versions', fn (Builder $versions) => $versions->whereNotNull('sent_at')))
+                ->exists();
+    }
+
+    public function releaseAutomaticSelection(User $actor, RecruitmentApplication $application): RecruitmentApplicationDecision
+    {
+        $reason = 'recruitment-automatic-selection.flag_release_reason';
+
+        return $this->record($actor, $application, Status::Selected, Status::Interviewed, null,
+            trans($reason, [], 'en')."\n".trans($reason, [], 'ar'), systemReasonCode: 'automatic_selection_released');
+    }
+
+    /** @param array{green_count: int, red_count: int, red_in_general: bool} $totals */
+    public function applyAutomaticSelection(User $actor, RecruitmentApplication $application, array $totals): RecruitmentApplicationDecision
+    {
+        $reason = isset($totals['reviewer_count']) ? 'recruitment-automatic-selection.round_reason' : 'recruitment-automatic-selection.reason';
+
+        return $this->applySystemTransition(
+            $actor,
+            $application,
+            Status::Selected,
+            [[Status::Interviewed, Status::Selected], [Status::Finalist, Status::Selected]],
+            self::REASON_AUTOMATIC_SELECTION,
+            trans($reason, $totals, 'en')."\n".trans($reason, $totals, 'ar'),
+        );
     }
 
     /**
@@ -192,16 +281,49 @@ class RecruitmentApplicationStatusService
         return $this->applySystemTransition($actor, $locked, $to, self::CONVERSION_DRIVEN, self::REASON_CONVERSION);
     }
 
+    /**
+     * M4: a move made by the automatic shortlist, with no human actor. For
+     * AutoShortlistService only: inside its transaction, on an application
+     * row it already locked. $reason is the language-neutral figures the
+     * history shows next to the "automatic shortlist" label (score and rank).
+     * No rejection notice is ever prepared here, so archiving sends nothing.
+     */
+    public function applyShortlistTransition(RecruitmentApplication $locked, string $to, string $reason): RecruitmentApplicationDecision
+    {
+        $from = (string) $locked->status;
+
+        if (! in_array([$from, $to], self::AUTO_SHORTLIST_DRIVEN, true) || ! in_array($to, self::TRANSITIONS[$from] ?? [], true)) {
+            throw ValidationException::withMessages(['statusTarget' => __('hr_recruitment.applicant_ui.status_change.not_allowed')]);
+        }
+
+        return $this->record(null, $locked, $from, $to, null, $reason, systemReasonCode: self::REASON_AUTO_SHORTLIST);
+    }
+
+    /**
+     * M5: HR added this candidate to a campaign with no application stage,
+     * so the application goes straight onto the shortlist, named to the HR
+     * user who added it. For RecruitmentManualApplicantService only: inside
+     * its transaction, on the Submitted row it has just created.
+     */
+    public function applyManualAddition(User $actor, RecruitmentApplication $created): RecruitmentApplicationDecision
+    {
+        if ((string) $created->status !== Status::Submitted) {
+            throw ValidationException::withMessages(['statusTarget' => __('hr_recruitment.applicant_ui.status_change.not_allowed')]);
+        }
+
+        return $this->record($actor, $created, Status::Submitted, Status::Shortlisted, null, null, systemReasonCode: self::REASON_ADDED_BY_HR);
+    }
+
     /** @return array<int, string> the moves this user may make from here */
     public function targetsFor(User $actor, RecruitmentApplication $application): array
     {
         return array_values(array_filter(
             $this->targets($application),
-            fn (string $to): bool => Gate::forUser($actor)->allows($this->ability($to), $application),
+            fn (string $to): bool => ($application->status !== Status::Selected || Access::activeRoleIs($actor, 'HR'))
+                && Gate::forUser($actor)->allows($this->ability($to), $application),
         ));
     }
 
-    /** Accepting needs its own grant; every other move is a screening one. */
     public function ability(string $to): string
     {
         return $to === Status::Selected ? 'accept' : 'changeStatus';
@@ -225,6 +347,7 @@ class RecruitmentApplicationStatusService
     public function requiresReason(string $from, string $to, ?string $reasonCode = null): bool
     {
         return $from === Status::Rejected
+            || $from === Status::Archived
             || $from === Status::Selected
             || ($to === Status::Rejected && $reasonCode === self::REASON_OTHER);
     }
@@ -265,8 +388,10 @@ class RecruitmentApplicationStatusService
                 throw ValidationException::withMessages(['statusTarget' => __('hr_recruitment.applicant_ui.status_change.stale')]);
             }
 
+            abort_if($from === Status::Selected && ! Access::activeRoleIs($actor, 'HR'), 403);
+
             // Tasks 7 and 9: manual moves only; interview- and offer-driven ones are refused here.
-            if (! in_array($to, $this->manualTargetsFrom($from), true)) {
+            if (! in_array($to, $this->targets($locked), true)) {
                 throw ValidationException::withMessages(['statusTarget' => __('hr_recruitment.applicant_ui.status_change.not_allowed')]);
             }
 
@@ -285,6 +410,16 @@ class RecruitmentApplicationStatusService
         });
 
         $this->notices->dispatch($notices);
+
+        if (in_array($to, [Status::Shortlisted, Status::Finalist, Status::Selected], true)) {
+            DB::afterCommit(function () use ($application, $to): void {
+                try {
+                    $this->notifyPositionRequester($application, $to);
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+            });
+        }
 
         if (in_array($to, RecruitmentCandidateStageChanged::STAGES, true)) {
             DB::afterCommit(fn () => rescue(fn () => $this->notifyPositionRequester($application, $to)));
@@ -426,7 +561,7 @@ class RecruitmentApplicationStatusService
     /**
      * @param  array<int, array{0: string, 1: string}>  $allowed  the moves this caller owns
      */
-    private function applySystemTransition(User $actor, RecruitmentApplication $locked, string $to, array $allowed, string $reasonCode): RecruitmentApplicationDecision
+    private function applySystemTransition(User $actor, RecruitmentApplication $locked, string $to, array $allowed, string $reasonCode, ?string $reason = null): RecruitmentApplicationDecision
     {
         $from = (string) $locked->status;
 
@@ -434,7 +569,7 @@ class RecruitmentApplicationStatusService
             throw ValidationException::withMessages(['statusTarget' => __('hr_recruitment.applicant_ui.status_change.not_allowed')]);
         }
 
-        return $this->record($actor, $locked, $from, $to, null, null, systemReasonCode: $reasonCode);
+        return $this->record($actor, $locked, $from, $to, null, $reason, systemReasonCode: $reasonCode);
     }
 
     /**
@@ -453,7 +588,9 @@ class RecruitmentApplicationStatusService
     /** Tasks 7, 9 and 10: moves only the interview, offer or conversion services make. */
     private function isSystemDriven(string $from, string $to): bool
     {
-        return in_array([$from, $to], self::INTERVIEW_DRIVEN, true)
+        return ($to === Status::Selected && in_array($from, [Status::Interviewed, Status::Finalist], true))
+            || in_array([$from, $to], self::INTERVIEW_DRIVEN, true)
+            || in_array([$from, $to], self::AUTO_SHORTLIST_DRIVEN, true)
             || in_array([$from, $to], self::OFFER_DRIVEN, true)
             || in_array([$from, $to], self::CONVERSION_DRIVEN, true);
     }
@@ -495,7 +632,7 @@ class RecruitmentApplicationStatusService
 
     /** Call inside a transaction, on a row already locked and validated. */
     private function record(
-        User $actor,
+        ?User $actor, // M4: null for the automatic shortlist
         RecruitmentApplication $locked,
         string $from,
         string $to,
@@ -512,7 +649,7 @@ class RecruitmentApplicationStatusService
             'to_status' => $to,
             'reason_code' => $systemReasonCode ?? ($to === Status::Rejected ? $reasonCode : self::REASON_CODE),
             'reason_text' => $reason,
-            'decided_by_user_id' => $actor->getKey(),
+            'decided_by_user_id' => $actor?->getKey(),
             'decided_at' => now(),
         ]);
 
@@ -534,7 +671,7 @@ class RecruitmentApplicationStatusService
                 'decision_id' => $decision->getKey(),
                 'reason_code' => $decision->reason_code,
                 'bulk' => $bulk,
-                'role' => Access::myRole($actor),
+                'role' => ($actor === null ? null : Access::myRole($actor)) ?? 'system',
             ],
             logName: self::AUDIT_LOG,
         );

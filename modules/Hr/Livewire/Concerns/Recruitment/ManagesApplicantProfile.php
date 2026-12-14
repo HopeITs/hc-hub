@@ -14,7 +14,6 @@ use Modules\Hr\Actions\Recruitment\RecruitmentApplicationParticipantService;
 use Modules\Hr\Actions\Recruitment\RecruitmentApplicationReviewService;
 use Modules\Hr\Actions\Recruitment\RecruitmentApplicationStatusService;
 use Modules\Hr\Actions\Recruitment\RecruitmentCvArchiveService;
-use Modules\Hr\Actions\Recruitment\RecruitmentEndorsementService;
 use Modules\Hr\Actions\Recruitment\RecruitmentTagService;
 use Modules\Hr\Models\RecruitmentApplicant;
 use Modules\Hr\Models\RecruitmentApplicantNote;
@@ -26,7 +25,7 @@ use Modules\Hr\Models\RecruitmentTag;
 
 /**
  * What a reviewer does on the profile: decide an application, archive a CV,
- * endorse, tag and flag, write and delete internal notes, grant profile
+ * tag and flag, write and delete internal notes, grant profile
  * access and write their own review. A button only fixes the target; each
  * service validates the transition, the reason and the permission again.
  * Writing a note can never move an application: it has no status field.
@@ -183,26 +182,6 @@ trait ManagesApplicantProfile
 
         if ($this->attempt(fn () => $archive->archive($this->viewer(), $file, $this->archiveReason), __('hr_recruitment.applicant_ui.cv_archive.archived'))) {
             $this->reset('archiveFileId', 'archiveReason', 'showArchive');
-            $this->forgetProfile();
-        }
-    }
-
-    // ---- endorsement ----
-
-    public function endorse(int $applicationId, RecruitmentEndorsementService $endorsements): void
-    {
-        $application = $this->scopedApplication($applicationId);
-
-        if ($this->attempt(fn () => $endorsements->endorse($this->viewer(), $application), __('hr_recruitment.applicant_ui.endorsement.endorsed'))) {
-            $this->forgetProfile();
-        }
-    }
-
-    public function retractEndorsement(int $applicationId, RecruitmentEndorsementService $endorsements): void
-    {
-        $application = $this->scopedApplication($applicationId);
-
-        if ($this->attempt(fn () => $endorsements->retract($this->viewer(), $application), __('hr_recruitment.applicant_ui.endorsement.retracted'))) {
             $this->forgetProfile();
         }
     }

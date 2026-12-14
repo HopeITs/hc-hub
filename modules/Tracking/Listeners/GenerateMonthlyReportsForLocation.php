@@ -19,9 +19,9 @@ use Modules\Tracking\Enums\ReportTemplateStatus;
 use Modules\Tracking\Events\LocationPeriodChanged;
 use Modules\Tracking\Events\ReportTemplateConfirmed;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Support\MonthlyReportGenerator;
+use Modules\Tracking\Support\MonthlyReportLineBuilder;
 use Modules\Tracking\Support\MonthlyReportNames;
 use Modules\Tracking\Support\MonthlyReportPreparers;
 use Modules\Tracking\Support\Reporting\PlaceBridge;
@@ -37,6 +37,10 @@ use Throwable;
  * slice 3); on LocationPeriodChanged the new months of every confirmed
  * template of the row (Y-17), without a notification
  * (`project.period_changed` already tells the responsible). Existing reports are never touched or deleted.
+ *
+ * Every draft whose month has already started then gets its lines built
+ * (MonthlyReportLineBuilder::buildStartedDrafts()): a backlog month must be
+ * reported and sequenced like any other, whether or not anyone opens it.
  *
  * Queued, retried and idempotent: MonthlyReportGenerator creates only the
  * missing months, so a re-delivered event creates and notifies nothing. The
@@ -75,6 +79,7 @@ final class GenerateMonthlyReportsForLocation implements ShouldQueue
             }
 
             $created = $generator->generate($template, $window[0], $window[1]);
+            app(MonthlyReportLineBuilder::class)->buildStartedDrafts($template);
 
             if ($created !== []) {
                 $this->notifyGenerated($template, $created);
@@ -109,6 +114,7 @@ final class GenerateMonthlyReportsForLocation implements ShouldQueue
 
                 if ($window !== null) {
                     $generator->generate($template, $window[0], $window[1]);
+                    app(MonthlyReportLineBuilder::class)->buildStartedDrafts($template);
                 }
             }
         });

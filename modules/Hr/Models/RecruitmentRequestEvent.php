@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Recruitment\RecruitmentScopeResolver;
+use Modules\Hr\Casts\PayloadWithEncryptedSalary;
 
 /**
  * @property int $id
@@ -85,7 +86,8 @@ class RecruitmentRequestEvent extends Model
             'scope_type' => 'integer',
 
             'scope_id' => 'integer',
-            'meta' => 'array',
+            // An edit's changes carry the salary's from and to: encrypted like every pay figure.
+            'meta' => PayloadWithEncryptedSalary::class,
         ];
     }
 

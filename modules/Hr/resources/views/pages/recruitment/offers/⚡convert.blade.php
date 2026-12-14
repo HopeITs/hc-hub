@@ -51,6 +51,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
 
     public string $sessionDuration = '';
 
+    /** 2027 rules R10: 'carry' | 'reset' when linking someone back after a long gap. */
+    public string $leaveCarryOver = '';
+
     public bool $showConfirm = false;
 
     public string $confirmText = '';
@@ -107,11 +110,20 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
         $conversions = app(Conversions::class);
         $offer = $conversion->jobOffer;
 
+        $matches = $converted ? collect() : $conversions->matches($conversion, $this->employee['nationalNumber'] ?? null);
+
+        // Asked only of an employee the candidate may be linked to: an id
+        // typed into the request learns nothing about anyone else's leave.
+        $linkable = $this->mode === Conversions::MODE_LINK && $matches->contains(
+            fn (array $match): bool => $match['kind'] === Conversions::MATCH_LINKABLE && (string) $match['employee']->getKey() === $this->employeeId,
+        );
+
         return [
             'converted' => $converted,
+            'carryQuestion' => $linkable ? $conversions->carryQuestion($conversion, $this->employeeId) : null,
             'canSeeSalary' => $offer !== null && Gate::allows('viewSalary', [$offer, $conversion->jobOfferVersion]),
             'blockers' => $converted ? [] : $conversions->blockers($conversion),
-            'matches' => $converted ? collect() : $conversions->matches($conversion, $this->employee['nationalNumber'] ?? null),
+            'matches' => $matches,
             'needsSessionDuration' => (int) $conversion->jobOfferVersion?->salary_per === SalaryPer::Session->value,
             'canCreateLoginAccount' => $converted && $conversion->employee !== null && $conversion->employee->account === null && Gate::allows('update', $conversion->employee),
             // A new employee's onboarding asks IT for the ones ticked (OnboardingDeliveries).
@@ -193,6 +205,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                 'employee' => $this->employee,
                 'confirmNotDuplicate' => $this->confirmNotDuplicate,
                 'sessionDuration' => $this->sessionDuration,
+                'leaveCarryOver' => $this->leaveCarryOver,
                 // Linking asks for every item: whether a journey starts at
                 // all depends on the contracts the employee already has.
                 ...($this->mode === Conversions::MODE_CREATE ? ['electronics' => $this->electronics] : []),
@@ -372,6 +385,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
                         @error('employeeId')
                             <p role="alert" class="text-sm text-status-critical">{{ $message }}</p>
                         @enderror
+                        {{-- 2027 rules R10: hiring an earlier employee back after a long gap. --}}
+                        @if ($state['carryQuestion'])
+                            @include('hr::pages.contracts._leave-carry-over', ['question' => $state['carryQuestion'], 'wireModel' => 'leaveCarryOver', 'name' => 'convert_leave_carry_over'])
+                        @endif
                     </div>
 
                     {{-- An email or phone on someone else's record: said plainly, never linked. --}}

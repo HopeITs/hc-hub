@@ -85,7 +85,8 @@ test('a Super Admin sidebar lists every page in groups named by the work, the De
     expect(array_column($groups, 'group'))->toBe(['overview', 'workspace', 'strategy_planning', 'projects_delivery', 'monitoring_evaluation', 'funding_finance', 'people', 'recruitment', 'administration', 'you'])
         ->and($groups[0]['items'][0]['route'])->toBe('dashboard')
         ->and($routesOf('administration'))->toContain('admin.users.index', 'activity.index', 'admin.cities.index')
-        ->and($routesOf('monitoring_evaluation'))->toContain('report-templates.index');
+        ->and($routesOf('monitoring_evaluation'))->toContain('report-templates.index', 'results.index')
+        ->not->toContain('indicators.index', 'targets.index');
 });
 
 test('HR pages sit in groups named by the work, leave management with the people, and no hr_ group remains', function () {
@@ -120,7 +121,7 @@ test('no page a viewer may open falls out of the sidebar, whatever their role', 
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $destinations = app(Destinations::class);
-    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.activity.index', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness'];
+    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.activity.index', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness'];
 
     foreach ($destinations->routes() as $route) {
         expect(Destinations::Groups)->toContain($destinations->find($route)['group']);
@@ -191,30 +192,68 @@ test('the rendered sidebar links only what the role may open', function () {
         ->assertDontSee('data-side-link="admin.accounts.index"', false);
 });
 
-test('the donor report builder goes only to reports.aggregate holders, donor reports also to their responsibles', function () {
+test('the donor reports list is Report Tracker only: never an Ask page, still allowed for those who may open donor reports', function () {
     $employeeId = insertHrEmployee();
     $responsible = User::factory()->role('Team Member')->create(['employee_id' => $employeeId]);
     DonorReport::factory()->create(['responsible_employee_id' => $employeeId]);
+    $destinations = app(Destinations::class);
 
-    expect(deskPageRoutes(User::factory()->role('Team Member')->create()))->not->toContain('donor-reports.compose')->not->toContain('donor-reports.index')
-        ->and(deskPageRoutes($responsible))->toContain('donor-reports.index')->not->toContain('donor-reports.compose')
-        ->and(deskPageRoutes(User::factory()->role('Financial')->create()))->toContain('donor-reports.index')->not->toContain('donor-reports.compose')
-        ->and(deskPageRoutes(User::factory()->role('MEAL')->create()))->toContain('donor-reports.compose', 'donor-reports.index')
-        ->and(deskPageRoutes(User::factory()->role('Financial')->create()))->not->toContain('reporting-duties.index');
+    expect(deskPageRoutes($responsible))->not->toContain('donor-reports.index', 'monthly-reports.index')
+        ->and(deskPageRoutes(User::factory()->role('Financial')->create()))->not->toContain('donor-reports.index', 'reporting-duties.index')
+        ->and(deskPageRoutes(User::factory()->role('MEAL')->create()))->not->toContain('donor-reports.index')
+        ->and($destinations->allows($responsible, 'donor-reports.index'))->toBeTrue()
+        ->and($destinations->allows(User::factory()->role('Financial')->create(), 'donor-reports.index'))->toBeTrue()
+        ->and($destinations->allows(User::factory()->role('MEAL')->create(), 'donor-reports.index'))->toBeTrue()
+        ->and($destinations->allows(User::factory()->role('Team Member')->create(), 'donor-reports.index'))->toBeFalse();
+
+    // Its address opens the Report Tracker: a responsible who may not open the Tracker is not offered it.
+    $withoutTrackerId = insertHrEmployee();
+    $withoutTracker = User::factory()->create(['employee_id' => $withoutTrackerId]);
+    DonorReport::factory()->create(['responsible_employee_id' => $withoutTrackerId]);
+
+    expect($withoutTracker->can('viewAny', DonorReport::class))->toBeTrue()
+        ->and($destinations->allows($withoutTracker, 'donor-reports.index'))->toBeFalse();
 });
 
-test('the old My Reporting Duties address leads to Donor Reports', function () {
+test('the old My Reporting Duties address leads to My reporting duties in the Report Tracker', function () {
     $this->actingAs(User::factory()->role('Team Member')->create())
         ->get('/reporting-duties')
-        ->assertRedirect(route('donor-reports.index'));
+        ->assertRedirect(route('active-reports.index', ['kind' => 'duties']));
 });
 
-test('the donor reports register sits under monitoring and evaluation, labelled Donor reports, the builder labelled Donor report builder', function () {
-    $groups = collect(app(Destinations::class)->sidebarFor(User::factory()->role('Super Admin')->create()))->keyBy('group');
+test('the retired indicator and target addresses permanently redirect to the framework', function (string $routeName) {
+    $this->actingAs(User::factory()->role('Super Admin')->create())
+        ->get(route($routeName))
+        ->assertStatus(301)
+        ->assertRedirect(route('results.index'));
+})->with(['indicators.index', 'targets.index']);
+
+test('the Report Tracker fronts the monthly and donor report lists: no sidebar links of their own, the builder is a button', function () {
+    $user = User::factory()->role('Super Admin')->create();
+    $destinations = app(Destinations::class);
+    $groups = collect($destinations->sidebarFor($user))->keyBy('group');
     $items = collect($groups->get('monitoring_evaluation')['items'])->keyBy('route');
 
-    expect($items->get('donor-reports.index')['label'])->toBe('Donor reports')
-        ->and($items->get('donor-reports.compose')['label'])->toBe('Donor report builder');
+    expect($items->get('active-reports.index')['label'])->toBe('Report Tracker')
+        ->and($items->keys()->all())->toContain('reports.monthly-matrix')->not->toContain('reports.index', 'monthly-reports.index', 'donor-reports.index', 'donor-reports.compose')
+        ->and(deskPageRoutes($user))->toContain('active-reports.index')->not->toContain('monthly-reports.index', 'donor-reports.index', 'reports.index', 'donor-reports.compose')
+        ->and($destinations->allows($user, 'monthly-reports.index'))->toBeTrue()
+        ->and($destinations->allows($user, 'donor-reports.index'))->toBeTrue()
+        ->and($destinations->currentFor($user, 'reports.show')['route'])->toBe('active-reports.index')
+        ->and($destinations->currentFor($user, 'monthly-reports.show')['route'])->toBe('active-reports.index')
+        ->and($destinations->currentFor($user, 'donor-reports.show')['route'])->toBe('active-reports.index')
+        ->and($destinations->currentFor($user, 'donor-reports.compose')['route'])->toBe('active-reports.index');
+});
+
+test('the Report Tracker badge counts report, monthly report and donor report notifications', function () {
+    expect(Destinations::badgeModulesOf('reports'))->toBe(['reports', 'monthly-reports', 'donor-reports'])
+        ->and(Destinations::badgeModulesOf('tasks'))->toBe(['tasks'])
+        ->and(Destinations::badgeModulesOf(null))->toBe([]);
+
+    $this->actingAs(User::factory()->role('Super Admin')->create())
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-side-module="reports,monthly-reports,donor-reports"', false);
 });
 
 test('funding pages follow the module permissions of each role', function () {
@@ -283,7 +322,9 @@ test('the help menu holds the tour, the guideline and the bug report behind one 
     expect($xpath->query('.//button[@data-help-trigger]', $menu)->item(0)->getAttribute('aria-haspopup'))->toBe('menu')
         ->and($xpath->query('.//*[@role="menu"]//*[@data-test="tour-start-button"]', $menu))->toHaveCount(1)
         ->and($xpath->query('.//*[@role="menu"]//a[@data-guideline]', $menu))->toHaveCount(1)
-        ->and($xpath->query('.//*[@role="menu"]//a[@data-report-bug]', $menu))->toHaveCount(1);
+        ->and($xpath->query('.//*[@role="menu"]//a[@data-report-bug]', $menu))->toHaveCount(1)
+        // hc-hr's in-app feedback to the IT team, from any page (the page comes along as where it was sent from).
+        ->and($xpath->query('.//*[@role="menu"]//a[@data-send-feedback]', $menu)->item(0)?->getAttribute('href'))->toBe(route('hr.feedback.index'));
 });
 
 test('the risk register is no longer in the sidebar, and the risk library is only for the MEAL Manager slot holder', function () {
@@ -314,6 +355,14 @@ test('the sidebar folds each group into one row and opens the group of the curre
         ->assertSee('x-data="{ open: false ||', false)
         ->assertSee('data-side-link="projects.index"', false)
         ->assertSee('data-side-fly="projects_delivery"', false);
+});
+
+test('the sidebar redraws its unread badges when the bell announces new counts', function () {
+    $this->actingAs(User::factory()->role('Super Admin')->create())
+        ->get(route('projects.index'))
+        ->assertSee('x-on:notification-counts.window="syncCounts(', false)
+        ->assertSee('data-side-group-modules="', false)
+        ->assertSee('data-side-module="', false);
 });
 
 test('every wire:navigate link prefetches on hover unless it already names a modifier', function () {

@@ -6,6 +6,7 @@ namespace Modules\Core\Models;
 
 use App\Concerns\RecordsActivity;
 use App\Notifications\TracksActivity;
+use App\Support\ArabicText;
 use App\Support\Like;
 use Carbon\CarbonImmutable;
 use Database\Factories\ProgramFactory;
@@ -142,6 +143,23 @@ class Program extends Model implements TracksActivity
     public static function nameOf(?int $id): string
     {
         return $id === null ? '' : (static::namesById()[$id] ?? '');
+    }
+
+    /**
+     * The ids of the programs whose name contains what was typed, Arabic typed on
+     * an English keyboard included (ArabicText::containsTyped). Every id for an
+     * empty search.
+     *
+     * @return list<int>
+     */
+    public static function idsMatchingName(string $search, bool $acrossLayouts = true): array
+    {
+        $search = trim($search);
+
+        return array_keys(array_filter(
+            static::namesById(),
+            fn (string $name): bool => $search === '' || ArabicText::containsTyped($name, $search, $acrossLayouts),
+        ));
     }
 
     /**

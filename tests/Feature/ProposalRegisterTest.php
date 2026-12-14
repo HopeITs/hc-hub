@@ -15,7 +15,6 @@ use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalChangeRequest;
 use Modules\Tracking\Models\TransfersTracking;
@@ -57,7 +56,7 @@ function proposalTranche(DonorProposal $agreement, array $attributes): Transfers
 /**
  * Water Response, active through 2026: ECHO commits 1,000 USD (400 received,
  * 390 net; 200 overdue; 100 due on 25 June) and GIZ commits 500 EUR with
- * nothing scheduled. It funds one project.
+ * nothing scheduled. It delivers at one place.
  */
 function registerFundedProposal(): Proposal
 {
@@ -67,7 +66,7 @@ function registerFundedProposal(): Proposal
         'planned_date_begin' => '2026-01-01',
         'planned_date_end' => '2026-12-31',
     ]);
-    $proposal->projects()->attach(Project::factory()->create());
+    placeRowFrom(proposal: $proposal);
 
     $fundingDonorId = Donor::factory()->create(['name' => 'ECHO'])->id;
     Proposal::query()->whereKey($proposal->id)->update(['donor_id' => $fundingDonorId]);

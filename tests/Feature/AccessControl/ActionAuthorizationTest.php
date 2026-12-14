@@ -41,17 +41,17 @@ function callerAuthorizedActions(): array
 }
 
 /**
- * Actions that run as the system, from a queue, with no signed-in user. They
- * take ids from an already-authorized event or job, re-read every row and
- * record their activity with the system actor, so they have no Gate to call.
- * GenerateExpectedTransfersTest proves each one works with nobody signed in.
+ * Actions run only by a queued listener after an event that the person's own,
+ * already authorized action raised (a proposal's status move). There is no
+ * request to refuse at that point, so a Gate check would only fail the job.
+ * The test below keeps each one honest: its listener must be its only caller.
  *
- * @return list<string>
+ * @return array<string, string> action file => the listener that runs it
  */
-function systemActions(): array
+function eventDrivenActions(): array
 {
     return [
-        'FundingAgreements/GenerateExpectedTransfers.php', // T09: queued, after FundingAgreementRecorded / SaveAgreementInstallments
+        'Proposals/CreateStageTasks.php' => 'Listeners/CreateStageTasksOnStatusChanged.php', // W-12 (D-63): stage templates open department tasks
     ];
 }
 
@@ -71,7 +71,7 @@ function softRefusalActions(): array
 
 it('authorizes inside every sensitive action', function (string $directory) {
     $files = File::files(base_path("modules/Tracking/Actions/{$directory}"));
-    $stubs = [...lifecycleActionStubs(), ...systemActions(), ...array_keys(callerAuthorizedActions()), ...softRefusalActions()];
+    $stubs = [...lifecycleActionStubs(), ...array_keys(callerAuthorizedActions()), ...softRefusalActions(), ...array_keys(eventDrivenActions())];
 
     expect($files)->not->toBeEmpty();
 
@@ -86,12 +86,6 @@ it('authorizes inside every sensitive action', function (string $directory) {
     }
 })->with(['Reports', 'Transfers', 'Donors', 'FundingAgreements', 'Tasks', 'Locations', 'Proposals', 'IndicatorLibrary', 'ReportTemplates', 'DonorReports']);
 
-it('exempts only queued system actions that never read the signed-in user', function (string $action) {
-    $source = File::get(base_path("modules/Tracking/Actions/{$action}"));
-
-    expect($source)->not->toContain('Auth::')->not->toContain('auth()')->not->toContain('Gate::');
-})->with(systemActions());
-
 it('exempts a caller-authorized action only while every caller authorizes', function () {
     foreach (callerAuthorizedActions() as $action => $callers) {
         expect(File::get(base_path("modules/Tracking/Actions/{$action}")))->not->toContain('Gate::');
@@ -101,6 +95,19 @@ it('exempts a caller-authorized action only while every caller authorizes', func
                 ->toMatch('/Gate::(forUser\([^)]*\)->)?authorize\(/')
                 ->toContain(pathinfo($action, PATHINFO_FILENAME));
         }
+    }
+});
+
+it('exempts an event-driven action only while its listener is its only caller', function () {
+    foreach (eventDrivenActions() as $action => $listener) {
+        $class = pathinfo($action, PATHINFO_FILENAME);
+        $callers = collect([...File::allFiles(app_path()), ...File::allFiles(resource_path('views'))])
+            ->filter(fn ($file): bool => str_contains(File::get($file->getPathname()), $class.'::class'))
+            ->map(fn ($file): string => str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname()))
+            ->values()
+            ->all();
+
+        expect($callers)->toBe([$listener]);
     }
 });
 

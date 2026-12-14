@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Core\Models\Center;
 use Modules\Hr\Models\Department;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Support\Files\HrFiles;
 
 /**
  * How every module shows an employee: names in both languages, the HR photo,
@@ -79,16 +80,19 @@ trait PresentsEmployee
     }
 
     /**
-     * Where the employee's photo sits on the `hr` disk, or null without one.
+     * The employee's photo, or null without one: its hr_media row (`media`),
+     * where the original would sit on the `hr` disk (`path`), its type and a
+     * version that changes when it is replaced. The bytes come from
+     * avatarBytes(), encrypted or not (HrFiles).
      *
      * Every photo row is read in one query and cached for five minutes. Only
      * image files with a plain file name count.
      *
-     * @return array{path: string, mime: string, version: int}|null
+     * @return array{media: array{id: int, disk: string, file_name: string}, path: string, mime: string, version: int}|null
      */
     public static function avatarOf(int $employeeId): ?array
     {
-        /** @var array<int, array{path: string, mime: string, version: int}> $avatars */
+        /** @var array<int, array{media: array{id: int, disk: string, file_name: string}, path: string, mime: string, version: int}> $avatars */
         $avatars = Cache::memo()->remember(self::AvatarCacheKey, self::PickerCacheSeconds, function (): array {
             $avatars = [];
 
@@ -108,6 +112,7 @@ trait PresentsEmployee
                 }
 
                 $avatars[(int) $row->model_id] = [
+                    'media' => ['id' => (int) $row->id, 'disk' => (string) $row->disk, 'file_name' => $fileName],
                     'path' => $folder.'/'.$row->id.'/'.$fileName,
                     'mime' => (string) $row->mime_type,
                     'version' => $row->updated_at === null ? (int) $row->id : (int) strtotime((string) $row->updated_at),
@@ -118,6 +123,17 @@ trait PresentsEmployee
         });
 
         return $avatars[$employeeId] ?? null;
+    }
+
+    /**
+     * The bytes of the employee's photo, or null without one or when its file
+     * cannot be read.
+     */
+    public static function avatarBytes(int $employeeId): ?string
+    {
+        $avatar = self::avatarOf($employeeId);
+
+        return $avatar === null ? null : HrFiles::contents((object) $avatar['media']);
     }
 
     /**

@@ -51,7 +51,7 @@
                             <x-hr::employees.presence :status="$presence[$employee->id] ?? null" on-avatar />
                         </span>
                         <span class="min-w-0">
-                            <span class="block truncate font-semibold" dir="auto">{{ $employee->name }}</span>
+                            <a href="{{ filled($employee->username) ? route('hr.employees.show', $employee->username) : '#' }}" class="block max-w-full truncate text-start font-semibold hover:underline" dir="auto" data-open-profile="{{ $employee->id }}">{{ $employee->name }}</a>
                             <span class="block truncate text-xs {{ $muted }}" dir="auto">{{ $employee->secondary_name }}</span>
                         </span>
                     </span>

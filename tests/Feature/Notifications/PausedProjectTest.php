@@ -2,6 +2,7 @@
 
 use App\Models\Activity;
 use App\Notifications\Alerts\DeadlineCatalog;
+use App\Notifications\Alerts\NotificationSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,12 @@ use Modules\Tracking\Notifications\Alerts\DataGapScanner;
 use Modules\Tracking\Notifications\Alerts\OffTrackIndicatorScanner;
 use Modules\Tracking\Notifications\Alerts\ProjectDatesScanner;
 use Modules\Tracking\Notifications\Alerts\StalledScanner;
+
+/*
+| These tests count days on a Monday-to-Friday week with a 5 working day
+| report deadline; the site default is now Sunday to Thursday and 3 days.
+*/
+beforeEach(fn () => app(NotificationSettings::class)->save(['working_days' => [1, 2, 3, 4, 5], 'monthly_report_due_working_days' => 5]));
 
 /*
 | D-66, W-02 slice 2: while the HR center of a project is inactive, its
@@ -104,7 +111,7 @@ test('the deadline catalog drops the tasks and end dates of a paused project but
             Task::factory()->create(['title' => "Task {$name}", 'due_date' => '2026-11-18', 'source_type' => 'proposal_location', 'source_id' => $project->id]);
         }
 
-        $planIndicator = PlanIndicator::factory()->create(['project_id' => $this->paused->project_id, 'proposal_location_id' => $this->paused->id]);
+        $planIndicator = PlanIndicator::factory()->create(['proposal_location_id' => $this->paused->id]);
         Report::factory()->create(['plan_indicator_id' => $planIndicator->id, 'planned_date' => '2026-11-18', 'user_id' => userWithRole('Team Member')->id]);
 
         $monthly = reportAtRow($this->paused, ['period' => '2026-10-01']);
@@ -119,7 +126,7 @@ test('the deadline catalog drops the tasks and end dates of a paused project but
     expect($labels)->toContain('Task live', 'Task hosted', 'Live Wells', 'Hosted Wells')
         ->not->toContain('Task paused', 'Paused Wells')
         ->and($items->where('subjectType', 'report')->count())->toBe(1)
-        ->and($items->where('subjectType', 'monthly_report')->pluck('projectId')->all())->toContain($this->paused->project_id)
+        ->and($items->where('subjectType', 'monthly_report')->pluck('locationId')->all())->toContain($this->paused->id)
         ->and($labels)->toContain('Interim donor report');
 });
 
@@ -167,20 +174,17 @@ test('the data gap scanner skips a paused place', function () {
 
 test('the off-track scanner skips the indicators of a paused place', function () {
     $recorder = userWithRole('MEAL');
-    // Indicator::notPaused() still reads the legacy project's centre, so this
-    // case keeps a project behind each place until slice 2 moves the scope.
-    $make = fn (ProposalLocation $project, int $centerId): Indicator => Activity::withoutRecording(function () use ($project, $centerId, $recorder): Indicator {
-        $legacy = Project::factory()->active()->create(['center_id' => $centerId, 'city_id' => $project->city_id]);
-        $indicator = Indicator::factory()->create(['project_id' => $legacy->id, 'proposal_location_id' => $project->id, 'baseline' => '0', 'target' => '100', 'name' => 'People reached']);
+    $make = fn (ProposalLocation $row): Indicator => Activity::withoutRecording(function () use ($row, $recorder): Indicator {
+        $indicator = Indicator::factory()->create(['proposal_location_id' => $row->id, 'baseline' => '0', 'target' => '100', 'name' => 'People reached']);
         IndicatorProgress::factory()->create(['indicator_id' => $indicator->id, 'value' => '10', 'date' => '2026-06-30', 'recorded_by' => $recorder->id]);
 
         return $indicator;
     });
-    $make($this->paused, $this->closedCenter);
+    $make($this->paused);
 
     expect(app(OffTrackIndicatorScanner::class)->scan(CarbonImmutable::parse('2026-07-01 06:00')))->toBe(0);
 
-    $make($this->live, $this->liveCenter);
+    $make($this->live);
 
     expect(app(OffTrackIndicatorScanner::class)->scan(CarbonImmutable::parse('2026-07-01 06:00')))->toBeGreaterThan(0);
 });

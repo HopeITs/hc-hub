@@ -8,7 +8,6 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\ProjectStatus;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Notifications\Alerts\ResponsibleInactiveScanner;
 

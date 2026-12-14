@@ -35,6 +35,12 @@ final readonly class NotificationPayload
         public ?string $groupKey = null,
         public array $link = [],
         public array $actions = [],
+        /**
+         * Work that waits on this recipient as a manager: while they are on an
+         * accepted leave, the colleague they named as alternative gets a copy
+         * for information (Modules\Hr\Support\Leave\CopyToLeaveCover).
+         */
+        public bool $copiesToLeaveCover = false,
     ) {}
 
     /**

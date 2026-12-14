@@ -151,7 +151,7 @@ trait BuildsMatrixActivities
     protected function activityLinksFor(ExtractionFilter $filter, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
         $statuses = array_map(fn (ProposalStatus $status): string => $status->value, ProposalStatus::approvedByDonor());
-        $covered = $filter->mine ? $this->coveredLocationIds() : null;
+        $covered = $filter->mine || $filter->coveredOnly ? $this->coveredLocationIds() : null;
 
         $begin = 'case when pp.actual_date_begin is not null and pp.actual_date_end is not null then pp.actual_date_begin else pp.planned_date_begin end';
         $end = 'case when pp.actual_date_begin is not null and pp.actual_date_end is not null then coalesce(pp.extended_date_end, pp.actual_date_end) else pp.planned_date_end end';
@@ -164,6 +164,7 @@ trait BuildsMatrixActivities
             ->whereRaw("({$end}) >= ?", [$from->toDateString()])
             ->when($filter->proposalId !== null, fn ($query) => $query->where('pp.id', $filter->proposalId))
             ->when($filter->donorId !== null, fn ($query) => $query->where('pp.donor_id', $filter->donorId))
+            ->when($filter->programIds !== null, fn ($query) => $query->whereIn('proposal_locations.program_id', $filter->programIds))
             ->when($filter->cityId !== null, fn ($query) => $query->where('proposal_locations.city_id', $filter->cityId))
             ->when($filter->programId !== null, fn ($query) => $query->where('proposal_locations.program_id', $filter->programId))
             ->when($filter->centerId !== null, fn ($query) => $query->whereHas('centers', fn ($centers) => $centers->where('center_id', $filter->centerId)))

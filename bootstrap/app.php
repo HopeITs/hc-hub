@@ -2,6 +2,7 @@
 
 use App\Http\DeniedAccessRecorder;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRequestCameThroughTrustedProxy;
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use App\Http\Middleware\KeepDeskTabOnRedirect;
@@ -57,6 +58,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'throttle:guest',
             SetLocale::class,
             EnsureAccountIsActive::class,
+            // A temporary password is changed before anything else (hc-hr, decided 2026-12-02).
+            EnsurePasswordChanged::class,
             ViewAsRole::class,
             RemembersRecentRecord::class,
             RecordPresence::class,

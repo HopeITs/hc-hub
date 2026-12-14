@@ -7,7 +7,6 @@ use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\Project;
 use Modules\Tracking\Models\Result;
 
 test('guests are redirected from annual plan detail', function () {
@@ -19,7 +18,7 @@ test('guests are redirected from annual plan detail', function () {
 test('annual plan detail shows the plan its program manager and year', function () {
     $user = User::factory()->role('General Manager')->create();
     $manager = insertHrEmployee(firstNameEn: 'Layla', lastNameEn: 'Haddad');
-    $program = Program::factory()->create(['name' => 'Water Security']);
+    $program = Program::factory()->create(['name_en' => 'Water Security']);
     $plan = AnnualPlan::factory()->create([
         'program_id' => $program->id,
         'manager_id' => $manager,
@@ -86,7 +85,6 @@ test('a target with no project reads as organisation wide', function () {
         'source_type' => 'annual_plan',
         'source_id' => $plan->id,
         'indicator_id' => $indicator->id,
-        'project_id' => null,
     ]);
 
     $this->actingAs($user)
@@ -100,7 +98,7 @@ test('annual plan chain shows the program activities and this plan\'s targets on
     $program = Program::factory()->create();
     $plan = AnnualPlan::factory()->create(['program_id' => $program->id, 'year' => 2026]);
     $lastYear = AnnualPlan::factory()->create(['program_id' => $program->id, 'year' => 2025]);
-    $project = Project::factory()->create(['program_id' => $program->id]);
+    $row = placeRowFrom(['program_id' => $program->id]);
     $output = Result::factory()->type(ResultType::Output)->create(['program_id' => $program->id, 'statement' => 'Wells are rehabilitated.']);
     $activities = [];
 
@@ -109,8 +107,8 @@ test('annual plan chain shows the program activities and this plan\'s targets on
     }
 
     $indicator = Indicator::factory()->create(['result_id' => $output->id]);
-    $planTarget = PlanIndicator::factory()->create(['source_id' => $plan->id, 'indicator_id' => $indicator->id, 'project_id' => $project->id]);
-    $oldTarget = PlanIndicator::factory()->create(['source_id' => $lastYear->id, 'indicator_id' => $indicator->id, 'project_id' => $project->id]);
+    $planTarget = PlanIndicator::factory()->create(['source_id' => $plan->id, 'indicator_id' => $indicator->id, ...PlanIndicator::placeColumnsForRow($row)]);
+    $oldTarget = PlanIndicator::factory()->create(['source_id' => $lastYear->id, 'indicator_id' => $indicator->id, ...PlanIndicator::placeColumnsForRow($row)]);
 
     Livewire::actingAs($user)
         ->test('tracking::annual-plans.show', ['annualPlan' => $plan])

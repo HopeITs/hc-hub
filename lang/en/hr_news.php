@@ -17,6 +17,8 @@ return [
         'published' => 'Published',
         'expired' => 'Expired',
         'archived' => 'Archived',
+        'pending' => 'Waiting for HR',
+        'rejected' => 'Not approved',
     ],
 
     'types' => [
@@ -101,6 +103,9 @@ return [
         'save_draft' => 'Save draft',
         'publish' => 'Publish',
         'schedule' => 'Schedule',
+        'needs_approval' => 'This audience is wider than your team, so HR approves it before it goes out.',
+        'send_for_review' => 'Send to HR for approval',
+        'sent_for_review' => 'Sent to HR. It goes out once they approve it.',
         'saved_draft' => 'Draft saved.',
         'published' => 'Saved and sent out.',
         'errors' => [
@@ -124,6 +129,44 @@ return [
             'upcoming' => 'Coming up',
             'today' => 'Today',
             'past' => 'Already took place',
+        ],
+    ],
+
+    'review' => [
+        'title' => 'Waiting for your approval',
+        'lead' => ':author wants this to reach more than their own team. Approve it, or reject it with a reason.',
+        'reason' => 'Reason (needed to reject)',
+        'reason_hint' => 'The author reads this and can edit the item and send it again.',
+        'reason_required' => 'Write why it is not approved.',
+        'approve' => 'Approve and publish',
+        'reject' => 'Reject',
+        'approved' => 'Approved and published.',
+        'rejected' => 'Rejected. The author has been told why.',
+        'not_pending' => 'This item is no longer waiting for approval.',
+        'confirm_approve_title' => 'Publish this item?',
+        'confirm_approve_message' => 'It goes out to the audience the author chose, now or at the time they scheduled.',
+        'confirm_reject_title' => 'Reject this item?',
+        'confirm_reject_message' => 'The author is told the reason and can edit it and send it again.',
+        'rejected_title' => 'HR did not approve this item',
+        'rejected_hint' => 'Edit it and publish again to send it back to HR.',
+    ],
+
+    'notify' => [
+        'requested' => [
+            'title' => 'News waiting for your approval',
+            'body' => ':author wants to publish «:title» beyond their team. Approve or reject it.',
+        ],
+        'published_to_team' => [
+            'title' => 'A manager published news to their team',
+            'body' => ':author published «:title» to their team. For your information.',
+        ],
+        'approved' => [
+            'title' => 'Your news was approved',
+            'body' => 'HR approved «:title». It is published to the audience you chose.',
+        ],
+        'rejected' => [
+            'title' => 'Your news was not approved',
+            'body' => 'HR did not approve «:title». Reason: :reason. You can edit it and send it again.',
         ],
     ],
 ];

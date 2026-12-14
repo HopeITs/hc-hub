@@ -303,10 +303,7 @@ trait EditsProposalLocations
             }
         }
 
-        if ($field === 'program_id' && $row['program_id'] !== self::NewProgramValue) {
-            $row['new_program_name_en'] = '';
-            $row['new_program_name_ar'] = '';
-
+        if ($field === 'program_id') {
             $managerId = ctype_digit($row['program_id'])
                 ? Program::query()->whereKey((int) $row['program_id'])->value('manager_id')
                 : null;
@@ -369,7 +366,7 @@ trait EditsProposalLocations
     {
         return array_values(array_map(fn (array $row): array => [
             'city_id' => $row['city_id'],
-            'program_id' => $row['program_id'] === '' || $row['program_id'] === self::NewProgramValue ? null : $row['program_id'],
+            'program_id' => $row['program_id'] === '' ? null : $row['program_id'],
             'responsible_employee_id' => $row['responsible_employee_id'] === '' ? null : $row['responsible_employee_id'],
             'center_ids' => $row['city_wide'] ? [] : $row['center_ids'],
             'city_wide' => $row['city_wide'],

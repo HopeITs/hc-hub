@@ -58,9 +58,16 @@ class HiringCampaign extends Model
     public const LEGACY_INVITE_ONLY = 'invite_only';
 
     /**
+     * M5: no application stage (the Center Keeper post). The advert is
+     * announced, HR adds the candidates by hand and they go to interview:
+     * no form, no application link, no invitations, no automatic shortlist.
+     */
+    public const NO_APPLICATION = 'no_application';
+
+    /**
      * @var array<int, string>
      */
-    public const LINK_MODES = [self::INTERNAL, self::PUBLIC_OPEN, self::INVITE_ONLY];
+    public const LINK_MODES = [self::INTERNAL, self::PUBLIC_OPEN, self::INVITE_ONLY, self::NO_APPLICATION];
 
     protected $guarded = ['id'];
 
@@ -168,6 +175,12 @@ class HiringCampaign extends Model
         return $this->link_mode === self::INTERNAL;
     }
 
+    /** M5: candidates are added by HR; nobody applies. */
+    public function isNoApplication(): bool
+    {
+        return $this->link_mode === self::NO_APPLICATION;
+    }
+
     /**
      * Reads the legacy spelling as the canonical one; see INVITE_ONLY.
      *
@@ -186,7 +199,11 @@ class HiringCampaign extends Model
             'status' => 'integer',
             'minimum_age' => 'integer',
             'maximum_age' => 'integer',
-            'starts_at' => 'datetime', 'ends_at' => 'datetime'];
+            'starts_at' => 'datetime', 'ends_at' => 'datetime',
+            // M4: the automatic shortlist (AutoShortlistService).
+            'auto_shortlist_pending_since' => 'datetime',
+            'auto_shortlist_ran_at' => 'datetime',
+            'auto_shortlist_summary_json' => 'array'];
     }
 
     /**

@@ -19,9 +19,11 @@ use Modules\Tracking\Enums\ReportTemplateLineStatus;
 use Modules\Tracking\Enums\ReportTemplateStatus;
 use Modules\Tracking\Events\ReportTemplateConfirmed;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Support\Reporting\PlaceBridge;
+use App\Support\EmployeeProfile;
 
 /**
  * MEAL confirms pending lines of a project's report template (contracts.md
@@ -66,9 +68,12 @@ final class ConfirmReportTemplate
 
         $confirmed = DB::transaction(function () use ($template, $lineIds): ReportTemplate {
             $locked = ReportTemplate::query()->whereKey($template->getKey())->lockForUpdate()->firstOrFail();
-            $project = $this->places->legacyProjectFor($locked);
 
             Gate::authorize('manage', $locked);
+
+            if ($locked->city_wide && ! $locked->fillers()->where('is_main', true)->exists()) {
+                throw ValidationException::withMessages(['fillers' => __('template_talk.fillers.main_required_to_confirm')]);
+            }
 
             $lines = $this->lockLines($locked, $lineIds);
             $this->ensureConfirmable($lines);
@@ -80,7 +85,7 @@ final class ConfirmReportTemplate
             $rows = $this->places->rowsForConfirmation($locked, $proposalIds);
             foreach ($rows as $row) {
                 if (! in_array($row->status, [ProjectStatus::Approved, ProjectStatus::Active], true)) {
-                    throw ValidationException::withMessages(['template' => __('projects.activate_not_approved')]);
+                    throw ValidationException::withMessages(['template' => $this->notApprovedReason($row)]);
                 }
             }
 
@@ -123,7 +128,9 @@ final class ConfirmReportTemplate
             }
 
             if (! $activated && $lines->isNotEmpty()) {
-                $this->recordLinesAdded($locked, $lines, $project?->id, $project?->end_date);
+                $row = $rows->first() ?? $this->places->rowFor($locked);
+                $end = $rows->isNotEmpty() ? $rows->max('end_date') : $row?->end_date;
+                $this->recordLinesAdded($locked, $lines, $row?->id, $end);
             }
 
             return $locked;
@@ -132,6 +139,75 @@ final class ConfirmReportTemplate
         $template->refresh();
 
         return $confirmed;
+    }
+
+    /**
+     * The places of the template's proposals that would refuse a
+     * confirmation now, each with why and the proposal where it is fixed:
+     * read before anyone clicks, so the page can say it up front.
+     *
+     * `awaitingEmployeeId` is the responsible who has not answered yet (the
+     * page offers to remind them); null when nobody can be reminded.
+     *
+     * @return list<array{reason: string, proposal: Proposal, row: ProposalLocation, awaitingEmployeeId: int|null}>
+     */
+    public function blockingPlaces(ReportTemplate $template): array
+    {
+        $proposals = $template->proposals()->get()->keyBy('id');
+        $proposalIds = array_values(array_map(intval(...), $proposals->keys()->all()));
+
+        return array_values($this->places->rowsAtPlace($template, $proposalIds)
+            ->reject(fn (ProposalLocation $row): bool => in_array($row->status, [ProjectStatus::Approved, ProjectStatus::Active], true))
+            ->map(fn (ProposalLocation $row): array => [
+                'reason' => $this->notApprovedReason($row),
+                'proposal' => $proposals->get($row->proposal_id),
+                'row' => $row,
+                'awaitingEmployeeId' => $this->awaitingResponsible($row),
+            ])
+            ->all());
+    }
+
+    /**
+     * The responsible a draft place still waits on to accept, or null (no
+     * responsible, a refusal, or an answer already given).
+     */
+    private function awaitingResponsible(ProposalLocation $row): ?int
+    {
+        $row->loadMissing('ownerAssignment');
+
+        return $row->status === ProjectStatus::Draft
+            && $row->responsible_employee_id !== null
+            && ! $row->isOwnerRejected()
+            && ! $row->isAssignmentAcknowledged('responsible_employee_id')
+                ? (int) $row->responsible_employee_id
+                : null;
+    }
+
+    /**
+     * Why a place of the template holds the confirmation back, named so the
+     * MEAL Manager knows what to fix: a draft place waits for its responsible
+     * to accept (or for another one after a refusal), even on an approved
+     * proposal (ApproveLocationFromProposal).
+     */
+    private function notApprovedReason(ProposalLocation $row): string
+    {
+        $place = $row->loadMissing(['city', 'program', 'centers', 'ownerAssignment'])->label();
+        $isWaitingForResponsible = $row->status === ProjectStatus::Draft
+            && ($row->isOwnerRejected() || ! $row->isAssignmentAcknowledged('responsible_employee_id'));
+
+        if (! $isWaitingForResponsible) {
+            return __('report_templates.confirm_blocked.status', ['place' => $place, 'status' => $row->status->label()]);
+        }
+
+        if ($row->responsible_employee_id === null) {
+            return __('report_templates.confirm_blocked.no_responsible', ['place' => $place]);
+        }
+
+        $name = EmployeeProfile::namesByIds([$row->responsible_employee_id])[$row->responsible_employee_id] ?? '#'.$row->responsible_employee_id;
+
+        return $row->isOwnerRejected()
+            ? __('report_templates.confirm_blocked.declined', ['place' => $place, 'name' => $name])
+            : __('report_templates.confirm_blocked.not_accepted', ['place' => $place, 'name' => $name]);
     }
 
     /**
@@ -189,14 +265,14 @@ final class ConfirmReportTemplate
     }
 
     /**
-     * Tell the owner of an active project which proposals the new lines come
+     * Tell the owner of an active place which proposals the new lines come
      * from and the months they cover (`report_template.lines_added`).
      *
      * @param  Collection<int, ReportTemplateLine>  $lines
-     * @param  int|null  $projectId  the template's legacy project, when it has one
-     * @param  CarbonImmutable|null  $projectEnd  that project's end date
+     * @param  int|null  $locationId  the row the template reports for (oversight reads it)
+     * @param  CarbonImmutable|null  $rowEnd  the latest end date of those rows
      */
-    private function recordLinesAdded(ReportTemplate $template, Collection $lines, ?int $projectId, ?CarbonImmutable $projectEnd): void
+    private function recordLinesAdded(ReportTemplate $template, Collection $lines, ?int $locationId, ?CarbonImmutable $rowEnd): void
     {
         $proposalIds = $lines
             ->map(fn (ReportTemplateLine $line): ?int => $line->planIndicator?->source_type === 'proposal' ? $line->planIndicator->source_id : null)
@@ -215,11 +291,11 @@ final class ConfirmReportTemplate
 
         $from = $lines->min(fn (ReportTemplateLine $line): string => $line->effective_from->format('Y-m'));
         $to = $lines->contains(fn (ReportTemplateLine $line): bool => $line->effective_to === null)
-            ? $projectEnd?->format('Y-m') ?? $from
+            ? $rowEnd?->format('Y-m') ?? $from
             : $lines->max(fn (ReportTemplateLine $line): string => $line->effective_to?->format('Y-m') ?? '');
 
         $template->recordActivity('report_template.lines_added', properties: [
-            'project_id' => $projectId,
+            'location_id' => $locationId,
             'line_ids' => $lines->modelKeys(),
             'proposal_ids' => array_values(array_map(intval(...), $proposalIds)),
             'proposals' => array_values($proposalNames),

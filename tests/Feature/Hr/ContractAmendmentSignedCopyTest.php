@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Media;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -7,6 +8,7 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\ContractAmendment;
+use Modules\Hr\Support\Files\HrFiles;
 use Spatie\Permission\Models\Permission;
 
 /*
@@ -69,7 +71,10 @@ test('HR who may amend the contract attaches the signed copy and downloads it', 
         ->and($copies[0]->disk)->toBe('local')
         ->and($copies[0]->name)->toBe('amendment-'.$this->contract->id.'-1');
 
-    Storage::disk('hr')->assertExists('private/'.$copies[0]->id.'/'.$copies[0]->file_name);
+    // Stored encrypted in the hub's file store, never in the clear on the HR disk (D8).
+    Storage::disk('hr')->assertMissing('private/'.$copies[0]->id.'/'.$copies[0]->file_name);
+    expect(Media::query()->where('hr_media_id', $copies[0]->id)->sole()->isEncrypted())->toBeTrue()
+        ->and(HrFiles::contents($copies[0]))->toStartWith('%PDF');
 
     $response = $this->actingAs($hr)
         ->get(route('hr.contracts.amendments.signed', [$this->contract->id, $this->amendment->id]))
@@ -96,6 +101,7 @@ test('a new signed copy replaces the one on file', function () {
         ->and($copies[0]->file_name)->toEndWith('.png');
 
     Storage::disk('hr')->assertMissing('private/'.$first->id.'/'.$first->file_name);
+    expect(Media::query()->where('hr_media_id', $first->id)->exists())->toBeFalse();
 });
 
 test('someone who may not amend the contract cannot attach a signed copy', function () {
