@@ -47,6 +47,7 @@ return [
         'mail-lists' => 'القوائم البريدية',
         'message-templates' => 'قوالب الرسائل',
         'media-requests' => 'طلبات الميديا',
+        'inventory' => 'المخزون',
         'statistics' => 'الإحصاءات',
         'employees' => 'الموظفون',
         'contracts' => 'العقود',

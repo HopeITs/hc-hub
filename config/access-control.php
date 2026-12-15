@@ -52,6 +52,8 @@ $groups = [
     'message-templates' => ['manage', 'use'],
     // Media Requests: staff ask the media team for design, photo, video and posts.
     'media-requests' => ['view-own', 'create', 'approve', 'work', 'manage', 'view-log', 'export'],
+    // Inventory (module scaffold I01); I02 completes the group and the role baselines.
+    'inventory' => ['view-own'],
 ];
 
 /*

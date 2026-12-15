@@ -47,6 +47,7 @@ return [
         'mail-lists' => 'Mail lists',
         'message-templates' => 'Message templates',
         'media-requests' => 'Media requests',
+        'inventory' => 'Inventory',
         'statistics' => 'Statistics',
         'employees' => 'Employees',
         'contracts' => 'Contracts',
