@@ -85,7 +85,7 @@ final class HrDestinations implements DestinationSource
             ['hr.leave.team-calendar', 'team', 'users', 'nav-calendar-range', 'workspace', $can('leaves.view-own', 'leaves.view-all'), 'under' => 'calendar.index'],
             // A new volunteer's own journey, while it is open (and two weeks after); staff who never had one never see it.
             ['hr.onboarding.my-first-days', 'first_days', 'flag', 'nav-list-checks', 'workspace', fn (User $user): bool => $staff($user) && self::inFirstDays($user), 'own' => true],
-            ['hr.leave.index', 'leave_requests', 'cal', 'nav-tree-palm', 'workspace', fn (User $user): bool => $staff($user) && $user->can('leaves.view-own'), 'own' => true],
+            ['hr.leave.index', 'leave_requests', 'cal', 'nav-my-leaves', 'workspace', fn (User $user): bool => $staff($user) && $user->can('leaves.view-own'), 'own' => true],
             ['hr.attendance.timesheets', 'attendance', 'cal', 'nav-calendar-check', 'workspace', fn (User $user): bool => $user->can('attendance.view') || ($staff($user) && $user->can('attendance.view-own'))],
             ['hr.attendance.upload', 'attendance_upload', 'file', 'nav-file-plus', 'workspace', $can('attendance.manage'), 'under' => 'hr.attendance.timesheets'],
             // The board's meetings: members, the chair and the secretary only (BoardAccess::inMenu).

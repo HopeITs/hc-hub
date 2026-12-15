@@ -29,7 +29,7 @@ trait AsksHrAssistant
 
     protected function mayAsk(HrAssistant $assistant): bool
     {
-        return (auth()->user()->employee_id !== null || auth()->user()->isAdministrator()) && $assistant->isAvailable();
+        return $assistant->isAvailableTo(auth()->user());
     }
 
     protected function loadConversation(): void

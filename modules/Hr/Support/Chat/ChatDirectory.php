@@ -24,6 +24,11 @@ class ChatDirectory
 {
     private const PREVIEW_LENGTH = 80;
 
+    /** Shorter than this, a search looks at names only. */
+    private const MIN_MESSAGE_SEARCH = 2;
+
+    public function __construct(private readonly ChatSearchIndex $index) {}
+
     /**
      * The viewer's chats for the list: pinned first, then newest activity.
      *
@@ -55,6 +60,52 @@ class ChatDirectory
         $conversation = $this->baseQuery($viewer)->whereKey($conversationId)->first();
 
         return $conversation ? $this->present($viewer, $conversation) : null;
+    }
+
+    /**
+     * Messages that contain the search, newest first: in all the viewer's
+     * chats (each shown as its chat), or in one (each shown as its sender).
+     *
+     * @return Collection<int, array{id: int, conversation_id: int, title: string, item: array{type: string, other_user_id: int|null, avatar: string|null}, prefix: string, text: string, at: CarbonImmutable}>
+     */
+    public function foundMessages(User $viewer, string $search, ?ChatConversation $in = null, int $limit = 20): Collection
+    {
+        $search = trim($search);
+
+        if (mb_strlen($search) < self::MIN_MESSAGE_SEARCH) {
+            return collect();
+        }
+
+        $messages = $this->index->search($viewer, $search, $in, $limit)->values();
+        $senders = User::query()->whereIn('id', $messages->pluck('sender_id')->filter()->unique())->with('employee')->get()->keyBy('id');
+        $chats = ChatConversation::query()
+            ->whereIn('id', $messages->pluck('conversation_id')->unique())
+            ->with('participants.user.employee')
+            ->get()
+            ->keyBy('id');
+
+        return $messages->map(function (ChatMessage $message) use ($viewer, $search, $in, $senders, $chats): array {
+            /** @var ChatConversation $chat */
+            $chat = $chats->get($message->conversation_id);
+            $sender = $senders->get($message->sender_id);
+            $senderName = $this->senderName($viewer, $message->sender_id, $sender);
+            $person = $in ? $sender : $this->otherPerson($viewer, $chat);
+            $asGroup = ! $in && $chat->isGroup();
+
+            return [
+                'id' => $message->id,
+                'conversation_id' => $message->conversation_id,
+                'title' => $in ? $senderName : ($asGroup ? (string) $chat->title : $this->nameOf($person)),
+                'item' => [
+                    'type' => $asGroup ? ChatConversation::TYPE_GROUP : ChatConversation::TYPE_PRIVATE,
+                    'other_user_id' => $asGroup ? null : $person?->id,
+                    'avatar' => $asGroup ? $this->groupPhoto($chat) : $this->avatarOf($person),
+                ],
+                'prefix' => ! $in && ($asGroup || $message->sender_id === $viewer->id) ? $senderName.':' : '',
+                'text' => $this->excerpt($message, $search),
+                'at' => $message->created_at,
+            ];
+        });
     }
 
     /** How many chats have something unread (muted ones not counted). */
@@ -97,6 +148,25 @@ class ChatDirectory
             ->get()
             ->map(fn (User $u) => ['id' => $u->id, 'name' => $this->nameOf($u), 'avatar' => $this->avatarOf($u)])
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+    }
+
+    /**
+     * The people picked for a group, in the order they were picked.
+     *
+     * @param  list<int>  $userIds
+     * @return Collection<int, array{id: int, name: string, avatar: string}>
+     */
+    public function picked(array $userIds): Collection
+    {
+        $order = array_flip($userIds);
+
+        return User::query()
+            ->whereIn('id', $userIds)
+            ->with('employee')
+            ->get()
+            ->sortBy(fn (User $u): int => $order[$u->id])
+            ->map(fn (User $u) => ['id' => $u->id, 'name' => $this->nameOf($u), 'avatar' => $this->avatarOf($u)])
             ->values();
     }
 
@@ -145,6 +215,15 @@ class ChatDirectory
         return $employee instanceof Employee && $employee->is_active
             ? Employee::avatarUrl($employee->id)
             : asset('images/default-avatar.png');
+    }
+
+    /** A group's photo, its address changing with the photo; null shows the group mark. */
+    public function groupPhoto(ChatConversation $group): ?string
+    {
+        return $group->photo_path === null ? null : route('hr.chat.photo.show', [
+            'conversation' => $group->id,
+            'v' => substr(sha1($group->photo_path), 0, 8),
+        ]);
     }
 
     /** The one-line preview of a message, as the list shows it. */
@@ -222,10 +301,7 @@ class ChatDirectory
     /** @return ChatSummary */
     private function present(User $viewer, ChatConversation $conversation): array
     {
-        $other = $conversation->isPrivate()
-            ? $conversation->participants->first(fn (ChatParticipant $p) => $p->user_id !== $viewer->id)?->user
-            : null;
-
+        $other = $this->otherPerson($viewer, $conversation);
         $last = $conversation->lastMessage;
         $muted = $conversation->getAttribute('viewer_muted_until') !== null && now()->lt($conversation->getAttribute('viewer_muted_until'));
         $conversation->setAttribute('viewer_muted', $muted);
@@ -234,7 +310,7 @@ class ChatDirectory
             'id' => $conversation->id,
             'type' => $conversation->type,
             'title' => $conversation->isGroup() ? (string) $conversation->title : $this->nameOf($other),
-            'avatar' => $conversation->isGroup() ? null : $this->avatarOf($other),
+            'avatar' => $conversation->isGroup() ? $this->groupPhoto($conversation) : $this->avatarOf($other),
             'other_user_id' => $other?->id,
             'other_active' => $other ? (bool) $other->employee?->is_active : true,
             // Shown when the person is not online now (chat.js knows who is).
@@ -248,6 +324,36 @@ class ChatDirectory
             'muted' => $muted,
             'search_text' => mb_strtolower($conversation->isGroup() ? (string) $conversation->title : $this->bothNames($other)),
         ];
+    }
+
+    private function senderName(User $viewer, ?int $senderId, ?User $sender): string
+    {
+        return $senderId === $viewer->id ? __('hr_chat.ui.you') : $this->nameOf($sender);
+    }
+
+    /** The other person in a private chat; null in a group. */
+    private function otherPerson(User $viewer, ChatConversation $conversation): ?User
+    {
+        return $conversation->isPrivate()
+            ? $conversation->participants->first(fn (ChatParticipant $p) => $p->user_id !== $viewer->id)?->user
+            : null;
+    }
+
+    /** The part of a message (or the name of its file) around what was searched for. */
+    private function excerpt(ChatMessage $message, string $search): string
+    {
+        $texts = collect([(string) $message->body, ...$message->attachments->map(fn ($file): string => (string) $file->original_name)])
+            ->map(fn (string $text): string => trim(preg_replace('/\s+/u', ' ', $text) ?? ''))
+            ->filter();
+
+        foreach ($texts as $text) {
+            if ($excerpt = Str::excerpt($text, $search, ['radius' => 40])) {
+                return $excerpt;
+            }
+        }
+
+        // Found by another form of its letters (أ for ا): from its start.
+        return Str::limit((string) $texts->first(), self::PREVIEW_LENGTH);
     }
 
     /** "Lana Abdo لانا عبدو": what a search over a person matches, in both languages. */

@@ -45,6 +45,10 @@ class ChatMessage extends Model
 
     public const EVENT_TITLE_CHANGED = 'title_changed';
 
+    public const EVENT_PHOTO_CHANGED = 'photo_changed';
+
+    public const EVENT_PHOTO_REMOVED = 'photo_removed';
+
     public const EVENT_OWNERSHIP_PASSED = 'ownership_passed';
 
     protected $table = 'messenger_messages';

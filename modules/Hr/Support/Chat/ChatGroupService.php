@@ -2,14 +2,17 @@
 
 namespace Modules\Hr\Support\Chat;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Models\User;
+use Modules\Hr\Events\ChatConversationUpdated;
 use Modules\Hr\Models\ChatConversation;
 use Modules\Hr\Models\ChatMessage;
 use Modules\Hr\Models\ChatParticipant;
+use Throwable;
 
 /**
  * Groups: create, rename, members in and out, administrators and their
@@ -27,6 +30,12 @@ use Modules\Hr\Models\ChatParticipant;
  */
 class ChatGroupService
 {
+    public function __construct(
+        private readonly ChatNotifier $notifier,
+        private readonly ChatFileVault $vault,
+        private readonly ChatThumbnails $thumbnails,
+    ) {}
+
     /** @param list<int> $memberIds user ids, besides the owner */
     public function create(User $owner, string $title, array $memberIds): ChatConversation
     {
@@ -81,6 +90,47 @@ class ChatGroupService
     }
 
     /**
+     * Set the group's photo, or take it off with null. Only a small JPEG made
+     * from the upload is kept, encrypted like every other chat file.
+     */
+    public function setPhoto(User $actor, ChatConversation $group, ?UploadedFile $photo): void
+    {
+        Gate::forUser($actor)->authorize('changeInfo', $group);
+
+        $old = $group->photo_path;
+
+        if ($photo === null && $old === null) {
+            return;
+        }
+
+        $path = null;
+
+        if ($photo !== null) {
+            // The type from the file's own bytes, not what the browser claimed.
+            $bytes = $this->thumbnails->make((string) $photo->getRealPath(), (string) $photo->getMimeType());
+
+            if ($bytes === null) {
+                throw ValidationException::withMessages(['photo' => __('hr_chat.errors.not_a_photo')]);
+            }
+
+            $path = $this->vault->storeContents($bytes)['path'];
+        }
+
+        try {
+            DB::transaction(function () use ($actor, $group, $path) {
+                $group->forceFill(['photo_path' => $path])->save();
+                $this->service($group, $actor, $path === null ? ChatMessage::EVENT_PHOTO_REMOVED : ChatMessage::EVENT_PHOTO_CHANGED);
+            });
+        } catch (Throwable $e) {
+            $this->vault->delete($path);
+
+            throw $e;
+        }
+
+        $this->vault->delete($old);
+    }
+
+    /**
      * Add people (again, if they left). Already-present and inactive people
      * are skipped.
      *
@@ -132,7 +182,7 @@ class ChatGroupService
 
         DB::transaction(function () use ($actor, $group, $member, $target) {
             $member->forceFill([...$this->plainMember(), 'left_at' => now()])->save();
-            $this->service($group, $actor, ChatMessage::EVENT_MEMBER_REMOVED, ['users' => [$target->id]]);
+            $this->service($group, $actor, ChatMessage::EVENT_MEMBER_REMOVED, ['users' => [$target->id]], [$target->id]);
         });
     }
 
@@ -176,6 +226,8 @@ class ChatGroupService
             'promoted_by' => $member->isAdmin() ? $member->promoted_by : $actor->id,
         ])->save();
 
+        $this->notifier->changed($group, null, ChatConversationUpdated::KIND_GROUP, $actor->id);
+
         return $member;
     }
 
@@ -194,6 +246,8 @@ class ChatGroupService
         }
 
         $member->forceFill($this->plainMember())->save();
+
+        $this->notifier->changed($group, null, ChatConversationUpdated::KIND_GROUP, $actor->id);
     }
 
     /** Leave a group. An owner's group passes to the oldest admin, else the oldest member. */
@@ -208,7 +262,7 @@ class ChatGroupService
         DB::transaction(function () use ($user, $group, $member) {
             $wasOwner = $member->isOwner();
             $member->forceFill([...$this->plainMember(), 'left_at' => now()])->save();
-            $this->service($group, $user, ChatMessage::EVENT_MEMBER_LEFT);
+            $this->service($group, $user, ChatMessage::EVENT_MEMBER_LEFT, alsoTell: [$user->id]);
 
             if (! $wasOwner) {
                 return;
@@ -230,7 +284,7 @@ class ChatGroupService
     }
 
     /** The owner can change any admin; another admin only those they promoted. */
-    private function canManageAdmin(User $actor, ChatConversation $group, ChatParticipant $admin): bool
+    public function canManageAdmin(User $actor, ChatConversation $group, ChatParticipant $admin): bool
     {
         $actorMember = $group->participantFor($actor);
 
@@ -294,9 +348,13 @@ class ChatGroupService
     /**
      * A service line in the chat ("Rana added George"), recorded as ids only.
      *
+     * Every current member hears of it at once, and $alsoTell: someone just
+     * removed, whose open chat has to close.
+     *
      * @param  array<string, mixed>  $meta
+     * @param  list<int>  $alsoTell
      */
-    private function service(ChatConversation $group, ?User $actor, string $event, array $meta = []): ChatMessage
+    private function service(ChatConversation $group, ?User $actor, string $event, array $meta = [], array $alsoTell = []): ChatMessage
     {
         $message = ChatMessage::query()->create([
             'conversation_id' => $group->id,
@@ -306,6 +364,8 @@ class ChatGroupService
         ]);
 
         $group->forceFill(['last_message_id' => $message->id, 'last_message_at' => $message->created_at])->save();
+
+        $this->notifier->changed($group, $message->id, ChatConversationUpdated::KIND_GROUP, $actor?->id, $alsoTell);
 
         return $message;
     }

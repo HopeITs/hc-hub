@@ -348,7 +348,7 @@ test('every button is one 32px control height on desktop, so every icon button i
         ->toMatch('/\.dk-field input[^{]*\{[^}]*min-height:var\(--field-h\);[^}]*border:var\(--border-control\) solid[^}]*font-size:var\(--text-body\)/');
 });
 
-test('one global focus ring: an ink token in both themes, never red, and no stylesheet switches the outline off outside the documented cases', function () {
+test('one global focus ring: an ink token in both themes, never red, a thin silver border on fields, and no stylesheet switches the outline off outside the documented cases', function () {
     $css = dirname(__DIR__, 2).'/resources/css/';
     $tokens = file_get_contents($css.'tokens.css');
     [$light, $dark] = explode('.dark {', $tokens, 2);
@@ -362,9 +362,11 @@ test('one global focus ring: an ink token in both themes, never red, and no styl
     $base = file_get_contents($css.'base.css');
 
     expect($base)->toMatch('/^:focus-visible \{\s*outline: 2px solid var\(--color-focus\);\s*outline-offset: 2px;\s*\}/m')
-        ->and($base)->toMatch('/textarea, select\):focus-visible \{\s*outline: none;\s*border-color: var\(--color-focus\);\s*box-shadow: 0 0 0 2px var\(--color-focus-ring\);/');
+        ->and($base)->toMatch('/textarea, select\):focus-visible \{\s*outline: none;\s*border-color: var\(--color-field-focus\);\s*box-shadow: none;/')
+        ->and($base)->toMatch('/\.rules-chip-add\):focus-within \{\s*border-color: var\(--color-field-focus\);\s*box-shadow: none;/')
+        ->and($light)->toMatch('/^\s*--color-field-focus:\s*var\(--color-ink-faint\);$/m');
 
-    // Allowed `outline: none`: the two field rules in base.css (ink border and ring in the same rule, or left to the
+    // Allowed `outline: none`: the two field rules in base.css (a silver border in the same rule, or left to the
     // field box), the page's <main tabindex="-1"> the skip link moves focus to, and two dialog containers that only
     // ever take programmatic focus (tabindex -1 / focus trap).
     $allowed = ['base.css' => 3, 'desk-bell.css' => 1, 'desk-customize.css' => 1];

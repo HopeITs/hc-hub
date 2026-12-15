@@ -5,10 +5,12 @@ namespace Modules\Hr\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Modules\Hr\Models\ChatAttachment;
 use Modules\Hr\Models\ChatConversation;
 use Modules\Hr\Support\Chat\ChatFileVault;
+use Modules\Hr\Support\Chat\ChatGroupService;
 use Modules\Hr\Support\Chat\ChatService;
 use Modules\Hr\Support\Chat\ChatThumbnails;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -87,5 +89,32 @@ class ChatFileController extends Controller
                 flush();
             });
         }, 200, $headers);
+    }
+
+    /** A group's photo, set by whoever may change the group's info (checked by the service). */
+    public function storePhoto(Request $request, ChatConversation $conversation, ChatGroupService $groups): JsonResponse
+    {
+        abort_unless(config('chat.enabled'), 404);
+
+        $request->validate(['photo' => ['required', 'file', 'max:'.(int) config('chat.max_file_kb')]]);
+
+        $groups->setPhoto($request->user(), $conversation, $request->file('photo'));
+
+        return response()->json(['id' => $conversation->id]);
+    }
+
+    public function showPhoto(ChatConversation $conversation, ChatFileVault $vault): Response
+    {
+        abort_unless(config('chat.enabled'), 404);
+
+        Gate::authorize('view', $conversation);
+        abort_if($conversation->photo_path === null, 404);
+
+        return response($vault->read($conversation->photo_path), 200, [
+            'Content-Type' => 'image/jpeg',
+            'X-Content-Type-Options' => 'nosniff',
+            // Its address changes with the photo, so this browser may keep it a while.
+            'Cache-Control' => 'private, max-age=3600',
+        ]);
     }
 }

@@ -12,6 +12,7 @@ use App\Http\Controllers\SwitchViewAsRoleController;
 use App\Http\Controllers\ToggleDeskItemController;
 use App\Http\Controllers\ToggleNavPinController;
 use App\Http\Controllers\UiSheetController;
+use App\Http\Controllers\WaitingCountController;
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,7 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
     Route::get('employees/{employee}/avatar', EmployeeAvatarController::class)->whereNumber('employee')->name('employees.avatar');
     Route::post('tour/seen', MarkTourSeenController::class)->middleware('throttle:locale')->name('tour.seen');
     Route::post('nav/pins', ToggleNavPinController::class)->middleware('throttle:locale')->name('nav.pins.toggle');
+    Route::get('nav/waiting', WaitingCountController::class)->name('nav.waiting');
     Route::post('view-as-role', SwitchViewAsRoleController::class)->middleware('throttle:locale')->name('view-as-role.update');
     Route::post('desk/items', ToggleDeskItemController::class)->middleware('throttle:desk')->name('desk.items.toggle');
 

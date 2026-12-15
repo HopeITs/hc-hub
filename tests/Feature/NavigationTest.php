@@ -5,6 +5,7 @@ use App\Support\Desk\PageCards;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Features;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\DonorReport;
@@ -350,11 +351,28 @@ test('the sidebar folds each area into its heading, as hc-hr does, and keeps the
         ->get(route('projects.index'))
         ->assertDontSee('data-side-group-toggle="projects_delivery"', false)
         ->assertSee('data-nav-area="projects_delivery"', false)
-        ->assertSee('data-side-group-toggle="administration"', false)
+        ->assertSee('data-side-group-toggle="funding_finance"', false)
         ->assertDontSee('data-side-group-toggle="my-space"', false)
         ->assertSee('x-data="{ open: $store.hcNav.isOpen(', false)
         ->assertSee('data-side-link="projects.index"', false)
         ->assertSee('x-bind:class="{ \'sidebar-rail\': rail() }"', false);
+});
+
+test('settings is a button at the sidebar\'s foot that opens its pages in a menu, and only for someone who has any', function () {
+    $html = $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('projects.index'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('data-nav-area="administration"');
+    expect(Str::between($html, 'id="side-settings-menu"', 'data-side-scrim'))
+        ->toContain('data-side-link="admin.users.index"')
+        ->toContain('data-side-link="activity.index"')
+        ->not->toContain('data-side-link="projects.index"');
+
+    $plain = User::factory()->withoutEmployee()->create();
+    $offersSettings = collect(app(Destinations::class)->sidebarFor($plain))->flatMap(fn (array $group): array => $group['items'])
+        ->contains(fn (array $item): bool => str_starts_with($item['route'], 'admin.') || $item['route'] === 'hr.feedback.index');
+
+    expect($offersSettings)->toBeFalse();
+    $this->actingAs($plain)->get(route('dashboard'))->assertOk()->assertDontSee('data-side-settings', false);
 });
 
 test('the sidebar redraws its unread badges when the bell announces new counts', function () {

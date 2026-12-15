@@ -2,12 +2,17 @@
 
 use Modules\Core\Models\User;
 
-test('the login page uses the shared field, a language switch, a busy submit and the forgot-password link', function () {
+test('the login page follows hc-hr: the Hub wordmark over a wide card, no language switch, its notice in a footer', function () {
     $html = $this->get(route('login'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('form-box-input')
-        ->toContain('data-test="auth-locale-toggle"')
+        ->toContain('logo-hub.png')
+        ->toContain('login-title')
+        ->toContain('class="login-check"')
+        ->toContain('name="remember"')
+        ->toContain('<footer')
+        ->not->toContain('data-test="auth-locale-toggle"')
         ->toContain('data-test="login-forgot-password"')
         ->toContain('data-test="toggle-password"')
         ->toContain('x-bind:disabled="busy"')
@@ -57,8 +62,8 @@ test('the password reset pages read right to left in arabic', function () {
         ->assertSee(__('authentication.send_reset_link', [], 'ar'));
 });
 
-test('the login language buttons grow to the control height on touch and read in the dark muted ink', function () {
-    $html = $this->get(route('login'))->assertOk()->getContent();
+test('the language buttons of the other sign-in pages grow to the control height on touch and read in the dark muted ink', function () {
+    $html = $this->get(route('password.request'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('pointer-coarse:min-h-11')

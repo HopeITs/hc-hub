@@ -32,6 +32,14 @@ final class HrAssistant
     }
 
     /**
+     * Whether this person may ask: staff and administrators, while a provider is configured.
+     */
+    public function isAvailableTo(User $user): bool
+    {
+        return $this->isAvailable() && ($user->employee_id !== null || $user->isAdministrator());
+    }
+
+    /**
      * Queue a question and return the key its answer arrives under.
      */
     public function ask(User $user, string $question): string

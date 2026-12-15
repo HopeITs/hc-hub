@@ -1534,8 +1534,7 @@
     }
 
     .form-file-zone:focus-within {
-        outline: 2px solid var(--color-focus);
-        outline-offset: 2px;
+        border-color: var(--color-field-focus);
     }
 
     .form-file[data-invalid] .form-file-zone {

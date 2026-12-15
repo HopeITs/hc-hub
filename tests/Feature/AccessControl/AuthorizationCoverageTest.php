@@ -56,6 +56,7 @@ function authorizationCoverageExemptions(): array
         'modules/Hr/resources/views/pages/news/⚡index.blade.php:restore' => 'change() runs Gate::authorize(\'update\', $news) before ChangeNewsState::restore(), like publish and archive.',
         'modules/Hr/resources/views/pages/recruitment/indicators/⚡evaluation-catalogue.blade.php:save' => 'requirePermission() aborts 403 unless the active role holds recruitment-indicators.manage, before anything is saved.',
         'modules/Hr/resources/views/pages/recruitment/indicators/⚡rules.blade.php:save' => 'requirePermission() aborts 403 unless the active role holds recruitment-indicators.manage, before anything is saved.',
+        'modules/Hr/Livewire/Chat/NewGroup.php:create' => 'Every signed-in employee may start a chat group (routes/chat.php); the signed-in user becomes its owner and only active users are added.',
     ];
 }
 

@@ -100,6 +100,41 @@
             opacity: 1;
         }
     }
+
+    /*
+     * A count in the sidebar: a 15px red circle that widens into a capsule from two digits. The digits' line is
+     * trimmed to their own height (text-box), so the box centres the ink itself and not the font's uneven
+     * ascent and descent.
+     */
+    .side-count {
+        display: inline-block;
+        flex: none;
+        box-sizing: border-box;
+        margin-inline-start: 5px;
+        min-width: 15px;
+        height: 15px;
+        padding-inline: 3px;
+        border-radius: var(--radius-round);
+        background-color: var(--color-primary);
+        color: var(--color-on-brand);
+        /* 10% under the caption size, asked for by the owner: a full caption digit fills the circle. */
+        font-size: calc(var(--text-caption) * 0.9);
+        font-weight: 700;
+        line-height: 15px;
+        letter-spacing: normal;
+        text-align: center;
+        text-transform: none;
+        white-space: nowrap;
+        align-content: center;
+        text-box: trim-both cap alphabetic;
+    }
+}
+
+/* A count always follows its words by 5px (.side-count's margin), never at the row's far end: the name before it
+   stops stretching. Unlayered, so it beats the name's own flex-1. */
+.nav-fade:has(+ .side-count) {
+    flex: 0 1 auto;
+    min-width: 0;
 }
 
 /* Unlayered on purpose, as in hc-hr (resources/css/app.css there): the rail turns each link
@@ -171,6 +206,31 @@
         top: 0;
         inset-inline-end: 0;
         margin-inline-start: 0;
+    }
+
+    /* While the Settings menu is open, the whole column stands over the chat dock, which the menu reaches into. */
+    .dk-side:has([data-side-settings-toggle][aria-expanded='true']) {
+        z-index: 70;
+    }
+
+    /* The Settings menu opens beside the rail with room for its names, so its rows are the full ones. */
+    .sidebar-rail .side-menu .nav-link {
+        width: 100%;
+        min-height: 2.25rem;
+    }
+
+    .sidebar-rail .side-menu .nav-fade {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .sidebar-rail .side-menu .nav-badge {
+        position: static;
+        margin-inline-start: 5px;
+    }
+
+    .sidebar-rail .side-menu .nav-star {
+        display: grid;
     }
 }
 

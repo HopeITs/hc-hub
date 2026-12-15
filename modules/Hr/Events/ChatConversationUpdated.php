@@ -27,6 +27,9 @@ class ChatConversationUpdated implements ShouldBroadcastNow
 
     public const KIND_READ = 'read';
 
+    /** A group's name, photo, members or admins changed. */
+    public const KIND_GROUP = 'group';
+
     /** @param list<int> $userIds */
     public function __construct(
         public readonly array $userIds,

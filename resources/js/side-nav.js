@@ -26,6 +26,26 @@ const desktop = () => window.matchMedia('(min-width: 900px)').matches;
 /* hc-hr's --sidebar-duration (resources/css/sidebar.css), plus a frame so the column has settled. */
 const SlideMs = 580;
 
+/** A count drawn as the server draws it (components/desk/side-nav): beside the label, on the icon's corner on the rail. */
+function showCount(host, count, extra = '') {
+    let badge = host.querySelector(':scope > [data-side-badge]');
+
+    if (count <= 0) {
+        badge?.remove();
+
+        return;
+    }
+
+    if (! badge) {
+        badge = document.createElement('span');
+        badge.className = `side-count ${extra}`.trim();
+        badge.setAttribute('data-side-badge', '');
+        host.append(badge);
+    }
+
+    badge.textContent = count > 99 ? '99+' : String(count);
+}
+
 function closeMobile() {
     document.documentElement.classList.remove('dk-nav-mobile');
 }
@@ -115,6 +135,32 @@ document.addEventListener('alpine:init', () => {
             } catch {
                 // Storage may be refused; the rail then starts at the top.
             }
+
+            this.countWaiting();
+        },
+
+        /** The Dashboard's number, counted after the page has opened when the one it came with is old. */
+        async countWaiting() {
+            if (! config.waitingUrl) {
+                return;
+            }
+
+            try {
+                const response = await fetch(config.waitingUrl, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+
+                if (! response.ok) {
+                    return;
+                }
+
+                const { count, label } = await response.json();
+
+                this.$root.querySelectorAll('[data-side-link="dashboard"]').forEach((link) => {
+                    showCount(link, count, 'nav-badge');
+                    link.querySelector('[data-side-badge]')?.setAttribute('aria-label', label);
+                });
+            } catch {
+                // Offline, or the page was left: the last number stays.
+            }
         },
 
         remember() {
@@ -168,33 +214,14 @@ document.addEventListener('alpine:init', () => {
          * since the sidebar itself is only rendered once per page.
          */
         syncCounts(modules) {
-            const label = (count) => (count > 99 ? '99+' : String(count));
             // A link may count several modules ("reports,monthly-reports,donor-reports").
             const countOf = (module) => String(module ?? '')
                 .split(',')
                 .filter(Boolean)
                 .reduce((sum, one) => sum + Number(modules[one] ?? 0), 0);
-            const show = (host, count, before = null) => {
-                let badge = host.querySelector(':scope > [data-side-badge]');
 
-                if (count <= 0) {
-                    badge?.remove();
-
-                    return;
-                }
-
-                if (! badge) {
-                    badge = document.createElement('span');
-                    badge.className = 'dk-side-badge dk-num';
-                    badge.setAttribute('data-side-badge', '');
-                    host.insertBefore(badge, before);
-                }
-
-                badge.textContent = label(count);
-            };
-
-            this.$root.querySelectorAll('a[data-side-module]').forEach((link) => {
-                show(link, countOf(link.dataset.sideModule));
+            this.$root.querySelectorAll('[data-side-module]').forEach((link) => {
+                showCount(link, countOf(link.dataset.sideModule), 'nav-badge');
             });
 
             this.$root.querySelectorAll('[data-side-group-modules]').forEach((toggle) => {
@@ -203,7 +230,7 @@ document.addEventListener('alpine:init', () => {
                     .filter(Boolean)
                     .reduce((sum, module) => sum + countOf(module), 0);
 
-                show(toggle, total, toggle.querySelector('.dk-side-gchev'));
+                showCount(toggle.querySelector('span') ?? toggle, total);
             });
 
             Object.values(this.pages).forEach((page) => {

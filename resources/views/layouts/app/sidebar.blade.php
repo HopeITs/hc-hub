@@ -83,6 +83,10 @@
             @persist('chat-dock')
                 <livewire:hr.chat.dock />
             @endpersist
+            {{-- "Forward to…", outside the dock: the dock is hidden on the full chat page. --}}
+            @persist('chat-forward')
+                <livewire:hr.chat.forward />
+            @endpersist
         @endif
 
         @if ($showsInbox && ! $inTab)
@@ -101,7 +105,7 @@
                 <livewire:hr::message-templates.announcements />
             @endcan
 
-            {{-- The floating assistant (hc-hr's widget), persisted so an open panel survives wire:navigate. --}}
+            {{-- The assistant's panel (hc-hr's widget), opened from the sidebar, persisted so an open panel survives wire:navigate. --}}
             @persist('assistant-widget')
                 <x-hr::assistant.widget />
             @endpersist

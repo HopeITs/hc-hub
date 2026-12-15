@@ -85,10 +85,19 @@ test('Add has nothing left to offer once every tile the viewer may have is on th
         ->and(array_column($layout, 'key'))->toEqualCanonicalizing(array_keys(app(Panels::class)->availableTo($user)));
 });
 
-test('desk pages keep the copyright footer', function () {
+test('the copyright sentence shows on the login page only', function () {
+    $notice = __('authentication.copyright_notice', ['year' => now()->year]);
+
+    $this->get(route('login'))->assertOk()->assertSeeText($notice);
+    $this->get(route('password.request'))->assertOk()->assertDontSeeText($notice);
+    $this->get('/no-such-page')->assertNotFound()->assertDontSeeText($notice);
+
+    // Desk pages keep the closing line the chat bar rests on, without the sentence.
     $this->actingAs(User::factory()->role('General Manager')->create())
         ->get(route('projects.index'))
-        ->assertSeeText(__('authentication.copyright_notice', ['year' => now()->year]));
+        ->assertOk()
+        ->assertSee('data-desk-footer', false)
+        ->assertDontSeeText($notice);
 });
 
 test('an empty portfolio renders the empty lines of the work panels', function () {

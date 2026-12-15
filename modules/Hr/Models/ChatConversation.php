@@ -20,6 +20,7 @@ use Modules\Core\Models\User;
  * @property int $id
  * @property string $type
  * @property string|null $title
+ * @property string|null $photo_path
  * @property int|null $owner_id
  * @property string|null $direct_key
  * @property int|null $last_message_id
@@ -36,7 +37,7 @@ class ChatConversation extends Model
     // chat_* tables in some databases.
     protected $table = 'messenger_conversations';
 
-    protected $fillable = ['type', 'title', 'owner_id', 'direct_key', 'last_message_id', 'last_message_at'];
+    protected $fillable = ['type', 'title', 'photo_path', 'owner_id', 'direct_key', 'last_message_id', 'last_message_at'];
 
     protected $casts = [
         'last_message_at' => 'datetime',

@@ -48,7 +48,24 @@
     font-display: swap;
 }
 
+/*
+ * Somar Sans for the chat composer. A browser draws the text caret as tall as
+ * the font's own ascent + descent (1.126 + 0.5 em here, 23px at 14px text), so
+ * this face states 70% of them. The letters, their size and their baseline
+ * stay the same.
+ */
+@font-face {
+    font-family: 'Somar Sans Composer';
+    src: url('../fonts/somar-sans/SomarSans-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    ascent-override: 88.2%;
+    descent-override: 25.6%;
+}
+
 @theme {
+    --font-composer: 'Somar Sans Composer', var(--font-sans);
     --font-sans: 'Somar Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-primary: #be1f24;
@@ -237,9 +254,11 @@
     --text-caption--letter-spacing: 0.01em;
     --color-heading: var(--color-grey-ink);
 
-    /* Keyboard focus: one ink ring everywhere, never brand red (base.css). The ring token is the field ring, solid ink (>=3:1 on both grounds). */
+    /* Keyboard focus: one ink ring on every control, never brand red (base.css). The ring token is the same ring drawn as a shadow. */
     --color-focus: var(--color-heading);
     --color-focus-ring: var(--color-focus);
+    /* A field being typed in: its own border turns silver and stays as thin as it was (user, 2026-12-15); >=3:1 in both themes. */
+    --color-field-focus: var(--color-ink-faint);
 
     /* Tracking Desk: figures stay in Somar Sans with tabular-nums (no mono face), per the approved font set. */
 

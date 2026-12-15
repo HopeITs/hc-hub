@@ -73,18 +73,21 @@
         @endif
 
         @if ($isViewable)
-            <x-button :loading="false"
+            {{-- hc-hr's eye: crossed while the password is hidden, open once it shows. --}}
+            <button
                 type="button"
-                variant="ghost"
-                size="icon"
-                :label="__('Toggle password visibility')"
+                class="-me-3 flex w-11 shrink-0 cursor-pointer items-center justify-center self-stretch text-ink-3 hover:text-ink-2"
+                aria-label="{{ __('Toggle password visibility') }}"
+                aria-controls="{{ $id }}"
                 x-on:click="shown = ! shown"
                 x-bind:aria-pressed="shown.toString()"
                 data-test="toggle-password"
             >
-                <flux:icon.eye variant="micro" class="size-4" x-show="! shown" />
-                <flux:icon.eye-slash variant="micro" class="size-4" x-show="shown" x-cloak />
-            </x-button>
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path x-show="! shown" d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.5A9.5 9.5 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.8 3.9M6.2 6.9A13 13 0 0 0 2.5 12c1 2.5 4.5 7 9.5 7a9.6 9.6 0 0 0 4.4-1.1" />
+                    <path x-show="shown" x-cloak d="M2.5 12c1-2.5 4.5-7 9.5-7s8.5 4.5 9.5 7c-1 2.5-4.5 7-9.5 7s-8.5-4.5-9.5-7zM15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0z" />
+                </svg>
+            </button>
         @endif
 
         @if ($isSearch && $clearable)

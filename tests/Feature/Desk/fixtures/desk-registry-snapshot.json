@@ -476,7 +476,7 @@
             "route": "hr.leave.index",
             "label": "My leaves",
             "icon": "cal",
-            "hero": "nav-tree-palm",
+            "hero": "nav-my-leaves",
             "group": "workspace",
             "module": null
         },
@@ -21553,7 +21553,7 @@
                             "route": "hr.leave.index",
                             "label": "My leaves",
                             "icon": "cal",
-                            "hero": "nav-tree-palm",
+                            "hero": "nav-my-leaves",
                             "group": "workspace",
                             "module": null
                         },
@@ -22501,7 +22501,7 @@
                     "route": "hr.leave.index",
                     "label": "My leaves",
                     "icon": "cal",
-                    "hero": "nav-tree-palm",
+                    "hero": "nav-my-leaves",
                     "group": "workspace",
                     "module": null
                 },
@@ -23957,7 +23957,7 @@
                         "id": "g-hr-leave",
                         "title": "My leaves",
                         "description": "A button that opens My leaves.",
-                        "icon": "nav-tree-palm",
+                        "icon": "nav-my-leaves",
                         "size": "S",
                         "register": "hr.leave.index",
                         "kind": "page"
@@ -25611,7 +25611,7 @@
                     "key": "hr-leave",
                     "kind": "page",
                     "label": "My leaves",
-                    "icon": "nav-tree-palm",
+                    "icon": "nav-my-leaves",
                     "route": "hr.leave.index",
                     "href": "{APP_URL}/hr/leaves"
                 },
@@ -25831,7 +25831,7 @@
                             "route": "hr.leave.index",
                             "label": "My leaves",
                             "icon": "cal",
-                            "hero": "nav-tree-palm",
+                            "hero": "nav-my-leaves",
                             "group": "workspace",
                             "module": null
                         },
@@ -26343,7 +26343,7 @@
                     "route": "hr.leave.index",
                     "label": "My leaves",
                     "icon": "cal",
-                    "hero": "nav-tree-palm",
+                    "hero": "nav-my-leaves",
                     "group": "workspace",
                     "module": null
                 },
@@ -27001,7 +27001,7 @@
                         "id": "g-hr-leave",
                         "title": "My leaves",
                         "description": "A button that opens My leaves.",
-                        "icon": "nav-tree-palm",
+                        "icon": "nav-my-leaves",
                         "size": "S",
                         "register": "hr.leave.index",
                         "kind": "page"
@@ -27886,7 +27886,7 @@
                     "key": "hr-leave",
                     "kind": "page",
                     "label": "My leaves",
-                    "icon": "nav-tree-palm",
+                    "icon": "nav-my-leaves",
                     "route": "hr.leave.index",
                     "href": "{APP_URL}/hr/leaves"
                 },
@@ -30757,7 +30757,7 @@
                             "route": "hr.leave.index",
                             "label": "My leaves",
                             "icon": "cal",
-                            "hero": "nav-tree-palm",
+                            "hero": "nav-my-leaves",
                             "group": "workspace",
                             "module": null
                         },
@@ -30888,7 +30888,7 @@
                     "route": "hr.leave.index",
                     "label": "My leaves",
                     "icon": "cal",
-                    "hero": "nav-tree-palm",
+                    "hero": "nav-my-leaves",
                     "group": "workspace",
                     "module": null
                 },
@@ -31205,7 +31205,7 @@
                         "id": "g-hr-leave",
                         "title": "My leaves",
                         "description": "A button that opens My leaves.",
-                        "icon": "nav-tree-palm",
+                        "icon": "nav-my-leaves",
                         "size": "S",
                         "register": "hr.leave.index",
                         "kind": "page"
@@ -31778,7 +31778,7 @@
                     "key": "hr-leave",
                     "kind": "page",
                     "label": "My leaves",
-                    "icon": "nav-tree-palm",
+                    "icon": "nav-my-leaves",
                     "route": "hr.leave.index",
                     "href": "{APP_URL}/hr/leaves"
                 },

@@ -27,6 +27,153 @@ document.addEventListener('click', (event) => {
     window.Livewire?.dispatch('chat-start', { employeeId: Number(button.dataset.chatWith) });
 }, true);
 
+/**
+ * Where a menu opens: under its button, or at the pointer. Downwards in the
+ * top half of the screen and upwards in the bottom half, so it fits whatever
+ * it offers without being measured (x-show reveals its items only after).
+ */
+function menuPlace(button, point, width) {
+    const rect = button?.getBoundingClientRect();
+    const x = rect ? rect.left : point.clientX;
+    const up = (rect ? rect.top : point.clientY) > window.innerHeight / 2;
+    const top = rect ? rect.bottom + 4 : point.clientY;
+    const bottom = window.innerHeight - (rect ? rect.top - 4 : point.clientY);
+
+    return {
+        // 8px clear of either side.
+        left: `clamp(8px, ${x}px, calc(100vw - ${width} - 8px))`,
+        top: up ? 'auto' : `${top}px`,
+        bottom: up ? `${bottom}px` : 'auto',
+    };
+}
+
+// ---- notifications on the device (Web Push, PushChatMessage) -------------
+
+// One was clicked while the site is open: the chat opens where one is (on the
+// dock, or on the full page) instead of loading the full page.
+window.addEventListener('hc-notification-open', (event) => {
+    const url = new URL(event.detail.url, window.location.origin);
+    const conversationId = Number(url.searchParams.get('c'));
+
+    if (url.pathname.endsWith('/hr/chat') && conversationId && document.querySelector('[data-testid="chat-dock"]')) {
+        event.preventDefault();
+        window.Livewire.dispatch('chat-open', { conversationId });
+    }
+});
+
+/** Read here: its notification on this device is done with. */
+async function clearNotification(conversationId) {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    const shown = (await registration?.getNotifications({ tag: `hchub-chat-${conversationId}` })) ?? [];
+
+    shown.forEach((notification) => notification.close());
+}
+
+// ---- a phone's keyboard --------------------------------------------------
+//
+// On a phone a chat fills the screen, and the keyboard covers the bottom of
+// it without resizing the page. The part still visible is kept in
+// --chat-top and --chat-height, so the composer stays above the keyboard.
+
+const viewport = window.visualViewport;
+
+function fitViewport() {
+    const style = document.documentElement.style;
+
+    // Zoomed in by hand: the visible part is a detail, not the screen.
+    if (viewport.scale > 1.01) {
+        style.removeProperty('--chat-top');
+        style.removeProperty('--chat-height');
+    } else {
+        style.setProperty('--chat-top', `${viewport.offsetTop}px`);
+        style.setProperty('--chat-height', `${viewport.height}px`);
+    }
+
+    window.dispatchEvent(new Event('chat-viewport'));
+}
+
+if (viewport) {
+    viewport.addEventListener('resize', fitViewport);
+    viewport.addEventListener('scroll', fitViewport);
+    fitViewport();
+}
+
+// ---- a chat's options (pin, mute, search) --------------------------------
+//
+// Any [data-chat-options] (a row of the chats list, an open chat's header):
+// its ⋮ button, a right-click, or a long press on a phone. The dock holds the
+// menu (chat/partials/chat-options), also while it is hidden on the full page.
+
+function openChatOptions(host, button, point) {
+    try {
+        window.dispatchEvent(new CustomEvent('chat-options', {
+            detail: { ...JSON.parse(host.dataset.chatOptions), ...menuPlace(button, point, '14rem') },
+        }));
+    } catch {
+        // No readable options: no menu.
+    }
+}
+
+const optionsHost = (event) => (event.target instanceof Element ? event.target.closest('[data-chat-options]') : null);
+
+document.addEventListener('click', (event) => {
+    const host = optionsHost(event);
+    const button = host && event.target.closest('[data-chat-options-button]');
+
+    if (button) {
+        // Stopped, or the menu would take this same click for one outside it.
+        event.stopPropagation();
+        openChatOptions(host, button, event);
+    }
+}, true);
+
+document.addEventListener('contextmenu', (event) => {
+    const host = optionsHost(event);
+
+    if (host) {
+        event.preventDefault();
+        openChatOptions(host, null, event);
+    }
+});
+
+let optionsPress = null;
+let optionsPressed = false;
+
+document.addEventListener('touchstart', (event) => {
+    const host = optionsHost(event);
+    clearTimeout(optionsPress);
+    optionsPressed = false;
+
+    if (host && event.touches.length === 1) {
+        const { clientX, clientY } = event.touches[0];
+
+        optionsPress = setTimeout(() => {
+            optionsPressed = true;
+            openChatOptions(host, null, { clientX, clientY });
+        }, 500);
+    }
+}, { passive: true });
+document.addEventListener('touchmove', () => clearTimeout(optionsPress), { passive: true });
+document.addEventListener('touchcancel', () => clearTimeout(optionsPress), { passive: true });
+document.addEventListener('touchend', (event) => {
+    clearTimeout(optionsPress);
+
+    // The click that follows a long press would open the chat and close the menu.
+    if (optionsPressed) {
+        event.preventDefault();
+        optionsPressed = false;
+    }
+}, { passive: false });
+
+// A message found by a search: its chat may be open already or be opening
+// now, so the jump waits here for that chat's window to take it.
+let pendingJump = null;
+
+window.addEventListener('chat-jump', (event) => {
+    pendingJump = { ...event.detail, until: Date.now() + 5000 };
+    window.dispatchEvent(new Event('chat-jump-waiting'));
+});
+
 let subscribed = false;
 
 function subscribe() {
@@ -370,9 +517,29 @@ function updateLift() {
     });
 }
 
+/**
+ * The chat "back to the dock" asked to keep open over the next navigation;
+ * every other chat is minimised when the person goes to another page.
+ */
+let keepOpenOnNavigate = 0;
+
 const chatDock = (key) => ({
     // On the full chat page the dock steps aside: the page is the chat.
     onPage: false,
+
+    // The open chat options ({ id, pinned, muted, search, left, top, bottom }), or null.
+    menu: null,
+
+    openOptions(detail) {
+        this.menu = detail;
+        this.$nextTick(() =>
+            setTimeout(() => this.$refs.options?.querySelector('[role="menuitem"]:not([style*="display: none"])')?.focus({ preventScroll: true }), 50),
+        );
+    },
+
+    searchIn(conversationId) {
+        window.dispatchEvent(new CustomEvent('chat-search', { detail: { conversationId } }));
+    },
 
     init() {
         subscribe();
@@ -412,6 +579,17 @@ const chatDock = (key) => ({
         this.checkPage();
         document.addEventListener('livewire:navigated', this.checkPage);
 
+        // Another page: open chats close down to their tabs.
+        this.minimizeOnNavigate = () => {
+            const except = keepOpenOnNavigate;
+            keepOpenOnNavigate = 0;
+
+            if ((this.$wire.tabs || []).some((t) => t.open && t.id !== except)) {
+                this.$wire.minimizeAll(except);
+            }
+        };
+        document.addEventListener('livewire:navigated', this.minimizeOnNavigate);
+
         const saved = readTabs(key);
 
         if (saved.length) {
@@ -432,6 +610,7 @@ const chatDock = (key) => ({
         this.sizeWatch?.disconnect();
         document.removeEventListener('livewire:navigated', this.watchPage);
         document.removeEventListener('livewire:navigated', this.checkPage);
+        document.removeEventListener('livewire:navigated', this.minimizeOnNavigate);
     },
 
     save(tabs) {
@@ -474,6 +653,9 @@ function leaveFullPage(fallbackUrl) {
 
 window.hcChatLeaveFullPage = leaveFullPage;
 
+/** As many messages as one forward carries (Forward::MAX_MESSAGES). */
+const MAX_SELECTED = 100;
+
 const chatWindow = () => ({
     nearBottom: true,
 
@@ -487,8 +669,20 @@ const chatWindow = () => ({
     // The photo shown full size over the page (a URL), or null.
     lightbox: null,
 
+    // The open message menu ({ id, edit, everyone, copy, left, top, bottom }), or null;
+    // and the message whose delete question is showing.
+    menu: null,
+    confirming: null,
+
+    // Selecting messages to forward: on, and the ids picked.
+    selecting: false,
+    selected: [],
+
     init() {
-        this.$nextTick(() => this.toBottom());
+        this.$nextTick(() => {
+            this.toBottom();
+            this.takeJump();
+        });
 
         // New messages keep the view at the bottom, unless the person has
         // scrolled up to read older ones.
@@ -517,6 +711,36 @@ const chatWindow = () => ({
 
         this.markSeen();
         this.$nextTick(() => this.$refs.composer?.focus({ preventScroll: true }));
+
+        // Reply or edit chosen (Window::replyTo / startEdit): the composer, ready.
+        const conversationId = Number(this.$root.closest('[data-chat-conversation]')?.dataset.chatConversation) || 0;
+        this.onComposerFocus = (event) => {
+            if (Number(event.detail?.conversationId) === conversationId) {
+                this.focusComposer();
+            }
+        };
+        window.addEventListener('chat-composer-focus', this.onComposerFocus);
+        this.onSearch = (event) => {
+            if (Number(event.detail?.conversationId) === conversationId && this.onScreen()) {
+                this.$wire.openSearch();
+            }
+        };
+        window.addEventListener('chat-search', this.onSearch);
+        this.takeJump = () => {
+            if (pendingJump?.conversationId !== conversationId || pendingJump.until < Date.now() || !this.onScreen()) {
+                return;
+            }
+
+            const { messageId } = pendingJump;
+            pendingJump = null;
+            setTimeout(() => this.jumpTo(messageId), 100);
+        };
+        window.addEventListener('chat-jump-waiting', this.takeJump);
+        // The keyboard opened under the latest messages: keep them in view.
+        this.keepBottom = () => this.nearBottom && this.toBottom();
+        window.addEventListener('chat-viewport', this.keepBottom);
+        this.closeMenu = () => (this.menu = null);
+        window.addEventListener('resize', this.closeMenu);
     },
 
     destroy() {
@@ -525,24 +749,191 @@ const chatWindow = () => ({
         clearTimeout(this.seenTimer);
         document.removeEventListener('visibilitychange', this.onVisible);
         window.removeEventListener('focus', this.onVisible);
+        window.removeEventListener('chat-composer-focus', this.onComposerFocus);
+        window.removeEventListener('chat-search', this.onSearch);
+        window.removeEventListener('chat-jump-waiting', this.takeJump);
+        window.removeEventListener('chat-viewport', this.keepBottom);
+        window.removeEventListener('resize', this.closeMenu);
+        this.pressCancel();
     },
 
     // Read only what is actually in front of the person: the chat is open
     // here and this browser tab is visible. Batched, so a burst of updates
     // makes one call.
     markSeen() {
-        if (document.visibilityState !== 'visible') {
-            return;
-        }
-
         clearTimeout(this.seenTimer);
-        this.seenTimer = setTimeout(() => this.$wire.seen(), 400);
+        this.seenTimer = setTimeout(() => {
+            if (document.visibilityState === 'visible' && this.onScreen()) {
+                this.$wire.seen();
+                clearNotification(Number(this.$root.closest('[data-chat-conversation]')?.dataset.chatConversation)).catch(() => {});
+            }
+        }, 400);
+    },
+
+    // The dock is hidden on the full chat page, its open chats with it.
+    onScreen() {
+        return this.$root.getClientRects().length > 0;
     },
 
     onScroll() {
         const s = this.$refs.scroller;
 
         this.nearBottom = s.scrollHeight - s.scrollTop - s.clientHeight < 60;
+        this.menu = null;
+    },
+
+    // ---- a message's menu ------------------------------------------------
+
+    // From the ⋮ button (under it), a right-click or a long press (at the
+    // pointer). What it offers comes from the row; the server checks again.
+    openMenu(event) {
+        const row = event.target.closest('[data-chat-message-id]');
+
+        if (!row || this.selecting) {
+            return;
+        }
+
+        let info = {};
+
+        try {
+            info = JSON.parse(row.dataset.chatMenu || '{}');
+        } catch {
+            return;
+        }
+
+        const button = event.type === 'click' ? event.currentTarget : null;
+
+        this.menu = { ...info, ...menuPlace(button, event, '11rem') };
+
+        this.$nextTick(() =>
+            setTimeout(() => this.$refs.menu?.querySelector('[role="menuitem"]:not([style*="display: none"])')?.focus({ preventScroll: true }), 50),
+        );
+    },
+
+    // A long press on a touch screen. Where the browser sends contextmenu
+    // for it too, the same menu just opens once more in the same place.
+    pressStart(event) {
+        this.pressCancel();
+
+        if (event.touches.length !== 1 || this.selecting) {
+            return;
+        }
+
+        const { target } = event;
+        const { clientX, clientY } = event.touches[0];
+
+        this.pressed = false;
+        this.pressTimer = setTimeout(() => {
+            this.pressed = true;
+            this.openMenu({ type: 'press', target, clientX, clientY });
+        }, 500);
+    },
+
+    pressCancel() {
+        clearTimeout(this.pressTimer);
+    },
+
+    // The click that follows a long press would close the menu (or open the photo).
+    pressEnd(event) {
+        this.pressCancel();
+
+        if (this.pressed) {
+            event.preventDefault();
+            this.pressed = false;
+        }
+    },
+
+    // ---- selecting and forwarding ------------------------------------------
+
+    startSelecting(id) {
+        this.selected = [id];
+        this.selecting = true;
+    },
+
+    stopSelecting() {
+        this.selecting = false;
+        this.selected = [];
+    },
+
+    isSelected(id) {
+        return this.selected.includes(id);
+    },
+
+    // While selecting, a click on a message picks it and does nothing else
+    // (no photo, no download, no jump to a quote).
+    selectClick(event) {
+        if (!this.selecting) {
+            return;
+        }
+
+        event.stopPropagation();
+
+        const id = Number(event.currentTarget.dataset.chatMessageId);
+        const full = !this.isSelected(id) && this.selected.length >= MAX_SELECTED;
+
+        // Its own checkbox turns by itself; undoing that here would leave it wrong.
+        if (full || !event.target.matches('input[type="checkbox"]')) {
+            event.preventDefault();
+        }
+
+        if (!full) {
+            this.selected = this.isSelected(id) ? this.selected.filter((x) => x !== id) : [...this.selected, id];
+        }
+    },
+
+    // "Forward to…" (Modules\Hr\Livewire\Chat\Forward, once in the layout).
+    forward(ids) {
+        window.Livewire.dispatch('chat-forward', { messageIds: [...ids] });
+        this.stopSelecting();
+    },
+
+    copyText(id) {
+        const text = this.$refs.scroller?.querySelector(`[data-chat-message-id="${id}"] [data-chat-text]`)?.innerText ?? '';
+
+        if (text) {
+            navigator.clipboard?.writeText(text).catch(() => {});
+        }
+    },
+
+    // Go to a message (a reply's quote, the reply/edit bar), loading older
+    // history first if it is further back, and mark it for a moment.
+    async jumpTo(id) {
+        const find = () => this.$refs.scroller?.querySelector(`[data-chat-message-id="${id}"]`);
+        let row = find();
+
+        if (!row) {
+            this.nearBottom = false;
+            await this.$wire.showMessage(id);
+            await new Promise((resolve) => this.$nextTick(resolve));
+            row = find();
+        }
+
+        if (!row) {
+            return;
+        }
+
+        this.nearBottom = false;
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+
+        const bubble = row.querySelector('[data-chat-bubble]');
+        bubble?.toggleAttribute('data-chat-found', true);
+        setTimeout(() => bubble?.removeAttribute('data-chat-found'), 1400);
+    },
+
+    // After Livewire has put the draft in (edit) or the bar above (reply).
+    focusComposer() {
+        setTimeout(() => {
+            const c = this.$refs.composer;
+
+            if (!c) {
+                return;
+            }
+
+            c.focus({ preventScroll: true });
+            c.style.height = 'auto';
+            c.style.height = `${Math.min(c.scrollHeight, 120)}px`;
+            c.setSelectionRange(c.value.length, c.value.length);
+        }, 0);
     },
 
     toBottom() {
@@ -577,6 +968,7 @@ const chatWindow = () => ({
     // mounted (hidden) on the full page, so it opens the tab and keeps it
     // across the navigation back.
     backToDock(conversationId, fallbackUrl) {
+        keepOpenOnNavigate = conversationId;
         window.Livewire.dispatch('chat-open', { conversationId });
         leaveFullPage(fallbackUrl);
     },
@@ -584,8 +976,26 @@ const chatWindow = () => ({
     // Desktop: Enter sends, Shift+Enter is a new line, never while an IME is
     // composing. Phone width: Enter is a new line and the send button sends
     // (a phone keyboard has no Shift+Enter; the button shows only there).
+    //
+    // Escape leaves an edit or a reply. Up arrow in an empty composer edits
+    // one's latest message (desktop).
     keydown(event) {
+        if (event.key === 'Escape' && (this.$wire.editingId || this.$wire.replyToId)) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.$wire.editingId ? this.$wire.cancelEdit() : this.$wire.cancelReply();
+
+            return;
+        }
+
         if (window.matchMedia('(max-width: 767px)').matches) {
+            return;
+        }
+
+        if (event.key === 'ArrowUp' && event.target.value === '' && !this.files.length && !this.$wire.editingId) {
+            event.preventDefault();
+            this.$wire.editLast();
+
             return;
         }
 
@@ -597,6 +1007,13 @@ const chatWindow = () => ({
 
     submit() {
         if (this.uploading) {
+            return;
+        }
+
+        // Editing changes the text only (a photo's caption may become empty).
+        if (this.$wire.editingId) {
+            this.$wire.send();
+
             return;
         }
 
@@ -623,7 +1040,7 @@ const chatWindow = () => ({
     addFiles(list) {
         const form = this.form();
 
-        if (!form || !list) {
+        if (!form || !list || this.$wire.editingId) {
             return;
         }
 
@@ -680,6 +1097,11 @@ const chatWindow = () => ({
         const data = new FormData();
 
         data.append('body', this.$refs.composer?.value ?? '');
+
+        if (this.$wire.replyToId) {
+            data.append('reply_to', this.$wire.replyToId);
+        }
+
         this.files.forEach((item) => data.append('files[]', item.file, item.name));
 
         this.uploading = true;
@@ -710,7 +1132,7 @@ const chatWindow = () => ({
                 }
 
                 this.$wire.set('draft', '', false);
-                this.$wire.$refresh();
+                this.$wire.cancelReply();
 
                 return;
             }
@@ -734,6 +1156,96 @@ const chatWindow = () => ({
     },
 });
 
+/**
+ * A group's photo, chosen here and sent to the chat's own endpoint (encrypted
+ * on arrival, like chat files): right away for a group there is, or once a new
+ * group has been created.
+ */
+const chatGroupPhoto = () => ({
+    file: null,
+    preview: null,
+    busy: false,
+    error: '',
+
+    choose(file) {
+        if (this.preview) {
+            URL.revokeObjectURL(this.preview);
+        }
+
+        this.file = file ?? null;
+        this.preview = file ? URL.createObjectURL(file) : null;
+    },
+
+    async createGroup() {
+        if (this.busy) {
+            return;
+        }
+
+        this.busy = true;
+
+        try {
+            const id = await this.$wire.create();
+
+            if (id && this.file) {
+                // This panel is gone by now: a refusal is said in a toast.
+                const problem = await sendGroupPhoto(id, this.file);
+
+                if (problem) {
+                    window.Flux?.toast({ variant: 'danger', text: problem });
+                }
+            }
+        } finally {
+            this.busy = false;
+        }
+    },
+
+    async replace(id, file) {
+        if (!file || this.busy) {
+            return;
+        }
+
+        this.busy = true;
+        this.error = await sendGroupPhoto(id, file);
+        this.busy = false;
+    },
+
+    destroy() {
+        if (this.preview) {
+            URL.revokeObjectURL(this.preview);
+        }
+    },
+});
+
+/** Sends the photo; what went wrong, or '' when it is in place. */
+async function sendGroupPhoto(conversationId, file) {
+    const failed = window.hcChatText?.uploadFailed || 'Error';
+    const data = new FormData();
+    data.append('photo', file);
+
+    try {
+        const response = await fetch((window.hcChatText?.photoUrl ?? '').replace(':id', conversationId), {
+            method: 'POST',
+            body: data,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                Accept: 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+
+            return Object.values(body.errors ?? {}).flat()[0] ?? failed;
+        }
+    } catch {
+        return failed;
+    }
+
+    window.Livewire?.dispatch('chat-updated', { conversationId, kind: 'group', by: 0 });
+
+    return '';
+}
+
 function sizeLabel(bytes) {
     if (bytes < 1024) {
         return `${bytes} B`;
@@ -750,6 +1262,7 @@ if (typeof window !== 'undefined') {
     const register = () => {
         window.Alpine.data('chatDock', chatDock);
         window.Alpine.data('chatWindow', chatWindow);
+        window.Alpine.data('chatGroupPhoto', chatGroupPhoto);
     };
 
     // On a full load Alpine is there but not started; after wire:navigate it is running.
