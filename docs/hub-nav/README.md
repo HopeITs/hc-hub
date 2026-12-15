@@ -2,7 +2,7 @@
 
 Where it comes from: the HR navigation brief (`docs/hub-unification/08-navigation-paths.md` §4), reviewed with the
 product owner on 2026-12-15. What was decided is in [`decisions.md`](decisions.md). Policies in the sidebar (D11) is
-already done (PR #3).
+already done (PR #3). N08–N11 come from the same day's review of the pages that share a name on both sides (D18–D21).
 
 Run a task with `/hub-nav NNN [slice]`. The command loads `docs/lifecycle/AGENT.md`, then [`AGENT.md`](AGENT.md)
 (addendum), [`decisions.md`](decisions.md), `docs/lifecycle/quality-bar.md`, the prompt and its upstream handoffs.
@@ -17,9 +17,15 @@ Handoffs go to `handoffs/NNN.md`. Branch from `sub_main`; the PR goes to `sub_ma
 | 5 | [N05](prompts/N05.md) HR's five quick actions, through a module hook | opus | E | — | M · 2 slices | — |
 | 6 | [N06](prompts/N06.md) "Request leave" card on the Desk | sonnet | F | — | M | — |
 | 7 | [N07](prompts/N07.md) Book an interview from the interviews calendar | sonnet | G | — | L · 2 slices | — |
+| 8 | [N08](prompts/N08.md) One activity log: HR's old log joins the hub's | opus | H | — | M · 2 slices | — |
+| 9 | [N09](prompts/N09.md) One Cities page: HR's city fields join the Administration page | sonnet | I | — | M | — |
+| 10 | [N10](prompts/N10.md) One Centers page: HR's facts on each center card | sonnet | J | — | M | — |
+| 11 | [N11](prompts/N11.md) One Settings place: every module's settings as cards | opus | K | N01, N09, N10 | L · 2 slices | — |
 
-**Parallel rules.** N01, N02, N04, N05, N06 and N07 can start at once, each in its own worktree. N03 waits for both N01
-and N02 to be merged into `sub_main`.
+**Parallel rules.** N01, N02, N04, N05, N06, N07, N08, N09 and N10 can start at once, each in its own worktree. N03
+waits for N01 and N02 to be merged into `sub_main`; N11 waits for N01, N09 and N10.
+- N09 and N10 both touch `modules/Hr/resources/views/pages/settings/⚡index.blade.php` (the cities tab, the centers
+  button): expect a small merge conflict there.
 - N01 and N05 both add a pair of methods to `app/Support/Modules/ModuleRegistry.php`: expect a small merge conflict;
   whoever merges second resolves it.
 - N02 and N03 both change `modules/Hr/Support/Desk/HrDestinations.php`: never in parallel (N03 already waits).

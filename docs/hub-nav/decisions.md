@@ -52,3 +52,24 @@ answer stops and asks (`docs/hub-nav/AGENT.md §5`).
 - **D17.** An interview can be booked from the interviews calendar, as in hc-hr: click a day, pick the campaign and the
   application, the form opens with the day filled in, and saving returns to the calendar on the interview's month.
   Booked from anywhere else, saving still opens the interview page.
+
+## Pages with the same name on both sides (decided 2026-12-15, after N01–N07)
+- **D18.** ONE activity log: the hub's (`activity.index`). HR's "Activity archive (before the hub)" page
+  (`hr.activity.index`, the read-only `hr_activity_log`) goes, but its data is NOT dropped: its rows join the hub's log.
+  The usage statistics hc-hr showed above its log (total, top users, per day, per hour, per city, inactive users) stay;
+  the hub already has them (`App\Support\ActivityReport`, `/activity?report=1`).
+- **D19.** ONE "Cities" page, in Administration (`admin.cities.index`), holding everything: the coverage map, the MEAL
+  officer and the center officers per city, AND HR's fields (names, 3-letter slug, ID-card code, HR hotline, on/off).
+  Each part is shown and edited only by who may (national HR every governorate, regional HR its own, as HR's tab does
+  today). The "Cities" tab of HR settings goes.
+- **D20.** ONE "Centers" page (`centers.index`); changes still go through the proposal. Each center card also shows HR's
+  facts (working hours, positions, current headcount) to who may see them (regional HR its own governorates). HR's
+  centers page (`/hr/centers`) goes.
+- **D21.** ONE "Settings" place in Administration, built like the reports place (D5): one card per setting, each module
+  adds its own, each card gated by its own permission, ONE sidebar item instead of the scattered ones. Tracking's
+  admin pages (sectors, risk library, evidence types, narrative questions) and HR settings' tables (departments,
+  contract types, leave types, annual leave rules, job levels, termination reasons, checklist items, course categories)
+  become its cards. Personal settings (security, notifications, under "You") are not part of it. Cities and Centers
+  stay their own pages (D19, D20).
+- Programs are already one list (`/hr/programs` redirects to `/programs`), and the team calendar already folds under the
+  calendar: nothing to do.

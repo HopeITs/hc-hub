@@ -4,7 +4,7 @@
 prompt. Everything in `docs/lifecycle/AGENT.md` still applies; this file only adds or replaces.
 
 ## 1. Sources of truth for this pack (replaces `AGENT.md §1`)
-1. `docs/hub-nav/decisions.md` (D1…D17). There is no `contracts.md` for this pack: each prompt's **Contract** section
+1. `docs/hub-nav/decisions.md` (D1…D21). There is no `contracts.md` for this pack: each prompt's **Contract** section
    is the frozen part. A name, signature or route a prompt fixes is not yours to change.
 2. The task prompt `docs/hub-nav/prompts/NNN.md`.
 3. Upstream handoffs `docs/hub-nav/handoffs/NNN.md` and the code on `sub_main`.
