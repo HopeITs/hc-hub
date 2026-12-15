@@ -529,6 +529,14 @@
             "module": null
         },
         {
+            "route": "hr.policies.index",
+            "label": "Policies",
+            "icon": "file",
+            "hero": "nav-file-check",
+            "group": "workspace",
+            "module": null
+        },
+        {
             "route": "hr.news.index",
             "label": "News and events",
             "icon": "bell",
@@ -1490,6 +1498,12 @@
             "icon": "grid"
         },
         "g-hr-archives-mine": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-hr-policies": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -17852,6 +17866,14 @@
                             "module": null
                         },
                         {
+                            "route": "hr.policies.index",
+                            "label": "Policies",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "hr.assistant",
                             "label": "HR assistant",
                             "icon": "info",
@@ -18355,6 +18377,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.policies.index",
+                    "label": "Policies",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "hr.assistant",
                     "label": "HR assistant",
                     "icon": "info",
@@ -18474,6 +18504,7 @@
                 "notification-settings.edit",
                 "hr.attendance.timesheets",
                 "hr.mail-lists.index",
+                "hr.policies.index",
                 "hr.assistant",
                 "hr.feedback.index",
                 "hr.activity.index",
@@ -19244,6 +19275,15 @@
                         "register": "hr.mail-lists.index",
                         "kind": "page"
                     },
+                    "g-hr-policies": {
+                        "id": "g-hr-policies",
+                        "title": "Policies",
+                        "description": "A button that opens Policies.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "hr.policies.index",
+                        "kind": "page"
+                    },
                     "g-hr-assistant": {
                         "id": "g-hr-assistant",
                         "title": "HR assistant",
@@ -19601,6 +19641,7 @@
                     "notification-settings.edit": "g-notification-settings-edit",
                     "hr.attendance.timesheets": "g-hr-attendance-timesheets",
                     "hr.mail-lists.index": "g-hr-mail-lists",
+                    "hr.policies.index": "g-hr-policies",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
                     "hr.activity.index": "g-hr-activity",
@@ -20386,6 +20427,15 @@
                     "route": "hr.mail-lists.index",
                     "href": "{APP_URL}/hr/mail-lists"
                 },
+                "g-hr-policies": {
+                    "id": "g-hr-policies",
+                    "key": "hr-policies",
+                    "kind": "page",
+                    "label": "Policies",
+                    "icon": "nav-file-check",
+                    "route": "hr.policies.index",
+                    "href": "{APP_URL}/hr/policies"
+                },
                 "g-hr-assistant": {
                     "id": "g-hr-assistant",
                     "key": "hr-assistant",
@@ -20578,6 +20628,14 @@
                             "label": "My folders",
                             "icon": "file",
                             "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.policies.index",
+                            "label": "Policies",
+                            "icon": "file",
+                            "hero": "nav-file-check",
                             "group": "workspace",
                             "module": null
                         },
@@ -21531,6 +21589,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.policies.index",
+                    "label": "Policies",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "hr.news.index",
                     "label": "News and events",
                     "icon": "bell",
@@ -21714,6 +21780,7 @@
                 "hr.mail-lists.index",
                 "hr.checklists.index",
                 "hr.archives.mine",
+                "hr.policies.index",
                 "hr.news.index",
                 "hr.assistant",
                 "hr.feedback.index",
@@ -22974,6 +23041,15 @@
                         "register": "hr.archives.mine",
                         "kind": "page"
                     },
+                    "g-hr-policies": {
+                        "id": "g-hr-policies",
+                        "title": "Policies",
+                        "description": "A button that opens Policies.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "hr.policies.index",
+                        "kind": "page"
+                    },
                     "g-hr-news": {
                         "id": "g-hr-news",
                         "title": "News and events",
@@ -23385,6 +23461,7 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.checklists.index": "g-hr-checklists",
                     "hr.archives.mine": "g-hr-archives-mine",
+                    "hr.policies.index": "g-hr-policies",
                     "hr.news.index": "hr-news",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
@@ -24549,6 +24626,15 @@
                     "route": "hr.archives.mine",
                     "href": "{APP_URL}/hr/my-folders"
                 },
+                "g-hr-policies": {
+                    "id": "g-hr-policies",
+                    "key": "hr-policies",
+                    "kind": "page",
+                    "label": "Policies",
+                    "icon": "nav-file-check",
+                    "route": "hr.policies.index",
+                    "href": "{APP_URL}/hr/policies"
+                },
                 "g-hr-news": {
                     "id": "g-hr-news",
                     "key": "hr-news",
@@ -24745,6 +24831,14 @@
                             "label": "My folders",
                             "icon": "file",
                             "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.policies.index",
+                            "label": "Policies",
+                            "icon": "file",
+                            "hero": "nav-file-check",
                             "group": "workspace",
                             "module": null
                         },
@@ -25261,6 +25355,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.policies.index",
+                    "label": "Policies",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "hr.news.index",
                     "label": "News and events",
                     "icon": "bell",
@@ -25346,6 +25448,7 @@
                 "hr.mail-lists.index",
                 "hr.checklists.index",
                 "hr.archives.mine",
+                "hr.policies.index",
                 "hr.news.index",
                 "hr.assistant",
                 "hr.feedback.index",
@@ -25922,6 +26025,15 @@
                         "register": "hr.archives.mine",
                         "kind": "page"
                     },
+                    "g-hr-policies": {
+                        "id": "g-hr-policies",
+                        "title": "Policies",
+                        "description": "A button that opens Policies.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "hr.policies.index",
+                        "kind": "page"
+                    },
                     "g-hr-news": {
                         "id": "g-hr-news",
                         "title": "News and events",
@@ -26278,6 +26390,7 @@
                     "hr.mail-lists.index": "g-hr-mail-lists",
                     "hr.checklists.index": "g-hr-checklists",
                     "hr.archives.mine": "g-hr-archives-mine",
+                    "hr.policies.index": "g-hr-policies",
                     "hr.news.index": "hr-news",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
@@ -26796,6 +26909,15 @@
                     "route": "hr.archives.mine",
                     "href": "{APP_URL}/hr/my-folders"
                 },
+                "g-hr-policies": {
+                    "id": "g-hr-policies",
+                    "key": "hr-policies",
+                    "kind": "page",
+                    "label": "Policies",
+                    "icon": "nav-file-check",
+                    "route": "hr.policies.index",
+                    "href": "{APP_URL}/hr/policies"
+                },
                 "g-hr-news": {
                     "id": "g-hr-news",
                     "key": "hr-news",
@@ -26891,6 +27013,14 @@
                             "module": null
                         },
                         {
+                            "route": "hr.policies.index",
+                            "label": "Policies",
+                            "icon": "file",
+                            "hero": "nav-file-check",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "hr.assistant",
                             "label": "HR assistant",
                             "icon": "info",
@@ -26982,6 +27112,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.policies.index",
+                    "label": "Policies",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "hr.assistant",
                     "label": "HR assistant",
                     "icon": "info",
@@ -27013,6 +27151,7 @@
                 "security.edit",
                 "notification-settings.edit",
                 "hr.mail-lists.index",
+                "hr.policies.index",
                 "hr.assistant",
                 "hr.feedback.index",
                 "hr.employees.me"
@@ -27224,6 +27363,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "hr.mail-lists.index",
+                        "kind": "page"
+                    },
+                    "g-hr-policies": {
+                        "id": "g-hr-policies",
+                        "title": "Policies",
+                        "description": "A button that opens Policies.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "hr.policies.index",
                         "kind": "page"
                     },
                     "g-hr-assistant": {
@@ -27506,6 +27654,7 @@
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
                     "hr.mail-lists.index": "g-hr-mail-lists",
+                    "hr.policies.index": "g-hr-policies",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
                     "hr.employees.me": "g-hr-employees-me"
@@ -27727,6 +27876,15 @@
                     "route": "hr.mail-lists.index",
                     "href": "{APP_URL}/hr/mail-lists"
                 },
+                "g-hr-policies": {
+                    "id": "g-hr-policies",
+                    "key": "hr-policies",
+                    "kind": "page",
+                    "label": "Policies",
+                    "icon": "nav-file-check",
+                    "route": "hr.policies.index",
+                    "href": "{APP_URL}/hr/policies"
+                },
                 "g-hr-assistant": {
                     "id": "g-hr-assistant",
                     "key": "hr-assistant",
@@ -27791,6 +27949,14 @@
                             "label": "Mail lists",
                             "icon": "users",
                             "hero": "nav-inbox",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "hr.policies.index",
+                            "label": "Policies",
+                            "icon": "file",
+                            "hero": "nav-file-check",
                             "group": "workspace",
                             "module": null
                         },
@@ -27886,6 +28052,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.policies.index",
+                    "label": "Policies",
+                    "icon": "file",
+                    "hero": "nav-file-check",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "hr.assistant",
                     "label": "HR assistant",
                     "icon": "info",
@@ -27917,6 +28091,7 @@
                 "security.edit",
                 "notification-settings.edit",
                 "hr.mail-lists.index",
+                "hr.policies.index",
                 "hr.assistant",
                 "hr.feedback.index",
                 "hr.employees.me"
@@ -28128,6 +28303,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "hr.mail-lists.index",
+                        "kind": "page"
+                    },
+                    "g-hr-policies": {
+                        "id": "g-hr-policies",
+                        "title": "Policies",
+                        "description": "A button that opens Policies.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "hr.policies.index",
                         "kind": "page"
                     },
                     "g-hr-assistant": {
@@ -28390,6 +28574,7 @@
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
                     "hr.mail-lists.index": "g-hr-mail-lists",
+                    "hr.policies.index": "g-hr-policies",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
                     "hr.employees.me": "g-hr-employees-me"
@@ -28610,6 +28795,15 @@
                     "icon": "nav-inbox",
                     "route": "hr.mail-lists.index",
                     "href": "{APP_URL}/hr/mail-lists"
+                },
+                "g-hr-policies": {
+                    "id": "g-hr-policies",
+                    "key": "hr-policies",
+                    "kind": "page",
+                    "label": "Policies",
+                    "icon": "nav-file-check",
+                    "route": "hr.policies.index",
+                    "href": "{APP_URL}/hr/policies"
                 },
                 "g-hr-assistant": {
                     "id": "g-hr-assistant",
