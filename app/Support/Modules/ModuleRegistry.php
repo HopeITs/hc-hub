@@ -13,6 +13,7 @@ use App\Support\Modules\Contracts\EmployeeTabSource;
 use App\Support\Modules\Contracts\HandoverSource;
 use App\Support\Modules\Contracts\MetricSource;
 use App\Support\Modules\Contracts\PickerScopeSource;
+use App\Support\Modules\Contracts\ReportCardSource;
 use App\Support\Modules\Contracts\ScheduleSource;
 use App\Support\Modules\Contracts\SearchSource;
 use App\Support\Modules\Contracts\SubjectLinkSource;
@@ -23,8 +24,9 @@ use App\Support\Modules\Contracts\WorkItemSource;
  * What each module adds to the platform, registered from the module's own
  * ServiceProvider so app/ never names a module (D10). Today: sidebar pages
  * (Destinations), Desk panels (Panels), Desk agenda rows (ReadsDeskAgenda),
- * record links (SubjectLinks), employee profile tabs, calendar layers and
- * the sources of an employee's timeline.
+ * record links (SubjectLinks), employee profile tabs, calendar layers, the
+ * sources of an employee's timeline and the cards of the reports place
+ * (ReportCatalog).
  *
  * A singleton filled once at boot; it holds class names only, and every read
  * resolves the source from the container, so nothing a request computes
@@ -155,6 +157,31 @@ final class ModuleRegistry
     public function workItemSources(): array
     {
         return array_map(fn (string $source): WorkItemSource => app($source), $this->workItems);
+    }
+
+    /**
+     * @var list<class-string<ReportCardSource>>
+     */
+    private array $reportCards = [];
+
+    /**
+     * @param  class-string<ReportCardSource>  $source
+     */
+    public function addReportCards(string $source): void
+    {
+        if (! in_array($source, $this->reportCards, true)) {
+            $this->reportCards[] = $source;
+        }
+    }
+
+    /**
+     * The modules' cards for the reports place (App\Support\Reports\ReportCatalog), in registration order.
+     *
+     * @return list<ReportCardSource>
+     */
+    public function reportCardSources(): array
+    {
+        return array_map(fn (string $source): ReportCardSource => app($source), $this->reportCards);
     }
 
     /**

@@ -56,6 +56,9 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
 
     Route::livewire('waiting-on-me', 'pages::waiting.index')->name('waiting.index');
 
+    // The reports place (hub navigation D3-D5). Not "reports.index": that name folds pages under the Report Tracker.
+    Route::livewire('reports', 'pages::reports.index')->name('system-reports.index');
+
     Route::redirect('admin/notification-settings', '/notifications-settings#organization-rules', 301);
 
     Route::livewire('activity', 'pages::activity.index')

@@ -25,6 +25,14 @@
             "module": null
         },
         {
+            "route": "system-reports.index",
+            "label": "Reports",
+            "icon": "chart",
+            "hero": "nav-file-chart-column",
+            "group": "overview",
+            "module": null
+        },
+        {
             "route": "strategies.index",
             "label": "Strategies",
             "icon": "chart",
