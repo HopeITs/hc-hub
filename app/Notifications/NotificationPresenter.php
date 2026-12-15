@@ -208,21 +208,35 @@ final class NotificationPresenter
                 $locale === 'ar' ? '، ' : ', ',
                 array_map(fn (array $names): string => $this->localized($names, $locale), $param['localized_list']),
             ),
-            isset($param['event_counts']) => implode(
-                $locale === 'ar' ? '، ' : ', ',
-                array_map(
-                    fn (int|string $key, mixed $count): string => (string) __('notifications.digests.oversight_line', [
-                        'count' => (string) $count,
-                        'event' => (string) __("notifications.events.{$key}.title", [], $locale),
-                    ], $locale),
-                    array_keys($param['event_counts']),
-                    array_values($param['event_counts']),
-                ),
-            ),
+            isset($param['event_counts']) => $this->eventCounts($param['event_counts'], $locale),
             isset($param['month']) => $this->formatDate($param['month'].'-01', (string) __('notifications.digests.monthly.month_format', [], $locale), $locale),
             isset($param['digest_sections']) => $this->digestSections($param['digest_sections'], $locale),
             default => '',
         };
+    }
+
+    /**
+     * The oversight digest's "2 × Center sectors changed, 1 × Result added",
+     * most frequent first. Sorted here because the stored JSON object comes
+     * back from MySQL in its own key order, not the order it was written in.
+     *
+     * @param  array<string, int|string>  $counts  catalog key => count
+     */
+    private function eventCounts(array $counts, string $locale): string
+    {
+        uksort($counts, fn (int|string $left, int|string $right): int => [(int) $counts[$right], (string) $left] <=> [(int) $counts[$left], (string) $right]);
+
+        return implode(
+            $locale === 'ar' ? '، ' : ', ',
+            array_map(
+                fn (int|string $key, mixed $count): string => (string) __('notifications.digests.oversight_line', [
+                    'count' => (string) $count,
+                    'event' => (string) __("notifications.events.{$key}.title", [], $locale),
+                ], $locale),
+                array_keys($counts),
+                array_values($counts),
+            ),
+        );
     }
 
     /**

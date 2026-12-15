@@ -91,29 +91,29 @@ test('an edit turns a centered row into field work and drops its centers', funct
         ->and(DB::table('proposal_location_centers')->where('proposal_location_id', $row->id)->count())->toBe(0);
 });
 
-test('the Locations chapter shows each row with its status and field work in place of centers', function () {
+test('the Centers section shows each row as a card, with field work in place of centers', function () {
     $proposal = Proposal::factory()->create();
-    ProposalLocation::factory()->cityWide()->create(['proposal_id' => $proposal->id, 'city_id' => $this->aleppo, 'program_id' => $this->program->id, 'responsible_employee_id' => $this->employee]);
+    $fieldWork = ProposalLocation::factory()->cityWide()->create(['proposal_id' => $proposal->id, 'city_id' => $this->aleppo, 'program_id' => $this->program->id, 'responsible_employee_id' => $this->employee]);
     $missing = ProposalLocation::factory()->create(['proposal_id' => $proposal->id, 'city_id' => insertHrCity('Homs', 'حمص'), 'program_id' => $this->program->id, 'responsible_employee_id' => $this->employee, 'sort' => 1]);
 
-    Livewire::actingAs($this->user)->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])
+    Livewire::actingAs($this->user)->test('tracking::proposals.show', ['proposal' => $proposal])
         ->set('tab', 'projects')
-        ->assertSeeHtml('data-test="locations-chapter"')
-        ->assertSeeHtml('data-location-status="complete"')
-        ->assertSeeHtml('data-location-row="'.$missing->id.'" data-location-status="missing_center"')
-        ->assertSeeText(__('proposals.location_field_work'))
+        ->assertSeeHtml('data-center-card="'.$fieldWork->id.'"')
+        ->assertSeeHtml('data-center-card="'.$missing->id.'"')
+        ->assertSeeText(__('centers.card.field_work'))
+        ->assertSeeText(__('centers.card.center_not_set'))
         ->assertSeeText('Youth Clubs')
         ->assertDontSeeHtml('data-test="add-centers"')
         ->call('openEditModal', $proposal->id)
         ->assertSet('showProposalModal', true);
 });
 
-test('the chapter says so when the proposal has no rows yet', function () {
+test('the Centers section says so when the proposal has no rows yet', function () {
     $proposal = Proposal::factory()->create();
 
-    Livewire::actingAs($this->user)->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])
+    Livewire::actingAs($this->user)->test('tracking::proposals.show', ['proposal' => $proposal])
         ->set('tab', 'projects')
-        ->assertSeeHtml('data-test="locations-chapter-empty"')
+        ->assertSeeHtml('data-test="centers-empty"')
         ->assertDontSeeHtml('data-test="add-centers"');
 });
 

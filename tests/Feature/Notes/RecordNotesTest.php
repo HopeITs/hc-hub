@@ -15,9 +15,9 @@ use Modules\Tracking\Models\Proposal;
 use Spatie\Permission\Models\Permission;
 
 /*
-| Notes on every record page (4.14): the one Notes panel sits on the project,
-| proposal, program, donor and contract pages as it does on the
-| employee page. NotePolicy decides the same way everywhere: whoever may view
+| Notes on every record page (4.14): the one Notes panel sits on the
+| proposal, program, donor and contract pages as it does on the employee
+| page, and a center takes notes too. NotePolicy decides the same way everywhere: whoever may view
 | the record adds notes and reads the shared ones, a private note stays its
 | author's, and someone who may not view the record gets no panel.
 */
@@ -25,14 +25,20 @@ use Spatie\Permission\Models\Permission;
 /**
  * Someone holding one module's view right (and its update right when asked).
  * Contracts are also held to HR's reach, so their viewer carries an HR role.
+ * A center is seen wherever its proposal is and changed by whoever manages
+ * centers (ProposalLocationPolicy).
  */
 function recordViewer(string $module, bool $editor = false): User
 {
+    [$view, $update] = $module === 'centers'
+        ? ['proposals.view', 'proposals.manage-centers']
+        : [$module.'.view', $module.'.update'];
+
     $user = User::factory()->create(['employee_id' => Employee::factory()->create()->id]);
-    $user->givePermissionTo(Permission::findOrCreate($module.'.view', 'web'));
+    $user->givePermissionTo(Permission::findOrCreate($view, 'web'));
 
     if ($editor) {
-        $user->givePermissionTo(Permission::findOrCreate($module.'.update', 'web'));
+        $user->givePermissionTo(Permission::findOrCreate($update, 'web'));
     }
 
     if ($module === 'contracts') {
@@ -43,7 +49,7 @@ function recordViewer(string $module, bool $editor = false): User
 }
 
 dataset('record contexts', [
-    'a project' => ['proposal_location', 'projects', fn (): Model => placeRow()],
+    'a center' => ['proposal_location', 'centers', fn (): Model => placeRow()],
     'a proposal' => ['proposal', 'proposals', fn (): Model => Proposal::factory()->create()],
     'a program' => ['program', 'programs', fn (): Model => Program::factory()->create()],
     'a donor' => ['donor', 'donors', fn (): Model => Donor::factory()->create()],
@@ -122,7 +128,6 @@ test('the record page carries the Notes panel of its own record', function (stri
         ->assertSee('data-record-notes="'.$type.'"', false)
         ->assertSee('data-test="notes-panel"', false);
 })->with([
-    'a project' => ['proposal_location', 'projects.show', fn (): Model => placeRow()],
     'a proposal' => ['proposal', 'proposals.show', fn (): Model => Proposal::factory()->create()],
     'a program' => ['program', 'programs.show', fn (): Model => Program::factory()->create()],
     'a donor' => ['donor', 'donors.show', fn (): Model => Donor::factory()->create()],
@@ -131,10 +136,10 @@ test('the record page carries the Notes panel of its own record', function (stri
 ]);
 
 test('a record page shows no Notes panel to someone who may not view the record', function () {
-    $project = placeRow();
+    $center = placeRow();
     $outsider = User::factory()->create();
 
     $this->actingAs($outsider);
 
-    expect(trim((string) Blade::render('<x-notes.record :subject="$subject" />', ['subject' => $project])))->toBe('');
+    expect(trim((string) Blade::render('<x-notes.record :subject="$subject" />', ['subject' => $center])))->toBe('');
 });

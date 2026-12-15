@@ -90,7 +90,7 @@ test('the home screen ships what stands for each sidebar page, so a drag carries
     preg_match('/<script type="application\/json" data-home-routes>(.*?)<\/script>/s', $html, $match);
     $routes = json_decode($match[1], true);
 
-    expect($routes)->toMatchArray(['admin.evidence-types.index' => 'p-admin-evidence-types', 'projects.index' => 'projects'])
+    expect($routes)->toMatchArray(['admin.evidence-types.index' => 'p-admin-evidence-types', 'centers.index' => 'g-centers'])
         ->and($routes)->not->toContain('p-admin-accounts');
 });
 

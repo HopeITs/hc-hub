@@ -28,6 +28,7 @@ use Illuminate\Support\Collection;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
+use Modules\Hr\Models\Employee;
 use Modules\Tracking\Concerns\HasAssignments;
 use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\LocationState;

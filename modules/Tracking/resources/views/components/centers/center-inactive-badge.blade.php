@@ -11,7 +11,7 @@
 @endphp
 
 @if ($isInactive)
-    <span {{ $attributes->class('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold whitespace-nowrap '.\App\Enums\StatusTone::Neutral->badgeClasses()) }} data-test="center-inactive-badge">
+    <span {{ $attributes->class('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold whitespace-nowrap '.\App\Enums\StatusTone::Neutral->badgeClasses()) }} data-test="center-inactive-badge">
         <flux:icon name="pause-circle" variant="micro" class="size-3 shrink-0" aria-hidden="true" />
         {{ __('centers.badge.inactive') }}
     </span>
