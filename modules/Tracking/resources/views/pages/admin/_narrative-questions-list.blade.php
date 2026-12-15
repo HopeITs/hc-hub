@@ -113,12 +113,12 @@
                                     data-test="move-narrative-question-down"
                                  />
                             </span>
-                            <x-button variant="quiet" size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $question->id }})" :aria-label="__('common.edit_name', ['name' => $shortText])" data-test="edit-narrative-question">
+                            <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openEditModal({{ $question->id }})" :aria-label="__('common.edit_name', ['name' => $shortText])" data-test="edit-narrative-question">
                                 {{ __('narrative_questions.edit') }}
                             </x-button>
 
                             <flux:dropdown align="end">
-                                <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('narrative_questions.more_actions_for_name', ['text' => $shortText])" data-test="narrative-question-menu-{{ $question->id }}"  />
+                                <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" :aria-label="__('narrative_questions.more_actions_for_name', ['text' => $shortText])" data-test="narrative-question-menu-{{ $question->id }}"  />
                                 <flux:menu>
                                     @if ($question->is_active)
                                         <flux:menu.item icon="pause-circle" wire:click="confirmDeactivate({{ $question->id }})" data-test="deactivate-narrative-question">{{ __('narrative_questions.deactivate') }}</flux:menu.item>

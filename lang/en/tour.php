@@ -34,7 +34,7 @@ return [
     'logo' => [
         'kicker' => 'The side',
         'title' => 'Every page, by your role',
-        'body' => 'The sidebar lists every page your role may open, grouped like before. It rests as icons; the arrow opens it with names, and it remembers your choice. Your Desk is always first.',
+        'body' => 'The sidebar lists every page your role may open, grouped like before. It rests as icons; the arrow opens it with names, and it remembers your choice. Your dashboard is always first.',
     ],
     'ask' => [
         'kicker' => 'The top',

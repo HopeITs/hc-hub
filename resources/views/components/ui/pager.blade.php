@@ -17,7 +17,7 @@
             <span class="type-label me-1 text-secondary-medium dark:text-ink-faint">{{ __('finance_tables.rows_per_page') }}</span>
             @foreach ($sizes as $size)
                 @php($size = (string) $size)
-                <x-button type="button" size="sm" :variant="(string) $perPage === $size ? 'outline' : 'ghost'" wire:click="$set('{{ $property }}', '{{ $size }}')" aria-pressed="{{ (string) $perPage === $size ? 'true' : 'false' }}" data-test="per-page-{{ $size }}" class="min-w-9 rounded-full tabular-nums">{{ $size }}</x-button>
+                <x-button type="button" size="sm" :variant="(string) $perPage === $size ? 'outline' : 'ghost'" wire:click="$set('{{ $property }}', '{{ $size }}')" aria-pressed="{{ (string) $perPage === $size ? 'true' : 'false' }}" data-test="per-page-{{ $size }}" class="rounded-full tabular-nums">{{ $size }}</x-button>
             @endforeach
         </div>
     @endif

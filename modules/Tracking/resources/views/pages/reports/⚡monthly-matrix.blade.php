@@ -298,11 +298,11 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         </x-slot:filters>
 
         <x-slot:actions>
-            <x-button variant="quiet" icon="calendar" class="min-h-11 touch-manipulation" wire:click="thisYear" data-test="matrix-this-year">
+            <x-button variant="quiet" icon="calendar" class="touch-manipulation" wire:click="thisYear" data-test="matrix-this-year">
                 {{ __('reports.matrix.this_year') }}
             </x-button>
             @if ($this->hasWholeGrant)
-                <x-button variant="quiet" icon="calendar-days" class="min-h-11 touch-manipulation" wire:click="wholeGrant" data-test="matrix-whole-grant">
+                <x-button variant="quiet" icon="calendar-days" class="touch-manipulation" wire:click="wholeGrant" data-test="matrix-whole-grant">
                     {{ __('reports.matrix.whole_grant') }}
                 </x-button>
             @endif

@@ -498,9 +498,9 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
             @endif
 
             <div class="contents" x-data="{ open: @js($actor !== '' || $from !== '' || $to !== '') }">
-                <button type="button" class="dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
+                <button type="button" class="hc-reveal dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" data-test="more-filters-button">
                     <flux:icon.adjustments-horizontal variant="micro" class="size-4" />
-                    {{ __('activity.filters.more') }}
+                    <span class="hc-reveal-label">{{ __('activity.filters.more') }}</span>
                 </button>
 
                 <div class="contents" x-show="open" x-cloak>

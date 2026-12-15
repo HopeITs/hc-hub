@@ -22,10 +22,10 @@
                 />
                 @endunless
                 @can('transfers.create')
-                <x-button variant="quiet" size="sm" icon="calendar-days" class="min-h-10 touch-manipulation" wire:click="openTransferCreate" :disabled="$this->agreements->isEmpty()" data-test="schedule-tranche">{{ __('proposals.schedule_tranche') }}</x-button>
+                <x-button variant="quiet" size="sm" icon="calendar-days" class="touch-manipulation" wire:click="openTransferCreate" :disabled="$this->agreements->isEmpty()" data-test="schedule-tranche">{{ __('proposals.schedule_tranche') }}</x-button>
                 @endcan
                 @can('funding-agreements.create')
-                <x-button variant="primary" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="openAgreementCreate" data-test="record-agreement">{{ __('funding_agreements.record_agreement') }}</x-button>
+                <x-button variant="primary" size="sm" icon="plus" class="touch-manipulation" wire:click="openAgreementCreate" data-test="record-agreement">{{ __('funding_agreements.record_agreement') }}</x-button>
                 @endcan
             </div>
 

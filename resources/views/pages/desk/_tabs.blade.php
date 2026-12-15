@@ -20,14 +20,14 @@
 @endphp
 
 {{--
-    Desk tabs (resources/js/desk-tabs.js): on My desk, a page opened from a panel, a button,
-    the sidebar or the Ask bar loads in a tab here instead of leaving the Desk. The Desk is
-    always the first tab; every other tab is the real page in a frame, drawn without its own
+    Desk tabs (resources/js/desk-tabs.js), drawn as hc-hr's workspace window: on the dashboard, a page
+    opened from a panel, a button, the sidebar or the Ask bar comes in as a tab of a window over the
+    dashboard instead of leaving it. Each tab is the real page in a frame, drawn without its own
     sidebar and top bar (App\Support\Desk\DeskTab), so it works exactly as it does on its own.
-    Tabs are kept in this browser and come back after a reload; only the tab in front loads.
+    Closing the window (its ×, Escape, or the Dashboard link) closes its tabs; a reload keeps them.
     wire:ignore: the Desk re-renders often and must never reload a tab's frame.
 --}}
-<div class="dk-tabs" wire:ignore x-data="hcDeskTabs(@js($tabsConfig))" x-bind:class="{ 'dk-tabs-on': tabs.length > 0 }" data-desk-tabs>
+<div class="dk-tabs" wire:ignore x-data="hcDeskTabs(@js($tabsConfig))" x-bind:class="{ 'dk-tabs-on': tabs.length > 0 }" x-on:keydown.escape.window="if (active !== 'desk' && ! menu && ! $event.defaultPrevented) closeAll()" data-desk-tabs>
     <div class="dk-tabs-bar" x-show="tabs.length > 0" x-cloak x-transition.opacity.duration.150ms>
         <div class="dk-tabs-strip" role="tablist" aria-label="{{ __('desk-workspace.tabs.label') }}" x-ref="strip" x-on:keydown="onStripKey($event)" x-on:wheel.passive="scrollStrip($event)">
             <div class="dk-tab dk-tab-desk" x-bind:class="{ 'dk-on': active === 'desk' }" role="presentation">
@@ -61,7 +61,7 @@
 
         <div class="dk-tabs-tools" role="group" aria-label="{{ __('desk-workspace.tabs.tools') }}">
             <button type="button" class="dk-iconbtn dk-sm" x-show="active !== 'desk'" x-on:click="reload(active)" aria-label="{{ __('desk-workspace.tabs.reload') }}" title="{{ __('desk-workspace.tabs.reload') }}" data-tabs-reload><x-desk.icon name="reload" /></button>
-            <button type="button" class="dk-iconbtn dk-sm" x-show="active !== 'desk'" x-on:click="popOut(active)" aria-label="{{ __('desk-workspace.tabs.pop_out') }}" title="{{ __('desk-workspace.tabs.pop_out') }}" data-tabs-popout><x-desk.icon name="popout" /></button>
+            <button type="button" class="dk-iconbtn dk-sm" x-show="active !== 'desk'" x-on:click="popOut(active)" aria-label="{{ __('desk-workspace.tabs.pop_out') }}" title="{{ __('desk-workspace.tabs.pop_out') }}" data-tabs-popout><x-desk.icon name="arrow" class="rtl:-scale-x-100" /></button>
             <button type="button" class="dk-iconbtn dk-sm" x-show="active !== 'desk'" x-on:click="closeAll()" aria-label="{{ __('desk-workspace.tabs.close_all') }}" title="{{ __('desk-workspace.tabs.close_all') }}" data-tabs-close-all><x-desk.icon name="x" /></button>
         </div>
     </div>

@@ -149,9 +149,13 @@
     --radius-surface: 0.75rem;
     --radius-round: 9999px;
 
-    /* Control sizes (decision D6): 44px buttons, 46px fields; the 38px compact button is for desktop toolbars and table rows, 44px on touch (below). */
-    --control-h: 2.75rem;
-    --control-h-compact: 2.375rem;
+    /* Control sizes: one 32px height for every button, view switch and filter on desktop, so every icon
+       button is a 32×32 square (2026-12-15: the user asked for one thickness and one icon square across
+       the site); 44px on touch (below). Fields stay 46px. */
+    --control-h: 2rem;
+    --control-h-compact: 2rem;
+    /* The search and filter row of a list page: everything in it is 36px tall (2026-12-15, the user). */
+    --bar-h: 2.25rem;
     --field-h: 2.875rem;
     --border-control: 1.5px;
     --color-panel-border: var(--color-line);
@@ -272,7 +276,9 @@
 /* On a touch screen the compact button grows to the full 44px, so no tap target is smaller than that. */
 @media (pointer: coarse) {
     :root {
+        --control-h: 2.75rem;
         --control-h-compact: 2.75rem;
+        --bar-h: 2.75rem;
     }
 }
 

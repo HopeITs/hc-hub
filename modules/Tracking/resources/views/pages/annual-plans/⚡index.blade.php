@@ -90,7 +90,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
 >
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\AnnualPlan::class)
-            <x-button variant="primary" size="sm" type="button" wire:click="openCreateModal" data-test="create-annual-plan-button" data-quick-create><x-desk.icon name="plus" />{{ __('annual_plans.new_annual_plan') }}</x-button>
+            <x-button variant="primary" size="sm" type="button" wire:click="openCreateModal" data-test="create-annual-plan-button" icon="plus" data-quick-create>{{ __('annual_plans.new_annual_plan') }}</x-button>
         @endcan
     </x-slot:actions>
     <x-slot:search>

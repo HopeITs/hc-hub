@@ -374,9 +374,9 @@ new #[Layout('layouts::desk'), Title('media_requests.form.create_title')] class 
                 @endif
                 @if ($step > 1 || $editing)
                     @if ($step < 4)
-                        <x-button type="submit" class="ms-auto min-w-44" target="save" data-test="form-next">{{ __('common.next') }}</x-button>
+                        <x-button type="submit" class="ms-auto" target="save" data-test="form-next">{{ __('common.next') }}</x-button>
                     @else
-                        <x-button type="submit" icon="check" class="ms-auto min-w-44" target="save,uploads" data-test="form-save">{{ __($editing ? 'media_requests.form.save' : 'media_requests.form.send') }}</x-button>
+                        <x-button type="submit" icon="check" class="ms-auto" target="save,uploads" data-test="form-save">{{ __($editing ? 'media_requests.form.save' : 'media_requests.form.send') }}</x-button>
                     @endif
                 @endif
             </x-ui.save-bar>

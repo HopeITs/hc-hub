@@ -298,7 +298,7 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
 <x-desk.register heading-id="activity-plans-heading" :title="__('common.annual_plans')" :count="$counts['']" data-activity-plans>
     <x-slot:actions>
         @can('create', Modules\Tracking\Models\ActivityPlan::class)
-            <x-button variant="primary" size="sm" type="button" wire:click="openCreateModal" data-test="new-activity-plan" data-quick-create><x-desk.icon name="plus" />{{ __('annual_plans.wf.new_plan') }}</x-button>
+            <x-button variant="primary" size="sm" type="button" wire:click="openCreateModal" data-test="new-activity-plan" icon="plus" data-quick-create>{{ __('annual_plans.wf.new_plan') }}</x-button>
         @endcan
     </x-slot:actions>
     <x-slot:search>

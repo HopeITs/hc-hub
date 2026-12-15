@@ -169,7 +169,7 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
         @if ($canManage)
             <x-slot:actions>
                 <div class="flex flex-wrap items-center gap-2">
-                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-panel-border px-3 py-2 text-sm font-semibold" data-test="policies-upload">
+                    <label class="inline-flex cursor-pointer items-center gap-2 h-(--control-h) rounded-lg border border-panel-border px-3 text-sm font-semibold" data-test="policies-upload">
                         <flux:icon.arrow-up-tray class="size-4" />
                         {{ __('hr_policies.manage') }}
                         <input type="file" wire:model="newPolicy" accept=".pdf,.docx,.txt" class="sr-only">
@@ -225,7 +225,7 @@ new #[Layout('layouts::desk'), Title('hr_policies.title')] class extends Compone
         <label for="policies-search" class="sr-only">{{ __('hr_policies.search_label') }}</label>
         <input id="policies-search" type="search" autocomplete="off" wire:model.live.debounce.300ms="q" maxlength="80"
                placeholder="{{ __('hr_policies.search_placeholder') }}"
-               class="h-11 w-full rounded-full border border-panel-border bg-transparent px-5" data-test="policies-search">
+               class="h-(--bar-h) w-full rounded-full border border-panel-border bg-transparent px-5" data-test="policies-search">
     </div>
 
     @if (mb_strlen($term) >= 2)

@@ -34,6 +34,26 @@ class ChatDockTest extends ChatTestCase
             ->assertSee('data-testid="chat-header-button"', false);
     }
 
+    public function test_the_dock_starts_on_the_page_contents_start_line(): void
+    {
+        config(['chat.enabled' => true]);
+
+        $this->actingAs($this->person())
+            ->get(route('dashboard'))
+            ->assertSee('items-end gap-2 transition-[inset-inline-start] duration-(--sidebar-duration) ease-(--ease-sidebar) md:start-[var(--content-start)]', false);
+
+        expect(file_get_contents(resource_path('css/desk-shell.css')))
+            ->toContain('--content-start: calc(var(--side-w) + max(var(--page-gutter), calc((100vw - var(--side-w) - var(--page-w)) / 2)));');
+    }
+
+    public function test_the_dock_follows_the_footer_line_inside_the_hubs_scrolling_box(): void
+    {
+        expect(file_get_contents(resource_path('js/chat.js')))
+            ->toContain("document.addEventListener('scroll', updateLift, { passive: true, capture: true });")
+            ->toContain('this.sizeWatch = new ResizeObserver(updateLift);')
+            ->toContain("document.addEventListener('livewire:navigated', this.watchPage);");
+    }
+
     public function test_the_list_shows_only_the_viewers_own_chats(): void
     {
         [$mine, $me, $colleague] = $this->privateChat();

@@ -319,15 +319,20 @@ test('views reference colours through design tokens rather than raw hex', functi
     expect($offenders)->toBe([]);
 });
 
-test('control size tokens exist, compact grows to 44px on touch, and buttons and fields read them', function () {
+test('every button is one 32px control height on desktop, so every icon button is a 32px square, 44px on touch, and buttons and fields read the tokens', function () {
     $css = dirname(__DIR__, 2).'/resources/css/';
     $tokens = file_get_contents($css.'tokens.css');
 
-    expect($tokens)->toContain('--control-h: 2.75rem;')
-        ->toContain('--control-h-compact: 2.375rem;')
+    expect($tokens)->toContain('--control-h: 2rem;')
+        ->toContain('--control-h-compact: 2rem;')
         ->toContain('--field-h: 2.875rem;')
         ->toContain('--border-control: 1.5px;')
-        ->toMatch('/@media \(pointer: coarse\) \{\s*:root \{\s*--control-h-compact: 2\.75rem;/');
+        ->toMatch('/@media \(pointer: coarse\) \{\s*:root \{\s*--control-h: 2\.75rem;\s*--control-h-compact: 2\.75rem;/');
+
+    expect(file_get_contents($css.'hc-components.css'))
+        ->toMatch('/\.hc-btn \{[^}]*min-height: var\(--control-h\);/')
+        ->toMatch('/\.hc-btn--icon \{\s*width: var\(--control-h\);\s*min-width: var\(--control-h\);/');
+    expect(file_get_contents($css.'desk.css'))->toContain('.dk-reg-views button{ height:var(--control-h);');
 
     expect(file_get_contents($css.'flux-overrides.css'))
         ->toMatch('/\[data-flux-button\]\.h-10 \{\s*height: var\(--control-h\);/')
@@ -598,4 +603,25 @@ test('small controls reach 44px by hit area on a coarse pointer only, and the li
 
     expect(file_get_contents($css.'flux-overrides.css'))->toContain(':root:not(.dark) [data-flux-pagination] .text-zinc-400:not(:hover) {')
         ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-top-lang .dk-iconbtn { min-width: 36px; height: 36px;');
+});
+
+test('the tab tracks in a page header are as tall as the icon buttons beside them', function () {
+    $resources = dirname(__DIR__, 2).'/resources/';
+
+    expect(file_get_contents($resources.'css/report-tracker.css'))->toMatch('/\.rt-switch \{[^}]*height: var\(--control-h\);/')
+        ->and(file_get_contents($resources.'views/components/ui/view-toggle.blade.php'))->toContain('inline-flex h-(--control-h) items-center')
+        ->and(file_get_contents($resources.'views/pages/admin/⚡users.blade.php'))->toContain('<nav class="flex h-(--control-h) items-center');
+});
+
+test('everything in a list page\'s search and filter row is one 36px height, 44px on touch', function () {
+    $css = dirname(__DIR__, 2).'/resources/css/';
+
+    expect(file_get_contents($css.'tokens.css'))->toContain('--bar-h: 2.25rem;')
+        ->toMatch('/@media \(pointer: coarse\) \{\s*:root \{[^}]*--bar-h: 2\.75rem;/')
+        ->and(file_get_contents($css.'desk.css'))
+        ->toContain('.dk-reg-bar,.dk-bar-row,[data-header-filter-select]{ --control-h:var(--bar-h);--control-h-compact:var(--bar-h);--field-h:var(--bar-h) }')
+        ->toMatch('/\.dk-reg-q\{[^}]*height:var\(--bar-h\);/')
+        ->toContain('.dk-reg-bar:has(input[type="date"]){ align-items:flex-end }')
+        ->and(file_get_contents($css.'ui-hr.css'))->toMatch('/\.ui-hr \.form-box \{\s*min-height: var\(--field-h\);/')
+        ->not->toContain('min-height: 46px');
 });

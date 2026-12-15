@@ -384,8 +384,22 @@ const chatDock = (key) => ({
         }
 
         updateLift();
-        window.addEventListener('scroll', updateLift, { passive: true });
+        // The hub scrolls inside .dk-page-scroll, not the window: listen in
+        // the capture phase so any scrolling box moves the dock, and watch
+        // the page's size so the footer line is followed as content loads.
+        document.addEventListener('scroll', updateLift, { passive: true, capture: true });
         window.addEventListener('resize', updateLift, { passive: true });
+        this.sizeWatch = new ResizeObserver(updateLift);
+        this.watchPage = () => {
+            this.sizeWatch.disconnect();
+            const page = document.querySelector('[data-desk-footer]')?.parentElement;
+
+            if (page) {
+                this.sizeWatch.observe(page);
+            }
+        };
+        this.watchPage();
+        document.addEventListener('livewire:navigated', this.watchPage);
         // Shown or hidden by hand rather than with x-show: the dock is a
         // persisted element, and its x-show stopped reacting after
         // wire:navigate, leaving it hidden on the page one came back to.
@@ -413,8 +427,10 @@ const chatDock = (key) => ({
 
     destroy() {
         clearInterval(this.poll);
-        window.removeEventListener('scroll', updateLift);
+        document.removeEventListener('scroll', updateLift, { capture: true });
         window.removeEventListener('resize', updateLift);
+        this.sizeWatch?.disconnect();
+        document.removeEventListener('livewire:navigated', this.watchPage);
         document.removeEventListener('livewire:navigated', this.checkPage);
     },
 

@@ -63,15 +63,15 @@
                                     <x-ui.form-textarea wire:model="reviewerNotes.{{ $row['id'] }}" :label="__('proposals.reviewer_note')" :placeholder="__('proposals.reviewer_note_placeholder')" rows="2" maxlength="2000" />
                                     <div class="flex flex-wrap gap-2">
                                         @if ($row['seenAt'] === null)
-                                            <x-button type="submit" variant="primary" size="sm" icon="eye" class="min-h-10 touch-manipulation" target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-button>
+                                            <x-button type="submit" variant="primary" size="sm" icon="eye" class="touch-manipulation" target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-button>
                                         @else
-                                            <x-button variant="quiet" type="submit" size="sm" icon="check" class="min-h-10 touch-manipulation" target="saveReviewerNote" data-save-review-note>{{ __('proposals.save_note') }}</x-button>
+                                            <x-button variant="quiet" type="submit" size="sm" icon="check" class="touch-manipulation" target="saveReviewerNote" data-save-review-note>{{ __('proposals.save_note') }}</x-button>
                                         @endif
                                     </div>
                                 </form>
                             @else
                                 @if ($row['isMine'] && $row['seenAt'] === null)
-                                    <x-button variant="quiet" size="sm" icon="eye" class="mt-3 min-h-10 touch-manipulation" wire:click="markReviewed({{ $row['id'] }})" target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-button>
+                                    <x-button variant="quiet" size="sm" icon="eye" class="mt-3 touch-manipulation" wire:click="markReviewed({{ $row['id'] }})" target="markReviewed" data-mark-seen>{{ __('proposals.mark_as_seen') }}</x-button>
                                 @endif
                                 @if ($row['note'] !== null)
                                     <p class="mt-2 max-w-[70ch] text-sm whitespace-pre-line {{ $inkText }}" dir="auto">{{ $row['note'] }}</p>
@@ -81,7 +81,7 @@
                         </div>
 
                         @if ($canManageReviewers && $row['isRemovable'])
-                            <x-button size="sm" variant="ghost" icon="x-mark" class="min-h-10 touch-manipulation self-start" wire:click="confirmRemoveReviewer({{ $row['id'] }})" :aria-label="__('proposals.remove_reviewer_name', ['name' => $row['employee']?->name ?? '#'.$row['employeeId']])" data-remove-reviewer="{{ $row['id'] }}"  />
+                            <x-button size="sm" variant="ghost" icon="x-mark" class="touch-manipulation self-start" wire:click="confirmRemoveReviewer({{ $row['id'] }})" :aria-label="__('proposals.remove_reviewer_name', ['name' => $row['employee']?->name ?? '#'.$row['employeeId']])" data-remove-reviewer="{{ $row['id'] }}"  />
                         @endif
                     </li>
                 @endforeach
@@ -105,7 +105,7 @@
             <div class="min-w-0 flex-1">
                 <x-ui.form-select wire:model="reviewerEmployeeId" :label="__('proposals.reviewer_to_add')" :placeholder="__('proposals.choose_a_reviewer')" employees />
             </div>
-            <x-button type="submit" variant="primary" icon="user-plus" class="min-h-10 touch-manipulation" target="addReviewer" data-test="add-reviewer">{{ __('proposals.add_reviewer') }}</x-button>
+            <x-button type="submit" variant="primary" icon="user-plus" class="touch-manipulation" target="addReviewer" data-test="add-reviewer">{{ __('proposals.add_reviewer') }}</x-button>
         </form>
     @endif
 
@@ -113,7 +113,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold {{ $inkText }}">{{ __('proposals.need_assessment') }}</h3>
             @can('uploadNeedAssessment', $this->proposal)
-                <x-button variant="quiet" size="sm" icon="arrow-up-tray" class="min-h-10 touch-manipulation" wire:click="openNeedAssessmentModal" data-test="add-need-assessment">{{ __('proposals.add_need_assessment') }}</x-button>
+                <x-button variant="quiet" size="sm" icon="arrow-up-tray" class="touch-manipulation" wire:click="openNeedAssessmentModal" data-test="add-need-assessment">{{ __('proposals.add_need_assessment') }}</x-button>
             @endcan
         </div>
 

@@ -144,7 +144,7 @@
                                                
                                                 size="sm"
                                                 :icon="$isExpanded ? 'chevron-up' : 'chevron-down'"
-                                                class="min-h-11 md:min-h-9"
+
                                                 wire:click="toggleReports({{ $target->id }})"
                                                 aria-expanded="{{ $isExpanded ? 'true' : 'false' }}"
                                                 aria-controls="target-details-{{ $target->id }}"
@@ -156,7 +156,7 @@
 
                                             @if (auth()->user()->can('targets.update') || auth()->user()->can('targets.delete'))
                                                 <flux:dropdown align="end">
-                                                    <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('targets.more_actions_for_name', ['name' => $targetIndicator->name])" data-test="target-menu-{{ $target->id }}"  />
+                                                    <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" :aria-label="__('targets.more_actions_for_name', ['name' => $targetIndicator->name])" data-test="target-menu-{{ $target->id }}"  />
                                                     <flux:menu>
                                                         @can('targets.update')
                                                             <flux:menu.item icon="pencil-square" wire:click="openEditModal({{ $target->id }})">{{ __('targets.edit_target') }}</flux:menu.item>

@@ -120,8 +120,8 @@
                                                 </span>
                                             @else
                                                 <span class="ms-auto inline-flex items-center gap-0.5">
-                                                    @can('indicators.record')<x-button variant="ghost" size="sm" icon="pencil-square" class="size-7!" wire:click="openEditReadingModal({{ $entry['reading']->id }})" :aria-label="__('indicators.edit_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="edit-reading-{{ $entry['reading']->id }}"  />@endcan
-                                                    @can('indicators.record')<x-button variant="ghost" size="sm" icon="trash" class="size-7!" wire:click="confirmDeleteReading({{ $entry['reading']->id }})" :aria-label="__('indicators.delete_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="delete-reading-{{ $entry['reading']->id }}"  />@endcan
+                                                    @can('indicators.record')<x-button variant="ghost" size="sm" icon="pencil-square" wire:click="openEditReadingModal({{ $entry['reading']->id }})" :aria-label="__('indicators.edit_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="edit-reading-{{ $entry['reading']->id }}"  />@endcan
+                                                    @can('indicators.record')<x-button variant="ghost" size="sm" icon="trash" wire:click="confirmDeleteReading({{ $entry['reading']->id }})" :aria-label="__('indicators.delete_reading_from_date', ['date' => $entry['reading']->date->translatedFormat(__('formats.date'))])" data-test="delete-reading-{{ $entry['reading']->id }}"  />@endcan
                                                 </span>
                                             @endif
                                         </div>

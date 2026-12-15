@@ -276,7 +276,7 @@ new #[Layout('layouts::desk'), Title('titles.results_framework')] class extends 
         </x-slot:filters>
 
         <x-slot:actions>
-            @can('results.create')<x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-result-button" data-quick-create>
+            @can('results.create')<x-button variant="primary" icon="plus" class="self-end touch-manipulation" wire:click="openCreateModal" data-test="create-result-button" data-quick-create>
                 {{ __('results_framework.add_result') }}
             </x-button>@endcan
         </x-slot:actions>

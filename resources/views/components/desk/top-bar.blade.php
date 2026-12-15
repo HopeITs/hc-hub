@@ -38,6 +38,7 @@
                 <span class="dk-inner">
                     <flux:icon.magnifying-glass variant="outline" class="size-5" />
                     <span class="dk-ph">{{ __('desk.ask_placeholder') }}</span>
+                    <kbd class="dk-ask-kbd" aria-hidden="true">{{ __('desk.key_search') }}</kbd>
                 </span>
             </button>
         </div>

@@ -128,7 +128,7 @@
                         <ul class="mt-4 flex flex-col gap-5 @3xl/directory:hidden" role="list">
                             @foreach ($graph['donors'] as $node)
                                 <li wire:key="flow-stack-{{ $graph['currency'] }}-{{ $node['id'] }}">
-                                    <x-button variant="ghost" size="sm" type="button" wire:click="toggleDonor({{ $node['id'] }})" aria-pressed="{{ $donor === (string) $node['id'] ? 'true' : 'false' }}" class="flex min-h-11 w-full items-center gap-2.5 text-start">
+                                    <x-button variant="ghost" size="sm" type="button" wire:click="toggleDonor({{ $node['id'] }})" aria-pressed="{{ $donor === (string) $node['id'] ? 'true' : 'false' }}" class="flex w-full items-center gap-2.5 text-start">
                                         <span class="size-3 shrink-0 rounded-full bg-funding" aria-hidden="true"></span>
                                         <span class="min-w-0 flex-1 truncate text-sm font-bold {{ $inkText }}">{{ $node['name'] }}</span>
                                         <span class="shrink-0 text-xs font-semibold tabular-nums {{ $mutedText }}">{{ $amount($node['total']) }} {{ $graph['currency'] }}</span>

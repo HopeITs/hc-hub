@@ -78,7 +78,7 @@
                     <div class="flex flex-wrap items-end gap-2">
                         <x-ui.form-input wire:model="newFileKindAr" :label="__('report_templates.files.name_ar')" dir="rtl" maxlength="150" class="min-w-48 flex-1" data-test="new-file-kind-ar" />
                         <x-ui.form-input wire:model="newFileKindEn" :label="__('report_templates.files.name_en')" maxlength="150" class="min-w-48 flex-1" data-test="new-file-kind-en" />
-                        <x-button variant="quiet" type="submit" size="sm" icon="plus" class="min-h-11" wire:target="addTemplateFileKind" wire:loading.attr="disabled">{{ __('report_templates.files.add_kind_button') }}</x-button>
+                        <x-button variant="quiet" type="submit" size="sm" icon="plus" wire:target="addTemplateFileKind" wire:loading.attr="disabled">{{ __('report_templates.files.add_kind_button') }}</x-button>
                     </div>
                     @error('newFileKindAr')
                         <p class="text-sm font-semibold text-status-critical" role="alert">{{ $message }}</p>

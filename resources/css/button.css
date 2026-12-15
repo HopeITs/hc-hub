@@ -5,8 +5,8 @@
 @layer utilities {
     @media (pointer: coarse) {
         [data-view-toggle] {
-            /* 44px options inside the 4px padding and the 1px border on each side. */
-            height: calc(var(--control-h-compact) + 0.625rem);
+            /* 44px options inside the 2px padding and the 1px border on each side. */
+            height: calc(var(--control-h-compact) + 0.375rem);
         }
     }
 }

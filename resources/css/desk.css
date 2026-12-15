@@ -881,13 +881,16 @@ button.dk-step.dk-go:hover,button.dk-step.dk-go:focus-visible{ background:var(--
 .dk-reg-h{ display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:14px 0 12px }
 .dk-reg-h h1{ display:flex;align-items:center;gap:10px }
 .dk-reg-h .dk-pc{ font-size:14px;height:26px;min-width:30px }
-.dk-reg-views button{ height:32px;font-size:13px;padding-inline:12px }
+.dk-reg-views button{ height:var(--control-h);font-size:13px;padding-inline:12px }
+.dk-reg-bar,.dk-bar-row,[data-header-filter-select]{ --control-h:var(--bar-h);--control-h-compact:var(--bar-h);--field-h:var(--bar-h) }
 .dk-reg-bar{ display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-block:1px solid var(--line);margin-bottom:12px }
-.dk-reg-q{ display:flex;align-items:center;gap:8px;flex:1 1 240px;max-width:420px;height:36px;padding-inline:12px;border:1px solid var(--line-2);border-radius:var(--radius-control);background:var(--paper);color:var(--ink-3) }
+/* A date filter keeps its label above it: the row then lines up on the boxes, not on their middles. */
+.dk-reg-bar:has(input[type="date"]){ align-items:flex-end }
+.dk-reg-q{ display:flex;align-items:center;gap:8px;flex:1 1 240px;max-width:420px;box-sizing:border-box;height:var(--bar-h);padding-inline:12px;border:1px solid var(--line-2);border-radius:var(--radius-control);background:var(--paper);color:var(--ink-3) }
 .dk-reg-q input{ border:0;background:none;flex:1;min-width:0;font-size:14px }
 .dk-reg-q input::placeholder{ color:var(--ink-3);opacity:1 }
-@media (max-width:720px){ .dk-reg-q{ height:44px } }
-.dk-reg-bar .dk-mini{ height:36px }
+@media (max-width:720px){ .dk-reg-bar,.dk-bar-row{ --bar-h:2.75rem } .dk-reg-q{ height:44px } }
+.dk-reg-bar .dk-mini{ height:var(--bar-h) }
 .dk-tbl-wrap{ overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-surface) }
 .dk-tbl{ width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px }
 .dk-tbl th{ text-align:start;font-size:var(--text-caption);font-weight:800;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line-2);padding:0;position:sticky;top:0;background:var(--paper) }

@@ -1,0 +1,210 @@
+/*
+ * The sidebar, as hc-hr draws it (hc-hr resources/css/app.css "Collapsing the sidebar", and
+ * livewire/layout/sidebar.blade.php): a frosted column, full width with names or an 80px icon
+ * rail. Markup: resources/views/components/desk/side-nav.blade.php. Behaviour: side-nav.js
+ * (hcSideNav), which sets .sidebar-rail on the column while it is a rail.
+ *
+ * Opening and closing move together on one clock (--sidebar-duration, --ease-sidebar): the
+ * column width (desk-shell.css), the links shrinking to 44px circles, labels fading, the full
+ * logo giving way to the mark, and the areas the rail leaves out folding up (.nav-fold).
+ */
+@layer components {
+    :root {
+        /* hc-hr's values: a gentle ease-in-out spread over the whole duration. */
+        --ease-sidebar: cubic-bezier(0.45, 0, 0.15, 1);
+        --sidebar-duration: 560ms;
+    }
+
+    /* A structural region with a heavier material: strong blur, boosted saturation. */
+    .sidebar-material {
+        background-color: color-mix(in srgb, var(--color-base) 72%, transparent);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    .sidebar-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-line) transparent;
+    }
+
+    /* Press feedback: instant, on pointer-down. */
+    .nav-press {
+        transition:
+            background-color 150ms ease-out,
+            color 150ms ease-out,
+            transform 120ms ease-out;
+    }
+
+    .nav-press:active {
+        transform: scale(0.975);
+    }
+
+    .nav-chevron {
+        transition: transform 200ms var(--ease-drawer);
+    }
+
+    [aria-expanded='true'] > .nav-chevron {
+        transform: rotate(180deg);
+    }
+
+    .nav-fade,
+    .nav-fade-in {
+        transition: opacity 320ms var(--ease-sidebar) 200ms;
+    }
+
+    .nav-fade-in {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Folds on the same clock as the width: a one-row grid going 1fr to 0fr. */
+    .nav-fold {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition:
+            grid-template-rows var(--sidebar-duration) var(--ease-sidebar),
+            opacity 320ms var(--ease-sidebar) 200ms,
+            visibility 0s;
+    }
+
+    /* Clip what the shrinking row no longer has room for, keeping room for focus outlines. */
+    .nav-fold > * {
+        min-height: 0;
+        overflow: clip;
+        overflow-clip-margin: 6px;
+    }
+
+    /* The star beside a link: on hover and keyboard focus, always on touch screens. */
+    .nav-star {
+        opacity: 0;
+        transition: opacity 150ms ease-out;
+    }
+
+    .group\/item:hover .nav-star,
+    .group\/item:focus-within .nav-star,
+    .nav-star[aria-pressed='true'] {
+        opacity: 1;
+    }
+
+    .group\/item:hover .nav-add,
+    .group\/item:focus-within .nav-add {
+        opacity: 1;
+    }
+
+    .nav-star[aria-pressed='true'] svg {
+        fill: currentColor;
+    }
+
+    @media (hover: none) {
+        .nav-star {
+            opacity: 1;
+        }
+    }
+}
+
+/* Unlayered on purpose, as in hc-hr (resources/css/app.css there): the rail turns each link
+   into a 2.75rem circle, which has to beat the link's own Tailwind utilities (w-full, px-3,
+   min-h-11). A @layer components rule never can, so the rail and the motion fallbacks that
+   undo its transitions sit outside the layer. */
+@media (min-width: 900px) {
+    .nav-scroll {
+        transition: padding-inline var(--sidebar-duration) var(--ease-sidebar);
+    }
+
+    .nav-link {
+        width: 100%;
+        transition:
+            background-color 150ms ease-out,
+            color 150ms ease-out,
+            transform 120ms ease-out,
+            width var(--sidebar-duration) var(--ease-sidebar),
+            min-height var(--sidebar-duration) var(--ease-sidebar);
+    }
+
+    .sidebar-rail .nav-scroll {
+        padding-inline: 18px;
+        scrollbar-width: none;
+    }
+
+    .sidebar-rail .nav-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sidebar-rail .nav-link {
+        width: 2.75rem;
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+        overflow: visible;
+    }
+
+    .sidebar-rail .nav-fade {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 240ms var(--ease-sidebar);
+    }
+
+    .sidebar-rail .nav-fade-in {
+        opacity: 1;
+        pointer-events: auto;
+        transition: opacity 320ms var(--ease-sidebar) 120ms;
+    }
+
+    .sidebar-rail .nav-fold {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            grid-template-rows var(--sidebar-duration) var(--ease-sidebar),
+            opacity 240ms var(--ease-sidebar),
+            visibility 0s var(--sidebar-duration);
+    }
+
+    /* The rail has no star and no "+": the label they belong to is gone. */
+    .sidebar-rail .nav-star,
+    .sidebar-rail .nav-add {
+        display: none;
+    }
+
+    /* A count moves onto the icon's corner. */
+    .sidebar-rail .nav-badge {
+        position: absolute;
+        top: 0;
+        inset-inline-end: 0;
+        margin-inline-start: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-press,
+    .nav-chevron,
+    .nav-fade,
+    .nav-fade-in,
+    .nav-fold,
+    .nav-scroll,
+    .nav-link,
+    .sidebar-rail .nav-fade,
+    .sidebar-rail .nav-fade-in,
+    .sidebar-rail .nav-fold {
+        transition: none;
+    }
+
+    .nav-press:active {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .sidebar-material {
+        background-color: var(--color-base);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .sidebar-material {
+        background-color: var(--color-base);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}

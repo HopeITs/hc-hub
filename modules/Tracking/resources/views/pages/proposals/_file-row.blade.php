@@ -12,7 +12,7 @@
 @endphp
 <li class="flex min-w-0 flex-wrap items-center gap-3 py-3" wire:key="file-{{ $media->mediable_type }}-{{ $media->id }}" data-file="{{ $media->id }}">
     @if ($isStored && in_array($media->type, [\App\Enums\FileType::Jpg, \App\Enums\FileType::Png], true))
-        <x-button variant="ghost" size="sm" type="button" wire:click="openPreview({{ $media->id }})" class="size-10 shrink-0 touch-manipulation overflow-hidden rounded-xl border border-secondary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:border-line" aria-label="{{ __('reports.preview_name', ['name' => $media->original_name]) }}">
+        <x-button variant="ghost" size="sm" type="button" wire:click="openPreview({{ $media->id }})" class="shrink-0 touch-manipulation overflow-hidden rounded-xl border border-secondary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-medium dark:border-line" aria-label="{{ __('reports.preview_name', ['name' => $media->original_name]) }}">
             <img src="{{ route('proposals.files.preview', [$proposal, $media]) }}" alt="" loading="lazy" class="size-full object-cover" data-no-dim />
         </x-button>
     @else

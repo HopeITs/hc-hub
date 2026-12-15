@@ -194,17 +194,17 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
                 @include('pages.desk._hub')
             </div>
             <button type="button" x-ref="customise" x-on:click="startEdit()" data-testid="dashboard-customise"
-                    class="flex h-8 shrink-0 items-center gap-2 rounded-full border border-line-soft bg-card px-3 text-small font-semibold text-ink hover:bg-hover">
+                    class="hc-reveal dk-btn shrink-0">
                 <x-home.ic name="layout" class="size-4 text-ink-2" />
-                <span class="max-sm:sr-only">{{ __('home.customise') }}</span>
+                <span class="hc-reveal-label">{{ __('home.customise') }}</span>
             </button>
             <div class="relative shrink-0" x-on:click.outside="resetMenu = false" x-on:keydown.escape.stop="resetMenu = false; $refs.resetButton.focus()">
                 <button type="button" x-ref="resetButton" data-testid="dashboard-reset-menu"
                         x-on:click="resetMenu = ! resetMenu" aria-haspopup="menu" aria-controls="hc-reset-menu"
                         :aria-expanded="resetMenu.toString()"
-                        class="flex h-8 items-center gap-2 rounded-full border border-line-soft bg-card px-3 text-small font-semibold text-ink hover:bg-hover">
+                        class="hc-reveal dk-btn">
                     <x-home.ic name="reset" class="size-4 text-ink-2" />
-                    <span class="max-sm:sr-only">{{ __('home.reset_menu.label') }}</span>
+                    <span class="hc-reveal-label">{{ __('home.reset_menu.label') }}</span>
                 </button>
                 <div id="hc-reset-menu" role="menu" x-show="resetMenu" x-cloak
                      aria-label="{{ __('home.reset_menu.label') }}"

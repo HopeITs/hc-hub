@@ -89,7 +89,7 @@ return [
         'late' => 'late',
     ],
     'edit' => [
-        'start' => 'Edit desk',
+        'start' => 'Edit dashboard',
         'done' => 'Done',
         'bar' => 'Drag a card by its top to move it. Pull any edge or the corner to resize. Press Done when it looks right.',
         'got_it' => 'Got it',

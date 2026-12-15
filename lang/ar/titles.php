@@ -6,7 +6,7 @@ return [
     'annual_plans' => 'الخطط السنوية',
     'calendar' => 'التقويم',
     'city_directory' => 'دليل المدن',
-    'dashboard' => 'الرئيسية',
+    'dashboard' => 'لوحة التحكم',
     'donor' => 'المانح',
     'donors' => 'المانحون',
     'funding_agreement' => 'اتفاقية التمويل',

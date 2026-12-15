@@ -311,8 +311,8 @@ new #[Layout('layouts::desk'), Title('titles.projects')] class extends Component
     <x-slot:filters>
         {{-- Every "narrow it down" choice sits behind one button; what is set shows as chips below. --}}
         <div class="dk-pmenu" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.window="open = false">
-            <button type="button" class="dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="dialog" data-test="project-filters-button">
-                <x-desk.icon name="grid" />{{ __('projects.filters') }}
+            <button type="button" class="hc-reveal dk-btn" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-haspopup="dialog" data-test="project-filters-button">
+                <x-desk.icon name="grid" /><span class="hc-reveal-label">{{ __('projects.filters') }}</span>
                 @if ($activeFilterChips !== [])
                     <span class="dk-pc dk-num">{{ count($activeFilterChips) }}</span>
                 @endif
@@ -360,7 +360,7 @@ new #[Layout('layouts::desk'), Title('titles.projects')] class extends Component
         </x-ui.header-filter-select>
 
         @if ($filtersAreActive)
-            <button type="button" class="dk-btn dk-ghost dk-sm" wire:click="clearFilters"><x-desk.icon name="x" />{{ __('desk.register.clear') }}</button>
+            <button type="button" class="hc-reveal dk-btn dk-ghost dk-sm" wire:click="clearFilters"><x-desk.icon name="x" /><span class="hc-reveal-label">{{ __('desk.register.clear') }}</span></button>
         @endif
     </x-slot:filters>
 

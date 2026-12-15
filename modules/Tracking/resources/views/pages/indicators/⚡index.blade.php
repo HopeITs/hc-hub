@@ -305,10 +305,10 @@ new #[Layout('layouts::desk'), Title('titles.indicators')] class extends Compone
         </x-slot:filters>
 
         <x-slot:actions>
-            <x-button variant="quiet" icon="arrow-down-tray" class="min-h-11 max-sm:h-11! self-end touch-manipulation @sm/directory:min-h-10" wire:click="exportIndicators" data-test="export-indicators-button">
+            <x-button variant="quiet" icon="arrow-down-tray" class="max-sm:h-11! self-end touch-manipulation" wire:click="exportIndicators" data-test="export-indicators-button">
                 {{ __('indicators.export_csv') }}
             </x-button>
-            @can('indicators.create')<x-button variant="primary" icon="plus" class="min-h-11 max-sm:h-11! self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-indicator-button" data-quick-create>
+            @can('indicators.create')<x-button variant="primary" icon="plus" class="max-sm:h-11! self-end touch-manipulation" wire:click="openCreateModal" data-test="create-indicator-button" data-quick-create>
                 {{ __('indicators.add_indicator') }}
             </x-button>@endcan
         </x-slot:actions>

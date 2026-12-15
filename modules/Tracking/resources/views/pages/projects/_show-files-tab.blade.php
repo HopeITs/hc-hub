@@ -57,6 +57,6 @@
     @endif
 
     @if ($canEditFiles)
-        <button type="button" class="dk-btn dk-ghost dk-sm" wire:click="openCreateFileModal" data-test="add-project-file-button"><x-desk.icon name="plus" />{{ __('projects.add_file') }}</button>
+        <button type="button" class="hc-reveal dk-btn dk-ghost dk-sm" wire:click="openCreateFileModal" data-test="add-project-file-button"><x-desk.icon name="plus" /><span class="hc-reveal-label">{{ __('projects.add_file') }}</span></button>
     @endif
 </div>

@@ -62,11 +62,11 @@
                                     <x-button variant="ghost" size="icon" icon="eye" class="touch-manipulation" :href="route('proposals.show', $proposal)" wire:navigate :aria-label="__('common.view_name', ['name' => $proposal->name])"  />
                                     @can('update', $proposal)
                                     @if ($nextStatus !== null)
-                                        <x-button variant="quiet" size="sm" icon:trailing="arrow-right" class="min-h-10 touch-manipulation rtl:[&_svg]:rotate-180" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
+                                        <x-button variant="quiet" size="sm" icon:trailing="arrow-right" class="touch-manipulation rtl:[&_svg]:rotate-180" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
                                             {{ __('proposals.move_to_status', ['status' => $nextStatus->label()]) }}
                                         </x-button>
                                     @elseif ($statusTargets !== [])
-                                        <x-button size="sm" variant="ghost" icon="arrows-right-left" class="min-h-10 touch-manipulation" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
+                                        <x-button size="sm" variant="ghost" icon="arrows-right-left" class="touch-manipulation" wire:click="openStatusModal({{ $proposal->id }})" data-test="advance-proposal-{{ $proposal->id }}">
                                             {{ __('proposals.change_status') }}
                                         </x-button>
                                     @endif

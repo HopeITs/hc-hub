@@ -256,7 +256,7 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
 <x-desk.register class="@container/directory" heading-id="hr-news-heading" :title="__('hr_news.titles.index')" :count="$rows->total()">
     <x-slot:actions>
         @if ($canCreate)
-            <a href="{{ route('hr.news.create') }}" wire:navigate class="dk-btn dk-primary" data-test="hr-news-create"><x-desk.icon name="plus" />{{ __('hr_news.list.create') }}</a>
+            <a href="{{ route('hr.news.create') }}" wire:navigate class="hc-reveal dk-btn dk-primary" data-test="hr-news-create"><x-desk.icon name="plus" /><span class="hc-reveal-label">{{ __('hr_news.list.create') }}</span></a>
         @endif
     </x-slot:actions>
 

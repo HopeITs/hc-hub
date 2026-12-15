@@ -27,7 +27,7 @@
         </div>
 
         <div>
-            <x-button type="submit" variant="primary" icon="check" class="min-h-10 touch-manipulation" target="saveDefaultReviewers" data-test="save-default-reviewers">{{ __('notifications.admin.default_reviewers.save') }}</x-button>
+            <x-button type="submit" variant="primary" icon="check" class="touch-manipulation" target="saveDefaultReviewers" data-test="save-default-reviewers">{{ __('notifications.admin.default_reviewers.save') }}</x-button>
         </div>
     </form>
 </details>

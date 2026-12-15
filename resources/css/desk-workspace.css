@@ -6,7 +6,7 @@
  * only, dk- prefixed, tokens from desk.css :root, in @layer components. */
 
 @layer components {
-    :root { --tabs-h: 60px; }
+    :root { --tabs-h: 48px; --ws-pad: 16px; }
 
     /* ── Tones, shared by figures, splits and legends ─────────────── */
     .dk-card [data-tone], .dk-tile { --tone: var(--ink-3); }
@@ -407,54 +407,56 @@
         .dk-tile-t small { font-size: 14px; }
     }
 
-    /* ── Desk tabs ────────────────────────────────────────────────── */
-    /* A pill track (user decision 2026-11-10): the open tabs sit in one soft rounded rail and the tab in
-       front is a raised paper pill with its icon in the brand colour. The row is pulled up over main's 28px
-       top padding (desk-shell.css `.dk-scope main`) so it always sits flush under the top bar, on the Desk
-       and over a tab alike, and the frames below start exactly where it ends: nothing slides under it. */
+    /* ── Desk tabs: hc-hr's workspace window ─────────────────────────── */
+    /* hc-hr is the look baseline (user decision 2026-12-14; hc-hr resources/css/dashboard.css "The workspace"):
+       a page opened from the dashboard comes in as a window over it, beside the sidebar and under the top bar,
+       on a frosted veil that leaves the dashboard showing through. The window is one panel: a bar of pill tabs
+       with "open on its own" and "close" at its end, then the page. There is no dashboard tab: closing the
+       window is the way back. The row and the frames are placed on the same grid, so the page starts exactly
+       where the bar ends. */
     .dk-tabs { position: relative; }
-    .dk-tabs.dk-tabs-on { margin-block-start: -28px; }
-    .dk-tabs-bar { position: sticky; z-index: 26; top: 0; display: flex; align-items: center; gap: 12px; height: var(--tabs-h); margin-block-end: 8px; background: var(--ground); }
-    /* Once the Desk scrolls under the row, a hairline separates them. */
-    @supports (animation-timeline: scroll()) {
-        .dk-tabs-bar { animation: dk-tabs-edge linear both; animation-timeline: scroll(root block); animation-range: 0 24px; }
-        @keyframes dk-tabs-edge { from { box-shadow: 0 1px 0 transparent; } to { box-shadow: 0 1px 0 var(--line); } }
-    }
-    .dk-tabs-strip { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--radius-surface); background: var(--sunk); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .dk-tabs-strip .dk-tab-desk { display: none; }
+    .dk-tabs-bar { display: none; }
+    html.dk-tab-active .dk-tabs.dk-tabs-on { position: fixed; z-index: 25; inset-block: var(--top-h) 0; inset-inline: var(--side-w) 0; margin: 0; padding: var(--ws-pad); background: color-mix(in srgb, var(--color-base) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    html.dk-tab-active .dk-tabs-bar { display: flex; align-items: center; gap: 8px; height: var(--tabs-h); padding: 6px 8px; border: 1px solid var(--color-line-soft); border-block-end-color: var(--color-line-soft); border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--color-card); }
+    .dk-tabs-strip { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
     .dk-tabs-strip::-webkit-scrollbar { display: none; }
-    .dk-tab { position: relative; flex: 0 1 210px; min-width: 112px; height: 38px; display: flex; align-items: center; border-radius: var(--radius-control); color: var(--ink-3); transition: color .15s, background-color .15s, box-shadow .15s; }
-    .dk-tab-desk { flex: none; min-width: 0; }
-    .dk-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--paper) 55%, transparent); }
-    .dk-tab.dk-on { color: var(--ink); background: var(--paper); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--line); }
-    .dark .dk-tab.dk-on { box-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 0 0 1px var(--line); }
-    .dk-tab-b { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; gap: 8px; padding-inline: 13px 4px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-align: start; cursor: pointer; }
-    .dk-tab.dk-on .dk-tab-b { font-weight: 700; }
-    .dk-tab-desk .dk-tab-b { padding-inline: 13px; }
-    .dk-tab-b:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+    .dk-tab { position: relative; flex: 0 0 auto; max-width: 240px; display: inline-flex; align-items: center; border: 1px solid transparent; border-radius: var(--radius-round); color: var(--color-ink-2); transition: color .15s, background-color .15s, border-color .15s; }
+    .dk-tab:hover { background: var(--color-hover); }
+    .dk-tab.dk-on { border-color: var(--color-line); background: var(--color-hover); color: var(--color-ink); }
+    .dk-tab-b { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; padding-block: 6px; padding-inline: 14px 4px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: var(--text-small); font-weight: 600; text-align: start; cursor: pointer; }
+    .dk-tab-b:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
     .dk-tab-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dk-tab-ic { flex: none; width: 16px; height: 16px; display: grid; place-items: center; color: inherit; opacity: .8; }
-    .dk-tab.dk-on .dk-tab-ic { color: var(--brand-ink); opacity: 1; }
-    .dk-tab-ic svg.dk-i, svg.dk-tab-ic { width: 16px; height: 16px; }
-    .dk-tab-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--brand); }
+    /* hc-hr's tabs carry the page name only; the icon shows just while the page loads, as its spinner. */
+    .dk-tab-ic { flex: none; width: 14px; height: 14px; display: none; place-items: center; }
+    .dk-tab.dk-loading .dk-tab-ic { display: grid; }
+    .dk-tab-ic svg.dk-i, svg.dk-tab-ic { width: 14px; height: 14px; }
+    .dk-tab-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--color-line); border-top-color: var(--color-primary); }
     @media (prefers-reduced-motion: no-preference) { .dk-tab-spin { animation: dk-tab-spin .7s linear infinite; } }
     @keyframes dk-tab-spin { to { rotate: 360deg; } }
-    .dk-tab-x { position: relative; flex: none; width: 24px; height: 24px; margin-inline-end: 7px; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink-3); display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .12s, background-color .12s, color .12s; }
-    .dk-tab-x svg.dk-i { width: 13px; height: 13px; }
-    .dk-tab:hover .dk-tab-x, .dk-tab.dk-on .dk-tab-x, .dk-tab-x:focus-visible { opacity: 1; }
-    .dk-tab-x:hover { background: var(--sunk); color: var(--brand-ink); }
+    .dk-tab-x, .dk-tabs-tools .dk-iconbtn { position: relative; flex: none; width: 28px; height: 28px; border: 0; border-radius: var(--radius-round); background: none; color: var(--color-ink-2); display: grid; place-items: center; cursor: pointer; transition: background-color .12s, color .12s; }
+    .dk-tab-x svg.dk-i { width: 14px; height: 14px; }
+    .dk-tab-x:hover, .dk-tabs-tools .dk-iconbtn:hover { background: var(--color-hover); color: var(--color-ink); }
     .dk-tab.dk-asleep .dk-tab-t { opacity: .75; }
     .dk-tab.dk-dragging { opacity: .55; cursor: grabbing; }
-    /* Reload, open on its own and close all: quiet icons at the row's end. */
-    .dk-tabs-tools { flex: none; display: flex; align-items: center; gap: 2px; margin-inline-start: auto; }
-    .dk-tabs-tools .dk-iconbtn { width: 36px; height: 36px; border-radius: var(--radius-control); color: var(--ink-3); }
-    .dk-tabs-tools .dk-iconbtn:hover { background: var(--sunk); color: var(--ink); }
-    /* A narrow window: tabs keep their icon and as much title as fits. */
-    @media (max-width: 640px) {
-        .dk-tabs-bar { gap: 6px; }
-        .dk-tab { min-width: 84px; }
-        .dk-tab-desk .dk-tab-t { display: none; }
-        .dk-tab-desk .dk-tab-b { padding-inline: 12px; }
-        .dk-tabs-tools .dk-iconbtn { width: 32px; height: 32px; }
+    /* hc-hr's two buttons at the end: open the page on its own, close the window. Reload stays in the tab's own menu. */
+    .dk-tabs-tools { flex: none; display: flex; align-items: center; gap: 2px; }
+    .dk-tabs-tools .dk-iconbtn { width: 32px; height: 32px; }
+    .dk-tabs-tools .dk-iconbtn svg.dk-i { width: 16px; height: 16px; }
+    .dk-tabs-tools [data-tabs-reload] { display: none; }
+    /* The window comes in like a card: from the inline end, a long ease-out (hc-hr's .hc-ws-enter). */
+    @media (prefers-reduced-motion: no-preference) {
+        html.dk-tab-active .dk-tabs.dk-tabs-on { animation: dk-ws-veil 320ms cubic-bezier(.16, 1, .3, 1) both; }
+        html.dk-tab-active :is(.dk-tabs-bar, .dk-tabframes) { animation: dk-ws-in 420ms cubic-bezier(.16, 1, .3, 1) both; }
+        @keyframes dk-ws-veil { from { opacity: 0; } }
+        @keyframes dk-ws-in { from { opacity: 0; translate: var(--ws-from, 48px) 0; } }
+        [dir="rtl"] :is(.dk-tabs-bar, .dk-tabframes) { --ws-from: -48px; }
+    }
+    /* A phone: the whole screen under the top bar. */
+    @media (max-width: 899px) {
+        html.dk-tab-active .dk-tabs.dk-tabs-on { inset-inline: 0; --ws-pad: 0px; }
+        html.dk-tab-active .dk-tabs-bar { border-inline: 0; border-radius: 0; }
+        .dk-tab { max-width: 180px; }
     }
     .dk-tab-menu { position: fixed; z-index: 90; top: auto; inset-inline-end: auto; width: 260px; }
 
@@ -462,7 +464,7 @@
        open, ending in a dashed "drop here" pill. With no tab open it floats over the top of the Desk rather
        than pushing it down mid-drag; its sides follow the page column (desk-shell.css --page-edge). */
     .dk-tab-drop { display: none; }
-    .dk-tabs-droppable .dk-tabs-bar { display: flex !important; }
+    .dk-tabs-droppable .dk-tabs-bar { display: flex; align-items: center; gap: 8px; height: var(--tabs-h); background: var(--ground); }
     .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar { position: fixed; inset-inline: var(--side-w) 0; top: var(--top-h); padding-inline: max(var(--page-gutter), calc((100vw - var(--side-w) - var(--page-w)) / 2)); box-shadow: 0 1px 0 var(--line); animation: none; }
     @media (max-width: 899px) { .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar { inset-inline-start: 0; } }
     .dk-tabs-droppable .dk-tab-drop { flex: none; display: flex; align-items: center; gap: 8px; height: 38px; padding-inline: 14px; border: 1.5px dashed var(--brand); border-radius: var(--radius-control); color: var(--brand-ink); font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: background-color .12s; }
@@ -473,12 +475,12 @@
     /* Carried out of the Ask bar: the palette steps aside so the tab bar can be seen. */
     html.dk-carry-ask :is(.dk-pal-scrim, .dk-pal) { opacity: 0; pointer-events: none; transition: opacity .15s; }
 
-    /* The tab in front: the real page in its frame, filling the main column under the strip */
-    .dk-tabframes { position: fixed; z-index: 20; inset-block: calc(var(--top-h) + var(--tabs-h)) 0; inset-inline-start: var(--side-w); inset-inline-end: 0; background: var(--ground); }
-    /* The fixed tab row and frames follow the sidebar while its toggle moves it (html.dk-nav-moving, side-nav.js). */
-    html.dk-nav-moving :is(.dk-tabframes, .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar) { transition: inset-inline-start .22s var(--ease-drawer); }
-    @media (prefers-reduced-motion: reduce) { html.dk-nav-moving :is(.dk-tabframes, .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar) { transition: none; } }
-    @media (max-width: 899px) { .dk-tabframes { inset-inline-start: 0; } }
+    /* The tab in front: the real page in its frame, the window's body under its bar, placed inside the veil. */
+    .dk-tabframes { position: absolute; z-index: 26; inset-block: calc(var(--ws-pad) + var(--tabs-h)) var(--ws-pad); inset-inline: var(--ws-pad); overflow: hidden; border: 1px solid var(--color-line-soft); border-block-start: 0; border-radius: 0 0 var(--radius-surface) var(--radius-surface); background: var(--color-base); box-shadow: var(--shadow-e3); }
+    /* The window follows the sidebar while its toggle moves it (html.dk-nav-moving, side-nav.js). */
+    html.dk-nav-moving :is(.dk-tabs.dk-tabs-on, .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar) { transition: inset-inline-start var(--sidebar-duration) var(--ease-sidebar); }
+    @media (prefers-reduced-motion: reduce) { html.dk-nav-moving :is(.dk-tabs.dk-tabs-on, .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar) { transition: none; } }
+    @media (max-width: 899px) { .dk-tabframes { border-inline: 0; border-radius: 0; } }
     .dk-tabframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; visibility: hidden; background: transparent; color-scheme: normal; }
     .dk-tabframe.dk-on.dk-ready { visibility: visible; }
     .dk-tabframe-warm { visibility: hidden !important; pointer-events: none; }
@@ -492,7 +494,8 @@
 
     /* While a tab is in front, the Desk under it rests: hidden, never re-rendered or re-scrolled */
     html.dk-tab-active { overflow: hidden; }
-    html.dk-tab-active [data-desk] > :not(.dk-tabs), html.dk-tab-active .dk-foot { display: none !important; }
+    /* The dashboard stays under the veil, as in hc-hr, but takes no clicks or focus while the window is open. */
+    html.dk-tab-active [data-desk] > :not(.dk-tabs) { pointer-events: none; }
 
     /* ── A page inside a tab: its own frame is gone (DeskTab, desk-tab-child.js) ── */
     html.dk-in-tab :is(.dk-side, .dk-side-scrim, .dk-top, .dk-foot, [data-desk-ask-palette]) { display: none !important; }
@@ -535,11 +538,22 @@
 
     /* ── "Add to desk" in a page's header ─────────────────────────── */
     .dk-addesk { position: relative; display: inline-flex; align-items: stretch; }
-    .dk-addesk-main svg.dk-i { width: 16px; height: 16px; }
-    .dk-addesk-main.dk-on { background: var(--sunk); border-color: var(--line); }
-    .dk-addesk-main.dk-on svg.dk-i { color: var(--brand-ink); fill: none; }
+    /* hc-hr's "Add to dashboard" (hc-hr components.css .hc-btn--reveal), and since 2026-12-15 every desk button
+       with an icon and words: a square of the one control height at rest (32px, 44 on touch), the words open on
+       hover or keyboard focus and are always open on touch screens; on the dashboard it is ink, never red. */
+    .dk-btn.hc-reveal { position: relative; z-index: 1; min-width: var(--control-h); min-height: var(--control-h); gap: 0; padding-inline: calc((var(--control-h) - 18px) / 2); overflow: hidden; font-size: var(--text-small); transition: padding .84s cubic-bezier(.16, 1, .3, 1), gap .84s cubic-bezier(.16, 1, .3, 1), background-color .15s, color .15s; }
+    .dk-btn.hc-reveal > svg { flex: none; width: 16px; height: 16px; }
+    .hc-reveal .hc-reveal-label { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .84s cubic-bezier(.16, 1, .3, 1), opacity .4s ease-out; }
+    .hc-reveal:is(:hover, :focus-visible) { gap: 8px; padding-inline: 14px; }
+    .hc-reveal:is(:hover, :focus-visible) .hc-reveal-label { max-width: 16rem; opacity: 1; transition: max-width .84s cubic-bezier(.16, 1, .3, 1), opacity .5s ease-out .16s; }
+    @media (hover: none) {
+        .hc-reveal, .dk-btn.hc-reveal { gap: 8px; padding-inline: 14px; }
+        .hc-reveal .hc-reveal-label { max-width: 16rem; opacity: 1; }
+    }
+        @media (prefers-reduced-motion: reduce) { .hc-reveal, .hc-reveal .hc-reveal-label { transition: none; } }
+    .dk-addesk-main.dk-on { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-on-ink); }
     .dk-addesk-main:has(+ .dk-addesk-more) { border-start-end-radius: 0; border-end-end-radius: 0; }
-    .dk-addesk-more { padding-inline: 8px; margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+    .dk-addesk-more { width: var(--control-h); padding-inline: 0; margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
     .dk-addesk-pop { width: 310px; }
     .dk-addesk-pop [role="menuitemcheckbox"] { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
     .dk-addesk-pop [role="menuitemcheckbox"]:hover, .dk-addesk-pop [role="menuitemcheckbox"]:focus-visible { background: var(--sunk); }

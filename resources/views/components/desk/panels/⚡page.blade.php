@@ -201,7 +201,7 @@ new class extends Component {
     <x-slot:foot>
         <span class="dk-card-pager"><x-desk.pager :pg="$pg" /></span>
         @if ($create !== null)
-            <a href="{{ $create['href'] }}" wire:navigate class="dk-btn dk-sm dk-card-new" title="{{ $create['label'] }}" aria-label="{{ $create['label'] }}" data-card-create><x-desk.icon name="plus" /><span>{{ $create['label'] }}</span></a>
+            <a href="{{ $create['href'] }}" wire:navigate class="hc-reveal dk-btn dk-sm dk-card-new" title="{{ $create['label'] }}" aria-label="{{ $create['label'] }}" data-card-create><x-desk.icon name="plus" /><span class="hc-reveal-label">{{ $create['label'] }}</span></a>
         @endif
     </x-slot:foot>
 </x-desk.panel>

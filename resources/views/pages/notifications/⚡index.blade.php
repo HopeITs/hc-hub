@@ -358,9 +358,9 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                 </div>
 
                 <div class="@4xl/directory:hidden">
-                    <x-button variant="quiet" :loading="false" type="button" x-on:click="filtersOpen = ! filtersOpen" x-bind:aria-expanded="filtersOpen.toString()">
+                    <x-button variant="quiet" :loading="false" type="button" class="hc-btn--reveal" x-on:click="filtersOpen = ! filtersOpen" x-bind:aria-expanded="filtersOpen.toString()">
                         <flux:icon.funnel variant="micro" />
-                        {{ __('notifications.filters_toggle') }}
+                        <span class="hc-reveal-label">{{ __('notifications.filters_toggle') }}</span>
                         @if ($this->filtersActive || $state !== 'all')
                             <span class="size-1.5 rounded-full bg-primary dark:bg-ink" aria-hidden="true"></span>
                         @endif
@@ -576,8 +576,7 @@ new #[Layout('layouts::desk'), Title('titles.notifications')] class extends Comp
                         <div class="ms-auto flex items-center gap-1 transition-opacity lg:opacity-0 lg:group-hover/day:opacity-100 lg:group-focus-within/day:opacity-100">
                             <x-button :loading="false" type="button" variant="ghost" size="sm" x-on:click="$wire.set('selected', [...new Set([...$wire.selected, ...{{ \Illuminate\Support\Js::from($dayIds) }}])])">{{ __('notifications.select_day') }}</x-button>
                             @if ($dayUnread !== [])
-                                <x-button :loading="false" type="button" variant="ghost" size="sm" x-on:click="$wire.markIdsRead({{ \Illuminate\Support\Js::from($dayUnread) }})" data-mark-day-read>
-                                    <flux:icon.check variant="micro" class="size-3.5" />
+                                <x-button :loading="false" type="button" variant="ghost" size="sm" x-on:click="$wire.markIdsRead({{ \Illuminate\Support\Js::from($dayUnread) }})" icon="check" data-mark-day-read>
                                     {{ __('notifications.mark_day_read') }}
                                 </x-button>
                             @endif

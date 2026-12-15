@@ -62,8 +62,8 @@
                 @endforelse
                 @if ($canPlanTasks)
                     <div>
-                        <x-button variant="ghost" size="sm" type="button" wire:click="openPlanTaskForm(null, '{{ $group['kind'] }}')" data-test="add-plan-task-{{ $group['key'] }}">
-                            <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ $group['add'] }}
+                        <x-button variant="ghost" size="sm" type="button" wire:click="openPlanTaskForm(null, '{{ $group['kind'] }}')" data-test="add-plan-task-{{ $group['key'] }}" icon="plus">
+                            {{ $group['add'] }}
                         </x-button>
                     </div>
                 @endif

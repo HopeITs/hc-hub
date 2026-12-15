@@ -12,7 +12,7 @@
                             <p class="mt-0.5 text-xs {{ $mutedText }}">{{ __('proposals.concept_note_proposal_agreement_mou_and_anything_else') }}</p>
                         </div>
                         @can('update', $this->proposal)
-                        <x-button variant="primary" size="sm" icon="arrow-up-tray" class="min-h-10 touch-manipulation" wire:click="openCreateFileModal" data-test="upload-proposal-file">{{ __('proposals.upload_file') }}</x-button>
+                        <x-button variant="primary" size="sm" icon="arrow-up-tray" class="touch-manipulation" wire:click="openCreateFileModal" data-test="upload-proposal-file">{{ __('proposals.upload_file') }}</x-button>
                         @endcan
                     </div>
 

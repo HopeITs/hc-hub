@@ -66,8 +66,8 @@
                         ]) !!}
                     </p>
                 </div>
-                <a href="{{ $strategy['url'] }}" wire:navigate class="dk-btn" data-test="open-strategy-{{ $strategy['id'] }}">
-                    {{ __('strategies.open_strategy') }}<x-desk.icon name="arrow" class="dk-flip" />
+                <a href="{{ $strategy['url'] }}" wire:navigate class="hc-reveal dk-btn" data-test="open-strategy-{{ $strategy['id'] }}">
+                    <x-desk.icon name="arrow" class="dk-flip" /><span class="hc-reveal-label">{{ __('strategies.open_strategy') }}</span>
                 </a>
             </header>
 

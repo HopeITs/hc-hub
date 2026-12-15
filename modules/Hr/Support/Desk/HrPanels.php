@@ -89,15 +89,15 @@ final class HrPanels implements DeskPanelSource
      * @var array<string, list<array{0: string, 1: string}>>
      */
     public const array RoleLayouts = [
-        'HR-SYR' => [['hr-decisions', 'L'], ['hr-late', 'L'], ['hr-ending-contracts', 'L'], ['hr-who-is-out', 'L'], ['hr-news', 'L'], ['hr-calendar', 'L'], ['hr-departments', 'M'], ['hr-job-levels', 'M'], ['hr-contract-types', 'M']],
-        'HR-ALP' => [['hr-decisions', 'L'], ['hr-late', 'L'], ['hr-ending-contracts', 'L'], ['hr-who-is-out', 'L'], ['hr-news', 'L'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-HMS' => [['hr-decisions', 'L'], ['hr-late', 'L'], ['hr-ending-contracts', 'L'], ['hr-who-is-out', 'L'], ['hr-news', 'L'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-DMS' => [['hr-decisions', 'L'], ['hr-late', 'L'], ['hr-ending-contracts', 'L'], ['hr-who-is-out', 'L'], ['hr-news', 'L'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-LAT' => [['hr-decisions', 'L'], ['hr-late', 'L'], ['hr-ending-contracts', 'L'], ['hr-who-is-out', 'L'], ['hr-news', 'L'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-TAR' => [['hr-decisions', 'L'], ['hr-late', 'L'], ['hr-ending-contracts', 'L'], ['hr-who-is-out', 'L'], ['hr-news', 'L'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'general-manager' => [['needs', 'L'], ['hr-decisions', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-news', 'L'], ['hr-late', 'L'], ['hr-departments', 'M'], ['hr-job-levels', 'M'], ['hr-contract-types', 'M']],
-        'manager' => [['hr-decisions', 'L'], ['hr-who-is-out', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-news', 'L'], ['hr-upcoming-leaves', 'L'], ['hr-team', 'L'], ['hr-leave-balance', 'L'], ['needs', 'L'], ['tasks', 'L']],
-        'employee' => [['hr-news', 'L'], ['hr-leave-balance', 'L'], ['hr-clock', 'M'], ['hr-next-holiday', 'M'], ['hr-attention', 'M'], ['hr-my-leaves', 'L'], ['hr-who-is-out', 'L'], ['needs', 'L'], ['tasks', 'L'], ['hr-birthdays', 'L'], ['hr-calendar', 'L']],
+        'HR-SYR' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'M'], ['hr-job-levels', 'M'], ['hr-contract-types', 'M']],
+        'HR-ALP' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
+        'HR-HMS' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
+        'HR-DMS' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
+        'HR-LAT' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
+        'HR-TAR' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
+        'general-manager' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['needs', 'L']],
+        'manager' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-team', 'S'], ['hr-next-holiday', 'S'], ['needs', 'L'], ['tasks', 'L']],
+        'employee' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S'], ['needs', 'L'], ['tasks', 'L']],
     ];
 
     /**

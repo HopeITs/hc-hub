@@ -205,7 +205,7 @@ new #[Layout('layouts::desk'), Title('titles.strategies')] class extends Compone
 
     @if ($this->canCreateStrategies)
         <x-slot:actions>
-            <x-button variant="primary" icon="plus" class="min-h-11 touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-strategy-button" data-quick-create>
+            <x-button variant="primary" icon="plus" class="touch-manipulation" wire:click="openCreateModal" data-test="create-strategy-button" data-quick-create>
                 {{ __('strategies.new_strategy') }}
             </x-button>
         </x-slot:actions>
