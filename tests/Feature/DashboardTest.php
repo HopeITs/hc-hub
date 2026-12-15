@@ -30,8 +30,8 @@ test('the home page is the home grid: greeting, the role layout as tiles and Add
         ->assertOk()
         ->assertSee('data-desk-hello', false)
         ->assertDontSee('data-desk-hello-figures', false)
-        ->assertSee('data-key="glance"', false)
-        ->assertSee('data-key="flow"', false)
+        ->assertDontSee('data-key="glance"', false)
+        ->assertDontSee('data-key="flow"', false)
         ->assertSeeHtml('x-ref="add"')
         ->assertDontSee('data-desk-customize-trigger', false);
 });
@@ -87,7 +87,7 @@ test('Add has nothing left to offer once every tile the viewer may have is on th
 
 test('desk pages keep the copyright footer', function () {
     $this->actingAs(User::factory()->role('General Manager')->create())
-        ->get(route('projects.index'))
+        ->get(route('tasks.index'))
         ->assertSeeText(__('authentication.copyright_notice', ['year' => now()->year]));
 });
 

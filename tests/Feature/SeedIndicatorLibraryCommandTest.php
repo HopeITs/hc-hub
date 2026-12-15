@@ -250,6 +250,7 @@ test('a program with no code stops the run, naming it', function () {
 test('a program code duplicated after the check is refused and nothing is written', function () {
     $programId = programWithCode('002');
     $indicatorId = insertIndicator(outputUnderOutcome($programId), 'Number of people reached');
+    $programName = Program::nameOf($programId);
     $duplicated = false;
     // The first programs read is the code check; HR gives the code to a second program right after it.
     // The hub has one database, so the programs table is read through the default connection.

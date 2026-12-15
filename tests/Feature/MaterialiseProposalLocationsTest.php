@@ -9,7 +9,7 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Actions\Proposals\ApproveProposal;
 use Modules\Tracking\Actions\Proposals\MaterialiseProposalLocations;
 use Modules\Tracking\Enums\AssignmentStatus;
-use Modules\Tracking\Enums\ProjectStatus;
+use Modules\Tracking\Enums\LocationState;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Events\ProposalStatusChanged;
 use Modules\Tracking\Models\Proposal;
@@ -18,8 +18,9 @@ use Modules\Tracking\Models\ProposalLocation;
 /*
 | W-34a slice 2 (D-62), as Y-17 leaves it: approving a proposal completes its
 | location rows, inside the approval transaction. **No project is created or
-| linked** — a place IS a row (D-93) — so the rows take their dates from the
-| grant and reach `approved` as soon as their responsible has acknowledged.
+| linked** — a place IS a row (D-93) — and since 2026-12-09 a center has no
+| status or dates of its own: it follows the grant, and is funded as soon as
+| its responsible has acknowledged. Nothing is written on the rows.
 |
 | Seven cases went with the feature they guarded, named in the Y-17 handoff:
 | the four on creating a draft through SaveProject and linking it, the two on
@@ -132,9 +133,17 @@ function rowsOf(Proposal $proposal): array
     return DB::table('proposal_locations')->where('proposal_id', $proposal->id)->orderBy('sort')->orderBy('id')->get()->all();
 }
 
+/**
+ * Where a stored row of the proposal stands today.
+ */
+function rowStateOf(Proposal $proposal, int $index = 0): LocationState
+{
+    return ProposalLocation::query()->findOrFail(rowsOf($proposal)[$index]->id)->state();
+}
+
 // ── Completing the rows ─────────────────────────────────────────────────
 
-test('an approval creates no project at all and approves every complete row', function () {
+test('an approval creates no project at all and funds every complete row, which then follows the grant', function () {
     // One row per (proposal, city, program): the second place is another city.
     $homs = insertHrCity('Homs', 'حمص');
     $proposal = proposalWithRows([newRow(), ['city_id' => $homs, 'center_ids' => [insertHrCenter($homs, 'Hope Center Homs', 'مركز الأمل حمص')]]]);
@@ -145,13 +154,16 @@ test('an approval creates no project at all and approves every complete row', fu
         ->and($result->approvedLocationIds)->toHaveCount(2);
 
     foreach (rowsOf($proposal) as $row) {
-        expect($row->status)->toBe(ProjectStatus::Approved->value)
-            ->and($row->start_date)->toBe('2026-11-01')
-            ->and($row->end_date)->toBe('2027-10-31');
+        $center = ProposalLocation::query()->findOrFail($row->id);
+
+        expect($center->state())->toBe(LocationState::WaitingForTemplate)
+            ->and($row->joined_on)->toBeNull()
+            ->and($center->periodStart()->toDateString())->toBe('2026-11-01')
+            ->and($center->periodEnd()->toDateString())->toBe('2027-10-31');
     }
 });
 
-test('a row whose responsible has not acknowledged is dated and left waiting', function () {
+test('a row whose responsible has not acknowledged follows the grant and is left waiting', function () {
     $proposal = proposalWithRows([newRow(['acknowledged' => false])]);
     $this->actingAs($this->approver);
 
@@ -160,8 +172,8 @@ test('a row whose responsible has not acknowledged is dated and left waiting', f
 
     expect($result->approvedLocationIds)->toBe([])
         ->and($result->waitingForOwnerLocationIds)->toBe([(int) rowsOf($proposal)[0]->id])
-        ->and(rowsOf($proposal)[0]->status)->toBe(ProjectStatus::Draft->value)
-        ->and(rowsOf($proposal)[0]->start_date)->toBe('2026-11-01');
+        ->and(rowStateOf($proposal))->toBe(LocationState::WaitingForResponsible)
+        ->and(ProposalLocation::query()->findOrFail(rowsOf($proposal)[0]->id)->periodStart()->toDateString())->toBe('2026-11-01');
 });
 
 test('a row already approved is skipped, so a second run writes nothing', function () {
@@ -220,7 +232,7 @@ test('the materialiser refuses a row that names neither a responsible nor a prog
     $errors = refusedRowsApproval(fn () => app(MaterialiseProposalLocations::class)->handle($proposal, $this->approver->id));
 
     expect($errors['locations_complete'])->toBe([__('proposals.location_owner_required', ['city' => 'Aleppo'])])
-        ->and(rowsOf($proposal)[0]->status)->toBe(ProjectStatus::Draft->value);
+        ->and(rowStateOf($proposal))->toBe(LocationState::NotFunded);
 });
 
 // ── Idempotency, lock, rollback ─────────────────────────────────────────
@@ -251,8 +263,8 @@ test('a failure after the approval rolls the rows back and dispatches nothing', 
     } catch (RuntimeException) {
     }
 
-    expect(rowsOf($proposal)[0]->status)->toBe(ProjectStatus::Draft->value)
-        ->and(rowsOf($proposal)[0]->start_date)->toBeNull()
+    expect(rowStateOf($proposal))->toBe(LocationState::NotFunded)
+        ->and(rowsOf($proposal)[0]->joined_on)->toBeNull()
         ->and($proposal->fresh()->status)->toBe(ProposalStatus::Submitted);
 
     Event::assertNotDispatched(ProposalStatusChanged::class);
@@ -264,8 +276,8 @@ test('a refused donor input leaves the rows untouched', function () {
     $errors = refusedRowsApproval(fn () => approveWithRows($this->approver, $proposal, ['approval_note' => 'short']));
 
     expect($errors)->toHaveKey('approval_note')
-        ->and(rowsOf($proposal)[0]->status)->toBe(ProjectStatus::Draft->value)
-        ->and(rowsOf($proposal)[0]->start_date)->toBeNull();
+        ->and(rowStateOf($proposal))->toBe(LocationState::NotFunded)
+        ->and(rowsOf($proposal)[0]->joined_on)->toBeNull();
 });
 
 // ── Authorization ───────────────────────────────────────────────────────
@@ -275,7 +287,7 @@ test('approving without proposals.approve is forbidden and writes nothing', func
 
     expect(fn () => approveWithRows(userWithRole('Team Member'), $proposal))->toThrow(AuthorizationException::class);
 
-    expect(rowsOf($proposal)[0]->status)->toBe(ProjectStatus::Draft->value)
+    expect(rowStateOf($proposal))->toBe(LocationState::NotFunded)
         ->and($proposal->fresh()->status)->toBe(ProposalStatus::Submitted);
 });
 
@@ -285,7 +297,7 @@ test('the materialiser itself refuses a user who may not approve the proposal', 
 
     expect(fn () => app(MaterialiseProposalLocations::class)->handle($proposal, auth()->id()))->toThrow(AuthorizationException::class);
 
-    expect(rowsOf($proposal)[0]->status)->toBe(ProjectStatus::Draft->value);
+    expect(rowStateOf($proposal))->toBe(LocationState::NotFunded);
 });
 
 // ── Preview ─────────────────────────────────────────────────────────────
@@ -307,5 +319,5 @@ test('the preview counts the places that would be approved, those waiting and th
         ->and($preview->waitingForOwnerLocationIds)->toBe([(int) $rows[1]->id])
         ->and($preview->waitingForProgramLocationIds)->toBe([(int) $rows[2]->id])
         ->and($preview->warnings)->toBe([])
-        ->and(rowsOf($proposal)[0]->status)->toBe(ProjectStatus::Draft->value);
+        ->and(rowStateOf($proposal))->toBe(LocationState::NotFunded);
 });

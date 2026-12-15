@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tracking\Livewire\Concerns\ReportTemplates;
 
 use App\Actions\Desk\SendNudge;
+use App\Support\EmployeeProfile;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +31,6 @@ use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Support\Reporting\TemplateDirectory;
 use Modules\Tracking\Support\ReportTemplateReader;
-use App\Support\EmployeeProfile;
 
 /**
  * The lines of a report template's own page (Build tab): the lines picked for
@@ -40,7 +40,7 @@ use App\Support\EmployeeProfile;
  * each line through the template (BOLA); this trait only gates the dialogs and
  * turns refusals into translated toasts or field errors. The template is the
  * one the page was opened on (`$reportTemplateId`, locked), never found
- * through a project.
+ * through a center.
  *
  * It also holds what the questions trait shares: the template itself, who may
  * manage it, the tab's items, and `notifyTemplateChanged()` (Task 1.4:

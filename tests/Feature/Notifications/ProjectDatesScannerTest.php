@@ -6,9 +6,15 @@ use App\Notifications\Alerts\NotificationSettings;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Modules\Core\Models\Program;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Notifications\Alerts\ProjectDatesScanner;
+
+/*
+| Project removal (2026-12-09): ProjectDatesScanner is deleted — a center
+| starts and ends with its proposal, whose deadlines already alert. Every test
+| here covers only that scanner: listed for deletion, awaiting approval.
+*/
+beforeEach(fn () => $this->markTestSkipped('ProjectDatesScanner was deleted with the project removal (2026-12-09); listed for deletion, awaiting approval.'));
 
 /*
 | These tests count days on a Monday-to-Friday week with a 5 working day
@@ -35,7 +41,7 @@ beforeEach(function () {
  *
  * @param  array<string, mixed>  $attributes  describing the place, as a project once did
  */
-function datedProject(ProjectStatus $status, string $start, string $end, array $attributes = []): ProposalLocation
+function datedProject(string $status, string $start, string $end, array $attributes = []): ProposalLocation
 {
     return Activity::withoutRecording(function () use ($status, $start, $end, $attributes): ProposalLocation {
         return placeRowFrom([
@@ -45,7 +51,7 @@ function datedProject(ProjectStatus $status, string $start, string $end, array $
             'end_date' => $end,
             'name' => 'Water Network',
             ...$attributes,
-        ], $status->value);
+        ], $status);
     });
 }
 
@@ -83,7 +89,7 @@ function sortedUserIds(array $ids): array
 }
 
 test('an active place announces its start to the owner, program manager, MEAL and General Management', function () {
-    $row = datedProject(ProjectStatus::Active, '2026-10-14', '2027-06-30');
+    $row = datedProject('active', '2026-10-14', '2027-06-30');
 
     scanProjectDates('2026-10-14 06:00');
 
@@ -94,7 +100,7 @@ test('an active place announces its start to the owner, program manager, MEAL an
 });
 
 test('an active project announces its end on the end date', function () {
-    $project = datedProject(ProjectStatus::Active, '2025-10-01', '2026-10-14');
+    $project = datedProject('active', '2025-10-01', '2026-10-14');
 
     scanProjectDates('2026-10-14 06:00');
 
@@ -104,14 +110,14 @@ test('an active project announces its end on the end date', function () {
 });
 
 test('a second run sends nothing more', function () {
-    datedProject(ProjectStatus::Active, '2026-10-14', '2027-06-30');
+    datedProject('active', '2026-10-14', '2027-06-30');
 
     expect(scanProjectDates('2026-10-14 06:00'))->toBe(4)
         ->and(scanProjectDates('2026-10-14 09:00'))->toBe(0);
 });
 
 test('a weekend start is announced on the next working day', function () {
-    $project = datedProject(ProjectStatus::Active, '2026-10-17', '2027-06-30');
+    $project = datedProject('active', '2026-10-17', '2027-06-30');
 
     scanProjectDates('2026-10-17 06:00');
     scanProjectDates('2026-10-18 06:00');
@@ -123,7 +129,7 @@ test('a weekend start is announced on the next working day', function () {
 
 test('the next working day is the project\'s own', function () {
     // Sunday–Thursday project: Friday the 16th is its weekend, Sunday the 18th its next working day.
-    $project = datedProject(ProjectStatus::Active, '2026-10-16', '2027-06-30', ['working_days' => [7, 1, 2, 3, 4]]);
+    $project = datedProject('active', '2026-10-16', '2027-06-30', ['working_days' => [7, 1, 2, 3, 4]]);
 
     scanProjectDates('2026-10-16 06:00');
     expect(projectDateRecipients($project, 'notifications.alerts.project_started'))->toBe([]);
@@ -133,7 +139,7 @@ test('the next working day is the project\'s own', function () {
 });
 
 test('a moved date re-arms the notice', function () {
-    $row = datedProject(ProjectStatus::Active, '2026-10-14', '2027-06-30');
+    $row = datedProject('active', '2026-10-14', '2027-06-30');
     scanProjectDates('2026-10-14 06:00');
 
     Activity::withoutRecording(fn () => $row->forceFill(['start_date' => '2026-10-15'])->save());
@@ -143,7 +149,7 @@ test('a moved date re-arms the notice', function () {
 });
 
 test('a place activated after its start date gets no start notice', function (string $event, array $changes) {
-    $row = datedProject(ProjectStatus::Active, '2026-10-17', '2027-06-30');
+    $row = datedProject('active', '2026-10-17', '2027-06-30');
     Activity::withoutRecording(fn () => Activity::query()->create([
         'actor_id' => null,
         'subject_type' => 'proposal_location',
@@ -163,7 +169,7 @@ test('a place activated after its start date gets no start notice', function (st
 ]);
 
 test('a place activated before its start date still gets the notice', function () {
-    $row = datedProject(ProjectStatus::Active, '2026-10-14', '2027-06-30');
+    $row = datedProject('active', '2026-10-14', '2027-06-30');
     Activity::withoutRecording(fn () => Activity::query()->create([
         'subject_type' => 'proposal_location',
         'subject_id' => $row->id,
@@ -178,16 +184,16 @@ test('a place activated before its start date still gets the notice', function (
     expect(projectDateRecipients($row, 'notifications.alerts.project_started'))->toHaveCount(4);
 });
 
-test('places that are not active get nothing', function (ProjectStatus $status) {
+test('places that are not active get nothing', function (string $status) {
     $row = datedProject($status, '2026-10-14', '2026-10-14');
 
     expect(scanProjectDates('2026-10-14 06:00'))->toBe(0)
         ->and(projectDateRecipients($row, 'notifications.alerts.project_started'))->toBe([]);
-})->with([ProjectStatus::Draft, ProjectStatus::Approved, ProjectStatus::Closed, ProjectStatus::Archived]);
+})->with(['draft', 'approved', 'closed', 'archived']);
 
 test('a disabled event sends nothing', function () {
     app(NotificationSettings::class)->save(['event_overrides' => ['project.started' => ['enabled' => false]]]);
-    $row = datedProject(ProjectStatus::Active, '2026-10-14', '2027-06-30');
+    $row = datedProject('active', '2026-10-14', '2027-06-30');
 
     scanProjectDates('2026-10-14 06:00');
 
@@ -200,7 +206,7 @@ test('a disabled event sends nothing', function () {
 */
 
 test('two places of one city and program announce their start once per person', function () {
-    $first = datedProject(ProjectStatus::Active, '2026-10-14', '2027-06-30');
+    $first = datedProject('active', '2026-10-14', '2027-06-30');
     $second = Activity::withoutRecording(function () use ($first): ProposalLocation {
         return placeRowFrom([
             'program_id' => test()->program->id,
@@ -221,7 +227,7 @@ test('two places of one city and program announce their start once per person', 
 });
 
 test('two places in different cities each announce their own start', function () {
-    datedProject(ProjectStatus::Active, '2026-10-14', '2027-06-30');
+    datedProject('active', '2026-10-14', '2027-06-30');
     Activity::withoutRecording(function (): ProposalLocation {
         return placeRowFrom([
             'program_id' => test()->program->id,

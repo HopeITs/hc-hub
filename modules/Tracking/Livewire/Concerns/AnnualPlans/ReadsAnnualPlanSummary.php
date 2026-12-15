@@ -93,7 +93,7 @@ trait ReadsAnnualPlanSummary
      *
      * @return array{
      *     targets: int,
-     *     projects: int,
+     *     centers: int,
      *     orgWide: int,
      *     results: int,
      *     reported: int,
@@ -118,7 +118,7 @@ trait ReadsAnnualPlanSummary
 
         return [
             'targets' => $targets->count(),
-            'projects' => $this->linkedPlaces->count(),
+            'centers' => $this->linkedPlaces->count(),
             'orgWide' => $targets->whereNull('city_id')->count(),
             'results' => $targets->pluck('indicator.result_id')->filter()->unique()->count(),
             'reported' => $reported,

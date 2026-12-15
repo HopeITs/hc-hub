@@ -9,7 +9,7 @@ use Modules\Tracking\Livewire\Concerns\Targets\NarrowsTargetFormOptions;
 use Modules\Tracking\Livewire\Concerns\Targets\ReadsTargets;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Support\Locations\ProjectRedirects;
+use Modules\Tracking\Support\Locations\LocationRedirects;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -86,10 +86,11 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
     }
 
     /**
-     * A saved `?project=<project id>` link still opens the right targets
-     * (Y-16): the row that took that project over answers for it (D-94), the
+     * An old saved `?project=<retired project id>` link still opens the right
+     * targets (Y-16): the row that took that project over answers for it (D-94), the
      * same courtesy Y-05 gave the matrix's `?center=`. `?project=none` keeps
-     * its meaning. Y-18 drops this.
+     * its meaning. Kept on purpose for old saved links (the project removal
+     * of 2026-12-09 kept it too).
      */
     private function adoptLegacyProjectFilter(): void
     {
@@ -106,7 +107,7 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
         }
 
         if ($legacy !== '' && ctype_digit($legacy)) {
-            $this->location = (string) (app(ProjectRedirects::class)->rowFor((int) $legacy)?->id ?? '');
+            $this->location = (string) (app(LocationRedirects::class)->rowFor((int) $legacy)?->id ?? '');
         }
     }
 };
@@ -175,8 +176,8 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
                         @endforeach
                     </x-ui.header-filter-select>
 
-                    <x-ui.header-filter-select :label="__('common.project')" wire:model.live="location" :value="$location">
-                        <option value="">{{ __('targets.any_project') }}</option>
+                    <x-ui.header-filter-select :label="__('common.center')" wire:model.live="location" :value="$location">
+                        <option value="">{{ __('targets.any_center') }}</option>
                         <option value="none">{{ __('common.organisation_wide') }}</option>
                         @foreach ($this->locationOptions as $locationOption)
                             <option value="{{ $locationOption['id'] }}" dir="auto">{{ $locationOption['label'] }}</option>

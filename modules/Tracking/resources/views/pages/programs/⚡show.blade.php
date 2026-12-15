@@ -94,7 +94,7 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component
     }
 
     /**
-     * Last finished month's monthly reports across this program's projects:
+     * Last finished month's monthly reports across this program's centers:
      * how many exist and how many MEAL has validated. Null without report access.
      *
      * @return array{month: string, key: string, total: int, validated: int}|null
@@ -109,7 +109,7 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component
         $month = CarbonImmutable::today()->subMonthNoOverflow()->startOfMonth();
         // Y-16 (D-93): a report belongs to a template, and a template reaches
         // a place; the program's reports are the ones at its places.
-        $reports = collect(app(MonthlyReportsAtRows::class)->reportsByRow($this->allProjects, ['id', 'report_template_id', 'period', 'status']))
+        $reports = collect(app(MonthlyReportsAtRows::class)->reportsByRow($this->allCenters, ['id', 'report_template_id', 'period', 'status']))
             ->flatten(1)
             ->filter(fn (MonthlyReport $report): bool => $report->period->toDateString() === $month->toDateString());
 
@@ -144,16 +144,16 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component
     }
 
     /**
-     * Every place under this program (Y-16, D-93) — used to name and group
+     * Every center under this program (Y-16, D-93) — used to name and group
      * tasks on the Tasks tab and to reach the program's monthly reports.
      *
      * @return Collection<int, ProposalLocation>
      */
     #[Computed]
-    public function allProjects(): Collection
+    public function allCenters(): Collection
     {
         return ProposalLocation::query()
-            ->select(['id', 'proposal_id', 'slug', 'city_id', 'city_wide', 'program_id'])
+            ->select(['id', 'proposal_id', 'city_id', 'city_wide', 'program_id'])
             ->where('program_id', $this->programId)
             ->with(['city:id,name_en,name_ar', 'program:id', 'centers', 'proposal:id,name'])
             ->get()
@@ -185,15 +185,15 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component
      * place-sourced task names itself (Y-16, D-93). A program-direct task has
      * no place and groups separately.
      */
-    protected function taskProjectId(Task $task): ?int
+    protected function taskCenterId(Task $task): ?int
     {
         return $task->source_type === 'proposal_location' ? $task->source_id : null;
     }
 
     /**
      * Raise a task straight against this program — the source is always this
-     * program, never one of its projects: a task tied to a project's own
-     * delivery is added from that project's page instead.
+     * program, never one of its centers: a task tied to a center's own
+     * delivery is added on its proposal instead.
      *
      * @return array{type: string, id: int}
      */
@@ -203,12 +203,12 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component
     }
 
     /**
-     * "Goes to" starts on the project being viewed on the Tasks tab, else the program itself.
+     * "Goes to" starts on the center being viewed on the Tasks tab, else the program itself.
      */
     protected function quickTaskTarget(): string
     {
-        if ($this->taskGroupBy === 'project' && str_starts_with($this->taskBucket, 'project-')) {
-            return 'location:'.(int) substr($this->taskBucket, strlen('project-'));
+        if ($this->taskGroupBy === 'center' && str_starts_with($this->taskBucket, 'center-')) {
+            return 'location:'.(int) substr($this->taskBucket, strlen('center-'));
         }
 
         return 'program';
@@ -340,9 +340,9 @@ new #[Layout('layouts::desk'), Title('titles.program')] class extends Component
     {{-- The stat cards: one card per figure, the number first; a card that leads somewhere is a button. --}}
     <div class="dk-prog-stats" role="group" aria-label="{{ __('programs.delivery_health') }}">
         <div class="dk-prog-stat">
-            <span class="dk-prog-stat-k"><x-desk.icon name="folder" />{{ __('programs.figure_active_projects') }}</span>
+            <span class="dk-prog-stat-k"><x-desk.icon name="folder" />{{ __('programs.figure_active_centers') }}</span>
             <span class="dk-prog-stat-n dk-num">{{ $figures['active'] }}</span>
-            <span class="dk-prog-stat-s">{{ trans_choice('programs.figure_of_projects', $figures['projects'], ['count' => $figures['projects']]) }}</span>
+            <span class="dk-prog-stat-s">{{ trans_choice('programs.figure_of_centers', $figures['centers'], ['count' => $figures['centers']]) }}</span>
         </div>
 
         <button type="button" @class(['dk-prog-stat', 'dk-bad' => $figures['pastDueTasks'] > 0]) wire:click="$set('tab', 'tasks')" data-program-past-due>

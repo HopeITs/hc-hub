@@ -6,6 +6,7 @@ use App\Notifications\ActivityPresenter;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Actions\Cities\AssignMealCoverage;
@@ -331,4 +332,19 @@ test('the place scope includes direct and inherited places and excludes another 
 
     expect(MealCoverage::scopeCoveredBy(ReportTemplate::query(), $officer)->pluck('id')->all())
         ->toEqualCanonicalizing([$templates[0]->id, $templates[2]->id]);
+});
+
+test('the retired one-project coverage scope is refused', function () {
+    $aleppo = insertHrCity('Aleppo');
+
+    Livewire::actingAs(mealManager())
+        ->test('tracking::admin.cities')
+        ->set('mealScope', 'project')
+        ->set('mealTargetId', $aleppo)
+        ->set('mealEmployeeId', (string) assignableOfficer())
+        ->call('saveMealCoverage')
+        ->assertHasErrors('mealScope');
+
+    expect(MealCoverageScope::tryFrom('project'))->toBeNull()
+        ->and(DB::table('meal_coverages')->count())->toBe(0);
 });

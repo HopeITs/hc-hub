@@ -26,7 +26,7 @@
                 {{ __('tasks.subtask_of_title', ['title' => $this->task->parentTask->title]) }}
             </a>
         @endif
-        <x-tracking::tasks.paused-chip :task="$this->task" :paused-ids="$this->pausedProjectIds" :full="true" />
+        <x-tracking::tasks.paused-chip :task="$this->task" :paused-ids="$this->pausedCenterIds" :full="true" />
         @if ($this->task->isReportTask())
             <x-ui.enum-badge :case="$this->task->kind" data-test="report-task-chip" />
             @if ($this->task->reportUrl() !== null)

@@ -216,7 +216,7 @@ return [
 
     'modules' => [
         'tasks' => 'Tasks',
-        'projects' => 'Projects',
+        'locations' => 'Centers',
         'programs' => 'Programs',
         'annual-plans' => 'Annual plans',
         'strategies' => 'Strategies',
@@ -276,15 +276,15 @@ return [
         'responsible_inactive' => [
             'task' => 'The task “:subject” is still assigned to :person, who has left — reassign it',
             'program' => 'The program “:subject” is still managed by :person, who has left — choose a new manager',
-            'project' => '“:subject” is still owned by :person, who has left — reassign it',
+            'location' => '“:subject” is still owned by :person, who has left — reassign it',
         ],
         'data_gap' => [
-            'no_indicators' => 'The active project “:subject” has no indicators',
-            'past_end' => 'The project “:subject” is past its end date but still active',
+            'no_indicators' => 'The running center “:subject” has no indicators',
+            'past_end' => 'The center “:subject” is past its end date but still active',
             'report_without_files' => 'The approved report on “:subject” has no files attached',
         ],
-        'project_started' => 'The project “:subject” started on :date',
-        'project_ended' => 'The project “:subject” ended on :date',
+        'location_started' => 'The center “:subject” started on :date',
+        'location_ended' => 'The center “:subject” ended on :date',
         'on_hold_reminder' => 'The proposal “:subject” is on hold and its review date (:date) has come',
         'ending_with_funds' => 'The proposal “:subject” ends on :date and its agreement still has funds',
         'logframe_confirmed' => 'The logical framework of “:subject” is complete — you can continue with its targets and plan',
@@ -382,13 +382,13 @@ return [
             'nothing_pending' => 'Nothing pending this month.',
             'invalid_month' => 'Choose a past or current month as YYYY-MM.',
             'sections' => [
-                'projects' => 'Projects',
+                'centers' => 'Centers',
                 'indicators' => 'Indicators',
                 'donor_reports' => 'Donor reports',
             ],
             'lines' => [
-                'projects_started' => 'Projects started',
-                'projects_ended' => 'Projects ended',
+                'centers_started' => 'Centers started',
+                'centers_ended' => 'Centers ended',
                 'indicators_off_track' => 'Indicators off track',
                 'donor_reports_due' => 'Donor reports due next month',
                 'donor_reports_overdue' => 'Donor reports overdue',
@@ -413,8 +413,9 @@ return [
             'report_approve' => 'Approve',
             'transfer_mark_received' => 'Mark received',
             'agreement_record' => 'Record agreement',
+
             'proposal_request_extension' => 'Request extension',
-            'project_reassign' => 'Reassign',
+            'location_reassign' => 'Reassign',
             'alert_snooze' => 'Snooze reminder',
             'assignment_acknowledge' => 'Acknowledge',
             'assignment_reject' => 'Reject',
@@ -446,63 +447,73 @@ return [
             'subtask_completed' => ':actor completed the subtask “:subtask” of “:subject”',
             'deleted' => ':actor deleted the task “:subject”',
         ],
-        'project' => [
-            'created' => [
-                'title' => 'Project created',
-                'body' => ':actor created the project “:subject”',
-            ],
-            'created_you' => ':actor made you the owner of the new project “:subject”',
-            'status_changed' => ':actor moved “:subject” from :from to :to',
+        // A center of a proposal (`location.*`). The first group is live; the
+        // second only labels history: events a center no longer raises since
+        // its lifecycle went with the project removal (2026-12-09).
+        'location' => [
             'owner_changed' => ':actor made :to the owner of “:subject”',
             'owner_changed_you' => ':actor made you the owner of “:subject”',
             'member_added' => ':actor added :employee to the team of “:subject”',
             'member_ended' => ':actor ended the team membership of :employee in “:subject”',
-            'dates_changed' => ':actor changed the dates of “:subject”',
-            'baseline_saved' => ':actor saved the schedule baseline “:baseline” for “:subject”',
             'assignment_acknowledged' => ':actor acknowledged being the owner of “:subject”',
             'assignment_rejected' => ':actor rejected being the owner of “:subject”: :note',
             'assignment_unblocked' => ':actor unblocked “:subject” and asked :employee to acknowledge being its owner again',
-            'updated' => ':actor updated the project “:subject”',
-            'deleted' => ':actor deleted the project “:subject”',
+            'baseline_saved' => ':actor saved the schedule baseline “:baseline” for “:subject”',
             'owner_acknowledged' => [
-                'title' => 'Owner acknowledged the project',
+                'title' => 'Owner acknowledged the center',
                 'body' => ':actor acknowledged being the owner of “:subject”',
             ],
             'owner_declined' => [
-                'title' => 'Owner declined the project',
+                'title' => 'Owner declined the center',
                 'body' => ':actor declined being the owner of “:subject”',
             ],
-            'approved' => [
-                'title' => 'Project approved',
-                'body' => '“:subject” is approved',
-            ],
-            'activated' => [
-                'title' => 'Project activated',
-                'body' => '“:subject” is now active',
-            ],
             'period_changed' => [
-                'title' => 'Project period changed',
-                'body' => 'The period of “:subject” changed',
+                'title' => 'Center dates changed',
+                'body' => 'The dates of the center “:subject” changed',
             ],
-            'started' => [
-                'title' => 'Project started',
-                'body' => '“:subject” starts today',
+            'stopped' => [
+                'title' => 'Center stopped',
+                'body' => ':actor stopped the center “:subject”',
             ],
-            'ended' => [
-                'title' => 'Project ended',
-                'body' => '“:subject” ends today',
-            ],
-            'closed' => [
-                'title' => 'Project closed',
-                'body' => ':actor closed the project “:subject”',
-            ],
-            'archived' => [
-                'title' => 'Project archived',
-                'body' => ':actor archived the project “:subject”',
+            'restarted' => [
+                'title' => 'Center restarted',
+                'body' => ':actor restarted the center “:subject”',
             ],
             'sectors_changed' => [
-                'title' => 'Project sectors changed',
-                'body' => ':actor changed the sectors of “:subject”',
+                'title' => 'Center sectors changed',
+                'body' => ':actor changed the sectors of the center “:subject”',
+            ],
+
+            'created' => [
+                'title' => 'Center added',
+                'body' => ':actor added the center “:subject”',
+            ],
+            'created_you' => ':actor made you the owner of the new center “:subject”',
+            'status_changed' => ':actor moved the center “:subject” from :from to :to',
+            'dates_changed' => ':actor changed the dates of the center “:subject”',
+            'updated' => ':actor updated the center “:subject”',
+            'deleted' => ':actor removed the center “:subject”',
+            'reopened' => ':actor reopened the center “:subject” as a draft',
+            'restored' => ':actor restored the center “:subject”',
+            'approved' => [
+                'title' => 'Center approved',
+                'body' => 'The center “:subject” is approved',
+            ],
+            'activated' => [
+                'title' => 'Center running',
+                'body' => 'The center “:subject” is now running',
+            ],
+            'started' => [
+                'title' => 'Center started',
+                'body' => 'The center “:subject” starts today',
+            ],
+            'ended' => [
+                'title' => 'Center ended',
+                'body' => 'The center “:subject” ends today',
+            ],
+            'archived' => [
+                'title' => 'Center archived',
+                'body' => ':actor archived the center “:subject”',
             ],
         ],
         'program' => [
@@ -635,15 +646,16 @@ return [
             ],
             'responsible_changed_you' => ':actor made you the MEAL officer for “:subject”',
             'place_assigned' => [
-                'title' => 'Project MEAL officer assigned',
+                'title' => 'Center MEAL officer assigned',
                 'body' => ':actor made :employee the MEAL officer for the place “:subject”',
             ],
             'place_assigned_you' => ':actor made you the MEAL officer for the place “:subject”',
+            // History only: retired, Y-14 made it place_assigned.
             'project_assigned' => [
-                'title' => 'Project MEAL officer assigned',
-                'body' => ':actor made :employee the MEAL officer for the project “:subject”',
+                'title' => 'Center MEAL officer assigned',
+                'body' => ':actor made :employee the MEAL officer for the center “:subject”',
             ],
-            'project_assigned_you' => ':actor made you the MEAL officer for the project “:subject”',
+            'project_assigned_you' => ':actor made you the MEAL officer for the center “:subject”',
             'updated' => ':actor updated the MEAL coverage of “:subject”',
         ],
         'risk' => [
@@ -717,19 +729,19 @@ return [
             'waiting_on_you' => [
                 'finish_concept_note' => [
                     'title' => 'A proposal is waiting on you',
-                    'body' => 'Your project · finish the concept note of “:proposal”.',
+                    'body' => 'Your turn · finish the concept note of “:proposal”.',
                 ],
                 'collect_concept_reviews' => [
                     'title' => 'A proposal is waiting on you',
-                    'body' => 'Your project · collect the reviews of “:proposal” and move it on.',
+                    'body' => 'Your turn · collect the reviews of “:proposal” and move it on.',
                 ],
                 'finish_proposal' => [
                     'title' => 'A proposal is waiting on you',
-                    'body' => 'Your project · finish the proposal “:proposal”.',
+                    'body' => 'Your turn · finish the proposal “:proposal”.',
                 ],
                 'send_proposal' => [
                     'title' => 'A proposal is waiting on you',
-                    'body' => 'Your project · send “:proposal” to the donor.',
+                    'body' => 'Your turn · send “:proposal” to the donor.',
                 ],
             ],
             'created' => [
@@ -777,13 +789,14 @@ return [
                 'title' => 'Change request rejected',
                 'body' => ':actor rejected the change request on “:subject”',
             ],
+            // History only (project_linked, project_unlinked): retired with the projects.
             'project_linked' => [
-                'title' => 'Project linked',
-                'body' => ':actor linked a project to “:subject”',
+                'title' => 'Center linked',
+                'body' => ':actor linked a center to “:subject”',
             ],
             'project_unlinked' => [
-                'title' => 'Project unlinked',
-                'body' => ':actor unlinked a project from “:subject”',
+                'title' => 'Center unlinked',
+                'body' => ':actor unlinked a center from “:subject”',
             ],
             'risk_attached' => [
                 'title' => 'Risk added',
@@ -1199,7 +1212,7 @@ return [
     'settings' => [
         'events' => [
             'title' => 'Event notifications',
-            'hint' => 'Every movement on a project, proposal or report. MEAL and General Management also hear about each one; a daily-summary event reaches them in the next morning summary.',
+            'hint' => 'Every movement on a center, proposal or report. MEAL and General Management also hear about each one; a daily-summary event reaches them in the next morning summary.',
             'search' => 'Search events',
             'use_defaults' => 'Use the default for every event',
             'critical' => 'Critical',

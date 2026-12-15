@@ -64,7 +64,7 @@ class EndProjectMember
         if ($ended) {
             $employeeId = $member->employee_id;
 
-            $project->recordActivity('project.member_ended', properties: [
+            $project->recordActivity('location.member_ended', properties: [
                 'employee_id' => $employeeId,
                 'employee' => app(EmployeeRecipients::class)->names([$employeeId])[$employeeId] ?? null,
                 'member_role' => $member->role->value,

@@ -62,7 +62,7 @@ trait ManagesProposalStatus
     public bool $statusStale = false;
 
     /**
-     * Beneficiary counts typed in the modal, by location row id.
+     * Beneficiary counts typed in the modal, by center (location row) id.
      *
      * @var array<int|string, string>
      */
@@ -159,7 +159,7 @@ trait ManagesProposalStatus
     }
 
     /**
-     * The location rows still missing a beneficiary count, when the chosen
+     * The centers still missing a beneficiary count, when the chosen
      * target needs one. The modal asks for them in place so the move is never
      * a dead end.
      *
@@ -305,8 +305,8 @@ trait ManagesProposalStatus
 
         Flux::toast(variant: 'success', text: __('proposals.status_changed_and_recorded'));
 
-        if (in_array('all_projects_archived', $result->warnings, true)) {
-            Flux::toast(variant: 'warning', text: __('proposals.warning_all_projects_archived'));
+        if (in_array('all_centers_stopped', $result->warnings, true)) {
+            Flux::toast(variant: 'warning', text: __('proposals.warning_all_centers_stopped'));
         }
 
         if (in_array('reviewers_unseen', $result->warnings, true)) {

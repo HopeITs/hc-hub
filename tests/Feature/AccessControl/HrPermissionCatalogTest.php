@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * The 190 permission names the hub database held on 2026-11-20 (194 less the
  * four milestones.* permissions retired with the milestones), when HR's
- * existed only because hub:import-hr had copied them (roadmap 4.1).
+ * existed only because hub:import-hr had copied them (roadmap 4.1). The
+ * four projects.* names left with the project removal (2026-12-09): their
+ * holders moved to proposals.view-funded and proposals.manage-centers.
  *
  * @return list<string>
  */
@@ -39,8 +41,7 @@ function permissionsBeforeTheCatalogHeldHr(): array
         'positions.delete', 'positions.export', 'positions.update', 'positions.view',
         'programs.create', 'programs.delete', 'programs.update', 'programs.view',
         'project-basics.create', 'project-basics.delete', 'project-basics.export', 'project-basics.update',
-        'project-basics.view', 'projects.create', 'projects.delete', 'projects.update',
-        'projects.view', 'proposals.approve', 'proposals.correct-status', 'proposals.create',
+        'project-basics.view', 'proposals.approve', 'proposals.correct-status', 'proposals.create',
         'proposals.delete', 'proposals.manage-reviewers', 'proposals.update', 'proposals.view',
         'recruitment-applicants.accept', 'recruitment-applicants.add-notes', 'recruitment-applicants.archive-cv', 'recruitment-applicants.bulk-reject',
         'recruitment-applicants.bulk-tag', 'recruitment-applicants.change-status', 'recruitment-applicants.convert-hires', 'recruitment-applicants.correct-evaluations',
@@ -75,7 +76,7 @@ test('syncing an empty database creates every permission the hub held before HR 
 
     $created = Permission::query()->where('guard_name', 'web')->pluck('name')->all();
 
-    expect(permissionsBeforeTheCatalogHeldHr())->toHaveCount(188) // 189 less recruitment-applicants.endorse, retired with hc-hr's M7 automatic selection
+    expect(permissionsBeforeTheCatalogHeldHr())->toHaveCount(184) // 189 less recruitment-applicants.endorse (hc-hr's M7 automatic selection) and the four projects.* names
         ->and(array_values(array_diff(permissionsBeforeTheCatalogHeldHr(), $created)))->toBe([]);
 });
 

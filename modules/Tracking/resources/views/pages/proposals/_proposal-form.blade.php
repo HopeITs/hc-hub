@@ -19,7 +19,7 @@
         :centers-by-city="$showProposalModal ? $this->locationCentersByCity : []"
         :can-create-program="$showProposalModal && $this->locationCanCreateProgram"
         :can-create-center="$showProposalModal && $this->locationCanCreateCenter"
-        :linked-projects="$this->proposalLinkedProjects"
+        :linked-centers="$this->proposalLinkedCenters"
         :shows-money="$showProposalModal && $this->proposalFormShowsMoney"
         :locked-donor-name="$this->proposalEditFacts['donorLocked'] ? $this->proposalDonors->firstWhere('id', (int) $donorId)?->name : null"
         :needs-beneficiaries-reason="$this->proposalEditFacts['approved']"

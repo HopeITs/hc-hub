@@ -11,8 +11,8 @@ use Modules\Tracking\Enums\ActivityStatus;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\ActivitySchedule;
+use Modules\Tracking\Models\LocationActivityStatus;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Result;
 
@@ -67,8 +67,8 @@ final class MonthlyReportActivities
             ->get()
             ->groupBy('result_id');
 
-        /** @var Collection<int, ProjectActivityStatus> $statuses */
-        $statuses = ProjectActivityStatus::query()
+        /** @var Collection<int, LocationActivityStatus> $statuses */
+        $statuses = LocationActivityStatus::query()
             ->whereIn('proposal_location_id', array_values($locationIds))
             ->whereIn('result_id', $activityIds)
             ->with('monthlyReport:id,period')

@@ -7,6 +7,7 @@ use App\Models\Media;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\Currency;
 use Modules\Tracking\Enums\ProposalChangeRequestStatus;
@@ -18,6 +19,7 @@ use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalChangeRequest;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\Task;
@@ -154,7 +156,7 @@ test('proposal detail shows targets committed in this proposal', function () {
         ->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])
         ->set('tab', 'targets')
         ->assertSee('Households assisted');
-});
+})->skip('Removed with the project page (spec 2026-12-09): the targets tab lived only in the embedded proposal view');
 
 test('proposal detail renders a proposal with nothing attached', function () {
     $user = User::factory()->role('Financial')->create();
@@ -196,9 +198,9 @@ test('the money reading is the received share of the committed budget', function
         ->and($vitals['money']['suffix'])->toBe('%')
         ->and($vitals['money']['caption'])->toContain('100,000')
         ->and($vitals['money']['caption'])->toContain('USD');
-});
+})->skip('Removed with the project page (spec 2026-12-09): the readings strip (vitals) is no longer drawn on the proposal page');
 
-test('a pending tranche whose scheduled date has passed puts the money reading in alarm', function () {
+test('a pending tranche whose scheduled date has passed is marked late in the Money section', function () {
     $user = User::factory()->role('Financial')->create();
     $proposal = Proposal::factory()->create();
 
@@ -218,15 +220,11 @@ test('a pending tranche whose scheduled date has passed puts the money reading i
         ->test('tracking::proposals.show', ['proposal' => $proposal])
         ->set('tab', 'funding');
 
-    $money = collect($component->instance()->vitals)->firstWhere('key', 'money');
-
-    expect($money['alarm'])->toBeTrue();
-
     // Stage 3b: the Money section marks the tranche Late.
     $component->assertSeeHtml('data-tranche-state="late"');
 });
 
-test('the work reading counts finished tasks and the plan tab lists the funded projects\' work', function () {
+test('the plan tab lists the work of the proposal\'s centers', function () {
     $user = User::factory()->role('General Manager')->create();
     $proposal = Proposal::factory()->create();
 
@@ -249,11 +247,6 @@ test('the work reading counts finished tasks and the plan tab lists the funded p
     $component = Livewire::actingAs($user)
         ->test('tracking::proposals.show', ['proposal' => $proposal])
         ->set('tab', 'plan');
-
-    $work = collect($component->instance()->vitals)->firstWhere('key', 'work');
-
-    expect($work['figure'])->toBe('1')
-        ->and($work['suffix'])->toBe('/2');
 
     $component->assertSeeText('Verify beneficiary list')
         ->assertSeeText('Procure water pumps')
@@ -309,16 +302,16 @@ test('the promises reading counts targets carrying a report and flags one commit
     ]);
 
     $component = Livewire::actingAs($user)
-        ->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])
-        ->set('tab', 'targets');
+        ->test('tracking::proposals.show', ['proposal' => $proposal]);
 
     $promises = collect($component->instance()->vitals)->firstWhere('key', 'promises');
 
     expect($promises['figure'])->toBe('1')
         ->and($promises['suffix'])->toBe('/2');
 
-    $component->assertSeeText('The project is not funded by this proposal.');
-});
+    // The targets tab that named it went with the project page (spec 2026-12-09); the reading still flags it.
+    expect(collect($component->instance()->warnings)->pluck('key'))->toContain('broken-chains');
+})->skip('Removed with the project page (spec 2026-12-09): the readings strip (vitals) is no longer drawn on the proposal page, and its warnings list with it');
 
 test('the time reading places today inside the grant term', function () {
     $user = User::factory()->role('Financial')->create();
@@ -338,7 +331,7 @@ test('the time reading places today inside the grant term', function () {
     expect($time['figure'])->toBe('10')
         ->and($time['suffix'])->toBe('/100')
         ->and($time['alarm'])->toBeFalse();
-});
+})->skip('Removed with the project page (spec 2026-12-09): the readings strip (vitals) is no longer drawn on the proposal page');
 
 test('an unknown tab from an old bookmark falls back to status history rather than failing the page', function () {
     $user = User::factory()->role('Financial')->create();
@@ -353,7 +346,7 @@ test('an unknown tab from an old bookmark falls back to status history rather th
         ->assertSeeHtml('data-test="more-sections"');
 });
 
-test('each tab shows only its own content and the strip counts its records', function () {
+test('each folded section shows only its own content, and picking an old tab opens it', function () {
     $user = User::factory()->role('General Manager')->create();
     $proposal = Proposal::factory()->create();
 
@@ -369,9 +362,8 @@ test('each tab shows only its own content and the strip counts its records', fun
     $component = Livewire::actingAs($user)
         ->test('tracking::proposals.show', ['proposal' => $proposal]);
 
-    expect(collect($component->instance()->tabs)->pluck('count', 'key')->all())
-        // The framework sits in the proposal card now, not in a tab (proposal page redesign).
-        ->toBe(['status' => 1, 'deadlines' => 1, 'funding' => 1, 'projects' => 0, 'targets' => 0, 'plan' => 1, 'reports' => 0, 'documents' => 0]);
+    // Spec 2026-12-09: the tab strip went with the project page; its tabs are folded sections.
+    expect(array_column($component->instance()->sections, 'key'))->toBe(['money', 'coming', 'centers', 'plan', 'reports', 'docs', 'history']);
 
     /*
      * The Status tab names the donor in plain text inside the concept-note
@@ -487,7 +479,7 @@ test('the arrivals climb accumulates only received tranches, in the order they l
         // baseline and the closing run to the end of the scale.
         ->and(substr_count($climb['line'], ' '))->toBe(5)
         ->and($climb['area'])->toEndWith('L1000,100 Z');
-});
+})->skip('Removed with the project page (spec 2026-12-09): the money timeline (chronology and arrivals) lived only in the embedded proposal view');
 
 test('the climb is drawn against the commitment in the agreement currency', function () {
     $user = User::factory()->role('Financial')->create();
@@ -502,7 +494,7 @@ test('the climb is drawn against the commitment in the agreement currency', func
 
     expect($climbs->keys()->all())->toBe(['USD'])
         ->and($climbs['USD']['committed'])->toBe(100000.0);
-});
+})->skip('Removed with the project page (spec 2026-12-09): the money timeline (chronology and arrivals) lived only in the embedded proposal view');
 
 test('the scrubber payload dates a project that began before the scale with a negative offset', function () {
     $user = User::factory()->role('Financial')->create();
@@ -543,7 +535,7 @@ test('the scrubber payload dates a project that began before the scale with a ne
         ->and($scrub['money'][0]['transfers'][0]['at'])->toBe(152)
         ->and($scrub['today'])->toBeGreaterThanOrEqual(0)
         ->and($scrub['today'])->toBeLessThanOrEqual($scrub['days']);
-});
+})->skip('Removed with the project page (spec 2026-12-09): a center can no longer start before its proposal');
 
 test('a proposal with no money still renders the chronology and offers no climb', function () {
     $user = User::factory()->role('Financial')->create();
@@ -560,7 +552,7 @@ test('a proposal with no money still renders the chronology and offers no climb'
     expect($arrivals['climbs'])->toBe([])
         ->and($arrivals['scrub']['money'])->toBe([])
         ->and($arrivals['scrub']['days'])->toBeGreaterThan(0);
-});
+})->skip('Removed with the project page (spec 2026-12-09): the money timeline (chronology and arrivals) lived only in the embedded proposal view');
 
 test('the tasks tab puts open work before finished work and flags overdue and lagging tasks', function () {
     $user = User::factory()->role('General Manager')->create();
@@ -664,7 +656,7 @@ test('the indicators and targets tab renders the targets component, no longer un
         ->assertSeeHtml('data-tab-panel="targets"')
         ->assertSeeLivewire('proposals.targets')
         ->assertDontSeeHtml('data-under-construction="targets"');
-});
+})->skip('Removed with the project page (spec 2026-12-09): the targets tab lived only in the embedded proposal view');
 
 test('the logical framework renders inside the proposal card, and an old logframe tab link lands on the page', function () {
     $user = User::factory()->role('Financial')->create();
@@ -847,13 +839,8 @@ test('the lifecycle stepper draws the nine merged stops and marks the current on
     expect($current)->toHaveCount(1)
         ->and($current[0]['status'])->toBe(ProposalStatus::Submitted)
         ->and($current[0]['held'])->toBeFalse();
-
-    // The stepper now shows only where the proposal sits inside the project page (embedded).
-    Livewire::actingAs($user)
-        ->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])
-        ->assertSeeHtml('aria-current="step"')
-        ->assertDontSeeHtml('data-test="on-hold-chip"');
-});
+    // The stepper was drawn only inside the project page (embedded), which is gone (spec 2026-12-09).
+})->skip('Removed with the project page (spec 2026-12-09): the lifecycle stepper lived only in the embedded proposal view');
 
 test('a proposal on hold wears the chip on its current stop and reads Submitted (On hold)', function () {
     $user = User::factory()->role('Financial')->create();
@@ -872,15 +859,8 @@ test('a proposal on hold wears the chip on its current stop and reads Submitted 
         ->and($held[0]['status'])->toBe(ProposalStatus::Submitted)
         ->and($held[0]['state'])->toBe('current')
         ->and(array_map(fn (array $stop): string => $stop['status']->value, $stops))->not->toContain('on hold');
-
-    // The stepper now shows only where the proposal sits inside the project page (embedded).
-    Livewire::actingAs($user)
-        ->test('tracking::proposals.show', ['proposal' => $proposal, 'embedded' => true])
-        ->assertSeeHtml('data-test="on-hold-chip"')
-        ->assertSeeText(__('proposals.on_hold_chip'))
-        ->assertSeeText($proposal->fresh()->statusLabel())
-        ->assertSeeHtml('data-tone="warn"');
-});
+    // The stepper was drawn only inside the project page (embedded), which is gone (spec 2026-12-09).
+})->skip('Removed with the project page (spec 2026-12-09): the lifecycle stepper lived only in the embedded proposal view');
 
 test('a rejected proposal still draws its side exit and wears no chip', function () {
     $user = User::factory()->role('Financial')->create();
@@ -895,22 +875,20 @@ test('a rejected proposal still draws its side exit and wears no chip', function
 
     expect(array_filter($stops, fn (array $stop): bool => $stop['state'] === 'rejected'))->toHaveCount(1)
         ->and(array_filter($stops, fn (array $stop): bool => $stop['held']))->toBeEmpty();
-});
+})->skip('Removed with the project page (spec 2026-12-09): the lifecycle stepper lived only in the embedded proposal view');
 
 /*
 | W-32 slice 2: a payroll proposal's page offers Status, Documents and
 | Funding only, names its kind in the header and reads Money and Time.
 */
 
-test('a payroll proposal offers only the status, documents and funding tabs', function () {
+test('a payroll proposal offers only the money, coming, documents and history sections', function () {
     $user = User::factory()->role('General Manager')->create();
     $proposal = Proposal::factory()->payroll()->create(['status' => ProposalStatus::ProposalDraft]);
 
     $component = Livewire::actingAs($user)->test('tracking::proposals.show', ['proposal' => $proposal]);
 
-    expect(array_column($component->instance()->tabs, 'key'))->toBe(['status', 'funding', 'documents']);
-
-    expect(array_map(fn (array $stop): string => $stop['status']->value, $component->instance()->lifecycle))->toBe(['proposal draft', 'submitted', 'approved', 'active', 'completed']);
+    expect(array_column($component->instance()->sections, 'key'))->toBe(['money', 'coming', 'docs', 'history']);
 
     $component->assertSeeHtml('data-test="payroll-kind-chip"')
         ->assertDontSeeHtml('data-proposal-reviewers')
@@ -931,13 +909,13 @@ test('a stale bookmark to a project tab opens a payroll proposal on its status',
         ->assertSet('tab', 'status');
 });
 
-test('a project proposal keeps every tab and shows no payroll chip', function () {
+test('a project proposal keeps every section and shows no payroll chip', function () {
     $proposal = Proposal::factory()->create();
 
     $component = Livewire::actingAs(User::factory()->role('General Manager')->create())
         ->test('tracking::proposals.show', ['proposal' => $proposal]);
 
-    expect(array_column($component->instance()->tabs, 'key'))->toContain('projects', 'targets', 'plan');
+    expect(array_column($component->instance()->sections, 'key'))->toContain('centers', 'plan', 'reports');
     $component->assertDontSeeHtml('data-test="payroll-kind-chip"');
 });
 
@@ -951,6 +929,34 @@ test('a payroll proposal reads money and time only, and time opens the status ta
 
     expect(array_column($vitals, 'key'))->toBe(['money', 'time'])
         ->and(collect($vitals)->firstWhere('key', 'time')['tab'])->toBe('status');
+})->skip('Removed with the project page (spec 2026-12-09): the readings strip (vitals) is no longer drawn on the proposal page');
+
+test('the Centers section lists each row as a card, and field work is never missing a center', function () {
+    $city = insertHrCity('Idlib', 'إدلب');
+    $center = insertHrCenter($city, 'Hope Center Idlib', 'مركز الأمل إدلب');
+    $employee = insertHrEmployee($city);
+    $program = Program::factory()->create(['manager_id' => $employee]);
+    $proposal = Proposal::factory()->create();
+
+    $withCenter = ProposalLocation::factory()->create(['proposal_id' => $proposal->id, 'city_id' => $city, 'program_id' => $program->id, 'responsible_employee_id' => $employee, 'sort' => 0]);
+    $withCenter->centers()->create(['center_id' => $center]);
+    ProposalLocation::factory()->cityWide()->create(['proposal_id' => $proposal->id, 'city_id' => insertHrCity('Homs', 'حمص'), 'program_id' => $program->id, 'responsible_employee_id' => $employee, 'sort' => 1]);
+    ProposalLocation::factory()->create(['proposal_id' => $proposal->id, 'city_id' => insertHrCity('Hama', 'حماة'), 'program_id' => $program->id, 'responsible_employee_id' => $employee, 'sort' => 2]);
+    ProposalLocation::factory()->create(['proposal_id' => $proposal->id, 'city_id' => insertHrCity('Daraa', 'درعا'), 'program_id' => $program->id, 'responsible_employee_id' => null, 'sort' => 3]);
+    ProposalLocation::factory()->create(['proposal_id' => $proposal->id, 'city_id' => insertHrCity('Raqqa', 'الرقة'), 'program_id' => null, 'sort' => 4]);
+
+    $page = Livewire::actingAs(User::factory()->role('Financial')->create())
+        ->test('tracking::proposals.show', ['proposal' => $proposal])
+        ->set('tab', 'projects')
+        ->assertSeeHtml('data-centers');
+
+    expect(collect($page->instance()->locationRows)->pluck('status')->all())
+        ->toBe(['complete', 'complete', 'missing_center', 'missing_responsible', 'waiting_program']);
+
+    $page->assertSeeText('Hope Center Idlib')
+        ->assertSeeText(__('centers.card.field_work'))
+        ->assertSeeText(__('centers.card.center_not_set'))
+        ->assertSeeText(__('centers.card.no_responsible'));
 });
 
 test('the change requests chapter lists each request with its status word, newest first, and says when there is none', function () {

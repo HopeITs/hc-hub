@@ -4,6 +4,7 @@ use App\Models\Activity;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Enums\ActivityKind;
+use Modules\Tracking\Enums\IndicatorCollector;
 use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\ResultType;
 use Modules\Tracking\Models\Indicator;
@@ -43,7 +44,7 @@ function logframeIndicator(string $ref, string $name, string $targetRaw, string 
         'frequency' => 'quarterly',
         'follow_up_months' => null,
         'frequency_note' => 'ربع سنوي',
-        'collected_by' => 'project_team',
+        'collected_by' => 'center_team',
         'activities' => [],
     ], $overrides);
 }
@@ -192,6 +193,14 @@ test('a target relative to the baseline is noted on the library entry', function
     $this->artisan('meal:import-framework', ['file' => $file, '--program' => frameworkProgram()])->assertSuccessful();
 
     expect(LibraryIndicator::query()->sole()->calculation_method)->toContain('زيادة 20%');
+});
+
+test('a file written before 2026-12-10 that says project_team imports as the center team', function () {
+    $file = logframeFile('urban', [logframeIndicator('OP1.1a', 'نسبة التغير في الدخل', '80%', overrides: ['collected_by' => 'project_team'])]);
+
+    $this->artisan('meal:import-framework', ['file' => $file, '--program' => frameworkProgram()])->assertSuccessful();
+
+    expect(LibraryIndicator::query()->sole()->collected_by)->toBe(IndicatorCollector::CenterTeam);
 });
 
 test('the same indicator in both tracks is one library entry', function () {

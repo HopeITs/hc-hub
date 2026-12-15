@@ -7,13 +7,12 @@ namespace Modules\Tracking\Support;
 use App\Support\Modules\Contracts\HandoverSource;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Core\Models\Program;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
 
 /**
- * What a departing person still holds in Tracking: the open projects they are
+ * What a departing person still holds in Tracking: the open centers they are
  * responsible for, the open tasks they are on and the active programs they
  * manage. A departure lists it under "Hand over their work"; once each record
  * names somebody else, the list is empty and the step drops away.
@@ -34,7 +33,7 @@ final class EmployeeOpenWork implements HandoverSource
     private function places(int $employeeId): array
     {
         return ProposalLocation::query()
-            ->whereIn('proposal_locations.status', ProjectStatus::openValues())
+            ->open()
             ->where('responsible_employee_id', $employeeId)
             ->with(['centers', 'city:id,name_en,name_ar', 'program:id', 'proposal:id,name'])
             ->orderBy('id')
@@ -42,7 +41,7 @@ final class EmployeeOpenWork implements HandoverSource
             ->map(fn (ProposalLocation $row): array => [
                 'kind' => __('projects.handover.place'),
                 'label' => $row->headline(),
-                'url' => route('projects.show', $row),
+                'url' => $row->url(),
             ])
             ->values()
             ->all();

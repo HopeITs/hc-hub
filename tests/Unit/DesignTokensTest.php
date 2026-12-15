@@ -196,7 +196,7 @@ test('every page title shares the HR title style and the eyebrow uses the muted 
         ->and($views['pages/desk/⚡index.blade.php'])->toContain('<h1 class="hc-hello-greeting"');
 
     // The project and program pages take their title from the shared detail header (UI 4.5), not an h1 of their own.
-    foreach (['pages/projects/_story-header.blade.php', 'pages/programs/⚡show.blade.php'] as $path) {
+    foreach (['pages/strategies/⚡show.blade.php', 'pages/programs/⚡show.blade.php'] as $path) {
         expect($views[$path])->toContain('<x-ui.detail-header')
             ->not->toContain('<h1');
     }

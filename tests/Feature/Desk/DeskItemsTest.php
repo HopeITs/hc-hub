@@ -7,6 +7,7 @@ use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\Task;
 
 /**
  * What is on the person's home screen: the tiles shown, in order (HomeLayout).
@@ -40,7 +41,7 @@ test('every page lands on the desk as its own panel, else its page card, else a 
     $panels = app(Panels::class);
     $admin = User::factory()->role('Super Admin')->create();
 
-    expect($panels->itemForRoute($admin, 'projects.index'))->toBe('projects')
+    expect($panels->itemForRoute($admin, 'tasks.index'))->toBe('tasks')
         ->and($panels->itemForRoute($admin, 'proposals.index'))->toBe('pipeline')
         ->and($panels->itemForRoute($admin, 'admin.evidence-types.index'))->toBe('p-admin-evidence-types')
         ->and($panels->itemForRoute($admin, 'funding-agreements.index'))->toBe('p-funding-agreements')
@@ -165,13 +166,13 @@ test('add to desk puts an item on and takes it off, and only items the viewer ma
 test('a record page added from its tab puts its register on the desk', function () {
     $user = User::factory()->role('Super Admin')->create();
     homeWith($user, ['needs']);
-    $project = placeRow();
+    $task = Task::factory()->create();
 
-    $this->actingAs($user)->postJson(route('desk.items.toggle'), ['url' => route('projects.show', $project), 'placed' => true])
+    $this->actingAs($user)->postJson(route('desk.items.toggle'), ['url' => route('tasks.show', $task), 'placed' => true])
         ->assertOk()
-        ->assertJson(['item' => 'projects', 'placed' => true]);
+        ->assertJson(['item' => 'tasks', 'placed' => true]);
 
-    expect(placedItems($user))->toBe(['needs', 'projects']);
+    expect(placedItems($user))->toBe(['needs', 'tasks']);
 });
 
 test('a monthly or donor report added from its tab puts the Report Tracker on the desk', function (string $role) {

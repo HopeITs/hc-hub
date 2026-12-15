@@ -49,7 +49,7 @@ return [
         'one_time' => 'مرة واحدة',
     ],
     'indicator_collector' => [
-        'project_team' => 'فريق المشروع',
+        'center_team' => 'فريق المركز',
         'meal' => 'المتابعة والتقييم',
     ],
     'narrative_question_frequency' => [
@@ -156,7 +156,7 @@ return [
         'finance_manager' => 'المدير المالي',
         'fundraising_manager' => 'مدير المشاريع وجمع التمويل',
         'ceo' => 'المدير التنفيذي',
-        'project_owner' => 'مسؤول المشروع',
+        'center_responsible' => 'مسؤول المركز',
         'program_manager' => 'مدير البرنامج',
         'additional' => 'مراجع إضافي',
     ],
@@ -200,13 +200,15 @@ return [
         'manual' => 'أُضيف يدويًا',
         'inferred' => 'من سجلات سابقة',
     ],
-    'project_status' => [
-        'draft' => 'مسودة',
-        'submitted' => 'مقدَّم',
-        'approved' => 'معتمد',
-        'active' => 'نشط',
-        'closed' => 'مغلق',
-        'archived' => 'مؤرشف',
+    'location_state' => [
+        'not_funded' => 'لم يُموَّل بعد',
+        'declined' => 'رفضه المسؤول',
+        'waiting_for_responsible' => 'بانتظار المسؤول',
+        'waiting_for_template' => 'بانتظار نموذج المتابعة والتقييم',
+        'not_started' => 'لم يبدأ بعد',
+        'running' => 'قيد التنفيذ',
+        'stopped' => 'متوقف',
+        'ended' => 'منتهٍ',
     ],
     'proposal_phase' => [
         'ideation' => 'بلورة الفكرة',

@@ -10,12 +10,17 @@ use Modules\Core\Models\Program;
 use Modules\Tracking\Models\ActivityPlan;
 use Modules\Tracking\Models\ActivityPlanFollowUp;
 use Modules\Tracking\Models\Indicator;
+use Modules\Tracking\Models\LocationActivityStatus;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Result;
 use Modules\Tracking\Models\Task;
+
+// These replay Y-18's migrations, written before the 2026-12-09 project
+// removal: rewind it for each test and apply it again after.
+beforeEach(fn () => rewindCenterRemoval());
+afterEach(fn () => replayCenterRemoval());
 
 /**
  * Y-18 slice 2 (D-92): one migration per legacy `project_id` column. Each one
@@ -87,7 +92,7 @@ function legacyRow(string $table, ?int $locationId): array
  */
 function legacyStatusRow(int $locationId): array
 {
-    $status = ProjectActivityStatus::factory()->forLocation(ProposalLocation::query()->findOrFail($locationId))->make();
+    $status = LocationActivityStatus::factory()->forLocation(ProposalLocation::query()->findOrFail($locationId))->make();
 
     return ['project_id' => 999] + collect($status->getAttributes())
         ->only(['proposal_location_id', 'result_id', 'status', 'monthly_report_id'])->all();

@@ -26,29 +26,7 @@
     ])->all();
     $pins = collect($user->nav_pins ?? [])->filter(fn (mixed $pin): bool => is_string($pin) && $pages->has($pin))->values()->all();
 
-    /* Inside a project, the sidebar leads with that row's own sections. Y-16
-       (D-93): projects.show carries a slug, not a bound model, because an old
-       project slug must redirect to its row (D-94) rather than 404. */
-    $project = $routeName === 'projects.show' ? request()->route('project') : null;
-    $project = is_string($project)
-        ? app(\Modules\Tracking\Support\Locations\LocationFromSlug::class)->row($project)
-        : null;
-    $sections = [];
 
-    if ($project !== null) {
-        $tab = (string) request()->query('tab', '');
-        $sections = collect([
-            ['tab' => '', 'label' => __('navigation.section_story'), 'icon' => 'nav-book-open'],
-            ['tab' => 'tasks', 'label' => __('navigation.section_tasks'), 'icon' => 'nav-square-check-big'],
-            ['tab' => 'risks', 'label' => __('navigation.section_risks'), 'icon' => 'nav-siren'],
-            ['tab' => 'targets', 'label' => __('navigation.section_targets'), 'icon' => 'nav-crosshair'],
-            ['tab' => 'proposals', 'label' => __('navigation.section_funding'), 'icon' => 'nav-wallet'],
-            ['tab' => 'files', 'label' => __('navigation.section_files'), 'icon' => 'nav-paperclip'],
-        ])->map(fn (array $section): array => $section + [
-            'href' => route('projects.show', $section['tab'] === '' ? [$project] : [$project, 'tab' => $section['tab']]),
-            'current' => $section['tab'] === $tab || ($section['tab'] === '' && $tab === ''),
-        ])->all();
-    }
 @endphp
 
 {{--
@@ -56,13 +34,13 @@
     It shows page and group names by default; the toggle folds it to an icon rail, kept in localStorage (hc-nav = rail)
     and on <html class="dk-nav-open"> before first paint. On the rail a group's links fly out on hover;
     expanded, each group folds open in place. Above the groups sit the viewer's pinned pages and the
-    records they opened last; inside a project the sidebar leads with that project's sections.
+    records they opened last.
     Below 900px the top bar's menu button lays the expanded sidebar over the page.
 --}}
 <nav
     @class(['dk-side dk-scope', 'dk-side-ondesk' => $onDesk])
     aria-label="{{ __('navigation.application_navigation') }}"
-    x-data="hcSideNav({ pins: @js($pins), pages: @js($pinnable), pinUrl: @js(route('nav.pins.toggle')), context: @js($project !== null) })"
+    x-data="hcSideNav({ pins: @js($pins), pages: @js($pinnable), pinUrl: @js(route('nav.pins.toggle')) })"
     x-on:notification-counts.window="syncCounts($event.detail?.counts?.modules ?? {})"
     data-side-nav
 >
@@ -84,29 +62,7 @@
     </button>
 
     <div class="dk-side-scroll" x-ref="scroll" x-on:scroll.passive="remember(); unfly()" x-on:mouseover="hover($event)" x-on:mouseleave="leave()" x-on:focusin="hover($event)" x-on:focusout="untip()">
-        {{-- Inside a project: its own sections first; "All pages" swaps back to the full sidebar. --}}
-        @if ($project !== null)
-            <section class="dk-side-g dk-side-ctx" x-show="context" data-side-context="{{ $project->getRouteKey() }}">
-                <button type="button" class="dk-side-back" x-on:click="context = false" data-label="{{ __('navigation.all_pages') }}" data-side-context-back>
-                    <flux:icon.arrow-left variant="micro" class="size-4 rtl:-scale-x-100" />
-                    <span class="dk-side-l">{{ __('navigation.all_pages') }}</span>
-                </button>
-                {{-- The row names its place (Y-16). --}}
-                <p class="dk-side-ctx-t" dir="auto" title="{{ $project->headline() }}">{{ $project->headline() }}</p>
-                <ul>
-                    @foreach ($sections as $section)
-                        <li>
-                            <a href="{{ $section['href'] }}" wire:navigate @class(['dk-side-a', 'dk-on' => $section['current']]) @if ($section['current']) aria-current="page" @endif data-label="{{ $section['label'] }}" data-side-section="{{ $section['tab'] ?: 'story' }}">
-                                <flux:icon :name="$section['icon']" variant="outline" class="dk-side-ic" />
-                                <span class="dk-side-l">{{ $section['label'] }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-        @endif
-
-        <div class="dk-side-all" @if ($project !== null) x-show="! context" x-cloak @endif>
+        <div class="dk-side-all">
             @foreach ($groups as $group)
                 @php
                     $flat = in_array($group['group'], ['overview', 'you'], true);

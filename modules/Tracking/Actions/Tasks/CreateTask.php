@@ -17,8 +17,7 @@ use Modules\Tracking\Models\Task;
  * proposal's location row, department or employee) and assign it, in one
  * transaction.
  *
- * Y-12: `proposal_location` is the source new code writes; `project` is kept
- * readable until Y-18 but is no longer raised against.
+ * Y-12: a center is raised against as its `proposal_location` row.
  */
 class CreateTask
 {
@@ -26,7 +25,7 @@ class CreateTask
     public const SOURCE_TYPES = ['program', 'project', 'proposal', 'proposal_location', 'department', 'employee'];
 
     /**
-     * @param  string  $sourceType  the morph map key: 'program', 'proposal', 'proposal_location', 'department' or 'employee' (and legacy 'project')
+     * @param  string  $sourceType  the morph map key: 'program', 'proposal', 'proposal_location', 'department' or 'employee'
      * @param  array{newTaskTitle: string, newTaskDescription?: string|null, newTaskStatus: string, newTaskPriority: string, newTaskDueDate: string, newTaskAssignedTo: array<int, int|string>, newTaskEvidenceRequired?: bool}  $validated  keyed by the add-task form's property names
      */
     public function handle(string $sourceType, int $sourceId, array $validated, int $createdBy): Task

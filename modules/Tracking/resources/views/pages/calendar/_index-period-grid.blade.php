@@ -3,7 +3,7 @@
     row with each day's chips, and the hourly rows with the "now" line.
     Included by ⚡index.blade.php, whose top PHP block defines $calendar,
     $today, $focusedType, $focusedGroupKeys, $allGroupKeys,
-    $typeRingClasses, $typeDotClasses, $weekendDays, $layerItems, $proposalTone and $projectTone.
+    $typeRingClasses, $typeDotClasses, $weekendDays, $layerItems, $proposalTone and $centerTone.
 --}}
                 @php
                     $periodDays = $calendar['days'];
@@ -57,7 +57,7 @@
                                 @endif
                             >
                                 @include('tracking::pages.calendar._layer-chips', ['day' => $day, 'items' => $layerItems, 'leads' => true])
-                                @include('tracking::pages.calendar._item-chips', ['day' => $day, 'calendar' => $calendar, 'taskTone' => $this->taskTone(...), 'reportTone' => $this->reportTone(...), 'monthlyReportTone' => $this->monthlyReportTone(...), 'isMonthlyReportLate' => $this->isMonthlyReportLate(...), 'monthlyReportPlace' => $this->monthlyReportPlace(...), 'proposalTone' => $proposalTone, 'transferTone' => $this->transferTone(...), 'donorFollowUpTone' => $this->donorFollowUpTone(...), 'donorReportTone' => $this->donorReportTone(...), 'projectTone' => $projectTone, 'projectEndTone' => $this->projectEndTone(...), 'isLate' => $this->isLate(...), 'typeDotClasses' => $typeDotClasses])
+                                @include('tracking::pages.calendar._item-chips', ['day' => $day, 'calendar' => $calendar, 'taskTone' => $this->taskTone(...), 'reportTone' => $this->reportTone(...), 'monthlyReportTone' => $this->monthlyReportTone(...), 'isMonthlyReportLate' => $this->isMonthlyReportLate(...), 'monthlyReportPlace' => $this->monthlyReportPlace(...), 'proposalTone' => $proposalTone, 'transferTone' => $this->transferTone(...), 'donorFollowUpTone' => $this->donorFollowUpTone(...), 'donorReportTone' => $this->donorReportTone(...), 'centerTone' => $centerTone, 'centerEndTone' => $this->centerEndTone(...), 'isLate' => $this->isLate(...), 'typeDotClasses' => $typeDotClasses])
                                 @include('tracking::pages.calendar._layer-chips', ['day' => $day, 'items' => $layerItems, 'leads' => false])
                             </div>
                         </div>

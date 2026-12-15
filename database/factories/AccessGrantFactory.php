@@ -23,7 +23,7 @@ class AccessGrantFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'permission_id' => fn (): int => (int) Permission::findOrCreate('projects.update', 'web')->getKey(),
+            'permission_id' => fn (): int => (int) Permission::findOrCreate('proposals.manage-centers', 'web')->getKey(),
             'scope_type' => 'project',
             'scope_id' => 1,
         ];

@@ -7,7 +7,6 @@ use Livewire\Livewire;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Tracking\Enums\MonthlyReportStatus;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\PlanIndicator;
@@ -168,7 +167,7 @@ test('program strategy and manager names are escaped in the directory', function
         'strategy_id' => $strategy->id,
         'manager_id' => $manager,
     ]);
-    placeRowFrom(['program_id' => $program->id, 'status' => ProjectStatus::Active, 'end_date' => today()->addYear()]);
+    placeRowFrom(['program_id' => $program->id, 'status' => 'active', 'end_date' => today()->addYear()]);
 
     Livewire::actingAs($user)
         ->test('tracking::programs.index')
@@ -342,18 +341,20 @@ test('the no plan gap lists the strategy programs without a plan for this year',
         ->assertDontSee('Elsewhere Program');
 });
 
-test('the Needs attention filter lists programs with overdue, risky or proposal-less open projects', function (string $gap, string $shown) {
+test('the Needs attention filter lists programs with overdue, risky or agreement-less open centers', function (string $gap, string $shown) {
     $this->travelTo('2026-09-15 09:00:00');
     // Y-16 (D-93): a program's gaps are read from its places.
     $make = fn (string $name, array $project): ProposalLocation => placeRowFrom(['program_id' => Program::factory()->create(['name' => $name])->id] + $project);
 
-    // "No proposal" is now a place whose proposal carries no agreement, which
-    // is every place placeRowFrom() builds; the funded one has an agreement.
-    $make('Late Program', ['status' => ProjectStatus::Active, 'end_date' => '2026-08-01']);
-    $risky = $make('Risk Program', ['status' => ProjectStatus::Active, 'end_date' => '2027-08-01']);
+    // "No proposal" is an open center whose proposal carries no agreement;
+    // the funded one has an agreement. Overdue: still delivering on an
+    // approved proposal whose period has ended (spec 2026-12-09).
+    $make('Late Program', ['status' => 'active', 'end_date' => '2026-08-01']);
+    $risky = $make('Risk Program', ['status' => 'active', 'end_date' => '2027-08-01']);
     Risk::factory()->happened()->onRow($risky)->create();
     DonorProposal::factory()->create(['proposal_id' => $risky->proposal_id]);
-    $closed = $make('Closed Program', ['status' => ProjectStatus::Closed, 'end_date' => '2025-08-01']);
+    $make('Unfunded Program', ['status' => 'active', 'end_date' => '2027-08-01']);
+    $closed = $make('Closed Program', ['status' => 'closed', 'end_date' => '2025-08-01', 'stopped_on' => '2025-07-01']);
     Risk::factory()->happened()->onRow($closed)->create();
 
     $html = Livewire::actingAs(User::factory()->role('General Manager')->create())
@@ -362,7 +363,7 @@ test('the Needs attention filter lists programs with overdue, risky or proposal-
         ->assertSet('gap', $gap)
         ->html();
 
-    $cards = collect(['Late Program', 'Risk Program', 'Closed Program'])
+    $cards = collect(['Late Program', 'Risk Program', 'Unfunded Program', 'Closed Program'])
         ->filter(fn (string $name): bool => str_contains($html, '>'.$name.'</h2>'))
         ->values()
         ->all();
@@ -371,7 +372,7 @@ test('the Needs attention filter lists programs with overdue, risky or proposal-
 })->with([
     'overdue' => ['overdue', 'Late Program'],
     'risk happened' => ['risk', 'Risk Program'],
-    'no proposal' => ['no_proposal', 'Late Program'],
+    'no proposal' => ['no_proposal', 'Unfunded Program'],
 ]);
 
 test('the no proposal choice is funding data and is refused without proposal access', function () {
@@ -380,7 +381,7 @@ test('the no proposal choice is funding data and is refused without proposal acc
 
     Livewire::actingAs($user)
         ->test('tracking::programs.index')
-        ->assertDontSee('Open projects with no proposal')
+        ->assertDontSee('Open centers with no proposal')
         ->set('gap', 'no_proposal')
         ->assertSet('gap', '');
 });
@@ -388,8 +389,8 @@ test('the no proposal choice is funding data and is refused without proposal acc
 test('the program page counts last month monthly reports and how many are validated', function () {
     $this->travelTo('2026-09-15 09:00:00');
     $program = Program::factory()->create();
-    $first = placeRowFrom(['program_id' => $program->id, 'status' => ProjectStatus::Active, 'end_date' => '2027-01-01']);
-    $second = placeRowFrom(['program_id' => $program->id, 'status' => ProjectStatus::Active, 'end_date' => '2027-01-01', 'center_id' => insertHrCenter(insertHrCity('Daraa'))]);
+    $first = placeRowFrom(['program_id' => $program->id, 'status' => 'active', 'end_date' => '2027-01-01']);
+    $second = placeRowFrom(['program_id' => $program->id, 'status' => 'active', 'end_date' => '2027-01-01', 'center_id' => insertHrCenter(insertHrCity('Daraa'))]);
     reportAtRow($first, ['period' => '2026-08-01', 'status' => MonthlyReportStatus::Validated]);
     reportAtRow($second, ['period' => '2026-08-01', 'status' => MonthlyReportStatus::Submitted]);
     reportAtRow($first, ['period' => '2026-07-01', 'status' => MonthlyReportStatus::Validated]);
@@ -402,7 +403,7 @@ test('the program page counts last month monthly reports and how many are valida
 test('the program page says plainly when last month has no reports', function () {
     $this->travelTo('2026-09-15 09:00:00');
     $program = Program::factory()->create();
-    placeRowFrom(['program_id' => $program->id, 'status' => ProjectStatus::Active, 'end_date' => '2027-01-01']);
+    placeRowFrom(['program_id' => $program->id, 'status' => 'active', 'end_date' => '2027-01-01']);
 
     Livewire::actingAs(User::factory()->role('MEAL')->create())
         ->test('tracking::programs.show', ['program' => $program])
@@ -503,14 +504,14 @@ test('a register narrowed to a gap names it in the Needs attention picker', func
         ->assertSeeHtml('<span class="truncate">Everything</span>');
 });
 
-test('each card shows only strategy, manager, open projects and closed projects', function () {
+test('each card shows only strategy, manager, open centers and closed centers', function () {
     $this->travelTo('2026-09-15 09:00:00');
     $strategy = Strategy::factory()->create(['name' => 'Country Strategy 2026-2030', 'start_year' => 2026, 'end_year' => 2030]);
     $program = Program::factory()->create(['name' => 'Split Program', 'strategy_id' => $strategy->id, 'manager_id' => insertHrEmployee(firstNameEn: 'Amal', lastNameEn: 'Manager')]);
-    $late = placeRowFrom(['program_id' => $program->id, 'status' => ProjectStatus::Active, 'end_date' => '2026-08-01']);
+    $late = placeRowFrom(['program_id' => $program->id, 'status' => 'active', 'end_date' => '2027-08-01']);
     Risk::factory()->happened()->onRow($late)->create();
     foreach (range(1, 2) as $ignored) {
-        placeRowFrom(['program_id' => $program->id, 'status' => ProjectStatus::Closed, 'end_date' => '2025-01-01']);
+        placeRowFrom(['program_id' => $program->id, 'status' => 'closed', 'end_date' => '2025-01-01']);
     }
     reportAtRow($late, ['period' => '2026-08-01', 'status' => MonthlyReportStatus::Validated]);
 
@@ -518,9 +519,9 @@ test('each card shows only strategy, manager, open projects and closed projects'
         ->test('tracking::programs.index')
         ->assertSee('Country Strategy 2026-2030')
         ->assertSee('Amal Manager')
-        ->assertSeeHtml('data-program-open-projects>1</p>')
-        ->assertSeeHtml('data-program-closed-projects>2</p>')
-        ->assertDontSee('project overdue')
+        ->assertSeeHtml('data-program-open-centers>1</p>')
+        ->assertSeeHtml('data-program-closed-centers>2</p>')
+        ->assertDontSee('center overdue')
         ->assertDontSee('live risk')
         ->assertDontSee('has no proposal')
         ->assertDontSee('reports:')

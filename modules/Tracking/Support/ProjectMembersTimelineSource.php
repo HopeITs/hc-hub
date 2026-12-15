@@ -47,7 +47,7 @@ final class ProjectMembersTimelineSource implements TimelineSource
             }
 
             $detail = $membership->location->headline().' · '.$membership->role->label();
-            $href = route('projects.show', $membership->location);
+            $href = $membership->location->url();
 
             $entries[] = [
                 'date' => $membership->starts_on === null ? null : CarbonImmutable::parse($membership->starts_on),

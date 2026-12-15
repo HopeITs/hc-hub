@@ -67,7 +67,7 @@ class AddProjectMember
             }
         });
 
-        $project->recordActivity('project.member_added', properties: [
+        $project->recordActivity('location.member_added', properties: [
             'employee_id' => $employeeId,
             'employee' => app(EmployeeRecipients::class)->names([$employeeId])[$employeeId] ?? null,
             'member_role' => $role,

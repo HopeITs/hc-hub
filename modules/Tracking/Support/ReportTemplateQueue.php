@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Modules\Tracking\Support;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
-use Modules\Tracking\Enums\ProjectStatus;
+use Modules\Tracking\Actions\ReportTemplates\ConfirmReportTemplate;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReportTemplateLineStatus;
 use Modules\Tracking\Enums\ReportTemplateStatus;
@@ -27,10 +28,10 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
  * MEAL's "Templates to confirm" queue (contracts.md §12.4, T33 slice 3): the
  * templates still pending, plus the confirmed ones that received pending
  * lines (D-41), at the places the user covers (MealCoverage::scopeCoveredBy());
- * every project for the MEAL Manager slot holder.
+ * every place for the MEAL Manager slot holder.
  *
  * A fixed number of queries whatever the row count: the templates with their
- * projects, one grouped count of pending lines, the proposals' names and the
+ * proposals, one grouped count of pending lines, the proposals' names and the
  * governorates' names (HR, by id, read-only). No money.
  */
 final class ReportTemplateQueue
@@ -59,7 +60,7 @@ final class ReportTemplateQueue
             ->filter(fn (ReportTemplatePlacement $placement): bool => in_array($placement->place()->key(), $placeKeys[$placement->proposal_id] ?? [], true))
             ->map(function (ReportTemplatePlacement $placement): array {
                 return [
-                    'placement' => $placement, 'category' => 'placement', 'template' => null, 'project' => null,
+                    'placement' => $placement, 'category' => 'placement', 'template' => null,
                     'name' => $placement->proposal->name,
                     'status' => ReportTemplateStatus::Pending, 'pendingLineCount' => 0, 'annualPlanLineCount' => 0,
                     'templateProposals' => [], 'proposals' => [['id' => $placement->proposal_id, 'name' => $placement->proposal->name, 'number' => $placement->proposal->internal_project_number]],
@@ -72,7 +73,7 @@ final class ReportTemplateQueue
     }
 
     /**
-     * The queue rows for this user, pending templates first, then by project name.
+     * The queue rows for this user, pending templates first, then by program name.
      *
      * @return list<array{
      *     template: ReportTemplate,
@@ -111,11 +112,14 @@ final class ReportTemplateQueue
             ->get();
 
         $placeRows = app(PlaceBridge::class)->rowsFor($templates);
+        (new EloquentCollection(array_values(array_filter($placeRows))))->loadMissing(['proposal', 'ownerAssignment']);
 
+        // A template waits in the queue only once its center can report:
+        // funded, accepted by its responsible and not stopped.
         $templates = $templates->filter(function (ReportTemplate $template) use ($placeRows): bool {
             $row = $placeRows[$template->id] ?? null;
 
-            return $row === null || in_array($row->status, [ProjectStatus::Approved, ProjectStatus::Active], true);
+            return $row === null || ConfirmReportTemplate::acceptsCenter($row, $template->place());
         })->values();
 
         if ($templates->isEmpty()) {

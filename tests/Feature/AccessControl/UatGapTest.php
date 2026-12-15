@@ -14,14 +14,13 @@ test('the activity log opens for the General Manager and is forbidden to Financi
     'Team Member' => ['Team Member', 403],
 ]);
 
-test('a Managers user sees no add button on the project directory and may not create a project', function () {
+test('a Managers user has no way to add a project, and no center is created outside its proposal', function () {
     $manager = userWithRole('Managers');
     placeRowFrom(['name' => 'Existing clinic']);
 
-    $this->actingAs($manager)->get(route('projects.index'))
+    $this->actingAs($manager)->get(route('centers.index'))
         ->assertOk()
         ->assertDontSeeHtml('data-test="create-project-button"')
-        ->assertDontSeeText('Add center')
         ->assertDontSeeText('Add project')
         ->assertDontSeeText('New project');
 

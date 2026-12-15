@@ -25,22 +25,21 @@ beforeEach(function () {
     $this->project = placeRow();
     $this->member = userWithRole('Team Member');
     $this->grant = fn (array $state = []) => AccessGrant::factory()
-        ->permission('projects.update')
+        ->permission('proposals.manage-centers')
         ->on('project', $this->project->id)
         ->create(['user_id' => $this->member->id, ...$state]);
 });
 
-test('without a grant a Team Member cannot edit the project', function () {
+test('without a grant a Team Member cannot edit the center', function () {
     expect($this->member->can('update', $this->project))->toBeFalse();
 });
 
-test('an open grant on the project lets its holder edit that project and no other', function () {
+test('an open grant on the center lets its holder edit that center and no other', function () {
     ($this->grant)();
     $other = placeRow();
 
     expect($this->member->can('update', $this->project))->toBeTrue()
         ->and($this->member->can('reassign', $this->project))->toBeTrue()
-        ->and($this->member->can('delete', $this->project))->toBeFalse()
         ->and($this->member->can('update', $other))->toBeFalse()
         ->and(userWithRole('Team Member')->can('update', $this->project))->toBeFalse();
 });
@@ -60,9 +59,9 @@ test('a grant counts only between its dates', function (string $at, bool $allowe
     'long after it ended' => ['2027-06-01 00:00:00', false],
 ]);
 
-test('an ended grant stops a real edit on the projects page', function () {
+test('an ended grant stops a real edit of the center on its proposal', function () {
     ($this->grant)(['ends_at' => now()->addDay()]);
-    $edit = fn () => Livewire::actingAs($this->member)->test('tracking::projects.index')->call('openEditModal', $this->project->id);
+    $edit = fn () => Livewire::actingAs($this->member)->test('tracking::proposals.show', ['proposal' => $this->project->proposal])->call('openCenterEdit', $this->project->id);
 
     $edit()->assertOk();
 
@@ -82,8 +81,8 @@ test('a revoked grant gives nothing and its row stays', function () {
         ->and(app(RevokeScopedAccess::class)->handle($grant->fresh()))->toBeFalse();
 });
 
-test('a grant on the program or the city covers the projects under it', function (string $scopeType, string $column) {
-    AccessGrant::factory()->permission('projects.update')->on($scopeType, $this->project->{$column})->create(['user_id' => $this->member->id]);
+test('a grant on the program or the city covers the centers under it', function (string $scopeType, string $column) {
+    AccessGrant::factory()->permission('proposals.manage-centers')->on($scopeType, $this->project->{$column})->create(['user_id' => $this->member->id]);
     $elsewhere = placeRow();
 
     expect($this->member->can('update', $this->project))->toBeTrue()
@@ -98,12 +97,12 @@ test('a granted role gives the permissions that role holds, on that scope only',
     AccessGrant::factory()->role('Managers')->on('project', $this->project->id)->create(['user_id' => $this->member->id]);
 
     expect($this->member->can('update', $this->project))->toBeTrue()
-        ->and($this->member->can('delete', $this->project))->toBeTrue()
-        ->and($this->member->can('projects.update'))->toBeFalse()
+        ->and($this->member->can('stop', $this->project))->toBeTrue()
+        ->and($this->member->can('proposals.manage-centers'))->toBeFalse()
         ->and($this->member->hasRole('Managers'))->toBeFalse();
 });
 
-test('a project loaded with only some of its columns is still judged, on the scopes it carries', function () {
+test('a center loaded with only some of its columns is still judged, on the scopes it carries', function () {
     ($this->grant)();
     $partial = ProposalLocation::query()->select(['id', 'proposal_id'])->findOrFail($this->project->id);
 
@@ -122,7 +121,7 @@ test('whoever manages permissions grants access with an end date', function () {
     $this->actingAs($admin = userWithRole('Super Admin'));
 
     $grant = app(GrantScopedAccess::class)->handle($this->member, [
-        'permission' => 'projects.update',
+        'permission' => 'proposals.manage-centers',
         'scope_type' => 'project',
         'scope_id' => $this->project->id,
         'ends_at' => now()->addWeek()->toDateTimeString(),
@@ -138,7 +137,7 @@ test('someone who does not manage permissions cannot grant access', function () 
     $this->actingAs(userWithRole('Managers'));
 
     expect(fn () => app(GrantScopedAccess::class)->handle($this->member, [
-        'permission' => 'projects.update', 'scope_type' => 'project', 'scope_id' => $this->project->id,
+        'permission' => 'proposals.manage-centers', 'scope_type' => 'project', 'scope_id' => $this->project->id,
     ]))->toThrow(AuthorizationException::class);
 
     expect(AccessGrant::query()->count())->toBe(0);
@@ -148,7 +147,7 @@ test('a grant is refused when it is malformed', function (array $input, string $
     $this->actingAs(userWithRole('Super Admin'));
 
     expect(fn () => app(GrantScopedAccess::class)->handle($this->member, [
-        'permission' => 'projects.update', 'scope_type' => 'project', 'scope_id' => $this->project->id, ...$input,
+        'permission' => 'proposals.manage-centers', 'scope_type' => 'project', 'scope_id' => $this->project->id, ...$input,
     ]))->toThrow(fn (ValidationException $exception) => expect($exception->errors())->toHaveKey($field));
 })->with([
     'an end before its start' => [['starts_at' => '2026-12-10 00:00:00', 'ends_at' => '2026-12-01 00:00:00'], 'ends_at'],

@@ -28,7 +28,8 @@ use Modules\Tracking\Support\FrameworkChecks;
 use Modules\Tracking\Support\ProposalFramework;
 
 /**
- * The one "fill the logical framework" task of a project proposal, held by
+ * The one "fill the logical framework" task of a project-kind proposal
+ * (`ProposalKind::Project`), held by
  * the MEAL Manager slot holder.
  *
  * `ensure()` opens it when the proposal reaches Proposal draft

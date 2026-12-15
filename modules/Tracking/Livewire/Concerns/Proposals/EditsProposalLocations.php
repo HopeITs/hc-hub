@@ -15,7 +15,6 @@ use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Tracking\Actions\Targets\ClearLocationTargets;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Support\TargetCounts;
@@ -24,13 +23,12 @@ use Modules\Tracking\Support\TargetCounts;
  * The location rows of the proposal form (W-34a slice 3): where a proposal
  * runs, as city, program (or a new program), responsible and one or more
  * centers, or "field work, no center" (`city_wide`, D-88), which clears and
- * disables the row's centers. They replace the project picker and go to SaveProposal as
- * `locations`, which validates and writes them; a new program or center a
+ * disables the row's centers. They go to SaveProposal as `locations`, which validates and writes them; a new program or center a
  * row names is created there (CreateLocationPlaces), for someone who may.
  *
- * A row that already stands for a linked project shows its city and program
- * locked (the link owns them, ProposalLocationRows matches rows by both and
- * never deletes a linked row); only its responsible and centers change here,
+ * A row the proposal already delivers at shows its city and program locked
+ * (ProposalLocationRows matches rows by both and never deletes a delivered
+ * row); only its responsible and centers change here,
  * also on an approved proposal, which is how centers are given to the
  * proposals entered before the rows existed.
  *
@@ -46,9 +44,9 @@ trait EditsProposalLocations
     public const NewProgramValue = 'new';
 
     /**
-     * The rows as the form edits them. `key` only keeps wire:key stable,
-     * `project` names the linked project of a row that has one and `is_new`
-     * carries the stored flag of a kept row; `key` and `project` are not sent.
+     * The rows as the form edits them. `key` only keeps wire:key stable and
+     * is not sent; `is_new` carries the stored flag of a kept row and `locked`
+     * marks a row the proposal already delivers at.
      *
      * @var list<array{key: string, city_id: string, program_id: string, responsible_employee_id: string, center_ids: list<string>, city_wide: bool, new_program_name_en: string, new_program_name_ar: string, new_center_name_en: string, new_center_name_ar: string, is_new: bool, locked: bool, location_id: int|null}>
      */
@@ -126,7 +124,7 @@ trait EditsProposalLocations
                 }
 
                 // Only a closed center lands here (options() lists active ones): say so (D-66).
-                $byCity[(int) $held->city_id][] = ['id' => (int) $centerId, 'name' => $held->is_active ? $held->name : $held->name.' · '.__('projects.center_inactive_badge')];
+                $byCity[(int) $held->city_id][] = ['id' => (int) $centerId, 'name' => $held->is_active ? $held->name : $held->name.' · '.__('centers.badge.inactive')];
             }
         }
 
@@ -327,6 +325,7 @@ trait EditsProposalLocations
             ->orderBy('sort')
             ->orderBy('id')
             ->get();
+        $isFunded = Proposal::query()->whereKey($proposalId)->value('status')?->isApprovedByDonor() === true;
 
         $this->locations = array_values($rows->map(fn (ProposalLocation $row): array => [
             'key' => Str::random(8),
@@ -340,9 +339,10 @@ trait EditsProposalLocations
             'new_center_name_en' => '',
             'new_center_name_ar' => '',
             'is_new' => $row->is_new,
-            // Y-17: an approved row is being delivered at, so its place is
-            // fixed and it cannot be removed from the form.
-            'locked' => $row->status !== ProjectStatus::Draft,
+            // A center of a donor-approved proposal is being delivered at, so
+            // its place is fixed and it cannot be removed from the form
+            // (SaveProposal refuses the change as well).
+            'locked' => $isFunded,
             'location_id' => $row->id,
         ])->all());
 
@@ -423,9 +423,9 @@ trait EditsProposalLocations
     }
 
     /**
-     * Start the form with one row taken from a project (New Concept Note on
-     * the project page): its city, program, responsible and center. The
-     * project is not linked; the row is a place like any other.
+     * Start the form with one row taken from a center (New Concept Note):
+     * its city, program, responsible and centers. Nothing is linked; the
+     * row is a place like any other.
      */
     protected function seedLocationRowFromPlace(ProposalLocation $place): void
     {

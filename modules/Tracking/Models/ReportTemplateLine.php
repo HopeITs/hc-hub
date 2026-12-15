@@ -17,7 +17,7 @@ use Modules\Tracking\Enums\LineSchedule;
 use Modules\Tracking\Enums\ReportTemplateLineStatus;
 
 /**
- * One target a project reports in its monthly reports (contracts.md §12.4):
+ * One target a place reports in its monthly reports (contracts.md §12.4):
  * the schedule, who enters it, the fixed denominator and the evidence it
  * requires. Only library-linked targets get a line.
  *
@@ -70,7 +70,7 @@ class ReportTemplateLine extends Model
 
     /**
      * The target reported: a proposal target or an annual-plan org-wide
-     * target, carrying the indicator, project and source.
+     * target, carrying the indicator, location row and source.
      *
      * @return BelongsTo<PlanIndicator, $this>
      */

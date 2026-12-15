@@ -2,7 +2,7 @@
 
 use App\Enums\Concerns\HasStatusTone;
 use App\Enums\StatusTone;
-use Modules\Tracking\Enums\ProjectStatus;
+use Modules\Tracking\Enums\LocationState;
 use Modules\Tracking\Enums\RagStatus;
 use Modules\Tracking\Enums\TaskStatus;
 
@@ -37,7 +37,7 @@ test('every status enum answers a tone for every case', function (string $enum) 
 
 test('the status-like enums all declare a tone', function () {
     expect(array_keys(statusToneEnums()))->toContain(
-        'TaskStatus', 'ProposalStatus', 'ProjectStatus', 'ArStatus', 'TaskPriority',
+        'TaskStatus', 'ProposalStatus', 'LocationState', 'ArStatus', 'TaskPriority',
         'RagStatus', 'DeliveryState', 'ReportStatus', 'MonthlyReportStatus', 'ActivityStatus',
         'ReportTemplateStatus', 'ReportTemplateLineStatus', 'AssignmentStatus', 'ReopenRequestStatus',
     );
@@ -51,7 +51,7 @@ test('the W-28 inconsistencies map onto the unified tones', function (HasStatusT
     'done is good' => [TaskStatus::Done, StatusTone::Good],
     'in progress is active' => [TaskStatus::InProgress, StatusTone::Active],
     'under review is warn' => [TaskStatus::UnderReview, StatusTone::Warn],
-    'approved project is good' => [ProjectStatus::Approved, StatusTone::Good],
+    'a running center is active' => [LocationState::Running, StatusTone::Active],
 ]);
 
 test('each tone has badge and dot classes on the status tokens', function (StatusTone $tone) {

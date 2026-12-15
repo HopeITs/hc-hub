@@ -123,13 +123,13 @@ test('each listed proposal names its rows missing a center and links to the prop
         ->assertSeeHtml(e(route('proposals.show', ['proposal' => $proposal, 'add-centers' => 1])));
 });
 
-test('the add-centers link opens the center fill editor on the Projects tab for someone who may fill it', function () {
+test('the add-centers link opens the center fill editor in the Centers section for someone who may fill it', function () {
     $proposal = missingCenterProposal('Approved Missing', ProposalStatus::Approved);
 
     Livewire::actingAs($this->user)->withQueryParams(['add-centers' => 1])
         ->test('tracking::proposals.show', ['proposal' => $proposal])
         ->assertSet('showCenterFillModal', true)
-        ->assertSet('tab', 'projects')
+        ->assertSet('openSections', fn (array $open): bool => in_array('centers', $open, true))
         ->assertSet('addCentersLink', false);
 
     $viewer = User::factory()->create();

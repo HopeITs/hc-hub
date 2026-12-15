@@ -12,7 +12,6 @@ use Modules\Tracking\Notifications\Alerts\EscalationScanner;
 use Modules\Tracking\Notifications\Alerts\OffTrackIndicatorScanner;
 use Modules\Tracking\Notifications\Alerts\OnHoldReminderScanner;
 use Modules\Tracking\Notifications\Alerts\OverdueScanner;
-use Modules\Tracking\Notifications\Alerts\ProjectDatesScanner;
 use Modules\Tracking\Notifications\Alerts\ResponsibleInactiveScanner;
 use Modules\Tracking\Notifications\Alerts\StalledScanner;
 use Modules\Tracking\Notifications\Recipients\AccountRecipients;
@@ -21,10 +20,10 @@ use Modules\Tracking\Notifications\Recipients\DonorReportRecipients;
 use Modules\Tracking\Notifications\Recipients\FundingAgreementRecipients;
 use Modules\Tracking\Notifications\Recipients\IndicatorRecipients;
 use Modules\Tracking\Notifications\Recipients\LibraryIndicatorRecipients;
+use Modules\Tracking\Notifications\Recipients\LocationOwnedRecipients;
 use Modules\Tracking\Notifications\Recipients\ManagedRecipients;
 use Modules\Tracking\Notifications\Recipients\MealCoverageRecipients;
 use Modules\Tracking\Notifications\Recipients\MonthlyReportRecipients;
-use Modules\Tracking\Notifications\Recipients\ProjectRecipients;
 use Modules\Tracking\Notifications\Recipients\ProposalRecipients;
 use Modules\Tracking\Notifications\Recipients\ReportRecipients;
 use Modules\Tracking\Notifications\Recipients\ReportTemplateRecipients;
@@ -47,7 +46,7 @@ return [
     */
     'modules' => [
         'tasks' => TaskRecipients::class,
-        'projects' => ProjectRecipients::class,
+        'locations' => LocationOwnedRecipients::class,
         'programs' => ManagedRecipients::class,
         'annual-plans' => ManagedRecipients::class,
         'strategies' => StrategyRecipients::class,
@@ -90,12 +89,16 @@ return [
     |--------------------------------------------------------------------------
     |
     | The permission that gates a module's notifications when it is not
-    | "{module}.view".
+    | "{module}.view". A list means any one of them will do.
     */
     'view_permissions' => [
         'access-management' => 'access-management.manage-users',
-        // Owners and program managers read the template on the project page.
-        'report-templates' => 'projects.view',
+        // A center is seen on its proposal's page: the register's own view,
+        // or the delivery roles' view of a proposal the donor approved.
+        'locations' => ['proposals.view', 'proposals.view-funded'],
+        // Responsibles and program managers read the template from their
+        // center, on the proposal page.
+        'report-templates' => ['proposals.view', 'proposals.view-funded'],
         'monthly-reports' => 'reports.view',
         // Responsible people without it are exempted by DonorReportRecipients.
         'donor-reports' => 'funding-agreements.view',
@@ -116,8 +119,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | English title of the HR position (with no direct manager) whose holder is
-    | above the program managers. They hear about a project-owner assignment
-    | only when a program manager rejects it.
+    | above the program managers. They hear about a center's responsible
+    | being appointed only when a program manager refuses it.
     */
     'top_level_position_title' => 'Chief Executive Officer',
 
@@ -140,7 +143,7 @@ return [
     */
     'scanners' => [
         'frequent' => [DueSoonScanner::class, OverdueScanner::class, EscalationScanner::class, StalledScanner::class],
-        'daily' => [OffTrackIndicatorScanner::class, DataGapScanner::class, ProjectDatesScanner::class, OnHoldReminderScanner::class, ResponsibleInactiveScanner::class, OversightDigestScanner::class],
+        'daily' => [OffTrackIndicatorScanner::class, DataGapScanner::class, OnHoldReminderScanner::class, ResponsibleInactiveScanner::class, OversightDigestScanner::class],
     ],
 
     /*
@@ -154,7 +157,7 @@ return [
     */
     'module_icons' => [
         'tasks' => 'clipboard-document-check',
-        'projects' => 'rectangle-stack',
+        'locations' => 'building-office-2',
         'programs' => 'briefcase',
         'annual-plans' => 'calendar-days',
         'strategies' => 'chart-bar-square',

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Tracking\Livewire\Concerns\Proposals;
 
+use App\Models\Media;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\Proposal;
+use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * "More about this proposal" on proposals/show: the folded sections that
@@ -19,12 +22,17 @@ use Modules\Tracking\Models\Proposal;
  *
  * An old `?ptab=` link (or setting `tab`) opens the matching section, so
  * deep links from notifications, the Desk and other pages keep working.
- * Projects & places and Indicators & targets were dropped (PR feedback
- * 2026-11-23): the card's See more and the logical framework already show
- * them, so their old links scroll to those instead.
- * The embedded view (project Story) keeps its tabs.
+ * Indicators & targets was dropped (PR feedback 2026-11-23): the logical
+ * framework shows them, so its old links scroll there instead.
+ *
+ * Centers came back on 2026-12-09 (spec §6.3): this is where a proposal's
+ * centers are seen and managed. `?ptab=centers` opens it, and so do the
+ * old `?tab=projects` / `?ptab=projects` links (LEGACY_TABS); a
+ * `#center-{id}` link opens it with that card in view (openCenter()).
  *
  * @property-read Proposal $proposal  #[Computed] proposal()
+ * @property-read Collection<int, ProposalLocation> $places  #[Computed] places()
+ * @property-read Collection<int, Media> $centerFiles  #[Computed] centerFiles()
  * @property-read list<array{key: string, tab: string, icon: string, title: string, summary: string, flag: string|null}> $sections  #[Computed] sections()
  */
 trait FoldsProposalSections
@@ -33,10 +41,20 @@ trait FoldsProposalSections
     public const SECTION_TABS = [
         'money' => 'funding',
         'coming' => 'deadlines',
+        'centers' => 'centers',
         'plan' => 'plan',
         'reports' => 'reports',
         'docs' => 'documents',
         'history' => 'status',
+    ];
+
+    /**
+     * Tab names old links and bookmarks still carry => the tab that answers
+     * for them now (`projects` is the retired Projects tab).
+     */
+    public const LEGACY_TABS = [
+        'projects' => 'centers',
+        'tasks' => 'plan',
     ];
 
     /** The users.page_prefs key of the open sections. */
@@ -52,14 +70,18 @@ trait FoldsProposalSections
     {
         $asked = request()->query('ptab', request()->query('tab'));
 
-        if (is_string($asked) && $asked !== '' && ($key = array_search($asked === 'tasks' ? 'plan' : $asked, self::SECTION_TABS, true)) !== false) {
-            $this->openSections = [$key];
+        // The page's own mount() may already have opened one (a deep link).
+        if (is_string($asked) && $asked !== '' && ($key = array_search(self::LEGACY_TABS[$asked] ?? $asked, self::SECTION_TABS, true)) !== false) {
+            $this->openSections = array_values(array_unique([...$this->openSections, $key]));
 
             return;
         }
 
         $saved = auth()->user()?->page_prefs[self::SECTIONS_PREF] ?? [];
-        $this->openSections = array_values(array_intersect(is_array($saved) ? $saved : [], array_keys(self::SECTION_TABS)));
+        $this->openSections = array_values(array_unique([
+            ...$this->openSections,
+            ...array_intersect(is_array($saved) ? $saved : [], array_keys(self::SECTION_TABS)),
+        ]));
     }
 
     public function toggleSection(string $key): void
@@ -100,6 +122,42 @@ trait FoldsProposalSections
         }
 
         $this->dispatch('pp-flash', target: 'sec-'.$key);
+    }
+
+    /**
+     * Open the Centers section with one center's card in view: what a
+     * `#center-{id}` link asks for once the page has loaded. A row of another
+     * proposal opens nothing.
+     */
+    public function openCenter(int $rowId): void
+    {
+        if ($this->proposal->isPayroll() || ! $this->places->contains('id', $rowId)) {
+            return;
+        }
+
+        if (! in_array('centers', $this->openSections, true)) {
+            $this->openSections[] = 'centers';
+        }
+
+        $this->dispatch('pp-flash', target: 'center-'.$rowId);
+    }
+
+    /**
+     * Open Documents with one center's files unfolded and in view: the Files
+     * count on a center's card. A center with no file shows the section
+     * itself; a row of another proposal opens nothing.
+     */
+    public function openCenterFiles(int $rowId): void
+    {
+        if (! $this->places->contains('id', $rowId)) {
+            return;
+        }
+
+        if (! in_array('docs', $this->openSections, true)) {
+            $this->openSections[] = 'docs';
+        }
+
+        $this->dispatch('pp-flash', target: $this->centerFiles->contains('mediable_id', $rowId) ? 'center-files-'.$rowId : 'sec-docs');
     }
 
     /**
@@ -150,6 +208,15 @@ trait FoldsProposalSections
         );
 
         if (! $payroll) {
+            $places = $this->places;
+            $stopped = $places->filter(fn (ProposalLocation $row): bool => $row->hasStopped($today))->count();
+            $list[] = [
+                'key' => 'centers', 'tab' => self::SECTION_TABS['centers'], 'icon' => 'map-pin', 'title' => (string) __('centers.section.title'),
+                'summary' => trans_choice('centers.section.n_centers', $places->count(), ['count' => $places->count()])
+                    .($stopped > 0 ? ' · '.trans_choice('centers.section.n_stopped', $stopped, ['count' => $stopped]) : ''),
+                'flag' => null,
+            ];
+
             $plan = $this->planTaskRows;
             $list[] = $section(
                 'plan',

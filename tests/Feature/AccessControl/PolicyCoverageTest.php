@@ -108,6 +108,7 @@ use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\FundingAgreementInstallment;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\IndicatorProgress;
+use Modules\Tracking\Models\LocationActivityStatus;
 use Modules\Tracking\Models\MonthlyReportActivityEntry;
 use Modules\Tracking\Models\MonthlyReportAnswer;
 use Modules\Tracking\Models\MonthlyReportBeneficiary;
@@ -125,7 +126,6 @@ use Modules\Tracking\Models\PlanUpdateNumber;
 use Modules\Tracking\Models\PlanUpdateQuestion;
 use Modules\Tracking\Models\PlanUpdateWeek;
 use Modules\Tracking\Models\ProgramTemplateField;
-use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\ProposalAttentionDismissal;
 use Modules\Tracking\Models\ProposalChangeRequest;
 use Modules\Tracking\Models\ProposalChangeRequestReview;
@@ -263,7 +263,7 @@ function modelsGuardedWithoutPolicy(): array
         MediaPackFile::class => ['media-requests', 'HC_PACK files: written only by HcPackManager, which refuses anyone without media-requests.manage; downloads go through PackFileDownloadController.'],
         MediaProofread::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
         MediaRequestComment::class => ['media-requests', 'Part of its media request: written only by MediaRequestWorkflow::comment() under MediaRequestPolicy.'],
-        Media::class => [null, 'Files follow their owner\'s policy (project, proposal) and the download controllers check it.'],
+        Media::class => [null, 'Files follow their owner\'s policy (proposal, center) and the download controllers check it.'],
         MonthlyReportActivityEntry::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportActivities.'],
         MonthlyReportRisk::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportRisks.'],
         MonthlyReportAnswer::class => ['reports', 'Part of its monthly report (MonthlyReportPolicy::update); written only by SaveMonthlyReportAnswers.'],
@@ -282,7 +282,7 @@ function modelsGuardedWithoutPolicy(): array
         PlanUpdateQuestion::class => ['annual-plans', 'Part of its monthly update (PlanUpdatePolicy); written only by ReviewPlanUpdate::ask and answer.'],
         PlanUpdateWeek::class => ['annual-plans', 'Part of its monthly update (PlanUpdatePolicy::canFill); written only by SavePlanUpdate.'],
         PlanIndicator::class => ['targets', 'targets.* permissions on the targets page.'],
-        ProjectActivityStatus::class => ['reports', 'Written only when a monthly report is validated or reopened (MonthlyReportPolicy::validate, decideReopen).'],
+        LocationActivityStatus::class => ['reports', 'Written only when a monthly report is validated or reopened (MonthlyReportPolicy::validate, decideReopen).'],
         ProposalAttentionDismissal::class => ['proposals', 'The signed-in user\'s own hidden attention items on a proposal: written only by ReadsProposalAttention under ProposalPolicy::view, always for auth()->id().'],
         ProposalStatusNote::class => ['proposals', 'Written only through a proposal status change (ProposalPolicy::update).'],
         ProposalChangeRequest::class => ['proposals', 'Written only by the change-request actions under ProposalPolicy::requestChange, decideChange and withdrawChange (Y-09, D-89a).'],
@@ -301,9 +301,9 @@ function modelsGuardedWithoutPolicy(): array
         ReportTemplateQuestion::class => ['report-templates', 'Part of a report template: written only by the report template actions under ReportTemplatePolicy::manage (T33).'],
         Result::class => ['results', 'results.* permissions on the results page.'],
         Role::class => ['access-management', 'UserPolicy::manageRole, editRolePermissions and assignRole.'],
-        ScheduleBaseline::class => ['projects', 'Part of a project schedule (ProjectPolicy::update).'],
-        ScheduleBaselineItem::class => ['projects', 'Part of a project schedule (ProjectPolicy::update).'],
-        ScheduleDependency::class => ['projects', 'Part of a project schedule (ProjectPolicy::update).'],
+        ScheduleBaseline::class => ['proposals', 'Part of a center\'s schedule (ProposalLocationPolicy::update: proposals.manage-centers, or answering for the center).'],
+        ScheduleBaselineItem::class => ['proposals', 'Part of a center\'s schedule (ProposalLocationPolicy::update: proposals.manage-centers, or answering for the center).'],
+        ScheduleDependency::class => ['proposals', 'Part of a center\'s schedule (ProposalLocationPolicy::update: proposals.manage-centers, or answering for the center).'],
         StrategicPlanTarget::class => ['strategies', 'Part of its strategic plan year: written only by SaveStrategicPlan under StrategicPlanPolicy::write.'],
         StrategicPlanYear::class => ['strategies', 'Part of its strategic plan: written only by SaveStrategicPlan under StrategicPlanPolicy::write.'],
         ProposalLocationCenter::class => ['proposals', 'A center of a proposal location row: written only through SaveProposal and the link wrappers under ProposalLocationPolicy (W-34a).'],

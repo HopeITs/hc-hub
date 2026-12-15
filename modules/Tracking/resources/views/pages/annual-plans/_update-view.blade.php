@@ -16,7 +16,7 @@
     };
     $officerName = \Modules\Hr\Models\Employee::query()->whereKey(\Modules\Tracking\Support\MealCoverage::responsibleForLocation($location))->get()->pluck('name')->implode(', ') ?: null;
     $chain = [
-        [__('annual_plans.up.role_project_manager'), $record?->sender?->name ?? \Modules\Hr\Models\Employee::query()->whereKey($location->responsible_employee_id)->first()?->name, __('annual_plans.up.chain_fills'), $record?->sent_at],
+        [__('annual_plans.up.role_center_manager'), $record?->sender?->name ?? \Modules\Hr\Models\Employee::query()->whereKey($location->responsible_employee_id)->first()?->name, __('annual_plans.up.chain_fills'), $record?->sent_at],
         [__('annual_plans.up.role_officer'), $record?->officer?->name ?? $officerName, __('annual_plans.up.chain_officer'), $record?->officer_approved_at],
         [__('annual_plans.up.role_meal_manager'), $record?->reviewer?->name ?? \Modules\Hr\Models\Employee::query()->whereKey(\Modules\Tracking\Support\MealCoverage::mealManagerEmployeeId())->first()?->name, __('annual_plans.up.chain_meal'), $record?->reviewed_at],
         [__('annual_plans.up.role_program_manager'), $record?->seer?->name ?? $plan->program?->manager?->name, __('annual_plans.up.chain_pm'), $record?->seen_at],
@@ -113,7 +113,7 @@
                 <x-ui.form-textarea wire:model="reason" :label="__('annual_plans.up.col_reason')" :placeholder="__('annual_plans.up.reason_placeholder')" dir="auto" data-test="reason" />
                 <div class="flex flex-wrap items-center gap-2.5 text-sm" role="radiogroup" aria-label="{{ __('annual_plans.up.return_to') }}">
                     <b>{{ __('annual_plans.up.return_to') }}</b>
-                    <label class="inline-flex items-center gap-1.5"><input type="radio" class="accent-primary" wire:model="returnTo" value="project_manager"> {{ __('annual_plans.up.role_project_manager') }}</label>
+                    <label class="inline-flex items-center gap-1.5"><input type="radio" class="accent-primary" wire:model="returnTo" value="center_responsible"> {{ __('annual_plans.up.role_center_manager') }}</label>
                     <label class="inline-flex items-center gap-1.5"><input type="radio" class="accent-primary" wire:model="returnTo" value="officer"> {{ __('annual_plans.up.role_officer') }}</label>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">

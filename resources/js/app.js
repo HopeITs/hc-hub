@@ -28,7 +28,6 @@ import './notification-inbox';
 import './notification-rules';
 import './file-preview';
 import './finance-filters';
-import './proposal-clock';
 import './shortcuts';
 import './request-errors';
 import './scroll-lock';

@@ -8,8 +8,9 @@ use Modules\Tracking\Models\ProjectMember;
 use Spatie\Permission\Models\Permission;
 
 /*
-| The project page's Team section (roadmap 2.4): the project's manager adds
-| and ends members; a regular member sees the team and changes nothing.
+| A center's Team (roadmap 2.4), a fold of its card on the proposal page since
+| the project removal: the center's manager adds and ends members; a regular
+| member sees the team and changes nothing.
 */
 
 beforeEach(function () {
@@ -17,7 +18,7 @@ beforeEach(function () {
 
     $this->ownerEmployee = Employee::factory()->create(['first_name_en' => 'Rana', 'last_name_en' => 'Haddad']);
     $this->owner = User::factory()->create(['employee_id' => $this->ownerEmployee->id]);
-    $this->owner->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
+    $this->owner->givePermissionTo(Permission::findOrCreate('proposals.view', 'web'));
     $this->owner = $this->owner->fresh();
 
     $this->project = placeRowFrom(['user_id' => $this->ownerEmployee->id]);
@@ -26,16 +27,18 @@ beforeEach(function () {
     $this->membership = ProjectMember::factory()->create(['proposal_location_id' => $this->project->id, 'employee_id' => $this->memberEmployee->id, 'role' => 'member', 'starts_on' => '2026-10-01']);
 
     $this->regular = User::factory()->create(['employee_id' => $this->memberEmployee->id]);
-    $this->regular->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
+    $this->regular->givePermissionTo(Permission::findOrCreate('proposals.view', 'web'));
     $this->regular = $this->regular->fresh();
 });
 
-test('the project page has a Team section listing the current team', function () {
+test('each center card on its proposal has a Team fold, and the team lists the current members', function () {
     $this->actingAs($this->regular)
-        ->get(route('projects.show', ['project' => $this->project, 'view' => 'team']))
+        ->get(route('proposals.show', ['proposal' => $this->project->proposal, 'ptab' => 'centers']))
         ->assertOk()
-        ->assertSee('data-section="team"', false)
-        ->assertSee('data-test="project-team"', false)
+        ->assertSee('data-center-team="'.$this->project->id.'"', false);
+
+    Livewire::actingAs($this->regular)->test('projects.team', ['projectId' => $this->project->id])
+        ->assertSeeHtml('data-test="project-team"')
         ->assertSee('Rana Haddad')
         ->assertSee('Sami Nassar');
 });

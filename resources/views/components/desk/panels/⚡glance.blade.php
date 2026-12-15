@@ -2,7 +2,6 @@
 
 use Modules\Tracking\Enums\ArStatus;
 use Modules\Tracking\Enums\MonthlyReportStatus;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\ProposalPhase;
 use Modules\Tracking\Enums\RagStatus;
 use Modules\Tracking\Enums\TaskStatus;
@@ -11,7 +10,6 @@ use App\Livewire\Concerns\Dashboard\ReadsDashboardAttention;
 use App\Livewire\Concerns\Desk\IsDeskPanel;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\MonthlyReport;
-use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\Task;
 use Modules\Tracking\Models\TransfersTracking;
@@ -24,10 +22,10 @@ use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
- * At a glance — "are we OK this month?": up to six figures, each a link to
+ * At a glance — "are we OK this month?": up to five figures, each a link to
  * its register with one line of meaning and its change since last month.
- * Running projects (new this month), proposals in the pipeline (new this
- * month), last month's reports validated (against the month before), USD
+ * Proposals in the pipeline (new this month), last month's reports
+ * validated (against the month before), USD
  * received of committed (money viewers; received this month), late tasks
  * (against the same day last month) and targets on pace this year. A
  * change is good or bad by the figure's direction; none is shown when
@@ -50,12 +48,6 @@ new class extends Component {
         $today = CarbonImmutable::today();
         $monthStart = $today->startOfMonth();
         $figures = [];
-
-        if ($this->canView('projects')) {
-            // Y-16 (D-93): running places, which is what the register counts.
-            $new = $this->visible(ProposalLocation::query(), 'projects')->where('proposal_locations.status', ProjectStatus::Active)->whereDate('start_date', '>=', $monthStart)->count();
-            $figures[] = $this->figure('running', (string) app(OrgMetrics::class)->value('running_projects'), $new, upIsGood: true, href: 'projects.index', deltaKey: 'new');
-        }
 
         if ($this->canView('proposals')) {
             $pipeline = Proposal::query()->whereIn('status', [...ProposalPhase::Ideation->statuses(), ...ProposalPhase::Planning->statuses()]);

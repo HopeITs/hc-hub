@@ -84,13 +84,15 @@ test('holders of each lifecycle permission are exactly the contract roles', func
     'funding-agreements.update' => ['funding-agreements.update', ['Financial', 'Public Relations Manager', 'General Manager']],
     'proposals.update' => ['proposals.update', ['Financial', 'Public Relations', 'Public Relations Manager', 'General Manager']],
     'proposals.create' => ['proposals.create', ['Financial', 'Public Relations', 'Public Relations Manager', 'General Manager']],
+    'proposals.manage-centers' => ['proposals.manage-centers', ['Managers', 'General Manager']],
+    'proposals.view-funded' => ['proposals.view-funded', BUSINESS_ROLES],
 ]);
 
 test('only Super Admin, General Manager and Public Relations Manager may add projects by default', function () {
     $holders = Role::query()->whereHas('permissions', fn ($query) => $query->where('name', 'projects.create'))->pluck('name')->all();
 
     expect($holders)->toEqualCanonicalizing(['Super Admin', 'General Manager', 'Public Relations Manager']);
-});
+})->skip('Removed with the project page (spec 2026-12-09): projects.create is deleted (nothing creates a center by hand); proposals.manage-centers is pinned in the dataset above');
 
 test('only Super Admin manages organisation notification settings by default', function () {
     $holders = Role::query()->whereHas('permissions', fn ($query) => $query->where('name', 'notification-settings.manage'))->pluck('name')->all();
@@ -114,20 +116,21 @@ test('each role holds every view permission plus exactly its approved write perm
 
     expect($granted)->toEqualCanonicalizing([...everyViewPermission(), ...$writes]);
 })->with([
-    'Team Member' => ['Team Member', [...MEDIA_REQUESTER]],
-    'Media Team' => ['Media Team', ['tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details', ...MEDIA_REQUESTER, 'media-requests.work']],
+    'Team Member' => ['Team Member', [...MEDIA_REQUESTER, 'proposals.view-funded']],
+    'Media Team' => ['Media Team', ['proposals.view-funded', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details', ...MEDIA_REQUESTER, 'media-requests.work']],
     'Media Manager' => ['Media Manager', [
-        'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details',
+        'proposals.view-funded', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details',
         ...MEDIA_REQUESTER, 'media-requests.work', 'media-requests.manage', 'media-requests.view-log', 'media-requests.export',
     ]],
-    'Public Relations' => ['Public Relations', [...MEDIA_REQUESTER, ...FUNDRAISING_VIEWS, 'report-templates.view', 'report-templates.library', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'proposals.manage-partners', 'reports.combined', 'ai.draft']],
+    'Public Relations' => ['Public Relations', [...MEDIA_REQUESTER, ...FUNDRAISING_VIEWS, 'proposals.view-funded', 'report-templates.view', 'report-templates.library', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'proposals.manage-partners', 'reports.combined', 'ai.draft']],
     'Public Relations Manager' => ['Public Relations Manager', [
         ...MEDIA_REQUESTER,
         ...FUNDRAISING_VIEWS,
+        'proposals.view-funded',
         'report-templates.view', 'report-templates.library',
         'tasks.create', 'tasks.update', 'reports.create', 'reports.update',
         'donors.create', 'donors.update', 'proposals.create', 'proposals.update',
-        'projects.create', 'programs.create',
+        'programs.create',
         'funding-agreements.view', 'funding-agreements.create', 'funding-agreements.update',
         'proposals.manage-reviewers', 'proposals.correct-status', 'proposals.approve', 'proposals.manage-partners',
         'reports.reopen', 'reports.aggregate', 'reports.combined', 'reports.reopen-stand-in',
@@ -135,6 +138,7 @@ test('each role holds every view permission plus exactly its approved write perm
     ]],
     'MEAL' => ['MEAL', [
         ...MEDIA_REQUESTER,
+        'proposals.view-funded',
         'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'reports.approve', 'reports.mark-seen',
         'indicators.create', 'indicators.update', 'indicators.delete', 'indicators.record',
         'results.create', 'results.update', 'results.delete',
@@ -150,6 +154,7 @@ test('each role holds every view permission plus exactly its approved write perm
     'Financial' => ['Financial', [
         ...MEDIA_REQUESTER,
         ...FINANCE_VIEWS, ...FUNDRAISING_VIEWS,
+        'proposals.view-funded',
         'tasks.create', 'tasks.update',
         'donors.create', 'donors.update', 'donors.delete',
         'proposals.create', 'proposals.update', 'proposals.delete', 'proposals.manage-reviewers',
@@ -159,12 +164,13 @@ test('each role holds every view permission plus exactly its approved write perm
     ]],
     'Managers' => ['Managers', [
         ...MEDIA_REQUESTER, 'media-requests.approve',
+        'proposals.view-funded',
         'tasks.create', 'tasks.update', 'tasks.delete', 'reports.create', 'reports.update',
         'report-templates.view',
         'strategies.create', 'strategies.update', 'strategies.delete',
         'programs.create', 'programs.update', 'centers.create',
         'annual-plans.create', 'annual-plans.update', 'annual-plans.delete',
-        'projects.update', 'projects.delete',
+        'proposals.manage-centers',
         'risks.create', 'risks.update', 'risks.delete',
         'indicators.record',
         'proposals.edit-details',

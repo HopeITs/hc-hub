@@ -138,5 +138,5 @@ test('a centre without a known governorate is named with a way to fix it', funct
     openPlanItem($plan, $item)
         ->assertSeeHtml('data-centre-without-governorate')
         ->assertSee(__('annual_plans.wf.centre_no_governorate', ['centre' => $broken->fresh(['city', 'program', 'centers'])->label()]))
-        ->assertSeeHtml('href="'.route('proposals.show', $this->proposal).'"');
+        ->assertSeeHtml('href="'.$broken->url().'"');
 });

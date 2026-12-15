@@ -15,7 +15,7 @@
         <p class="type-heading truncate text-secondary-dark dark:text-ink">{{ $risk->name }}</p>
         {{-- Y-13 (D-93): the risk belongs to a place — one row of a proposal. The link opens the row's own page (Y-16). --}}
         @if (isset($places[$risk->proposal_location_id]))
-            <a href="{{ route('projects.show', $risk->location) }}" wire:navigate class="text-xs text-secondary-medium hover:underline dark:text-ink-muted" dir="auto" data-test="risk-place-{{ $risk->id }}">
+            <a href="{{ \Modules\Tracking\Models\ProposalLocation::urlFor((int) $risk->location->proposal_id, (int) $risk->proposal_location_id) }}" wire:navigate class="text-xs text-secondary-medium hover:underline dark:text-ink-muted" dir="auto" data-test="risk-place-{{ $risk->id }}">
                 {{ $places[$risk->proposal_location_id] }}
             </a>
         @else

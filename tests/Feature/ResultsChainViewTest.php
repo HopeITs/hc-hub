@@ -11,9 +11,9 @@ use Modules\Tracking\Models\ActivitySchedule;
 use Modules\Tracking\Models\AnnualPlan;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
+use Modules\Tracking\Models\LocationActivityStatus;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -88,7 +88,7 @@ test('the chain reads a flat number of queries for 3 or 30 nodes', function (str
                 $activity = chainNode($proposal, ResultType::Activity, chainNode($proposal, ResultType::Output, $outcome));
                 $target = chainTarget(chainIndicator($outcome), $source, $this->centerA, 10);
                 Report::factory()->approved()->create(['plan_indicator_id' => $target->id, 'value' => 4]);
-                ProjectActivityStatus::factory()->create(['proposal_location_id' => $this->centerA->id, 'result_id' => $activity->id, 'monthly_report_id' => $report->id]);
+                LocationActivityStatus::factory()->create(['proposal_location_id' => $this->centerA->id, 'result_id' => $activity->id, 'monthly_report_id' => $report->id]);
                 ActivitySchedule::factory()->create(['result_id' => $activity->id, 'month' => '2026-03-01']);
             }
         }

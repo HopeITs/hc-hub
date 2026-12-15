@@ -10,7 +10,6 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Actions\ReportTemplates\ConfirmReportTemplate;
 use Modules\Tracking\Actions\ReportTemplates\SaveReportTemplateFillers;
 use Modules\Tracking\Actions\ReportTemplates\SetReportTemplateReviewer;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\ProposalLocation;
@@ -47,7 +46,7 @@ function ttfSetup(bool $fieldWork = false): array
             'center_id' => $fieldWork ? null : $centerId, 'city_wide' => $fieldWork,
         ]);
         ProposalLocation::query()->whereIn('proposal_id', $template->proposals()->pluck('proposals.id'))->update([
-            'responsible_employee_id' => $responsible, 'status' => ProjectStatus::Active->value, 'city_wide' => $fieldWork,
+            'responsible_employee_id' => $responsible, 'template_confirmed_at' => '2026-01-01 00:00:00', 'city_wide' => $fieldWork,
         ]);
 
         return $template;

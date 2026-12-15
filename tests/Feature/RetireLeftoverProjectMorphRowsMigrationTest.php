@@ -9,6 +9,11 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
 
+// These replay a migration written before the 2026-12-09 project removal:
+// rewind it for each test and apply it again after.
+beforeEach(fn () => rewindCenterRemoval());
+afterEach(fn () => replayCenterRemoval());
+
 /**
  * Y-18 follow-up: rows still typed `project` after `projects` was dropped
  * move to the row `project_redirects` names, or go when there is none. The

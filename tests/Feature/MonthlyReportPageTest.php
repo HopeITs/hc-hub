@@ -27,6 +27,7 @@ use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\EvidenceType;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
+use Modules\Tracking\Models\LocationActivityStatus;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\MonthlyReportActivityEntry;
@@ -36,7 +37,6 @@ use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\MonthlyReportLineShare;
 use Modules\Tracking\Models\MonthlyReportReopenRequest;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Report;
@@ -111,7 +111,7 @@ function mrsReport(ProposalLocation $row, string $month = '2026-10-01', MonthlyR
  * @param  list<int|null>  $shareDenominators
  * @param  list<string>  $donorNames
  */
-function mrsLine(MonthlyReport $report, array $library = [], array $shareDenominators = [null], ?int $lineDenominator = null, IndicatorCollector $enteredBy = IndicatorCollector::ProjectTeam, array $donorNames = []): MonthlyReportLine
+function mrsLine(MonthlyReport $report, array $library = [], array $shareDenominators = [null], ?int $lineDenominator = null, IndicatorCollector $enteredBy = IndicatorCollector::CenterTeam, array $donorNames = []): MonthlyReportLine
 {
     return Activity::withoutRecording(function () use ($report, $library, $shareDenominators, $lineDenominator, $enteredBy, $donorNames): MonthlyReportLine {
         $libraryIndicator = LibraryIndicator::factory()->create($library);
@@ -653,7 +653,7 @@ test('the header names the place and the proposals, not a page of the place, and
         ->assertSeeText($place)
         ->assertSeeHtml('data-covers-proposals')
         ->assertSeeText('Hope Center Aleppo')
-        ->assertDontSeeHtml('href="'.route('projects.show', $row).'"')
+        ->assertDontSeeHtml('href="'.$row->url().'"')
         ->assertDontSeeText(__('monthly_reports.not_seen_yet'));
     mrsPage($submitted, $this->officer)->assertSeeText(__('monthly_reports.not_seen_yet'));
 });
@@ -950,8 +950,8 @@ test('planned weeks and the carry-over badges are shown', function () {
     $continuing = mrsActivity($row, statement: 'Continuing activity');
     $late = mrsActivity($row, statement: 'Late activity');
     // Statuses sit on the activity's proposal's row at the template's place (Y-15).
-    ProjectActivityStatus::query()->create(['proposal_location_id' => $row->id, 'result_id' => $continuing->id, 'status' => ActivityStatus::Ongoing, 'monthly_report_id' => $november->id]);
-    ProjectActivityStatus::query()->create(['proposal_location_id' => $row->id, 'result_id' => $late->id, 'status' => ActivityStatus::NotStarted, 'monthly_report_id' => $november->id]);
+    LocationActivityStatus::query()->create(['proposal_location_id' => $row->id, 'result_id' => $continuing->id, 'status' => ActivityStatus::Ongoing, 'monthly_report_id' => $november->id]);
+    LocationActivityStatus::query()->create(['proposal_location_id' => $row->id, 'result_id' => $late->id, 'status' => ActivityStatus::NotStarted, 'monthly_report_id' => $november->id]);
 
     mrsPage($report)
         ->assertSeeText(trans_choice('monthly_reports.planned_weeks', 2, ['weeks' => '2'.__('monthly_reports.weeks_and').'3']))

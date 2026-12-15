@@ -14,6 +14,7 @@ use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Enums\ReopenRequestStatus;
 use Modules\Tracking\Enums\ReportStatus;
 use Modules\Tracking\Models\LibraryIndicator;
+use Modules\Tracking\Models\LocationActivityStatus;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\MonthlyReportActivityEntry;
 use Modules\Tracking\Models\MonthlyReportLine;
@@ -21,7 +22,6 @@ use Modules\Tracking\Models\MonthlyReportLineBreakdown;
 use Modules\Tracking\Models\MonthlyReportLineShare;
 use Modules\Tracking\Models\MonthlyReportReopenRequest;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\Report;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\Result;
@@ -123,7 +123,7 @@ test('lines, shares and breakdowns belong to their report and cascade with it', 
 
     expect($loaded->lines->sole()->is($line))->toBeTrue()
         ->and($loaded->lines->sole()->libraryIndicator)->toBeInstanceOf(LibraryIndicator::class)
-        ->and($loaded->lines->sole()->entered_by)->toBe(IndicatorCollector::ProjectTeam)
+        ->and($loaded->lines->sole()->entered_by)->toBe(IndicatorCollector::CenterTeam)
         ->and($loaded->lines->sole()->shares->sole()->is($share))->toBeTrue()
         ->and($loaded->lines->sole()->shares->sole()->planIndicator)->toBeInstanceOf(PlanIndicator::class)
         ->and($loaded->lines->sole()->shares->sole()->breakdowns->sole()->is($breakdown))->toBeTrue()
@@ -152,7 +152,7 @@ test('a report has one line per library indicator and a line one share per targe
     ['line' => $line, 'share' => $share] = monthlyReportWithLine();
 
     expect(fn () => DB::table('monthly_report_lines')->insert([
-        'monthly_report_id' => $line->monthly_report_id, 'library_indicator_id' => $line->library_indicator_id, 'entered_by' => 'project_team',
+        'monthly_report_id' => $line->monthly_report_id, 'library_indicator_id' => $line->library_indicator_id, 'entered_by' => 'center_team',
     ]))->toThrow(UniqueConstraintViolationException::class)
         ->and(fn () => DB::table('monthly_report_line_shares')->insert([
             'monthly_report_line_id' => $line->id, 'plan_indicator_id' => $share->plan_indicator_id,
@@ -200,14 +200,14 @@ test('an activity entry belongs to its report, one per activity, and keeps its a
 });
 
 test('a project activity status is one per location row and activity', function () {
-    $status = Activity::withoutRecording(fn () => ProjectActivityStatus::factory()->create(['status' => ActivityStatus::Ongoing]));
+    $status = Activity::withoutRecording(fn () => LocationActivityStatus::factory()->create(['status' => ActivityStatus::Ongoing]));
 
-    $fresh = ProjectActivityStatus::query()->with('location', 'activity', 'monthlyReport')->findOrFail($status->id);
+    $fresh = LocationActivityStatus::query()->with('location', 'activity', 'monthlyReport')->findOrFail($status->id);
 
     expect($fresh->status)->toBe(ActivityStatus::Ongoing)
         ->and($fresh->monthlyReport)->toBeInstanceOf(MonthlyReport::class)
         ->and($fresh->location?->id)->toBe($status->proposal_location_id)
-        ->and(fn () => DB::table('project_activity_statuses')->insert([
+        ->and(fn () => DB::table('location_activity_statuses')->insert([
             'proposal_location_id' => $status->proposal_location_id, 'result_id' => $status->result_id, 'status' => 'started', 'monthly_report_id' => $status->monthly_report_id,
         ]))->toThrow(UniqueConstraintViolationException::class);
 });

@@ -30,7 +30,7 @@ new class extends Component {
     {
         return ProjectMember::query()
             ->where('employee_id', $this->employeeId)
-            ->with(['location:id,slug,proposal_id,status', 'location.proposal:id,name'])
+            ->with(['location.proposal:id,name', 'location.city', 'location.centers'])
             ->whereHas('location')
             ->orderByRaw('ends_on IS NULL DESC')
             ->orderByDesc('ends_on')
@@ -63,7 +63,7 @@ new class extends Component {
                             <ul class="divide-y divide-panel-border" data-test="employee-projects-{{ $group }}">
                                 @foreach ($rows as $membership)
                                     <li class="flex flex-wrap items-center justify-between gap-2 py-2" wire:key="employee-project-{{ $membership->id }}" data-membership="{{ $membership->id }}">
-                                        <a href="{{ route('projects.show', $membership->location) }}" wire:navigate class="text-sm font-semibold text-secondary-dark hover:underline dark:text-ink">{{ $membership->location->headline() }}</a>
+                                        <a href="{{ $membership->location->url() }}" wire:navigate class="text-sm font-semibold text-secondary-dark hover:underline dark:text-ink">{{ $membership->location->headline() }}</a>
 
                                         <div class="flex flex-wrap items-center gap-2 text-xs {{ $muted }}">
                                             <span class="rounded-md bg-secondary-soft px-1.5 py-0.5 font-semibold text-secondary-dark dark:bg-surface-2 dark:text-ink">{{ $membership->role->label() }}</span>

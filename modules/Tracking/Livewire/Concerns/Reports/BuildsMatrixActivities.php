@@ -37,7 +37,7 @@ use Modules\Tracking\Support\Reporting\ExtractionFilter;
  * donor-approved proposals themselves, the calendars go through
  * `ActivitySchedule::effectiveOf()` rather than a sixth copy of the override
  * rule, and an entry reaches its row through its report's template place
- * (Y-02) instead of `monthly_reports.project_id`.
+ * (Y-02).
  *
  * @phpstan-type ActivityBoard array{months: list<CarbonImmutable>, outputs: list<array{output_id: int, statement: mixed, activities: list<array{key: string, activity_id: int, statement: mixed, kind: ActivityKind, location_id: int, center: string, cells: array<string, array{kind: string, status: ?ActivityStatus, weeks: ?list<int>}>}>}>, count: int}
  *
@@ -143,7 +143,7 @@ trait BuildsMatrixActivities
 
     /**
      * The rows a filter selects (Y-16, D-93). A row carries its own proposal,
-     * city, program and centres, so no pivot and no `projects` read is needed:
+     * city, program and centres, so no pivot is needed:
      * the place filters of D-79 read the row itself.
      *
      * @return Collection<int, ProposalLocation>
@@ -222,8 +222,7 @@ trait BuildsMatrixActivities
      * An entry belongs to a monthly report, and a report belongs to a template
      * whose place is the row's place (Y-02, Y-03). So a row collects the
      * entries of every template at its place — which is how two proposals
-     * sharing a place share a report (D-77) — instead of matching
-     * `monthly_reports.project_id`.
+     * sharing a place share a report (D-77).
      *
      * @param  list<int>  $activityIds
      * @param  Collection<int, ProposalLocation>  $links

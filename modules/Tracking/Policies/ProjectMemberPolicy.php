@@ -9,9 +9,9 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Models\ProposalLocation;
 
 /**
- * A project's team (roadmap 2.2, D4); the project is a proposal location
- * row (Y-18). Whoever may see the project sees its
- * team; whoever manages the project (projects.update holders, its owner and
+ * A center's team (roadmap 2.2, D4); the center is a proposal location
+ * row (Y-18). Whoever may see the center sees its
+ * team; whoever manages the center (proposals.manage-centers holders, its responsible and
  * its program's manager, see ProposalLocationPolicy::update()) adds and ends members.
  * A member is not given anything by being on the team.
  */

@@ -17,10 +17,10 @@ function deskPanelIds(User $user): array
 }
 
 test('each role starts from its own layout, and a Super Admin from the General Manager one', function () {
-    expect(deskPanelIds(User::factory()->role('Team Member')->create()))->toBe(['needs', 'overdue', 'hr-attention', 'hr-clock', 'flow', 'tasks', 'coming', 'projects', 'hr-news'])
+    expect(deskPanelIds(User::factory()->role('Team Member')->create()))->toBe(['needs', 'overdue', 'hr-attention', 'hr-clock', 'tasks', 'coming', 'hr-news'])
         ->and(deskPanelIds(User::factory()->role('Super Admin')->create()))->toContain('glance', 'money', 'pipeline')
         /* A department manager, so the deliverables panel is still offered (W-14, D-65). */
-        ->and(deskPanelIds(User::factory()->role('Financial')->create(['employee_id' => insertHrDepartmentManager()])))->toBe(['needs', 'overdue', 'hr-attention', 'hr-clock', 'flow', 'money', 'transfers', 'deliverables', 'duties', 'projects', 'hr-news']);
+        ->and(deskPanelIds(User::factory()->role('Financial')->create(['employee_id' => insertHrDepartmentManager()])))->toBe(['needs', 'overdue', 'hr-attention', 'hr-clock', 'money', 'transfers', 'deliverables', 'duties', 'hr-news']);
 });
 
 test('a role without a layout falls back to the Team Member one, minus what it may not see', function () {
@@ -164,6 +164,37 @@ test('each role starts with every HR card its layout names, and each of them dra
 })->with('desk roles');
 
 test('someone holding a Tracking role and an HR role starts from one Desk with both apps on it', function () {
-    expect(deskPanelIds(deskHrStaff('Team Member', 'employee')))->toBe(['needs', 'overdue', 'hr-attention', 'hr-clock', 'hr-decisions', 'hr-late', 'flow', 'tasks', 'coming', 'projects', 'hr-leave-balance', 'hr-news'])
+    expect(deskPanelIds(deskHrStaff('Team Member', 'employee')))->toBe(['needs', 'overdue', 'hr-attention', 'hr-clock', 'hr-decisions', 'hr-late', 'tasks', 'coming', 'hr-leave-balance', 'hr-news'])
         ->and(deskPanelIds(deskHrStaff('Managers', 'manager')))->toContain('myteam', 'hr-who-is-out', 'hr-upcoming-leaves', 'hr-attention');
+});
+
+/*
+| Project removal, 2026-12-09: the Every project and Project flow cards are
+| gone. A desk saved while they were on it must still open.
+*/
+
+test('a desk saved with the removed project cards opens without them, with no hole, and forgets their pins', function () {
+    $user = User::factory()->role('Team Member')->create([
+        'desk_layout' => [
+            ['panel' => 'needs', 'size' => 'M', 'cols' => 4, 'rows' => 4],
+            ['panel' => 'projects', 'size' => 'M', 'cols' => 4, 'rows' => 4],
+            ['panel' => 'flow', 'size' => 'M', 'cols' => 4, 'rows' => 4],
+            ['panel' => 'tasks', 'size' => 'L', 'cols' => 6, 'rows' => 5],
+            ['panel' => 'coming', 'size' => 'L', 'cols' => 6, 'rows' => 5],
+        ],
+        'desk_panel_flags' => ['pinned' => ['projects', 'tasks'], 'folded' => ['flow']],
+    ]);
+
+    expect(app(Panels::class)->availableTo($user))->not->toHaveKeys(['projects', 'flow'])
+        ->and(array_map(fn (array $entry): array => [$entry['panel'], $entry['cols'], $entry['rows']], app(Panels::class)->layoutFor($user)))->toBe([
+            ['needs', 5, 5],
+            ['tasks', 7, 5],
+            ['coming', 12, 5],
+        ]);
+
+    // The hub's desk renders its cards lazily, so the page is read for what must be absent.
+    Livewire::actingAs($user)->test('pages::desk.index')
+        ->assertOk()
+        ->assertDontSeeHtml('id="dk-panel-projects"')
+        ->assertDontSeeHtml('id="dk-panel-flow"');
 });

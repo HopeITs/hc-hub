@@ -4,12 +4,12 @@
 return [
     'tab' => 'Timeline',
     'title' => 'Timeline',
-    'subtitle' => 'Contracts, projects, equipment and journeys, newest first.',
+    'subtitle' => 'Contracts, center teams, equipment and journeys, newest first.',
     'empty' => 'Nothing is recorded for this person yet.',
     'undated' => 'Date not recorded',
     'sources' => [
         'contracts' => 'Contracts',
-        'projects' => 'Projects',
+        'projects' => 'Center teams',
         'equipment' => 'Equipment',
         'journeys' => 'Journeys',
         'activity' => 'Activity log',
@@ -20,8 +20,8 @@ return [
         'terminated' => 'Contract terminated',
     ],
     'projects' => [
-        'joined' => 'Joined a project',
-        'left' => 'Left a project',
+        'joined' => 'Joined a center team',
+        'left' => 'Left a center team',
     ],
     'equipment' => [
         'received' => 'Received equipment',

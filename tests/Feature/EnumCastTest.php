@@ -28,6 +28,7 @@ use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\Indicator;
 use Modules\Tracking\Models\LibraryIndicator;
+use Modules\Tracking\Models\LocationActivityStatus;
 use Modules\Tracking\Models\MonthlyReport;
 use Modules\Tracking\Models\MonthlyReportActivityEntry;
 use Modules\Tracking\Models\MonthlyReportFile;
@@ -35,7 +36,6 @@ use Modules\Tracking\Models\MonthlyReportLine;
 use Modules\Tracking\Models\MonthlyReportLineBreakdown;
 use Modules\Tracking\Models\MonthlyReportReopenRequest;
 use Modules\Tracking\Models\PlanIndicator;
-use Modules\Tracking\Models\ProjectActivityStatus;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\Report;
@@ -276,7 +276,7 @@ function enumColumns(): array
             'width' => 20,
             'assign' => IndicatorCollector::Meal,
             'stored' => 'meal',
-            'default' => IndicatorCollector::ProjectTeam,
+            'default' => IndicatorCollector::CenterTeam,
             'badCasing' => 'MEAL',
         ]],
         'library_indicators.denominator_basis' => [[
@@ -379,9 +379,9 @@ function enumColumns(): array
             'default' => null,
             'badCasing' => 'Completed',
         ]],
-        'project_activity_statuses.status' => [[
-            'model' => ProjectActivityStatus::class,
-            'table' => 'project_activity_statuses',
+        'location_activity_statuses.status' => [[
+            'model' => LocationActivityStatus::class,
+            'table' => 'location_activity_statuses',
             'column' => 'status',
             'width' => 20,
             'assign' => ActivityStatus::Completed,

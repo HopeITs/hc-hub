@@ -339,7 +339,7 @@ test('the lifecycle rail shows the latest entry into a step after a send-back', 
     $review = collect($rail)->firstWhere('status', ProposalStatus::ProposalReview);
 
     expect($review['date']->toDateString())->toBe('2026-02-10');
-});
+})->skip('Removed with the project page (spec 2026-12-09): the lifecycle stepper lived only in the embedded proposal view');
 
 test('the status modal asks for the missing beneficiaries and the move then goes through', function () {
     $proposal = transitionableProposal(ProposalStatus::ProposalDraft);
@@ -376,4 +376,16 @@ test('a refused move keeps none of the beneficiaries typed for it', function () 
 
     expect($proposal->fresh()->status)->toBe(ProposalStatus::ProposalDraft)
         ->and($proposal->locations()->first()->target_beneficiaries)->toBeNull();
+});
+
+test('a review that starts while every center of the proposal is stopped warns, and one running center is enough to stay quiet', function () {
+    $actor = userWithRole('Financial');
+    $allStopped = transitionableProposal(ProposalStatus::ConceptNote);
+    $allStopped->locations()->update(['stopped_on' => '2026-10-01', 'stopped_reason' => 'Closed by HR']);
+    $oneRunning = transitionableProposal(ProposalStatus::ConceptNote);
+    $oneRunning->locations()->update(['stopped_on' => '2026-10-01', 'stopped_reason' => 'Closed by HR']);
+    ProposalLocation::factory()->for($oneRunning)->complete()->create(['target_beneficiaries' => 200]);
+
+    expect(transition($actor, $allStopped, ProposalStatus::ConceptNoteReview)->warnings)->toBe(['all_centers_stopped'])
+        ->and(transition($actor, $oneRunning, ProposalStatus::ConceptNoteReview)->warnings)->toBe([]);
 });

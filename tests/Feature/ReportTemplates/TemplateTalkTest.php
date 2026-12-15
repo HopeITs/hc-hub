@@ -12,7 +12,6 @@ use Modules\Core\Models\User;
 use Modules\Tracking\Actions\ReportTemplates\CommentOnReportTemplate;
 use Modules\Tracking\Actions\ReportTemplates\DecideReportTemplateChange;
 use Modules\Tracking\Actions\ReportTemplates\RequestReportTemplateChange;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\TemplateChangeRequestStatus;
 use Modules\Tracking\Models\MealCoverageAssignment;
 use Modules\Tracking\Models\ProposalLocation;
@@ -44,7 +43,7 @@ function ttkSetup(?User $mealManager = null): array
 
     $template = Activity::withoutRecording(function () use ($cityId, $centerId, $program, $responsible): ReportTemplate {
         $template = ReportTemplate::factory()->confirmed()->create(['city_id' => $cityId, 'program_id' => $program->id, 'center_id' => $centerId]);
-        ProposalLocation::query()->whereIn('proposal_id', $template->proposals()->pluck('proposals.id'))->update(['responsible_employee_id' => $responsible, 'status' => ProjectStatus::Active->value]);
+        ProposalLocation::query()->whereIn('proposal_id', $template->proposals()->pluck('proposals.id'))->update(['responsible_employee_id' => $responsible, 'template_confirmed_at' => '2026-01-01 00:00:00']);
 
         return $template;
     });

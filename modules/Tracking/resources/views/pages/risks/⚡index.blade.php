@@ -29,7 +29,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
      * What a place's name needs (`ProposalLocation::placeLabels()`), so a page
      * of cards costs one HR query and none per row.
      */
-    private const PlaceRelations = ['location:id,slug,proposal_id,program_id,city_id', 'location.program:id'];
+    private const PlaceRelations = ['location:id,proposal_id,program_id,city_id', 'location.program:id'];
 
     #[Url(except: '')]
     public string $search = '';
@@ -315,7 +315,7 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
 
     /**
      * The places a risk can be logged at or filtered to: every location row
-     * carrying a project, by its own name (city · program).
+     * (center), by its own name (city · program).
      *
      * @return array<int, string> row id => label
      */
@@ -399,8 +399,8 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
         ], [
             'name.required' => __('risks.enter_a_short_risk_name'),
             'impact.required' => __('risks.describe_what_happens_if_this_risk_materialises'),
-            'riskLocationId.required' => __('risks.select_the_project_this_risk_affects'),
-            'riskLocationId.exists' => __('risks.the_selected_project_is_no_longer_available'),
+            'riskLocationId.required' => __('risks.select_the_center_this_risk_affects'),
+            'riskLocationId.exists' => __('risks.the_selected_center_is_no_longer_available'),
         ]);
 
         $risk = $this->editingRiskId === null
@@ -519,13 +519,13 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
         @endcan
     </x-slot:actions>
     <x-slot:search>
-        <x-desk.register-search :label="__('risks.search_risks')" :placeholder="__('risks.risk_impact_or_project')" wire:model.live.debounce.300ms="search" />
+        <x-desk.register-search :label="__('risks.search_risks')" :placeholder="__('risks.risk_impact_or_center')" wire:model.live.debounce.300ms="search" />
     </x-slot:search>
     <x-slot:filters>
         <x-desk.strategy-chip :strategy="$this->strategyFilter" />
 
-        <x-ui.header-filter-select :label="__('common.project')" wire:model.live="location" :value="$location">
-            <option value="">{{ __('common.all_projects') }}</option>
+        <x-ui.header-filter-select :label="__('common.center')" wire:model.live="location" :value="$location">
+            <option value="">{{ __('common.all_centers') }}</option>
             @foreach ($this->locationOptions as $locationId => $locationLabel)
                 <option value="{{ $locationId }}">{{ $locationLabel }}</option>
             @endforeach

@@ -7,7 +7,6 @@ use Modules\Core\Models\Program;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\OffboardingJourney;
 use Modules\Hr\Support\Journeys\OffboardingJourneys;
-use Modules\Tracking\Enums\ProjectStatus;
 use Modules\Tracking\Enums\TaskStatus;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\Task;
@@ -15,18 +14,19 @@ use Modules\Tracking\Support\EmployeeOpenWork;
 
 /*
 | A departure asks for the person's Tracking work to be handed over: the open
-| projects they are responsible for, their open tasks and the active programs
+| centers they are responsible for, their open tasks and the active programs
 | they manage. HR reads it through the module registry (HandoverSource).
 */
 
 beforeEach(function () {
+    $this->travelTo('2026-12-10');
     $this->leaver = insertHrEmployee(firstNameEn: 'Rami', lastNameEn: 'Nasser');
 });
 
 /**
- * An open (or closed) project place the employee is responsible for.
+ * A running (or stopped) center the employee is responsible for.
  */
-function handoverPlace(int $employeeId, ProjectStatus $status = ProjectStatus::Active): ProposalLocation
+function handoverPlace(int $employeeId, string $status = 'active'): ProposalLocation
 {
     return Activity::withoutRecording(fn (): ProposalLocation => placeRowFrom([
         'name' => 'Winter Shelter Aleppo',
@@ -60,7 +60,7 @@ function departureSteps(int $employeeId): Collection
     return collect(app(OffboardingJourneys::class)->steps(Employee::query()->findOrFail($employeeId), $journey))->keyBy('key');
 }
 
-test('the open work lists the projects, tasks and programs still in the person\'s name', function () {
+test('the open work lists the centers, tasks and programs still in the person\'s name', function () {
     $place = handoverPlace($this->leaver);
     $task = handoverTask($this->leaver);
     $program = Program::factory()->create(['name' => 'Water Program', 'manager_id' => $this->leaver, 'is_active' => true]);
@@ -68,7 +68,7 @@ test('the open work lists the projects, tasks and programs still in the person\'
     $work = app(EmployeeOpenWork::class)->openWorkFor($this->leaver);
 
     expect(array_column($work, 'url'))->toBe([
-        route('projects.show', $place),
+        $place->url(),
         route('tasks.show', $task),
         route('programs.show', $program),
     ])->and(array_column($work, 'kind'))->toBe([
@@ -79,7 +79,7 @@ test('the open work lists the projects, tasks and programs still in the person\'
 });
 
 test('finished and inactive work is not listed, nor somebody else\'s', function () {
-    handoverPlace($this->leaver, ProjectStatus::Closed);
+    handoverPlace($this->leaver, 'stopped');
     handoverTask($this->leaver, TaskStatus::Done);
     Program::factory()->create(['manager_id' => $this->leaver, 'is_active' => false]);
     handoverTask(insertHrEmployee());

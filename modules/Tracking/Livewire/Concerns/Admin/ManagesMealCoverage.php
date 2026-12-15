@@ -44,7 +44,8 @@ use Modules\Tracking\Support\Reporting\ReportPlace;
  */
 trait ManagesMealCoverage
 {
-    public string $projectSearch = '';
+    /** Narrows the center officers section to the centers whose name or city matches. */
+    public string $centerSearch = '';
 
     public bool $showMealModal = false;
 
@@ -162,7 +163,7 @@ trait ManagesMealCoverage
         $cities = $this->allCities->keyBy('id');
         $direct = $this->mealCoverages->where('scope_type', MealCoverageScope::Place)->keyBy('scope_key');
         $governorate = $this->mealCoverages->where('scope_type', MealCoverageScope::City)->keyBy('city_id');
-        $search = trim($this->projectSearch);
+        $search = trim($this->centerSearch);
 
         return $places->map(function (ReportPlace $place) use ($programs, $centers, $cities, $direct, $governorate): array {
             $assignment = $direct->get('place:'.$place->key());
@@ -225,7 +226,7 @@ trait ManagesMealCoverage
             ->values();
     }
 
-    public function updatedProjectSearch(): void
+    public function updatedCenterSearch(): void
     {
         unset($this->placeOfficers);
     }

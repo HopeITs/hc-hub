@@ -3,11 +3,11 @@
 use App\Enums\NotificationChannel;
 use App\Models\NotificationMute;
 use App\Models\NotificationPreference;
-use App\Models\Permission;
 use App\Models\PushSubscription;
 use App\Notifications\Delivery\NotificationTester;
 use App\Notifications\Delivery\ReceivableModules;
 use App\Notifications\Delivery\WebPushSender;
+use App\Notifications\RecipientFilter;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -332,9 +332,9 @@ new #[Layout('layouts::desk'), Title('titles.notification_settings')] class exte
                 return true;
             }
 
-            $permission = config("notifications.view_permissions.{$module}", "{$module}.view");
+            $permissions = RecipientFilter::viewPermissionsFor($module);
 
-            return Permission::query()->where('name', $permission)->exists() && $user->can($permission);
+            return $permissions !== [] && $user->canAny($permissions);
         }));
     }
 

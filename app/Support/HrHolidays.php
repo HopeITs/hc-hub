@@ -12,12 +12,12 @@ use Modules\Hr\Models\HolidayProject;
 use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /**
- * The holidays HR records (`holidays`) that apply to a project, as a "is
+ * The holidays HR records (`holidays`) that apply to a center, as a "is
  * this day a holiday?" test for WorkingCalendar::withHolidays().
  *
- * A national holiday applies to every project. A holiday scoped to projects
+ * A national holiday applies to every center. A holiday scoped to projects
  * applies when one of its program × governorate pairs (`holiday_project`) is
- * the project's own program and city. The birthday holiday is left out: it is
+ * the center's own program and city. The birthday holiday is left out: it is
  * a validity window, each person's day off being their own. A recurring
  * holiday comes back every year on the same month and day range.
  *

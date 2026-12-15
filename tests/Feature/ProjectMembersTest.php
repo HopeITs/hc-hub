@@ -26,7 +26,7 @@ beforeEach(function () {
 
     $this->ownerEmployee = Employee::factory()->create();
     $this->owner = User::factory()->create(['employee_id' => $this->ownerEmployee->id]);
-    $this->owner->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
+    $this->owner->givePermissionTo(Permission::findOrCreate('proposals.view', 'web'));
     $this->owner = $this->owner->fresh();
 
     $this->project = placeRowFrom(['user_id' => $this->ownerEmployee->id]);
@@ -46,7 +46,7 @@ test('the project owner adds a member with a role and a known start date', funct
         ->and($row->ends_on)->toBeNull()
         ->and($row->source)->toBe('manual')
         ->and((int) $row->added_by)->toBe($this->owner->id)
-        ->and(Activity::query()->where('event', 'project.member_added')->where('subject_id', $this->project->id)->exists())->toBeTrue();
+        ->and(Activity::query()->where('event', 'location.member_added')->where('subject_id', $this->project->id)->exists())->toBeTrue();
 });
 
 test('a member added without a start date keeps it unknown', function () {
@@ -67,7 +67,7 @@ test('ending a membership fills ends_on and ended_by and keeps the row', functio
         ->and($row->ends_on)->toBe('2026-11-10')
         ->and((int) $row->ended_by)->toBe($this->owner->id)
         ->and(ProjectMember::query()->count())->toBe($rowsBefore)
-        ->and(Activity::query()->where('event', 'project.member_ended')->exists())->toBeTrue();
+        ->and(Activity::query()->where('event', 'location.member_ended')->exists())->toBeTrue();
 });
 
 test('ending an ended membership changes nothing', function () {
@@ -125,7 +125,7 @@ test('a regular team member can see the team but cannot add or end members', fun
     $member = app(AddProjectMember::class)->handle($this->project, $this->colleague->id, ProjectMemberRole::Member->value);
 
     $regular = User::factory()->create(['employee_id' => $this->colleague->id]);
-    $regular->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
+    $regular->givePermissionTo(Permission::findOrCreate('proposals.view', 'web'));
     $regular = $regular->fresh();
     $this->actingAs($regular);
 
@@ -140,9 +140,9 @@ test('a regular team member can see the team but cannot add or end members', fun
     expect(DB::table('project_members')->where('id', $member->id)->value('ends_on'))->toBeNull();
 });
 
-test('a holder of projects.update manages any project team', function () {
+test('a holder of proposals.manage-centers manages any center team', function () {
     $manager = User::factory()->create();
-    $manager->givePermissionTo(Permission::findOrCreate('projects.view', 'web'), Permission::findOrCreate('projects.update', 'web'));
+    $manager->givePermissionTo(Permission::findOrCreate('proposals.view', 'web'), Permission::findOrCreate('proposals.manage-centers', 'web'));
 
     expect($manager->fresh()->can('manage', [ProjectMember::class, $this->project]))->toBeTrue();
 });

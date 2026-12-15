@@ -27,6 +27,7 @@ use Modules\Tracking\Enums\DenominatorBasis;
 use Modules\Tracking\Enums\IndicatorMeasure;
 use Modules\Tracking\Enums\Period;
 use Modules\Tracking\Enums\ReportStatus;
+use Modules\Tracking\Support\AppInstance;
 use Modules\Tracking\Support\Reporting\ReportPlace;
 
 /**
@@ -152,7 +153,7 @@ class PlanIndicator extends Model implements TracksActivity
 
         // City names are remembered for the request, so a caller naming one
         // target at a time costs one HR query per city, not per target.
-        $app = spl_object_id(app());
+        $app = AppInstance::id();
         self::$cityNames[$app] ??= [];
         $missing = array_values(array_diff($targets->pluck('city_id')->unique()->map(intval(...))->all(), array_keys(self::$cityNames[$app])));
 
@@ -727,7 +728,7 @@ class PlanIndicator extends Model implements TracksActivity
         $resultProgramId = $indicator->relationLoaded('result') ? $indicator->result?->program_id : null;
 
         if ($indicator->proposal_location_id !== null && $row?->id !== $indicator->proposal_location_id) {
-            $issues[] = 'targets.issue_project_differs_from_indicator';
+            $issues[] = 'targets.issue_center_differs_from_indicator';
         }
 
         if ($source instanceof AnnualPlan) {
@@ -740,12 +741,12 @@ class PlanIndicator extends Model implements TracksActivity
             }
 
             if ($row !== null && $row->program_id !== $source->program_id) {
-                $issues[] = 'targets.issue_project_outside_plan_program';
+                $issues[] = 'targets.issue_center_outside_plan_program';
             }
         }
 
         if ($source instanceof Proposal && $row !== null && $row->proposal_id !== $source->id) {
-            $issues[] = 'targets.issue_project_not_on_proposal';
+            $issues[] = 'targets.issue_center_not_on_proposal';
         }
 
         return $issues;

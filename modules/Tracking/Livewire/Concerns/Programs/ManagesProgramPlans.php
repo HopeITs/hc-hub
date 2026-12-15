@@ -31,7 +31,7 @@ use Modules\Tracking\Models\PlanIndicator;
  * @property-read Collection<int, PlanTargetRow>|null $planTargetRows  #[Computed] planTargetRows()
  *
  * @phpstan-type PlanTargetRow array{id: int, indicator_id: int, name: string, is_percent: bool, unit: string|null, result: string|null, level: ResultType|null, project_id: int|null, project: string|null, city: string|null, target: float, achieved: float, percent: float|null, reached: bool, behind: bool, late: int, review: int, drafts: int, approved: int, next: CarbonImmutable|null, late_days: int, status: string}
- * @phpstan-type PlanBucket array{key: string, label: string, short: string|null, href: string|null, level: ResultType|null, rows: Collection<int, PlanTargetRow>, count: int, late: int, reached: int, progress: int|null, next: CarbonImmutable|null, city: string|null, projects: int}
+ * @phpstan-type PlanBucket array{key: string, label: string, short: string|null, href: string|null, level: ResultType|null, rows: Collection<int, PlanTargetRow>, count: int, late: int, reached: int, progress: int|null, next: CarbonImmutable|null, city: string|null, centers: int}
  */
 trait ManagesProgramPlans
 {
@@ -39,7 +39,7 @@ trait ManagesProgramPlans
     public const PLAN_FILTERS = ['all', 'reached', 'behind', 'late', 'review'];
 
     /** The ways the tab can group a plan's targets; the first is the default. */
-    public const PLAN_GROUPINGS = ['project', 'level', 'status', 'indicator'];
+    public const PLAN_GROUPINGS = ['center', 'level', 'status', 'indicator'];
 
     /** A target's reporting state, most urgent first. */
     public const PLAN_STATUSES = ['late', 'review', 'draft', 'none', 'approved'];
@@ -57,10 +57,21 @@ trait ManagesProgramPlans
     #[Url(as: 'targets', except: 'all')]
     public string $planFilter = 'all';
 
-    #[Url(as: 'by', except: 'project')]
-    public string $planGroupBy = 'project';
+    #[Url(as: 'by', except: 'center')]
+    public string $planGroupBy = 'center';
 
     public string $planSearch = '';
+
+    /**
+     * Links saved before centers replaced projects (spec 2026-12-09) still
+     * carry `?by=project`: read it as `center`.
+     */
+    public function mountManagesProgramPlans(): void
+    {
+        if ($this->planGroupBy === 'project') {
+            $this->planGroupBy = 'center';
+        }
+    }
 
     public function pickPlanYear(int $year): void
     {
@@ -84,7 +95,7 @@ trait ManagesProgramPlans
 
     public function updatedPlanGroupBy(): void
     {
-        $this->planGroupBy = in_array($this->planGroupBy, self::PLAN_GROUPINGS, true) ? $this->planGroupBy : 'project';
+        $this->planGroupBy = in_array($this->planGroupBy, self::PLAN_GROUPINGS, true) ? $this->planGroupBy : 'center';
     }
 
     /**
@@ -203,10 +214,10 @@ trait ManagesProgramPlans
                     'unit' => $indicator?->measure === IndicatorMeasure::Percentage || blank($indicator?->unit) ? null : $indicator->unit,
                     'result' => $indicator?->result?->statement,
                     'level' => $indicator?->result?->type,
-                    // D-44: a plan target is grouped and named by its place
+                    // D-44: a plan target is grouped and named by its center
                     // (Y-18: it was its legacy project's id, name and city).
-                    'project_id' => $target->city_id === null ? null : implode('-', [$target->city_id, $target->program_id, $target->center_id, (int) $target->city_wide]),
-                    'project' => $places[$target->id] ?? null,
+                    'center_key' => $target->city_id === null ? null : implode('-', [$target->city_id, $target->program_id, $target->center_id, (int) $target->city_wide]),
+                    'center' => $places[$target->id] ?? null,
                     'city' => $target->city_id === null ? null : explode(' · ', $places[$target->id] ?? '')[0],
                     'target' => $goal,
                     'achieved' => $achieved,
@@ -320,7 +331,7 @@ trait ManagesProgramPlans
         $needle = mb_strtolower(trim($this->planSearch));
         $searching = $needle !== '';
         $matching = $searching
-            ? $targets->filter(fn (array $row): bool => collect([$row['name'], $row['project'], $row['result']])->filter()->contains(fn (string $text): bool => str_contains(mb_strtolower($text), $needle)))
+            ? $targets->filter(fn (array $row): bool => collect([$row['name'], $row['center'], $row['result']])->filter()->contains(fn (string $text): bool => str_contains(mb_strtolower($text), $needle)))
             : $targets->filter(fn (array $row): bool => $this->planTargetPassesFilter($row));
 
         // Whatever needs a hand first: late reports, then behind pace, then the least done.
@@ -344,7 +355,7 @@ trait ManagesProgramPlans
 
     /**
      * The group cards for the current grouping, each holding the targets that
-     * pass the filter. Status and level keep their own fixed order; projects
+     * pass the filter. Status and level keep their own fixed order; centers
      * and indicators put the ones with late reports first, then the biggest.
      *
      * @param  Collection<int, PlanTargetRow>  $rows
@@ -374,7 +385,7 @@ trait ManagesProgramPlans
                     fn (array $a, array $b): int => strnatcasecmp($a['label'], $b['label']),
                 ])
                 ->values(),
-            default => $this->planProjectBuckets($rows),
+            default => $this->planCenterBuckets($rows),
         };
     }
 
@@ -387,22 +398,22 @@ trait ManagesProgramPlans
     }
 
     /**
-     * One group per project, with the program-wide targets last. Projects
+     * One group per center, with the program-wide targets last. Centers
      * usually repeat their program's name, so the cards drop it.
      *
      * @param  Collection<int, PlanTargetRow>  $rows
      * @return Collection<int, PlanBucket>
      */
-    protected function planProjectBuckets(Collection $rows): Collection
+    protected function planCenterBuckets(Collection $rows): Collection
     {
         $programPrefix = mb_strtolower(trim((string) $this->program->name)).' ';
 
-        $projects = $rows->whereNotNull('project_id')->groupBy('project_id')
-            ->map(function (Collection $group, int|string $projectId) use ($programPrefix): array {
-                $name = (string) $group->first()['project'];
+        $centers = $rows->whereNotNull('center_key')->groupBy('center_key')
+            ->map(function (Collection $group, int|string $centerKey) use ($programPrefix): array {
+                $name = (string) $group->first()['center'];
                 $short = $programPrefix !== ' ' && str_starts_with(mb_strtolower($name), $programPrefix) ? trim(mb_substr($name, mb_strlen($programPrefix))) : '';
 
-                return $this->planBucketFor('project-'.$projectId, $name, $group->values(), short: $short !== '' ? $short : null);
+                return $this->planBucketFor('center-'.$centerKey, $name, $group->values(), short: $short !== '' ? $short : null);
             })
             ->sortBy([
                 fn (array $a, array $b): int => $b['late'] <=> $a['late'],
@@ -411,11 +422,11 @@ trait ManagesProgramPlans
             ])
             ->values();
 
-        $programWide = $rows->whereNull('project_id')->values();
+        $programWide = $rows->whereNull('center_key')->values();
 
         return $programWide->isEmpty()
-            ? $projects
-            : $projects->push($this->planBucketFor('program', __('programs.plans_program_wide'), $programWide));
+            ? $centers
+            : $centers->push($this->planBucketFor('program', __('programs.plans_program_wide'), $programWide));
     }
 
     /**
@@ -439,7 +450,7 @@ trait ManagesProgramPlans
             'progress' => $rated->isEmpty() ? null : (int) round($rated->avg(fn (array $row): float => min(100, (float) $row['percent']))),
             'next' => $rows->pluck('next')->filter()->sort()->first(),
             'city' => $rows->pluck('city')->filter()->unique()->count() === 1 ? $rows->pluck('city')->filter()->first() : null,
-            'projects' => $rows->pluck('project_id')->filter()->unique()->count(),
+            'centers' => $rows->pluck('center_key')->filter()->unique()->count(),
         ];
     }
 

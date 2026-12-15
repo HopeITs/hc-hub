@@ -90,7 +90,6 @@ document.addEventListener('alpine:init', () => {
         expanded: document.documentElement.classList.contains('dk-nav-open'),
         pins: config.pins ?? [],
         pages: config.pages ?? {},
-        context: config.context ?? false,
         tipText: '',
         tipTop: 0,
         tipInset: 0,

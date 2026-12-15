@@ -9,10 +9,10 @@ use Modules\Tracking\Http\Controllers\ActivityPlanExportController;
 use Modules\Tracking\Http\Controllers\DonorReportExportController;
 use Modules\Tracking\Http\Controllers\DonorReportFileDownloadController;
 use Modules\Tracking\Http\Controllers\DonorReportPrintController;
+use Modules\Tracking\Http\Controllers\LegacyCenterRedirectController;
 use Modules\Tracking\Http\Controllers\MonthlyReportFileDownloadController;
 use Modules\Tracking\Http\Controllers\PlanUpdateExportController;
 use Modules\Tracking\Http\Controllers\PlanUpdateFileDownloadController;
-use Modules\Tracking\Http\Controllers\ProjectFileDownloadController;
 use Modules\Tracking\Http\Controllers\ProposalFileDownloadController;
 use Modules\Tracking\Http\Controllers\ProposalFilePreviewController;
 use Modules\Tracking\Http\Controllers\ReportFileDownloadController;
@@ -20,6 +20,7 @@ use Modules\Tracking\Http\Controllers\ReportFilePreviewController;
 use Modules\Tracking\Http\Controllers\TaskFileDownloadController;
 use Modules\Tracking\Http\Controllers\TaskFilePreviewController;
 use Modules\Tracking\Models\ProgramTemplate;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\RiskLibrary;
 
@@ -92,18 +93,17 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->can('annual-plans.view')
         ->name('plan-updates.files.download');
 
-    Route::livewire('projects', 'tracking::projects.index')
-        ->can('projects.view')
-        ->name('projects.index');
+    // Project removal (spec 2026-12-09 §6.4): a center has no page of its own;
+    // old links land on its card in the proposal, or on the proposal's file.
+    // The old Projects register is the Centers page now.
+    Route::redirect('projects', '/centers', 301)->name('legacy.centers');
 
-    Route::livewire('projects/{project}', 'tracking::projects.show')
-        ->can('projects.view')
-        ->name('projects.show');
+    Route::get('projects/{slug}', [LegacyCenterRedirectController::class, 'show'])
+        ->name('legacy.center');
 
-    Route::get('projects/{project}/files/{media}/download', ProjectFileDownloadController::class)
-        ->can('projects.view')
-        ->middleware('throttle:files')
-        ->name('projects.files.download');
+    Route::get('projects/{slug}/files/{media}/download', [LegacyCenterRedirectController::class, 'file'])
+        ->whereNumber('media')
+        ->name('legacy.center.file');
 
     Route::livewire('risks', 'tracking::risks.index')
         ->can('risks.view')
@@ -169,6 +169,11 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
     Route::livewire('proposals', 'tracking::proposals.index')
         ->can('proposals.view')
         ->name('proposals.index');
+
+    // Every physical center the user may see; a center opens as its card on its proposal.
+    Route::livewire('centers', 'tracking::centers.index')
+        ->can('viewAny', ProposalLocation::class)
+        ->name('centers.index');
 
     Route::livewire('proposals/{proposal}', 'tracking::proposals.show')
         ->can('view', 'proposal')

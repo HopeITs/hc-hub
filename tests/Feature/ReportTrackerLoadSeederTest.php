@@ -7,6 +7,7 @@ use Modules\Tracking\Enums\MonthlyReportStatus;
 use Modules\Tracking\Models\Donor;
 use Modules\Tracking\Models\DonorReport;
 use Modules\Tracking\Models\MonthlyReport;
+use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
 
 beforeEach(function () {
@@ -32,5 +33,24 @@ test('the load seeder fills places with twelve months and many donor reports, on
         ->and($monthly->pluck('status')->unique()->map->value->sort()->values()->all())->toContain('draft', 'submitted')
         ->and($monthly->where('status', MonthlyReportStatus::Submitted)->pluck('submitted_by')->unique()->all())->not->toContain($owner->id)
         ->and(DonorReport::query()->count())->toBe(60)
-        ->and(DonorReport::query()->where('responsible_employee_id', $owner->employee_id)->count())->toBe(20);
+        ->and(DonorReport::query()->where('responsible_employee_id', $owner->employee_id)->count())->toBe(20)
+        ->and(ProposalLocation::query()->running()->count())->toBe(2);
+});
+
+test('the load seeder joins every sixth place to its proposal five months ago, at its HR center', function () {
+    userWithRole('Super Admin', insertHrEmployee());
+    Program::factory()->create();
+    Donor::factory()->create();
+    $city = insertHrCity('Aleppo');
+
+    foreach (range(1, 6) as $n) {
+        insertHrCenter($city, "Center {$n}");
+    }
+
+    $this->seed(ReportTrackerLoadSeeder::class);
+
+    $joined = DB::table('proposal_location_centers')->orderBy('proposal_location_id')->pluck('joined_on')->all();
+
+    expect($joined)->toBe([null, null, null, null, null, '2026-06-01'])
+        ->and(ProposalLocation::query()->whereNotNull('joined_on')->exists())->toBeFalse();
 });

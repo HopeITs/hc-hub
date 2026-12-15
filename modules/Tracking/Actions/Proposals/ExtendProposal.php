@@ -16,13 +16,13 @@ use Illuminate\Validation\ValidationException;
 use Modules\Tracking\Enums\ProposalStatus;
 use Modules\Tracking\Enums\ReportTemplateLineStatus;
 use Modules\Tracking\Enums\StatusNoteKind;
+use Modules\Tracking\Events\LocationPeriodChanged;
 use Modules\Tracking\Models\PlanIndicator;
 use Modules\Tracking\Models\Proposal;
 use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalStatusNote;
 use Modules\Tracking\Models\ReportTemplateLine;
 use Modules\Tracking\Support\DonorReportFiles;
-use Modules\Tracking\Support\Locations\LocationPeriods;
 use Throwable;
 
 /**
@@ -30,11 +30,12 @@ use Throwable;
  *
  * The original `actual_date_end` stays; `extended_date_end`, the reason and an
  * optional amendment file are recorded beside it with one `extension` status
- * note. Every linked approved or active project that ends earlier widens
- * through LocationPeriods (an active one raises LocationPeriodChanged, so the
- * new monthly reports are generated after commit). The proposal's template
- * lines that ran to the old last month run to the new one. Not a status
- * writer: the status stays `active`.
+ * note. A center has no dates of its own to widen (spec 2026-12-09): it
+ * follows the proposal, so every center past its template gate that is not
+ * stopped raises LocationPeriodChanged, and the new months of its monthly
+ * reports are generated after commit. The proposal's template lines that
+ * ran to the old last month run to the new one. Not a status writer: the
+ * status stays `active`.
  */
 final class ExtendProposal
 {
@@ -109,7 +110,7 @@ final class ExtendProposal
                     );
                 }
 
-                $this->widenLocations($locked, $newEnd);
+                $this->announceLongerPeriods($locked, $currentEnd);
                 $this->extendTemplateLines($locked, $currentEnd, $newEnd);
 
                 $locked->recordActivity('proposal.extended', properties: [
@@ -149,24 +150,34 @@ final class ExtendProposal
     }
 
     /**
-     * Widen every approved or active row of the proposal, locked in
-     * ascending id order. Dates are never shortened, and a row with no
-     * start date has no window to widen (Y-17).
+     * Tell every center that now runs longer: one whose template MEAL has
+     * confirmed and whose period ends with the new end, in ascending id
+     * order. A center stopped before the new end, one with no start, or a
+     * proposal with no end before, has no period that grew (Y-17).
      */
-    private function widenLocations(Proposal $proposal, CarbonImmutable $newEnd): void
+    private function announceLongerPeriods(Proposal $proposal, ?CarbonImmutable $oldEnd): void
     {
-        $ids = $proposal->locations()->orderBy('proposal_locations.id')->pluck('proposal_locations.id')->all();
-
-        if ($ids === []) {
+        if ($oldEnd === null) {
             return;
         }
 
-        $rows = ProposalLocation::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get();
+        $rows = ProposalLocation::query()
+            ->where('proposal_id', $proposal->id)
+            ->whereNotNull('template_confirmed_at')
+            ->with('centers')
+            ->orderBy('id')
+            ->get();
 
         foreach ($rows as $row) {
-            if ($row->start_date !== null) {
-                LocationPeriods::widen($row, $row->start_date, $newEnd);
+            $row->setRelation('proposal', $proposal);
+            $start = $row->periodStart();
+            $end = $row->periodEnd();
+
+            if ($start === null || $end === null || ! $end->gt($oldEnd)) {
+                continue;
             }
+
+            LocationPeriodChanged::dispatch($row, $start, $oldEnd, $start, $end);
         }
     }
 

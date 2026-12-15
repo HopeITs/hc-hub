@@ -42,9 +42,9 @@ test('the tab lists the projects the person is on now and the ones they were on 
         ->assertSeeInOrder(['Winter shelter repairs', ProjectMemberRole::Trainer->label(), 'Summer school', ProjectMemberRole::Member->label()]);
 });
 
-test('someone who can see projects sees a colleague\'s Projects tab', function () {
+test('someone who can see funded proposals sees a colleague\'s Centers tab', function () {
     $viewer = User::factory()->create();
-    $viewer->givePermissionTo(Permission::findOrCreate('projects.view', 'web'));
+    $viewer->givePermissionTo(Permission::findOrCreate('proposals.view-funded', 'web'));
 
     Livewire::actingAs($viewer->fresh())->test('projects.employee-projects', ['employeeId' => $this->employee->id])
         ->assertSee('Winter shelter repairs');
