@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Activity;
+use Database\Seeders\Inventory\InventoryCategorySeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 
@@ -41,6 +42,7 @@ class DatabaseSeeder extends Seeder
                 EvidenceTypeSeeder::class,
                 NarrativeQuestionSeeder::class,
                 ProgramTemplateSeeder::class,
+                InventoryCategorySeeder::class,
             ]);
         }));
 
