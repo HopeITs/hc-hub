@@ -89,10 +89,11 @@ beforeEach(function () {
 
 // The hub
 
-test('the hub lists only the reports the viewer may open', function () {
+test('staff analytics lists only the reports the viewer may open', function () {
     $narrow = ($this->viewer)('HR-ALP', 'contracts.view', 'positions.view');
 
-    Livewire::actingAs($narrow)->test('hr::reports.index')->assertOk()
+    Livewire::actingAs($narrow)->test('hr::analytics.index')->assertOk()
+        ->assertDontSeeHtml('data-testid="staff-analytics-overview"')
         ->assertSeeHtml('data-testid="report-card-leaving-reasons"')
         ->assertSeeHtml('data-testid="report-card-vacancies"')
         ->assertDontSeeHtml('data-testid="report-card-training"')
@@ -105,8 +106,8 @@ test('the hub lists only the reports the viewer may open', function () {
 test('a manager, and an HR user with no matching permission, get nothing', function () {
     $manager = ($this->viewer)('manager', ...allReportPermissions());
 
-    Livewire::actingAs(($this->viewer)('HR-HMS'))->test('hr::reports.index')->assertForbidden();
-    Livewire::actingAs($manager)->test('hr::reports.index')->assertForbidden();
+    Livewire::actingAs(($this->viewer)('HR-HMS'))->test('hr::analytics.index')->assertForbidden();
+    Livewire::actingAs($manager)->test('hr::analytics.index')->assertForbidden();
 
     expect(ReportCatalog::visibleTo($manager))->toBe([]);
 });
@@ -120,7 +121,7 @@ test('every report page renders and exports for head office', function (string $
 })->with(['recruitment-funnel', 'leave', 'vacancies', 'training', 'profile-completeness', 'leaving-reasons']);
 
 test('every report opens through its route for head office and not for a manager', function () {
-    $routes = ['hr.reports.index', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness'];
+    $routes = ['hr.analytics.index', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness'];
     $manager = ($this->viewer)('manager', ...allReportPermissions());
     $head = ($this->headOffice)();
 

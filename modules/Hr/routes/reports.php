@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 | head-office roles, plus the permission the report's data already needs).
 */
 Route::prefix('hr/reports')->name('hr.reports.')->group(function (): void {
-    Route::livewire('/', 'hr::reports.index')->name('index');
+    Route::permanentRedirect('/', '/hr/analytics')->name('index');
 
     Route::livewire('leaving-reasons', 'hr::reports.leaving-reasons')->name('leaving-reasons');
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'analytics' => 'Staff analytics',
     'group' => 'Human resources',
     'employees' => 'Employees',
     'contracts' => 'Contracts',
