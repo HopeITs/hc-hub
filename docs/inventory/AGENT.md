@@ -30,7 +30,8 @@
 HR and Core code is read-only for this module, except where a prompt names the exact file (I09, I11).
 
 ## 3. Branches, commits, ClickUp
-- Branch from the latest `sub_main` (`.ai/rules/git-branches.md`): `inventory/INN-<slug>`; the PR goes to `sub_main`. When started by the orchestrator you are already in an isolated worktree: stay in it.
+- Branch from the latest `sub_main` (`.ai/rules/git-branches.md`): `inventory/INN-<slug>`; the PR goes to `sub_main`. When started by the orchestrator you are already in an isolated worktree: stay in it, but cut the task's branch there with
+  `git fetch origin && git switch -c inventory/INN-<slug> origin/sub_main`; the worktree's own branch is not from `sub_main`.
 - Never commit, push or change ClickUp. The developer does all three. Put the ClickUp task URL in the handoff header.
 
 ## 4. Running tests on this machine

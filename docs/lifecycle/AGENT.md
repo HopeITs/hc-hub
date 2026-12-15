@@ -14,7 +14,7 @@ Every prompt in `docs/lifecycle/prompts/` inherits these rules. Read this file o
 If two sources disagree, the higher one wins. If the higher one is *missing* something you need, **stop and ask** (section 6). Never fill a contract gap with your own choice. There is no other plan file: do not look for the Arabic `.ar.md` plan or any `.docx`.
 
 ## 2. Start state (run before planning)
-1. `git status` must be clean. Then `git switch sub_main && git pull`, then `git switch -c lifecycle/TNN-<slug>` (`.ai/rules/git-branches.md`); the PR goes to `sub_main`. For a later slice, re-use the task's branch.
+1. `git status` must be clean. Then `git fetch origin`, then `git switch -c lifecycle/TNN-<slug> origin/sub_main` (also inside a worktree) (`.ai/rules/git-branches.md`); the PR goes to `sub_main`. For a later slice, re-use the task's branch.
 2. Run the prompt's **Start state** checks: upstream classes, columns, permissions and test files exist. Run the upstream test files the prompt names; they must be green.
 3. Boost `database-schema` on every table you will read or change.
 4. If any check fails: report exactly what failed and STOP. Never stub, fake or rebuild an upstream task. Exception: the prompt says "build against the contract".

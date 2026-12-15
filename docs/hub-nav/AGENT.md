@@ -14,8 +14,9 @@ prompt. Everything in `docs/lifecycle/AGENT.md` still applies; this file only ad
    "as in hc-hr": use the `legacy-port-verification` skill.
 
 ## 2. Branches, commits, ClickUp (replaces `AGENT.md §2.1` and §7's commit rule only where stated)
-- Branch from **`sub_main`**, not `main`: `git switch sub_main && git pull`, then `git switch -c hub-nav/NNN-<slug>`.
-  When started in an isolated worktree, stay in it.
+- Branch from the latest **`sub_main`**, not `main`: `git fetch origin`, then
+  `git switch -c hub-nav/NNN-<slug> origin/sub_main` (step 4 of `/hub-nav`). In an isolated worktree, stay in the
+  worktree but still cut this branch there: the worktree's own branch is not from `sub_main`.
 - Never commit, push, merge or change ClickUp. The developer does all of them. Put the ClickUp task URL in the handoff header.
 - The PR goes to `sub_main`.
 
