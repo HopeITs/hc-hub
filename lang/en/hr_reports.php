@@ -148,7 +148,7 @@ return [
         'by_month' => 'Leave taken by month (days)',
         'balances_note' => 'Balances are as of today. The period applies to the leave requests.',
         'across' => 'Across :n people, average :avg',
-        'idle_after' => 'Not taking leave: none taken after :n days of service',
+        'idle_after' => 'No annual leave used after :n days of service. Pending requests do not count as leave used.',
         'waiting' => ':a waiting, :b for over 3 days',
         'people_n' => 'People: :n',
         'avg' => 'avg :n',

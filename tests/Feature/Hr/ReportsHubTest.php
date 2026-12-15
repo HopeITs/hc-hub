@@ -200,6 +200,25 @@ test('leave shows what is owed, who is idle, days taken and waiting requests', f
         ->and((new LeaveReport(($this->headOffice)(), 365, 999999))->build()['people'])->toBe(0);
 });
 
+test('general statistics links to the leave report as the home of the unused annual leave count', function () {
+    $employee = ($this->person)();
+    $contract = Contract::query()->where('employee_id', $employee->id)->firstOrFail();
+    $balance = LeaveBalance::factory()->for($contract)->create([
+        'type_id' => LeaveTypeCases::Annual, 'deserved' => 160, 'used' => 0,
+    ]);
+    LeaveRequest::factory()->for($balance)->create(['status' => LeaveRequestStatus::Pending->value]);
+
+    $viewer = ($this->headOffice)();
+    expect((new LeaveReport($viewer, 365))->build()['idleCount'])->toBe(1);
+
+    $this->actingAs($viewer)->get(route('hr.statistics.general'))->assertOk()
+        ->assertSee(route('hr.reports.leave').'#leave-idle')
+        ->assertDontSee('Never asked for annual leave');
+
+    $this->actingAs(($this->viewer)('manager', 'statistics.view'))->get(route('hr.statistics.general'))->assertOk()
+        ->assertDontSee(route('hr.reports.leave').'#leave-idle');
+});
+
 // Training
 
 test('training counts only the courses that count and measures coverage', function () {
