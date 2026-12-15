@@ -93,7 +93,7 @@
                                         @foreach ($group['permissions'] as $permission)
                                             <flux:checkbox
                                                 value="{{ $permission->id }}"
-                                                :label="__('access.actions.'.str($permission->name)->afterLast('.'))"
+                                                :label="__('access.actions.'.str($permission->name)->after('.'))"
                                                 :disabled="! $this->canEditSelectedRolePermissions || ! in_array($permission->id, $this->grantablePermissionIds, true)"
                                                 :title="in_array($permission->id, $this->grantablePermissionIds, true) ? null : __('roles.admin_only_permission_help')"
                                                 wire:key="role-permission-{{ $permission->id }}"

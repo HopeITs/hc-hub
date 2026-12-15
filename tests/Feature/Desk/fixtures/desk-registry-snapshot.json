@@ -1732,6 +1732,14 @@
                             "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
                         }
                     ]
                 },
@@ -2067,6 +2075,14 @@
                     "hero": "nav-folder-open",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -2096,7 +2112,8 @@
                 "media-requests.approvals",
                 "media-requests.drive",
                 "media-requests.proofreader",
-                "media-requests.pack"
+                "media-requests.pack",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -2603,6 +2620,15 @@
                         "size": "S",
                         "register": "media-requests.pack",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -2886,7 +2912,8 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
-                    "media-requests.pack": "g-media-requests-pack"
+                    "media-requests.pack": "g-media-requests-pack",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -3378,6 +3405,15 @@
                     "icon": "nav-folder-open",
                     "route": "media-requests.pack",
                     "href": "{APP_URL}/media-requests/pack"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
@@ -3512,6 +3548,14 @@
                             "label": "Media statistics",
                             "icon": "chart",
                             "hero": "nav-chart-line",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
                         }
@@ -3865,6 +3909,14 @@
                     "hero": "nav-chart-line",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -3896,7 +3948,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "media-requests.stats"
+                "media-requests.stats",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -4439,6 +4492,15 @@
                         "size": "S",
                         "register": "media-requests.stats",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -4723,7 +4785,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "media-requests.stats": "g-media-requests-stats"
+                    "media-requests.stats": "g-media-requests-stats",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -5242,6 +5305,15 @@
                     "icon": "nav-chart-line",
                     "route": "media-requests.stats",
                     "href": "{APP_URL}/media-requests/stats"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
@@ -5376,6 +5448,14 @@
                             "label": "Media statistics",
                             "icon": "chart",
                             "hero": "nav-chart-line",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
                         }
@@ -5745,6 +5825,14 @@
                     "hero": "nav-chart-line",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -5777,7 +5865,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "media-requests.stats"
+                "media-requests.stats",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -6338,6 +6427,15 @@
                         "size": "S",
                         "register": "media-requests.stats",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -6627,7 +6725,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "media-requests.stats": "g-media-requests-stats"
+                    "media-requests.stats": "g-media-requests-stats",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -7155,6 +7254,15 @@
                     "icon": "nav-chart-line",
                     "route": "media-requests.stats",
                     "href": "{APP_URL}/media-requests/stats"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
@@ -7273,6 +7381,14 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
                         }
@@ -7690,6 +7806,14 @@
                     "hero": "nav-folder-open",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -7724,7 +7848,8 @@
                 "media-requests.approvals",
                 "media-requests.drive",
                 "media-requests.proofreader",
-                "media-requests.pack"
+                "media-requests.pack",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -8321,6 +8446,15 @@
                         "size": "S",
                         "register": "media-requests.pack",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -8594,7 +8728,8 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
-                    "media-requests.pack": "g-media-requests-pack"
+                    "media-requests.pack": "g-media-requests-pack",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -9219,6 +9354,15 @@
                     "icon": "nav-folder-open",
                     "route": "media-requests.pack",
                     "href": "{APP_URL}/media-requests/pack"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
@@ -9337,6 +9481,14 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
                         }
@@ -9770,6 +9922,14 @@
                     "hero": "nav-folder-open",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -9806,7 +9966,8 @@
                 "media-requests.approvals",
                 "media-requests.drive",
                 "media-requests.proofreader",
-                "media-requests.pack"
+                "media-requests.pack",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -10457,6 +10618,15 @@
                         "size": "S",
                         "register": "media-requests.pack",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -10778,7 +10948,8 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
-                    "media-requests.pack": "g-media-requests-pack"
+                    "media-requests.pack": "g-media-requests-pack",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -11448,6 +11619,15 @@
                     "icon": "nav-folder-open",
                     "route": "media-requests.pack",
                     "href": "{APP_URL}/media-requests/pack"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
@@ -11566,6 +11746,14 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
                         }
@@ -11983,6 +12171,14 @@
                     "hero": "nav-folder-open",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -12018,7 +12214,8 @@
                 "media-requests.approvals",
                 "media-requests.drive",
                 "media-requests.proofreader",
-                "media-requests.pack"
+                "media-requests.pack",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -12669,6 +12866,15 @@
                         "size": "S",
                         "register": "media-requests.pack",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -12969,7 +13175,8 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
-                    "media-requests.pack": "g-media-requests-pack"
+                    "media-requests.pack": "g-media-requests-pack",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -13572,6 +13779,15 @@
                     "icon": "nav-folder-open",
                     "route": "media-requests.pack",
                     "href": "{APP_URL}/media-requests/pack"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
@@ -13690,6 +13906,14 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
                         }
@@ -14107,6 +14331,14 @@
                     "hero": "nav-folder-open",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -14142,7 +14374,8 @@
                 "media-requests.approvals",
                 "media-requests.drive",
                 "media-requests.proofreader",
-                "media-requests.pack"
+                "media-requests.pack",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -14820,6 +15053,15 @@
                         "size": "S",
                         "register": "media-requests.pack",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -15103,7 +15345,8 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
-                    "media-requests.pack": "g-media-requests-pack"
+                    "media-requests.pack": "g-media-requests-pack",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -15814,6 +16057,15 @@
                     "icon": "nav-folder-open",
                     "route": "media-requests.pack",
                     "href": "{APP_URL}/media-requests/pack"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
@@ -15932,6 +16184,14 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.overview",
+                            "label": "Inventory",
+                            "icon": "grid",
+                            "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
                         }
@@ -16301,6 +16561,14 @@
                     "hero": "nav-folder-open",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.overview",
+                    "label": "Inventory",
+                    "icon": "grid",
+                    "hero": "nav-tags",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -16332,7 +16600,8 @@
                 "media-requests.approvals",
                 "media-requests.drive",
                 "media-requests.proofreader",
-                "media-requests.pack"
+                "media-requests.pack",
+                "inventory.overview"
             ],
             "panels": {
                 "available": {
@@ -16902,6 +17171,15 @@
                         "size": "S",
                         "register": "media-requests.pack",
                         "kind": "page"
+                    },
+                    "g-inventory-overview": {
+                        "id": "g-inventory-overview",
+                        "title": "Inventory",
+                        "description": "A button that opens Inventory.",
+                        "icon": "nav-tags",
+                        "size": "S",
+                        "register": "inventory.overview",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -17250,7 +17528,8 @@
                     "media-requests.approvals": "media-waiting",
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
-                    "media-requests.pack": "g-media-requests-pack"
+                    "media-requests.pack": "g-media-requests-pack",
+                    "inventory.overview": "g-inventory-overview"
                 },
                 "ready": [
                     {
@@ -17814,6 +18093,15 @@
                     "icon": "nav-folder-open",
                     "route": "media-requests.pack",
                     "href": "{APP_URL}/media-requests/pack"
+                },
+                "g-inventory-overview": {
+                    "id": "g-inventory-overview",
+                    "key": "inventory-overview",
+                    "kind": "page",
+                    "label": "Inventory",
+                    "icon": "nav-tags",
+                    "route": "inventory.overview",
+                    "href": "{APP_URL}/inventory"
                 }
             }
         },
