@@ -28,6 +28,7 @@ return [
     'indicator_rules' => 'قواعد المطابقة',
     'recruitment_approvals' => 'موافقات التوظيف',
     'checklists' => 'العهد',
+    'policies' => 'السياسات',
     'news' => 'الأخبار والفعاليات',
     'statistics' => 'إحصاءات الموارد البشرية',
     'statistics_general' => 'الإحصاءات العامة',

@@ -101,6 +101,30 @@ test('HR pages sit in groups named by the work, leave management with the people
         ->and(array_filter(Destinations::Groups, fn (string $group): bool => str_starts_with($group, 'hr_')))->toBe([]);
 });
 
+test('the policies page sits with the viewer\'s own work for HR and the general manager only, as the page itself allows', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    $destinations = app(Destinations::class);
+    $workspaceOf = fn (User $user): array => array_column(collect($destinations->sidebarFor($user))->firstWhere('group', 'workspace')['items'] ?? [], 'route');
+
+    foreach (['HR-SYR', 'HR-ALP', 'general-manager'] as $role) {
+        $user = User::factory()->role($role)->create();
+
+        expect($workspaceOf($user))->toContain('hr.policies.index');
+        $this->actingAs($user)->get(route('hr.policies.index'))->assertOk();
+    }
+
+    foreach (['manager', 'employee'] as $role) {
+        $user = User::factory()->role($role)->create();
+
+        expect($workspaceOf($user))->not->toContain('hr.policies.index');
+        $this->actingAs($user)->get(route('hr.policies.index'))->assertForbidden();
+    }
+
+    app()->setLocale('ar');
+
+    expect($destinations->find('hr.policies.index')['label'])->toBe('السياسات');
+});
+
 test('the people and recruitment groups carry the hub\'s own headings', function () {
     $groups = collect(app(Destinations::class)->sidebarFor(User::factory()->role('Super Admin')->create()))->pluck('label', 'group');
 
