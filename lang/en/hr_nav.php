@@ -28,6 +28,7 @@ return [
     'indicator_rules' => 'Matching rules',
     'recruitment_approvals' => 'Recruitment approvals',
     'checklists' => 'Equipment',
+    'policies' => 'Policies',
     'news' => 'News and events',
     'statistics' => 'HR statistics',
     'statistics_general' => 'General statistics',

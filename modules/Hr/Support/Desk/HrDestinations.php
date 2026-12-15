@@ -17,6 +17,7 @@ use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\Hr\Support\Assistant\HrAssistant;
 use Modules\Hr\Support\Board\BoardAccess;
+use Modules\Hr\Support\Employees\HrAccess;
 use Modules\Hr\Support\Entitlements\Entitlements;
 use Modules\Hr\Support\Recruitment\Access;
 use Modules\Hr\Support\Recruitment\RecruitmentConfig;
@@ -93,6 +94,8 @@ final class HrDestinations implements DestinationSource
             ['hr.mail-lists.index', 'mail_lists', 'users', 'nav-inbox', 'workspace', fn (User $user): bool => $staff($user) || $user->can('mail-lists.manage')],
             ['hr.checklists.index', 'checklists', 'check', 'nav-list-checks', 'workspace', $can('checklists.view-own', 'checklists.view-all', 'checklists.manage')],
             ['hr.archives.mine', 'my_folders', 'file', 'nav-folder-open', 'workspace', fn (User $user): bool => $staff($user) && $user->can('archives.view'), 'own' => true],
+            // Managing the policies is HR's and the general manager's, the page's own gate (as in hc-hr); everyone else reads them in their folders.
+            ['hr.policies.index', 'policies', 'file', 'nav-file-check', 'workspace', fn (User $user): bool => HrAccess::isHr($user) || HrAccess::isGeneralManagerOrSuperAdmin($user)],
             ['hr.news.index', 'news', 'bell', 'nav-book-open', 'workspace', $can('news.view')],
             ['hr.assistant', 'assistant', 'info', 'nav-lightbulb', 'workspace', fn (User $user): bool => $staff($user) && app(HrAssistant::class)->isAvailable(), 'own' => true],
             ['hr.feedback.index', 'feedback', 'info', 'nav-message-circle-question-mark', 'workspace', fn (User $user): bool => $staff($user) || $user->can('viewAny', InAppFeedback::class)],
