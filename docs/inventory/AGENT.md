@@ -7,7 +7,7 @@
 1. `docs/inventory/contracts.md` (frozen; replaces `docs/lifecycle/contracts.md` for this module).
 2. `docs/inventory/decisions.md` (D1…D9).
 3. The task prompt `docs/inventory/prompts/INN.md`.
-4. Upstream handoffs `docs/inventory/handoffs/INN.md` and the code on `main`.
+4. Upstream handoffs `docs/inventory/handoffs/INN.md` and the code on `sub_main`.
 5. `CLAUDE.md`, `.ai/rules/index.md` and every rule file whose glob matches a path you touch. Read them before plan mode.
 6. The reference module is `modules/Hr`. When unsure how something is wired, copy how Hr does it.
 
@@ -30,7 +30,7 @@
 HR and Core code is read-only for this module, except where a prompt names the exact file (I09, I11).
 
 ## 3. Branches, commits, ClickUp
-- Branch from `main`: `inventory/INN-<slug>`. When started by the orchestrator you are already in an isolated worktree: stay in it.
+- Branch from the latest `sub_main` (`.ai/rules/git-branches.md`): `inventory/INN-<slug>`; the PR goes to `sub_main`. When started by the orchestrator you are already in an isolated worktree: stay in it.
 - Never commit, push or change ClickUp. The developer does all three. Put the ClickUp task URL in the handoff header.
 
 ## 4. Running tests on this machine

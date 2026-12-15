@@ -4,6 +4,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 
 | Applies to | Rule file |
 | --- | --- |
+| ** (every task, before the first edit) | .ai/rules/git-branches.md |
 | app/Actions/Fortify/AuthenticateUser.php | .ai/rules/actions-fortify.md |
 | resources/views/pages/activity/** | .ai/rules/activity.md |
 | {modules/Tracking/resources/views/pages/transfers/**,modules/Tracking/resources/views/pages/funding-agreements/**,modules/Tracking/resources/views/pages/donors/**,modules/Tracking/resources/views/pages/proposals/**,modules/Tracking/resources/views/pages/admin/⚡accounts.blade.php} | .ai/rules/admin.md |
