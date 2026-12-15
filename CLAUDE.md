@@ -1,6 +1,11 @@
 ## Session rule
 At the start of every session, invoke the `session-orchestrator` skill and follow it.
 
+## Branch rule
+Before implementing any task, cut a new branch from the latest `origin/sub_main` (`git fetch origin`, then
+`git switch -c <type>/<slug> origin/sub_main`), and open its pull request into `sub_main`. Never work on `main`, on
+another person's branch or on an old feature branch. See `.ai/rules/git-branches.md`.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
