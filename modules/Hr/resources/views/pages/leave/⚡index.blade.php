@@ -49,13 +49,36 @@ new #[Layout('layouts::desk'), Title('hr_leave.titles.mine')] class extends Comp
         if (request()->boolean('new')) {
             $this->openRequestForm();
 
-            // The calendar's click-a-day menu passes the day; only a day from today on.
-            $date = request()->string('date')->toString();
-
-            if ($this->showRequestModal && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 && $date >= today()->format('Y-m-d')) {
-                $this->startAt = $date;
-                $this->endAt = $date;
+            if ($this->showRequestModal) {
+                $this->prefillFromQuery();
             }
+        }
+    }
+
+    /**
+     * ?date= (the calendar's click-a-day menu, the Desk's "Request leave"
+     * card) is a day from today on; ?to= an end from that day on; ?balance=
+     * a type the form offers this employee. Anything else is ignored.
+     */
+    private function prefillFromQuery(): void
+    {
+        $isDay = fn (string $day): bool => preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $parts) === 1 && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+        $date = request()->string('date')->toString();
+        $to = request()->string('to')->toString();
+        $balance = request()->string('balance')->toString();
+
+        if ($isDay($date) && $date >= today()->format('Y-m-d')) {
+            $this->startAt = $date;
+            $this->endAt = $date;
+        }
+
+        // startAt is today or the day kept above, so an end from it on is from today on too.
+        if ($isDay($to) && $to >= $this->startAt) {
+            $this->endAt = $to;
+        }
+
+        if (ctype_digit($balance) && in_array((int) $balance, array_column($this->requestBalances, 'id'), true)) {
+            $this->leaveBalanceId = $balance;
         }
     }
 

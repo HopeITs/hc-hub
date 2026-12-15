@@ -15,15 +15,12 @@ use Livewire\Attributes\Locked;
 use Modules\Core\Models\User;
 use Modules\Hr\Actions\Leave\SaveLeaveRequest;
 use Modules\Hr\Models\Employee;
-use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveRequest;
 use Modules\Hr\Support\Leave\LeaveAlternativeEmployees;
 use Modules\Hr\Support\Leave\LeaveContext;
-use Modules\Hr\Support\Leave\LeaveEligibility;
-use Modules\Hr\Support\Leave\LeaveFormat;
 use Modules\Hr\Support\Leave\LeaveQuote;
 use Modules\Hr\Support\Leave\LeaveRequestDraft;
-use Modules\Hr\Support\Leave\LeaveRequestPricing;
+use Modules\Hr\Support\Leave\LeaveTypeOptions;
 use Modules\Hr\Support\Leave\LeaveWindow;
 use Modules\Hr\Support\Settings\HrAccess;
 
@@ -399,20 +396,9 @@ trait ManagesLeaveRequestForm
             return [];
         }
 
-        $eligibility = app(LeaveEligibility::class);
-        $hoursPerDay = app(LeaveRequestPricing::class)->hoursPerDayFor($contract);
         $keep = $this->editingLeaveRequestId === null ? null : (int) $this->leaveBalanceId;
 
-        return array_values($contract->leaveBalances
-            ->filter(fn (LeaveBalance $balance) => (int) $balance->id === $keep || $eligibility->reasonAgainst($employee, $balance, $contract->leaveBalances) === null)
-            ->sortBy('type_id')
-            ->map(fn (LeaveBalance $balance) => [
-                'id' => (int) $balance->id,
-                'label' => (string) $balance->leaveType?->name,
-                'remaining' => LeaveFormat::hours($eligibility->remainingHours($balance), $hoursPerDay),
-                'annual' => $balance->isAnnual(),
-            ])
-            ->all());
+        return app(LeaveTypeOptions::class)->for($employee, $contract, $keep);
     }
 
     /**
