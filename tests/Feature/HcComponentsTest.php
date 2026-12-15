@@ -28,6 +28,26 @@ test('the button draws hc-hr\'s variants, and an add is the red square that open
         ->not->toContain('hc-spin');
 });
 
+test('every button with an icon and words is a square that opens on hover, except where it must stay open', function () {
+    expect(Blade::render('<x-button variant="outline" icon="arrow-down-tray" :loading="false">Export</x-button>'))
+        ->toContain('hc-btn hc-btn--outline hc-btn--reveal')
+        ->toContain('<span class="hc-reveal-label"><bdi>Export</bdi></span>');
+
+    expect(Blade::render('<x-button variant="outline" icon="arrow-down-tray" :reveal="false" :loading="false">Export</x-button>'))
+        ->not->toContain('hc-btn--reveal');
+    expect(Blade::render('<x-button variant="outline" icon="arrow-down-tray" full :loading="false">Export</x-button>'))
+        ->not->toContain('hc-btn--reveal');
+    expect(Blade::render('<x-button variant="outline" :loading="false">Export</x-button>'))
+        ->not->toContain('hc-btn--reveal');
+
+    $css = file_get_contents(resource_path('css/hc-components.css'));
+
+    expect($css)->toMatch('/\.hc-btn--reveal:not\(\.hc-btn--add\) \{\s*min-width: var\(--control-h\);/')
+        ->toMatch('/\.hc-btn--outline \{\s*background: var\(--color-card\);\s*border-color: var\(--line-2\);/')
+        ->toMatch('/\.hc-btn--quiet \{\s*background: var\(--color-surface\);\s*border-color: var\(--line-2\);/')
+        ->toMatch('/\.hc-btn--ghost \{\s*background: transparent;\s*border-color: var\(--line-2\);/');
+});
+
 test('a status is told by its shape and words, from a tone or a status enum', function () {
     expect(Blade::render('<x-status tone="work" label="Running" />'))
         ->toContain('hc-chip hc-chip--work')

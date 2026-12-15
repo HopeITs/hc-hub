@@ -98,12 +98,12 @@
                         data-test="move-entry-down"
                      />
                 </span>
-                <x-button variant="quiet" size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditModal({{ $entry->id }})" :aria-label="__('common.edit_name', ['name' => $displayTitle])" data-test="edit-risk-library-entry">
+                <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openEditModal({{ $entry->id }})" :aria-label="__('common.edit_name', ['name' => $displayTitle])" data-test="edit-risk-library-entry">
                     {{ __('risk_library.edit') }}
                 </x-button>
 
                 <flux:dropdown align="end">
-                    <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('risk_library.more_actions_for_name', ['name' => $displayTitle])" data-test="risk-library-menu-{{ $entry->id }}"  />
+                    <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" :aria-label="__('risk_library.more_actions_for_name', ['name' => $displayTitle])" data-test="risk-library-menu-{{ $entry->id }}"  />
                     <flux:menu>
                         @if ($entry->is_active)
                             <flux:menu.item icon="pause-circle" wire:click="confirmDeactivate({{ $entry->id }})" data-test="deactivate-entry">{{ __('risk_library.deactivate') }}</flux:menu.item>

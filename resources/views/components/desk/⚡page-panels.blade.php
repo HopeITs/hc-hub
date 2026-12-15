@@ -94,8 +94,8 @@ new class extends Component {
                         <div class="dk-pp-tools">
                             @if (! $loaded || $addable !== [])
                             <span class="dk-pmenu" x-on:click.outside="adding = false">
-                                <button type="button" class="dk-btn" x-on:click="adding = ! adding" x-bind:aria-expanded="adding.toString()" aria-haspopup="menu" data-page-panels-add>
-                                    <x-desk.icon name="plus" />{{ __('desk.add_panel') }}
+                                <button type="button" class="hc-reveal dk-btn" x-on:click="adding = ! adding" x-bind:aria-expanded="adding.toString()" aria-haspopup="menu" data-page-panels-add>
+                                    <x-desk.icon name="plus" /><span class="hc-reveal-label">{{ __('desk.add_panel') }}</span>
                                 </button>
                                 <div class="dk-pop dk-pp-add" role="menu" x-show="adding" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from" x-transition:leave="dk-menu-out" x-transition:leave-end="dk-menu-from">
                                     @forelse ($addable as $panel)
@@ -109,8 +109,8 @@ new class extends Component {
                                 </div>
                             </span>
                             @endif
-                            <button type="button" class="dk-btn dk-ghost" wire:click="resetLayout" title="{{ __('desk.reset_page_panels') }}" data-page-panels-reset>
-                                <x-desk.icon name="undo" /><span class="dk-pp-tl">{{ __('desk.reset_page_panels') }}</span>
+                            <button type="button" class="hc-reveal dk-btn dk-ghost" wire:click="resetLayout" title="{{ __('desk.reset_page_panels') }}" data-page-panels-reset>
+                                <x-desk.icon name="undo" /><span class="hc-reveal-label dk-pp-tl">{{ __('desk.reset_page_panels') }}</span>
                             </button>
                             <button type="button" class="dk-iconbtn" x-ref="close" x-on:click="open = false; window.hcUnlockPageScroll?.()" aria-label="{{ __('common.close') }}">
                                 <x-desk.icon name="x" />

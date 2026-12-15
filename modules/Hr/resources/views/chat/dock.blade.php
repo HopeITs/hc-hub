@@ -25,7 +25,7 @@
          starts where the page content starts (sidebar + the content's 2rem
          padding, layouts/app) and rests on the footer's top line while the
          footer is on screen (--chat-dock-lift, chat.js). --}}
-    <div class="fixed bottom-[var(--chat-dock-lift,0px)] start-4 z-[45] flex items-end gap-2 md:start-[calc(var(--side-w)+1rem)]">
+    <div class="fixed bottom-[var(--chat-dock-lift,0px)] start-4 z-[45] flex items-end gap-2 transition-[inset-inline-start] duration-(--sidebar-duration) ease-(--ease-sidebar) md:start-[var(--content-start)]">
 
         {{-- The launcher. --}}
         <button type="button" wire:click="toggleLauncher"
@@ -90,7 +90,7 @@
         <section role="dialog" aria-modal="false" aria-labelledby="chat-launcher-title"
                  class="fixed z-[9600] flex flex-col overflow-hidden border border-line bg-surface-1 shadow-overlay
                         max-md:inset-0
-                        md:bottom-[calc(2.75rem+var(--chat-dock-lift,0px))] md:start-[calc(var(--side-w)+1rem)] md:h-[min(30rem,calc(100dvh-8rem))] md:w-80 md:rounded-xl"
+                        md:bottom-[calc(2.75rem+var(--chat-dock-lift,0px))] md:start-[var(--content-start)] md:h-[min(30rem,calc(100dvh-8rem))] md:w-80 md:rounded-xl"
                  data-testid="chat-launcher-panel">
 
             @if ($launcherMode === 'chats')

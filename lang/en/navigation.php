@@ -1,7 +1,12 @@
 <?php
 
 return [
-    'acting_as' => 'Acting as',
+    'acting_as' => 'Working as',
+    'area_my_space' => 'My space',
+    'area_hr' => 'HR operations',
+    'area_media' => 'Media requests',
+    'area_organisation' => 'Organization',
+    'area_settings' => 'Settings',
     'activity_log' => 'Activity Log',
     'administration' => 'Administration',
     'application_navigation' => 'Application navigation',

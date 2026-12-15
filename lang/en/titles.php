@@ -6,7 +6,7 @@ return [
     'annual_plans' => 'Annual Plans',
     'calendar' => 'Calendar',
     'city_directory' => 'City Directory',
-    'dashboard' => 'Home',
+    'dashboard' => 'Dashboard',
     'donor' => 'Donor',
     'donors' => 'Donors',
     'funding_agreement' => 'Funding Agreement',

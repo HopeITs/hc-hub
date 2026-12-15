@@ -92,14 +92,14 @@ final class Panels
      * @var array<string, list<array{0: string, 1: string}>>
      */
     private const array RoleLayouts = [
-        'General Manager' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['glance', 'XL'], ['reviews', 'L'], ['pipeline', 'L'], ['money', 'L'], ['hr-news', 'L']],
-        'Public Relations Manager' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['coming', 'L'], ['waiting', 'L'], ['pipeline', 'L'], ['money', 'L'], ['hr-who-is-out', 'L'], ['hr-news', 'L']],
-        'Public Relations' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['coming', 'L'], ['tasks', 'L'], ['hr-leave-balance', 'L'], ['hr-news', 'L']],
-        'MEAL' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['validate', 'L'], ['templates', 'L'], ['matrix', 'XL'], ['targets', 'XL'], ['hr-leave-balance', 'L'], ['hr-news', 'L']],
-        'Financial' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['money', 'L'], ['transfers', 'L'], ['deliverables', 'L'], ['duties', 'L'], ['hr-leave-balance', 'L'], ['hr-news', 'L']],
-        'Managers' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['coming', 'L'], ['plan-milestones', 'L'], ['matrix', 'XL'], ['tasks', 'L'], ['myteam', 'L'], ['hr-who-is-out', 'L'], ['hr-upcoming-leaves', 'L']],
-        'Media Team' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['deliverables', 'L'], ['coming', 'L'], ['tasks', 'XL'], ['hr-leave-balance', 'L'], ['hr-news', 'L']],
-        'Team Member' => [['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'W'], ['hr-clock', 'M'], ['hr-decisions', 'L'], ['hr-late', 'L'], ['tasks', 'L'], ['coming', 'L'], ['hr-leave-balance', 'L'], ['hr-news', 'L']],
+        'General Manager' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['glance', 'XL'], ['reviews', 'L'], ['pipeline', 'L'], ['money', 'L']],
+        'Public Relations Manager' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-team', 'S'], ['hr-next-holiday', 'S'], ['coming', 'L'], ['waiting', 'L'], ['pipeline', 'L'], ['money', 'L']],
+        'Public Relations' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S'], ['coming', 'L'], ['tasks', 'L']],
+        'MEAL' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S'], ['validate', 'L'], ['templates', 'L'], ['matrix', 'XL'], ['targets', 'XL']],
+        'Financial' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S'], ['money', 'L'], ['transfers', 'L'], ['deliverables', 'L'], ['duties', 'L']],
+        'Managers' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-team', 'S'], ['hr-next-holiday', 'S'], ['coming', 'L'], ['plan-milestones', 'L'], ['matrix', 'XL'], ['tasks', 'L'], ['myteam', 'L']],
+        'Media Team' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S'], ['deliverables', 'L'], ['coming', 'L'], ['tasks', 'XL']],
+        'Team Member' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['needs', 'L'], ['overdue', 'L'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S'], ['tasks', 'L'], ['coming', 'L']],
     ];
 
     /**
@@ -126,6 +126,14 @@ final class Panels
      * The role whose layout someone gets when none of their roles has one.
      */
     private const string FallbackRole = 'Team Member';
+
+    /**
+     * The roles nearly everyone holds, one per app: hc-hr's "employee" family. Any other role
+     * a person holds picks the layout first; of these two, the Tracking one wins.
+     *
+     * @var list<string>
+     */
+    private const array BaseRoles = [self::FallbackRole, 'employee'];
 
     /**
      * The Panels popup's starting set per page, keyed by full route name or
@@ -818,13 +826,18 @@ final class Panels
     public function defaultLayoutFor(User $user): array
     {
         $roles = $user->getRoleNames()->all();
-        /* A module's own roles (the HR app's start from the HR cards) come after the Tracking roles a person may also hold. */
+        /*
+         * hc-hr's order of role families (DashboardLayout::family): leadership first, then HR, managers, and
+         * everyone else. So an administrator starts from the leadership layout whatever else they hold, and the
+         * base roles (BaseRoles) are only the last resort. A module's own roles (the HR app's) come after the
+         * Tracking roles a person may also hold.
+         */
         $layouts = self::RoleLayouts + $this->moduleRoleLayouts();
-        $role = collect(array_keys($layouts))->first(fn (string $name): bool => in_array($name, $roles, true));
-
-        if ($role === null && $user->hasRole(config('access-control.administrator_roles', []))) {
-            $role = 'General Manager';
-        }
+        $held = fn (string $name): bool => in_array($name, $roles, true);
+        $role = $user->hasRole(config('access-control.administrator_roles', []))
+            ? 'General Manager'
+            : collect(array_keys($layouts))->reject(fn (string $name): bool => in_array($name, self::BaseRoles, true))->first($held)
+                ?? collect(self::BaseRoles)->first($held);
 
         return array_map(
             fn (array $entry): array => ['panel' => $entry[0], 'size' => $entry[1]],

@@ -403,7 +403,7 @@
     }
 
     .ui-hr .form-box {
-        min-height: 46px;
+        min-height: var(--field-h);
         padding-inline: 12px;
         border-color: var(--color-line-strong);
         background-color: var(--color-field);
@@ -460,7 +460,7 @@
     }
 
     .ui-hr .form-segment {
-        min-height: 46px;
+        min-height: var(--field-h);
         border: 1.5px solid var(--color-line-strong);
         background-color: var(--color-field);
         color: var(--color-ink);

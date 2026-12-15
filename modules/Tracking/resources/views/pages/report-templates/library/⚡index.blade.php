@@ -141,7 +141,7 @@ new #[Layout('layouts::desk'), Title('titles.library')] class extends Component 
 <x-desk.register class="@container/directory" heading-id="library-heading" :title="__('program_templates.library.title')" data-test="library-page">
     @if ($onBank && $this->canEditBank)
         <x-slot:actions>
-            <x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-narrative-question">
+            <x-button variant="primary" icon="plus" class="self-end touch-manipulation" wire:click="openCreateModal" data-test="create-narrative-question">
                 {{ __('narrative_questions.add_question') }}
             </x-button>
         </x-slot:actions>

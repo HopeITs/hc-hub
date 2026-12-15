@@ -150,7 +150,7 @@ new #[Layout('layouts::desk'), Title('titles.targets')] class extends Component 
     :count="$this->matchingCount"
 >
     <x-slot:actions>
-            @can('targets.create')<x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-target-button" data-quick-create>
+            @can('targets.create')<x-button variant="primary" icon="plus" class="self-end touch-manipulation" wire:click="openCreateModal" data-test="create-target-button" data-quick-create>
                 {{ __('targets.commit_target') }}
             </x-button>@endcan
         </x-slot:actions>

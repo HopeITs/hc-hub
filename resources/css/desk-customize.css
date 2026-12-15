@@ -10,7 +10,7 @@
     .dk-cz .dk-sh-h h2 { margin: 0; }
     .dk-cz-panes { margin-inline-start: auto; }
     .dk-cz-panes .dk-seg { display: flex; flex-wrap: nowrap; }
-    .dk-cz-panes .dk-seg button { justify-content: center; min-height: 38px; height: auto; padding-inline: 16px; font-size: 13.5px; white-space: nowrap; }
+    .dk-cz-panes .dk-seg button { justify-content: center; min-height: var(--control-h); height: auto; padding-inline: 16px; font-size: 13.5px; white-space: nowrap; }
 
     .dk-cz-body { flex: 1 1 auto; min-height: 0; display: flex; }
     .dk-cz-pane { flex: 1 1 auto; min-width: 0; min-height: 0; display: grid; }

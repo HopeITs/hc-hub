@@ -14,7 +14,7 @@ test('the header carries a tour button and the tour overlay with translated step
         ->assertOk()
         ->assertSee('data-test="tour-start-button"', false)
         ->assertSee('data-tour-root', false)
-        ->assertSee('Your desk')
+        ->assertSee(__('desk.your_desk'))
         ->assertSee('Ask anything');
 });
 

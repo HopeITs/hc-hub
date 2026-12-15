@@ -16,7 +16,7 @@ return [
 
     'pages' => [
         'dashboard' => [
-            'intro' => ['title' => 'Your desk', 'body' => 'Everything that needs you, on panels you arrange yourself. The sidebar opens any page, and the Ask bar at the top answers questions and takes actions. Let’s walk through it.'],
+            'intro' => ['title' => 'Dashboard', 'body' => 'Everything that needs you, on panels you arrange yourself. The sidebar opens any page, and the Ask bar at the top answers questions and takes actions. Let’s walk through it.'],
             'hello' => ['title' => 'The greeting', 'body' => 'The date and who you are.'],
             'grip' => ['title' => 'Customise moves it', 'body' => 'Press Customise, then drag a panel to move it or pull its corner to size it. Press Done to keep it.'],
             'count' => ['title' => 'The number', 'body' => 'How many items in the panel need attention.'],

@@ -3,7 +3,7 @@
     {{-- On a link, "target" is the HTML target ("_blank" opens a new tab), not a wire:target. --}}
     <a href="{{ $href }}" @if ($target) target="{{ $target }}" @if ($target === '_blank' && ! $attributes->has('rel')) rel="noopener" @endif @endif @if ($ariaLabel !== null && $ariaLabel !== '') aria-label="{{ $ariaLabel }}" @endif {{ $attributes->merge(['class' => $classes, 'wire:navigate' => true]) }}>
         @if ($lineIcon)<x-ic :name="$lineIcon" />@elseif ($icon)<flux:icon :icon="$icon" variant="micro" class="size-[1em] shrink-0" />@endif
-        @if ($isAdd)<span class="hc-reveal-label">{{ $words }}</span>@elseif (! $iconOnly) {{ $words }} @endif
+        @if ($isAdd || $reveals)<span class="hc-reveal-label">{{ $words }}</span>@elseif (! $iconOnly) {{ $words }} @endif
         @if ($trailingLineIcon)<x-ic :name="$trailingLineIcon" class="rtl:-scale-x-100" />@elseif ($iconTrailing)<flux:icon :icon="$iconTrailing" variant="micro" class="size-[1em] shrink-0 rtl:-scale-x-100" />@endif
     </a>
 @else
@@ -25,7 +25,7 @@
         @elseif ($icon)
             <flux:icon :icon="$icon" variant="micro" class="size-[1em] shrink-0" />
         @endif
-        @if ($isAdd)<span class="hc-reveal-label">{{ $words }}</span>@elseif (! $iconOnly) {{ $words }} @endif
+        @if ($isAdd || $reveals)<span class="hc-reveal-label">{{ $words }}</span>@elseif (! $iconOnly) {{ $words }} @endif
         @if ($trailingLineIcon)<x-ic :name="$trailingLineIcon" class="rtl:-scale-x-100" />@elseif ($iconTrailing)<flux:icon :icon="$iconTrailing" variant="micro" class="size-[1em] shrink-0 rtl:-scale-x-100" />@endif
     </button>
 @endif

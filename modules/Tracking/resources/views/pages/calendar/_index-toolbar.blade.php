@@ -4,7 +4,7 @@
     $typeDotClasses, $layerToneClasses and $selectedFilterCount. The view buttons, the period
     row and the Add menu live in ⚡index.blade.php.
 --}}
-            <div class="inline-flex items-center rounded-lg border border-secondary-light bg-white dark:border-field-line dark:bg-surface-1">
+            <div class="inline-flex h-(--control-h) items-center rounded-lg border border-secondary-light bg-white dark:border-field-line dark:bg-surface-1">
             <div class="filter-picker relative">
                 <button
                     type="button"
@@ -14,10 +14,10 @@
                     aria-haspopup="listbox"
                     aria-label="{{ __('calendar.filter_by_type') }}"
                     data-test="calendar-type-filter-button"
-                    class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-s-lg px-2.5 py-1.5 text-secondary-dark hover:bg-secondary-soft dark:text-ink dark:hover:bg-surface-2"
+                    class="hc-reveal inline-flex cursor-pointer items-center justify-center h-full rounded-s-lg px-[7px]! text-secondary-dark hover:bg-secondary-soft dark:text-ink dark:hover:bg-surface-2"
                 >
                     <flux:icon.funnel variant="micro" class="size-4" />
-                    <span class="hidden text-sm sm:inline">{{ __('calendar.filter_by_type') }}</span>
+                    <span class="hc-reveal-label text-sm">{{ __('calendar.filter_by_type') }}</span>
                 </button>
 
                 @if ($showTypeFilterMenu)
@@ -92,12 +92,12 @@
 
             <x-ui.multi-select-popover
                 :label="__('calendar.filter_by_responsible')"
-                class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-e-lg px-2.5 py-1.5 text-secondary-dark hover:bg-secondary-soft dark:text-ink dark:hover:bg-surface-2"
+                class="hc-reveal inline-flex cursor-pointer items-center justify-center h-(--control-h) rounded-e-lg px-[7px]! text-secondary-dark hover:bg-secondary-soft dark:text-ink dark:hover:bg-surface-2"
                 data-test="calendar-responsible-filter-button"
             >
                 <x-slot:trigger>
                     <flux:icon.user variant="micro" class="size-4" />
-                    <span class="hidden text-sm sm:inline">{{ __('calendar.filter_by_responsible') }}</span>
+                    <span class="hc-reveal-label text-sm">{{ __('calendar.filter_by_responsible') }}</span>
                     @if ($selectedFilterCount > 0)
                         <span class="inline-flex min-w-4 items-center justify-center rounded-full bg-primary dark:bg-white/10 dark:text-ink px-1 text-xs font-semibold text-white" data-test="calendar-responsible-filter-count">{{ $selectedFilterCount }}</span>
                     @endif

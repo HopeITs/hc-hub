@@ -140,7 +140,7 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.show')] class extends Compo
         @if ($canManage)
             <a href="{{ route('hr.news.index') }}" wire:navigate class="dk-btn">{{ __('hr_news.show.all_items') }}</a>
             @can('update', $news)
-                <a href="{{ route('hr.news.edit', $news) }}" wire:navigate class="dk-btn dk-primary"><x-desk.icon name="edit" />{{ __('common.edit') }}</a>
+                <a href="{{ route('hr.news.edit', $news) }}" wire:navigate class="hc-reveal dk-btn dk-primary"><x-desk.icon name="edit" /><span class="hc-reveal-label">{{ __('common.edit') }}</span></a>
             @endcan
         @endif
     </x-slot:actions>

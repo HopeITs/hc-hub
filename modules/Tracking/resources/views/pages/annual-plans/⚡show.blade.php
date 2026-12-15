@@ -219,8 +219,8 @@ new #[Layout('layouts::desk'), Title('titles.annual_plan')] class extends Compon
             <div class="flex shrink-0 flex-wrap items-center gap-2">
                 <x-ui.employee-chip link :employee="$plan->manager" class="rounded-lg border border-secondary-soft p-2.5 dark:border-line" />
                 <div class="flex items-center gap-1.5">
-                    @can('update', $plan)<x-button variant="ghost" size="sm" icon="pencil-square" class="size-11! touch-manipulation @sm/detail:size-10!" wire:click="openEditModal" :aria-label="__('annual_plans.edit_this_annual_plan')" data-test="edit-annual-plan-button"  />@endcan
-                    @can('delete', $plan)<x-button variant="ghost" size="sm" icon="trash" class="size-11! touch-manipulation @sm/detail:size-10!" wire:click="$set('confirmingDelete', true)" :aria-label="__('annual_plans.delete_this_annual_plan')" data-test="delete-annual-plan-button"  />@endcan
+                    @can('update', $plan)<x-button variant="ghost" size="sm" icon="pencil-square" class="touch-manipulation" wire:click="openEditModal" :aria-label="__('annual_plans.edit_this_annual_plan')" data-test="edit-annual-plan-button"  />@endcan
+                    @can('delete', $plan)<x-button variant="ghost" size="sm" icon="trash" class="touch-manipulation" wire:click="$set('confirmingDelete', true)" :aria-label="__('annual_plans.delete_this_annual_plan')" data-test="delete-annual-plan-button"  />@endcan
                 </div>
             </div>
         </x-slot:actions>

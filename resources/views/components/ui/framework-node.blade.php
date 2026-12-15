@@ -287,7 +287,7 @@
                                             variant="ghost"
                                             size="sm"
                                             icon="pencil-square"
-                                            class="size-7! shrink-0"
+                                            class="shrink-0"
                                             wire:click="$dispatch('edit-indicator', { indicatorId: {{ $indicator->id }} })"
                                             :aria-label="__('common.edit_name', ['name' => $indicator->name])"
                                             data-test="edit-indicator-{{ $indicator->id }}"

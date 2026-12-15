@@ -39,8 +39,8 @@
         <button type="button" data-hub="my-layout"
                 x-on:click="clear()"
                 :aria-pressed="(current.length === 0).toString()"
-                :class="current.length === 0 ? 'border-ink bg-hover' : 'border-line-soft bg-card hover:bg-hover'"
-                class="flex h-8 items-center gap-2 rounded-full border px-3 text-start font-semibold text-ink">
+                :class="current.length === 0 ? 'bg-hover' : 'bg-card hover:bg-hover'"
+                class="flex h-(--control-h) items-center gap-2 rounded-full border border-(--line-2) px-3 text-start font-semibold text-ink">
             <x-home.ic name="layout" class="size-5 shrink-0 text-ink-2" />
             <span class="truncate text-body">{{ __('home.hub.my_layout') }}</span>
         </button>
@@ -52,8 +52,8 @@
                 <button type="button" x-ref="categories" data-testid="dashboard-categories"
                         x-on:click="open = ! open" aria-haspopup="menu" aria-controls="hc-categories-menu"
                         :aria-expanded="open.toString()"
-                        :class="current.length ? 'border-ink bg-hover' : 'border-line-soft bg-card hover:bg-hover'"
-                        class="flex h-8 items-center gap-2 rounded-full border px-3 text-start font-semibold text-ink">
+                        :class="current.length ? 'bg-hover' : 'bg-card hover:bg-hover'"
+                        class="flex h-(--control-h) items-center gap-2 rounded-full border border-(--line-2) px-3 text-start font-semibold text-ink">
                     <span class="truncate text-body">
                         {{ __('home.hub.categories') }}<span x-show="current.length" x-cloak x-text="current.length === 1 ? ': ' + labels[current[0]] : ' (' + current.length + ')'"></span>
                     </span>

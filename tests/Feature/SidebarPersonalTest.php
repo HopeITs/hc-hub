@@ -176,13 +176,13 @@ test('inside a project the sidebar leads with that project\'s sections', functio
         ->assertDontSee('data-side-context=', false);
 })->skip('Removed with the project page (spec 2026-12-09): the center page and its sidebar context are gone');
 
-test('a group glows when it holds something of the viewer\'s due within days', function () {
+test('an area heading is marked when it holds something of the viewer\'s due within days', function () {
     $user = User::factory()->role('Super Admin')->create();
     Task::factory()->create(['created_by' => $user->id, 'due_date' => today()->addDays(2), 'department_id' => null]);
 
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()
-        ->assertSeeInOrder(['data-side-group-toggle="workspace"', 'data-side-due'], false);
+        ->assertSeeInOrder(['data-side-area-heading="my-space"', 'data-side-due'], false);
 
     $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('dashboard'))
         ->assertDontSee('data-side-due', false);

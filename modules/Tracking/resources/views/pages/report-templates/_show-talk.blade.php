@@ -32,7 +32,7 @@
                     <x-ui.form-textarea wire:model="changeRequestBody" :label="__('template_talk.requests.body_label')" maxlength="1000" required />
                     <x-ui.form-textarea wire:model="changeRequestReason" :label="__('template_talk.requests.reason_label')" maxlength="1000" required />
                     <div>
-                        <x-button variant="primary" size="sm" type="submit" class="min-h-11 md:min-h-9" wire:loading.attr="disabled" wire:target="sendChangeRequest" data-test="template-send-request">
+                        <x-button variant="primary" size="sm" type="submit" wire:loading.attr="disabled" wire:target="sendChangeRequest" data-test="template-send-request">
                             {{ __('template_talk.requests.send') }}
                         </x-button>
                     </div>
@@ -60,10 +60,10 @@
                         <div class="flex flex-col gap-2">
                             <x-ui.form-textarea wire:model="changeReplies.{{ $request->id }}" :label="__('template_talk.requests.reply_label')" :placeholder="__('template_talk.requests.reply_placeholder')" rows="2" maxlength="1000" />
                             <div class="flex flex-wrap gap-2">
-                                <x-button variant="primary" size="sm" icon="check" class="min-h-11 md:min-h-9" wire:click="markChangeDone({{ $request->id }})" wire:target="markChangeDone({{ $request->id }})" wire:loading.attr="disabled" data-test="template-request-done-{{ $request->id }}">
+                                <x-button variant="primary" size="sm" icon="check" wire:click="markChangeDone({{ $request->id }})" wire:target="markChangeDone({{ $request->id }})" wire:loading.attr="disabled" data-test="template-request-done-{{ $request->id }}">
                                     {{ __('template_talk.requests.mark_done') }}
                                 </x-button>
-                                <x-button variant="quiet" size="sm" class="min-h-11 md:min-h-9" wire:click="declineChange({{ $request->id }})" wire:target="declineChange({{ $request->id }})" wire:loading.attr="disabled" data-test="template-request-decline-{{ $request->id }}">
+                                <x-button variant="quiet" size="sm" wire:click="declineChange({{ $request->id }})" wire:target="declineChange({{ $request->id }})" wire:loading.attr="disabled" data-test="template-request-decline-{{ $request->id }}">
                                     {{ __('template_talk.requests.decline') }}
                                 </x-button>
                             </div>
@@ -83,7 +83,7 @@
                     <p class="text-sm text-secondary-medium dark:text-ink-muted">{{ __('template_talk.comments.help') }}</p>
                     <x-ui.form-textarea wire:model="commentBody" :label="__('template_talk.comments.body_label')" maxlength="1000" required />
                     <div>
-                        <x-button variant="primary" size="sm" type="submit" class="min-h-11 md:min-h-9" wire:loading.attr="disabled" wire:target="sendComment" data-test="template-send-comment">
+                        <x-button variant="primary" size="sm" type="submit" wire:loading.attr="disabled" wire:target="sendComment" data-test="template-send-comment">
                             {{ __('template_talk.comments.send') }}
                         </x-button>
                     </div>

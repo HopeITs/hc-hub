@@ -210,8 +210,8 @@
                 </div>
 
                 <div class="dk-sh-f dk-cz-f">
-                    <button type="button" class="dk-btn dk-cz-reset" x-show="pane === 'desk'" x-on:click="reset()"><x-desk.icon name="undo" />{{ __('desk.reset_layout') }}</button>
-                    <button type="button" class="dk-btn dk-ghost dk-cz-clear" x-show="pane === 'desk' && draft.length > 0" x-on:click="clear()" data-customize-clear><x-desk.icon name="x" />{{ __('desk.customize_sheet.remove_all') }}</button>
+                    <button type="button" class="hc-reveal dk-btn dk-cz-reset" x-show="pane === 'desk'" x-on:click="reset()"><x-desk.icon name="undo" /><span class="hc-reveal-label">{{ __('desk.reset_layout') }}</span></button>
+                    <button type="button" class="hc-reveal dk-btn dk-ghost dk-cz-clear" x-show="pane === 'desk' && draft.length > 0" x-on:click="clear()" data-customize-clear><x-desk.icon name="x" /><span class="hc-reveal-label">{{ __('desk.customize_sheet.remove_all') }}</span></button>
                     <span class="dk-is dk-num dk-cz-sum" role="status" x-show="pane === 'desk'" x-text="changeSummary()" data-customize-summary></span>
                     <span class="dk-is dk-cz-sum" x-show="pane === 'layouts'">{{ __('desk.customize_lede') }}</span>
                     <span class="dk-pspace"></span>

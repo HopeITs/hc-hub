@@ -26,158 +26,212 @@
     ])->all();
     $pins = collect($user->nav_pins ?? [])->filter(fn (mixed $pin): bool => is_string($pin) && $pages->has($pin))->values()->all();
 
+    /*
+     * hc-hr's areas (its App\Support\Navigation): the person's own pages first under "My space",
+     * which the icon rail keeps; every other area folds away in the rail and opens from its heading.
+     * The Desk's groups map onto them in hc-hr's order.
+     */
+    $areaOf = [
+        'overview' => 'my-space',
+        'workspace' => 'my-space',
+        'people' => 'people',
+        'recruitment' => 'recruitment',
+        'strategy_planning' => 'strategy_planning',
+        'projects_delivery' => 'projects_delivery',
+        'monitoring_evaluation' => 'monitoring_evaluation',
+        'funding_finance' => 'funding_finance',
+        'administration' => 'administration',
+        'you' => 'you',
+    ];
+    $areaLabels = [
+        'my-space' => __('navigation.area_my_space'),
+        'people' => __('navigation.area_hr'),
+        'administration' => __('navigation.area_settings'),
+    ];
+    $areas = [];
 
+    /* Pages that are not the person's own leave My space, as in hc-hr: media requests get their own area,
+       news joins the organisation's pages, feedback the settings; the HR assistant opens from its floating button. */
+    $areaOfRoute = fn (string $route, string $area): ?string => match (true) {
+        $route === 'hr.assistant' => null,
+        str_starts_with($route, 'media-requests.') => 'media',
+        $route === 'hr.news.index' => 'organisation',
+        $route === 'hr.feedback.index' => 'administration',
+        default => $area,
+    };
+    $areaLabels['media'] = __('navigation.area_media');
+    $areaLabels['organisation'] = __('navigation.area_organisation');
+    $order = ['my-space', 'people', 'recruitment', 'strategy_planning', 'projects_delivery', 'monitoring_evaluation', 'funding_finance', 'media', 'administration', 'organisation', 'you'];
+
+    foreach ($groups as $group) {
+        foreach ($group['items'] as $item) {
+            $areaId = $areaOfRoute($item['route'], $areaOf[$group['group']] ?? $group['group']);
+
+            if ($areaId === null) {
+                continue;
+            }
+
+            $areas[$areaId] ??= ['id' => $areaId, 'label' => $areaLabels[$areaId] ?? $group['label'], 'items' => []];
+            $areas[$areaId]['items'][] = $item;
+        }
+    }
+
+    $areas = collect($areas)->sortBy(fn (array $area): int => array_search($area['id'], $order, true) === false ? 99 : array_search($area['id'], $order, true))->values()->all();
+    $link = 'nav-press nav-link group relative flex w-full min-h-11 items-center rounded-full px-3 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus min-[900px]:min-h-9 min-[900px]:py-1';
+    $linkOn = 'bg-hover font-semibold text-ink';
+    $linkOff = 'text-ink-2 hover:bg-hover hover:text-ink';
+    $heading = 'flex w-full min-h-11 items-center justify-between gap-2 whitespace-nowrap rounded-control px-3 text-caption font-semibold uppercase tracking-wider text-ink-3 min-[900px]:min-h-8';
+    $starIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true"><path stroke-linejoin="round" d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/></svg>';
 @endphp
 
 {{--
-    The application sidebar: every page the viewer's role may open (App\Support\Desk\Destinations).
-    It shows page and group names by default; the toggle folds it to an icon rail, kept in localStorage (hc-nav = rail)
-    and on <html class="dk-nav-open"> before first paint. On the rail a group's links fly out on hover;
-    expanded, each group folds open in place. Above the groups sit the viewer's pinned pages and the
-    records they opened last.
-    Below 900px the top bar's menu button lays the expanded sidebar over the page.
+    The application sidebar, drawn as hc-hr draws it (hc-hr livewire/layout/sidebar.blade.php): a frosted
+    column with the logo row, the role it acts as, then the areas. "My space" (the person's own pages) comes
+    first and is the one the 80px icon rail keeps; every other area folds away in the rail and opens from its
+    heading. Opening and closing animate on hc-hr's clock (resources/css/sidebar.css). The pages are the
+    viewer's own (App\Support\Desk\Destinations); pinned pages lead.
+    Below 900px the top bar's menu button lays the open sidebar over the page.
 --}}
 <nav
-    @class(['dk-side dk-scope', 'dk-side-ondesk' => $onDesk])
+    @class(['dk-side dk-scope sidebar-material border-e border-line-soft shadow-e3', 'dk-side-ondesk' => $onDesk])
+    x-bind:class="{ 'sidebar-rail': rail() }"
     aria-label="{{ __('navigation.application_navigation') }}"
     x-data="hcSideNav({ pins: @js($pins), pages: @js($pinnable), pinUrl: @js(route('nav.pins.toggle')) })"
     x-on:notification-counts.window="syncCounts($event.detail?.counts?.modules ?? {})"
     data-side-nav
 >
-    <div class="dk-side-h">
-        <a class="dk-side-logo" href="{{ route('dashboard') }}" wire:navigate aria-label="{{ __('desk.logo_label') }}" data-desk-logo>
-            <img class="dk-side-mark" src="{{ asset('logo-hub-icon.svg') }}" alt="" data-no-dim />
-            <img class="dk-side-word dk-side-word-light" src="{{ asset('logo-hub.png') }}" alt="{{ config('app.name') }}" data-no-dim />
-            <img class="dk-side-word dk-side-word-dark" src="{{ asset('logo-hub-white.png') }}" alt="{{ config('app.name') }}" data-no-dim />
-        </a>
-    </div>
+    {{-- The logo row is as tall as the top bar, so the two dividers form one line. The full logo and the mark cross-fade in place. --}}
+    <a class="relative flex h-[73px] shrink-0 items-center overflow-hidden border-b border-line-soft ps-6" href="{{ route('dashboard') }}" wire:navigate aria-label="{{ __('desk.logo_label') }}" data-desk-logo>
+        <span class="nav-fade block w-[8.25rem]">
+            <img class="dk-side-word dk-side-word-light h-auto w-full" src="{{ asset('logo-hub.png') }}" alt="{{ config('app.name') }}" data-no-dim />
+            <img class="dk-side-word dk-side-word-dark h-auto w-full" src="{{ asset('logo-hub-white.png') }}" alt="{{ config('app.name') }}" data-no-dim />
+        </span>
+        <img class="nav-fade-in absolute start-6 top-1/2 size-8 -translate-y-1/2 object-contain" src="{{ asset('logo-hub-icon.svg') }}" alt="" aria-hidden="true" data-no-dim />
+    </a>
 
-    {{-- Which role the menu belongs to, as hc-hr's "Acting as" line under its logo. --}}
-    @if ($sideRole = $user->primaryRole())
-        <p class="dk-side-role" data-side-role>{{ __('navigation.acting_as') }}: <strong dir="auto">{{ $sideRole->label() }}</strong></p>
-    @endif
-
-    <button type="button" class="dk-side-toggle" x-on:click="toggle()" x-bind:aria-expanded="expanded.toString()" x-bind:aria-label="expanded ? @js(__('navigation.collapse_sidebar')) : @js(__('navigation.expand_sidebar'))" data-side-nav-toggle>
-        <flux:icon.chevron-right variant="micro" class="dk-side-chev size-4" />
+    <button
+        type="button"
+        class="nav-press absolute top-[57px] z-50 hidden size-8 items-center justify-center rounded-full border border-line-soft bg-card text-ink-2 shadow-e2 hover:border-line hover:bg-hover hover:text-ink min-[900px]:flex ltr:-right-4 rtl:-left-4"
+        x-on:click="toggle()"
+        x-bind:aria-expanded="expanded.toString()"
+        x-bind:aria-label="expanded ? @js(__('navigation.collapse_sidebar')) : @js(__('navigation.expand_sidebar'))"
+        x-bind:title="expanded ? @js(__('navigation.collapse_sidebar')) : @js(__('navigation.expand_sidebar'))"
+        data-side-toggle
+    >
+        <svg class="size-4 transition-transform duration-(--sidebar-duration) ease-(--ease-sidebar)" x-bind:class="expanded ? 'rtl:rotate-180' : 'ltr:rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+        </svg>
     </button>
 
-    <div class="dk-side-scroll" x-ref="scroll" x-on:scroll.passive="remember(); unfly()" x-on:mouseover="hover($event)" x-on:mouseleave="leave()" x-on:focusin="hover($event)" x-on:focusout="untip()">
-        <div class="dk-side-all">
-            @foreach ($groups as $group)
-                @php
-                    $flat = in_array($group['group'], ['overview', 'you'], true);
-                    $holdsCurrent = collect($group['items'])->contains(fn (array $item): bool => $isCurrent($item['route']));
-                    $groupCount = collect($group['items'])->sum($countOf);
-                    $isDue = collect($group['items'])->contains(fn (array $item): bool => array_intersect($modulesOf($item), $dueModules) !== []);
-                @endphp
+    {{-- Which role the menu belongs to: hc-hr's "Working as" line under the logo. --}}
+    @if ($sideRole = $user->primaryRole())
+        <div class="nav-fold">
+            <p class="whitespace-nowrap px-6 pt-3 text-caption text-ink-2" data-side-role>{{ __('navigation.acting_as') }}: <strong class="font-semibold text-ink" dir="auto">{{ $sideRole->label() }}</strong></p>
+        </div>
+    @endif
 
-                <section
-                    @class(['dk-side-g', 'dk-side-flat' => $flat, 'dk-side-you' => $group['group'] === 'you'])
-                    data-side-group="{{ $group['group'] }}"
-                    @unless ($flat) x-data="{ open: @js($holdsCurrent) || $store.hcNav.isOpen(@js($group['group'])) }" x-bind:class="{ 'dk-side-open': open }" @endunless
-                >
-                    @unless ($flat)
-                        <button
-                            type="button"
-                            @class(['dk-side-a', 'dk-side-gb', 'dk-has-on' => $holdsCurrent, 'dk-due' => $isDue])
-                            x-on:click="openGroup($data, @js($group['group']), $el)"
-                            x-bind:aria-expanded="open.toString()"
-                            aria-controls="dk-side-list-{{ $group['group'] }}"
-                            data-fly="{{ $group['group'] }}"
-                            data-side-group-toggle="{{ $group['group'] }}"
-                            data-side-group-modules="{{ collect($group['items'])->flatMap($modulesOf)->unique()->implode(',') }}"
-                            @if ($isDue) title="{{ __('navigation.due_soon') }}" data-side-due @endif
-                        >
-                            <span class="dk-side-icw"><flux:icon :name="$group['icon']" variant="outline" class="dk-side-ic" /></span>
-                            <span class="dk-side-l">{{ $group['label'] }}</span>
-                            @if ($groupCount > 0)
-                                <span class="dk-side-badge dk-num" data-side-badge>{{ $badge($groupCount) }}</span>
-                            @endif
-                            <flux:icon.chevron-down variant="micro" class="dk-side-gchev" />
-                        </button>
-                    @endunless
-                    <ul id="dk-side-list-{{ $group['group'] }}" @unless ($flat) x-show="open" x-collapse.duration.180ms @if (! $holdsCurrent) x-cloak @endif @endunless>
-                        @foreach ($group['items'] as $item)
-                            @php
-                                $count = $countOf($item);
-                                $current = $isCurrent($item['route']);
-                            @endphp
-                            <li class="dk-side-li">
-                                <a
-                                    href="{{ route($item['route']) }}"
-                                    wire:navigate
-                                    @class(['dk-side-a', 'dk-side-sub' => ! $flat, 'dk-on' => $current])
-                                    @if ($current) aria-current="page" @endif
-                                    data-label="{{ $item['label'] }}"
-                                    data-side-link="{{ $item['route'] }}"
-                                    @if ($item['module'] !== null) data-side-module="{{ implode(',', $modulesOf($item)) }}" @endif
-                                    data-desk-route="{{ $item['route'] }}"
-                                >
-                                    <flux:icon :name="$item['hero']" variant="outline" @class(['dk-side-ic', 'dk-side-sub-ic' => ! $flat]) />
-                                    <span class="dk-side-l">{{ $item['label'] }}</span>
-                                    @if ($count > 0)
-                                        <span class="dk-side-badge dk-num" data-side-badge>{{ $badge($count) }}</span>
-                                    @endif
+    <div class="sidebar-scroll nav-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3" x-ref="scroll" x-on:scroll.passive="remember()">
+        <ul class="space-y-1 font-medium">
+            {{-- Pinned pages first, as hc-hr's favourites: shown only once something is pinned. --}}
+            <li class="nav-fold" data-side-personal x-show="pins.length > 0" @style(['display: none' => $pins === []])>
+                <div>
+                    <p class="whitespace-nowrap px-3 py-[3px] pt-2 text-caption font-semibold uppercase tracking-wider text-ink-3">{{ __('navigation.pinned') }}</p>
+                    <ul class="space-y-1" data-side-pins>
+                        <template x-for="route in pins" :key="route">
+                            <li class="group/item relative">
+                                <a x-bind:href="pages[route]?.href" wire:navigate class="{{ $link }} {{ $linkOff }} pe-10" x-bind:title="pages[route]?.label" x-bind:data-side-pinned="route" x-bind:data-desk-route="route">
+                                    <span class="nav-fade ms-2 flex-1 truncate whitespace-nowrap text-start text-body" x-text="pages[route]?.label"></span>
+                                    <span class="nav-badge ms-2 inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-caption font-bold leading-none tabular-nums text-on-brand" x-show="pages[route]?.count > 0" x-text="pages[route]?.count > 99 ? '99+' : pages[route]?.count"></span>
                                 </a>
-                                @if ($onDesk && $item['route'] !== 'dashboard')
-                                    <x-desk.side-add :route="$item['route']" :label="$item['label']" />
-                                @endif
-                                @unless ($flat)
-                                    <x-desk.side-pin :route="$item['route']" :label="$item['label']" />
-                                @endunless
+                                <button type="button" class="nav-star absolute end-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-control text-ink" aria-pressed="true" x-on:click.prevent.stop="pin(route)" x-bind:aria-label="@js(__('navigation.unpin_page', ['page' => ':page'])).replace(':page', pages[route]?.label ?? '')">{!! $starIcon !!}</button>
                             </li>
-                        @endforeach
+                        </template>
                     </ul>
-                </section>
+                </div>
+            </li>
 
-                {{-- Fly-out for the rail: the group's links beside the rail, with counts and pins. --}}
-                @unless ($flat)
-                    <div class="dk-side-fly" x-show="fly === @js($group['group'])" x-transition:enter="dk-menu-in" x-transition:enter-start="dk-side-fly-from" x-cloak x-bind:style="flyStyle" x-on:mouseenter="keepFly()" x-on:mouseleave="leave()" role="menu" aria-label="{{ $group['label'] }}" data-side-fly="{{ $group['group'] }}">
-                        <p class="dk-side-fly-h">{{ $group['label'] }}</p>
-                        @foreach ($group['items'] as $item)
-                            @php $count = $countOf($item); @endphp
-                            <div class="dk-side-li">
-                            <a href="{{ route($item['route']) }}" wire:navigate role="menuitem" @class(['dk-side-a', 'dk-side-sub', 'dk-on' => $isCurrent($item['route'])]) @if ($isCurrent($item['route'])) aria-current="page" @endif @if ($item['module'] !== null) data-side-module="{{ implode(',', $modulesOf($item)) }}" @endif data-desk-route="{{ $item['route'] }}">
-                                <flux:icon :name="$item['hero']" variant="outline" class="dk-side-fly-ic" />
-                                <span class="dk-side-l">{{ $item['label'] }}</span>
-                                @if ($count > 0)
-                                    <span class="dk-side-badge dk-num" data-side-badge>{{ $badge($count) }}</span>
-                                @endif
-                            </a>
-                            @if ($onDesk)
-                                <x-desk.side-add :route="$item['route']" :label="$item['label']" />
+            @foreach ($areas as $area)
+                @php
+                    $areaId = $area['id'];
+                    $isMine = $areaId === 'my-space';
+                    $holdsCurrent = collect($area['items'])->contains(fn (array $item): bool => $isCurrent($item['route']));
+                    $areaCount = collect($area['items'])->sum($countOf);
+                    $isDue = collect($area['items'])->contains(fn (array $item): bool => array_intersect($modulesOf($item), $dueModules) !== []);
+                @endphp
+                {{-- Areas the rail leaves out fold away rather than vanish, so My space glides up. --}}
+                <li @class(['w-full', 'nav-fold' => ! $isMine]) data-side-group="{{ $areaId }}" data-nav-area="{{ $areaId }}"
+                    @unless ($isMine || $holdsCurrent) x-data="{ open: $store.hcNav.isOpen(@js($areaId)) }" @endunless>
+                    <div>
+                        <div class="nav-fold"><div class="pt-2">
+                            @if ($isMine || $holdsCurrent)
+                                <span class="block whitespace-nowrap px-3 py-[3px] text-caption font-semibold uppercase tracking-wider text-ink-3" data-side-area-heading="{{ $areaId }}" @if ($isDue) title="{{ __('navigation.due_soon') }}" data-side-due @endif>{{ $area['label'] }}</span>
+                            @else
+                                <button
+                                    type="button"
+                                    class="{{ $heading }} hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    x-on:click="open = ! open; $store.hcNav.remember(@js($areaId), open)"
+                                    x-bind:aria-expanded="open.toString()"
+                                    aria-controls="nav-area-{{ $areaId }}"
+                                    data-side-group-toggle="{{ $areaId }}"
+                                    data-side-group-modules="{{ collect($area['items'])->flatMap($modulesOf)->unique()->implode(',') }}"
+                                    @if ($isDue) title="{{ __('navigation.due_soon') }}" data-side-due @endif
+                                >
+                                    <span class="flex items-center gap-2">
+                                        {{ $area['label'] }}
+                                        @if ($areaCount > 0)
+                                            <span class="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-caption font-bold normal-case leading-none tracking-normal tabular-nums text-on-brand" data-side-badge>{{ $badge($areaCount) }}</span>
+                                        @endif
+                                    </span>
+                                    <svg class="nav-chevron size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" /></svg>
+                                </button>
                             @endif
-                            <x-desk.side-pin :route="$item['route']" :label="$item['label']" />
-                            </div>
-                        @endforeach
-                    </div>
-                @endunless
+                        </div></div>
 
-                {{-- After the main links: the viewer's pinned pages, shown only once something is pinned. --}}
-                @if ($group['group'] === 'overview')
-                    <section class="dk-side-g dk-side-me" data-side-personal x-show="pins.length > 0" @style(['display: none' => $pins === []])>
-                        <button type="button" class="dk-side-a dk-side-gb dk-side-star" data-fly="personal" x-on:click="toggle()" data-label="{{ __('navigation.pinned') }}" aria-label="{{ __('navigation.pinned') }}">
-                            <span class="dk-side-icw"><flux:icon name="nav-pin" variant="outline" class="dk-side-ic" /></span>
-                        </button>
-                        <div class="dk-side-me-list">
-                            <p class="dk-side-gh">{{ __('navigation.pinned') }}</p>
-                            @include('components.desk.side-personal')
-                        </div>
-                    </section>
-                    <div class="dk-side-fly" x-show="fly === 'personal'" x-transition:enter="dk-menu-in" x-transition:enter-start="dk-side-fly-from" x-cloak x-bind:style="flyStyle" x-on:mouseenter="keepFly()" x-on:mouseleave="leave()" role="menu" aria-label="{{ __('navigation.pinned') }}" data-side-fly="personal">
-                        <p class="dk-side-fly-h">{{ __('navigation.pinned') }}</p>
-                        @include('components.desk.side-personal')
+                        <ul id="nav-area-{{ $areaId }}" class="space-y-1" @unless ($isMine || $holdsCurrent) x-show="open" x-cloak @endunless>
+                            @foreach ($area['items'] as $item)
+                                @php
+                                    $count = $countOf($item);
+                                    $current = $isCurrent($item['route']);
+                                @endphp
+                                <li class="group/item relative w-full">
+                                    <a
+                                        href="{{ route($item['route']) }}"
+                                        wire:navigate
+                                        @class([$link, $current ? $linkOn : $linkOff, 'pe-10' => ! $isMine || $onDesk])
+                                        @if ($current) aria-current="page" @endif
+                                        title="{{ $item['label'] }}"
+                                        data-label="{{ $item['label'] }}"
+                                        data-side-link="{{ $item['route'] }}"
+                                        @if ($item['module'] !== null) data-side-module="{{ implode(',', $modulesOf($item)) }}" @endif
+                                        data-desk-route="{{ $item['route'] }}"
+                                    >
+                                        <span class="flex size-5 shrink-0 items-center justify-center"><flux:icon :name="$item['hero']" variant="outline" class="size-4" /></span>
+                                        <span class="nav-fade ms-2 flex-1 whitespace-nowrap text-start text-body">{{ $item['label'] }}</span>
+                                        @if ($count > 0)
+                                            <span class="nav-badge ms-2 inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-caption font-bold leading-none tabular-nums text-on-brand" data-side-badge>{{ $badge($count) }}</span>
+                                        @endif
+                                    </a>
+                                    @if ($onDesk && $item['route'] !== 'dashboard')
+                                        <x-desk.side-add :route="$item['route']" :label="$item['label']" />
+                                    @elseif (! $isMine)
+                                        <button
+                                            type="button"
+                                            class="nav-star absolute end-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-control text-ink-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
+                                            x-on:click.prevent.stop="pin(@js($item['route']))"
+                                            x-bind:class="{ 'text-ink': pins.includes(@js($item['route'])) }"
+                                            x-bind:aria-pressed="pins.includes(@js($item['route'])).toString()"
+                                            x-bind:aria-label="pins.includes(@js($item['route'])) ? @js(__('navigation.unpin_page', ['page' => $item['label']])) : @js(__('navigation.pin_page', ['page' => $item['label']]))"
+                                            data-side-pin="{{ $item['route'] }}"
+                                        >{!! $starIcon !!}</button>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                @endif
+                </li>
             @endforeach
-        </div>
+        </ul>
     </div>
-
-    <template x-teleport="body">
-        <div class="dk-scope">
-            <div class="dk-side-tip" x-show="tipText !== ''" x-cloak x-bind:style="`top:${tipTop}px;${tipSide}:${tipInset}px`" x-text="tipText" role="tooltip"></div>
-        </div>
-    </template>
 </nav>
 
 <div class="dk-side-scrim dk-scope" x-data x-on:click="window.hcSideNavClose?.()" data-side-scrim></div>

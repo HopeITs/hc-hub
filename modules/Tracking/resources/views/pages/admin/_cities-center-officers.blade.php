@@ -10,7 +10,7 @@
 
 <x-card flush :title="__('cities.meal_place_officers')" :subtitle="__('cities.meal_place_hint')">
     <x-slot:toolbar>
-        <div class="w-full @xl/directory:w-64">
+        <div class="dk-bar-row w-full @xl/directory:w-64">
             <x-ui.input
                 type="search"
                 icon="magnifying-glass"

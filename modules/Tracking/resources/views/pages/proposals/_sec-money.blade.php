@@ -23,8 +23,8 @@
     <div class="pp-empty" data-money-empty>
         {{ __('proposals.sections.money_empty') }}
         @if ($this->canRecordAgreement)
-            <x-button variant="primary" size="sm" type="button" wire:click="openAgreementCreate" data-test="record-agreement">
-                <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ __('funding_agreements.record_agreement') }}
+            <x-button variant="primary" size="sm" type="button" wire:click="openAgreementCreate" data-test="record-agreement" icon="plus">
+                {{ __('funding_agreements.record_agreement') }}
             </x-button>
         @endif
     </div>
@@ -144,8 +144,8 @@
 
                 <div class="pp-row-acts">
                     @can('transfers.create')
-                        <x-button variant="ghost" size="sm" type="button" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-tranche-{{ $agreement->id }}">
-                            <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ __('proposals.schedule_tranche') }}
+                        <x-button variant="ghost" size="sm" type="button" wire:click="openTransferCreate({{ $agreement->id }})" data-test="schedule-tranche-{{ $agreement->id }}" icon="plus">
+                            {{ __('proposals.schedule_tranche') }}
                         </x-button>
                     @endcan
                     @can('funding-agreements.update')

@@ -122,7 +122,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        min-height: 44px;
+        min-height: var(--control-h);
         padding: 0 18px;
         border: 1.5px solid transparent;
         border-radius: var(--radius-control);
@@ -148,9 +148,11 @@
         opacity: 0.9;
     }
 
+    /* One frame for every button that is not filled with a colour: the silver line of "Add to dashboard"
+       (--line-2), never white or ink (2026-12-15, the user). */
     .hc-btn--outline {
         background: var(--color-card);
-        border-color: var(--color-ink);
+        border-color: var(--line-2);
         color: var(--color-ink);
     }
 
@@ -160,6 +162,7 @@
 
     .hc-btn--quiet {
         background: var(--color-surface);
+        border-color: var(--line-2);
         color: var(--color-ink);
     }
 
@@ -172,6 +175,7 @@
        hub's old ghost button; danger is a red word with a soft red wash on hover, never a red fill. */
     .hc-btn--ghost {
         background: transparent;
+        border-color: var(--line-2);
         color: var(--color-ink);
     }
 
@@ -197,16 +201,16 @@
         background: var(--color-status-critical-soft);
     }
 
-    /* Icon-only: a square, 44px (38 small; 44 again on touch screens). */
+    /* Icon-only: a square of the one control height (32px, 44 on touch screens). */
     .hc-btn--icon {
-        width: 44px;
-        min-width: 44px;
+        width: var(--control-h);
+        min-width: var(--control-h);
         padding: 0;
     }
 
     .hc-btn--icon.hc-btn--sm {
-        width: 38px;
-        min-width: 38px;
+        width: var(--control-h-compact);
+        min-width: var(--control-h-compact);
     }
 
     @media (pointer: coarse) {
@@ -230,7 +234,7 @@
     }
 
     .hc-btn--sm {
-        min-height: 38px;
+        min-height: var(--control-h-compact);
         padding: 0 12px;
         font-size: var(--text-small);
     }
@@ -262,19 +266,19 @@
         opacity: 0.9;
     }
 
-    /* One size for every square button in the site (2026-11-09), the size of "Add to dashboard":
-       38px at rest whatever the button's own size, small text when it opens; 44px on touch
+    /* One size for every square button in the site, the size of "Add to dashboard": the one control
+       height at rest (32px) whatever the button's own size, small text when it opens; 44px on touch
        screens, the site's finger target. */
     .hc-btn--add.hc-btn--reveal {
-        min-width: 38px;
-        min-height: 38px;
-        padding-inline: 9px;
+        min-width: var(--control-h);
+        min-height: var(--control-h);
+        padding-inline: calc((var(--control-h) - 16px - 2 * 1.5px) / 2);
         font-size: var(--text-small);
     }
 
     .hc-btn--add.hc-btn--reveal > svg {
-        width: 20px;
-        height: 20px;
+        width: 16px;
+        height: 16px;
     }
 
     .hc-btn--add.hc-btn--reveal:hover,
@@ -309,6 +313,13 @@
         height: 16px;
     }
 
+    /* At rest an exact square of the one control height: the 16px icon, its two 1.5px borders and
+       equal padding on each side. */
+    .hc-btn--reveal:not(.hc-btn--add) {
+        min-width: var(--control-h);
+        padding-inline: calc((var(--control-h) - 16px - 2 * 1.5px) / 2);
+    }
+
     .hc-btn--reveal .hc-reveal-label {
         display: inline-block;
         max-width: 0;
@@ -316,6 +327,11 @@
         white-space: nowrap;
         opacity: 0;
         transition: max-width 0.84s cubic-bezier(.16, 1, .3, 1), opacity 0.4s ease-out;
+    }
+
+    /* At rest only the icon shows, so no gap beside the hidden words (a page's own gap included). */
+    .dk-scope .hc-btn--reveal:not(:hover, :focus-visible) {
+        gap: 0;
     }
 
     .hc-btn--reveal:hover,
@@ -332,7 +348,8 @@
     }
 
     @media (hover: none) {
-        .hc-btn--reveal {
+        .hc-btn--reveal,
+        .hc-btn--reveal:not(.hc-btn--add) {
             gap: 8px;
             padding-inline: 14px;
         }

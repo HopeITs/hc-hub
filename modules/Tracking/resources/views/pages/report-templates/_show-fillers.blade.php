@@ -59,11 +59,11 @@
                                     <option value="{{ $option['id'] }}">{{ $option['name'] }}</option>
                                 @endforeach
                             </x-ui.form-select>
-                            <x-button variant="ghost" size="sm" icon="x-mark" type="button" class="min-h-11 md:min-h-9" wire:click="removeFillerRow({{ $index }})" :aria-label="__('template_talk.fillers.remove')" data-test="template-remove-filler" />
+                            <x-button variant="ghost" size="sm" icon="x-mark" type="button" wire:click="removeFillerRow({{ $index }})" :aria-label="__('template_talk.fillers.remove')" data-test="template-remove-filler" />
                         </div>
                     @endforeach
 
-                    <x-button variant="ghost" size="sm" icon="plus" type="button" class="min-h-11 self-start md:min-h-9" wire:click="addFillerRow" data-test="template-add-filler">{{ __('template_talk.fillers.add') }}</x-button>
+                    <x-button variant="ghost" size="sm" icon="plus" type="button" class="self-start" wire:click="addFillerRow" data-test="template-add-filler">{{ __('template_talk.fillers.add') }}</x-button>
                 @elseif ($storedFillers->isEmpty())
                     <p class="text-sm italic text-secondary-medium dark:text-ink-muted">{{ __('template_talk.fillers.main_none') }}</p>
                 @else
@@ -123,10 +123,10 @@
                                         <option value="{{ $option['id'] }}">{{ $option['name'] }}</option>
                                     @endforeach
                                 </x-ui.form-select>
-                                <x-button variant="ghost" size="sm" icon="x-mark" type="button" class="min-h-11 md:min-h-9" wire:click="removePersonRow('{{ $kind['key'] }}', {{ $index }})" :aria-label="__('template_talk.fillers.remove')" />
+                                <x-button variant="ghost" size="sm" icon="x-mark" type="button" wire:click="removePersonRow('{{ $kind['key'] }}', {{ $index }})" :aria-label="__('template_talk.fillers.remove')" />
                             </div>
                         @endforeach
-                        <x-button variant="ghost" size="sm" icon="plus" type="button" class="min-h-11 self-start md:min-h-9" wire:click="addPersonRow('{{ $kind['key'] }}')" data-test="template-add-{{ $kind['key'] }}">{{ __('template_talk.people.'.$kind['add']) }}</x-button>
+                        <x-button variant="ghost" size="sm" icon="plus" type="button" class="self-start" wire:click="addPersonRow('{{ $kind['key'] }}')" data-test="template-add-{{ $kind['key'] }}">{{ __('template_talk.people.'.$kind['add']) }}</x-button>
                     @elseif ($kind['stored']->isEmpty())
                         <p class="text-sm italic text-secondary-medium dark:text-ink-muted">{{ __('template_talk.people.nobody') }}</p>
                     @else

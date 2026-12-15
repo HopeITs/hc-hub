@@ -42,7 +42,7 @@
                         <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ $agreementRows->count() }}</span>
                     </h2>
                     @can('funding-agreements.create')
-                    <x-button variant="quiet" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-button>
+                    <x-button variant="quiet" size="sm" icon="plus" class="touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-button>
                     @endcan
                 </div>
 
@@ -89,7 +89,7 @@
                             <span class="ms-1 text-base font-semibold tabular-nums {{ $mutedText }}">{{ $this->allTranches->count() }}</span>
                         </h2>
                         @if ($this->allTranches->isNotEmpty())
-                            <x-button variant="quiet" size="sm" icon="arrow-down-tray" class="min-h-10 touch-manipulation" wire:click="exportTranchesCsv" target="exportTranchesCsv" data-test="export-csv">{{ __('finance_tables.export_csv') }}</x-button>
+                            <x-button variant="quiet" size="sm" icon="arrow-down-tray" class="touch-manipulation" wire:click="exportTranchesCsv" target="exportTranchesCsv" data-test="export-csv">{{ __('finance_tables.export_csv') }}</x-button>
                         @endif
                     </div>
 

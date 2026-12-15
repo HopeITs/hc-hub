@@ -100,7 +100,7 @@
                     @endif
                     <form wire:submit="addAgeGroup" class="flex flex-wrap items-end gap-2">
                         <x-ui.form-input wire:model="newAgeGroup" :label="__('report_templates.age_groups.add_placeholder')" maxlength="20" dir="ltr" class="w-40" data-test="new-age-group" />
-                        <x-button variant="quiet" type="submit" size="sm" icon="plus" class="min-h-11" wire:target="addAgeGroup">{{ __('report_templates.age_groups.add') }}</x-button>
+                        <x-button variant="quiet" type="submit" size="sm" icon="plus" wire:target="addAgeGroup">{{ __('report_templates.age_groups.add') }}</x-button>
                     </form>
                     <p class="text-xs text-secondary-medium dark:text-ink-muted">{{ __('report_templates.age_groups.own_help') }}</p>
                 @else

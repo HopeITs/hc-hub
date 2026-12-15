@@ -105,6 +105,11 @@ document.addEventListener('alpine:init', () => {
             this.busy = true;
             this.failed = false;
 
+            // Adding flies a copy of the button into the sidebar's Dashboard link, as in hc-hr (fly-to-dashboard.js).
+            if (on) {
+                window.hcFlyToDashboard?.(this.$root.querySelector('[data-add-to-desk-main]'));
+            }
+
             try {
                 const result = await send({ item: id, placed: on });
 

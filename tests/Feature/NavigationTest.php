@@ -345,16 +345,16 @@ test('a super admin outside the MEAL Manager slot is not offered the risk librar
         ->and(deskPageRoutes($admin))->toContain('admin.users.index');
 });
 
-test('the sidebar folds each group into one row and opens the group of the current page', function () {
+test('the sidebar folds each area into its heading, as hc-hr does, and keeps the current page\'s area open', function () {
     $this->actingAs(User::factory()->role('Super Admin')->create())
-        ->get(route('tasks.index'))
-        ->assertSee('data-side-group-toggle="workspace"', false)
+        ->get(route('centers.index'))
+        ->assertDontSee('data-side-group-toggle="funding_finance"', false)
+        ->assertSee('data-nav-area="funding_finance"', false)
         ->assertSee('data-side-group-toggle="administration"', false)
-        ->assertDontSee('data-side-group-toggle="overview"', false)
-        ->assertSee('x-data="{ open: true ||', false)
-        ->assertSee('x-data="{ open: false ||', false)
-        ->assertSee('data-side-link="tasks.index"', false)
-        ->assertSee('data-side-fly="workspace"', false);
+        ->assertDontSee('data-side-group-toggle="my-space"', false)
+        ->assertSee('x-data="{ open: $store.hcNav.isOpen(', false)
+        ->assertSee('data-side-link="centers.index"', false)
+        ->assertSee('x-bind:class="{ \'sidebar-rail\': rail() }"', false);
 });
 
 test('the sidebar redraws its unread badges when the bell announces new counts', function () {
@@ -384,16 +384,13 @@ test('the Checklists page is named Equipment, العهد in Arabic, at the addre
     'Arabic' => ['ar', 'العهد'],
 ]);
 
-test('every page under a sidebar group carries its own icon, like hc-hr', function () {
+test('every page in the sidebar carries its own icon, like hc-hr', function () {
     $user = User::factory()->role('Team Member')->create();
-    $grouped = collect(app(Destinations::class)->sidebarFor($user))
-        ->reject(fn (array $group): bool => in_array($group['group'], ['overview', 'you'], true))
-        ->sum(fn (array $group): int => count($group['items']));
-
     $html = $this->actingAs($user)->get(route('tasks.index'))->assertOk()->getContent();
+    preg_match_all('/data-side-link="[^"]+".*?<\/a>/s', $html, $links);
 
-    expect($grouped)->toBeGreaterThan(0)
-        ->and(substr_count($html, 'dk-side-sub-ic'))->toBe($grouped);
+    expect($links[0])->not->toBeEmpty()
+        ->and(collect($links[0])->every(fn (string $link): bool => str_contains($link, '<svg')))->toBeTrue();
 });
 
 test('the sidebar says which role its menu belongs to, as hc-hr\'s "Acting as" line', function () {

@@ -19,6 +19,7 @@ import './desk-items';
 import './desk-load';
 import './desk-tab-child';
 import './desk-tabs';
+import './fly-to-dashboard';
 import './form-fields';
 import './help-panel';
 import './funding-flow';

@@ -313,7 +313,7 @@ new #[Layout('layouts::desk'), Title('titles.donor')] class extends Component {
                 />
             @endcan
             @can('donors.update')
-            <x-button variant="primary" icon="pencil-square" class="min-h-11 shrink-0 touch-manipulation @3xl/detail:min-h-10" wire:click="openEditModal({{ $donor->id }})" data-test="edit-donor-button">
+            <x-button variant="primary" icon="pencil-square" class="shrink-0 touch-manipulation" wire:click="openEditModal({{ $donor->id }})" data-test="edit-donor-button">
                 {{ __('donors.edit_donor') }}
             </x-button>
             @endcan
@@ -386,7 +386,7 @@ new #[Layout('layouts::desk'), Title('titles.donor')] class extends Component {
             <x-center-empty-state icon="banknotes" :title="__('common.no_agreements_yet')" :description="__('donors.agreements_signed_by_this_donor_will_appear_here')" />
             @can('funding-agreements.create')
                 <div class="mt-4 flex justify-center">
-                    <x-button variant="primary" size="sm" icon="plus" class="min-h-10 touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-button>
+                    <x-button variant="primary" size="sm" icon="plus" class="touch-manipulation" wire:click="recordAgreementForDonor" data-test="record-agreement-for-donor">{{ __('funding_agreements.record_agreement') }}</x-button>
                 </div>
             @endcan
         </div>

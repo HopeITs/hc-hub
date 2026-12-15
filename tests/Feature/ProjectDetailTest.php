@@ -56,7 +56,7 @@ test('project detail is titled with the proposal name the list showed, and keeps
         ->assertOk()
         ->assertSeeTextInOrder([$project->city->name_en, 'Al-Wadi Training Center - GIZ'])
         ->assertSeeHtml('data-test="project-crumb"')
-        ->assertSeeHtml('<p class="dk-side-ctx-t" dir="auto" title="Al-Wadi Training Center - GIZ">');
+        ->assertSeeHtml('dir="auto" title="Al-Wadi Training Center - GIZ">Al-Wadi Training Center - GIZ</p>');
 
     expect($row->activityLabel())->toBe('Al-Wadi Training Center - GIZ');
 })->skip('Removed with the project page (spec 2026-12-09): the center page, its title, crumb and side context are gone');

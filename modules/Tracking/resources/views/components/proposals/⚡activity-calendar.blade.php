@@ -430,12 +430,12 @@ new class extends Component {
         </x-button>
 
         @if ($isEditing)
-            <button type="button" class="dk-btn dk-sm dk-primary" wire:click="stopEditing" x-on:click="pop && close(false)" wire:loading.attr="disabled" wire:target="{{ $writeTargets }}" data-test="calendar-done">
-                <flux:icon.check variant="micro" class="size-3.5" aria-hidden="true" />{{ __('results_framework.calendar_done') }}
+            <button type="button" class="hc-reveal dk-btn dk-sm dk-primary" wire:click="stopEditing" x-on:click="pop && close(false)" wire:loading.attr="disabled" wire:target="{{ $writeTargets }}" data-test="calendar-done">
+                <flux:icon.check variant="micro" class="size-3.5" aria-hidden="true" /><span class="hc-reveal-label">{{ __('results_framework.calendar_done') }}</span>
             </button>
         @elseif ($canEdit && $groups !== [])
-            <button type="button" class="dk-btn dk-sm" wire:click="startEditing" x-on:click="calendarOpen = true" data-test="calendar-edit">
-                <flux:icon.pencil-square variant="micro" class="size-3.5" aria-hidden="true" />{{ __('results_framework.calendar_edit') }}
+            <button type="button" class="hc-reveal dk-btn dk-sm" wire:click="startEditing" x-on:click="calendarOpen = true" data-test="calendar-edit">
+                <flux:icon.pencil-square variant="micro" class="size-3.5" aria-hidden="true" /><span class="hc-reveal-label">{{ __('results_framework.calendar_edit') }}</span>
             </button>
         @endif
 

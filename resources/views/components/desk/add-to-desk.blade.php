@@ -23,7 +23,7 @@
 @endphp
 
 {{--
-    "Add to desk" in a page's header: puts what stands for this page on My desk (its panel or
+    "Add to dashboard" in a page's header, drawn as hc-hr's (livewire/dashboard/add-to-dashboard): puts what stands for this page on My desk (its panel or
     page card), and from the menu a button that opens the page, or the page's "New …" button,
     each a card of its own on the Desk.
     Pressed again it takes it off. Works the same inside a Desk tab, where the Desk updates at once
@@ -31,10 +31,12 @@
 --}}
 @if ($main !== null && isset($choices[$main]))
     <div class="dk-addesk dk-pmenu" x-data="hcAddToDesk(@js(['placed' => $placed, 'texts' => $texts]))" x-on:click.outside="open = false" x-on:keydown.escape.stop="open = false" wire:ignore data-add-to-desk="{{ $route }}">
-        <button type="button" class="dk-btn dk-addesk-main" x-bind:class="{ 'dk-on': isOn(@js($main)) }" x-on:click="set(@js($main))" x-bind:aria-pressed="isOn(@js($main)).toString()" x-bind:disabled="busy" data-add-to-desk-main>
-            <x-desk.icon name="pin" />
-            <span x-show="! isOn(@js($main))">{{ __('desk-workspace.add.to_desk') }}</span>
-            <span x-show="isOn(@js($main))" x-cloak>{{ __('desk-workspace.add.on_desk') }}</span>
+        {{-- hc-hr's button: a square with the dashboard icon that opens on hover or focus to say what it does; on the dashboard, a check on ink. --}}
+        <button type="button" class="dk-btn dk-addesk-main hc-reveal" x-bind:class="{ 'dk-on': isOn(@js($main)) }" x-on:click="set(@js($main))" x-bind:aria-pressed="isOn(@js($main)).toString()" x-bind:disabled="busy" data-add-to-desk-main>
+            <x-desk.icon name="grid" :x-show="'! isOn('.\Illuminate\Support\Js::from($main).')'" />
+            <x-desk.icon name="check" :x-show="'isOn('.\Illuminate\Support\Js::from($main).')'" x-cloak />
+            <span class="hc-reveal-label" x-show="! isOn(@js($main))">{{ __('desk-workspace.add.to_desk') }}</span>
+            <span class="hc-reveal-label" x-show="isOn(@js($main))" x-cloak>{{ __('desk-workspace.add.on_desk') }}</span>
         </button>
         @if (count($choices) > 1)
             <button type="button" class="dk-btn dk-addesk-more" x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-haspopup="menu" aria-label="{{ __('desk-workspace.add.more') }}" data-add-to-desk-more>

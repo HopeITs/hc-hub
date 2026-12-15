@@ -29,8 +29,8 @@
 
 @if ($noteAction !== null && ! $noteAction['disabled'])
     <div class="pp-row-acts">
-        <x-button variant="ghost" size="sm" type="button" wire:click="openNegotiationModal" data-test="history-add-note">
-            <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ $noteAction['label'] }}
+        <x-button variant="ghost" size="sm" type="button" wire:click="openNegotiationModal" data-test="history-add-note" icon="plus">
+            {{ $noteAction['label'] }}
         </x-button>
     </div>
 @endif
@@ -237,8 +237,8 @@
             @endforelse
             @can('uploadNeedAssessment', $proposal)
                 <div>
-                    <x-button variant="ghost" size="sm" type="button" wire:click="openNeedAssessmentModal" data-test="add-need-assessment">
-                        <flux:icon.plus variant="micro" class="size-4" aria-hidden="true" />{{ __('proposals.add_need_assessment') }}
+                    <x-button variant="ghost" size="sm" type="button" wire:click="openNeedAssessmentModal" data-test="add-need-assessment" icon="plus">
+                        {{ __('proposals.add_need_assessment') }}
                     </x-button>
                 </div>
             @endcan

@@ -29,7 +29,7 @@
     <p class="px-4 pt-3 text-sm text-secondary-medium dark:text-ink-muted">{{ __('report_templates.tab.questions_help') }}</p>
     @if ($canManageTemplate)
         <div class="flex justify-end px-4 pt-3">
-            <x-button variant="primary" size="sm" icon="plus" class="min-h-11 md:min-h-9" wire:click="openAddTemplateQuestion" target="openAddTemplateQuestion" data-test="template-add-question">
+            <x-button variant="primary" size="sm" icon="plus" wire:click="openAddTemplateQuestion" target="openAddTemplateQuestion" data-test="template-add-question">
                 {{ __('narrative_questions.add_question') }}
             </x-button>
         </div>
@@ -121,12 +121,12 @@
                                             :aria-label="__('narrative_questions.move_down_name', ['text' => $shortText])"
                                             data-test="move-template-question-down"
                                          />
-                                        <x-button variant="quiet" size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="openEditTemplateQuestion({{ $question['id'] }})" :aria-label="__('common.edit_name', ['name' => $shortText])" data-test="edit-template-question-{{ $question['id'] }}">
+                                        <x-button variant="quiet" size="sm" icon="pencil-square" wire:click="openEditTemplateQuestion({{ $question['id'] }})" :aria-label="__('common.edit_name', ['name' => $shortText])" data-test="edit-template-question-{{ $question['id'] }}">
                                             {{ __('narrative_questions.edit') }}
                                         </x-button>
 
                                         <flux:dropdown align="end">
-                                            <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" class="min-h-11 md:min-h-9" :aria-label="__('narrative_questions.more_actions_for_name', ['text' => $shortText])" data-test="template-question-menu-{{ $question['id'] }}"  />
+                                            <x-button variant="ghost" :loading="false" size="sm" icon="ellipsis-horizontal" :aria-label="__('narrative_questions.more_actions_for_name', ['text' => $shortText])" data-test="template-question-menu-{{ $question['id'] }}"  />
                                             <flux:menu>
                                                 @if ($question['isActive'])
                                                     <flux:menu.item icon="pause-circle" wire:click="askSwitchOffTemplateQuestion({{ $question['id'] }})" data-test="switch-off-template-question-{{ $question['id'] }}">{{ __('narrative_questions.deactivate') }}</flux:menu.item>

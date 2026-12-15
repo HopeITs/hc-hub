@@ -2,7 +2,7 @@
     "routes": [
         {
             "route": "dashboard",
-            "label": "Your desk",
+            "label": "Dashboard",
             "icon": "grid",
             "hero": "nav-layout-dashboard",
             "group": "overview",
@@ -1608,7 +1608,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -1846,7 +1846,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -2731,6 +2731,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -2740,19 +2748,23 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -2769,14 +2781,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -2794,15 +2798,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -2824,12 +2834,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -2850,15 +2854,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -2880,12 +2890,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -3482,7 +3486,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -3736,7 +3740,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -4670,6 +4674,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -4679,19 +4691,23 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -4712,14 +4728,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -4737,15 +4745,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -4767,12 +4781,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -4793,15 +4801,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -4823,12 +4837,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -5454,7 +5462,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -5716,7 +5724,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -7471,7 +7479,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -7756,7 +7764,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -8761,6 +8769,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -8770,19 +8786,23 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -8799,14 +8819,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -8824,15 +8836,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -8854,12 +8872,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -8880,15 +8892,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -8910,12 +8928,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -9650,7 +9662,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -9943,7 +9955,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -11007,6 +11019,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -11016,19 +11036,31 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-team",
+                        "size": "S"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -11053,14 +11085,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -11078,14 +11102,32 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-team",
                         "size": "M",
                         "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     },
                     {
@@ -11116,18 +11158,6 @@
                         "panel": "projects",
                         "size": "XL",
                         "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
                         "rows": 4
                     }
                 ],
@@ -11146,14 +11176,32 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-team",
                         "size": "M",
                         "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     },
                     {
@@ -11184,18 +11232,6 @@
                         "panel": "projects",
                         "size": "XL",
                         "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
                         "rows": 4
                     }
                 ],
@@ -11974,7 +12010,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -12252,7 +12288,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -13307,6 +13343,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -13316,19 +13360,23 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -13353,14 +13401,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -13378,15 +13418,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -13420,12 +13466,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -13446,15 +13486,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -13488,12 +13534,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -14206,7 +14246,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -14491,7 +14531,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -15568,6 +15608,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -15577,19 +15625,23 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -15614,14 +15666,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -15639,15 +15683,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -15675,12 +15725,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -15701,15 +15745,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 3
                     },
                     {
                         "panel": "flow",
@@ -15737,12 +15787,6 @@
                     },
                     {
                         "panel": "projects",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -16563,7 +16607,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -16817,7 +16861,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -17778,6 +17822,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -17787,19 +17839,31 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-team",
+                        "size": "S"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -17824,14 +17888,6 @@
                     {
                         "panel": "myteam",
                         "size": "L"
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-upcoming-leaves",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -17849,14 +17905,32 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-team",
                         "size": "M",
                         "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     },
                     {
@@ -17885,18 +17959,6 @@
                     },
                     {
                         "panel": "myteam",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-upcoming-leaves",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
@@ -17917,14 +17979,32 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-team",
                         "size": "M",
                         "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     },
                     {
@@ -17953,18 +18033,6 @@
                     },
                     {
                         "panel": "myteam",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-upcoming-leaves",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
@@ -18635,7 +18703,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -18976,7 +19044,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -20295,6 +20363,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -20303,20 +20379,24 @@
                         "size": "L"
                     },
                     {
-                        "panel": "hr-attention",
-                        "size": "W"
-                    },
-                    {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-ending-contracts",
+                        "size": "M"
                     },
                     {
                         "panel": "flow",
@@ -20337,10 +20417,6 @@
                     {
                         "panel": "money",
                         "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -20357,15 +20433,15 @@
                         "rows": 4
                     },
                     {
-                        "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "panel": "hr-news",
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
+                        "panel": "hr-who-is-out",
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -20390,12 +20466,6 @@
                         "panel": "money",
                         "size": "L",
                         "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "XL",
-                        "cols": 12,
                         "rows": 4
                     }
                 ],
@@ -20413,15 +20483,15 @@
                         "rows": 4
                     },
                     {
-                        "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "panel": "hr-news",
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
+                        "panel": "hr-who-is-out",
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -20446,12 +20516,6 @@
                         "panel": "money",
                         "size": "L",
                         "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "XL",
-                        "cols": 12,
                         "rows": 4
                     }
                 ],
@@ -21440,7 +21504,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -22003,7 +22067,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -24082,6 +24146,14 @@
                 "locked": [],
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -24090,20 +24162,24 @@
                         "size": "L"
                     },
                     {
-                        "panel": "hr-attention",
-                        "size": "W"
-                    },
-                    {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-ending-contracts",
+                        "size": "M"
                     },
                     {
                         "panel": "flow",
@@ -24123,15 +24199,23 @@
                     },
                     {
                         "panel": "money",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
                         "size": "L"
                     }
                 ],
                 "starting": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
                         "cols": 6,
@@ -24144,25 +24228,31 @@
                         "rows": 4
                     },
                     {
-                        "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-decisions",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-board-meeting",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-late",
+                        "panel": "hr-ending-contracts",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
@@ -24193,19 +24283,25 @@
                     },
                     {
                         "panel": "money",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
                         "cols": 6,
@@ -24218,25 +24314,31 @@
                         "rows": 4
                     },
                     {
-                        "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-decisions",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-board-meeting",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-late",
+                        "panel": "hr-ending-contracts",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
@@ -24267,14 +24369,8 @@
                     },
                     {
                         "panel": "money",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
@@ -25710,7 +25806,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -25989,7 +26085,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -27111,24 +27207,32 @@
                 },
                 "default": [
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
-                    },
-                    {
                         "panel": "hr-late",
-                        "size": "L"
+                        "size": "XL"
                     },
                     {
-                        "panel": "hr-ending-contracts",
-                        "size": "L"
+                        "panel": "hr-decisions",
+                        "size": "XL"
                     },
                     {
-                        "panel": "hr-who-is-out",
-                        "size": "L"
+                        "panel": "hr-my-leaves",
+                        "size": "M"
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L"
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-ending-contracts",
+                        "size": "M"
                     },
                     {
                         "panel": "hr-calendar",
@@ -27150,26 +27254,32 @@
                 "starting": [
                     {
                         "panel": "hr-late",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-ending-contracts",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
+                        "panel": "hr-my-leaves",
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-ending-contracts",
+                        "size": "M",
+                        "cols": 5,
                         "rows": 4
                     },
                     {
@@ -27181,45 +27291,51 @@
                     {
                         "panel": "hr-departments",
                         "size": "M",
-                        "cols": 5,
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-job-levels",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-contract-types",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
                         "panel": "hr-late",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-ending-contracts",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
+                        "panel": "hr-my-leaves",
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-ending-contracts",
+                        "size": "M",
+                        "cols": 5,
                         "rows": 4
                     },
                     {
@@ -27231,19 +27347,19 @@
                     {
                         "panel": "hr-departments",
                         "size": "M",
-                        "cols": 5,
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-job-levels",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-contract-types",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     }
                 ],
@@ -27866,7 +27982,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -27940,7 +28056,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -28423,24 +28539,32 @@
                 },
                 "default": [
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
-                    },
-                    {
                         "panel": "hr-late",
-                        "size": "L"
+                        "size": "XL"
                     },
                     {
-                        "panel": "hr-ending-contracts",
-                        "size": "L"
+                        "panel": "hr-decisions",
+                        "size": "XL"
                     },
                     {
-                        "panel": "hr-who-is-out",
-                        "size": "L"
+                        "panel": "hr-my-leaves",
+                        "size": "M"
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L"
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-ending-contracts",
+                        "size": "M"
                     },
                     {
                         "panel": "hr-calendar",
@@ -28457,13 +28581,13 @@
                 ],
                 "starting": [
                     {
-                        "panel": "hr-who-is-out",
+                        "panel": "hr-news",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-news",
+                        "panel": "hr-who-is-out",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
@@ -28483,13 +28607,13 @@
                 ],
                 "layout": [
                     {
-                        "panel": "hr-who-is-out",
+                        "panel": "hr-news",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-news",
+                        "panel": "hr-who-is-out",
                         "size": "L",
                         "cols": 6,
                         "rows": 4
@@ -28772,7 +28896,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -28846,7 +28970,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -29329,63 +29453,53 @@
                 },
                 "default": [
                     {
-                        "panel": "needs",
-                        "size": "L"
+                        "panel": "hr-late",
+                        "size": "XL"
                     },
                     {
                         "panel": "hr-decisions",
-                        "size": "L"
+                        "size": "XL"
                     },
                     {
-                        "panel": "hr-attention",
-                        "size": "W"
-                    },
-                    {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
                         "panel": "hr-news",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-ending-contracts",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "needs",
                         "size": "L"
-                    },
-                    {
-                        "panel": "hr-late",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-departments",
-                        "size": "M"
-                    },
-                    {
-                        "panel": "hr-job-levels",
-                        "size": "M"
-                    },
-                    {
-                        "panel": "hr-contract-types",
-                        "size": "M"
                     }
                 ],
                 "starting": [
                     {
-                        "panel": "needs",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
                         "panel": "hr-news",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "needs",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -29393,25 +29507,19 @@
                 ],
                 "layout": [
                     {
-                        "panel": "needs",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
                         "panel": "hr-news",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "L",
+                        "cols": 6,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "needs",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -29682,7 +29790,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -29756,7 +29864,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -30239,36 +30347,40 @@
                 },
                 "default": [
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-late",
+                        "size": "XL"
                     },
                     {
-                        "panel": "hr-who-is-out",
-                        "size": "L"
+                        "panel": "hr-decisions",
+                        "size": "XL"
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L"
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-upcoming-leaves",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M"
                     },
                     {
                         "panel": "hr-team",
-                        "size": "L"
+                        "size": "S"
                     },
                     {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "needs",
@@ -30281,89 +30393,77 @@
                 ],
                 "starting": [
                     {
-                        "panel": "hr-who-is-out",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-team",
                         "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-upcoming-leaves",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "L",
-                        "cols": 6,
+                        "panel": "hr-next-holiday",
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     },
                     {
                         "panel": "needs",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
-                        "panel": "hr-who-is-out",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 4
-                    },
-                    {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-who-is-out",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-team",
                         "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-upcoming-leaves",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "L",
-                        "cols": 6,
+                        "panel": "hr-next-holiday",
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     },
                     {
                         "panel": "needs",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
@@ -30632,7 +30732,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -30738,7 +30838,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -31323,32 +31423,32 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-attention",
+                        "size": "L"
+                    },
+                    {
+                        "panel": "hr-my-leaves",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-news",
-                        "size": "L"
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-clock",
+                        "panel": "hr-board-meeting",
                         "size": "M"
                     },
                     {
                         "panel": "hr-next-holiday",
-                        "size": "M"
-                    },
-                    {
-                        "panel": "hr-attention",
-                        "size": "M"
-                    },
-                    {
-                        "panel": "hr-my-leaves",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L"
+                        "size": "S"
                     },
                     {
                         "panel": "needs",
@@ -31357,73 +31457,35 @@
                     {
                         "panel": "tasks",
                         "size": "L"
-                    },
-                    {
-                        "panel": "hr-birthdays",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-calendar",
-                        "size": "L"
                     }
                 ],
                 "starting": [
                     {
+                        "panel": "hr-attention",
+                        "size": "L",
+                        "cols": 7,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-my-leaves",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "hr-news",
                         "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-attention",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-my-leaves",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "needs",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-birthdays",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-calendar",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -31431,61 +31493,31 @@
                 ],
                 "layout": [
                     {
+                        "panel": "hr-attention",
+                        "size": "L",
+                        "cols": 7,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-my-leaves",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "hr-news",
                         "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-attention",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-my-leaves",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "needs",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-birthdays",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-calendar",
                         "size": "XL",
                         "cols": 12,
                         "rows": 4
@@ -31824,7 +31856,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -31898,7 +31930,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -32381,6 +32413,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -32390,19 +32430,23 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -32419,14 +32463,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [
@@ -32444,21 +32480,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
                         "size": "XL",
                         "cols": 12,
-                        "rows": 4
+                        "rows": 3
                     }
                 ],
                 "layout": [
@@ -32476,21 +32512,21 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W",
-                        "cols": 8,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-clock",
-                        "size": "M",
-                        "cols": 4,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
+                        "panel": "hr-next-holiday",
                         "size": "XL",
                         "cols": 12,
-                        "rows": 4
+                        "rows": 3
                     }
                 ],
                 "items_for_routes": {
@@ -32758,7 +32794,7 @@
                     "items": [
                         {
                             "route": "dashboard",
-                            "label": "Your desk",
+                            "label": "Dashboard",
                             "icon": "grid",
                             "hero": "nav-layout-dashboard",
                             "group": "overview",
@@ -32793,7 +32829,7 @@
             "destinations": [
                 {
                     "route": "dashboard",
-                    "label": "Your desk",
+                    "label": "Dashboard",
                     "icon": "grid",
                     "hero": "nav-layout-dashboard",
                     "group": "overview",
@@ -33164,6 +33200,14 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-late",
+                        "size": "XL"
+                    },
+                    {
+                        "panel": "hr-decisions",
+                        "size": "XL"
+                    },
+                    {
                         "panel": "needs",
                         "size": "L"
                     },
@@ -33173,19 +33217,23 @@
                     },
                     {
                         "panel": "hr-attention",
-                        "size": "W"
+                        "size": "L"
                     },
                     {
-                        "panel": "hr-clock",
+                        "panel": "hr-my-leaves",
                         "size": "M"
                     },
                     {
-                        "panel": "hr-decisions",
-                        "size": "L"
+                        "panel": "hr-news",
+                        "size": "M"
                     },
                     {
-                        "panel": "hr-late",
-                        "size": "L"
+                        "panel": "hr-board-meeting",
+                        "size": "M"
+                    },
+                    {
+                        "panel": "hr-next-holiday",
+                        "size": "S"
                     },
                     {
                         "panel": "flow",
@@ -33202,14 +33250,6 @@
                     {
                         "panel": "projects",
                         "size": "XL"
-                    },
-                    {
-                        "panel": "hr-leave-balance",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-news",
-                        "size": "L"
                     }
                 ],
                 "starting": [

@@ -23,6 +23,9 @@
 
 const desktop = () => window.matchMedia('(min-width: 900px)').matches;
 
+/* hc-hr's --sidebar-duration (resources/css/sidebar.css), plus a frame so the column has settled. */
+const SlideMs = 580;
+
 function closeMobile() {
     document.documentElement.classList.remove('dk-nav-mobile');
 }
@@ -123,7 +126,7 @@ document.addEventListener('alpine:init', () => {
 
         /**
          * Moves the sidebar between rail and full width (user decision 2026-11-11:
-         * opening and closing animate). The column's width eases for 220 ms while
+         * opening and closing animate). The column's width eases on hc-hr's clock (560 ms) while
          * html.dk-nav-moving is set (desk-shell.css); a page load never has that
          * class, so nothing moves then. Opening shows the labels at once and the
          * growing column uncovers them. Closing narrows the column first
@@ -155,7 +158,7 @@ document.addEventListener('alpine:init', () => {
             this.slideTimer = setTimeout(() => {
                 root.toggle('dk-nav-open', this.expanded);
                 root.remove('dk-nav-closing', 'dk-nav-moving');
-            }, 240);
+            }, SlideMs);
         },
 
         /*

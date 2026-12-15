@@ -100,7 +100,7 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
 <x-desk.register class="@container/directory" heading-id="indicator-library-heading" :title="__('titles.indicator_library')" :count="$this->entries->count()">
     @can('create', LibraryIndicator::class)
         <x-slot:actions>
-            <x-button variant="primary" icon="plus" class="min-h-11 self-end touch-manipulation @sm/directory:min-h-10" wire:click="openCreateModal" data-test="create-library-entry" data-quick-create>
+            <x-button variant="primary" icon="plus" class="self-end touch-manipulation" wire:click="openCreateModal" data-test="create-library-entry" data-quick-create>
                 {{ __('indicator_library.add_entry') }}
             </x-button>
         </x-slot:actions>

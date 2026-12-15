@@ -49,12 +49,26 @@ test('the sidebar eases open and closed only while its toggle moves it, and not 
     $shell = preg_replace('#/\*.*?\*/#s', '', file_get_contents(resource_path('css/desk-shell.css')));
     $script = file_get_contents(resource_path('js/side-nav.js'));
 
-    expect($shell)->toContain('html.dk-nav-moving .dk-app { transition: grid-template-columns .22s var(--ease-drawer); }')
+    // hc-hr's clock: --sidebar-duration and --ease-sidebar (resources/css/sidebar.css).
+    expect($shell)->toContain('html.dk-nav-moving .dk-app { transition: grid-template-columns var(--sidebar-duration) var(--ease-sidebar); }')
         ->toContain('html.dk-nav-open.dk-nav-closing { --side-w: var(--side-rail); }')
         ->not->toMatch('/^\s*\.dk-app \{[^}]*transition/m')
         ->toMatch('/prefers-reduced-motion: reduce\) \{[^@]*html\.dk-nav-moving \.dk-app \{ transition: none; \}/')
         ->and($script)->toContain("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
         ->toContain("root.remove('dk-nav-closing', 'dk-nav-moving')");
+});
+
+test('the rail\'s circles sit outside any layer so they beat each link\'s own utilities, as in hc-hr', function () {
+    $css = preg_replace('#/\*.*?\*/#s', '', file_get_contents(resource_path('css/sidebar.css')));
+    $layered = substr($css, 0, strpos($css, '@media (min-width: 900px)'));
+
+    expect(substr_count($layered, '{') - substr_count($layered, '}'))->toBe(0)
+        ->and($css)->toMatch('/\.sidebar-rail \.nav-link \{\s*width: 2\.75rem;\s*min-height: 2\.75rem;/');
+});
+
+test('page content starts 115px from the top, as hc-hr\'s main, below the rail\'s first icon line', function () {
+    expect(file_get_contents(resource_path('css/desk-shell.css')))
+        ->toContain('.dk-scope main { padding-top: calc(115px - var(--top-h)); }');
 });
 
 test('the sidebar shows page names by default and stays a rail only for people who chose it', function () {

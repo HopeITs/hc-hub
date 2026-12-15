@@ -19,6 +19,9 @@
              otherwise. icon="plus" is an "add": a red square with "+" only, whatever the variant,
              that opens on hover or keyboard focus to show its words (hc-btn--reveal); the words
              stay in the page for screen readers.
+             Every other button with an icon and words is a square with its icon too, and opens
+             the same way to show its words (2026-12-15, the user: every button in the site);
+             a link-style, full-width or large button stays open, and :reveal="false" opts out.
     icon:trailing: an icon after the words (an arrow), flipped in RTL.
     label:   the words of an icon-only button (its aria-label and tooltip); a button with an icon
              and no words must have a label or an aria-label.
@@ -42,6 +45,7 @@
     'target' => null,
     'label' => null,
     'tooltip' => true,
+    'reveal' => true,
 ])
 
 @php
@@ -73,6 +77,9 @@
         $words = $ariaLabel;
     }
 
+    // Any other button with an icon and words: a square at rest that opens to show its words.
+    $reveals = ! $isAdd && $reveal && $icon !== null && ! $iconOnly && ! $full && $variant !== 'link' && $size !== 'lg';
+
     // A disabled button takes no pointer events, so it gets no tooltip: the reason sits on its wrapper.
     $tooltipText = $squareIcon && ! $isAdd && $tooltip !== false && ! $attributes->get('disabled') ? (is_string($tooltip) ? $tooltip : $ariaLabel) : null;
 
@@ -82,6 +89,7 @@
     $classes = collect(['hc-btn', $isAdd ? 'hc-btn--add hc-btn--reveal' : 'hc-btn--'.$variant])
         ->when($size !== 'md', fn ($c) => $c->push('hc-btn--'.$size))
         ->when($iconOnly && ! $isAdd, fn ($c) => $c->push('hc-btn--icon'))
+        ->when($reveals, fn ($c) => $c->push('hc-btn--reveal'))
         ->when($full, fn ($c) => $c->push('w-full'))
         ->implode(' ');
 

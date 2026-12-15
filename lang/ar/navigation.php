@@ -1,7 +1,12 @@
 <?php
 
 return [
-    'acting_as' => 'الدور الحالي',
+    'acting_as' => 'تعمل بصفة',
+    'area_my_space' => 'مساحتي',
+    'area_hr' => 'عمليات الموارد البشرية',
+    'area_media' => 'طلبات الإعلام',
+    'area_organisation' => 'المنظمة',
+    'area_settings' => 'الإعدادات',
     'activity_log' => 'سجل النشاط',
     'administration' => 'الإدارة',
     'application_navigation' => 'التنقل في التطبيق',

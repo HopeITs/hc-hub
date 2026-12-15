@@ -95,10 +95,10 @@
                                 </div>
                                 @if ($isEditingFields)
                                     <div class="flex shrink-0 items-center gap-0.5">
-                                        <x-button variant="ghost" size="sm" icon="arrow-up" class="min-h-11 md:min-h-9" wire:click="moveTemplateField({{ $field->id }}, 'up')" :disabled="$loop->first" aria-label="{{ __('report_templates.settings.field_move_up', ['label' => $field->localizedLabel()]) }}" data-test="template-field-up-{{ $field->id }}" />
-                                        <x-button variant="ghost" size="sm" icon="arrow-down" class="min-h-11 md:min-h-9" wire:click="moveTemplateField({{ $field->id }}, 'down')" :disabled="$loop->last" aria-label="{{ __('report_templates.settings.field_move_down', ['label' => $field->localizedLabel()]) }}" data-test="template-field-down-{{ $field->id }}" />
-                                        <x-button variant="ghost" size="sm" icon="pencil-square" class="min-h-11 md:min-h-9" wire:click="editTemplateField({{ $field->id }})" aria-label="{{ __('report_templates.settings.field_edit', ['label' => $field->localizedLabel()]) }}" data-test="template-field-edit-{{ $field->id }}" />
-                                        <x-button variant="ghost" size="sm" icon="trash" class="min-h-11 md:min-h-9" wire:click="askRemoveTemplateField({{ $field->id }})" aria-label="{{ __('extra_fields.library.remove', ['label' => $field->localizedLabel()]) }}" data-test="template-field-remove-{{ $field->id }}" />
+                                        <x-button variant="ghost" size="sm" icon="arrow-up" wire:click="moveTemplateField({{ $field->id }}, 'up')" :disabled="$loop->first" aria-label="{{ __('report_templates.settings.field_move_up', ['label' => $field->localizedLabel()]) }}" data-test="template-field-up-{{ $field->id }}" />
+                                        <x-button variant="ghost" size="sm" icon="arrow-down" wire:click="moveTemplateField({{ $field->id }}, 'down')" :disabled="$loop->last" aria-label="{{ __('report_templates.settings.field_move_down', ['label' => $field->localizedLabel()]) }}" data-test="template-field-down-{{ $field->id }}" />
+                                        <x-button variant="ghost" size="sm" icon="pencil-square" wire:click="editTemplateField({{ $field->id }})" aria-label="{{ __('report_templates.settings.field_edit', ['label' => $field->localizedLabel()]) }}" data-test="template-field-edit-{{ $field->id }}" />
+                                        <x-button variant="ghost" size="sm" icon="trash" wire:click="askRemoveTemplateField({{ $field->id }})" aria-label="{{ __('extra_fields.library.remove', ['label' => $field->localizedLabel()]) }}" data-test="template-field-remove-{{ $field->id }}" />
                                     </div>
                                 @endif
                             </div>
@@ -166,9 +166,9 @@
                     @enderror
 
                     <div class="flex flex-wrap gap-2">
-                        <x-button variant="primary" type="submit" icon="check" class="min-h-11 md:min-h-9" wire:loading.attr="disabled" wire:target="askSaveTemplateField" data-test="template-field-save">{{ $editingTemplateFieldId === null ? __('extra_fields.library.add') : __('report_templates.settings.field_save') }}</x-button>
+                        <x-button variant="primary" type="submit" icon="check" wire:loading.attr="disabled" wire:target="askSaveTemplateField" data-test="template-field-save">{{ $editingTemplateFieldId === null ? __('extra_fields.library.add') : __('report_templates.settings.field_save') }}</x-button>
                         @if ($editingTemplateFieldId !== null)
-                            <x-button variant="ghost" type="button" class="min-h-11 md:min-h-9" wire:click="cancelTemplateFieldEdit" data-test="template-field-cancel">{{ __('report_templates.settings.field_cancel') }}</x-button>
+                            <x-button variant="ghost" type="button" wire:click="cancelTemplateFieldEdit" data-test="template-field-cancel">{{ __('report_templates.settings.field_cancel') }}</x-button>
                         @endif
                     </div>
                 </div>

@@ -106,7 +106,7 @@ document.addEventListener('alpine:init', () => {
 
             window.hcDeskTabs = {
                 open: (url, options = {}) => this.open(url, options),
-                desk: () => this.activate('desk'),
+                desk: () => this.closeAll(),
                 close: (id) => this.close(id ?? this.active),
                 closeAll: () => this.closeAll(),
                 list: () => this.tabs.map(({ id, title, url }) => ({ id, title, url, active: this.active === id })),
@@ -313,7 +313,7 @@ document.addEventListener('alpine:init', () => {
             window.hcSideNavClose?.();
 
             if (this.isDesk(found.url)) {
-                this.activate('desk');
+                this.closeAll();
 
                 return;
             }
@@ -345,7 +345,7 @@ document.addEventListener('alpine:init', () => {
             event.preventDefault();
 
             if (this.isDesk(url)) {
-                this.activate('desk');
+                this.closeAll();
             } else {
                 this.open(url.toString());
             }
@@ -888,7 +888,13 @@ document.addEventListener('alpine:init', () => {
 
             if (reloaded && this.tabs.some((tab) => tab.id === stored.active)) {
                 this.$nextTick(() => this.activate(stored.active));
+
+                return;
             }
+
+            // As in hc-hr, the window holds no tabs out of sight: arriving at the dashboard starts with it closed.
+            this.tabs = [];
+            this.save(true);
         },
 
         /* ── Messages from the frames (desk-tab-child.js) ─────────── */
@@ -982,7 +988,7 @@ document.addEventListener('alpine:init', () => {
             }
 
             if (key === '0') {
-                this.activate('desk');
+                this.closeAll();
 
                 return true;
             }
