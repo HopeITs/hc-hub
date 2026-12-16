@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Inventory\Support\Desk;
+
+use App\Support\Modules\Contracts\DestinationSource;
+use Closure;
+use Illuminate\Support\Facades\Route;
+use Modules\Core\Models\User;
+
+/**
+ * The Inventory pages of the sidebar: each page with the rule that opens it
+ * (the same rule as its route and its page) and the group it sits in. A page
+ * whose route does not exist is left out, so no link points nowhere. Labels
+ * are full keys of the module's lang files; `hero` is a
+ * resources/views/flux/icon/nav-* icon, `icon` one of the Desk's own.
+ */
+final class InventoryDestinations implements DestinationSource
+{
+    /**
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     */
+    public function pages(): array
+    {
+        $can = fn (string ...$abilities): Closure => fn (User $user): bool => $user->canAny($abilities);
+
+        $pages = [
+            ['inventory.overview', 'inventory.nav', 'grid', 'nav-tags', 'workspace', $can('inventory.view-own')],
+        ];
+
+        $offered = [];
+
+        foreach ($pages as [$route, $label, $icon, $hero, $group, $allows]) {
+            if (Route::has($route)) {
+                $offered[] = ['route' => $route, 'label' => $label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'bindsAdministrators' => false, 'under' => null];
+            }
+        }
+
+        return $offered;
+    }
+}

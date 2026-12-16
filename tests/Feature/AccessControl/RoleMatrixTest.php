@@ -111,20 +111,25 @@ test('only Super Admin and General Manager may open the activity log by default'
  */
 const MEDIA_REQUESTER = ['media-requests.view-own', 'media-requests.create'];
 
+/**
+ * What every role holds in Inventory: seeing the equipment in its own name.
+ */
+const INVENTORY_HOLDER = ['inventory.view-own'];
+
 test('each role holds every view permission plus exactly its approved write permissions', function (string $roleName, array $writes) {
     $granted = Role::findByName($roleName, 'web')->permissions->pluck('name')->all();
 
     expect($granted)->toEqualCanonicalizing([...everyViewPermission(), ...$writes]);
 })->with([
-    'Team Member' => ['Team Member', [...MEDIA_REQUESTER, 'proposals.view-funded']],
-    'Media Team' => ['Media Team', ['proposals.view-funded', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details', ...MEDIA_REQUESTER, 'media-requests.work']],
+    'Team Member' => ['Team Member', [...MEDIA_REQUESTER, ...INVENTORY_HOLDER, 'proposals.view-funded']],
+    'Media Team' => ['Media Team', ['proposals.view-funded', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details', ...MEDIA_REQUESTER, ...INVENTORY_HOLDER, 'media-requests.work']],
     'Media Manager' => ['Media Manager', [
         'proposals.view-funded', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.edit-details',
-        ...MEDIA_REQUESTER, 'media-requests.work', 'media-requests.manage', 'media-requests.view-log', 'media-requests.export',
+        ...MEDIA_REQUESTER, ...INVENTORY_HOLDER, 'media-requests.work', 'media-requests.manage', 'media-requests.view-log', 'media-requests.export',
     ]],
-    'Public Relations' => ['Public Relations', [...MEDIA_REQUESTER, ...FUNDRAISING_VIEWS, 'proposals.view-funded', 'report-templates.view', 'report-templates.library', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'proposals.manage-partners', 'reports.combined', 'ai.draft']],
+    'Public Relations' => ['Public Relations', [...MEDIA_REQUESTER, ...INVENTORY_HOLDER, ...FUNDRAISING_VIEWS, 'proposals.view-funded', 'report-templates.view', 'report-templates.library', 'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'proposals.create', 'proposals.update', 'proposals.manage-partners', 'reports.combined', 'ai.draft']],
     'Public Relations Manager' => ['Public Relations Manager', [
-        ...MEDIA_REQUESTER,
+        ...MEDIA_REQUESTER, ...INVENTORY_HOLDER,
         ...FUNDRAISING_VIEWS,
         'proposals.view-funded',
         'report-templates.view', 'report-templates.library',
@@ -137,7 +142,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'ai.draft', 'stage-task-templates.manage',
     ]],
     'MEAL' => ['MEAL', [
-        ...MEDIA_REQUESTER,
+        ...MEDIA_REQUESTER, ...INVENTORY_HOLDER,
         'proposals.view-funded',
         'tasks.create', 'tasks.update', 'reports.create', 'reports.update', 'reports.approve', 'reports.mark-seen',
         'indicators.create', 'indicators.update', 'indicators.delete', 'indicators.record',
@@ -152,7 +157,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'ai.draft',
     ]],
     'Financial' => ['Financial', [
-        ...MEDIA_REQUESTER,
+        ...MEDIA_REQUESTER, ...INVENTORY_HOLDER,
         ...FINANCE_VIEWS, ...FUNDRAISING_VIEWS,
         'proposals.view-funded',
         'tasks.create', 'tasks.update',
@@ -163,7 +168,7 @@ test('each role holds every view permission plus exactly its approved write perm
         'accounts.create', 'accounts.update', 'accounts.delete',
     ]],
     'Managers' => ['Managers', [
-        ...MEDIA_REQUESTER, 'media-requests.approve',
+        ...MEDIA_REQUESTER, ...INVENTORY_HOLDER, 'media-requests.approve',
         'proposals.view-funded',
         'tasks.create', 'tasks.update', 'tasks.delete', 'reports.create', 'reports.update',
         'report-templates.view',
@@ -196,6 +201,8 @@ test('the General Manager holds everything except role and permission management
             'attendance.manage', 'mail-lists.manage', 'mail-lists.confirm', 'message-templates.manage', 'message-templates.use',
             'meal-coverage.stand-in', 'reports.reopen-stand-in',
             'media-requests.work',
+            // IT's register work and the import stay with Super Admin.
+            'inventory.view-city', 'inventory.manage', 'inventory.assign', 'inventory.transfer', 'inventory.dispose', 'inventory.audit', 'inventory.sims.manage', 'inventory.licenses.manage', 'inventory.import',
             ...config('access-control.hr_permissions'),
         ])
         ->pluck('name')

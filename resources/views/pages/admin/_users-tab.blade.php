@@ -119,7 +119,7 @@
                                                 @foreach ($group['permissions'] as $permission)
                                                     <flux:checkbox
                                                         value="{{ $permission->id }}"
-                                                        :label="__('access.actions.'.str($permission->name)->afterLast('.'))"
+                                                        :label="__('access.actions.'.str($permission->name)->after('.'))"
                                                         :disabled="! Gate::check('update', $selectedUser) || ! Gate::check('grantPermission', [Modules\Core\Models\User::class, $permission])"
                                                         wire:key="user-permission-{{ $permission->id }}"
                                                     />

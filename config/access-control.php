@@ -52,6 +52,8 @@ $groups = [
     'message-templates' => ['manage', 'use'],
     // Media Requests: staff ask the media team for design, photo, video and posts.
     'media-requests' => ['view-own', 'create', 'approve', 'work', 'manage', 'view-log', 'export'],
+    // Inventory: the register of equipment, SIM lines and licences (contracts §4).
+    'inventory' => ['view-own', 'view-city', 'view-all', 'manage', 'assign', 'transfer', 'dispose', 'approve-disposal', 'audit', 'sims.manage', 'licenses.manage', 'import'],
 ];
 
 /*
@@ -190,6 +192,14 @@ $reopenStandIn = ['reports.reopen-stand-in'];
 $mediaRequester = ['media-requests.view-own', 'media-requests.create'];
 $mediaWorker = ['media-requests.work'];
 $mediaManager = ['media-requests.manage', 'media-requests.view-log', 'media-requests.export'];
+
+// Inventory: every role sees what it holds. Running a city's register is IT's
+// work and no IT role exists yet, so the operator keys and the import stay
+// with Super Admin until one does. The General Manager reads the whole
+// register and approves disposals but never requests one, so approving and
+// requesting meet only in Super Admin.
+$inventoryHolder = ['inventory.view-own'];
+$inventoryOperator = ['inventory.view-city', 'inventory.manage', 'inventory.assign', 'inventory.transfer', 'inventory.dispose', 'inventory.audit', 'inventory.sims.manage', 'inventory.licenses.manage'];
 
 return [
 
@@ -464,9 +474,9 @@ return [
     | from the Admin > Users roles tab.
     */
     'role_baselines' => [
-        'Team Member' => [...$viewEverything, ...$fundedProposalViews, ...$mediaRequester],
-        'Media Team' => [...$viewEverything, ...$fundedProposalViews, ...$taskWriter, ...$reportWriter, 'proposals.edit-details', ...$mediaRequester, ...$mediaWorker],
-        'Media Manager' => [...$viewEverything, ...$fundedProposalViews, ...$taskWriter, ...$reportWriter, 'proposals.edit-details', ...$mediaRequester, ...$mediaWorker, ...$mediaManager],
+        'Team Member' => [...$viewEverything, ...$fundedProposalViews, ...$mediaRequester, ...$inventoryHolder],
+        'Media Team' => [...$viewEverything, ...$fundedProposalViews, ...$taskWriter, ...$reportWriter, 'proposals.edit-details', ...$mediaRequester, ...$mediaWorker, ...$inventoryHolder],
+        'Media Manager' => [...$viewEverything, ...$fundedProposalViews, ...$taskWriter, ...$reportWriter, 'proposals.edit-details', ...$mediaRequester, ...$mediaWorker, ...$mediaManager, ...$inventoryHolder],
         // The fundraising officer works the proposals (user story §1). The donor list
         // is read-only for them: only the PR Manager records a donor, and the
         // General Manager approves it.
@@ -476,6 +486,7 @@ return [
             'proposals.create', 'proposals.update', 'proposals.manage-partners',
             'reports.combined',
             ...$mediaRequester,
+            ...$inventoryHolder,
             ...$aiDrafter,
         ],
         'Public Relations Manager' => [
@@ -488,6 +499,7 @@ return [
             'funding-agreements.view', 'funding-agreements.create', 'funding-agreements.update',
             'reports.reopen', 'reports.aggregate', 'reports.combined', ...$reopenStandIn,
             ...$mediaRequester,
+            ...$inventoryHolder,
             ...$aiDrafter,
             // The stage task templates are the PR Manager's list (D-63).
             'stage-task-templates.manage',
@@ -505,6 +517,7 @@ return [
             'reports.reopen', 'reports.aggregate', 'reports.combined',
             ...$mealOnly, ...$mealStandIn, 'sectors.manage', 'risk-library.manage',
             ...$mediaRequester,
+            ...$inventoryHolder,
             ...$aiDrafter,
         ],
         'Financial' => [
@@ -515,6 +528,7 @@ return [
             'transfers.create', 'transfers.update', 'transfers.delete',
             'accounts.create', 'accounts.update', 'accounts.delete',
             ...$mediaRequester,
+            ...$inventoryHolder,
         ],
         'Managers' => [
             ...$viewEverything, ...$fundedProposalViews, ...$taskWriter, 'tasks.delete', ...$reportWriter,
@@ -532,7 +546,7 @@ return [
             'attendance.view',
             // Their direct reports' Permissions Library items (Entitlements::canAssign).
             'entitlements.assign',
-            ...$mediaRequester, 'media-requests.approve',
+            ...$mediaRequester, 'media-requests.approve', ...$inventoryHolder,
             // Combined reports, limited to the programs they manage (reports.combined).
             'reports.combined',
             ...$aiDrafter,
@@ -554,6 +568,9 @@ return [
             ...$targetWriter,
             ...$aiDrafter,
             ...$mediaWorker,
+            // IT's register work stays with Super Admin; the General Manager keeps view-own, view-all and approve-disposal.
+            ...$inventoryOperator,
+            'inventory.import',
             ...$hrOnly,
             ...$hrPermissions,
         ])),

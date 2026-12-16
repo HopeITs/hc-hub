@@ -404,4 +404,61 @@ return [
         'cancelled' => 'Cancelled',
         'not_started' => 'Not started',
     ],
+    'inventory' => [
+        'asset_status' => [
+            'in_use' => 'In use',
+            'in_stock' => 'In stock',
+            'broken' => 'Broken',
+            'missing' => 'Missing',
+            'disposed' => 'Disposed',
+            'sold' => 'Sold',
+        ],
+        'asset_condition' => [
+            'new' => 'New',
+            'good' => 'Good',
+            'fair' => 'Fair',
+            'poor' => 'Poor',
+        ],
+        'category_group' => [
+            'it' => 'IT',
+            'network' => 'Network',
+            'security' => 'Security',
+            'media' => 'Media',
+            'accessory' => 'Accessories',
+            'other' => 'Other',
+        ],
+        'holder_type' => [
+            'employee' => 'Employee',
+            'center' => 'Center',
+            'department' => 'Department',
+            'store' => 'Store',
+        ],
+        'transfer_status' => [
+            'draft' => 'Draft',
+            'in_transit' => 'In transit',
+            'received' => 'Received',
+            'cancelled' => 'Cancelled',
+        ],
+        'disposal_type' => [
+            'sold' => 'Sold',
+            'disposed' => 'Disposed',
+            'lost' => 'Lost',
+        ],
+        'disposal_status' => [
+            'pending' => 'Pending',
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+        ],
+        'audit_result' => [
+            'found' => 'Found',
+            'missing' => 'Missing',
+            'damaged' => 'Damaged',
+        ],
+        'sim_status' => [
+            'active' => 'Active',
+            'hybrid' => 'Hybrid',
+            'suspended' => 'Suspended',
+            'cancelled' => 'Cancelled',
+        ],
+    ],
 ];

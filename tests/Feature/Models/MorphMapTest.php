@@ -21,6 +21,7 @@ use Modules\Hr\Models\News;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentJobOffer;
+use Modules\Inventory\Models\Asset as InventoryAsset;
 use Modules\MediaRequests\Models\MediaAssistantLesson;
 use Modules\MediaRequests\Models\MediaAssistantLog;
 use Modules\MediaRequests\Models\MediaPackFile;
@@ -54,6 +55,7 @@ use Modules\Tracking\Models\TransfersTracking;
 
 test('the morph map registers exactly the target sources, task sources, media owners, the permission model side and the activity subjects', function () {
     expect(Relation::morphMap())->toBe([
+        'inventory_asset' => InventoryAsset::class,
         // HR file owners (HrServiceProvider::registerFileOwners), for the encrypted copies.
         'contract_amendment' => ContractAmendment::class,
         'attendance_month' => AttendanceMonth::class,

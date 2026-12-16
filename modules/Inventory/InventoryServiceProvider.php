@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Inventory;
+
+use App\Http\Middleware\EnsureTwoFactorIsEnabled;
+use App\Support\Modules\ModuleRegistry;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\Hr\Models\Employee;
+use Modules\Inventory\Models\Asset;
+use Modules\Inventory\Support\AssetAccess;
+use Modules\Inventory\Support\Desk\InventoryDestinations;
+
+/**
+ * The Inventory module: the organisation's devices and equipment, who holds
+ * them and what state they are in.
+ *
+ * Pages are Livewire SFCs in the `inventory::` namespace. Every file in
+ * routes/ is one area and is loaded inside the auth + 2FA group. Policies for
+ * Modules\Inventory\Models\* are found by Laravel's own guess
+ * (Modules\Inventory\Policies\{Model}Policy), as in Hr.
+ */
+class InventoryServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->scoped(AssetAccess::class);
+    }
+
+    public function boot(): void
+    {
+        $this->registerResources();
+        $this->registerMorphKeys();
+        $this->registerCoreBridge();
+        $this->registerDesk();
+
+        if (! $this->app->routesAreCached()) {
+            $this->loadAreaRoutes();
+        }
+    }
+
+    /**
+     * Migrations, the view namespace and the Livewire page namespace.
+     */
+    private function registerResources(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        $this->loadViewsFrom(__DIR__.'/resources/views', 'inventory');
+        Livewire::addNamespace('inventory', viewPath: __DIR__.'/resources/views/pages');
+    }
+
+    /**
+     * The module's keys in the (enforced) morph map, beside the ones the app
+     * and Hr list: activity records its subject by this alias.
+     */
+    private function registerMorphKeys(): void
+    {
+        Relation::morphMap([
+            'inventory_asset' => Asset::class,
+        ]);
+    }
+
+    /**
+     * Inventory's side of the Hr models (contracts §3), so Hr does not
+     * depend on Inventory. `inventoryCustodies` arrives with I07.
+     */
+    private function registerCoreBridge(): void
+    {
+        Employee::resolveRelationUsing('inventoryAssets', fn (Employee $employee): HasMany => $employee->hasMany(Asset::class, 'employee_id'));
+    }
+
+    /**
+     * What the module offers the hub through the module registry: its sidebar
+     * pages (App\Support\Desk\Destinations).
+     */
+    private function registerDesk(): void
+    {
+        $this->app->make(ModuleRegistry::class)->addDestinations(InventoryDestinations::class);
+    }
+
+    /**
+     * Each routes/*.php file holds one area's pages.
+     */
+    private function loadAreaRoutes(): void
+    {
+        $files = glob(__DIR__.'/routes/*.php') ?: [];
+
+        Route::middleware(['web', 'auth', EnsureTwoFactorIsEnabled::class])->group(function () use ($files): void {
+            foreach ($files as $file) {
+                require $file;
+            }
+        });
+    }
+}

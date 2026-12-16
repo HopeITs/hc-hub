@@ -404,4 +404,61 @@ return [
         'cancelled' => 'ملغى',
         'not_started' => 'لم يبدأ',
     ],
+    'inventory' => [
+        'asset_status' => [
+            'in_use' => 'قيد الاستخدام',
+            'in_stock' => 'في المستودع',
+            'broken' => 'معطّل',
+            'missing' => 'مفقود',
+            'disposed' => 'مُتلَف',
+            'sold' => 'مُباع',
+        ],
+        'asset_condition' => [
+            'new' => 'جديد',
+            'good' => 'جيد',
+            'fair' => 'مقبول',
+            'poor' => 'سيّئ',
+        ],
+        'category_group' => [
+            'it' => 'تقنية المعلومات',
+            'network' => 'الشبكات',
+            'security' => 'المراقبة والأمن',
+            'media' => 'الإعلام',
+            'accessory' => 'الملحقات',
+            'other' => 'أخرى',
+        ],
+        'holder_type' => [
+            'employee' => 'موظف',
+            'center' => 'مركز',
+            'department' => 'قسم',
+            'store' => 'مستودع',
+        ],
+        'transfer_status' => [
+            'draft' => 'مسودة',
+            'in_transit' => 'قيد النقل',
+            'received' => 'مستلم',
+            'cancelled' => 'ملغى',
+        ],
+        'disposal_type' => [
+            'sold' => 'بيع',
+            'disposed' => 'إتلاف',
+            'lost' => 'فقدان',
+        ],
+        'disposal_status' => [
+            'pending' => 'بانتظار الاعتماد',
+            'approved' => 'معتمد',
+            'rejected' => 'مرفوض',
+        ],
+        'audit_result' => [
+            'found' => 'موجود',
+            'missing' => 'مفقود',
+            'damaged' => 'متضرّر',
+        ],
+        'sim_status' => [
+            'active' => 'فعّال',
+            'hybrid' => 'فعّال - هجين',
+            'suspended' => 'إيقاف مؤقت',
+            'cancelled' => 'ملغى',
+        ],
+    ],
 ];
