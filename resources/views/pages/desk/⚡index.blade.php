@@ -206,7 +206,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
                     <x-home.ic name="reset" class="size-4 text-ink-2" />
                     <span class="hc-reveal-label">{{ __('home.reset_menu.label') }}</span>
                 </button>
-                <div id="hc-reset-menu" role="menu" x-show="resetMenu" x-cloak
+                <div id="hc-reset-menu" role="menu" x-show="resetMenu" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from"
                      aria-label="{{ __('home.reset_menu.label') }}"
                      class="absolute end-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-surface border border-line bg-card p-1.5 shadow-e3">
                     <button type="button" role="menuitem" data-testid="dashboard-reset-layout" x-on:click="resetArrangement()"

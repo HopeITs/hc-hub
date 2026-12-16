@@ -61,6 +61,7 @@
                          'min-h-0 flex-1' => $onPage,
                          'border border-line max-md:fixed max-md:inset-x-0 max-md:top-[var(--chat-top,0px)] max-md:h-[var(--chat-height,100dvh)] max-md:z-[9550] md:h-[min(26rem,calc(100dvh-7rem))] md:w-[18.5rem] md:rounded-xl' => ! $onPage,
                      ])
+                     @if (! $onPage) data-motion-panel @endif
                      data-testid="chat-open">
 
                 <header class="flex items-center gap-2 border-b border-line bg-surface-1 px-2 py-1.5"
@@ -116,12 +117,12 @@
                         </button>
                         {{-- Minimise and close as one group (like the header's button group). --}}
                         <div class="flex shrink-0 items-center gap-0.5 rounded-[12px] bg-surface-2 p-0.5" role="group" data-testid="chat-window-controls">
-                            <button type="button" wire:click="$parent.minimize({{ $conversationId }})"
+                            <button type="button" wire:click="$parent.minimize({{ $conversationId }})" data-motion-close
                                     class="grid size-7 place-items-center rounded-[10px] text-ink-muted hover:bg-surface-1 hover:text-ink max-md:hidden"
                                     aria-label="{{ __('hr_chat.ui.minimize') }}" title="{{ __('hr_chat.ui.minimize') }}">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
                             </button>
-                            <button type="button" wire:click="$parent.close({{ $conversationId }})"
+                            <button type="button" wire:click="$parent.close({{ $conversationId }})" data-motion-close
                                     class="grid size-7 place-items-center rounded-[10px] text-ink-muted hover:bg-surface-1 hover:text-ink"
                                     aria-label="{{ __('hr_chat.ui.close') }}" title="{{ __('hr_chat.ui.close') }}">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>

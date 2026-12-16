@@ -9,7 +9,7 @@
 <div x-data="chatDock(@js('hc-chat-tabs:'.auth()->id()))"
      x-on:chat-tabs-changed.window="save($event.detail.tabs)"
      x-on:chat-options.window="openOptions($event.detail)"
-     x-on:keydown.escape.window="if ($wire.launcherOpen && ! menu) $wire.toggleLauncher()"
+     x-on:keydown.escape.window="if ($wire.launcherOpen && ! menu) { window.hcMotion.sink($refs.launcherPanel); $wire.toggleLauncher() }"
      {{-- Livewire leaves the root's own attributes alone, so the display that
           chat.js sets (hidden on the full chats page) survives re-renders. --}}
      wire:ignore.self
@@ -32,11 +32,12 @@
          content ends, so both side margins match, and lets clicks through where
          it is empty. With many chats the tabs shrink, down to the person's photo
          alone, and past that the bar scrolls sideways. --}}
-    <div class="fixed bottom-[var(--chat-dock-lift,0px)] start-4 z-[45] flex items-end gap-2 transition-[inset-inline-start] duration-(--sidebar-duration) ease-(--ease-sidebar) md:start-[var(--content-start)] [scrollbar-width:none] md:pointer-events-none md:-m-1 md:w-[calc(100vw-2*var(--content-start)+var(--side-w)+0.5rem)] md:overflow-x-auto md:p-1 md:*:pointer-events-auto">
+    <div x-ref="bar" class="fixed bottom-[var(--chat-dock-lift,0px)] start-4 z-[45] flex items-end gap-2 transition-[inset-inline-start] duration-(--sidebar-duration) ease-(--ease-sidebar) md:start-[var(--content-start)] [scrollbar-width:none] md:pointer-events-none md:-m-1 md:w-[calc(100vw-2*var(--content-start)+var(--side-w)+0.5rem)] md:overflow-x-auto md:p-1 md:*:pointer-events-auto">
 
         {{-- The launcher. --}}
         <button type="button" wire:click="toggleLauncher"
                 aria-expanded="{{ $launcherOpen ? 'true' : 'false' }}"
+                data-motion-close="[data-testid=chat-launcher-panel]"
                 class="flex h-10 w-32 shrink-0 items-center gap-1 rounded-xl bg-primary px-3 text-sm font-semibold text-white max-md:hidden"
                 data-testid="chat-launcher">
             <svg class="size-[1.3rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.2A8 8 0 1 1 21 12z"/></svg>
@@ -59,6 +60,7 @@
          desktop, the whole screen on a phone. --}}
     @if ($launcherOpen)
         <section role="dialog" aria-modal="false" aria-labelledby="chat-launcher-title"
+                 x-ref="launcherPanel" x-init="window.hcMotion.rise($el)" data-motion-panel
                  class="fixed z-[9600] flex flex-col overflow-hidden border border-line bg-surface-1
                         max-md:inset-x-0 max-md:top-[var(--chat-top,0px)] max-md:h-[var(--chat-height,100dvh)]
                         md:bottom-[calc(2.75rem+var(--chat-dock-lift,0px))] md:start-[var(--content-start)] md:h-[min(30rem,calc(100dvh-8rem))] md:w-80 md:rounded-xl"
@@ -71,7 +73,7 @@
                     {{-- The full chats page, like a tab's maximise (no pencil: searching a
                          name already offers colleagues to start a chat with). --}}
                     <x-button variant="ghost" size="sm" icon="arrows-pointing-out" :loading="false" x-on:click="maximize({{ Js::from(route('hr.chat')) }})" class="max-md:hidden" :aria-label="__('hr_chat.ui.maximize')" :title="__('hr_chat.ui.maximize')" data-testid="chat-launcher-maximize" />
-                    <x-button variant="ghost" size="sm" icon="x-mark" :loading="false" wire:click="toggleLauncher" :aria-label="__('hr_chat.ui.close')" :title="__('hr_chat.ui.close')" />
+                    <x-button variant="ghost" size="sm" icon="x-mark" :loading="false" wire:click="toggleLauncher" data-motion-close :aria-label="__('hr_chat.ui.close')" :title="__('hr_chat.ui.close')" />
                 </header>
 
                 <div class="px-3 py-2">

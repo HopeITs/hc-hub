@@ -1986,11 +1986,12 @@
         border-width: 1px 0 0 !important;
         border-radius: 1.5rem 1.5rem 0 0;
         transform: translateY(2.5rem);
-        transition-duration: 260ms;
+        transition-duration: var(--motion-exit);
     }
 
     [data-flux-modal] > dialog.modal-shell-confirm[open]:not([data-flux-flyout]):not([data-flux-modal-overflow]) {
         transform: translateY(0);
+        transition-duration: var(--motion-panel);
     }
 
     @starting-style {

@@ -357,8 +357,12 @@
  */
 [data-flux-modal] > dialog::backdrop {
     background-color: var(--color-backdrop) !important;
-    transition-duration: 180ms;
+    transition-duration: var(--motion-exit);
     transition-timing-function: ease-out;
+}
+
+[data-flux-modal] > dialog[open]::backdrop {
+    transition-duration: var(--motion-panel);
 }
 
 [data-flux-modal] > dialog:not([data-flux-flyout]):not([data-flux-modal-overflow]) {
@@ -378,13 +382,14 @@
 [data-flux-modal] > dialog:not([data-flux-flyout]):not([data-flux-modal-overflow]),
 [data-flux-modal] [data-flux-modal-content] {
     transform: translateY(0.5rem) scale(0.98);
-    transition-duration: 180ms;
-    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-duration: var(--motion-exit);
+    transition-timing-function: var(--ease-soft);
 }
 
 [data-flux-modal] > dialog[open]:not([data-flux-flyout]):not([data-flux-modal-overflow]),
 [data-flux-modal] > dialog[open] [data-flux-modal-content] {
     transform: translateY(0) scale(1);
+    transition-duration: var(--motion-panel);
 }
 
 @starting-style {

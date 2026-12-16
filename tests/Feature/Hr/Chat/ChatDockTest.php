@@ -54,6 +54,18 @@ class ChatDockTest extends ChatTestCase
             ->toContain("document.addEventListener('livewire:navigated', this.watchPage);");
     }
 
+    public function test_an_open_chat_in_the_dock_is_a_panel_its_buttons_send_away_and_the_full_page_is_not(): void
+    {
+        [$chat, $me] = $this->privateChat();
+
+        $dock = Livewire::actingAs($me)->test(Window::class, ['conversationId' => $chat->id, 'open' => true])->html();
+        $page = Livewire::actingAs($me)->test(Window::class, ['conversationId' => $chat->id, 'open' => true, 'mode' => 'page'])->html();
+
+        expect(substr_count($dock, 'data-motion-panel'))->toBe(1)
+            ->and(substr_count($dock, 'data-motion-close'))->toBe(2)
+            ->and($page)->not->toContain('data-motion-panel');
+    }
+
     public function test_the_list_shows_only_the_viewers_own_chats(): void
     {
         [$mine, $me, $colleague] = $this->privateChat();

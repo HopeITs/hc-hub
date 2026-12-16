@@ -15,13 +15,40 @@ test('a linked stat tile lifts on hover only for people who accept motion', func
         ->toContain('motion-reduce:group-hover:scale-100')->not->toContain('transition-all');
 });
 
-test('a page arrives without a fade, as in hc-hr, and the button press is switched off for reduced motion', function () {
+test('the button press is switched off for reduced motion', function () {
     $css = preg_replace('#/\*.*?\*/#s', '', file_get_contents(resource_path('css/base.css')));
 
     preg_match('/@media \(prefers-reduced-motion: reduce\) \{\s*\[data-flux-button\]:active \{([^}]*)\}/', $css, $reduced);
 
-    expect($css)->not->toContain('hc-page-in')
-        ->and($reduced[1])->toContain('scale: none;');
+    expect($reduced[1])->toContain('scale: none;');
+});
+
+test('every motion runs on one clock: none over 200ms, leaving quicker than arriving', function () {
+    preg_match_all('/--motion-(\w+): (\d+)ms;/', file_get_contents(resource_path('css/motion.css')), $found);
+    $clock = array_combine($found[1], array_map(intval(...), $found[2]));
+    $script = file_get_contents(resource_path('js/motion.js'));
+
+    expect($clock)->toHaveKeys(['fast', 'base', 'panel', 'exit'])
+        ->and(max($clock))->toBeLessThanOrEqual(200)
+        ->and($clock['exit'])->toBeLessThan($clock['panel'])
+        // The script takes its times from the tokens and has none of its own.
+        ->and($script)->not->toMatch('/duration: \d/')
+        ->toContain('getPropertyValue(token)')
+        ->toContain('if (!element || reduced())');
+});
+
+test('going from page to page fades in the content alone, never the sidebar or top bar', function () {
+    $script = file_get_contents(resource_path('js/motion.js'));
+
+    expect($script)->toContain("document.addEventListener('livewire:navigating'")
+        ->toContain("onSwap?.(() => fadeIn(document.querySelector('[data-page-scroll]')))");
+});
+
+test('a relation tab\'s look follows aria-selected, so a click shows at once', function () {
+    $tabs = Blade::render('<x-ui.relation-tabs :tabs="$tabs" active="a" />', ['tabs' => [['key' => 'a', 'label' => 'A'], ['key' => 'b', 'label' => 'B']]]);
+
+    expect(substr_count($tabs, 'aria-selected:border-primary'))->toBe(2)
+        ->and(substr_count($tabs, 'aria-selected="true"'))->toBe(1);
 });
 
 test('a progress bar slides its fill to the new value from the start edge in both directions', function () {

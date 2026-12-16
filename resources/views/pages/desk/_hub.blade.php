@@ -60,7 +60,7 @@
                     <x-home.ic name="chevron" class="size-4 shrink-0 text-ink-2 transition-transform" x-bind:class="open ? '-rotate-90' : 'rotate-90'" />
                 </button>
 
-                <div id="hc-categories-menu" role="menu" x-show="open" x-cloak
+                <div id="hc-categories-menu" role="menu" x-show="open" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from"
                      aria-label="{{ __('home.hub.categories') }}"
                      class="absolute start-0 top-full z-30 mt-2 w-[min(16rem,calc(100vw-2rem))] rounded-surface border border-line bg-card p-1.5 shadow-e3">
                     @foreach ($groups as $group)

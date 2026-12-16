@@ -550,6 +550,8 @@ const chatDock = (key) => ({
             window.hcChatText = {};
         }
 
+        // Tabs slide along the bar as chats open, close and arrive (motion.js).
+        this.stopGlide = window.hcMotion.glideItems(this.$refs.bar, '[data-testid="chat-window"]');
         updateLift();
         // The hub scrolls inside .dk-page-scroll, not the window: listen in
         // the capture phase so any scrolling box moves the dock, and watch
@@ -605,6 +607,7 @@ const chatDock = (key) => ({
 
     destroy() {
         clearInterval(this.poll);
+        this.stopGlide?.();
         document.removeEventListener('scroll', updateLift, { capture: true });
         window.removeEventListener('resize', updateLift);
         this.sizeWatch?.disconnect();
@@ -679,6 +682,11 @@ const chatWindow = () => ({
     selected: [],
 
     init() {
+        // Not on the full chat page, which is a page, not a window.
+        if (this.$root.hasAttribute('data-motion-panel')) {
+            window.hcMotion.rise(this.$root);
+        }
+
         this.$nextTick(() => {
             this.toBottom();
             this.takeJump();

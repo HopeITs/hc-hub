@@ -5,7 +5,7 @@
     every action again.
 --}}
 <template x-teleport="body">
-    <div x-show="menu" x-cloak x-ref="menu" x-on:click.outside="menu = null" x-on:keydown.escape.window="menu = null"
+    <div x-show="menu" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from" x-ref="menu" x-on:click.outside="menu = null" x-on:keydown.escape.window="menu = null"
          class="fixed z-[9700] w-44 overflow-hidden rounded-[10px] border border-line-strong bg-surface-1 py-1"
          :style="menu && `left: ${menu.left}; top: ${menu.top}; bottom: ${menu.bottom}`"
          role="menu" aria-label="{{ __('hr_chat.ui.message_actions') }}" data-testid="chat-menu">
@@ -24,7 +24,7 @@
 </template>
 
 {{-- Delete: for me, or (one's own message, or with a group's "delete messages" right) for everyone, with no trace. --}}
-<div x-show="confirming" x-cloak x-on:keydown.escape.window="confirming = null" x-on:click.self="confirming = null"
+<div x-show="confirming" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-fade-from" x-on:keydown.escape.window="confirming = null" x-on:click.self="confirming = null"
      class="absolute inset-0 z-20 flex items-center justify-center bg-black/45 p-3"
      role="alertdialog" aria-modal="true" aria-labelledby="chat-delete-title-{{ $conversationId }}" data-testid="chat-delete-dialog">
     <div class="w-full max-w-72 rounded-xl border border-line-strong bg-surface-1 p-4">

@@ -295,7 +295,7 @@
     .dk-menu .dk-danger, .dk-menu .dk-danger .dk-menu-ic { color: var(--bad-ink); }
     .dk-menu-foot { margin-top: 4px; padding: 9px 10px 4px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
     .dk-menu-foot kbd { margin-inline: 2px; }
-    .dk-menu-in { transition: opacity .14s cubic-bezier(.2, .8, .2, 1), transform .16s cubic-bezier(.2, .8, .2, 1); }
+    .dk-menu-in { transition: opacity var(--motion-fast) var(--ease-soft), transform var(--motion-fast) var(--ease-soft); }
     .dk-menu-out { transition: opacity .09s ease-in, transform .09s ease-in; }
     .dk-menu-from { opacity: 0; transform: translateY(-4px) scale(.97); }
 

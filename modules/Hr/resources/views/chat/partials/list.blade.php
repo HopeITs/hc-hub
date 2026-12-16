@@ -17,7 +17,7 @@
         {{-- Right-click, a long press or the ⋮ opens its options (chat.js). --}}
         <div class="group relative" wire:key="chat-row-{{ $item['id'] }}"
              data-chat-options="{{ json_encode(['id' => $item['id'], 'pinned' => $item['pinned'], 'muted' => $item['muted']]) }}">
-        <button type="button" wire:click="{{ $openAction }}({{ $item['id'] }})"
+        <button type="button" wire:click="{{ $openAction }}({{ $item['id'] }})" data-motion-close
                 @class([
                     'flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start hover:bg-surface-2',
                     'bg-surface-2' => $activeId === $item['id'],

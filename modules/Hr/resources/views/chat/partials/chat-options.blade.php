@@ -5,7 +5,7 @@
     full chat page. The dock does the work wherever it was opened from.
 --}}
 <template x-teleport="body">
-    <div x-show="menu" x-cloak x-ref="options" x-on:click.outside="menu = null" x-on:keydown.escape.window="menu = null"
+    <div x-show="menu" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from" x-ref="options" x-on:click.outside="menu = null" x-on:keydown.escape.window="menu = null"
          class="fixed z-[9700] w-56 overflow-hidden rounded-[10px] border border-line-strong bg-surface-1 py-1"
          :style="menu && `left: ${menu.left}; top: ${menu.top}; bottom: ${menu.bottom}`"
          role="menu" aria-label="{{ __('hr_chat.ui.chat_options') }}" data-testid="chat-options-menu">

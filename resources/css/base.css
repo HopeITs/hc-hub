@@ -61,7 +61,7 @@
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 200ms;
+    animation-duration: var(--motion-panel);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -90,8 +90,8 @@
 }
 
 /*
- * Page arrival is hc-hr's: Livewire's red progress bar alone, the page does not fade in
- * (UI unification phases 3 and 8).
+ * Pages fade in when one goes from page to page (motion.js; user decision 2026-12-15, which
+ * replaces hc-hr's bare arrival). A page opened afresh still shows at once.
  */
 @layer base {
     /* A pressed Flux button gives a little under the finger. */
