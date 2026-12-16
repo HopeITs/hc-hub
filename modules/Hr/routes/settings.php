@@ -13,10 +13,14 @@ Route::livewire('hr/settings', 'hr::settings.index')
     ->name('hr.settings.index');
 
 // The old app's one-page-per-table URLs open the matching tab.
-foreach (['cities', ...ReferenceTables::keys()] as $tab) {
-    Route::redirect('hr/settings/'.$tab, '/hr/settings'.($tab === 'cities' ? '' : '?tab='.$tab))
+foreach (ReferenceTables::keys() as $tab) {
+    Route::redirect('hr/settings/'.$tab, '/hr/settings?tab='.$tab)
         ->name('hr.settings.'.$tab);
 }
+
+// Cities are managed on the one Cities page in Administration (hub-nav D19).
+Route::redirect('hr/settings/cities', '/admin/cities')
+    ->name('hr.settings.cities');
 
 // One programs list for the hub (roadmap 3.6): HR's read-only copy leads to it, its name kept for old links.
 Route::redirect('hr/programs', '/programs', 301)

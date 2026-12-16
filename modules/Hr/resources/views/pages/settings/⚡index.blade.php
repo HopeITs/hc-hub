@@ -16,32 +16,42 @@ use Modules\Hr\Support\Settings\ReferenceTables;
  * Settings"). It only chooses which tab to mount; every tab is its own
  * component with its own list, dialog, validation and permission checks.
  * The tab lives in the query string (?tab=departments), so it can be
- * bookmarked and works with the back button.
+ * bookmarked and works with the back button. Cities are no longer a tab:
+ * they are managed on the one Cities page in Administration (hub-nav D19),
+ * and an old ?tab=cities link is sent there.
  */
 new #[Layout('layouts::desk'), Title('hr_settings.titles.index')] class extends Component {
-    #[Url(as: 'tab', history: true, except: 'cities')]
-    public string $tab = 'cities';
+    private const DefaultTab = 'contract-types';
+
+    #[Url(as: 'tab', history: true, except: self::DefaultTab)]
+    public string $tab = self::DefaultTab;
 
     public function mount(): void
     {
         Gate::authorize('project-basics.view');
 
+        if ($this->tab === 'cities') {
+            $this->redirectRoute('admin.cities.index');
+
+            return;
+        }
+
         if (! in_array($this->tab, $this->tabKeys(), true)) {
-            $this->tab = 'cities';
+            $this->tab = self::DefaultTab;
         }
     }
 
     public function updatedTab(): void
     {
         if (! in_array($this->tab, $this->tabKeys(), true)) {
-            $this->tab = 'cities';
+            $this->tab = self::DefaultTab;
         }
     }
 
     /** @return list<string> */
     private function tabKeys(): array
     {
-        return ['cities', ...ReferenceTables::keys()];
+        return ReferenceTables::keys();
     }
 
     /** @return list<array{key: string, label: string}> */
@@ -87,10 +97,6 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.index')] class extends 
     <x-ui.relation-tabs :tabs="$this->tabs" :active="$tab" wire-target="tab" class="mb-4" aria-label="{{ __('hr_settings.titles.index') }}" />
 
     <div role="tabpanel" data-hr-settings-tab="{{ $tab }}">
-        @if ($tab === 'cities')
-            <livewire:hr::settings.cities :key="'hr-settings-cities'" />
-        @else
-            <livewire:hr::settings.reference-table :table="$tab" :key="'hr-settings-'.$tab" />
-        @endif
+        <livewire:hr::settings.reference-table :table="$tab" :key="'hr-settings-'.$tab" />
     </div>
 </x-desk.register>

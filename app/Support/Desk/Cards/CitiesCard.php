@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace App\Support\Desk\Cards;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Core\Models\City;
 use Modules\Core\Models\User;
+use Modules\Hr\Support\Settings\HrAccess;
 use Modules\Tracking\Models\ProposalLocation;
 
 /**
  * Cities in card form: where the work happens, busiest city first.
+ *
+ * The Cities page also opens to HR (project-basics.view, hub-nav D19); a
+ * user without cities.view sees only the governorates HR's own scope gives
+ * them (regional HR its own), as HR's cities list did.
  */
 final class CitiesCard extends PageCard
 {
@@ -21,10 +27,10 @@ final class CitiesCard extends PageCard
 
     public function figures(User $user): array
     {
-        $centers = $this->centersByCity();
+        $centers = $this->centersByCity($user);
 
         return [
-            $this->figure(__('desk-workspace.card.figure.active_cities'), City::query()->where('is_active', true)->count(), 'good'),
+            $this->figure(__('desk-workspace.card.figure.active_cities'), $this->cities($user)->where('is_active', true)->count(), 'good'),
             $this->figure(__('desk-workspace.card.figure.cities_with_work'), $centers->filter()->count()),
             $this->figure(__('desk-workspace.card.figure.centers'), $centers->sum()),
         ];
@@ -32,7 +38,7 @@ final class CitiesCard extends PageCard
 
     public function hero(User $user): array
     {
-        $centers = $this->centersByCity();
+        $centers = $this->centersByCity($user);
         $top = collect($centers)->filter()->sortDesc()->take(3);
         $names = City::query()->whereIn('id', $top->keys())->get(['id', 'name_en', 'name_ar'])->keyBy('id');
         $most = max(1, (int) $top->max());
@@ -58,11 +64,11 @@ final class CitiesCard extends PageCard
 
     protected function records(User $user, string $search): Collection
     {
-        $centers = $this->centersByCity();
+        $centers = $this->centersByCity($user);
         $most = (int) (collect($centers)->max() ?? 0);
         $place = 0;
 
-        return City::query()->select(['id', 'name_en', 'name_ar', 'is_active'])->orderBy(City::nameColumn())->get()
+        return $this->cities($user)->select(['id', 'name_en', 'name_ar', 'is_active'])->orderBy(City::nameColumn())->get()
             ->sortByDesc(fn (City $city): int => (int) ($centers[$city->id] ?? 0))
             ->map(function (City $city) use ($centers, $most, &$place): array {
                 $count = (int) ($centers[$city->id] ?? 0);
@@ -90,9 +96,23 @@ final class CitiesCard extends PageCard
      *
      * @return Collection<int, int> city id => places there
      */
-    private function centersByCity(): Collection
+    private function centersByCity(User $user): Collection
     {
-        return ProposalLocation::query()->toBase()->whereNotNull('city_id')->selectRaw('city_id, count(*) as total')->groupBy('city_id')->pluck('total', 'city_id')
+        $cityIds = $user->can('cities.view') ? null : HrAccess::for($user)->cityIds();
+
+        return ProposalLocation::query()->toBase()->whereNotNull('city_id')
+            ->when($cityIds !== null, fn ($query) => $query->whereIn('city_id', $cityIds))
+            ->selectRaw('city_id, count(*) as total')->groupBy('city_id')->pluck('total', 'city_id')
             ->map(fn (mixed $total): int => (int) $total);
+    }
+
+    /**
+     * The governorates this user may see on the card.
+     *
+     * @return Builder<City>
+     */
+    private function cities(User $user): Builder
+    {
+        return $user->can('cities.view') ? City::query() : HrAccess::for($user)->scopeToCities(City::query(), 'id');
     }
 }

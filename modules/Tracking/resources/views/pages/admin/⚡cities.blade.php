@@ -110,6 +110,25 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
     public string $view = 'map';
 
     /**
+     * One Cities page (hub-nav D19): the coverage map, the figures and the
+     * MEAL and center officers show to whoever holds cities.view; HR's city
+     * fields and actions to whoever holds project-basics.view. The route
+     * opens to either (the `open-cities` gate). A part the user may not see
+     * is neither drawn nor queried.
+     */
+    #[Computed]
+    public function canSeeCoverage(): bool
+    {
+        return auth()->user()->can('cities.view');
+    }
+
+    #[Computed]
+    public function canSeeHrFields(): bool
+    {
+        return auth()->user()->can('project-basics.view');
+    }
+
+    /**
      * Links saved before centers replaced projects (spec 2026-12-09) still
      * carry `?sort=projects`: read it as `centers`.
      */
@@ -359,7 +378,11 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
 ?>
 
 @php
-    $secondaryButtonClasses = 'border-secondary-light! bg-white! text-secondary-dark! hover:bg-secondary-soft! dark:border-field-line! dark:bg-surface-1! dark:text-ink! dark:hover:bg-surface-2!';
+    $canSeeCoverage = $this->canSeeCoverage;
+@endphp
+
+@if ($canSeeCoverage)
+@php
     $summary = $this->summary;
     $stats = $this->centerStatsByCity;
 
@@ -401,8 +424,10 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
     $matchingMapCount = $mapCities->where('matches', true)->count();
     $mapFiltersActive = $search !== '' || $status !== '';
 @endphp
+@endif
 
-<x-desk.register class="admin-directory @container/directory" heading-id="city-directory-heading" :title="__('common.cities')" :count="$this->cities->total()">
+<x-desk.register class="admin-directory @container/directory" heading-id="city-directory-heading" :title="__('common.cities')" :count="$canSeeCoverage ? $this->cities->total() : null">
+    @if ($canSeeCoverage)
         <x-slot:search>
             <x-desk.register-search :label="__('cities.search_cities')" :placeholder="__('cities.city_name')" wire:model.live.debounce.300ms="search" />
         </x-slot:search>
@@ -435,10 +460,6 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
                     class="pointer-coarse:h-auto pointer-coarse:[&_button]:min-h-11"
                 />
 
-                @if (Route::has('hr.settings.index') && auth()->user()->can('project-basics.view'))
-                    {{-- Cities are added and renamed on HR's settings page; this page shows who covers them. --}}
-                    <x-button variant="outline" icon="pencil-square" :href="route('hr.settings.index')" wire:navigate data-test="cities-manage-link">{{ __('cities.manage_cities') }}</x-button>
-                @endif
             </div>
         </x-slot:actions>
 
@@ -447,8 +468,11 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
                 <span wire:key="figure-{{ $figure['key'] }}"><b class="dk-num {{ $figure['tone'] }}" x-data="countUp({{ (int) $figure['value'] }}, { grouped: true })" x-text="display + '{{ $figure['suffix'] }}'">{{ Number::format($figure['value']) }}{{ $figure['suffix'] }}</b> {{ $figure['label'] }}</span>@unless ($loop->last) · @endunless
             @endforeach
         </x-slot:figures>
-    
-    @if ($view === 'map')
+    @endif
+
+    @if (! $canSeeCoverage)
+        {{-- HR's part only: the coverage map and officers are not this user's to see. --}}
+    @elseif ($view === 'map')
         @include('tracking::pages.admin._cities-map', [
             'mappedCities' => $mappedCities,
             'unmappedCities' => $unmappedCities,
@@ -606,6 +630,13 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
     @endif
     @endif
 
+    @if ($this->canSeeHrFields)
+        <x-card :title="__('cities.hr_details')" :subtitle="__('cities.hr_details_hint')" data-cities-hr-part>
+            <livewire:hr::settings.cities :key="'cities-hr-part'" />
+        </x-card>
+    @endif
+
+    @if ($canSeeCoverage)
     @can('viewAny', \Modules\Tracking\Models\ProposalLocation::class)
         @include('tracking::pages.admin._cities-center-officers', [
             'placeOfficers' => $this->placeOfficers,
@@ -616,5 +647,6 @@ new #[Layout('layouts::desk'), Title('titles.city_directory')] class extends Com
 
     @if ($this->canManageMealCoverage)
         @include('tracking::pages.admin._cities-meal-modal', ['mealTarget' => $this->mealTarget])
+    @endif
     @endif
 </x-desk.register>

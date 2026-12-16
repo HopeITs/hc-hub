@@ -571,12 +571,15 @@ class AppServiceProvider extends ServiceProvider
     /**
      * User moved to Modules\Core\Models, where Laravel's policy guess no
      * longer finds App\Policies\UserPolicy. The activity log opens to whoever
-     * may read at least one of its areas (ActivityScope).
+     * may read at least one of its areas (ActivityScope). The Cities page
+     * opens to whoever may see one of its parts: the coverage map and
+     * officers (cities.view) or HR's city fields (project-basics.view).
      */
     protected function configurePolicies(): void
     {
         Gate::policy(User::class, UserPolicy::class);
         Gate::define('open-activity-log', fn (User $user): bool => ActivityScope::allows($user));
+        Gate::define('open-cities', fn (User $user): bool => $user->can('cities.view') || $user->can('project-basics.view'));
     }
 
     /**

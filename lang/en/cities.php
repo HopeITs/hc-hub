@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'manage_cities' => 'Add or edit cities',
+    'hr_details' => 'HR details',
+    'hr_details_hint' => 'Each governorate\'s names, codes and HR hotline, as HR keeps them.',
     'active_cities' => 'Open in HR',
     'all_cities' => 'All cities',
     'arabic_name' => 'Arabic name',
