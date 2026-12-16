@@ -97,7 +97,8 @@ test('HR pages sit in groups named by the work, leave management with the people
         ->and($routesOf('recruitment'))->toContain('hr.recruitment.requests.index', 'hr.recruitment.campaigns.index', 'hr.recruitment.applicants.index')
         ->and($routesOf('workspace'))->toContain('tasks.index', 'calendar.index', 'hr.checklists.index', 'hr.news.index')
         ->and($routesOf('workspace'))->not->toContain('hr.leave.team-calendar')
-        ->and($routesOf('administration'))->toContain('activity.index', 'hr.settings.index')
+        ->and($routesOf('administration'))->toContain('activity.index', 'organisation-settings.index')
+        ->and($routesOf('administration'))->not->toContain('hr.settings.index')
         ->and(array_filter(Destinations::Groups, fn (string $group): bool => str_starts_with($group, 'hr_')))->toBe([]);
 });
 
@@ -145,7 +146,9 @@ test('no page a viewer may open falls out of the sidebar, whatever their role', 
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $destinations = app(Destinations::class);
-    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.activity.index', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness'];
+    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.activity.index', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness',
+        // Settings pages are cards of the one Settings place (hub-nav D21), folded under its item.
+        'admin.sectors.index', 'admin.risk-library.index', 'admin.evidence-types.index', 'admin.narrative-questions.index', 'hr.settings.index'];
 
     foreach ($destinations->routes() as $route) {
         expect(Destinations::Groups)->toContain($destinations->find($route)['group']);

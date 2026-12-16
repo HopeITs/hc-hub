@@ -6,7 +6,10 @@ use App\Support\Modules\ModuleRegistry;
 use App\Support\Settings\SettingCatalog;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Modules\Core\Models\City;
 use Modules\Core\Models\User;
+use Modules\Hr\Support\Settings\ReferenceTables;
+use Spatie\Permission\Models\Permission;
 
 /*
 | Hub navigation N11 (D21, shaped like the reports place, D5): one Settings
@@ -70,7 +73,7 @@ describe('the catalog and page', function () {
     test('a module\'s card is shown, once, to a viewer its rule allows and linked with its parameters', function () {
         $allowed = User::factory()->role('Financial')->create();
 
-        expect(app(SettingCatalog::class)->for($allowed))->toBe([
+        expect(collect(app(SettingCatalog::class)->for($allowed))->where('heading', 'Fake module')->values()->all())->toBe([
             ['key' => 'fake-colours', 'route' => 'fake-settings.page', 'parameters' => ['tab' => 'colours'], 'title' => 'Colours', 'lead' => 'The colours the hub uses.', 'icon' => 'nav-settings', 'heading' => 'Fake module'],
         ]);
 
@@ -83,7 +86,7 @@ describe('the catalog and page', function () {
     });
 
     test('a viewer without a card gets the empty state and no sidebar item; a guest signs in', function () {
-        $refused = User::factory()->role('Team Member')->create();
+        $refused = User::factory()->create();
 
         $this->get(route('organisation-settings.index'))->assertRedirect(route('login'));
 
@@ -112,5 +115,103 @@ describe('the catalog and page', function () {
         app(ModuleRegistry::class)->addSettingCards(BrokenSettingCards::class);
 
         expect(fn (): array => app(SettingCatalog::class)->for(User::factory()->create()))->toThrow(LogicException::class, 'fake-settings.missing');
+    });
+});
+
+describe('the modules\' cards', function () {
+    beforeEach(function (): void {
+        $this->withPermissions = function (User $user, string ...$permissions): User {
+            $user->givePermissionTo(array_map(fn (string $name): Permission => Permission::findOrCreate($name, 'web'), $permissions));
+
+            return $user->fresh();
+        };
+    });
+
+    /**
+     * Every card the viewer gets opens with 200 for them (following the narrative questions' redirect).
+     *
+     * @param  list<array{key: string, route: string, parameters: array<string, string|int>}>  $cards
+     */
+    function assertEveryCardOpens(User $viewer, array $cards): void
+    {
+        foreach ($cards as $card) {
+            test()->actingAs($viewer)->followingRedirects()
+                ->get(route($card['route'], $card['parameters']))
+                ->assertOk();
+        }
+    }
+
+    test('an administrator sees Tracking\'s cards their pages open to, each opening for them', function () {
+        $admin = userWithRole('Super Admin');
+        $cards = collect(app(SettingCatalog::class)->for($admin));
+
+        // The risk library opens only to the MEAL Manager slot (RiskLibraryPolicy), administrators included: no card.
+        expect($cards->pluck('key')->filter(fn (string $key): bool => str_starts_with($key, 'tracking-'))->values()->all())
+            ->toBe(['tracking-sectors', 'tracking-evidence-types', 'tracking-narrative-questions']);
+
+        $this->actingAs($admin)->get(route('admin.risk-library.index'))->assertForbidden();
+
+        assertEveryCardOpens($admin, $cards->where('heading', 'settings_hub.headings.tracking')->values()->all());
+
+        $this->actingAs($admin)->get(route('organisation-settings.index'))
+            ->assertOk()
+            ->assertSee('data-testid="organisation-setting-card-tracking-sectors"', false)
+            ->assertSee(__('settings_hub.headings.tracking'));
+    });
+
+    test('national HR sees one card per HR settings table, each opening its tab', function () {
+        $hr = ($this->withPermissions)(User::factory()->role('HR-SYR')->create(), 'project-basics.view');
+        $cards = app(SettingCatalog::class)->for($hr);
+
+        expect(array_column($cards, 'key'))->toBe(array_map(fn (string $table): string => 'hr-'.$table, ReferenceTables::keys()))
+            ->and(array_column($cards, 'key'))->toHaveCount(8)
+            ->and($cards[0]['parameters'])->toBe(['tab' => 'contract-types']);
+
+        assertEveryCardOpens($hr, $cards);
+
+        $this->actingAs($hr)->get(route('organisation-settings.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('hr.settings.index', ['tab' => 'departments']).'"', false);
+    });
+
+    test('a regional HR role gets the cards its tabs allow, and none without the HR settings right', function () {
+        $city = City::factory()->create(['is_active' => true]);
+        $role = 'HR-'.strtoupper(trim($city->slug));
+        $regional = ($this->withPermissions)(User::factory()->role($role)->create(), 'project-basics.view');
+        $withoutRight = User::factory()->role($role)->create();
+
+        expect(array_column(app(SettingCatalog::class)->for($regional), 'key'))->toHaveCount(8)
+            ->and(app(SettingCatalog::class)->for($withoutRight))->toBe([]);
+
+        assertEveryCardOpens($regional, app(SettingCatalog::class)->for($regional));
+    });
+
+    test('an employee gets no card and no Settings item', function () {
+        $employee = ($this->withPermissions)(userWithRole('employee'), 'leaves.view-own', 'news.view', 'checklists.view-own', 'archives.view');
+
+        expect(app(SettingCatalog::class)->for($employee))->toBe([])
+            ->and(administrationLinksOf($employee))->not->toContain('organisation-settings.index');
+
+        $this->actingAs($employee)->get(route('organisation-settings.index'))
+            ->assertOk()
+            ->assertSee('data-testid="organisation-settings-empty"', false);
+    });
+
+    test('Tracking\'s four pages and HR settings fold under the one Settings item, still highlighted when open', function () {
+        $admin = ($this->withPermissions)(userWithRole('Super Admin'), 'project-basics.view');
+        $destinations = app(Destinations::class);
+        $links = administrationLinksOf($admin);
+
+        expect($links)->toContain('organisation-settings.index')
+            ->and($links)->not->toContain('admin.sectors.index')
+            ->and($links)->not->toContain('admin.risk-library.index')
+            ->and($links)->not->toContain('admin.evidence-types.index')
+            ->and($links)->not->toContain('admin.narrative-questions.index')
+            ->and($links)->not->toContain('hr.settings.index');
+
+        foreach (['admin.sectors.index', 'admin.evidence-types.index', 'admin.narrative-questions.index', 'hr.settings.index'] as $route) {
+            expect($destinations->allows($admin, $route))->toBeTrue()
+                ->and($destinations->currentFor($admin, $route)['route'] ?? null)->toBe('organisation-settings.index');
+        }
     });
 });

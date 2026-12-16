@@ -439,10 +439,11 @@ final class Destinations
             $page('admin.cities.index', 'common.cities', 'map', 'nav-map-pin', 'administration', $can('open-cities')),
             // The one Settings place (hub navigation D21): listed only for someone with a card, administrators included.
             $page('organisation-settings.index', 'settings_hub.title', 'grid', 'nav-settings', 'administration', fn (User $user): bool => app(SettingCatalog::class)->hasAny($user), bindsAdministrators: true),
-            $page('admin.sectors.index', 'navigation.sectors', 'grid', 'nav-tags', 'administration', $can('sectors.view')),
-            $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), bindsAdministrators: true),
-            $page('admin.evidence-types.index', 'navigation.evidence_types', 'file', 'nav-paperclip', 'administration', $can('evidence-types.manage')),
-            $page('admin.narrative-questions.index', 'navigation.narrative_questions', 'info', 'nav-message-circle-question-mark', 'administration', $can('narrative-questions.manage')),
+            // Tracking's settings pages are cards of the Settings place (D21): folded under its item, still destinations.
+            $page('admin.sectors.index', 'navigation.sectors', 'grid', 'nav-tags', 'administration', $can('sectors.view'), under: 'organisation-settings.index'),
+            $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), bindsAdministrators: true, under: 'organisation-settings.index'),
+            $page('admin.evidence-types.index', 'navigation.evidence_types', 'file', 'nav-paperclip', 'administration', $can('evidence-types.manage'), under: 'organisation-settings.index'),
+            $page('admin.narrative-questions.index', 'navigation.narrative_questions', 'info', 'nav-message-circle-question-mark', 'administration', $can('narrative-questions.manage'), under: 'organisation-settings.index'),
 
             $page('security.edit', 'common.security', 'lock', 'nav-shield-check', 'you', $everyone),
             $page('notification-settings.edit', 'desk.my_notifications', 'bell', 'nav-bell-ring', 'you', $everyone),

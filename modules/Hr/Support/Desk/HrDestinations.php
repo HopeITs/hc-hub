@@ -100,8 +100,9 @@ final class HrDestinations implements DestinationSource
             ['hr.assistant', 'assistant', 'info', 'nav-lightbulb', 'workspace', fn (User $user): bool => $staff($user) && app(HrAssistant::class)->isAvailable(), 'own' => true],
             ['hr.feedback.index', 'feedback', 'info', 'nav-message-circle-question-mark', 'workspace', fn (User $user): bool => $staff($user) || $user->can('viewAny', InAppFeedback::class)],
 
-            // HR's settings sit with the rest of the administration; the old HR log is opened from the Activity log.
-            ['hr.settings.index', 'settings', 'grid', 'nav-settings', 'administration', $can('project-basics.view')],
+            // HR's settings tables are cards of the one Settings place (hub-nav D21): no sidebar item of their own,
+            // folded under it. The old HR log is opened from the Activity log.
+            ['hr.settings.index', 'settings', 'grid', 'nav-settings', 'administration', $can('project-basics.view'), 'under' => 'organisation-settings.index'],
             ['hr.message-templates.index', 'message_templates', 'file', 'nav-message-circle-question-mark', 'administration', fn (User $user): bool => $user->can('viewAny', MessageTemplate::class)],
             // Professional access tracked outside the system: HR roles and the administrators.
             ['hr.entitlements.index', 'entitlements', 'check', 'nav-shield-check', 'administration', fn (User $user): bool => app(Entitlements::class)->canManageLibrary($user)],

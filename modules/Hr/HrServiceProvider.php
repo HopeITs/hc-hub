@@ -125,6 +125,7 @@ use Modules\Hr\Support\Search\MailListSearchSource;
 use Modules\Hr\Support\Search\PolicySearchSource;
 use Modules\Hr\Support\Search\PositionSearchSource;
 use Modules\Hr\Support\Search\RecruitmentRequestSearchSource;
+use Modules\Hr\Support\Settings\HrSettingCards;
 use Modules\Hr\Support\Timeline\ContractsTimelineSource;
 use Modules\Hr\Support\Timeline\EquipmentTimelineSource;
 use Modules\Hr\Support\Timeline\JourneysTimelineSource;
@@ -341,6 +342,7 @@ class HrServiceProvider extends ServiceProvider
     {
         $modules = $this->app->make(ModuleRegistry::class);
         $modules->addDestinations(HrDestinations::class);
+        $modules->addSettingCards(HrSettingCards::class);
         $modules->addDeskPanels(HrPanels::class);
         $modules->addDeskAgenda(DeskAgenda::class);
         $modules->addSubjectLinks(HrSubjectLinks::class);
