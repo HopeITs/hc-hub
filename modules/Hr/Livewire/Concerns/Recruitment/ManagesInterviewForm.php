@@ -118,11 +118,6 @@ trait ManagesInterviewForm
         $this->duration = (int) RecruitmentConfig::get('recruitment.interviews.default_duration_minutes', 60);
         $this->fillRequiredSeats($scheduling->requiredParticipantAssignments($this->viewer(), $application));
 
-        $date = request()->query('date');
-        if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 && $date >= now()->toDateString()) {
-            $this->startsAt = $date.'T09:00';
-        }
-
         if ($application->status === RecruitmentApplicationStatus::Finalist) {
             $this->fillObjective('final_interview');
         }

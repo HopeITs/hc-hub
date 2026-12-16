@@ -1284,6 +1284,7 @@ return [
             'edit_title' => 'Edit or reschedule interview',
             'details' => 'Interview details',
             'starts_at' => 'Starts at',
+            'calendar_time' => 'Interview time',
             'duration' => 'Duration',
             'meeting_url' => 'Meeting link',
             'meeting_url_hint' => 'Shown only to HR who manage this interview, to its participants, and to the candidate in their email.',
