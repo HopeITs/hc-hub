@@ -1163,6 +1163,30 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "a-hr-leave": {
+            "kind": "actions",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "a-hr-leave-for-employee": {
+            "kind": "actions",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "a-hr-employee": {
+            "kind": "actions",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "a-hr-news": {
+            "kind": "actions",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-waiting": {
             "kind": "buttons",
             "rows": 1,
@@ -22578,6 +22602,42 @@
                         "register": "admin.users.index",
                         "kind": "action"
                     },
+                    "a-hr-leave": {
+                        "id": "a-hr-leave",
+                        "title": "New leave",
+                        "description": "A button that opens the form for “New leave”.",
+                        "icon": "calendar-days",
+                        "size": "S",
+                        "register": "hr.leave.index",
+                        "kind": "action"
+                    },
+                    "a-hr-leave-for-employee": {
+                        "id": "a-hr-leave-for-employee",
+                        "title": "Leave for an employee",
+                        "description": "A button that opens the form for “Leave for an employee”.",
+                        "icon": "calendar",
+                        "size": "S",
+                        "register": "hr.leave.team",
+                        "kind": "action"
+                    },
+                    "a-hr-employee": {
+                        "id": "a-hr-employee",
+                        "title": "New employee",
+                        "description": "A button that opens the form for “New employee”.",
+                        "icon": "user-plus",
+                        "size": "S",
+                        "register": "hr.employees.index",
+                        "kind": "action"
+                    },
+                    "a-hr-news": {
+                        "id": "a-hr-news",
+                        "title": "New news post",
+                        "description": "A button that opens the form for “New news post”.",
+                        "icon": "newspaper",
+                        "size": "S",
+                        "register": "hr.news.create",
+                        "kind": "action"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -24162,6 +24222,42 @@
                     "icon": "user-plus",
                     "route": "admin.users.index",
                     "href": "{APP_URL}/admin/users?quick=create"
+                },
+                "a-hr-leave": {
+                    "id": "a-hr-leave",
+                    "key": "hr-leave",
+                    "kind": "action",
+                    "label": "New leave",
+                    "icon": "calendar-days",
+                    "route": "hr.leave.index",
+                    "href": "{APP_URL}/hr/leaves?quick=create"
+                },
+                "a-hr-leave-for-employee": {
+                    "id": "a-hr-leave-for-employee",
+                    "key": "hr-leave-for-employee",
+                    "kind": "action",
+                    "label": "Leave for an employee",
+                    "icon": "calendar",
+                    "route": "hr.leave.team",
+                    "href": "{APP_URL}/hr/leaves/team?quick=create"
+                },
+                "a-hr-employee": {
+                    "id": "a-hr-employee",
+                    "key": "hr-employee",
+                    "kind": "action",
+                    "label": "New employee",
+                    "icon": "user-plus",
+                    "route": "hr.employees.index",
+                    "href": "{APP_URL}/hr/employees?quick=create"
+                },
+                "a-hr-news": {
+                    "id": "a-hr-news",
+                    "key": "hr-news",
+                    "kind": "action",
+                    "label": "New news post",
+                    "icon": "newspaper",
+                    "route": "hr.news.create",
+                    "href": "{APP_URL}/hr/news/create"
                 },
                 "g-waiting": {
                     "id": "g-waiting",
