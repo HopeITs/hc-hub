@@ -43,5 +43,6 @@ final class SampleServiceProvider extends ServiceProvider
         $modules->addSchedule(SampleSchedule::class);
         $modules->addMetrics(SampleMetrics::class);
         $modules->addQuickActions(SampleQuickActions::class);
+        $modules->addReportCards(SampleReportCards::class);
     }
 }

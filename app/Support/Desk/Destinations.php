@@ -6,6 +6,7 @@ namespace App\Support\Desk;
 
 use App\Support\Modules\Contracts\DestinationSource;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Reports\ReportCatalog;
 use Closure;
 use Illuminate\Support\Str;
 use Modules\Core\Models\User;
@@ -402,6 +403,8 @@ final class Destinations
             $page('dashboard', 'desk.your_desk', 'grid', 'nav-layout-dashboard', 'overview', $everyone),
             $page('waiting.index', 'titles.waiting', 'flag', 'nav-inbox', 'overview', $everyone),
             $page('reviews.index', 'common.my_reviews', 'file', 'nav-file-check', 'overview', $this->hasReviews(...)),
+            // The reports place: listed only for someone with a card, administrators included (a card's rule is its page's own).
+            $page('system-reports.index', 'reports_hub.title', 'chart', 'nav-file-chart-column', 'overview', fn (User $user): bool => app(ReportCatalog::class)->for($user) !== [], bindsAdministrators: true),
 
             $page('strategies.index', 'common.strategies', 'chart', 'nav-lightbulb', 'strategy_planning', $can('strategies.view'), 'strategies'),
             $page('programs.index', 'common.programs', 'folder', 'nav-layers', 'strategy_planning', $can('programs.view'), 'programs'),
@@ -432,7 +435,7 @@ final class Destinations
 
             $page('admin.users.index', 'navigation.user_directory', 'users', 'nav-users', 'administration', fn (User $user): bool => $user->can('viewAny', User::class), 'access-management'),
             $page('activity.index', 'navigation.activity_log', 'undo', 'nav-file-clock', 'administration', $can('open-activity-log')),
-            $page('admin.cities.index', 'common.cities', 'map', 'nav-map-pin', 'administration', $can('cities.view')),
+            $page('admin.cities.index', 'common.cities', 'map', 'nav-map-pin', 'administration', $can('open-cities')),
             $page('admin.sectors.index', 'navigation.sectors', 'grid', 'nav-tags', 'administration', $can('sectors.view')),
             $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), bindsAdministrators: true),
             $page('admin.evidence-types.index', 'navigation.evidence_types', 'file', 'nav-paperclip', 'administration', $can('evidence-types.manage')),

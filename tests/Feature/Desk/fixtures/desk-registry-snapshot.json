@@ -25,6 +25,14 @@
             "module": null
         },
         {
+            "route": "system-reports.index",
+            "label": "Reports",
+            "icon": "chart",
+            "hero": "nav-file-chart-column",
+            "group": "overview",
+            "module": null
+        },
+        {
             "route": "strategies.index",
             "label": "Strategies",
             "icon": "chart",
@@ -944,6 +952,12 @@
             "rows": 4,
             "min_rows": 2,
             "icon": "check"
+        },
+        "hr-request-leave": {
+            "kind": "people",
+            "rows": 4,
+            "min_rows": 2,
+            "icon": "cal"
         },
         "media-waiting": {
             "kind": "work",
@@ -2729,6 +2743,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     },
                     "media-workload": {
@@ -4565,6 +4584,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -6464,6 +6488,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -8432,6 +8461,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     },
                     "media-workload": {
@@ -10563,6 +10597,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     },
                     "media-workload": {
@@ -12777,6 +12816,11 @@
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
+                        "reason": "Your role does not include this card."
+                    },
                     "media-workload": {
                         "id": "media-workload",
                         "title": "Media team workload",
@@ -14923,6 +14967,11 @@
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
+                        "reason": "Your role does not include this card."
+                    },
                     "media-workload": {
                         "id": "media-workload",
                         "title": "Media team workload",
@@ -17023,6 +17072,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     },
                     "media-workload": {
@@ -19492,6 +19546,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     }
                 },
@@ -22226,6 +22285,15 @@
                         "icon": "check",
                         "size": "M",
                         "register": null,
+                        "kind": "panel"
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
+                        "description": "Pick a leave type and the dates, then finish the request in the leave form.",
+                        "icon": "cal",
+                        "size": "M",
+                        "register": "hr.leave.index",
                         "kind": "panel"
                     },
                     "media-waiting": {
@@ -25128,6 +25196,14 @@
                             "module": null
                         },
                         {
+                            "route": "admin.cities.index",
+                            "label": "Cities",
+                            "icon": "map",
+                            "hero": "nav-map-pin",
+                            "group": "administration",
+                            "module": null
+                        },
+                        {
                             "route": "hr.settings.index",
                             "label": "HR settings",
                             "icon": "grid",
@@ -25191,6 +25267,14 @@
                     "label": "Activity Log",
                     "icon": "undo",
                     "hero": "nav-file-clock",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "admin.cities.index",
+                    "label": "Cities",
+                    "icon": "map",
+                    "hero": "nav-map-pin",
                     "group": "administration",
                     "module": null
                 },
@@ -25512,6 +25596,7 @@
                 "waiting.index",
                 "notifications.index",
                 "activity.index",
+                "admin.cities.index",
                 "security.edit",
                 "notification-settings.edit",
                 "hr.employees.index",
@@ -25806,6 +25891,15 @@
                         "register": "activity.index",
                         "kind": "card"
                     },
+                    "p-admin-cities": {
+                        "id": "p-admin-cities",
+                        "title": "Cities",
+                        "description": "Where the work happens, busiest city first.",
+                        "icon": "map",
+                        "size": "L",
+                        "register": "admin.cities.index",
+                        "kind": "card"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -25831,6 +25925,15 @@
                         "icon": "nav-file-clock",
                         "size": "S",
                         "register": "activity.index",
+                        "kind": "page"
+                    },
+                    "g-admin-cities": {
+                        "id": "g-admin-cities",
+                        "title": "Cities",
+                        "description": "A button that opens Cities.",
+                        "icon": "nav-map-pin",
+                        "size": "S",
+                        "register": "admin.cities.index",
                         "kind": "page"
                     },
                     "g-security-edit": {
@@ -26276,6 +26379,11 @@
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
+                        "reason": "Your role does not include this card."
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -26454,6 +26562,7 @@
                     "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
+                    "admin.cities.index": "p-admin-cities",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
                     "hr.employees.index": "g-hr-employees",
@@ -26716,6 +26825,15 @@
                     "icon": "nav-file-clock",
                     "route": "activity.index",
                     "href": "{APP_URL}/activity"
+                },
+                "g-admin-cities": {
+                    "id": "g-admin-cities",
+                    "key": "admin-cities",
+                    "kind": "page",
+                    "label": "Cities",
+                    "icon": "nav-map-pin",
+                    "route": "admin.cities.index",
+                    "href": "{APP_URL}/admin/cities"
                 },
                 "g-security-edit": {
                     "id": "g-security-edit",
@@ -27632,6 +27750,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     },
                     "media-waiting": {
@@ -28574,6 +28697,11 @@
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
+                        "reason": "Your role does not include this card."
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -29466,6 +29594,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     },
                     "media-waiting": {
@@ -30534,6 +30667,11 @@
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
+                        "reason": "Your role does not include this card."
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -31514,6 +31652,11 @@
                         "title": "Next board meeting",
                         "reason": "Your role does not include this card."
                     },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
+                        "reason": "Your role does not include this card."
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -32281,6 +32424,11 @@
                     "hr-board-meeting": {
                         "id": "hr-board-meeting",
                         "title": "Next board meeting",
+                        "reason": "Your role does not include this card."
+                    },
+                    "hr-request-leave": {
+                        "id": "hr-request-leave",
+                        "title": "Request leave",
                         "reason": "Your role does not include this card."
                     },
                     "media-waiting": {

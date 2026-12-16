@@ -14,12 +14,14 @@ use App\Support\Modules\Contracts\HandoverSource;
 use App\Support\Modules\Contracts\MetricSource;
 use App\Support\Modules\Contracts\PickerScopeSource;
 use App\Support\Modules\Contracts\QuickActionSource;
+use App\Support\Modules\Contracts\ReportCardSource;
 use App\Support\Modules\Contracts\ScheduleSource;
 use App\Support\Modules\Contracts\SearchSource;
 use App\Support\Modules\Contracts\SubjectLinkSource;
 use App\Support\Modules\Contracts\TimelineSource;
 use App\Support\Modules\Contracts\WorkItemSource;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Reports\ReportCatalog;
 use App\Support\Timeline\EmployeeTimeline;
 use Illuminate\Console\Scheduling\Schedule;
 use Livewire\Livewire;
@@ -35,6 +37,7 @@ use Tests\Fixtures\Modules\Sample\SampleMetrics;
 use Tests\Fixtures\Modules\Sample\SamplePanels;
 use Tests\Fixtures\Modules\Sample\SamplePickerScopes;
 use Tests\Fixtures\Modules\Sample\SampleQuickActions;
+use Tests\Fixtures\Modules\Sample\SampleReportCards;
 use Tests\Fixtures\Modules\Sample\SampleSchedule;
 use Tests\Fixtures\Modules\Sample\SampleSearch;
 use Tests\Fixtures\Modules\Sample\SampleServiceProvider;
@@ -74,6 +77,7 @@ function sampleModuleCoverage(): array
         MetricSource::class => ['metricSources', SampleMetrics::class],
         PickerScopeSource::class => ['pickerScopeSourceFor', SamplePickerScopes::class],
         QuickActionSource::class => ['quickActionSources', SampleQuickActions::class],
+        ReportCardSource::class => ['reportCardSources', SampleReportCards::class],
         ScheduleSource::class => ['scheduleSources', SampleSchedule::class],
         SearchSource::class => ['searchSources', SampleSearch::class],
         SubjectLinkSource::class => ['subjectLinkSourceFor', SampleSubjectLinks::class],
@@ -133,6 +137,12 @@ test('the sidebar and Ask offer the module page to someone the module lets in', 
         ->and($destinations->find('sample.index'))->toMatchArray(['route' => 'sample.index', 'group' => 'workspace', 'label' => 'Sample module'])
         ->and(array_column(collect($destinations->sidebarFor($this->viewer))->firstWhere('group', 'workspace')['items'], 'route'))
         ->toContain('sample.index');
+});
+
+test('the reports place lists the module card for someone the module lets in, and links it from the sidebar', function () {
+    expect(app(ReportCatalog::class)->for($this->viewer))->toBe([
+        ['key' => 'sample-report', 'route' => 'sample.index', 'title' => 'Sample report', 'lead' => 'What the sample module counts.', 'icon' => 'nav-chart-line', 'heading' => 'Sample module'],
+    ])->and(app(Destinations::class)->allows($this->viewer, 'system-reports.index'))->toBeTrue();
 });
 
 test('the Desk draws the module panel with the module component and offers it to the viewer', function () {

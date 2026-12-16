@@ -40,7 +40,8 @@ use Modules\Hr\Support\Desk\Cards\WhoIsOutCard;
  * App\Support\Desk\Panels reads definitions() into its own catalogue, so an
  * HR card is placed, sized and removed like any other panel.
  * Ids are "hr-<key>"; every card but the notes is drawn by one component
- * (hr::desk.card) from its HrCard class, the notes by hr::desk.notes.
+ * (hr::desk.card) from its HrCard class, the notes by hr::desk.notes and
+ * "Request leave" by hr::desk.request-leave.
  * Texts are hr_desk.cards.<key>.{title,description,tagline,empty,locked}.
  */
 final class HrPanels implements DeskPanelSource
@@ -51,6 +52,12 @@ final class HrPanels implements DeskPanelSource
      * The personal notes card: a component of its own (it writes).
      */
     public const string Notes = 'hr-notes';
+
+    /**
+     * The "Request leave" card (D16): a component of its own (a small form
+     * that only builds a link to the leave form).
+     */
+    public const string RequestLeave = 'hr-request-leave';
 
     /**
      * @var list<class-string<HrCard>>
@@ -159,7 +166,11 @@ final class HrPanels implements DeskPanelSource
      */
     public static function componentFor(string $id): string
     {
-        return $id === self::Notes ? 'hr::desk.notes' : 'hr::desk.card';
+        return match ($id) {
+            self::Notes => 'hr::desk.notes',
+            self::RequestLeave => 'hr::desk.request-leave',
+            default => 'hr::desk.card',
+        };
     }
 
     public function owns(string $id): bool
@@ -207,6 +218,7 @@ final class HrPanels implements DeskPanelSource
         }
 
         $definitions[self::Notes] = $this->definition('notes', 'check', 'M', 4, null, fn (User $user): bool => true);
+        $definitions[self::RequestLeave] = $this->definition('request-leave', 'cal', 'M', 4, 'hr.leave.index', RequestLeave::allows(...));
 
         return $definitions;
     }
