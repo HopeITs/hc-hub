@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Activity;
+use App\Models\Permission;
+use App\Support\ActivityReport;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -74,4 +76,38 @@ test('dry run reports unmapped references without writing and a real run keeps t
             'legacy_subject_id' => 12,
         ])
         ->and($activity->changes)->not->toHaveKey('password');
+});
+
+test('the legacy archive redirects to HR activity and imported entries are visible to full log readers only', function () {
+    $actor = User::factory()->role('Super Admin')->create();
+    $previousTotal = (new ActivityReport)->build()['total'];
+
+    DB::table('hr_activity_log')->insert([
+        'description' => 'Legacy roster updated',
+        'event' => 'updated',
+        'causer_type' => 'App\Models\User',
+        'causer_id' => 999999,
+        'properties' => json_encode(['causer_name' => 'Former colleague', 'attributes' => ['notes' => ['assignment' => ['regular']]]]),
+        'created_at' => now()->toDateTimeString(),
+    ]);
+
+    $this->artisan('hub:merge-hr-activity')->assertSuccessful();
+
+    expect((new ActivityReport)->build()['total'])->toBe($previousTotal + 1);
+    $this->actingAs($actor)->get(route('hr.activity.index'))
+        ->assertStatus(301)
+        ->assertRedirect(route('activity.index', ['module' => 'hr']));
+    $this->get(route('activity.index', ['module' => 'hr']))
+        ->assertOk()
+        ->assertSee('HR (legacy)')
+        ->assertSee('Former colleague')
+        ->assertSee('Legacy roster updated')
+        ->assertDontSee('data-activity-hr-archive', false);
+
+    $mediaReader = User::factory()->create();
+    $mediaReader->givePermissionTo(Permission::findOrCreate('media-requests.view-log', 'web'));
+    $this->actingAs($mediaReader)->get(route('hr.activity.index'))->assertForbidden();
+    $this->get(route('activity.index', ['module' => 'hr']))
+        ->assertOk()
+        ->assertDontSee('Legacy roster updated');
 });
