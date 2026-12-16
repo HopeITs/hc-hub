@@ -6,9 +6,14 @@ namespace Modules\Inventory;
 
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
 use App\Support\Modules\ModuleRegistry;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\Hr\Models\Employee;
+use Modules\Inventory\Models\Asset;
+use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
 
 /**
@@ -16,13 +21,22 @@ use Modules\Inventory\Support\Desk\InventoryDestinations;
  * them and what state they are in.
  *
  * Pages are Livewire SFCs in the `inventory::` namespace. Every file in
- * routes/ is one area and is loaded inside the auth + 2FA group.
+ * routes/ is one area and is loaded inside the auth + 2FA group. Policies for
+ * Modules\Inventory\Models\* are found by Laravel's own guess
+ * (Modules\Inventory\Policies\{Model}Policy), as in Hr.
  */
 class InventoryServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->scoped(AssetAccess::class);
+    }
+
     public function boot(): void
     {
         $this->registerResources();
+        $this->registerMorphKeys();
+        $this->registerCoreBridge();
         $this->registerDesk();
 
         if (! $this->app->routesAreCached()) {
@@ -38,6 +52,26 @@ class InventoryServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'inventory');
         Livewire::addNamespace('inventory', viewPath: __DIR__.'/resources/views/pages');
+    }
+
+    /**
+     * The module's keys in the (enforced) morph map, beside the ones the app
+     * and Hr list: activity records its subject by this alias.
+     */
+    private function registerMorphKeys(): void
+    {
+        Relation::morphMap([
+            'inventory_asset' => Asset::class,
+        ]);
+    }
+
+    /**
+     * Inventory's side of the Hr models (contracts §3), so Hr does not
+     * depend on Inventory. `inventoryCustodies` arrives with I07.
+     */
+    private function registerCoreBridge(): void
+    {
+        Employee::resolveRelationUsing('inventoryAssets', fn (Employee $employee): HasMany => $employee->hasMany(Asset::class, 'employee_id'));
     }
 
     /**
