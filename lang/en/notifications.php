@@ -244,6 +244,7 @@ return [
         'hr-positions' => 'HR: positions',
         'board' => 'Board meetings',
         'media-requests' => 'Media requests',
+        'inventory' => 'Inventory',
         'system' => 'System',
     ],
 
@@ -997,6 +998,12 @@ return [
             'deleted' => ['title' => 'Leave request deleted', 'body' => ':actor deleted a leave request of :subject'],
             'approved' => ['title' => 'Leave approved', 'body' => ':actor approved the leave request of :subject'],
             'rejected' => ['title' => 'Leave rejected', 'body' => ':actor rejected the leave request of :subject'],
+        ],
+        'inventory_asset' => [
+            'created' => ':actor registered the asset “:subject”',
+            'updated' => ':actor updated the asset “:subject”',
+            'status_changed' => ':actor changed the status of the asset “:subject”',
+            'deleted' => ':actor deleted the asset “:subject”',
         ],
         'media_request' => [
             'created' => ':actor created the media request “:subject”',

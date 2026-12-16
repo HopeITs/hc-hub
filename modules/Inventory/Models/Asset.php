@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Inventory\Models;
 
 use App\Concerns\RecordsActivity;
+use App\Models\Media;
+use App\Notifications\EmployeeRecipients;
 use App\Notifications\TracksActivity;
 use App\Support\Like;
 use Carbon\CarbonImmutable;
@@ -18,6 +20,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
@@ -85,6 +88,30 @@ class Asset extends Model implements TracksActivity
 
     use RecordsActivity;
     use SoftDeletes;
+
+    /**
+     * The currencies a purchase price may be recorded in.
+     *
+     * @var list<string>
+     */
+    public const array CURRENCIES = ['USD', 'SYP', 'EUR'];
+
+    /**
+     * The changed fields the activity log names in both languages, by the
+     * kind of value they hold: an enum's label, or a record's name.
+     *
+     * @var array<string, string>
+     */
+    private const array ActivityNamedFields = [
+        'status' => 'asset_status',
+        'condition' => 'asset_condition',
+        'holder_type' => 'holder_type',
+        'category_id' => 'category',
+        'program_id' => 'program',
+        'city_id' => 'city',
+        'center_id' => 'center',
+        'department_id' => 'department',
+    ];
 
     protected $table = 'inventory_assets';
 
@@ -252,6 +279,16 @@ class Asset extends Model implements TracksActivity
     }
 
     /**
+     * Photos and documents (the invoice) stored for this asset, oldest first.
+     *
+     * @return MorphMany<Media, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable')->oldest('id');
+    }
+
+    /**
      * The user who last confirmed the asset is where the register says.
      *
      * @return BelongsTo<User, $this>
@@ -361,6 +398,90 @@ class Asset extends Model implements TracksActivity
     public function activityEvents(): array
     {
         return ['status' => 'status_changed'];
+    }
+
+    /**
+     * The changed enum and foreign-key fields by name in both languages, so
+     * the timeline reads "Poor" or a city's name instead of a key or an id
+     * in either interface language. The recorder spreads these properties
+     * after the employee names it adds itself, so a `names` key here would
+     * replace them: the employee names are added here too.
+     *
+     * @return array<string, mixed>
+     */
+    protected function activityProperties(string $event): array
+    {
+        $changes = $this->getChanges();
+        $names = [];
+
+        foreach (self::ActivityNamedFields as $field => $kind) {
+            if (array_key_exists($field, $changes)) {
+                $names[$field] = [
+                    $this->activityNameOf($kind, $this->getRawOriginal($field)),
+                    $this->activityNameOf($kind, $this->getAttributes()[$field] ?? null),
+                ];
+            }
+        }
+
+        $employeeFields = array_values(array_intersect($this->activityEmployeeFields(), array_keys($changes)));
+
+        if ($employeeFields !== []) {
+            $ids = [];
+
+            foreach ($employeeFields as $field) {
+                $ids[] = (int) $this->getRawOriginal($field);
+                $ids[] = (int) ($this->getAttributes()[$field] ?? 0);
+            }
+
+            $employees = app(EmployeeRecipients::class)->names($ids);
+
+            foreach ($employeeFields as $field) {
+                $names[$field] = [
+                    $employees[(int) $this->getRawOriginal($field)] ?? null,
+                    $employees[(int) ($this->getAttributes()[$field] ?? 0)] ?? null,
+                ];
+            }
+        }
+
+        return $names === [] ? [] : ['names' => $names];
+    }
+
+    /**
+     * One side of a change in both languages: an enum label, or a record's
+     * name; null when there is no value or the record is gone.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    private function activityNameOf(string $kind, mixed $value): ?array
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $enum = fn (string $value): array => [
+            'en' => (string) __('enums.inventory.'.$kind.'.'.$value, [], 'en'),
+            'ar' => (string) __('enums.inventory.'.$kind.'.'.$value, [], 'ar'),
+        ];
+
+        if (in_array($kind, ['asset_status', 'asset_condition', 'holder_type'], true)) {
+            return $enum((string) $value);
+        }
+
+        $id = (int) $value;
+
+        if (in_array($kind, ['department', 'program'], true)) {
+            $name = $kind === 'department' ? Department::nameOf($id) : Program::nameOf($id);
+
+            return $name === '' ? null : ['en' => $name, 'ar' => $name];
+        }
+
+        $record = match ($kind) {
+            'category' => Category::query()->whereKey($id)->first(['name_en', 'name_ar']),
+            'city' => City::query()->whereKey($id)->first(['name_en', 'name_ar']),
+            default => Center::query()->whereKey($id)->first(['name_en', 'name_ar']),
+        };
+
+        return $record === null ? null : ['en' => (string) $record->name_en, 'ar' => (string) $record->name_ar];
     }
 
     /**

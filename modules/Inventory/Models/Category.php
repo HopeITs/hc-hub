@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Models;
 
+use App\Enums\Locale;
 use Carbon\CarbonImmutable;
 use Database\Factories\Inventory\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Inventory\Enums\CategoryGroup;
@@ -20,6 +22,7 @@ use Modules\Inventory\Enums\CategoryGroup;
  * @property int $id
  * @property string $name_en
  * @property string $name_ar
+ * @property-read string $name the name in the interface language
  * @property string $slug
  * @property CategoryGroup $group
  * @property bool $requires_serial
@@ -64,5 +67,17 @@ class Category extends Model
             'is_active' => 'boolean',
             'sort' => 'integer',
         ];
+    }
+
+    /**
+     * The name in the interface language (Arabic when it has one).
+     *
+     * @return Attribute<string, never>
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn (): string => Locale::current() === Locale::Arabic && trim($this->name_ar) !== ''
+            ? trim($this->name_ar)
+            : trim($this->name_en));
     }
 }

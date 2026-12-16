@@ -244,6 +244,7 @@ return [
         'hr-positions' => 'الموارد البشرية: المناصب',
         'board' => 'اجتماعات البورد',
         'media-requests' => 'طلبات الميديا',
+        'inventory' => 'المخزون',
         'system' => 'النظام',
     ],
 
@@ -997,6 +998,12 @@ return [
             'deleted' => ['title' => 'حذف طلب إجازة', 'body' => 'حذف :actor طلب إجازة لـ :subject'],
             'approved' => ['title' => 'الموافقة على إجازة', 'body' => 'وافق :actor على طلب إجازة :subject'],
             'rejected' => ['title' => 'رفض إجازة', 'body' => 'رفض :actor طلب إجازة :subject'],
+        ],
+        'inventory_asset' => [
+            'created' => 'سجّل :actor الأصل «:subject»',
+            'updated' => 'عدّل :actor الأصل «:subject»',
+            'status_changed' => 'غيّر :actor حالة الأصل «:subject»',
+            'deleted' => 'حذف :actor الأصل «:subject»',
         ],
         'media_request' => [
             'created' => 'أنشأ :actor طلب الميديا «:subject»',

@@ -679,6 +679,14 @@
             "hero": "nav-tags",
             "group": "workspace",
             "module": null
+        },
+        {
+            "route": "inventory.assets.index",
+            "label": "Asset register",
+            "icon": "grid",
+            "hero": "nav-layers",
+            "group": "workspace",
+            "module": null
         }
     ],
     "page_cards": [
@@ -1666,6 +1674,12 @@
             "icon": "grid"
         },
         "g-inventory-overview": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-inventory-assets": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -18728,6 +18742,14 @@
                             "hero": "nav-tags",
                             "group": "workspace",
                             "module": null
+                        },
+                        {
+                            "route": "inventory.assets.index",
+                            "label": "Asset register",
+                            "icon": "grid",
+                            "hero": "nav-layers",
+                            "group": "workspace",
+                            "module": null
                         }
                     ]
                 },
@@ -19271,6 +19293,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.assets.index",
+                    "label": "Asset register",
+                    "icon": "grid",
+                    "hero": "nav-layers",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -19318,7 +19348,8 @@
                 "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.assets.index"
             ],
             "panels": {
                 "available": {
@@ -20212,6 +20243,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-assets": {
+                        "id": "g-inventory-assets",
+                        "title": "Asset register",
+                        "description": "A button that opens Asset register.",
+                        "icon": "nav-layers",
+                        "size": "S",
+                        "register": "inventory.assets.index",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -20490,7 +20530,8 @@
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.assets.index": "g-inventory-assets"
                 },
                 "ready": [
                     {
@@ -21399,6 +21440,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-assets": {
+                    "id": "g-inventory-assets",
+                    "key": "inventory-assets",
+                    "kind": "page",
+                    "label": "Asset register",
+                    "icon": "nav-layers",
+                    "route": "inventory.assets.index",
+                    "href": "{APP_URL}/inventory/assets"
                 }
             }
         },
@@ -21589,6 +21639,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.assets.index",
+                            "label": "Asset register",
+                            "icon": "grid",
+                            "hero": "nav-layers",
                             "group": "workspace",
                             "module": null
                         }
@@ -22564,6 +22622,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.assets.index",
+                    "label": "Asset register",
+                    "icon": "grid",
+                    "hero": "nav-layers",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -22647,7 +22713,8 @@
                 "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.assets.index"
             ],
             "panels": {
                 "available": {
@@ -24108,6 +24175,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-assets": {
+                        "id": "g-inventory-assets",
+                        "title": "Asset register",
+                        "description": "A button that opens Asset register.",
+                        "icon": "nav-layers",
+                        "size": "S",
+                        "register": "inventory.assets.index",
+                        "kind": "page"
                     }
                 },
                 "locked": [],
@@ -24403,7 +24479,8 @@
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.assets.index": "g-inventory-assets"
                 },
                 "ready": [
                     {
@@ -25759,6 +25836,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-assets": {
+                    "id": "g-inventory-assets",
+                    "key": "inventory-assets",
+                    "kind": "page",
+                    "label": "Asset register",
+                    "icon": "nav-layers",
+                    "route": "inventory.assets.index",
+                    "href": "{APP_URL}/inventory/assets"
                 }
             }
         },
