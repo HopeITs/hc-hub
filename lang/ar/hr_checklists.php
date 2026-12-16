@@ -11,6 +11,7 @@ return [
         'returns' => 'بانتظار الاستلام',
         'done' => 'الطلبات المنجزة',
     ],
+    'tab_pending_count' => ':count بالانتظار',
     'status' => [
         'on_hold' => 'قيد الانتظار',
         'delivered' => 'تم التسليم',

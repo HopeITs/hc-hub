@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -20,6 +21,8 @@ use Modules\Hr\Support\Checklists\ChecklistWorkflow;
  * (checklists.manage). The route name picks the list; the route and mount()
  * both check that list's permission. Confirming a hand-over or a return goes
  * through ChecklistWorkflow, which re-scopes the id to the signed-in employee.
+ * The "to deliver" and "to return" tabs carry their pending counts on every
+ * list (D12), counted by the lists' own queries.
  */
 new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extends Component {
     use ReadsChecklistLists;
@@ -88,7 +91,7 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
 
         app(ChecklistWorkflow::class)->markDelivered($checklistId, $employeeId, $this->noteFor($checklistId));
 
-        unset($this->notes[$checklistId], $this->pendingDelivers);
+        unset($this->notes[$checklistId], $this->pendingDelivers, $this->pendingDeliversCount);
         $this->dispatch('hr-checklist-counts-changed');
 
         Flux::toast(variant: 'success', text: __('hr_checklists.marked_delivered'));
@@ -103,10 +106,19 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
 
         app(ChecklistWorkflow::class)->markReceived($checklistId, $employeeId, $this->noteFor($checklistId));
 
-        unset($this->notes[$checklistId], $this->pendingReturns);
+        unset($this->notes[$checklistId], $this->pendingReturns, $this->pendingReturnsCount);
         $this->dispatch('hr-checklist-counts-changed');
 
         Flux::toast(variant: 'success', text: __('hr_checklists.marked_received'));
+    }
+
+    /**
+     * Another checklist screen changed a hand-over: forget the cached counts.
+     */
+    #[On('hr-checklist-counts-changed')]
+    public function refreshCounts(): void
+    {
+        unset($this->pendingDelivers, $this->pendingReturns, $this->pendingDeliversCount, $this->pendingReturnsCount);
     }
 
     private function authorizeList(): void
@@ -146,14 +158,22 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
 
     foreach ($this::LISTS as $key => [$routeName, $ability]) {
         if ($user->can($ability, \Modules\Hr\Models\Checklist::class)) {
-            $tabs[$key] = ['route' => $routeName, 'label' => __('hr_checklists.lists.'.$key)];
+            $tabs[$key] = [
+                'route' => $routeName,
+                'label' => __('hr_checklists.lists.'.$key),
+                'count' => match ($key) {
+                    'delivers' => $this->pendingDeliversCount,
+                    'returns' => $this->pendingReturnsCount,
+                    default => 0,
+                },
+            ];
         }
     }
 
     $count = match ($list) {
         'mine' => $this->myItems->count(),
-        'delivers' => $this->pendingDelivers->count(),
-        'returns' => $this->pendingReturns->count(),
+        'delivers' => $this->pendingDeliversCount,
+        'returns' => $this->pendingReturnsCount,
         default => $this->doneRequests->total(),
     };
 
@@ -201,7 +221,13 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
                         'border-primary text-secondary-dark dark:text-ink' => $key === $list,
                         'border-transparent text-secondary-medium hover:text-secondary-dark dark:text-ink-muted dark:hover:text-ink' => $key !== $list,
                     ])
-                >{{ $tab['label'] }}</a>
+                >
+                    {{ $tab['label'] }}
+                    @if ($tab['count'] > 0)
+                        <span class="inline-flex min-w-5 items-center justify-center rounded-md border border-secondary-light px-1 text-xs font-semibold tabular-nums dark:border-line" data-test="checklist-tab-count-{{ $key }}" aria-hidden="true">{{ $tab['count'] }}</span>
+                        <span class="sr-only">{{ trans_choice('hr_checklists.tab_pending_count', $tab['count'], ['count' => $tab['count']]) }}</span>
+                    @endif
+                </a>
             @endforeach
         </nav>
     @endif
