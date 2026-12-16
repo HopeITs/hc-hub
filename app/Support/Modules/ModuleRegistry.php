@@ -16,6 +16,7 @@ use App\Support\Modules\Contracts\PickerScopeSource;
 use App\Support\Modules\Contracts\ReportCardSource;
 use App\Support\Modules\Contracts\ScheduleSource;
 use App\Support\Modules\Contracts\SearchSource;
+use App\Support\Modules\Contracts\SettingCardSource;
 use App\Support\Modules\Contracts\SubjectLinkSource;
 use App\Support\Modules\Contracts\TimelineSource;
 use App\Support\Modules\Contracts\WorkItemSource;
@@ -182,6 +183,31 @@ final class ModuleRegistry
     public function reportCardSources(): array
     {
         return array_map(fn (string $source): ReportCardSource => app($source), $this->reportCards);
+    }
+
+    /**
+     * @var list<class-string<SettingCardSource>>
+     */
+    private array $settingCards = [];
+
+    /**
+     * @param  class-string<SettingCardSource>  $source
+     */
+    public function addSettingCards(string $source): void
+    {
+        if (! in_array($source, $this->settingCards, true)) {
+            $this->settingCards[] = $source;
+        }
+    }
+
+    /**
+     * The modules' cards for the Settings place (App\Support\Settings\SettingCatalog), in registration order.
+     *
+     * @return list<SettingCardSource>
+     */
+    public function settingCardSources(): array
+    {
+        return array_map(fn (string $source): SettingCardSource => app($source), $this->settingCards);
     }
 
     /**

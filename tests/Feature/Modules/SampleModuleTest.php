@@ -16,11 +16,13 @@ use App\Support\Modules\Contracts\PickerScopeSource;
 use App\Support\Modules\Contracts\ReportCardSource;
 use App\Support\Modules\Contracts\ScheduleSource;
 use App\Support\Modules\Contracts\SearchSource;
+use App\Support\Modules\Contracts\SettingCardSource;
 use App\Support\Modules\Contracts\SubjectLinkSource;
 use App\Support\Modules\Contracts\TimelineSource;
 use App\Support\Modules\Contracts\WorkItemSource;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Reports\ReportCatalog;
+use App\Support\Settings\SettingCatalog;
 use App\Support\Timeline\EmployeeTimeline;
 use Illuminate\Console\Scheduling\Schedule;
 use Livewire\Livewire;
@@ -39,6 +41,7 @@ use Tests\Fixtures\Modules\Sample\SampleReportCards;
 use Tests\Fixtures\Modules\Sample\SampleSchedule;
 use Tests\Fixtures\Modules\Sample\SampleSearch;
 use Tests\Fixtures\Modules\Sample\SampleServiceProvider;
+use Tests\Fixtures\Modules\Sample\SampleSettingCards;
 use Tests\Fixtures\Modules\Sample\SampleSubjectLinks;
 use Tests\Fixtures\Modules\Sample\SampleTimeline;
 use Tests\Fixtures\Modules\Sample\SampleWorkItems;
@@ -76,6 +79,7 @@ function sampleModuleCoverage(): array
         PickerScopeSource::class => ['pickerScopeSourceFor', SamplePickerScopes::class],
         ReportCardSource::class => ['reportCardSources', SampleReportCards::class],
         ScheduleSource::class => ['scheduleSources', SampleSchedule::class],
+        SettingCardSource::class => ['settingCardSources', SampleSettingCards::class],
         SearchSource::class => ['searchSources', SampleSearch::class],
         SubjectLinkSource::class => ['subjectLinkSourceFor', SampleSubjectLinks::class],
         TimelineSource::class => ['timelineSources', SampleTimeline::class],
@@ -140,6 +144,12 @@ test('the reports place lists the module card for someone the module lets in, an
     expect(app(ReportCatalog::class)->for($this->viewer))->toBe([
         ['key' => 'sample-report', 'route' => 'sample.index', 'title' => 'Sample report', 'lead' => 'What the sample module counts.', 'icon' => 'nav-chart-line', 'heading' => 'Sample module'],
     ])->and(app(Destinations::class)->allows($this->viewer, 'system-reports.index'))->toBeTrue();
+});
+
+test('the Settings place lists the module card for someone the module lets in, and links it from the sidebar', function () {
+    expect(app(SettingCatalog::class)->for($this->viewer))->toBe([
+        ['key' => 'sample-setting', 'route' => 'sample.index', 'parameters' => [], 'title' => 'Sample setting', 'lead' => 'What the sample module lets you set.', 'icon' => 'nav-settings', 'heading' => 'Sample module'],
+    ])->and(app(Destinations::class)->allows($this->viewer, 'organisation-settings.index'))->toBeTrue();
 });
 
 test('the Desk draws the module panel with the module component and offers it to the viewer', function () {

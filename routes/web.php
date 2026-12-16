@@ -59,6 +59,10 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
     // The reports place (hub navigation D3-D5). Not "reports.index": that name folds pages under the Report Tracker.
     Route::livewire('reports', 'pages::reports.index')->name('system-reports.index');
 
+    // The one Settings place (hub navigation D21): every module's organisation settings as cards.
+    // /settings itself stays the personal security page.
+    Route::livewire('settings/organisation', 'pages::settings.organisation')->name('organisation-settings.index');
+
     Route::redirect('admin/notification-settings', '/notifications-settings#organization-rules', 301);
 
     Route::livewire('activity', 'pages::activity.index')

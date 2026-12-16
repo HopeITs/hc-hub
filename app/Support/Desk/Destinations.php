@@ -7,6 +7,7 @@ namespace App\Support\Desk;
 use App\Support\Modules\Contracts\DestinationSource;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Reports\ReportCatalog;
+use App\Support\Settings\SettingCatalog;
 use Closure;
 use Illuminate\Support\Str;
 use Modules\Core\Models\User;
@@ -436,6 +437,8 @@ final class Destinations
             $page('admin.users.index', 'navigation.user_directory', 'users', 'nav-users', 'administration', fn (User $user): bool => $user->can('viewAny', User::class), 'access-management'),
             $page('activity.index', 'navigation.activity_log', 'undo', 'nav-file-clock', 'administration', $can('open-activity-log')),
             $page('admin.cities.index', 'common.cities', 'map', 'nav-map-pin', 'administration', $can('open-cities')),
+            // The one Settings place (hub navigation D21): listed only for someone with a card, administrators included.
+            $page('organisation-settings.index', 'settings_hub.title', 'grid', 'nav-settings', 'administration', fn (User $user): bool => app(SettingCatalog::class)->hasAny($user), bindsAdministrators: true),
             $page('admin.sectors.index', 'navigation.sectors', 'grid', 'nav-tags', 'administration', $can('sectors.view')),
             $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), bindsAdministrators: true),
             $page('admin.evidence-types.index', 'navigation.evidence_types', 'file', 'nav-paperclip', 'administration', $can('evidence-types.manage')),
