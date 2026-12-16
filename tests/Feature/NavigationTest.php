@@ -93,7 +93,7 @@ test('HR pages sit in groups named by the work, leave management with the people
     $groups = app(Destinations::class)->sidebarFor(User::factory()->role('Super Admin')->create());
     $routesOf = fn (string $group): array => array_column(collect($groups)->firstWhere('group', $group)['items'], 'route');
 
-    expect($routesOf('people'))->toBe(['hr.employees.index', 'hr.contracts.index', 'hr.positions.index', 'hr.positions.team', 'hr.badges.index', 'hr.leave.team', 'hr.leave.balances', 'hr.leave.holidays', 'hr.analytics.index'])
+    expect($routesOf('people'))->toBe(['hr.employees.index', 'hr.contracts.index', 'hr.positions.index', 'hr.positions.team', 'hr.badges.index', 'hr.leave.team', 'hr.leave.balances', 'hr.leave.holidays'])
         ->and($routesOf('recruitment'))->toContain('hr.recruitment.requests.index', 'hr.recruitment.campaigns.index', 'hr.recruitment.applicants.index')
         ->and($routesOf('workspace'))->toContain('tasks.index', 'calendar.index', 'hr.checklists.index', 'hr.news.index')
         ->and($routesOf('workspace'))->not->toContain('hr.leave.team-calendar')
@@ -146,7 +146,7 @@ test('no page a viewer may open falls out of the sidebar, whatever their role', 
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $destinations = app(Destinations::class);
-    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'hr.statistics.general', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.activity.index', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness',
+    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'hr.statistics.general', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.activity.index', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness', 'hr.analytics.index', 'reports.monthly-matrix', 'media-requests.stats',
         // Settings pages are cards of the one Settings place (hub-nav D21), folded under its item.
         'admin.sectors.index', 'admin.risk-library.index', 'admin.evidence-types.index', 'admin.narrative-questions.index', 'hr.settings.index'];
 
@@ -175,15 +175,15 @@ test('the team calendar has no sidebar link of its own, stays a destination and 
         ->and($destinations->find('calendar.index')['label'])->toBe(__('common.calendar'));
 });
 
-test('HR statistics pages highlight Staff analytics and stay open to the Ask bar', function () {
+test('HR statistics pages highlight the Reports item, where Staff analytics sits, and stay open to the Ask bar', function () {
     $user = User::factory()->role('Super Admin')->create();
     $destinations = app(Destinations::class);
     $links = collect($destinations->sidebarFor($user))->flatMap(fn (array $group): array => array_column($group['items'], 'route'));
 
-    expect($links)->toContain('hr.analytics.index')
-        ->not->toContain('hr.statistics.general', 'hr.statistics.contracts', 'hr.statistics.salaries')
+    expect($links)->toContain('system-reports.index')
+        ->not->toContain('hr.analytics.index', 'hr.statistics.general', 'hr.statistics.contracts', 'hr.statistics.salaries')
         ->and(deskPageRoutes($user))->toContain('hr.statistics.contracts', 'hr.statistics.salaries')
-        ->and($destinations->currentFor($user, 'hr.statistics.salaries'))->toMatchArray(['route' => 'hr.analytics.index', 'group' => 'people', 'group_label' => __('navigation.group_people')]);
+        ->and($destinations->currentFor($user, 'hr.statistics.salaries'))->toMatchArray(['route' => 'system-reports.index', 'group' => 'overview', 'group_label' => __('navigation.group_overview')]);
 });
 
 test('the old HR activity log is opened from the Activity log, which keeps the one sidebar link', function () {
@@ -262,7 +262,7 @@ test('the Report Tracker fronts the monthly and donor report lists: no sidebar l
     $items = collect($groups->get('monitoring_evaluation')['items'])->keyBy('route');
 
     expect($items->get('active-reports.index')['label'])->toBe('Report Tracker')
-        ->and($items->keys()->all())->toContain('reports.monthly-matrix')->not->toContain('reports.index', 'monthly-reports.index', 'donor-reports.index', 'donor-reports.compose')
+        ->and($items->keys()->all())->not->toContain('reports.monthly-matrix', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'donor-reports.compose')
         ->and(deskPageRoutes($user))->toContain('active-reports.index')->not->toContain('monthly-reports.index', 'donor-reports.index', 'reports.index', 'donor-reports.compose')
         ->and($destinations->allows($user, 'monthly-reports.index'))->toBeTrue()
         ->and($destinations->allows($user, 'donor-reports.index'))->toBeTrue()
@@ -329,7 +329,7 @@ test('the current page is the sidebar link it lights up, a register lighting up 
 
     expect($destinations->currentFor($user, 'dashboard'))->toMatchArray(['route' => 'dashboard', 'group' => 'overview'])
         ->and($destinations->currentFor($user, 'tasks.show'))->toMatchArray(['route' => 'tasks.index', 'group' => 'workspace', 'group_label' => __('navigation.group_workspace')])
-        ->and($destinations->currentFor($user, 'reports.monthly-matrix')['route'])->toBe('reports.monthly-matrix')
+        ->and($destinations->currentFor($user, 'reports.monthly-matrix')['route'])->toBe('system-reports.index')
         ->and($destinations->currentFor($user, 'notifications.index'))->toBeNull();
 });
 

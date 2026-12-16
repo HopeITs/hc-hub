@@ -54,6 +54,7 @@ return [
     'donor_report_builder' => 'Donor report builder',
     'donor_reports' => 'Donor reports',
     'monthly_matrix' => 'Monthly Matrix',
+    'monthly_matrix_lead' => 'Which monthly reports were sent, are waiting for approval or are up to date, for every indicator.',
     'tools' => 'Tools',
     'help' => 'Help',
     'help_tour_hint' => 'A guided walk through this page',
