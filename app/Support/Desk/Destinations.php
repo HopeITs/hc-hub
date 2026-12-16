@@ -6,6 +6,7 @@ namespace App\Support\Desk;
 
 use App\Support\Modules\Contracts\DestinationSource;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Reports\ReportCatalog;
 use Closure;
 use Illuminate\Support\Str;
 use Modules\Core\Models\User;
@@ -402,6 +403,8 @@ final class Destinations
             $page('dashboard', 'desk.your_desk', 'grid', 'nav-layout-dashboard', 'overview', $everyone),
             $page('waiting.index', 'titles.waiting', 'flag', 'nav-inbox', 'overview', $everyone),
             $page('reviews.index', 'common.my_reviews', 'file', 'nav-file-check', 'overview', $this->hasReviews(...)),
+            // The reports place: listed only for someone with a card, administrators included (a card's rule is its page's own).
+            $page('system-reports.index', 'reports_hub.title', 'chart', 'nav-file-chart-column', 'overview', fn (User $user): bool => app(ReportCatalog::class)->for($user) !== [], bindsAdministrators: true),
 
             $page('strategies.index', 'common.strategies', 'chart', 'nav-lightbulb', 'strategy_planning', $can('strategies.view'), 'strategies'),
             $page('programs.index', 'common.programs', 'folder', 'nav-layers', 'strategy_planning', $can('programs.view'), 'programs'),
