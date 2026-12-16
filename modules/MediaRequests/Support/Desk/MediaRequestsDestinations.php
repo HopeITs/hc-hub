@@ -36,14 +36,16 @@ final class MediaRequestsDestinations implements DestinationSource
             ['media-requests.drive', 'media_requests_drive.title', 'file', 'nav-paperclip', 'workspace', $can('media-requests.view-own')],
             ['media-requests.proofreader', 'media_requests_proofreader.title', 'check', 'nav-file-pen', 'workspace', $can('media-requests.view-own')],
             ['media-requests.pack', 'media_requests_reports.pack.title', 'folder', 'nav-folder-open', 'workspace', $policy('create')],
-            ['media-requests.stats', 'media_requests_reports.stats.title', 'chart', 'nav-chart-line', 'workspace', $policy('viewTeam')],
+            ['media-requests.stats', 'media_requests_reports.stats.title', 'chart', 'nav-chart-line', 'workspace', $policy('viewTeam'), 'under' => 'system-reports.index'],
         ];
 
         $offered = [];
 
-        foreach ($pages as [$route, $label, $icon, $hero, $group, $allows]) {
+        foreach ($pages as $page) {
+            [$route, $label, $icon, $hero, $group, $allows] = $page;
+
             if (Route::has($route)) {
-                $offered[] = ['route' => $route, 'label' => $label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'bindsAdministrators' => false, 'under' => null];
+                $offered[] = ['route' => $route, 'label' => $label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'bindsAdministrators' => false, 'under' => $page['under'] ?? null];
             }
         }
 

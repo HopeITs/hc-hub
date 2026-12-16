@@ -84,6 +84,9 @@ function overviewLinksOf(User $user): array
 }
 
 beforeEach(function (): void {
+    // A registry of its own: these tests are about the catalog, so the modules' real cards (FirstReportCardsTest) stay out of them.
+    $this->app->instance(ModuleRegistry::class, new ModuleRegistry);
+
     // The staff reports are the Financial role's: the same rule gates the pages and shows their cards.
     Gate::define('fake-reports.staff', fn (User $user): bool => $user->hasRole('Financial'));
 

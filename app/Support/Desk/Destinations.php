@@ -413,7 +413,8 @@ final class Destinations
             $page('results.index', 'common.results_framework', 'chart', 'nav-network', 'monitoring_evaluation', $can('results.view'), 'results'),
             $page('indicator-library.index', 'navigation.indicator_library', 'chart', 'nav-library-big', 'monitoring_evaluation', $can('indicator-library.view'), 'indicator-library'),
             $page('active-reports.index', 'navigation.active_reports', 'file', 'nav-file-check', 'monitoring_evaluation', $can('reports.view'), 'reports'),
-            $page('reports.monthly-matrix', 'navigation.monthly_matrix', 'table', 'nav-table', 'monitoring_evaluation', $can('reports.combined')),
+            // The Monthly Matrix is a card of the reports place (hub navigation D6): its link folds under Reports.
+            $page('reports.monthly-matrix', 'navigation.monthly_matrix', 'table', 'nav-table', 'monitoring_evaluation', $can('reports.combined'), under: 'system-reports.index'),
             $page('monthly-reports.index', 'navigation.monthly_reports', 'cal', 'nav-calendar-check', 'monitoring_evaluation', $can('reports.view'), 'monthly-reports'),
             $page('report-templates.index', 'navigation.report_templates', 'file', 'nav-clipboard-list', 'monitoring_evaluation', $can('report-templates.view'), 'report-templates'),
             $page('report-templates.library.index', 'navigation.library', 'file', 'nav-book-open', 'monitoring_evaluation', $can('report-templates.library')),

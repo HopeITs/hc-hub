@@ -1199,6 +1199,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-system-reports": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-strategies": {
             "kind": "buttons",
             "rows": 1,
@@ -3432,6 +3438,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -3533,14 +3547,6 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
-                            "group": "workspace",
-                            "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
                             "group": "workspace",
                             "module": null
                         }
@@ -3684,6 +3690,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -3899,6 +3913,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -4233,6 +4248,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -4732,6 +4756,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -5043,6 +5068,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -5301,6 +5335,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -5402,14 +5444,6 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
-                            "group": "workspace",
-                            "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
                             "group": "workspace",
                             "module": null
                         }
@@ -5561,6 +5595,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -5784,6 +5826,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -6128,6 +6171,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -6640,6 +6692,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -6952,6 +7005,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -7219,6 +7281,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -7378,14 +7448,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -7495,6 +7557,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -7734,6 +7804,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -8098,6 +8169,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -8610,6 +8690,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -9003,6 +9084,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -9288,6 +9378,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -9447,14 +9545,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -9572,6 +9662,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -9819,6 +9917,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -10230,6 +10329,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -10798,6 +10906,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -11228,6 +11337,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -11522,6 +11640,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -11681,14 +11807,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -11798,6 +11916,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -12037,6 +12163,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -12456,6 +12583,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -12995,6 +13131,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -13365,6 +13502,15 @@
                     "icon": "nav-inbox",
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
+                },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
                 },
                 "g-strategies": {
                     "id": "g-strategies",
@@ -15898,6 +16044,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -16057,14 +16211,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -16150,6 +16296,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -16365,6 +16519,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -16726,6 +16881,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -17289,6 +17453,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -17645,6 +17810,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -17903,6 +18077,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -18014,14 +18196,6 @@
                             "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "workspace",
-                            "module": null
                         }
                     ]
                 },
@@ -18084,14 +18258,6 @@
                             "hero": "nav-file-check",
                             "group": "monitoring_evaluation",
                             "module": "reports"
-                        },
-                        {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
                         },
                         {
                             "route": "report-templates.index",
@@ -18243,6 +18409,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -18554,6 +18728,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -19117,6 +19292,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -19698,6 +19882,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -20276,6 +20461,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -20650,6 +20844,14 @@
                             "hero": "nav-file-check",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -20793,14 +20995,6 @@
                             "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "workspace",
-                            "module": null
                         }
                     ]
                 },
@@ -20863,14 +21057,6 @@
                             "hero": "nav-file-check",
                             "group": "monitoring_evaluation",
                             "module": "reports"
-                        },
-                        {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
                         },
                         {
                             "route": "report-templates.index",
@@ -21011,14 +21197,6 @@
                             "label": "Holidays",
                             "icon": "cal",
                             "hero": "nav-calendar",
-                            "group": "people",
-                            "module": null
-                        },
-                        {
-                            "route": "hr.analytics.index",
-                            "label": "Staff analytics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
                             "group": "people",
                             "module": null
                         }
@@ -21204,6 +21382,14 @@
                     "label": "My reviews",
                     "icon": "file",
                     "hero": "nav-file-check",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -21796,6 +21982,7 @@
                 "dashboard",
                 "waiting.index",
                 "reviews.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -22646,6 +22833,15 @@
                         "icon": "nav-file-check",
                         "size": "S",
                         "register": "reviews.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-strategies": {
@@ -23524,6 +23720,7 @@
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
                     "reviews.index": "reviews",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -24269,6 +24466,15 @@
                     "route": "reviews.index",
                     "href": "{APP_URL}/my-reviews"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -24950,6 +25156,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -25092,14 +25306,6 @@
                             "hero": "nav-calendar",
                             "group": "people",
                             "module": null
-                        },
-                        {
-                            "route": "hr.analytics.index",
-                            "label": "Staff analytics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "people",
-                            "module": null
                         }
                     ]
                 },
@@ -25235,6 +25441,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -25578,6 +25792,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "notifications.index",
                 "activity.index",
                 "admin.cities.index",
@@ -25891,6 +26106,15 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
+                        "kind": "page"
+                    },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
                         "kind": "page"
                     },
                     "g-notifications": {
@@ -26544,6 +26768,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
@@ -26791,6 +27016,15 @@
                     "icon": "nav-inbox",
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
+                },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
                 },
                 "g-notifications": {
                     "id": "g-notifications",
