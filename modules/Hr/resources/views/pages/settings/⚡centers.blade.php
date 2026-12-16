@@ -7,8 +7,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -20,12 +18,15 @@ use Modules\Hr\Support\Settings\OrgCounts;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /*
- * HR's view of the centers: a read-only list with each center's
- * governorate, working hours, positions and current headcount. A regional
- * HR role sees its own governorates' centers only. Centers are Core rows
- * created from a Tracking proposal: nothing is added or edited here.
+ * HR's facts on the centers: a read-only list with each center's
+ * governorate, working hours, positions and current headcount, and its
+ * export. A regional HR role sees its own governorates' centers only.
+ * Centers are Core rows created from a Tracking proposal: nothing is added
+ * or edited here. Not a page of its own any more: it is HR's part of the
+ * one Centers page (tracking::centers.index, hub-nav D20), mounted there
+ * for centers.view holders; /hr/centers redirects to that page.
  */
-new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extends Component {
+new class extends Component {
     use WithPagination;
 
     #[Url(except: '')]
@@ -164,17 +165,10 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
     $arabic = app()->getLocale() === 'ar';
 @endphp
 
-<x-desk.register class="admin-directory @container/directory" heading-id="hr-centers-heading" :title="__('hr_settings.titles.centers')" :count="$centers->total()" data-hr-centers>
-    <x-slot:actions>
-        @can('centers.export')
-            <x-button variant="outline" icon="arrow-down-tray" wire:click="exportXlsx" target="exportXlsx" data-test="export-centers">{{ __('common.export_excel') }}</x-button>
-        @endcan
-    </x-slot:actions>
+<div id="hr-centers-heading" data-hr-centers>
+    <div class="mb-3 flex flex-wrap items-center gap-2">
+        <x-desk.register-search class="min-w-0 flex-1" :label="__('hr_settings.centers.search')" wire:model.live.debounce.300ms="search" />
 
-    <x-slot:search>
-        <x-desk.register-search :label="__('hr_settings.centers.search')" wire:model.live.debounce.300ms="search" />
-    </x-slot:search>
-    <x-slot:filters>
         @if (count($this->cityOptions) > 1)
             <x-ui.header-filter-select :label="__('common.city')" wire:model.live="city" :value="$city">
                 <option value="">{{ __('hr_settings.centers.all_cities') }}</option>
@@ -188,7 +182,15 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
             <option value="active">{{ __('common.active') }}</option>
             <option value="inactive">{{ __('hr_settings.inactive') }}</option>
         </x-ui.header-filter-select>
-    </x-slot:filters>
+
+        <span class="text-xs font-semibold tabular-nums {{ $muted }}" data-count-badge>{{ trans_choice('hr_settings.count_rows', $centers->total(), ['count' => $centers->total()]) }}</span>
+
+        @can('centers.export')
+            <span class="ms-auto flex flex-wrap items-center gap-2">
+                <x-button variant="outline" icon="arrow-down-tray" wire:click="exportXlsx" target="exportXlsx" data-test="export-centers">{{ __('common.export_excel') }}</x-button>
+            </span>
+        @endcan
+    </div>
 
     <p class="mb-3 type-meta {{ $muted }}" data-test="hr-centers-read-only">{{ __('hr_settings.centers.read_only_note') }}</p>
 
@@ -235,12 +237,12 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
                         @endif
                     </x-ui.data-table.cell>
                     <x-ui.data-table.cell :label="__('hr_settings.cities.positions')" numeric>
-                        {{ $center->positions_count }}
+                        <span data-center-positions="{{ $center->id }}">{{ $center->positions_count }}</span>
                         @if ((int) $center->shared_positions_count > 0)
                             <span class="block text-xs {{ $muted }}" data-test="center-shared-positions">{{ trans_choice('hr_settings.centers.shared_positions', (int) $center->shared_positions_count, ['count' => (int) $center->shared_positions_count]) }}</span>
                         @endif
                     </x-ui.data-table.cell>
-                    <x-ui.data-table.cell :label="__('hr_settings.cities.employees')" numeric>{{ $employeeCounts->get($center->id, 0) }}</x-ui.data-table.cell>
+                    <x-ui.data-table.cell :label="__('hr_settings.cities.employees')" numeric><span data-center-headcount="{{ $center->id }}">{{ $employeeCounts->get($center->id, 0) }}</span></x-ui.data-table.cell>
                     <x-ui.data-table.cell :label="__('common.status')">
                         @if ($center->is_active)
                             <span class="{{ $badge }} border-status-good/30 bg-status-good-soft text-status-good">{{ __('common.active') }}</span>
@@ -263,4 +265,4 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.centers')] class extend
             </div>
         @endif
     @endif
-</x-desk.register>
+</div>
