@@ -11,7 +11,6 @@ use Closure;
 use Illuminate\Support\Str;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Models\RiskLibrary;
 
@@ -424,7 +423,8 @@ final class Destinations
             $page('proposals.index', 'common.proposals', 'file', 'nav-file-pen', 'funding_finance', $can('proposals.view'), 'proposals'),
             // Every physical center the user may see (spec 2026-12-09, revised 2026-12-10);
             // its module lets a center's notifications and ending deadline mark the link.
-            $page('centers.index', 'common.centers', 'pin', 'nav-map-pin', 'funding_finance', fn (User $user): bool => $user->can('viewAny', ProposalLocation::class), 'locations'),
+            // HR's facts on the centers join it for centers.view holders (hub-nav D20).
+            $page('centers.index', 'common.centers', 'pin', 'nav-map-pin', 'funding_finance', $can('open-centers'), 'locations'),
             $page('funding-agreements.index', 'common.funding_agreements', 'coins', 'nav-handshake', 'funding_finance', $can('funding-agreements.view'), 'funding-agreements'),
             $page('transfers.index', 'common.transfers', 'coins', 'nav-arrow-left-right', 'funding_finance', $can('transfers.view'), 'transfers'),
             $page('admin.accounts.index', 'common.accounts', 'coins', 'nav-landmark', 'funding_finance', $can('accounts.view'), 'accounts'),

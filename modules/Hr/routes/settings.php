@@ -30,8 +30,8 @@ Route::livewire('hr/programs/{program}', 'hr::settings.program')
     ->can('programs.view')
     ->name('hr.settings.programs.show');
 
-Route::livewire('hr/centers', 'hr::settings.centers')
-    ->can('centers.view')
+// HR's facts on the centers live on the one Centers page (hub-nav D20), its name kept for old links.
+Route::redirect('hr/centers', '/centers', 301)
     ->name('hr.settings.centers.index');
 
 Route::livewire('hr/centers/{center}', 'hr::settings.center')
