@@ -5,6 +5,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -12,10 +13,12 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
 use Modules\Hr\Enums\RecruitmentInterviewStatus;
 use Modules\Hr\Livewire\Concerns\Recruitment\AuthorizesRecruitment;
 use Modules\Hr\Livewire\Concerns\Recruitment\ReadsInterviews;
 use Modules\Hr\Models\HiringCampaign;
+use Modules\Hr\Models\RecruitmentApplication;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentInterviewParticipant;
 use Modules\Hr\Support\Recruitment\Labels;
@@ -25,7 +28,7 @@ use Modules\Hr\Support\Recruitment\Labels;
  * evaluations waiting on them, this week's figures) above a table, a board
  * of where each interview stands, or a month calendar. Every row comes
  * through RecruitmentInterview::visibleTo() and the filters only narrow it.
- * Nothing changes from here; each interview opens on its own page.
+ * Booking from the calendar starts on the existing interview form.
  */
 new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] class extends Component
 {
@@ -60,6 +63,15 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
 
     #[Url(except: '')]
     public string $calendarMonth = '';
+
+    public bool $showBookingPicker = false;
+
+    #[Locked]
+    public string $bookingDate = '';
+
+    public string $bookingCampaign = '';
+
+    public string $bookingApplication = '';
 
     /** Cards per board lane; only showMore() grows it, so a tampered request cannot ask for an unbounded page. */
     #[Locked]
@@ -180,6 +192,115 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
                 ];
             })
             ->all();
+    }
+
+    public function startScheduling(string $date): void
+    {
+        $this->authorizeCalendarBooking();
+        Validator::make(['bookingDate' => $date], ['bookingDate' => $this->bookingDateRules()])->validate();
+
+        $this->reset('bookingCampaign', 'bookingApplication');
+        $this->resetValidation();
+        $this->bookingDate = $date;
+        $this->showBookingPicker = true;
+    }
+
+    public function updatedBookingCampaign(): void
+    {
+        $this->reset('bookingApplication');
+        $this->resetValidation('bookingApplication');
+    }
+
+    public function closeBookingPicker(): void
+    {
+        $this->reset('showBookingPicker', 'bookingDate', 'bookingCampaign', 'bookingApplication');
+        $this->resetValidation();
+    }
+
+    public function continueScheduling(): void
+    {
+        $this->authorizeCalendarBooking();
+        $this->validate([
+            'bookingDate' => $this->bookingDateRules(),
+            'bookingCampaign' => ['required', 'integer', 'min:1'],
+            'bookingApplication' => ['required', 'integer', 'min:1'],
+        ], [], [
+            'bookingDate' => __('hr_recruitment.applicant_ui.interviews.calendar_date'),
+            'bookingCampaign' => __('hr_recruitment.applicant_ui.interviews.calendar_campaign'),
+            'bookingApplication' => __('hr_recruitment.applicant_ui.interviews.calendar_application'),
+        ]);
+
+        $application = $this->schedulableApplications()
+            ->where('campaign_id', $this->bookingCampaign)
+            ->findOrFail($this->bookingApplication);
+
+        Gate::authorize('schedule', [RecruitmentInterview::class, $application]);
+
+        $this->redirectRoute('hr.recruitment.interviews.create', [
+            'applicationId' => $application->getKey(),
+            'date' => $this->bookingDate,
+            'from_calendar' => 1,
+        ], navigate: true);
+    }
+
+    /** @return array{campaigns: array<int, string>, applications: array<int, string>} */
+    #[Computed]
+    public function bookingOptions(): array
+    {
+        if (! $this->showBookingPicker || ! $this->canBookFromCalendar()) {
+            return ['campaigns' => [], 'applications' => []];
+        }
+
+        $eligible = $this->schedulableApplications();
+        $campaigns = HiringCampaign::query()
+            ->whereIn('id', (clone $eligible)->select('campaign_id'))
+            ->with(['vacancy:id,position_id', 'vacancy.position:id,title_en,title_ar'])
+            ->orderBy('id')
+            ->get(['id', 'vacancy_id'])
+            ->mapWithKeys(fn (HiringCampaign $campaign): array => [$campaign->id => '#'.$campaign->id.' · '.($campaign->vacancy?->position?->title ?? __('hr_recruitment.applicant_ui.no_vacancy'))])
+            ->all();
+
+        $applications = isset($campaigns[$this->bookingCampaign])
+            ? $eligible->where('campaign_id', $this->bookingCampaign)
+                ->with('applicant:id,full_name')
+                ->orderBy('id')
+                ->get(['id', 'applicant_id'])
+                ->mapWithKeys(fn (RecruitmentApplication $application): array => [$application->id => $application->applicant?->full_name ?? '#'.$application->id])
+                ->all()
+            : [];
+
+        return ['campaigns' => $campaigns, 'applications' => $applications];
+    }
+
+    private function canBookFromCalendar(): bool
+    {
+        return $this->view === 'calendar'
+            && $this->may('recruitment-applicants.schedule-interviews')
+            && $this->may('recruitment-applicants.view');
+    }
+
+    private function authorizeCalendarBooking(): void
+    {
+        Gate::authorize('viewAny', RecruitmentInterview::class);
+        abort_unless($this->canBookFromCalendar(), 403);
+    }
+
+    /** @return Builder<RecruitmentApplication> */
+    private function schedulableApplications(): Builder
+    {
+        return RecruitmentApplication::query()->visibleTo($this->viewer())
+            ->whereIn('status', RecruitmentInterviewSchedulingService::SCHEDULABLE);
+    }
+
+    private function bookingToday(): string
+    {
+        return now(app(RecruitmentInterviewSchedulingService::class)->timezone())->toDateString();
+    }
+
+    /** @return list<string> */
+    private function bookingDateRules(): array
+    {
+        return ['required', 'date_format:Y-m-d', 'after_or_equal:'.$this->bookingToday()];
     }
 
     public function calendarMonthStart(): CarbonImmutable
@@ -401,7 +522,41 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interviews')] cl
     </div>
 
     @if ($view === 'calendar')
-        <x-desk.month-calendar :month="$this->calendarMonthStart()->toDateString()" :items="$this->calendarItems" />
+        <x-desk.month-calendar
+            :month="$this->calendarMonthStart()->toDateString()"
+            :items="$this->calendarItems"
+            :day-action="$this->canBookFromCalendar() ? ['method' => 'startScheduling', 'from' => $this->bookingToday(), 'label' => $t.'schedule_on'] : null"
+        />
+
+        @if ($this->canBookFromCalendar())
+            @php
+                $bookingOptions = $this->bookingOptions;
+                $bookingLabel = $bookingDate === '' ? '' : CarbonImmutable::parse($bookingDate)->translatedFormat('j F Y');
+            @endphp
+
+            <x-ui.modal wire:model="showBookingPicker" size="sm" close="closeBookingPicker" submit="continueScheduling" :title="__($t.'schedule_on', ['date' => $bookingLabel])">
+                @if ($bookingOptions['campaigns'] === [])
+                    <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __($t.'calendar_empty') }}</p>
+                @else
+                    <div class="grid gap-4">
+                        <x-ui.form-select wire:model.live="bookingCampaign" :label="__($t.'calendar_campaign')" required>
+                            @foreach ($bookingOptions['campaigns'] as $id => $label)
+                                <option value="{{ $id }}">{{ $label }}</option>
+                            @endforeach
+                        </x-ui.form-select>
+                        <x-ui.form-select wire:model.live="bookingApplication" :label="__($t.'calendar_application')" :disabled="$bookingOptions['applications'] === []" required>
+                            @foreach ($bookingOptions['applications'] as $id => $label)
+                                <option value="{{ $id }}">{{ $label }}</option>
+                            @endforeach
+                        </x-ui.form-select>
+                    </div>
+                @endif
+
+                <x-slot:actions>
+                    <x-button type="submit" :disabled="$bookingApplication === ''">{{ __($t.'calendar_continue') }}</x-button>
+                </x-slot:actions>
+            </x-ui.modal>
+        @endif
     @elseif ($view === 'board')
         @php
             $lanes = $this->lanes;
