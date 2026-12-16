@@ -314,6 +314,7 @@ trait ManagesLeaveRequestForm
         }
 
         $this->afterRequestSaved();
+        $this->requestSubmitted((int) ($submitted?->id ?? $this->editingLeaveRequestId), $submitted === null ? 'updated' : 'sent');
 
         if ($submitted === null) {
             $this->closeRequestForm();
@@ -350,6 +351,12 @@ trait ManagesLeaveRequestForm
 
     /** The page refreshes what it shows after a save. */
     protected function afterRequestSaved(): void {}
+
+    /**
+     * The request this form just sent ('sent') or changed ('updated'), for a
+     * page that keeps its own note of it (My leaves' result panel, as hc-hr's).
+     */
+    protected function requestSubmitted(int $leaveRequestId, string $kind): void {}
 
     protected function canRequestForSelf(): bool
     {

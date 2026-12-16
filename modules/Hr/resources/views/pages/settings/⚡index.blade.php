@@ -88,7 +88,7 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.index')] class extends 
             </x-button>
         @endcan
         @can('centers.view')
-            <x-button variant="outline" icon="building-office-2" :href="route('hr.settings.centers.index')" wire:navigate>
+            <x-button variant="outline" icon="building-office-2" :href="route('centers.index')" wire:navigate data-test="hr-settings-centers">
                 {{ __('hr_settings.titles.centers') }}
             </x-button>
         @endcan

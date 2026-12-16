@@ -7,11 +7,11 @@ namespace App\Support\Desk;
 use App\Support\Modules\Contracts\DestinationSource;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Reports\ReportCatalog;
+use App\Support\Settings\SettingCatalog;
 use Closure;
 use Illuminate\Support\Str;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\DonorReport;
-use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ProposalReviewer;
 use Modules\Tracking\Models\RiskLibrary;
 
@@ -413,7 +413,8 @@ final class Destinations
             $page('results.index', 'common.results_framework', 'chart', 'nav-network', 'monitoring_evaluation', $can('results.view'), 'results'),
             $page('indicator-library.index', 'navigation.indicator_library', 'chart', 'nav-library-big', 'monitoring_evaluation', $can('indicator-library.view'), 'indicator-library'),
             $page('active-reports.index', 'navigation.active_reports', 'file', 'nav-file-check', 'monitoring_evaluation', $can('reports.view'), 'reports'),
-            $page('reports.monthly-matrix', 'navigation.monthly_matrix', 'table', 'nav-table', 'monitoring_evaluation', $can('reports.combined')),
+            // The Monthly Matrix is a card of the reports place (hub navigation D6): its link folds under Reports.
+            $page('reports.monthly-matrix', 'navigation.monthly_matrix', 'table', 'nav-table', 'monitoring_evaluation', $can('reports.combined'), under: 'system-reports.index'),
             $page('monthly-reports.index', 'navigation.monthly_reports', 'cal', 'nav-calendar-check', 'monitoring_evaluation', $can('reports.view'), 'monthly-reports'),
             $page('report-templates.index', 'navigation.report_templates', 'file', 'nav-clipboard-list', 'monitoring_evaluation', $can('report-templates.view'), 'report-templates'),
             $page('report-templates.library.index', 'navigation.library', 'file', 'nav-book-open', 'monitoring_evaluation', $can('report-templates.library')),
@@ -424,7 +425,8 @@ final class Destinations
             $page('proposals.index', 'common.proposals', 'file', 'nav-file-pen', 'funding_finance', $can('proposals.view'), 'proposals'),
             // Every physical center the user may see (spec 2026-12-09, revised 2026-12-10);
             // its module lets a center's notifications and ending deadline mark the link.
-            $page('centers.index', 'common.centers', 'pin', 'nav-map-pin', 'funding_finance', fn (User $user): bool => $user->can('viewAny', ProposalLocation::class), 'locations'),
+            // HR's facts on the centers join it for centers.view holders (hub-nav D20).
+            $page('centers.index', 'common.centers', 'pin', 'nav-map-pin', 'funding_finance', $can('open-centers'), 'locations'),
             $page('funding-agreements.index', 'common.funding_agreements', 'coins', 'nav-handshake', 'funding_finance', $can('funding-agreements.view'), 'funding-agreements'),
             $page('transfers.index', 'common.transfers', 'coins', 'nav-arrow-left-right', 'funding_finance', $can('transfers.view'), 'transfers'),
             $page('admin.accounts.index', 'common.accounts', 'coins', 'nav-landmark', 'funding_finance', $can('accounts.view'), 'accounts'),
@@ -436,10 +438,13 @@ final class Destinations
             $page('admin.users.index', 'navigation.user_directory', 'users', 'nav-users', 'administration', fn (User $user): bool => $user->can('viewAny', User::class), 'access-management'),
             $page('activity.index', 'navigation.activity_log', 'undo', 'nav-file-clock', 'administration', $can('open-activity-log')),
             $page('admin.cities.index', 'common.cities', 'map', 'nav-map-pin', 'administration', $can('open-cities')),
-            $page('admin.sectors.index', 'navigation.sectors', 'grid', 'nav-tags', 'administration', $can('sectors.view')),
-            $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), bindsAdministrators: true),
-            $page('admin.evidence-types.index', 'navigation.evidence_types', 'file', 'nav-paperclip', 'administration', $can('evidence-types.manage')),
-            $page('admin.narrative-questions.index', 'navigation.narrative_questions', 'info', 'nav-message-circle-question-mark', 'administration', $can('narrative-questions.manage')),
+            // The one Settings place (hub navigation D21): listed only for someone with a card, administrators included.
+            $page('organisation-settings.index', 'settings_hub.title', 'grid', 'nav-settings', 'administration', fn (User $user): bool => app(SettingCatalog::class)->hasAny($user), bindsAdministrators: true),
+            // Tracking's settings pages are cards of the Settings place (D21): folded under its item, still destinations.
+            $page('admin.sectors.index', 'navigation.sectors', 'grid', 'nav-tags', 'administration', $can('sectors.view'), under: 'organisation-settings.index'),
+            $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), bindsAdministrators: true, under: 'organisation-settings.index'),
+            $page('admin.evidence-types.index', 'navigation.evidence_types', 'file', 'nav-paperclip', 'administration', $can('evidence-types.manage'), under: 'organisation-settings.index'),
+            $page('admin.narrative-questions.index', 'navigation.narrative_questions', 'info', 'nav-message-circle-question-mark', 'administration', $can('narrative-questions.manage'), under: 'organisation-settings.index'),
 
             $page('security.edit', 'common.security', 'lock', 'nav-shield-check', 'you', $everyone),
             $page('notification-settings.edit', 'desk.my_notifications', 'bell', 'nav-bell-ring', 'you', $everyone),

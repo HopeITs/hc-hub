@@ -15,7 +15,10 @@ use Modules\Hr\Models\LeaveRequest;
  */
 final class LeaveFormat
 {
-    public static function hours(float $hours, ?float $hoursPerDay): string
+    /**
+     * @param  string  $units  the lang group holding days / hours / minutes / and (hr_leave.my.units words them as hc-hr's own leave page)
+     */
+    public static function hours(float $hours, ?float $hoursPerDay, string $units = 'hr_leave.units'): string
     {
         $negative = $hours < 0;
         [$days, $rest] = LeaveRequestPricing::splitDays(abs($hours), $hoursPerDay);
@@ -30,22 +33,22 @@ final class LeaveFormat
         $parts = [];
 
         if ($days > 0) {
-            $parts[] = trans_choice('hr_leave.units.days', $days, ['count' => $days]);
+            $parts[] = trans_choice($units.'.days', $days, ['count' => $days]);
         }
 
         if ($wholeHours > 0) {
-            $parts[] = trans_choice('hr_leave.units.hours', $wholeHours, ['count' => $wholeHours]);
+            $parts[] = trans_choice($units.'.hours', $wholeHours, ['count' => $wholeHours]);
         }
 
         if ($minutes > 0) {
-            $parts[] = trans_choice('hr_leave.units.minutes', $minutes, ['count' => $minutes]);
+            $parts[] = trans_choice($units.'.minutes', $minutes, ['count' => $minutes]);
         }
 
         if ($parts === []) {
-            return trans_choice('hr_leave.units.days', 0, ['count' => 0]);
+            return trans_choice($units.'.days', 0, ['count' => 0]);
         }
 
-        $text = implode(__('hr_leave.units.and'), $parts);
+        $text = implode(__($units.'.and'), $parts);
 
         return $negative ? '−'.$text : $text;
     }
@@ -57,7 +60,7 @@ final class LeaveFormat
      * request form would refuse. Display only: requests still take any number of
      * minutes, and HR's tables keep the exact figures (see hours()).
      */
-    public static function rounded(float $hours, ?float $hoursPerDay): string
+    public static function rounded(float $hours, ?float $hoursPerDay, string $units = 'hr_leave.units'): string
     {
         $negative = $hours < 0;
         [$days, $rest] = LeaveRequestPricing::splitDays(abs($hours), $hoursPerDay);
@@ -67,20 +70,20 @@ final class LeaveFormat
         $parts = [];
 
         if ($days > 0) {
-            $parts[] = trans_choice('hr_leave.units.days', $days, ['count' => $days]);
+            $parts[] = trans_choice($units.'.days', $days, ['count' => $days]);
         }
 
         if ($halves % 2 === 1) {
-            $parts[] = trans_choice('hr_leave.units.hours_half', $wholeHours, ['count' => $wholeHours]);
+            $parts[] = trans_choice($units.'.hours_half', $wholeHours, ['count' => $wholeHours]);
         } elseif ($wholeHours > 0) {
-            $parts[] = trans_choice('hr_leave.units.hours', $wholeHours, ['count' => $wholeHours]);
+            $parts[] = trans_choice($units.'.hours', $wholeHours, ['count' => $wholeHours]);
         }
 
         if ($parts === []) {
-            return trans_choice('hr_leave.units.days', 0, ['count' => 0]);
+            return trans_choice($units.'.days', 0, ['count' => 0]);
         }
 
-        $text = implode(__('hr_leave.units.and'), $parts);
+        $text = implode(__($units.'.and'), $parts);
 
         return $negative ? '−'.$text : $text;
     }
@@ -92,28 +95,28 @@ final class LeaveFormat
      * hours and minutes, never below zero (R7, R13). Older balances keep
      * rounded().
      */
-    public static function forBalance(LeaveBalance $balance, float $hours, ?float $hoursPerDay): string
+    public static function forBalance(LeaveBalance $balance, float $hours, ?float $hoursPerDay, string $units = 'hr_leave.units'): string
     {
         if (! $balance->usesNewRules()) {
-            return self::rounded($hours, $hoursPerDay);
+            return self::rounded($hours, $hoursPerDay, $units);
         }
 
         $hours = max(0.0, round($hours, 2));
         [$days, $rest] = LeaveRequestPricing::splitDays($hours, $hoursPerDay);
 
         if ($hoursPerDay && $rest > 0 && abs($rest - $hoursPerDay / 2) < 0.01) {
-            return trans_choice('hr_leave.units.days_half', (int) $days, ['count' => DayFigure::format($days + 0.5)]);
+            return trans_choice($units.'.days_half', (int) $days, ['count' => DayFigure::format($days + 0.5)]);
         }
 
-        return self::hours($hours, $hoursPerDay);
+        return self::hours($hours, $hoursPerDay, $units);
     }
 
     /** How long a stored request is (its snapshot, else the legacy rule). */
-    public static function duration(LeaveRequest $leaveRequest, ?float $hoursPerDay): string
+    public static function duration(LeaveRequest $leaveRequest, ?float $hoursPerDay, string $units = 'hr_leave.units'): string
     {
         $hours = app(LeaveRequestPricing::class)->deductionHours($leaveRequest);
 
-        return $leaveRequest->type === LeaveWindow::HOUR ? self::hours($hours, null) : self::hours($hours, $hoursPerDay);
+        return self::hours($hours, $leaveRequest->type === LeaveWindow::HOUR ? null : $hoursPerDay, $units);
     }
 
     /** "25-10-2026 → 26-10-2026" / "25-10-2026, 09:00 → 11:00". */

@@ -217,6 +217,14 @@
             "module": null
         },
         {
+            "route": "organisation-settings.index",
+            "label": "Settings",
+            "icon": "grid",
+            "hero": "nav-settings",
+            "group": "administration",
+            "module": null
+        },
+        {
             "route": "admin.sectors.index",
             "label": "Sectors",
             "icon": "grid",
@@ -1191,6 +1199,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-system-reports": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-strategies": {
             "kind": "buttons",
             "rows": 1,
@@ -1312,6 +1326,12 @@
             "icon": "grid"
         },
         "g-admin-cities": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-organisation-settings": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -1836,10 +1856,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -1975,6 +1995,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -2094,6 +2122,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -2497,6 +2526,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -2889,6 +2927,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -3277,6 +3316,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -3418,6 +3466,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -3521,14 +3577,6 @@
                             "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "workspace",
-                            "module": null
                         }
                     ]
                 },
@@ -3623,10 +3671,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -3670,6 +3718,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -3758,6 +3814,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -3885,6 +3949,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -3897,6 +3962,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -4221,6 +4287,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -4318,6 +4393,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -4718,6 +4802,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -4729,6 +4814,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -5029,6 +5115,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -5127,6 +5222,15 @@
                     "icon": "nav-map-pin",
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
+                },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
                 },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
@@ -5287,6 +5391,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -5388,14 +5500,6 @@
                             "label": "HC_PACK",
                             "icon": "folder",
                             "hero": "nav-folder-open",
-                            "group": "workspace",
-                            "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
                             "group": "workspace",
                             "module": null
                         }
@@ -5500,10 +5604,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -5547,6 +5651,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -5643,6 +5755,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -5770,6 +5890,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -5783,6 +5904,7 @@
                 "notifications.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -6116,6 +6238,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -6222,6 +6353,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -6626,6 +6766,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -6638,6 +6779,7 @@
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -6938,6 +7080,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -7045,6 +7196,15 @@
                     "icon": "nav-map-pin",
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
+                },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
                 },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
@@ -7203,6 +7363,14 @@
                             "label": "Waiting on me",
                             "icon": "flag",
                             "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
                             "group": "overview",
                             "module": null
                         }
@@ -7364,14 +7532,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -7434,10 +7594,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -7481,6 +7641,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -7613,6 +7781,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -7720,6 +7896,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -7737,6 +7914,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -8086,6 +8264,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -8228,6 +8415,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -8596,6 +8792,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -8612,6 +8809,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -8989,6 +9187,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -9133,6 +9340,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -9272,6 +9488,14 @@
                             "label": "Waiting on me",
                             "icon": "flag",
                             "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
                             "group": "overview",
                             "module": null
                         }
@@ -9433,14 +9657,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -9511,10 +9727,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -9558,6 +9774,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -9698,6 +9922,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -9805,6 +10037,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -9824,6 +10057,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -10218,6 +10452,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -10369,6 +10612,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -10784,6 +11036,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -10801,6 +11054,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -11214,6 +11468,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -11367,6 +11630,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -11506,6 +11778,14 @@
                             "label": "Waiting on me",
                             "icon": "flag",
                             "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
                             "group": "overview",
                             "module": null
                         }
@@ -11667,14 +11947,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -11721,26 +11993,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.evidence-types.index",
-                            "label": "Evidence types",
-                            "icon": "file",
-                            "hero": "nav-paperclip",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.narrative-questions.index",
-                            "label": "Narrative questions",
-                            "icon": "info",
-                            "hero": "nav-message-circle-question-mark",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -11784,6 +12040,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -11896,6 +12160,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -12023,6 +12295,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -12039,6 +12312,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "admin.evidence-types.index",
                 "admin.narrative-questions.index",
@@ -12444,6 +12718,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -12568,6 +12851,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -12981,6 +13273,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -12995,6 +13288,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "admin.evidence-types.index": "p-admin-evidence-types",
                     "admin.narrative-questions.index": "p-admin-narrative-questions",
@@ -13352,6 +13646,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -13477,6 +13780,15 @@
                     "icon": "nav-map-pin",
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
+                },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
                 },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
@@ -13866,10 +14178,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -14045,6 +14357,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -14170,6 +14490,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -14744,6 +15065,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -15136,6 +15466,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -15743,6 +16074,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -15882,6 +16222,14 @@
                             "label": "Waiting on me",
                             "icon": "flag",
                             "hero": "nav-inbox",
+                            "group": "overview",
+                            "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
                             "group": "overview",
                             "module": null
                         }
@@ -16043,14 +16391,6 @@
                             "module": "reports"
                         },
                         {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
-                        },
-                        {
                             "route": "report-templates.index",
                             "label": "Report templates",
                             "icon": "file",
@@ -16089,10 +16429,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -16136,6 +16476,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -16240,6 +16588,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -16351,6 +16707,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -16365,6 +16722,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -16714,6 +17072,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -16829,6 +17196,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -17275,6 +17651,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -17288,6 +17665,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -17631,6 +18009,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -17747,6 +18134,15 @@
                     "icon": "nav-map-pin",
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
+                },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
                 },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
@@ -17889,6 +18285,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -18000,14 +18404,6 @@
                             "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "workspace",
-                            "module": null
                         }
                     ]
                 },
@@ -18070,14 +18466,6 @@
                             "hero": "nav-file-check",
                             "group": "monitoring_evaluation",
                             "module": "reports"
-                        },
-                        {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
                         },
                         {
                             "route": "report-templates.index",
@@ -18182,10 +18570,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -18229,6 +18617,14 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -18401,6 +18797,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -18532,6 +18936,7 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -18555,6 +18960,7 @@
                 "admin.users.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -19096,6 +19502,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -19283,6 +19698,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -19666,6 +20090,7 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -19687,6 +20112,7 @@
                     "admin.users.index": "p-admin-users",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -20243,6 +20669,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -20432,6 +20867,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -20608,6 +21052,14 @@
                             "hero": "nav-file-check",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -20751,14 +21203,6 @@
                             "hero": "nav-folder-open",
                             "group": "workspace",
                             "module": null
-                        },
-                        {
-                            "route": "media-requests.stats",
-                            "label": "Media statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "workspace",
-                            "module": null
                         }
                     ]
                 },
@@ -20821,14 +21265,6 @@
                             "hero": "nav-file-check",
                             "group": "monitoring_evaluation",
                             "module": "reports"
-                        },
-                        {
-                            "route": "reports.monthly-matrix",
-                            "label": "Monthly Matrix",
-                            "icon": "table",
-                            "hero": "nav-table",
-                            "group": "monitoring_evaluation",
-                            "module": null
                         },
                         {
                             "route": "report-templates.index",
@@ -20971,14 +21407,6 @@
                             "hero": "nav-calendar",
                             "group": "people",
                             "module": null
-                        },
-                        {
-                            "route": "hr.analytics.index",
-                            "label": "Staff analytics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "people",
-                            "module": null
                         }
                     ]
                 },
@@ -21067,32 +21495,8 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
-                            "icon": "grid",
-                            "hero": "nav-tags",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.evidence-types.index",
-                            "label": "Evidence types",
-                            "icon": "file",
-                            "hero": "nav-paperclip",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.narrative-questions.index",
-                            "label": "Narrative questions",
-                            "icon": "info",
-                            "hero": "nav-message-circle-question-mark",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "hr.settings.index",
-                            "label": "HR settings",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
                             "hero": "nav-settings",
                             "group": "administration",
@@ -21162,6 +21566,14 @@
                     "label": "My reviews",
                     "icon": "file",
                     "hero": "nav-file-check",
+                    "group": "overview",
+                    "module": null
+                },
+                {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
                     "group": "overview",
                     "module": null
                 },
@@ -21330,6 +21742,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -21746,6 +22166,7 @@
                 "dashboard",
                 "waiting.index",
                 "reviews.index",
+                "system-reports.index",
                 "strategies.index",
                 "programs.index",
                 "annual-plans.index",
@@ -21769,6 +22190,7 @@
                 "admin.users.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "admin.evidence-types.index",
                 "admin.narrative-questions.index",
@@ -22597,6 +23019,15 @@
                         "register": "reviews.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-strategies": {
                         "id": "g-strategies",
                         "title": "Strategies",
@@ -22784,6 +23215,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-admin-sectors": {
@@ -23464,6 +23904,7 @@
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
                     "reviews.index": "reviews",
+                    "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
                     "annual-plans.index": "p-annual-plans",
@@ -23485,6 +23926,7 @@
                     "admin.users.index": "p-admin-users",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "admin.evidence-types.index": "p-admin-evidence-types",
                     "admin.narrative-questions.index": "p-admin-narrative-questions",
@@ -24208,6 +24650,15 @@
                     "route": "reviews.index",
                     "href": "{APP_URL}/my-reviews"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-strategies": {
                     "id": "g-strategies",
                     "key": "strategies",
@@ -24396,6 +24847,15 @@
                     "icon": "nav-map-pin",
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
+                },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
                 },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
@@ -24880,6 +25340,14 @@
                             "hero": "nav-inbox",
                             "group": "overview",
                             "module": null
+                        },
+                        {
+                            "route": "system-reports.index",
+                            "label": "Reports",
+                            "icon": "chart",
+                            "hero": "nav-file-chart-column",
+                            "group": "overview",
+                            "module": null
                         }
                     ]
                 },
@@ -25022,14 +25490,6 @@
                             "hero": "nav-calendar",
                             "group": "people",
                             "module": null
-                        },
-                        {
-                            "route": "hr.analytics.index",
-                            "label": "Staff analytics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "people",
-                            "module": null
                         }
                     ]
                 },
@@ -25118,8 +25578,8 @@
                             "module": null
                         },
                         {
-                            "route": "hr.settings.index",
-                            "label": "HR settings",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
                             "hero": "nav-settings",
                             "group": "administration",
@@ -25169,6 +25629,14 @@
                     "module": null
                 },
                 {
+                    "route": "system-reports.index",
+                    "label": "Reports",
+                    "icon": "chart",
+                    "hero": "nav-file-chart-column",
+                    "group": "overview",
+                    "module": null
+                },
+                {
                     "route": "notifications.index",
                     "label": "Notifications",
                     "icon": "bell",
@@ -25189,6 +25657,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -25500,9 +25976,11 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
+                "system-reports.index",
                 "notifications.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "security.edit",
                 "notification-settings.edit",
                 "hr.employees.index",
@@ -25814,6 +26292,15 @@
                         "register": "waiting.index",
                         "kind": "page"
                     },
+                    "g-system-reports": {
+                        "id": "g-system-reports",
+                        "title": "Reports",
+                        "description": "A button that opens Reports.",
+                        "icon": "nav-file-chart-column",
+                        "size": "S",
+                        "register": "system-reports.index",
+                        "kind": "page"
+                    },
                     "g-notifications": {
                         "id": "g-notifications",
                         "title": "Notifications",
@@ -25839,6 +26326,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-security-edit": {
@@ -26456,9 +26952,11 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
+                    "system-reports.index": "g-system-reports",
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
                     "hr.employees.index": "g-hr-employees",
@@ -26703,6 +27201,15 @@
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
                 },
+                "g-system-reports": {
+                    "id": "g-system-reports",
+                    "key": "system-reports",
+                    "kind": "page",
+                    "label": "Reports",
+                    "icon": "nav-file-chart-column",
+                    "route": "system-reports.index",
+                    "href": "{APP_URL}/reports"
+                },
                 "g-notifications": {
                     "id": "g-notifications",
                     "key": "notifications",
@@ -26729,6 +27236,15 @@
                     "icon": "nav-map-pin",
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
+                },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
                 },
                 "g-security-edit": {
                     "id": "g-security-edit",

@@ -23,6 +23,7 @@ use Modules\MediaRequests\Support\HcPack;
 use Modules\MediaRequests\Support\Inbox\MediaRequestSubjectLinks;
 use Modules\MediaRequests\Support\Inbox\MediaRequestWorkItems;
 use Modules\MediaRequests\Support\MediaTeam;
+use Modules\MediaRequests\Support\Reports\MediaReportCards;
 use Modules\MediaRequests\Support\Search\MediaRequestSearchSource;
 
 /**
@@ -80,6 +81,7 @@ class MediaRequestsServiceProvider extends ServiceProvider
         $modules->addWorkItems(MediaRequestWorkItems::class);
         $modules->addSearch(MediaRequestSearchSource::class);
         $modules->addSubjectLinks(MediaRequestSubjectLinks::class);
+        $modules->addReportCards(MediaReportCards::class);
     }
 
     /**

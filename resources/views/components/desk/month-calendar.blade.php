@@ -2,6 +2,7 @@
     'month',
     'items' => [],
     'model' => 'calendarMonth',
+    'dayAction' => null,
 ])
 
 @php
@@ -13,6 +14,8 @@
      * $month is any date in the month; $items is a list of
      * ['date' => 'Y-m-d', 'label' => string, 'href' => ?string]. The arrows
      * write 'Y-m' to the page's $model property.
+     * An optional day action supplies a Livewire method, a first selectable
+     * date, and a translated label key with a :date placeholder.
      */
     $first = CarbonImmutable::parse($month)->startOfMonth();
     $today = CarbonImmutable::today()->toDateString();
@@ -40,7 +43,17 @@
                 $dayItems = $byDay->get($iso, collect());
             @endphp
             <div @class(['dk-cday', 'dk-today' => $iso === $today]) wire:key="cal-{{ $iso }}" data-desk-calendar-day="{{ $iso }}">
-                <span class="dk-cn dk-num">{{ $day }}</span>
+                @if ($dayAction !== null && $iso >= $dayAction['from'])
+                    <button
+                        type="button"
+                        class="dk-cn dk-num self-start rounded px-1 text-start underline underline-offset-2 focus-visible:outline-2"
+                        wire:click="{{ $dayAction['method'] }}('{{ $iso }}')"
+                        aria-label="{{ __($dayAction['label'], ['date' => $first->setDay($day)->translatedFormat('j F Y')]) }}"
+                        data-desk-calendar-day-action="{{ $iso }}"
+                    >{{ $day }}</button>
+                @else
+                    <span class="dk-cn dk-num">{{ $day }}</span>
+                @endif
                 @foreach ($dayItems->take(3) as $item)
                     @if (! empty($item['href']))
                         <a class="dk-cchip" href="{{ $item['href'] }}" wire:navigate title="{{ $item['label'] }}">{{ $item['label'] }}</a>
