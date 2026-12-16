@@ -15,6 +15,8 @@ use Modules\Core\Models\User;
 use Modules\Hr\Models\Employee;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+use Modules\Hr\Support\LegacyHrActivityChanges;
+
 /**
  * The old HR app's activity log (hr_activity_log), read only: who changed
  * what and when, before the hub took over. Narrowed by area, event, person
@@ -166,18 +168,10 @@ new #[Layout('layouts::desk'), Title('hr_communications.titles.activity')] class
      */
     public function changesOf(?string $properties, bool $full = false): array
     {
-        $data = json_decode((string) $properties, true);
-
-        if (! is_array($data)) {
-            return [];
-        }
-
-        $new = is_array($data['attributes'] ?? null) ? $data['attributes'] : [];
-        $old = is_array($data['old'] ?? null) ? $data['old'] : [];
         $changes = [];
 
-        foreach (array_unique([...array_keys($old), ...array_keys($new)]) as $field) {
-            $changes[(string) $field] = [$this->shown($old[$field] ?? null, $full), $this->shown($new[$field] ?? null, $full)];
+        foreach (LegacyHrActivityChanges::pairs(LegacyHrActivityChanges::decode($properties)) as $field => [$old, $new]) {
+            $changes[$field] = [$this->shown($old, $full), $this->shown($new, $full)];
         }
 
         return $changes;
