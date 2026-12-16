@@ -146,7 +146,7 @@ test('no page a viewer may open falls out of the sidebar, whatever their role', 
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $destinations = app(Destinations::class);
-    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'hr.statistics.general', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.activity.index', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness', 'hr.analytics.index', 'reports.monthly-matrix', 'media-requests.stats',
+    $reachedElsewhere = ['notifications.index', 'notification-settings.edit', 'admin.notification-settings.edit', 'reports.index', 'monthly-reports.index', 'donor-reports.index', 'hr.statistics.general', 'hr.statistics.contracts', 'hr.statistics.salaries', 'hr.attendance.upload', 'hr.leave.team-calendar', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness', 'hr.analytics.index', 'reports.monthly-matrix', 'media-requests.stats',
         // Settings pages are cards of the one Settings place (hub-nav D21), folded under its item.
         'admin.sectors.index', 'admin.risk-library.index', 'admin.evidence-types.index', 'admin.narrative-questions.index', 'hr.settings.index'];
 
@@ -186,16 +186,16 @@ test('HR statistics pages highlight the Reports item, where Staff analytics sits
         ->and($destinations->currentFor($user, 'hr.statistics.salaries'))->toMatchArray(['route' => 'system-reports.index', 'group' => 'overview', 'group_label' => __('navigation.group_overview')]);
 });
 
-test('the old HR activity log is opened from the Activity log, which keeps the one sidebar link', function () {
+test('the unified Activity log keeps one destination and accepts legacy archive links', function () {
     $user = User::factory()->role('Super Admin')->create();
     $destinations = app(Destinations::class);
     $links = collect($destinations->sidebarFor($user))->flatMap(fn (array $group): array => array_column($group['items'], 'route'));
 
     expect($links)->toContain('activity.index')->not->toContain('hr.activity.index')
-        ->and($destinations->currentFor($user, 'hr.activity.index'))->toMatchArray(['route' => 'activity.index', 'group' => 'administration']);
+        ->and($destinations->find('hr.activity.index'))->toBeNull();
 
-    $this->actingAs($user)->get(route('activity.index'))->assertOk()->assertSee(route('hr.activity.index'));
-    $this->actingAs($user)->get(route('hr.activity.index'))->assertOk()->assertSee('data-activity-current-log', false);
+    $this->actingAs($user)->get(route('activity.index'))->assertOk()->assertDontSee(route('hr.activity.index'));
+    $this->actingAs($user)->get(route('hr.activity.index'))->assertStatus(301)->assertRedirect(route('activity.index', ['module' => 'hr']));
 });
 
 test('an HR page about the viewer themself is not offered to an administrator with no employee record', function () {

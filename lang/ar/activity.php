@@ -9,7 +9,7 @@ return [
     'load_more' => 'عرض النشاط الأقدم',
     'changed_to' => 'تغيّر إلى',
     'log_title' => 'سجل النشاط',
-    'hr_archive' => 'أرشيف النشاط السابق (قبل المنصة)',
+    'legacy_entry' => ':actor · :subject',
     'filters' => [
         'module' => 'المجال',
         'all_modules' => 'كل المجالات',

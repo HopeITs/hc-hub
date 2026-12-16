@@ -601,14 +601,6 @@
             "module": null
         },
         {
-            "route": "hr.activity.index",
-            "label": "Activity archive (before the hub)",
-            "icon": "undo",
-            "hero": "nav-file-clock",
-            "group": "administration",
-            "module": null
-        },
-        {
             "route": "hr.employees.me",
             "label": "My profile",
             "icon": "users",
@@ -1598,12 +1590,6 @@
             "icon": "grid"
         },
         "g-hr-entitlements": {
-            "kind": "buttons",
-            "rows": 1,
-            "min_rows": 1,
-            "icon": "grid"
-        },
-        "g-hr-activity": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -18883,14 +18869,6 @@
                     "module": null
                 },
                 {
-                    "route": "hr.activity.index",
-                    "label": "Activity archive (before the hub)",
-                    "icon": "undo",
-                    "hero": "nav-file-clock",
-                    "group": "administration",
-                    "module": null
-                },
-                {
                     "route": "hr.employees.me",
                     "label": "My profile",
                     "icon": "users",
@@ -18991,7 +18969,6 @@
                 "hr.policies.index",
                 "hr.assistant",
                 "hr.feedback.index",
-                "hr.activity.index",
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
@@ -19804,15 +19781,6 @@
                         "register": "hr.feedback.index",
                         "kind": "page"
                     },
-                    "g-hr-activity": {
-                        "id": "g-hr-activity",
-                        "title": "Activity archive (before the hub)",
-                        "description": "A button that opens Activity archive (before the hub).",
-                        "icon": "nav-file-clock",
-                        "size": "S",
-                        "register": "hr.activity.index",
-                        "kind": "page"
-                    },
                     "g-hr-employees-me": {
                         "id": "g-hr-employees-me",
                         "title": "My profile",
@@ -20153,7 +20121,6 @@
                     "hr.policies.index": "g-hr-policies",
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
-                    "hr.activity.index": "g-hr-activity",
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
@@ -20980,15 +20947,6 @@
                     "icon": "nav-message-circle-question-mark",
                     "route": "hr.feedback.index",
                     "href": "{APP_URL}/hr/feedback"
-                },
-                "g-hr-activity": {
-                    "id": "g-hr-activity",
-                    "key": "hr-activity",
-                    "kind": "page",
-                    "label": "Activity archive (before the hub)",
-                    "icon": "nav-file-clock",
-                    "route": "hr.activity.index",
-                    "href": "{APP_URL}/hr/activity"
                 },
                 "g-hr-employees-me": {
                     "id": "g-hr-employees-me",
@@ -22140,14 +22098,6 @@
                     "module": null
                 },
                 {
-                    "route": "hr.activity.index",
-                    "label": "Activity archive (before the hub)",
-                    "icon": "undo",
-                    "hero": "nav-file-clock",
-                    "group": "administration",
-                    "module": null
-                },
-                {
                     "route": "hr.employees.me",
                     "label": "My profile",
                     "icon": "users",
@@ -22284,7 +22234,6 @@
                 "hr.settings.index",
                 "hr.message-templates.index",
                 "hr.entitlements.index",
-                "hr.activity.index",
                 "hr.employees.me",
                 "media-requests.index",
                 "media-requests.approvals",
@@ -23664,15 +23613,6 @@
                         "register": "hr.entitlements.index",
                         "kind": "page"
                     },
-                    "g-hr-activity": {
-                        "id": "g-hr-activity",
-                        "title": "Activity archive (before the hub)",
-                        "description": "A button that opens Activity archive (before the hub).",
-                        "icon": "nav-file-clock",
-                        "size": "S",
-                        "register": "hr.activity.index",
-                        "kind": "page"
-                    },
                     "g-hr-employees-me": {
                         "id": "g-hr-employees-me",
                         "title": "My profile",
@@ -24030,7 +23970,6 @@
                     "hr.settings.index": "g-hr-settings",
                     "hr.message-templates.index": "g-hr-message-templates",
                     "hr.entitlements.index": "g-hr-entitlements",
-                    "hr.activity.index": "g-hr-activity",
                     "hr.employees.me": "g-hr-employees-me",
                     "media-requests.index": "media-mine",
                     "media-requests.approvals": "media-waiting",
@@ -25305,15 +25244,6 @@
                     "route": "hr.entitlements.index",
                     "href": "{APP_URL}/hr/entitlements"
                 },
-                "g-hr-activity": {
-                    "id": "g-hr-activity",
-                    "key": "hr-activity",
-                    "kind": "page",
-                    "label": "Activity archive (before the hub)",
-                    "icon": "nav-file-clock",
-                    "route": "hr.activity.index",
-                    "href": "{APP_URL}/hr/activity"
-                },
                 "g-hr-employees-me": {
                     "id": "g-hr-employees-me",
                     "key": "hr-employees-me",
@@ -26035,14 +25965,6 @@
                     "module": null
                 },
                 {
-                    "route": "hr.activity.index",
-                    "label": "Activity archive (before the hub)",
-                    "icon": "undo",
-                    "hero": "nav-file-clock",
-                    "group": "administration",
-                    "module": null
-                },
-                {
                     "route": "hr.employees.me",
                     "label": "My profile",
                     "icon": "users",
@@ -26096,7 +26018,6 @@
                 "hr.assistant",
                 "hr.feedback.index",
                 "hr.settings.index",
-                "hr.activity.index",
                 "hr.employees.me"
             ],
             "panels": {
@@ -26749,15 +26670,6 @@
                         "register": "hr.settings.index",
                         "kind": "page"
                     },
-                    "g-hr-activity": {
-                        "id": "g-hr-activity",
-                        "title": "Activity archive (before the hub)",
-                        "description": "A button that opens Activity archive (before the hub).",
-                        "icon": "nav-file-clock",
-                        "size": "S",
-                        "register": "hr.activity.index",
-                        "kind": "page"
-                    },
                     "g-hr-employees-me": {
                         "id": "g-hr-employees-me",
                         "title": "My profile",
@@ -27082,7 +26994,6 @@
                     "hr.assistant": "g-hr-assistant",
                     "hr.feedback.index": "g-hr-feedback",
                     "hr.settings.index": "g-hr-settings",
-                    "hr.activity.index": "g-hr-activity",
                     "hr.employees.me": "g-hr-employees-me"
                 },
                 "ready": [
@@ -27667,15 +27578,6 @@
                     "icon": "nav-settings",
                     "route": "hr.settings.index",
                     "href": "{APP_URL}/hr/settings"
-                },
-                "g-hr-activity": {
-                    "id": "g-hr-activity",
-                    "key": "hr-activity",
-                    "kind": "page",
-                    "label": "Activity archive (before the hub)",
-                    "icon": "nav-file-clock",
-                    "route": "hr.activity.index",
-                    "href": "{APP_URL}/hr/activity"
                 },
                 "g-hr-employees-me": {
                     "id": "g-hr-employees-me",

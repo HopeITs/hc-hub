@@ -21,9 +21,17 @@ final class ActivityPresenter
 
     public function sentence(Activity $activity, ?string $locale = null): string
     {
+        $params = $this->parameters->for($activity);
+        $key = $this->sentenceKey($activity);
+
+        if ($this->isLegacyHrActivity($activity)) {
+            $key = 'activity.legacy_entry';
+            $params['actor'] = $activity->properties['legacy_actor_name'] ?? $params['actor'];
+        }
+
         return $this->presenter->sentence([
-            'key' => $this->sentenceKey($activity),
-            'params' => $this->parameters->for($activity),
+            'key' => $key,
+            'params' => $params,
             'count' => 1,
         ], $locale);
     }
@@ -59,15 +67,35 @@ final class ActivityPresenter
     {
         $locale ??= app()->getLocale();
         $rows = [];
+        $legacy = $this->isLegacyHrActivity($activity);
 
         foreach ($activity->changes as $field => [$old, $new]) {
             $rows[] = [
                 'field' => Lang::has("activity.fields.{$field}", $locale) ? (string) __("activity.fields.{$field}", [], $locale) : Str::headline($field),
-                'from' => $this->presenter->param($this->parameters->typedChange($activity, $field, $old, 0), $locale),
-                'to' => $this->presenter->param($this->parameters->typedChange($activity, $field, $new, 1), $locale),
+                'from' => $legacy
+                    ? $this->legacyValue($old)
+                    : $this->presenter->param($this->parameters->typedChange($activity, $field, $old, 0), $locale),
+                'to' => $legacy
+                    ? $this->legacyValue($new)
+                    : $this->presenter->param($this->parameters->typedChange($activity, $field, $new, 1), $locale),
             ];
         }
 
         return $rows;
+    }
+
+    private function isLegacyHrActivity(Activity $activity): bool
+    {
+        return $activity->module === 'hr' && isset($activity->properties['hr_activity_log_id']);
+    }
+
+    private function legacyValue(mixed $value): string
+    {
+        return match (true) {
+            $value === null => '—',
+            is_bool($value) => $value ? '✓' : '✗',
+            is_scalar($value) => (string) $value,
+            default => (string) json_encode($value, JSON_UNESCAPED_UNICODE),
+        };
     }
 }
