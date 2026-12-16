@@ -14,7 +14,6 @@ use Livewire\WithPagination;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
-use Modules\Hr\Models\Department;
 use Modules\Hr\Models\Employee;
 use Modules\Inventory\Enums\AssetStatus;
 use Modules\Inventory\Enums\CategoryGroup;
@@ -22,6 +21,7 @@ use Modules\Inventory\Enums\HolderType;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Category;
 use Modules\Inventory\Support\AssetAccess;
+use Modules\Inventory\Support\AssetHolder;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /*
@@ -179,6 +179,18 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
         ));
     }
 
+    /**
+     * The cities where the user manages assets (the pencil shows there); null means every city.
+     * Read once: asking the policy per row would query per row.
+     *
+     * @return list<int>|null
+     */
+    #[Computed]
+    public function manageCities(): ?array
+    {
+        return app(AssetAccess::class)->cityIds(Auth::user(), 'inventory.manage');
+    }
+
     public function exportCsv(): StreamedResponse
     {
         Gate::authorize('viewAny', Asset::class);
@@ -213,7 +225,7 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
                     $asset->model,
                     $asset->serial_number,
                     $asset->status->label(),
-                    $this->holderName($asset),
+                    AssetHolder::name($asset),
                     $asset->city->name,
                     $asset->center?->name,
                     $asset->last_verified_at,
@@ -229,19 +241,6 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
             });
 
         return CsvExport::download('assets_'.now()->format('Y-m-d').'.csv', $headings, $rows);
-    }
-
-    /**
-     * Who has the asset: the employee, the center, the department or the store.
-     */
-    protected function holderName(Asset $asset): string
-    {
-        return match ($asset->holder_type) {
-            HolderType::Employee => (string) ($asset->employee?->name ?: $asset->holder_label),
-            HolderType::Center => (string) $asset->center?->name,
-            HolderType::Department => $asset->department_id === null ? '' : Department::nameOf($asset->department_id),
-            HolderType::Store => HolderType::Store->label(),
-        };
     }
 
     /**
@@ -421,7 +420,10 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
 
     <x-slot:actions>
         <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-assets">{{ __('inventory.assets.export') }}</x-button>
+        @can('create', Asset::class)
+            <x-button variant="primary" icon="plus" :href="route('inventory.assets.create')" wire:navigate data-test="create-asset" data-quick-create>{{ __('inventory.assets.add') }}</x-button>
+        @endcan
     </x-slot:actions>
 
-    @include('inventory::pages.assets._index-table', ['assets' => $assets, 'hasFilters' => $hasFilters])
+    @include('inventory::pages.assets._index-table', ['assets' => $assets, 'hasFilters' => $hasFilters, 'manageCities' => $this->manageCities])
 </x-desk.register>

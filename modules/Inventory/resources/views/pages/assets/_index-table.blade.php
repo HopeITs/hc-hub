@@ -1,6 +1,7 @@
 {{--
     The asset register's table. Included by ⚡index.blade.php; reads $assets
-    (the paginator) and $hasFilters. No row link and no create button yet (I06).
+    (the paginator), $hasFilters and $manageCities (the cities the user manages, null = all).
+    The eye opens the show page; the pencil, first for managers, is the edit link.
 --}}
 @php
     $muted = 'text-secondary-medium dark:text-ink-muted';
@@ -29,11 +30,12 @@
             <th>{{ __('inventory.assets.columns.holder') }}</th>
             <th>{{ __('inventory.assets.columns.location') }}</th>
             <th>{{ __('inventory.assets.columns.last_verified') }}</th>
+            <th><span class="sr-only">{{ __('common.actions') }}</span></th>
         </x-slot:head>
 
         @foreach ($assets as $asset)
             @php
-                $holderName = $this->holderName($asset);
+                $holderName = \Modules\Inventory\Support\AssetHolder::name($asset);
                 $brandModel = trim($asset->brand.' '.$asset->model);
             @endphp
             <tr wire:key="asset-{{ $asset->id }}" data-asset="{{ $asset->id }}">
@@ -75,6 +77,14 @@
                     @else
                         <span class="{{ $muted }}">—</span>
                     @endif
+                </td>
+                <td>
+                    <span class="flex items-center justify-end gap-1">
+                        <x-button variant="ghost" size="sm" icon="eye" :href="route('inventory.assets.show', $asset->id)" wire:navigate :aria-label="__('common.view_name', ['name' => $asset->asset_tag])" data-test="view-asset" />
+                        @if ($manageCities === null || in_array($asset->city_id, $manageCities, true))
+                            <x-button variant="ghost" size="sm" icon="pencil-square" :href="route('inventory.assets.edit', $asset->id)" wire:navigate :aria-label="__('common.edit_name', ['name' => $asset->asset_tag])" data-test="edit-asset" />
+                        @endif
+                    </span>
                 </td>
             </tr>
         @endforeach
