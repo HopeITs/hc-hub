@@ -146,8 +146,8 @@ new #[Layout('layouts::desk'), Title('hr_settings.titles.center')] class extends
 
 <section class="flex flex-col gap-5" data-hr-center="{{ $center->id }}">
     <x-ui.detail-header
-        :back="route('hr.settings.centers.index')"
-        :breadcrumbs="[['label' => __('hr_settings.titles.centers'), 'url' => route('hr.settings.centers.index')], ['label' => $center->name]]"
+        :back="route('centers.index')"
+        :breadcrumbs="[['label' => __('common.centers'), 'url' => route('centers.index')], ['label' => $center->name]]"
         :title="$center->name"
         :subtitle="$center->secondary_name !== $center->name ? $center->secondary_name : null"
     >

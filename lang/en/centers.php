@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'hr_facts' => 'HR facts',
+    'hr_facts_hint' => 'Each HR center\'s working hours, positions and current headcount, as HR keeps them.',
     'section' => [
         'title' => 'Centers',
         'n_centers' => '{0} No centers|{1} :count center|[2,*] :count centers',

@@ -37,7 +37,7 @@ test('the old analytics indexes permanently redirect to staff analytics', functi
     }
 });
 
-test('all nine detail destinations highlight staff analytics', function () {
+test('all nine detail destinations highlight the reports place, where staff analytics now sits', function () {
     $viewer = User::factory()->role('HR-SYR')->create();
     foreach (['statistics.view', 'contracts.view', 'recruitment-applicants.view', 'leaves.view-all', 'positions.view', 'employees.view'] as $permission) {
         $viewer->givePermissionTo(Permission::findOrCreate($permission, 'web'));
@@ -45,6 +45,6 @@ test('all nine detail destinations highlight staff analytics', function () {
 
     $destinations = app(Destinations::class);
     foreach (['statistics.general', 'statistics.contracts', 'statistics.salaries', 'reports.leaving-reasons', 'reports.recruitment-funnel', 'reports.leave', 'reports.vacancies', 'reports.training', 'reports.profile-completeness'] as $detail) {
-        expect($destinations->currentFor($viewer, 'hr.'.$detail)['route'])->toBe('hr.analytics.index');
+        expect($destinations->currentFor($viewer, 'hr.'.$detail)['route'])->toBe('system-reports.index');
     }
 });

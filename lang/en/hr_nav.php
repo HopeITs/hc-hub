@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'analytics' => 'Staff analytics',
+    'analytics_lead' => 'Staff numbers, and the questions HR asks about them: leave, contracts, vacancies, training and more.',
     'group' => 'Human resources',
     'employees' => 'Employees',
     'contracts' => 'Contracts',

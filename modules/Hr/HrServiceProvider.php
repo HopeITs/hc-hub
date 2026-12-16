@@ -118,6 +118,7 @@ use Modules\Hr\Support\Recruitment\Console\SnapshotRecruitmentIndicators;
 use Modules\Hr\Support\Recruitment\Console\SweepRecruitmentRetention;
 use Modules\Hr\Support\Recruitment\Console\SyncRecruitmentCampaignStates;
 use Modules\Hr\Support\Recruitment\RecruitmentBootstrap;
+use Modules\Hr\Support\Reports\HrReportCards;
 use Modules\Hr\Support\SalaryCipher;
 use Modules\Hr\Support\Search\ContractSearchSource;
 use Modules\Hr\Support\Search\EmployeeSearchSource;
@@ -126,6 +127,7 @@ use Modules\Hr\Support\Search\MailListSearchSource;
 use Modules\Hr\Support\Search\PolicySearchSource;
 use Modules\Hr\Support\Search\PositionSearchSource;
 use Modules\Hr\Support\Search\RecruitmentRequestSearchSource;
+use Modules\Hr\Support\Settings\HrSettingCards;
 use Modules\Hr\Support\Timeline\ContractsTimelineSource;
 use Modules\Hr\Support\Timeline\EquipmentTimelineSource;
 use Modules\Hr\Support\Timeline\JourneysTimelineSource;
@@ -166,6 +168,9 @@ class HrServiceProvider extends ServiceProvider
 
         // Critical positions: the AI re-ranking layer is a no-op unless a real one is bound.
         $this->app->bind(CandidateAiRanker::class, NullCandidateAiRanker::class);
+
+        // Registered here, before any module's boot(), so Staff analytics leads the reports place (hub navigation D6).
+        $this->app->make(ModuleRegistry::class)->addReportCards(HrReportCards::class);
     }
 
     public function boot(): void
@@ -342,6 +347,7 @@ class HrServiceProvider extends ServiceProvider
     {
         $modules = $this->app->make(ModuleRegistry::class);
         $modules->addDestinations(HrDestinations::class);
+        $modules->addSettingCards(HrSettingCards::class);
         $modules->addDeskPanels(HrPanels::class);
         $modules->addDeskAgenda(DeskAgenda::class);
         $modules->addSubjectLinks(HrSubjectLinks::class);

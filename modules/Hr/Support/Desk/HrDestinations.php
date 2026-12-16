@@ -61,17 +61,17 @@ final class HrDestinations implements DestinationSource
             ['hr.leave.balances', 'leave_balances', 'grid', 'nav-gauge', 'people', $can('leaves.view-all')],
             ['hr.leave.holidays', 'holidays', 'cal', 'nav-calendar', 'people', $can('project-basics.view')],
 
-            ['hr.analytics.index', 'analytics', 'chart', 'nav-chart-line', 'people', StaffAnalyticsAccess::allows(...)],
-            ['hr.statistics.general', 'statistics', 'chart', 'nav-chart-line', 'people', StaffAnalyticsAccess::canViewStatistics(...), 'under' => 'hr.analytics.index'],
-            ['hr.statistics.contracts', 'statistics_contracts', 'chart', 'nav-file-text', 'people', StaffAnalyticsAccess::canViewStatistics(...), 'under' => 'hr.analytics.index'],
-            ['hr.statistics.salaries', 'statistics_salaries', 'chart', 'nav-chart-line', 'people', StaffAnalyticsAccess::canViewStatistics(...), 'under' => 'hr.analytics.index'],
+            ['hr.analytics.index', 'analytics', 'chart', 'nav-chart-line', 'people', StaffAnalyticsAccess::allows(...), 'under' => 'system-reports.index'],
+            ['hr.statistics.general', 'statistics', 'chart', 'nav-chart-line', 'people', StaffAnalyticsAccess::canViewStatistics(...), 'under' => 'system-reports.index'],
+            ['hr.statistics.contracts', 'statistics_contracts', 'chart', 'nav-file-text', 'people', StaffAnalyticsAccess::canViewStatistics(...), 'under' => 'system-reports.index'],
+            ['hr.statistics.salaries', 'statistics_salaries', 'chart', 'nav-chart-line', 'people', StaffAnalyticsAccess::canViewStatistics(...), 'under' => 'system-reports.index'],
 
-            ['hr.reports.leaving-reasons', 'reports_leaving_reasons', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('leaving-reasons', $user), 'under' => 'hr.analytics.index'],
-            ['hr.reports.recruitment-funnel', 'reports_recruitment_funnel', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('recruitment-funnel', $user), 'under' => 'hr.analytics.index'],
-            ['hr.reports.leave', 'reports_leave', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('leave', $user), 'under' => 'hr.analytics.index'],
-            ['hr.reports.vacancies', 'reports_vacancies', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('vacancies', $user), 'under' => 'hr.analytics.index'],
-            ['hr.reports.training', 'reports_training', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('training', $user), 'under' => 'hr.analytics.index'],
-            ['hr.reports.profile-completeness', 'reports_profile_completeness', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('profile-completeness', $user), 'under' => 'hr.analytics.index'],
+            ['hr.reports.leaving-reasons', 'reports_leaving_reasons', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('leaving-reasons', $user), 'under' => 'system-reports.index'],
+            ['hr.reports.recruitment-funnel', 'reports_recruitment_funnel', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('recruitment-funnel', $user), 'under' => 'system-reports.index'],
+            ['hr.reports.leave', 'reports_leave', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('leave', $user), 'under' => 'system-reports.index'],
+            ['hr.reports.vacancies', 'reports_vacancies', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('vacancies', $user), 'under' => 'system-reports.index'],
+            ['hr.reports.training', 'reports_training', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('training', $user), 'under' => 'system-reports.index'],
+            ['hr.reports.profile-completeness', 'reports_profile_completeness', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('profile-completeness', $user), 'under' => 'system-reports.index'],
 
             ['hr.recruitment.requests.index', 'recruitment_requests', 'file', 'nav-file-plus', 'recruitment', $can('recruitment-requests.view')],
             ['hr.recruitment.approvals.pending', 'recruitment_approvals', 'check', 'nav-list-checks', 'recruitment', fn (User $user): bool => Access::hasActivePermission($user, 'recruitment-requests.approve') && self::mayReceiveApprovals($user), 'own' => true],
@@ -99,8 +99,9 @@ final class HrDestinations implements DestinationSource
             ['hr.assistant', 'assistant', 'info', 'nav-lightbulb', 'workspace', fn (User $user): bool => $staff($user) && app(HrAssistant::class)->isAvailable(), 'own' => true],
             ['hr.feedback.index', 'feedback', 'info', 'nav-message-circle-question-mark', 'workspace', fn (User $user): bool => $staff($user) || $user->can('viewAny', InAppFeedback::class)],
 
-            // HR's settings sit with the rest of the administration; the old HR log is opened from the Activity log.
-            ['hr.settings.index', 'settings', 'grid', 'nav-settings', 'administration', $can('project-basics.view')],
+            // HR's settings tables are cards of the one Settings place (hub-nav D21): no sidebar item of their own,
+            // folded under it. The old HR log is opened from the Activity log.
+            ['hr.settings.index', 'settings', 'grid', 'nav-settings', 'administration', $can('project-basics.view'), 'under' => 'organisation-settings.index'],
             ['hr.message-templates.index', 'message_templates', 'file', 'nav-message-circle-question-mark', 'administration', fn (User $user): bool => $user->can('viewAny', MessageTemplate::class)],
             // Professional access tracked outside the system: HR roles and the administrators.
             ['hr.entitlements.index', 'entitlements', 'check', 'nav-shield-check', 'administration', fn (User $user): bool => app(Entitlements::class)->canManageLibrary($user)],

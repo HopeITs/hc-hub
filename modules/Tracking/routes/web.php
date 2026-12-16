@@ -20,7 +20,6 @@ use Modules\Tracking\Http\Controllers\ReportFilePreviewController;
 use Modules\Tracking\Http\Controllers\TaskFileDownloadController;
 use Modules\Tracking\Http\Controllers\TaskFilePreviewController;
 use Modules\Tracking\Models\ProgramTemplate;
-use Modules\Tracking\Models\ProposalLocation;
 use Modules\Tracking\Models\ReportTemplate;
 use Modules\Tracking\Models\RiskLibrary;
 
@@ -171,8 +170,9 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->name('proposals.index');
 
     // Every physical center the user may see; a center opens as its card on its proposal.
+    // HR's facts on the centers join it for centers.view holders (hub-nav D20).
     Route::livewire('centers', 'tracking::centers.index')
-        ->can('viewAny', ProposalLocation::class)
+        ->can('open-centers')
         ->name('centers.index');
 
     Route::livewire('proposals/{proposal}', 'tracking::proposals.show')

@@ -2,10 +2,12 @@
 
 use Modules\Tracking\Livewire\Concerns\Centers\ManagesCenterForm;
 use Modules\Tracking\Livewire\Concerns\Centers\ReadsCenters;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Modules\Tracking\Models\ProposalLocation;
 
 /*
  * Centers (spec 2026-12-09, revised 2026-12-10): every physical center the
@@ -14,6 +16,13 @@ use Livewire\Component;
  * and deleting go through the proposal form's own path (ManagesCenterForm);
  * on a proposal the donor approved a change is a change request and a center
  * is stopped, never deleted.
+ *
+ * One Centers page (hub-nav D20): it opens to whoever may see the proposal
+ * centers or HR's facts on the centers (the `open-centers` gate). HR's part
+ * (each HR center's hours, positions, current headcount and the export, a
+ * regional HR role its own governorates only) is HR's own component, mounted
+ * for centers.view holders. A part the viewer may not see is neither drawn
+ * nor queried.
  */
 new #[Layout('layouts::desk'), Title('titles.centers')] class extends Component
 {
@@ -44,23 +53,40 @@ new #[Layout('layouts::desk'), Title('titles.centers')] class extends Component
     public bool $mine = false;
 
     public int $shown = self::CenterPageSize;
+
+    #[Computed]
+    public function canSeeProposalCenters(): bool
+    {
+        return auth()->user()->can('viewAny', ProposalLocation::class);
+    }
+
+    #[Computed]
+    public function canSeeHrFacts(): bool
+    {
+        return auth()->user()->can('centers.view');
+    }
 };
 ?>
 
 @php
-    $shownCards = $this->centerCards;
-    $total = $this->centerTotal;
-    $filtersAreActive = $this->filtersAreActive();
-    $options = $this->centerFilterOptions;
-    $figures = $this->centerFigures;
+    $canSeeProposalCenters = $this->canSeeProposalCenters;
 @endphp
 
 <x-desk.register
     class="@container/directory"
     heading-id="centers-heading"
     :title="__('common.centers')"
-    :count="$total"
+    :count="$canSeeProposalCenters ? $this->centerTotal : null"
 >
+    @if ($canSeeProposalCenters)
+    @php
+        $shownCards = $this->centerCards;
+        $total = $this->centerTotal;
+        $filtersAreActive = $this->filtersAreActive();
+        $options = $this->centerFilterOptions;
+        $figures = $this->centerFigures;
+    @endphp
+
     <x-slot:figures>
         {{ trans_choice('centers.page.figures.running', $figures['running'], ['count' => $figures['running']]) }}
         · {{ trans_choice('centers.page.figures.waiting', $figures['waiting'], ['count' => $figures['waiting']]) }}
@@ -161,4 +187,11 @@ new #[Layout('layouts::desk'), Title('titles.centers')] class extends Component
     </x-card>
 
     @include('tracking::pages.centers._index-modals')
+    @endif
+
+    @if ($this->canSeeHrFacts)
+        <x-card :title="__('centers.hr_facts')" :subtitle="__('centers.hr_facts_hint')" @class(['mt-4' => $canSeeProposalCenters]) data-centers-hr-part>
+            <livewire:hr::settings.centers :key="'centers-hr-part'" />
+        </x-card>
+    @endif
 </x-desk.register>
