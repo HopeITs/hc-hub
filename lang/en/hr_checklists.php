@@ -11,6 +11,7 @@ return [
         'returns' => 'Pending returns',
         'done' => 'Done requests',
     ],
+    'tab_pending_count' => '{1} :count item waiting|[2,*] :count items waiting',
     'status' => [
         'on_hold' => 'On hold',
         'delivered' => 'Delivered',

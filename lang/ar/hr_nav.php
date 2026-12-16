@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'analytics' => 'تحليلات الكادر',
     'group' => 'الموارد البشرية',
     'employees' => 'الموظفون',
     'contracts' => 'العقود',
@@ -48,4 +49,11 @@ return [
     'message_templates' => 'قوالب الرسائل',
     'entitlements' => 'مكتبة الصلاحيات',
     'first_days' => 'أيامي الأولى',
+    'new' => [
+        'leave' => 'إجازة جديدة',
+        'leave_for_employee' => 'إجازة لموظف',
+        'employee' => 'موظف جديد',
+        'contract' => 'عقد جديد',
+        'news' => 'خبر جديد',
+    ],
 ];

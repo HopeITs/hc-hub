@@ -89,10 +89,11 @@ beforeEach(function () {
 
 // The hub
 
-test('the hub lists only the reports the viewer may open', function () {
+test('staff analytics lists only the reports the viewer may open', function () {
     $narrow = ($this->viewer)('HR-ALP', 'contracts.view', 'positions.view');
 
-    Livewire::actingAs($narrow)->test('hr::reports.index')->assertOk()
+    Livewire::actingAs($narrow)->test('hr::analytics.index')->assertOk()
+        ->assertDontSeeHtml('data-testid="staff-analytics-overview"')
         ->assertSeeHtml('data-testid="report-card-leaving-reasons"')
         ->assertSeeHtml('data-testid="report-card-vacancies"')
         ->assertDontSeeHtml('data-testid="report-card-training"')
@@ -105,8 +106,8 @@ test('the hub lists only the reports the viewer may open', function () {
 test('a manager, and an HR user with no matching permission, get nothing', function () {
     $manager = ($this->viewer)('manager', ...allReportPermissions());
 
-    Livewire::actingAs(($this->viewer)('HR-HMS'))->test('hr::reports.index')->assertForbidden();
-    Livewire::actingAs($manager)->test('hr::reports.index')->assertForbidden();
+    Livewire::actingAs(($this->viewer)('HR-HMS'))->test('hr::analytics.index')->assertForbidden();
+    Livewire::actingAs($manager)->test('hr::analytics.index')->assertForbidden();
 
     expect(ReportCatalog::visibleTo($manager))->toBe([]);
 });
@@ -120,7 +121,7 @@ test('every report page renders and exports for head office', function (string $
 })->with(['recruitment-funnel', 'leave', 'vacancies', 'training', 'profile-completeness', 'leaving-reasons']);
 
 test('every report opens through its route for head office and not for a manager', function () {
-    $routes = ['hr.reports.index', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness'];
+    $routes = ['hr.analytics.index', 'hr.reports.leaving-reasons', 'hr.reports.recruitment-funnel', 'hr.reports.leave', 'hr.reports.vacancies', 'hr.reports.training', 'hr.reports.profile-completeness'];
     $manager = ($this->viewer)('manager', ...allReportPermissions());
     $head = ($this->headOffice)();
 
@@ -197,6 +198,25 @@ test('leave shows what is owed, who is idle, days taken and waiting requests', f
         ->and($r['byDepartment']->pluck('label')->all())->toBe(['Programs'])
         ->and((new LeaveReport(($this->headOffice)(), 365, $this->department->id))->build()['people'])->toBe(2)
         ->and((new LeaveReport(($this->headOffice)(), 365, 999999))->build()['people'])->toBe(0);
+});
+
+test('general statistics links to the leave report as the home of the unused annual leave count', function () {
+    $employee = ($this->person)();
+    $contract = Contract::query()->where('employee_id', $employee->id)->firstOrFail();
+    $balance = LeaveBalance::factory()->for($contract)->create([
+        'type_id' => LeaveTypeCases::Annual, 'deserved' => 160, 'used' => 0,
+    ]);
+    LeaveRequest::factory()->for($balance)->create(['status' => LeaveRequestStatus::Pending->value]);
+
+    $viewer = ($this->headOffice)();
+    expect((new LeaveReport($viewer, 365))->build()['idleCount'])->toBe(1);
+
+    $this->actingAs($viewer)->get(route('hr.statistics.general'))->assertOk()
+        ->assertSee(route('hr.reports.leave').'#leave-idle')
+        ->assertDontSee('Never asked for annual leave');
+
+    $this->actingAs(($this->viewer)('manager', 'statistics.view'))->get(route('hr.statistics.general'))->assertOk()
+        ->assertDontSee(route('hr.reports.leave').'#leave-idle');
 });
 
 // Training

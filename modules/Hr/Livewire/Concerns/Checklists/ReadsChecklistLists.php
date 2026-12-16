@@ -21,6 +21,8 @@ use Modules\Hr\Support\Checklists\ChecklistWorkflow;
  * employee record gets empty lists.
  *
  * @property-read array{department: string, employeeIds: list<int>}|null $departmentContext  #[Computed] departmentContext()
+ * @property-read int $pendingDeliversCount  #[Computed] pendingDeliversCount()
+ * @property-read int $pendingReturnsCount  #[Computed] pendingReturnsCount()
  * @property string $search page filter
  * @property string $action page filter
  * @property string $item page filter
@@ -40,9 +42,20 @@ trait ReadsChecklistLists
      */
     private function listQuery(): Builder
     {
+        return $this->withListColumns(Checklist::query());
+    }
+
+    /**
+     * The columns and people a list row shows, added to a scoped query.
+     *
+     * @param  Builder<Checklist>  $query
+     * @return Builder<Checklist>
+     */
+    private function withListColumns(Builder $query): Builder
+    {
         $names = implode(',', ChecklistPeople::NAME_COLUMNS);
 
-        return Checklist::query()
+        return $query
             ->select(['id', 'item_id', 'employee_id', 'delivered_id', 'receiver_id', 'delivered_at', 'delivered_status', 'returned_at', 'returned_status', 'notes', 'created_at', 'updated_at'])
             ->with(["employee:{$names}", 'item:id,name']);
     }
@@ -78,12 +91,32 @@ trait ReadsChecklistLists
             return new Collection;
         }
 
-        return $this->listQuery()
-            ->where('delivered_id', $this->employeeId())
-            ->where('delivered_status', ChecklistWorkflow::PENDING)
+        return $this->withListColumns($this->pendingDeliversQuery())
             ->latest()
             ->limit(200)
             ->get();
+    }
+
+    /**
+     * How many items wait for me to hand over: the list's own query, counted
+     * in SQL (the list stops at 200 rows, the count does not).
+     */
+    #[Computed]
+    public function pendingDeliversCount(): int
+    {
+        return $this->employeeId() === null ? 0 : $this->pendingDeliversQuery()->count();
+    }
+
+    /**
+     * The one definition of "waiting for me to hand over".
+     *
+     * @return Builder<Checklist>
+     */
+    private function pendingDeliversQuery(): Builder
+    {
+        return Checklist::query()
+            ->where('delivered_id', $this->employeeId())
+            ->where('delivered_status', ChecklistWorkflow::PENDING);
     }
 
     /**
@@ -98,12 +131,31 @@ trait ReadsChecklistLists
             return new Collection;
         }
 
-        return $this->listQuery()
-            ->where('receiver_id', $this->employeeId())
-            ->where('returned_status', ChecklistWorkflow::PENDING)
+        return $this->withListColumns($this->pendingReturnsQuery())
             ->latest()
             ->limit(200)
             ->get();
+    }
+
+    /**
+     * How many items wait for me to take back, counted like pendingDeliversCount().
+     */
+    #[Computed]
+    public function pendingReturnsCount(): int
+    {
+        return $this->employeeId() === null ? 0 : $this->pendingReturnsQuery()->count();
+    }
+
+    /**
+     * The one definition of "waiting for me to take back".
+     *
+     * @return Builder<Checklist>
+     */
+    private function pendingReturnsQuery(): Builder
+    {
+        return Checklist::query()
+            ->where('receiver_id', $this->employeeId())
+            ->where('returned_status', ChecklistWorkflow::PENDING);
     }
 
     /**

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'analytics' => 'Staff analytics',
     'group' => 'Human resources',
     'employees' => 'Employees',
     'contracts' => 'Contracts',
@@ -48,4 +49,11 @@ return [
     'message_templates' => 'Message templates',
     'entitlements' => 'Permissions Library',
     'first_days' => 'My first days',
+    'new' => [
+        'leave' => 'New leave',
+        'leave_for_employee' => 'Leave for an employee',
+        'employee' => 'New employee',
+        'contract' => 'New contract',
+        'news' => 'New news post',
+    ],
 ];

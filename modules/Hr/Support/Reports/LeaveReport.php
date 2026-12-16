@@ -72,7 +72,7 @@ class LeaveReport
                 'remaining' => round($remaining / $perDay, 1),
                 'used' => round((float) $b->used / $perDay, 1),
                 'total' => round($total / $perDay, 1),
-                'idle' => (float) $b->used <= 0 && CarbonImmutable::parse($b->contract->start_date)->lte(now()->subDays(self::IDLE_AFTER_DAYS)),
+                'idle' => $this->hasNotTakenAnnualLeave($b),
             ];
         });
 
@@ -90,6 +90,16 @@ class LeaveReport
             'mostOwed' => $rows->sortByDesc('remaining')->take(10)->values(),
             'idle' => $rows->where('idle', true)->sortByDesc('remaining')->take(10)->values(),
         ];
+    }
+
+    /**
+     * An annual leave balance on a running contract counts after 90 days of service
+     * if no leave has been used. Pending requests do not count as used leave.
+     */
+    private function hasNotTakenAnnualLeave(LeaveBalance $balance): bool
+    {
+        return (float) $balance->used <= 0
+            && CarbonImmutable::parse($balance->contract->start_date)->lte(now()->subDays(self::IDLE_AFTER_DAYS));
     }
 
     /**
