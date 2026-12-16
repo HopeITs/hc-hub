@@ -121,7 +121,7 @@ new #[Layout('layouts::desk'), Title('hr_reports.reports.leave.title')] class ex
     <div class="grid gap-4" wire:loading.class="opacity-60">
         <div class="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
             <x-ui.stat-tile :label="__('hr_reports.leave.owed')" :value="$r['owedDays']" icon="calendar-days" data-testid="leave-owed" />
-            <x-ui.stat-tile :label="__('hr_reports.leave.idle')" :value="$r['idleCount']" icon="users" tone="warn" data-testid="leave-idle" />
+            <x-ui.stat-tile :label="__('hr_reports.leave.idle')" :value="$r['idleCount']" icon="users" tone="warn" id="leave-idle" data-testid="leave-idle" />
             <x-ui.stat-tile :label="__('hr_reports.leave.taken')" :value="$r['takenDays']" icon="check-circle" data-testid="leave-taken" />
             <x-ui.stat-tile :label="__('hr_reports.leave.days_to_answer')" :value="$dash($r['daysToAnswer'])" icon="clock" />
         </div>

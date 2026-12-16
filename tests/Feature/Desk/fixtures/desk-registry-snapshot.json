@@ -329,6 +329,14 @@
             "module": null
         },
         {
+            "route": "hr.analytics.index",
+            "label": "Staff analytics",
+            "icon": "chart",
+            "hero": "nav-chart-line",
+            "group": "people",
+            "module": null
+        },
+        {
             "route": "hr.statistics.general",
             "label": "HR statistics",
             "icon": "chart",
@@ -347,14 +355,6 @@
         {
             "route": "hr.statistics.salaries",
             "label": "Salary statistics",
-            "icon": "chart",
-            "hero": "nav-chart-line",
-            "group": "people",
-            "module": null
-        },
-        {
-            "route": "hr.reports.index",
-            "label": "HR reports",
             "icon": "chart",
             "hero": "nav-chart-line",
             "group": "people",
@@ -1403,6 +1403,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-hr-analytics": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-hr-statistics-general": {
             "kind": "buttons",
             "rows": 1,
@@ -1416,12 +1422,6 @@
             "icon": "grid"
         },
         "g-hr-statistics-salaries": {
-            "kind": "buttons",
-            "rows": 1,
-            "min_rows": 1,
-            "icon": "grid"
-        },
-        "g-hr-reports": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -21015,16 +21015,8 @@
                             "module": null
                         },
                         {
-                            "route": "hr.statistics.general",
-                            "label": "HR statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "people",
-                            "module": null
-                        },
-                        {
-                            "route": "hr.reports.index",
-                            "label": "HR reports",
+                            "route": "hr.analytics.index",
+                            "label": "Staff analytics",
                             "icon": "chart",
                             "hero": "nav-chart-line",
                             "group": "people",
@@ -21488,6 +21480,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.analytics.index",
+                    "label": "Staff analytics",
+                    "icon": "chart",
+                    "hero": "nav-chart-line",
+                    "group": "people",
+                    "module": null
+                },
+                {
                     "route": "hr.statistics.general",
                     "label": "HR statistics",
                     "icon": "chart",
@@ -21506,14 +21506,6 @@
                 {
                     "route": "hr.statistics.salaries",
                     "label": "Salary statistics",
-                    "icon": "chart",
-                    "hero": "nav-chart-line",
-                    "group": "people",
-                    "module": null
-                },
-                {
-                    "route": "hr.reports.index",
-                    "label": "HR reports",
                     "icon": "chart",
                     "hero": "nav-chart-line",
                     "group": "people",
@@ -21840,10 +21832,10 @@
                 "hr.leave.team",
                 "hr.leave.balances",
                 "hr.leave.holidays",
+                "hr.analytics.index",
                 "hr.statistics.general",
                 "hr.statistics.contracts",
                 "hr.statistics.salaries",
-                "hr.reports.index",
                 "hr.reports.leaving-reasons",
                 "hr.reports.recruitment-funnel",
                 "hr.reports.leave",
@@ -22962,6 +22954,15 @@
                         "register": "hr.leave.holidays",
                         "kind": "page"
                     },
+                    "g-hr-analytics": {
+                        "id": "g-hr-analytics",
+                        "title": "Staff analytics",
+                        "description": "A button that opens Staff analytics.",
+                        "icon": "nav-chart-line",
+                        "size": "S",
+                        "register": "hr.analytics.index",
+                        "kind": "page"
+                    },
                     "g-hr-statistics-general": {
                         "id": "g-hr-statistics-general",
                         "title": "HR statistics",
@@ -22987,15 +22988,6 @@
                         "icon": "nav-chart-line",
                         "size": "S",
                         "register": "hr.statistics.salaries",
-                        "kind": "page"
-                    },
-                    "g-hr-reports": {
-                        "id": "g-hr-reports",
-                        "title": "HR reports",
-                        "description": "A button that opens HR reports.",
-                        "icon": "nav-chart-line",
-                        "size": "S",
-                        "register": "hr.reports.index",
                         "kind": "page"
                     },
                     "g-hr-reports-leaving-reasons": {
@@ -23566,10 +23558,10 @@
                     "hr.leave.team": "g-hr-leave-team",
                     "hr.leave.balances": "g-hr-leave-balances",
                     "hr.leave.holidays": "hr-next-holiday",
+                    "hr.analytics.index": "g-hr-analytics",
                     "hr.statistics.general": "g-hr-statistics-general",
                     "hr.statistics.contracts": "g-hr-statistics-contracts",
                     "hr.statistics.salaries": "g-hr-statistics-salaries",
-                    "hr.reports.index": "g-hr-reports",
                     "hr.reports.leaving-reasons": "g-hr-reports-leaving-reasons",
                     "hr.reports.recruitment-funnel": "g-hr-reports-recruitment-funnel",
                     "hr.reports.leave": "g-hr-reports-leave",
@@ -24583,6 +24575,15 @@
                     "route": "hr.leave.holidays",
                     "href": "{APP_URL}/hr/holidays"
                 },
+                "g-hr-analytics": {
+                    "id": "g-hr-analytics",
+                    "key": "hr-analytics",
+                    "kind": "page",
+                    "label": "Staff analytics",
+                    "icon": "nav-chart-line",
+                    "route": "hr.analytics.index",
+                    "href": "{APP_URL}/hr/analytics"
+                },
                 "g-hr-statistics-general": {
                     "id": "g-hr-statistics-general",
                     "key": "hr-statistics-general",
@@ -24609,15 +24610,6 @@
                     "icon": "nav-chart-line",
                     "route": "hr.statistics.salaries",
                     "href": "{APP_URL}/hr/statistics/salaries"
-                },
-                "g-hr-reports": {
-                    "id": "g-hr-reports",
-                    "key": "hr-reports",
-                    "kind": "page",
-                    "label": "HR reports",
-                    "icon": "nav-chart-line",
-                    "route": "hr.reports.index",
-                    "href": "{APP_URL}/hr/reports"
                 },
                 "g-hr-reports-leaving-reasons": {
                     "id": "g-hr-reports-leaving-reasons",
@@ -25102,16 +25094,8 @@
                             "module": null
                         },
                         {
-                            "route": "hr.statistics.general",
-                            "label": "HR statistics",
-                            "icon": "chart",
-                            "hero": "nav-chart-line",
-                            "group": "people",
-                            "module": null
-                        },
-                        {
-                            "route": "hr.reports.index",
-                            "label": "HR reports",
+                            "route": "hr.analytics.index",
+                            "label": "Staff analytics",
                             "icon": "chart",
                             "hero": "nav-chart-line",
                             "group": "people",
@@ -25359,6 +25343,14 @@
                     "module": null
                 },
                 {
+                    "route": "hr.analytics.index",
+                    "label": "Staff analytics",
+                    "icon": "chart",
+                    "hero": "nav-chart-line",
+                    "group": "people",
+                    "module": null
+                },
+                {
                     "route": "hr.statistics.general",
                     "label": "HR statistics",
                     "icon": "chart",
@@ -25377,14 +25369,6 @@
                 {
                     "route": "hr.statistics.salaries",
                     "label": "Salary statistics",
-                    "icon": "chart",
-                    "hero": "nav-chart-line",
-                    "group": "people",
-                    "module": null
-                },
-                {
-                    "route": "hr.reports.index",
-                    "label": "HR reports",
                     "icon": "chart",
                     "hero": "nav-chart-line",
                     "group": "people",
@@ -25607,10 +25591,10 @@
                 "hr.leave.team",
                 "hr.leave.balances",
                 "hr.leave.holidays",
+                "hr.analytics.index",
                 "hr.statistics.general",
                 "hr.statistics.contracts",
                 "hr.statistics.salaries",
-                "hr.reports.index",
                 "hr.reports.leaving-reasons",
                 "hr.reports.recruitment-funnel",
                 "hr.reports.leave",
@@ -26026,6 +26010,15 @@
                         "register": "hr.leave.holidays",
                         "kind": "page"
                     },
+                    "g-hr-analytics": {
+                        "id": "g-hr-analytics",
+                        "title": "Staff analytics",
+                        "description": "A button that opens Staff analytics.",
+                        "icon": "nav-chart-line",
+                        "size": "S",
+                        "register": "hr.analytics.index",
+                        "kind": "page"
+                    },
                     "g-hr-statistics-general": {
                         "id": "g-hr-statistics-general",
                         "title": "HR statistics",
@@ -26051,15 +26044,6 @@
                         "icon": "nav-chart-line",
                         "size": "S",
                         "register": "hr.statistics.salaries",
-                        "kind": "page"
-                    },
-                    "g-hr-reports": {
-                        "id": "g-hr-reports",
-                        "title": "HR reports",
-                        "description": "A button that opens HR reports.",
-                        "icon": "nav-chart-line",
-                        "size": "S",
-                        "register": "hr.reports.index",
                         "kind": "page"
                     },
                     "g-hr-reports-leaving-reasons": {
@@ -26573,10 +26557,10 @@
                     "hr.leave.team": "g-hr-leave-team",
                     "hr.leave.balances": "g-hr-leave-balances",
                     "hr.leave.holidays": "hr-next-holiday",
+                    "hr.analytics.index": "g-hr-analytics",
                     "hr.statistics.general": "g-hr-statistics-general",
                     "hr.statistics.contracts": "g-hr-statistics-contracts",
                     "hr.statistics.salaries": "g-hr-statistics-salaries",
-                    "hr.reports.index": "g-hr-reports",
                     "hr.reports.leaving-reasons": "g-hr-reports-leaving-reasons",
                     "hr.reports.recruitment-funnel": "g-hr-reports-recruitment-funnel",
                     "hr.reports.leave": "g-hr-reports-leave",
@@ -26925,6 +26909,15 @@
                     "route": "hr.leave.holidays",
                     "href": "{APP_URL}/hr/holidays"
                 },
+                "g-hr-analytics": {
+                    "id": "g-hr-analytics",
+                    "key": "hr-analytics",
+                    "kind": "page",
+                    "label": "Staff analytics",
+                    "icon": "nav-chart-line",
+                    "route": "hr.analytics.index",
+                    "href": "{APP_URL}/hr/analytics"
+                },
                 "g-hr-statistics-general": {
                     "id": "g-hr-statistics-general",
                     "key": "hr-statistics-general",
@@ -26951,15 +26944,6 @@
                     "icon": "nav-chart-line",
                     "route": "hr.statistics.salaries",
                     "href": "{APP_URL}/hr/statistics/salaries"
-                },
-                "g-hr-reports": {
-                    "id": "g-hr-reports",
-                    "key": "hr-reports",
-                    "kind": "page",
-                    "label": "HR reports",
-                    "icon": "nav-chart-line",
-                    "route": "hr.reports.index",
-                    "href": "{APP_URL}/hr/reports"
                 },
                 "g-hr-reports-leaving-reasons": {
                     "id": "g-hr-reports-leaving-reasons",

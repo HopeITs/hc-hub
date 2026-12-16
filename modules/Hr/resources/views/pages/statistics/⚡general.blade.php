@@ -9,6 +9,8 @@ use App\Support\Metrics\OrgMetrics;
 use Modules\Hr\Support\Desk\Cards\HeadcountCard;
 use Modules\Hr\Livewire\Concerns\Statistics\ReadsStatisticsScope;
 use Modules\Hr\Support\Desk\HrStatistics;
+use Modules\Hr\Support\Reports\LeaveReport;
+use Modules\Hr\Support\Reports\ReportCatalog;
 
 /**
  * General HR statistics (the old Statistics page): head counts, employees
@@ -54,7 +56,6 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
             'departments' => $stats->byDepartment($cities),
             'levels' => $stats->byJobLevel($cities),
             'types' => $stats->byContractType($cities),
-            'none' => $stats->withoutLeaves($cities),
             'traffic' => $stats->personnelTraffic($cities, $this->traffic),
             'salary' => $this->canViewSalary() ? $stats->salaryPeriods($cities) : null,
         ];
@@ -201,19 +202,13 @@ new #[Layout('layouts::desk'), Title('hr_statistics.titles.general')] class exte
                 </x-card>
             @endif
 
-            <x-card flush :title="__('hr_statistics.general.no_leaves')" :subtitle="__('hr_statistics.general.no_leaves_hint')" :count="count($figures['none'])" class="{{ $figures['salary'] !== null ? '@5xl:col-span-2' : '@5xl:col-span-3' }}">
-                <div class="p-4">
-                    @if ($figures['none'] === [])
-                        <p class="type-meta text-secondary-medium dark:text-ink-muted">{{ __('hr_statistics.empty') }}</p>
-                    @else
-                        <ul class="grid gap-x-4 gap-y-1 @3xl:grid-cols-3">
-                            @foreach ($figures['none'] as $person)
-                                <li wire:key="none-{{ $person['id'] }}" class="truncate">{{ $person['name'] }}</li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </div>
-            </x-card>
+            @if (ReportCatalog::allows('leave', auth()->user()))
+                <x-card flush :title="__('hr_reports.leave.idle')" :subtitle="__('hr_reports.leave.idle_after', ['n' => LeaveReport::IDLE_AFTER_DAYS])" class="{{ $figures['salary'] !== null ? '@5xl:col-span-2' : '@5xl:col-span-3' }}">
+                    <div class="p-4">
+                        <x-button variant="quiet" :href="route('hr.reports.leave').'#leave-idle'" wire:navigate>{{ __('hr_reports.open') }}</x-button>
+                    </div>
+                </x-card>
+            @endif
         </div>
     </div>
 </x-desk.register>

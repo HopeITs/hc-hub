@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'analytics' => 'تحليلات الكادر',
     'group' => 'الموارد البشرية',
     'employees' => 'الموظفون',
     'contracts' => 'العقود',
