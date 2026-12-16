@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support\Desk;
 
+use App\Support\Modules\ModuleRegistry;
+use Closure;
 use Illuminate\Support\Facades\Route;
+use LogicException;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\EvidenceType;
 use Modules\Tracking\Models\NarrativeQuestion;
@@ -23,6 +26,10 @@ use Modules\Tracking\Models\Sector;
  *
  * Desk item ids: "a-<action>" for an action, "g-<page slug>" for a page
  * (Destinations::slugOf). Both are selector-safe.
+ *
+ * Modules add their own actions through QuickActionSource (ModuleRegistry);
+ * they follow the central ones, by the same rule (the page they open must let
+ * the viewer in), and a module key never takes a central one's id.
  */
 final class Shortcuts
 {
@@ -118,7 +125,69 @@ final class Shortcuts
             ];
         }
 
+        foreach ($this->moduleActions() as $key => $action) {
+            if (! $this->mayTakeModuleAction($user, $action)) {
+                continue;
+            }
+
+            $actions[self::ActionPrefix.$key] = [
+                'id' => self::ActionPrefix.$key,
+                'key' => $key,
+                'kind' => 'action',
+                'label' => (string) __($action['label']),
+                'icon' => $action['icon'],
+                'route' => $action['route'],
+                'href' => ($action['direct'] ?? false) ? route($action['route']) : route($action['route'], ['quick' => 'create']),
+            ];
+        }
+
         return $actions;
+    }
+
+    /**
+     * Every action the modules register, keyed by action key, in registration order.
+     *
+     * @return array<string, array{key: string, route: string, icon: string, label: string, allows: Closure(User): bool, direct?: bool}>
+     *
+     * @throws LogicException when a module key is a central one's or another module's
+     */
+    private function moduleActions(): array
+    {
+        $actions = [];
+
+        foreach (app(ModuleRegistry::class)->quickActionSources() as $source) {
+            foreach ($source->actions() as $action) {
+                $key = $action['key'];
+
+                if (isset(self::Actions[$key]) || isset($actions[$key])) {
+                    throw new LogicException(sprintf('The quick action key "%s" of %s is already taken.', $key, $source::class));
+                }
+
+                $actions[$key] = $action;
+            }
+        }
+
+        return $actions;
+    }
+
+    /**
+     * Whether the user may take a module's action: its route exists, the
+     * page it opens lets them in (by the sidebar's rule, for a page the
+     * sidebar lists), and the module's own rule says yes.
+     *
+     * @param  array{key: string, route: string, icon: string, label: string, allows: Closure(User): bool, direct?: bool}  $action
+     */
+    private function mayTakeModuleAction(User $user, array $action): bool
+    {
+        if (! Route::has($action['route'])) {
+            return false;
+        }
+
+        if ($this->destinations->find($action['route']) !== null && ! $this->destinations->allows($user, $action['route'])) {
+            return false;
+        }
+
+        return ($action['allows'])($user);
     }
 
     /**

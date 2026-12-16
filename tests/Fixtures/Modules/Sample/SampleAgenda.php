@@ -19,7 +19,7 @@ final class SampleAgenda implements DeskAgendaSource
             'date' => $from,
             'title' => 'Sample agenda row',
             'context' => 'Sample',
-            'project' => null,
+            'source' => null,
             'href' => '/sample',
         ]]);
     }
