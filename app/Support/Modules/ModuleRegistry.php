@@ -13,6 +13,7 @@ use App\Support\Modules\Contracts\EmployeeTabSource;
 use App\Support\Modules\Contracts\HandoverSource;
 use App\Support\Modules\Contracts\MetricSource;
 use App\Support\Modules\Contracts\PickerScopeSource;
+use App\Support\Modules\Contracts\QuickActionSource;
 use App\Support\Modules\Contracts\ReportCardSource;
 use App\Support\Modules\Contracts\ScheduleSource;
 use App\Support\Modules\Contracts\SearchSource;
@@ -118,6 +119,31 @@ final class ModuleRegistry
     public function handoverSources(): array
     {
         return array_map(fn (string $source): HandoverSource => app($source), $this->handover);
+    }
+
+    /**
+     * @var list<class-string<QuickActionSource>>
+     */
+    private array $quickActions = [];
+
+    /**
+     * @param  class-string<QuickActionSource>  $source
+     */
+    public function addQuickActions(string $source): void
+    {
+        if (! in_array($source, $this->quickActions, true)) {
+            $this->quickActions[] = $source;
+        }
+    }
+
+    /**
+     * The "New …" actions modules add to the Ask bar and the Desk, in registration order.
+     *
+     * @return list<QuickActionSource>
+     */
+    public function quickActionSources(): array
+    {
+        return array_map(fn (string $source): QuickActionSource => app($source), $this->quickActions);
     }
 
     /**

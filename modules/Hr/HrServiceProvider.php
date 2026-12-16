@@ -91,6 +91,7 @@ use Modules\Hr\Support\CriticalPositions\CandidateAiRanker;
 use Modules\Hr\Support\CriticalPositions\NullCandidateAiRanker;
 use Modules\Hr\Support\Desk\HrDestinations;
 use Modules\Hr\Support\Desk\HrPanels;
+use Modules\Hr\Support\Desk\HrQuickActions;
 use Modules\Hr\Support\Employees\FolderAccess;
 use Modules\Hr\Support\Employees\HrEmployeeLookup;
 use Modules\Hr\Support\Entitlements\EntitlementHooks;
@@ -367,6 +368,7 @@ class HrServiceProvider extends ServiceProvider
         $modules->addWorkItems(InboxWorkItems::class);
         $modules->addWorkItems(EvaluationWorkItems::class);
         $modules->addPickerScopes(HrPickerScopes::class);
+        $modules->addQuickActions(HrQuickActions::class);
     }
 
     /**

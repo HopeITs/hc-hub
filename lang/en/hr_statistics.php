@@ -31,8 +31,6 @@ return [
         'by_department' => 'Employees by department',
         'by_job_level' => 'Employees by job level',
         'by_contract_type' => 'Running contracts by type',
-        'no_leaves' => 'Never asked for annual leave',
-        'no_leaves_hint' => 'Active employees with an annual leave balance and no leave request yet.',
     ],
 
     'traffic' => [

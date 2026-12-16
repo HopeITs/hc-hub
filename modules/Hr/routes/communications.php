@@ -20,5 +20,5 @@ Route::get('/hr/news/{news}/cover', ShowNewsCover::class)->whereNumber('news')->
 Route::redirect('/hr/inbox', '/waiting-on-me?source=hr-inbox')->name('hr.inbox');
 Route::livewire('/hr/feedback', 'hr::feedback.index')->name('hr.feedback.index');
 Route::livewire('/hr/activity', 'hr::activity.index')->name('hr.activity.index');
-Route::redirect('/hr/statistics', '/hr/statistics/general')->name('hr.statistics.index');
+Route::permanentRedirect('/hr/statistics', '/hr/analytics')->name('hr.statistics.index');
 Route::livewire('/hr/assistant', 'hr::assistant.index')->name('hr.assistant');
