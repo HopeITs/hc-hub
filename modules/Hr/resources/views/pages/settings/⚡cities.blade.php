@@ -17,10 +17,13 @@ use Modules\Hr\Support\Settings\HrAccess;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /*
- * The cities tab of HR settings. Governorates are Core rows that no other
- * page manages: national HR adds one and edits its names, 3-letter slug,
- * ID-card code and HR hotline, and turns it on or off; a regional HR role
- * sees only its own governorates and edits their names and hotline.
+ * HR's part of the one Cities page in Administration (admin.cities.index,
+ * hub-nav D19), mounted there for whoever holds project-basics.view; the
+ * page's other parts (coverage map, MEAL and center officers) are Tracking's.
+ * Governorates are Core rows: national HR adds one and edits its names,
+ * 3-letter slug, ID-card code and HR hotline, and turns it on or off; a
+ * regional HR role sees only its own governorates and edits their names and
+ * hotline.
  */
 new class extends Component {
     public string $search = '';
@@ -237,9 +240,6 @@ new class extends Component {
 
         <span class="text-xs font-semibold tabular-nums {{ $muted }}" data-count-badge>{{ trans_choice('hr_settings.count_rows', $cities->count(), ['count' => $cities->count()]) }}</span>
 
-        @if (Route::has('admin.cities.index') && auth()->user()->can('cities.view'))
-            <x-button variant="outline" icon="map" :href="route('admin.cities.index')" wire:navigate data-test="hr-settings-cities-coverage">{{ __('hr_settings.cities.coverage') }}</x-button>
-        @endif
 
         <span class="ms-auto flex flex-wrap items-center gap-2">
             @can('project-basics.export')

@@ -288,7 +288,7 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
         ->name('reports.files.preview');
 
     Route::livewire('admin/cities', 'tracking::admin.cities')
-        ->can('cities.view')
+        ->can('open-cities')
         ->name('admin.cities.index');
 
     Route::livewire('admin/sectors', 'tracking::admin.sectors')

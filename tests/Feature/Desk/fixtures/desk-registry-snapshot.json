@@ -25100,6 +25100,14 @@
                             "module": null
                         },
                         {
+                            "route": "admin.cities.index",
+                            "label": "Cities",
+                            "icon": "map",
+                            "hero": "nav-map-pin",
+                            "group": "administration",
+                            "module": null
+                        },
+                        {
                             "route": "hr.settings.index",
                             "label": "HR settings",
                             "icon": "grid",
@@ -25163,6 +25171,14 @@
                     "label": "Activity Log",
                     "icon": "undo",
                     "hero": "nav-file-clock",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "admin.cities.index",
+                    "label": "Cities",
+                    "icon": "map",
+                    "hero": "nav-map-pin",
                     "group": "administration",
                     "module": null
                 },
@@ -25484,6 +25500,7 @@
                 "waiting.index",
                 "notifications.index",
                 "activity.index",
+                "admin.cities.index",
                 "security.edit",
                 "notification-settings.edit",
                 "hr.employees.index",
@@ -25778,6 +25795,15 @@
                         "register": "activity.index",
                         "kind": "card"
                     },
+                    "p-admin-cities": {
+                        "id": "p-admin-cities",
+                        "title": "Cities",
+                        "description": "Where the work happens, busiest city first.",
+                        "icon": "map",
+                        "size": "L",
+                        "register": "admin.cities.index",
+                        "kind": "card"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -25803,6 +25829,15 @@
                         "icon": "nav-file-clock",
                         "size": "S",
                         "register": "activity.index",
+                        "kind": "page"
+                    },
+                    "g-admin-cities": {
+                        "id": "g-admin-cities",
+                        "title": "Cities",
+                        "description": "A button that opens Cities.",
+                        "icon": "nav-map-pin",
+                        "size": "S",
+                        "register": "admin.cities.index",
                         "kind": "page"
                     },
                     "g-security-edit": {
@@ -26431,6 +26466,7 @@
                     "waiting.index": "g-waiting",
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
+                    "admin.cities.index": "p-admin-cities",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
                     "hr.employees.index": "g-hr-employees",
@@ -26693,6 +26729,15 @@
                     "icon": "nav-file-clock",
                     "route": "activity.index",
                     "href": "{APP_URL}/activity"
+                },
+                "g-admin-cities": {
+                    "id": "g-admin-cities",
+                    "key": "admin-cities",
+                    "kind": "page",
+                    "label": "Cities",
+                    "icon": "nav-map-pin",
+                    "route": "admin.cities.index",
+                    "href": "{APP_URL}/admin/cities"
                 },
                 "g-security-edit": {
                     "id": "g-security-edit",
