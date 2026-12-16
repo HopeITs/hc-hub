@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Inventory\Exceptions;
 
 use DomainException;
+use Modules\Inventory\Enums\AssetStatus;
 
 /**
  * An asset write was refused by a rule of the register (contracts §5): the
@@ -42,5 +43,69 @@ final class InvalidAssetState extends DomainException
     public static function centerOutsideCity(): self
     {
         return new self(__('inventory.errors.center_outside_city'));
+    }
+
+    /**
+     * Only an asset in stock, with no open custody, is handed over (§6.3).
+     */
+    public static function notAssignable(): self
+    {
+        return new self(__('inventory.errors.not_assignable'));
+    }
+
+    /**
+     * The asset is on a transfer in transit (§6.4).
+     */
+    public static function inTransit(): self
+    {
+        return new self(__('inventory.errors.in_transit'));
+    }
+
+    /**
+     * An asset goes back to the store by being returned, not assigned.
+     */
+    public static function storeIsNotAHolder(): self
+    {
+        return new self(__('inventory.errors.store_not_a_holder'));
+    }
+
+    /**
+     * The chosen employee, center or department does not exist or is inactive.
+     */
+    public static function holderUnavailable(): self
+    {
+        return new self(__('inventory.errors.holder_unavailable'));
+    }
+
+    /**
+     * The chosen employee or center is in another city than the asset.
+     */
+    public static function holderOutsideCity(): self
+    {
+        return new self(__('inventory.errors.holder_outside_city'));
+    }
+
+    /**
+     * The custody was already returned.
+     */
+    public static function custodyClosed(): self
+    {
+        return new self(__('inventory.errors.custody_closed'));
+    }
+
+    /**
+     * Only an asset returned in poor condition is marked broken (D7).
+     */
+    public static function markBrokenNeedsPoor(): self
+    {
+        return new self(__('inventory.errors.mark_broken_needs_poor'));
+    }
+
+    /**
+     * ReportAssetCondition does not move an asset from $from to $to.
+     */
+    public static function statusChangeNotAllowed(AssetStatus $from, AssetStatus $to): self
+    {
+        return new self(__('inventory.errors.status_change_not_allowed', ['from' => $from->label(), 'to' => $to->label()]));
     }
 }

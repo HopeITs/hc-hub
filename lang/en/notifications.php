@@ -1004,6 +1004,11 @@ return [
             'updated' => ':actor updated the asset “:subject”',
             'status_changed' => ':actor changed the status of the asset “:subject”',
             'deleted' => ':actor deleted the asset “:subject”',
+            'assigned' => ':actor handed the asset “:subject” to :employee',
+            'assigned_you' => ':actor handed you the asset “:subject”',
+            'custody_acknowledged' => ':actor confirmed receiving the asset “:subject”',
+            'returned' => ':actor took back the asset “:subject”',
+            'condition_reported' => ':actor reported the asset “:subject” as :to',
         ],
         'media_request' => [
             'created' => ':actor created the media request “:subject”',

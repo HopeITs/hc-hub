@@ -24,6 +24,7 @@ use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Category;
 use Modules\Inventory\Support\AssetAccess;
+use Modules\Inventory\Support\AssetHolder;
 
 /*
  * Create and edit an asset on one page (contracts §5, §7). Both write through
@@ -252,7 +253,7 @@ new #[Layout('layouts::desk'), Title('inventory.assets.form.title')] class exten
 
         return Asset::query()
             ->visibleTo(Auth::user())
-            ->with(['city:id,name_en,name_ar', 'center:id,name_en,name_ar', 'employee:'.implode(',', Employee::NameColumns)])
+            ->with(['city:id,name_en,name_ar', 'center:id,name_en,name_ar', 'employee:'.implode(',', Employee::NameColumns), ...AssetHolder::HolderRelations])
             ->findOrFail($this->assetId);
     }
 

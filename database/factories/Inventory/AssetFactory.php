@@ -16,7 +16,8 @@ use Modules\Inventory\Models\Asset;
  * An asset in stock in a new city's IT store. The tag is a plain unique
  * string, not one from AssetTagGenerator: tests of the generator call it.
  * `inUse()` sets the holder columns as the open custody would (contracts
- * §6.2); there is no custody row until I07.
+ * §6.2) but creates no custody row: a test that needs the open custody
+ * builds it with CustodyFactory or hands the asset over through AssignAsset.
  *
  * @extends Factory<Asset>
  */
