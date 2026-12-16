@@ -5,15 +5,14 @@ declare(strict_types=1);
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Modules\Hr\Models\MailList;
-use Modules\Hr\Support\MailLists\MailListImporter;
 
 /**
  * The organisation's mailing lists (managers@, hope.aleppo@ ...) and their members' addresses.
  * A member is 'active' when already in the group at the mail provider, 'pending' when added here
  * and waiting for whoever holds the provider's control panel to add and confirm them.
  *
- * The lists are loaded once from modules/Hr/database/data/mail-lists.json when none exist yet
+ * The lists are loaded once from modules/Hr/database/data/mail-lists.json when none exist yet, by
+ * 2026_11_20_090100_add_rules_to_mail_lists (the MailList model needs its rule columns)
  * (never in the test suite, which starts empty); `php artisan mail-lists:load` reloads them.
  */
 return new class extends Migration
@@ -42,10 +41,6 @@ return new class extends Migration
             $table->index('email');
             $table->index('status');
         });
-
-        if (! app()->runningUnitTests() && ! MailList::query()->exists()) {
-            app(MailListImporter::class)->importFile(MailListImporter::defaultPath());
-        }
     }
 
     public function down(): void

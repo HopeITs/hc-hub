@@ -6,6 +6,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Modules\Hr\Models\MailList;
+use Modules\Hr\Support\MailLists\MailListImporter;
 
 /**
  * Which people a mailing list is for, so the system can say who should be on it and who should not.
@@ -27,6 +29,12 @@ return new class extends Migration
             $table->foreignId('rule_department_id')->nullable()->after('rule_program_id')->constrained('departments')->nullOnDelete();
             $table->boolean('rule_managers_only')->default(false)->after('rule_department_id');
         });
+
+        // The lists are loaded here rather than in create_mail_lists_tables: the importer goes through
+        // the MailList model, whose defaults include rule_managers_only, so the column must exist first.
+        if (! app()->runningUnitTests() && ! MailList::query()->exists()) {
+            app(MailListImporter::class)->importFile(MailListImporter::defaultPath());
+        }
 
         // The three whose meaning is not in doubt. The rest are set by HR from the page.
         DB::table('mail_lists')->where('address', 'team@hcsyria.org')->update(['rule_type' => 'all_staff']);
