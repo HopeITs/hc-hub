@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService;
@@ -29,6 +31,16 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
     use ManagesInterviewForm;
     use ReadsInterviews;
 
+    #[Locked]
+    public bool $fromCalendar = false;
+
+    #[Locked]
+    public string $calendarOriginDate = '';
+
+    public string $calendarDate = '';
+
+    public string $calendarTime = '';
+
     public function mount(RecruitmentInterviewSchedulingService $scheduling, ?int $applicationId = null, ?int $interviewId = null): void
     {
         $this->requirePermission('recruitment-applicants.schedule-interviews');
@@ -38,6 +50,9 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
             Gate::authorize('manage', $interview);
             abort_unless($interview->isOpen() || $interview->isAwaitingScheduling(), 404);
             $this->fillForEdit($interview, $scheduling);
+            if ($this->isDraft) {
+                $this->readCalendarContext($scheduling);
+            }
 
             return;
         }
@@ -46,11 +61,21 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
         $application = $this->findApplication($applicationId);
         Gate::authorize('schedule', [RecruitmentInterview::class, $application]);
 
+        $this->readCalendarContext($scheduling);
+
         // A tie-break draft is waiting: a new interview would be refused on
         // save (draft_pending), so open the draft instead of an empty form.
         $draftId = RecruitmentInterview::query()->where('application_id', $application->getKey())->awaitingScheduling()->value('id');
         if ($draftId !== null) {
-            $this->redirectRoute('hr.recruitment.interviews.edit', ['interviewId' => $draftId], navigate: true);
+            $parameters = ['interviewId' => $draftId];
+            if ($this->calendarOriginDate !== '') {
+                $parameters['date'] = $this->calendarOriginDate;
+            }
+            if ($this->fromCalendar) {
+                $parameters['from_calendar'] = 1;
+            }
+
+            $this->redirectRoute('hr.recruitment.interviews.edit', $parameters, navigate: true);
 
             return;
         }
@@ -86,6 +111,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
             return;
         }
 
+        if ($this->usesCalendarFields()) {
+            $this->startsAt = $this->calendarDate.'T'.$this->calendarTime;
+        }
+
         try {
             if ($this->isDraft) {
                 $draft = RecruitmentInterview::query()->visibleTo($this->viewer())->findOrFail($this->interviewId);
@@ -117,7 +146,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
             }
         } catch (ValidationException $exception) {
             foreach ($exception->errors() as $field => $messages) {
-                $this->addError($field, $messages[0]);
+                $this->addError($field === 'startsAt' && $this->usesCalendarFields() ? 'calendarTime' : $field, $messages[0]);
             }
 
             $this->toast(collect($exception->errors())->flatten()->first(), false);
@@ -125,7 +154,37 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
             return;
         }
 
+        if ($this->fromCalendar) {
+            $month = $interview->scheduled_at->copy()->setTimezone($scheduling->timezone())->format('Y-m');
+            $this->redirectRoute('hr.recruitment.interviews.index', $this->calendarParameters($month), navigate: true);
+
+            return;
+        }
+
         $this->redirectRoute('hr.recruitment.interviews.show', ['interviewId' => $interview->getKey()], navigate: true);
+    }
+
+    private function readCalendarContext(RecruitmentInterviewSchedulingService $scheduling): void
+    {
+        $this->fromCalendar = request()->query('from_calendar') === '1';
+        $date = request()->query('date');
+        $today = now($scheduling->timezone())->toDateString();
+
+        if (is_string($date) && Validator::make(['date' => $date], ['date' => 'date_format:Y-m-d'])->passes() && $date >= $today) {
+            $this->calendarOriginDate = $date;
+            $this->calendarDate = $date;
+        }
+    }
+
+    private function usesCalendarFields(): bool
+    {
+        return $this->fromCalendar || $this->calendarOriginDate !== '';
+    }
+
+    /** @return array{view: 'calendar', calendarMonth: string} */
+    private function calendarParameters(string $month): array
+    {
+        return ['view' => 'calendar', 'calendarMonth' => $month];
     }
 
     private function findApplication(int $applicationId): RecruitmentApplication
@@ -158,6 +217,10 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
     $candidates = array_diff_key($staff, array_flip(array_merge(array_map('intval', array_keys($participants)), $required)));
     $scheduling = app(\Modules\Hr\Actions\Recruitment\RecruitmentInterviewSchedulingService::class);
     $timezone = $scheduling->timezone();
+    if ($fromCalendar) {
+        $month = $calendarOriginDate === '' ? now($timezone)->format('Y-m') : substr($calendarOriginDate, 0, 7);
+        $backUrl = route('hr.recruitment.interviews.index', $this->calendarParameters($month));
+    }
     /* A move to a time less than this many hours away is flagged before saving. */
     $shortNoticeHours = max(0, (int) \Modules\Hr\Support\Recruitment\RecruitmentConfig::get('recruitment.interviews.reschedule_warning_hours', 24));
     $newTime = $editing && filled($expectedStartsAt) ? $scheduling->parseLocal($startsAt) : null;
@@ -192,7 +255,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
     @enderror
 
     <form wire:submit="save" class="space-y-6">
-        <x-ui.unsaved-guard :watch="['objective', 'objectiveOther', 'startsAt', 'duration', 'locationType', 'locationValue', 'meetingUrl', 'participants', 'requiredParticipants', 'reason', 'notifyCandidate']" />
+        <x-ui.unsaved-guard :watch="['objective', 'objectiveOther', 'startsAt', 'calendarDate', 'calendarTime', 'duration', 'locationType', 'locationValue', 'meetingUrl', 'participants', 'requiredParticipants', 'reason', 'notifyCandidate']" />
 
         <x-card flush :title="__($t.'details')" :clip="false">
             <div class="grid gap-5 p-4 md:grid-cols-3">
@@ -212,7 +275,14 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                 @else
                     <div class="hidden md:block"></div>
                 @endif
-                <x-ui.form-input wire:model.live.blur="startsAt" type="datetime-local" :label="__($t.'starts_at')" :help="__($t.'times_in', ['timezone' => $timezone])" required />
+                @if ($this->usesCalendarFields())
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <x-ui.form-input wire:model.live.blur="calendarDate" type="date" :label="__($t.'calendar_date')" :min="now($timezone)->toDateString()" required />
+                        <x-ui.form-input wire:model.live.blur="calendarTime" type="time" :label="__($t.'calendar_time')" :help="__($t.'times_in', ['timezone' => $timezone])" required />
+                    </div>
+                @else
+                    <x-ui.form-input wire:model.live.blur="startsAt" type="datetime-local" :label="__($t.'starts_at')" :help="__($t.'times_in', ['timezone' => $timezone])" required />
+                @endif
                 <x-ui.form-select wire:model="duration" :label="__($t.'duration')" required>
                     @foreach ([15, 30, 45, 60, 90, 120, 180, 240] as $minutes)
                         <option value="{{ $minutes }}">{{ __($t.'minutes', ['count' => $minutes]) }}</option>
