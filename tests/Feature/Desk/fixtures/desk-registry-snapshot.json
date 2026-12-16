@@ -217,6 +217,14 @@
             "module": null
         },
         {
+            "route": "organisation-settings.index",
+            "label": "Settings",
+            "icon": "grid",
+            "hero": "nav-settings",
+            "group": "administration",
+            "module": null
+        },
+        {
             "route": "admin.sectors.index",
             "label": "Sectors",
             "icon": "grid",
@@ -1325,6 +1333,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-organisation-settings": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-admin-sectors": {
             "kind": "buttons",
             "rows": 1,
@@ -1850,10 +1864,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -1989,6 +2003,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -2108,6 +2130,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -2511,6 +2534,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -2903,6 +2935,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -3291,6 +3324,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -3637,10 +3679,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -3772,6 +3814,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -3911,6 +3961,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -4334,6 +4385,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -4743,6 +4803,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -5142,6 +5203,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -5514,10 +5584,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -5661,6 +5731,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -5797,6 +5875,7 @@
                 "notifications.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -6238,6 +6317,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -6652,6 +6740,7 @@
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -7060,6 +7149,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -7448,10 +7546,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -7627,6 +7725,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -7751,6 +7857,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -8244,6 +8351,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -8626,6 +8742,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -9147,6 +9264,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -9525,10 +9651,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -9712,6 +9838,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -9838,6 +9972,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -10385,6 +10520,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -10815,6 +10959,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -11381,6 +11526,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -11735,26 +11889,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.evidence-types.index",
-                            "label": "Evidence types",
-                            "icon": "file",
-                            "hero": "nav-paperclip",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.narrative-questions.index",
-                            "label": "Narrative questions",
-                            "icon": "info",
-                            "hero": "nav-message-circle-question-mark",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -11914,6 +12052,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -12053,6 +12199,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "admin.evidence-types.index",
                 "admin.narrative-questions.index",
@@ -12584,6 +12731,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -13009,6 +13165,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "admin.evidence-types.index": "p-admin-evidence-types",
                     "admin.narrative-questions.index": "p-admin-narrative-questions",
@@ -13492,6 +13649,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -13880,10 +14046,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -14059,6 +14225,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -14184,6 +14358,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -14758,6 +14933,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -15150,6 +15334,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -15757,6 +15942,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -16103,10 +16297,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -16258,6 +16452,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -16379,6 +16581,7 @@
                 "calendar.index",
                 "notifications.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -16845,6 +17048,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -17302,6 +17514,7 @@
                     "calendar.index": "coming",
                     "notifications.index": "g-notifications",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -17762,6 +17975,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -18196,10 +18418,10 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
-                            "hero": "nav-tags",
+                            "hero": "nav-settings",
                             "group": "administration",
                             "module": null
                         }
@@ -18415,6 +18637,14 @@
                     "module": null
                 },
                 {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
+                    "group": "administration",
+                    "module": null
+                },
+                {
                     "route": "admin.sectors.index",
                     "label": "Sectors",
                     "icon": "grid",
@@ -18577,6 +18807,7 @@
                 "admin.users.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "security.edit",
                 "notification-settings.edit",
@@ -19308,6 +19539,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -19719,6 +19959,7 @@
                     "admin.users.index": "p-admin-users",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
@@ -20465,6 +20706,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -21109,32 +21359,8 @@
                             "module": null
                         },
                         {
-                            "route": "admin.sectors.index",
-                            "label": "Sectors",
-                            "icon": "grid",
-                            "hero": "nav-tags",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.evidence-types.index",
-                            "label": "Evidence types",
-                            "icon": "file",
-                            "hero": "nav-paperclip",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "admin.narrative-questions.index",
-                            "label": "Narrative questions",
-                            "icon": "info",
-                            "hero": "nav-message-circle-question-mark",
-                            "group": "administration",
-                            "module": null
-                        },
-                        {
-                            "route": "hr.settings.index",
-                            "label": "HR settings",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
                             "hero": "nav-settings",
                             "group": "administration",
@@ -21372,6 +21598,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -21819,6 +22053,7 @@
                 "admin.users.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "admin.sectors.index",
                 "admin.evidence-types.index",
                 "admin.narrative-questions.index",
@@ -22837,6 +23072,15 @@
                         "register": "admin.cities.index",
                         "kind": "page"
                     },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
+                        "kind": "page"
+                    },
                     "g-admin-sectors": {
                         "id": "g-admin-sectors",
                         "title": "Sectors",
@@ -23545,6 +23789,7 @@
                     "admin.users.index": "p-admin-users",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "admin.sectors.index": "p-admin-sectors",
                     "admin.evidence-types.index": "p-admin-evidence-types",
                     "admin.narrative-questions.index": "p-admin-narrative-questions",
@@ -24458,6 +24703,15 @@
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
                 },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
+                },
                 "g-admin-sectors": {
                     "id": "g-admin-sectors",
                     "key": "admin-sectors",
@@ -25188,8 +25442,8 @@
                             "module": null
                         },
                         {
-                            "route": "hr.settings.index",
-                            "label": "HR settings",
+                            "route": "organisation-settings.index",
+                            "label": "Settings",
                             "icon": "grid",
                             "hero": "nav-settings",
                             "group": "administration",
@@ -25259,6 +25513,14 @@
                     "label": "Cities",
                     "icon": "map",
                     "hero": "nav-map-pin",
+                    "group": "administration",
+                    "module": null
+                },
+                {
+                    "route": "organisation-settings.index",
+                    "label": "Settings",
+                    "icon": "grid",
+                    "hero": "nav-settings",
                     "group": "administration",
                     "module": null
                 },
@@ -25581,6 +25843,7 @@
                 "notifications.index",
                 "activity.index",
                 "admin.cities.index",
+                "organisation-settings.index",
                 "security.edit",
                 "notification-settings.edit",
                 "hr.employees.index",
@@ -25918,6 +26181,15 @@
                         "icon": "nav-map-pin",
                         "size": "S",
                         "register": "admin.cities.index",
+                        "kind": "page"
+                    },
+                    "g-organisation-settings": {
+                        "id": "g-organisation-settings",
+                        "title": "Settings",
+                        "description": "A button that opens Settings.",
+                        "icon": "nav-settings",
+                        "size": "S",
+                        "register": "organisation-settings.index",
                         "kind": "page"
                     },
                     "g-security-edit": {
@@ -26547,6 +26819,7 @@
                     "notifications.index": "g-notifications",
                     "activity.index": "p-activity",
                     "admin.cities.index": "p-admin-cities",
+                    "organisation-settings.index": "g-organisation-settings",
                     "security.edit": "g-security-edit",
                     "notification-settings.edit": "g-notification-settings-edit",
                     "hr.employees.index": "g-hr-employees",
@@ -26818,6 +27091,15 @@
                     "icon": "nav-map-pin",
                     "route": "admin.cities.index",
                     "href": "{APP_URL}/admin/cities"
+                },
+                "g-organisation-settings": {
+                    "id": "g-organisation-settings",
+                    "key": "organisation-settings",
+                    "kind": "page",
+                    "label": "Settings",
+                    "icon": "nav-settings",
+                    "route": "organisation-settings.index",
+                    "href": "{APP_URL}/settings/organisation"
                 },
                 "g-security-edit": {
                     "id": "g-security-edit",

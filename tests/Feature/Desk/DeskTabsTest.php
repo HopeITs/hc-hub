@@ -48,8 +48,8 @@ test('only my desk hosts tabs, and its sidebar lets pages be dragged or added on
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('class="dk-tabs"', false)
-        ->assertSee('data-desk-route="admin.evidence-types.index"', false)
-        ->assertSee('data-side-add="admin.evidence-types.index"', false);
+        ->assertSee('data-desk-route="organisation-settings.index"', false)
+        ->assertSee('data-side-add="organisation-settings.index"', false);
 
     $this->actingAs($user)->get(route('admin.evidence-types.index'))
         ->assertOk()

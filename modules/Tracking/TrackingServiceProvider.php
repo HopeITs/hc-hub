@@ -67,6 +67,7 @@ use Modules\Tracking\Support\MonthlyReportPreparers;
 use Modules\Tracking\Support\ProjectMembersTimelineSource;
 use Modules\Tracking\Support\Reporting\ActiveReports;
 use Modules\Tracking\Support\ReviewWorkItems;
+use Modules\Tracking\Support\Settings\TrackingSettingCards;
 use Modules\Tracking\Support\SupervisionMap;
 
 /**
@@ -112,6 +113,7 @@ class TrackingServiceProvider extends ServiceProvider
         $this->app->make(ModuleRegistry::class)->addSchedule(TrackingSchedule::class);
         $this->app->make(ModuleRegistry::class)->addWorkItems(ReviewWorkItems::class);
         $this->app->make(ModuleRegistry::class)->addHandoverSources(EmployeeOpenWork::class);
+        $this->app->make(ModuleRegistry::class)->addSettingCards(TrackingSettingCards::class);
 
         $this->commands([
             BackfillMonthlyReports::class,
