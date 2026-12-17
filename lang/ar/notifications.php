@@ -1015,6 +1015,13 @@ return [
             'created' => 'أضاف :actor باقة الخطوط «:subject»',
             'updated' => 'عدّل :actor باقة الخطوط «:subject»',
         ],
+        'inventory_license' => [
+            'created' => 'سجّل :actor الترخيص «:subject»',
+            'updated' => 'عدّل :actor الترخيص «:subject»',
+            'holder_changed' => 'غيّر :actor مستخدم الترخيص «:subject»',
+            'key_replaced' => 'استبدل :actor مفتاح الترخيص «:subject»',
+            'key_revealed' => 'أظهر :actor مفتاح الترخيص «:subject»',
+        ],
         'media_request' => [
             'created' => 'أنشأ :actor طلب الميديا «:subject»',
             'updated' => 'عدّل :actor طلب الميديا «:subject»',

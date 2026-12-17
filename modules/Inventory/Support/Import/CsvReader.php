@@ -16,11 +16,19 @@ use RuntimeException;
  * user, login, "كلمة السر", "كلمة المرور", "الرمز السري") and columns with an
  * empty header are dropped before any row is built: their values are never
  * read into memory. The reader reports the dropped names, never a value.
+ *
+ * An importer may name headers to keep (`keep:`) when a login-like word is a
+ * plain label in its sheet (the licence sheet's "user" is a person's name). That
+ * lifts only the looser words (user, username, login): pin, puk, pass,
+ * password and the Arabic password headers can never be kept.
  */
 final class CsvReader
 {
     /** A header that names a credential, in English (whole word) or Arabic. */
     private const string CredentialPattern = '/(?<![a-z])(pin|puk|pass|password|user|username|login)(?![a-z])|كلمة\s*(السر|المرور)|الرمز\s*السري/u';
+
+    /** The part of the credential words that no importer may keep. */
+    private const string SecretPattern = '/(?<![a-z])(pin|puk|pass|password)(?![a-z])|كلمة\s*(السر|المرور)|الرمز\s*السري/u';
 
     /**
      * @param  array<int, string>  $columns  kept header by column index
@@ -34,9 +42,11 @@ final class CsvReader
     ) {}
 
     /**
+     * @param  list<string>  $keep  headers to keep although they look like a login (compared with key())
+     *
      * @throws RuntimeException when the file cannot be read or has no header row
      */
-    public static function open(string $path): self
+    public static function open(string $path, array $keep = []): self
     {
         $handle = is_file($path) && is_readable($path) ? fopen($path, 'r') : false;
 
@@ -52,6 +62,7 @@ final class CsvReader
             throw new RuntimeException("{$path} has no header row");
         }
 
+        $keep = array_map(self::key(...), $keep);
         $columns = [];
         $dropped = [];
         $empty = 0;
@@ -61,7 +72,10 @@ final class CsvReader
 
             if ($header === '') {
                 $empty++;
-            } elseif (preg_match(self::CredentialPattern, mb_strtolower($header)) === 1) {
+            } elseif (
+                preg_match(self::CredentialPattern, mb_strtolower($header)) === 1
+                && ! (in_array(self::key($header), $keep, true) && preg_match(self::SecretPattern, mb_strtolower($header)) !== 1)
+            ) {
                 $dropped[] = $header;
             } else {
                 $columns[$index] = $header;

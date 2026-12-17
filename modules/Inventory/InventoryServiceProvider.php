@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Hr\Models\Employee;
+use Modules\Inventory\Console\Commands\ImportLicenses;
 use Modules\Inventory\Console\Commands\ImportSims;
 use Modules\Inventory\Models\Asset;
+use Modules\Inventory\Models\License;
 use Modules\Inventory\Models\SimLine;
 use Modules\Inventory\Models\SimPlan;
 use Modules\Inventory\Support\AssetAccess;
@@ -43,7 +45,7 @@ class InventoryServiceProvider extends ServiceProvider
         $this->registerDesk();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportSims::class]);
+            $this->commands([ImportSims::class, ImportLicenses::class]);
         }
 
         if (! $this->app->routesAreCached()) {
@@ -71,6 +73,7 @@ class InventoryServiceProvider extends ServiceProvider
             'inventory_asset' => Asset::class,
             'inventory_sim_plan' => SimPlan::class,
             'inventory_sim_line' => SimLine::class,
+            'inventory_license' => License::class,
         ]);
     }
 

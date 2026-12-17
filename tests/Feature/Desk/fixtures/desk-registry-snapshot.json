@@ -695,6 +695,14 @@
             "hero": "nav-network",
             "group": "workspace",
             "module": null
+        },
+        {
+            "route": "inventory.licenses.index",
+            "label": "Licences",
+            "icon": "grid",
+            "hero": "nav-shield-check",
+            "group": "workspace",
+            "module": null
         }
     ],
     "page_cards": [
@@ -1694,6 +1702,12 @@
             "icon": "grid"
         },
         "g-inventory-sims": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-inventory-licenses": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -21671,6 +21685,14 @@
                             "hero": "nav-network",
                             "group": "workspace",
                             "module": null
+                        },
+                        {
+                            "route": "inventory.licenses.index",
+                            "label": "Licences",
+                            "icon": "grid",
+                            "hero": "nav-shield-check",
+                            "group": "workspace",
+                            "module": null
                         }
                     ]
                 },
@@ -22660,6 +22682,14 @@
                     "hero": "nav-network",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.licenses.index",
+                    "label": "Licences",
+                    "icon": "grid",
+                    "hero": "nav-shield-check",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -22745,7 +22775,8 @@
                 "media-requests.stats",
                 "inventory.overview",
                 "inventory.assets.index",
-                "inventory.sims.index"
+                "inventory.sims.index",
+                "inventory.licenses.index"
             ],
             "panels": {
                 "available": {
@@ -24224,6 +24255,15 @@
                         "size": "S",
                         "register": "inventory.sims.index",
                         "kind": "page"
+                    },
+                    "g-inventory-licenses": {
+                        "id": "g-inventory-licenses",
+                        "title": "Licences",
+                        "description": "A button that opens Licences.",
+                        "icon": "nav-shield-check",
+                        "size": "S",
+                        "register": "inventory.licenses.index",
+                        "kind": "page"
                     }
                 },
                 "locked": [],
@@ -24521,7 +24561,8 @@
                     "media-requests.stats": "g-media-requests-stats",
                     "inventory.overview": "g-inventory-overview",
                     "inventory.assets.index": "g-inventory-assets",
-                    "inventory.sims.index": "g-inventory-sims"
+                    "inventory.sims.index": "g-inventory-sims",
+                    "inventory.licenses.index": "g-inventory-licenses"
                 },
                 "ready": [
                     {
@@ -25895,6 +25936,15 @@
                     "icon": "nav-network",
                     "route": "inventory.sims.index",
                     "href": "{APP_URL}/inventory/sims"
+                },
+                "g-inventory-licenses": {
+                    "id": "g-inventory-licenses",
+                    "key": "inventory-licenses",
+                    "kind": "page",
+                    "label": "Licences",
+                    "icon": "nav-shield-check",
+                    "route": "inventory.licenses.index",
+                    "href": "{APP_URL}/inventory/licenses"
                 }
             }
         },

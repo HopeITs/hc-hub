@@ -176,5 +176,9 @@ return [
         'data' => 'Data',
         'sms' => 'SMS',
         'minutes' => 'Minutes',
+        'product' => 'Product',
+        'expires_at' => 'Expiry date',
+        'is_needed' => 'Still needed',
+        'asset_id' => 'Device',
     ],
 ];

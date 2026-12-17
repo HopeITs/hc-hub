@@ -8,7 +8,6 @@ use App\Models\Activity;
 use App\Support\ArabicText;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Center;
-use Modules\Core\Models\City;
 use Modules\Inventory\Models\SimLine;
 use Modules\Inventory\Models\SimPlan;
 use Modules\Inventory\Support\SimNumber;
@@ -58,15 +57,13 @@ final class SimLineImporter
     /** @var array<string, int|null> operator|name => plan id */
     private array $plans = [];
 
-    /** @var array<string, int> folded city name or slug => id */
-    private array $cities = [];
-
     /** @var array<int, array<string, int>> city id => folded center name => id */
     private array $centers = [];
 
     public function __construct(
         private readonly HolderResolver $holders,
         private readonly ValueMap $values,
+        private readonly CityResolver $cityResolver,
     ) {}
 
     /**
@@ -286,7 +283,7 @@ final class SimLineImporter
             return null;
         }
 
-        $id = $this->cities[$this->key($name)] ?? null;
+        $id = $this->cityResolver->resolve($name);
 
         if ($id === null) {
             $c->cityMiss[$name] = ($c->cityMiss[$name] ?? 0) + 1;
@@ -311,23 +308,12 @@ final class SimLineImporter
     }
 
     /**
-     * Cities by English name and by slug (never the nationwide pseudo-city) and
-     * centers by either name within their city.
+     * Cities (CityResolver) and centers by either name within their city.
      */
     private function loadPlaces(): void
     {
-        $this->cities = [];
+        $this->cityResolver->load();
         $this->centers = [];
-
-        City::query()->where('slug', '!=', City::NATIONAL_SLUG)->get(['id', 'name_en', 'slug'])
-            ->each(function (City $city): void {
-                $this->cities[$this->key((string) $city->slug)] = $city->id;
-            });
-
-        City::query()->where('slug', '!=', City::NATIONAL_SLUG)->get(['id', 'name_en', 'slug'])
-            ->each(function (City $city): void {
-                $this->cities[$this->key((string) $city->name_en)] = $city->id;
-            });
 
         Center::query()->whereNotNull('city_id')->get(['id', 'name_en', 'name_ar', 'city_id'])
             ->each(function (Center $center): void {

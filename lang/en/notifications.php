@@ -1015,6 +1015,13 @@ return [
             'created' => ':actor added the SIM plan “:subject”',
             'updated' => ':actor updated the SIM plan “:subject”',
         ],
+        'inventory_license' => [
+            'created' => ':actor registered the licence “:subject”',
+            'updated' => ':actor updated the licence “:subject”',
+            'holder_changed' => ':actor changed the user of the licence “:subject”',
+            'key_replaced' => ':actor replaced the key of the licence “:subject”',
+            'key_revealed' => ':actor showed the key of the licence “:subject”',
+        ],
         'media_request' => [
             'created' => ':actor created the media request “:subject”',
             'updated' => ':actor updated the media request “:subject”',
