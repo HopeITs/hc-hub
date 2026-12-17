@@ -12,10 +12,12 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Support\Checklists\EquipmentRegister;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
+use Modules\Inventory\Support\Hr\ChecklistEquipment;
 use Modules\Inventory\Support\Inbox\InventorySubjectLinks;
 
 /**
@@ -32,6 +34,7 @@ class InventoryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(AssetAccess::class);
+        $this->app->bind(EquipmentRegister::class, ChecklistEquipment::class);
     }
 
     public function boot(): void

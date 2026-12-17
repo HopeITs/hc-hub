@@ -3,6 +3,7 @@
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -13,6 +14,7 @@ use Livewire\WithPagination;
 use Modules\Hr\Livewire\Concerns\Checklists\ReadsChecklistLists;
 use Modules\Hr\Models\Checklist;
 use Modules\Hr\Support\Checklists\ChecklistWorkflow;
+use Modules\Hr\Support\Checklists\EquipmentRegister;
 
 /*
  * The four checklist lists of the old HR app on one page: my items
@@ -23,6 +25,11 @@ use Modules\Hr\Support\Checklists\ChecklistWorkflow;
  * through ChecklistWorkflow, which re-scopes the id to the signed-in employee.
  * The "to deliver" and "to return" tabs carry their pending counts on every
  * list (D12), counted by the lists' own queries.
+ *
+ * Inventory is optional (I09): when a module binds an EquipmentRegister, a
+ * deliverer may pick a device for a line it can take one, and confirming the
+ * delivery hands it over (and the return takes it back) in the same
+ * transaction. Without one the page works as it always did.
  */
 new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extends Component {
     use ReadsChecklistLists;
@@ -53,6 +60,18 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
 
     #[Url(except: '')]
     public string $person = '';
+
+    /** The "pick a device" dialog; its body renders only while this is on. */
+    public bool $showDeviceModal = false;
+
+    #[Locked]
+    public ?int $deviceChecklistId = null;
+
+    public string $deviceSearch = '';
+
+    /** @var array<int, int> checklist id => the asset chosen for it (checked again when confirming) */
+    #[Locked]
+    public array $devices = [];
 
     public function mount(): void
     {
@@ -89,9 +108,20 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
         $employeeId = Auth::user()?->employee_id;
         abort_if($employeeId === null, 403);
 
-        app(ChecklistWorkflow::class)->markDelivered($checklistId, $employeeId, $this->noteFor($checklistId));
+        $this->resetErrorBag('delivery');
 
-        unset($this->notes[$checklistId], $this->pendingDelivers, $this->pendingDeliversCount);
+        try {
+            app(ChecklistWorkflow::class)->markDelivered($checklistId, $employeeId, $this->noteFor($checklistId), null, $this->devices[$checklistId] ?? null);
+        } catch (DomainException $refusal) {
+            // The refused device is no longer on offer, so its row shows no "remove" control:
+            // forget the choice here, or every later confirm would send the same id again.
+            unset($this->devices[$checklistId], $this->chosenDevices);
+            $this->addError('delivery', $refusal->getMessage());
+
+            return;
+        }
+
+        unset($this->notes[$checklistId], $this->devices[$checklistId], $this->pendingDelivers, $this->pendingDeliversCount, $this->offeredDeliveries, $this->chosenDevices);
         $this->dispatch('hr-checklist-counts-changed');
 
         Flux::toast(variant: 'success', text: __('hr_checklists.marked_delivered'));
@@ -104,7 +134,15 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
         $employeeId = Auth::user()?->employee_id;
         abort_if($employeeId === null, 403);
 
-        app(ChecklistWorkflow::class)->markReceived($checklistId, $employeeId, $this->noteFor($checklistId));
+        $this->resetErrorBag('delivery');
+
+        try {
+            app(ChecklistWorkflow::class)->markReceived($checklistId, $employeeId, $this->noteFor($checklistId));
+        } catch (DomainException $refusal) {
+            $this->addError('delivery', $refusal->getMessage());
+
+            return;
+        }
 
         unset($this->notes[$checklistId], $this->pendingReturns, $this->pendingReturnsCount);
         $this->dispatch('hr-checklist-counts-changed');
@@ -113,12 +151,146 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
     }
 
     /**
+     * Open the device dialog for one of my pending deliveries.
+     */
+    public function openDevicePicker(int $checklistId): void
+    {
+        $this->deliveryRow($checklistId);
+
+        $this->deviceChecklistId = $checklistId;
+        $this->deviceSearch = '';
+        $this->resetErrorBag('device');
+        $this->showDeviceModal = true;
+    }
+
+    public function closeDevicePicker(): void
+    {
+        $this->showDeviceModal = false;
+        $this->deviceChecklistId = null;
+        $this->deviceSearch = '';
+        $this->resetErrorBag('device');
+    }
+
+    /**
+     * Choose one device for the line the dialog was opened for; only one the
+     * register offers for that line to me.
+     */
+    public function chooseDevice(int $assetId): void
+    {
+        abort_if($this->deviceChecklistId === null, 404);
+
+        $row = $this->deliveryRow($this->deviceChecklistId);
+        $register = $this->equipmentRegister();
+
+        if ($register === null || $register->describe(Auth::user(), $row, $assetId) === null) {
+            $this->addError('device', __('hr_checklists.device.unavailable'));
+
+            return;
+        }
+
+        $this->devices[$row->id] = $assetId;
+        unset($this->chosenDevices);
+        $this->closeDevicePicker();
+    }
+
+    public function clearDevice(int $checklistId): void
+    {
+        $this->deliveryRow($checklistId);
+
+        unset($this->devices[$checklistId], $this->chosenDevices);
+    }
+
+    /**
      * Another checklist screen changed a hand-over: forget the cached counts.
      */
     #[On('hr-checklist-counts-changed')]
     public function refreshCounts(): void
     {
-        unset($this->pendingDelivers, $this->pendingReturns, $this->pendingDeliversCount, $this->pendingReturnsCount);
+        unset($this->pendingDelivers, $this->pendingReturns, $this->pendingDeliversCount, $this->pendingReturnsCount, $this->offeredDeliveries, $this->chosenDevices);
+    }
+
+    /**
+     * The ids of my pending deliveries a device can be picked for.
+     *
+     * @return list<int>
+     */
+    #[Computed]
+    public function offeredDeliveries(): array
+    {
+        $register = $this->equipmentRegister();
+
+        if ($register === null || $this->list !== 'delivers') {
+            return [];
+        }
+
+        return $register->offeredFor(Auth::user(), $this->pendingDelivers);
+    }
+
+    /**
+     * The devices chosen so far, for the rows that still offer one:
+     * checklist id => id, tag and label.
+     *
+     * @return array<int, array{id: int, tag: string, label: string}>
+     */
+    #[Computed]
+    public function chosenDevices(): array
+    {
+        $register = $this->equipmentRegister();
+        $chosen = [];
+
+        if ($register === null || $this->devices === []) {
+            return $chosen;
+        }
+
+        foreach ($this->pendingDelivers as $row) {
+            $assetId = $this->devices[$row->id] ?? null;
+            $device = $assetId === null ? null : $register->describe(Auth::user(), $row, $assetId);
+
+            if ($device !== null) {
+                $chosen[$row->id] = $device;
+            }
+        }
+
+        return $chosen;
+    }
+
+    /**
+     * The devices the dialog lists for its line: only for someone the line
+     * is on offer to (the flag and the search text are public state).
+     *
+     * @return list<array{id: int, tag: string, label: string}>
+     */
+    #[Computed]
+    public function deviceResults(): array
+    {
+        $register = $this->equipmentRegister();
+
+        if ($register === null || ! $this->showDeviceModal || $this->deviceChecklistId === null || $this->employeeId() === null) {
+            return [];
+        }
+
+        $row = $this->pendingDeliversQuery()->whereKey($this->deviceChecklistId)->first();
+
+        return $row === null ? [] : $register->search(Auth::user(), $row, $this->deviceSearch);
+    }
+
+    /**
+     * One of MY pending deliveries; any other id is a 404, as in the workflow.
+     */
+    private function deliveryRow(int $checklistId): Checklist
+    {
+        Gate::authorize('deliver', Checklist::class);
+        abort_if($this->employeeId() === null, 403);
+
+        $row = $this->pendingDeliversQuery()->whereKey($checklistId)->first();
+        abort_unless($row !== null, 404);
+
+        return $row;
+    }
+
+    private function equipmentRegister(): ?EquipmentRegister
+    {
+        return app()->bound(EquipmentRegister::class) ? app(EquipmentRegister::class) : null;
     }
 
     private function authorizeList(): void
@@ -245,7 +417,13 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.index')] class extend
             'personLabel' => __('hr_checklists.columns.deliver_to'),
             'emptyHeading' => __('hr_checklists.empty.delivers_heading'),
             'emptyBody' => __('hr_checklists.empty.delivers_body'),
+            'offered' => $this->offeredDeliveries,
+            'chosen' => $this->chosenDevices,
         ])
+
+        @if ($this->offeredDeliveries !== [])
+            @include('hr::pages.checklists._index-device-modal')
+        @endif
     @elseif ($list === 'returns')
         @include('hr::pages.checklists._index-pending', [
             'rows' => $this->pendingReturns,

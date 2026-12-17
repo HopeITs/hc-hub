@@ -281,5 +281,7 @@ return [
         'custody_closed' => 'This hand-over is already closed: the asset was returned.',
         'mark_broken_needs_poor' => 'Only an asset returned in poor condition can be marked as broken.',
         'status_change_not_allowed' => 'This asset cannot be moved from “:from” to “:to”.',
+        'checklist_device_unavailable' => 'This device cannot be handed over for this line. Pick another one.',
+        'take_back_needs_inventory_right' => 'Only someone with the inventory right can take this device back. Ask IT to take it back first.',
     ],
 ];
