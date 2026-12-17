@@ -228,6 +228,45 @@ return [
             'acknowledged' => 'Receipt confirmed',
         ],
     ],
+    'mine' => [
+        'nav' => 'My equipment',
+        'title' => 'My equipment',
+        'intro' => 'The devices the organization handed to you. Confirm each one when you receive it, and report a problem if something is wrong.',
+        'pending' => [
+            'title' => 'Waiting for your confirmation',
+            'hint' => 'Check the device against what you received, then confirm.',
+        ],
+        'held' => [
+            'title' => 'In your custody',
+            'hint' => 'Devices you hold now.',
+        ],
+        'returned' => [
+            'title' => 'Returned',
+            'hint' => 'Devices you handed back.',
+        ],
+        'fields' => [
+            'handed_at' => 'Handed over',
+            'acknowledged_at' => 'Confirmed',
+            'returned_at' => 'Returned',
+            'condition_in' => 'Condition when returned',
+            'serial' => 'Serial number',
+        ],
+        'no_confirm_needed' => 'No confirmation on record',
+        'empty' => [
+            'heading' => 'Nothing in your name',
+            'body' => 'When the organization hands you a device, it appears here.',
+        ],
+        'no_employee' => [
+            'heading' => 'Your account is not linked to an employee record',
+            'body' => 'Ask HR to link your account to your employee record to see your equipment here.',
+        ],
+        'report' => [
+            'title' => 'Report a problem',
+            'description' => 'Tell us if the device is broken or lost. You stay responsible for it until it is taken back.',
+            'submit' => 'Send report',
+        ],
+        'refused' => 'This could not be done: :reason',
+    ],
     'errors' => [
         'program_without_code' => 'This program has no code. Add a code to the program first.',
         'city_without_code' => 'This city has no usable code for an asset tag.',

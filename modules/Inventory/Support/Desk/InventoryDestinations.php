@@ -28,6 +28,7 @@ final class InventoryDestinations implements DestinationSource
 
         $pages = [
             ['inventory.overview', 'inventory.nav', 'grid', 'nav-tags', 'workspace', $can('inventory.view-own')],
+            ['inventory.mine', 'inventory.mine.nav', 'grid', 'nav-square-check-big', 'workspace', $can('inventory.view-own')],
             ['inventory.assets.index', 'inventory.assets.nav', 'grid', 'nav-layers', 'workspace', fn (User $user): bool => $user->can('viewAny', Asset::class)],
         ];
 

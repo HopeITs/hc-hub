@@ -128,11 +128,27 @@ final class CustodyOptions
             return [];
         }
 
-        $mayAssign = $actor->can('assign', $asset);
+        $targets = self::problemTargets($asset->status);
 
+        if (ReportAssetCondition::isAllowed($asset->status, AssetStatus::InStock) && $actor->can('assign', $asset)) {
+            $targets[] = AssetStatus::InStock;
+        }
+
+        return $targets;
+    }
+
+    /**
+     * The problems that can be reported on an asset in $from: broken or
+     * missing. This is all a holder may report on their own item ("My
+     * equipment"); putting an asset back in service needs `assign`.
+     *
+     * @return list<AssetStatus>
+     */
+    public static function problemTargets(AssetStatus $from): array
+    {
         return array_values(array_filter(
-            [AssetStatus::Broken, AssetStatus::Missing, AssetStatus::InStock],
-            fn (AssetStatus $to): bool => ReportAssetCondition::isAllowed($asset->status, $to) && ($to !== AssetStatus::InStock || $mayAssign),
+            [AssetStatus::Broken, AssetStatus::Missing],
+            fn (AssetStatus $to): bool => ReportAssetCondition::isAllowed($from, $to),
         ));
     }
 

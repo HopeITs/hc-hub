@@ -681,6 +681,14 @@
             "module": null
         },
         {
+            "route": "inventory.mine",
+            "label": "My equipment",
+            "icon": "grid",
+            "hero": "nav-square-check-big",
+            "group": "workspace",
+            "module": null
+        },
+        {
             "route": "inventory.assets.index",
             "label": "Asset register",
             "icon": "grid",
@@ -1679,6 +1687,12 @@
             "min_rows": 1,
             "icon": "grid"
         },
+        "g-inventory-mine": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
         "g-inventory-assets": {
             "kind": "buttons",
             "rows": 1,
@@ -1810,6 +1824,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -2163,6 +2185,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -2194,7 +2224,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -2719,6 +2750,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -3009,7 +3049,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -3519,6 +3560,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -3661,6 +3711,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -4038,6 +4096,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -4072,7 +4138,8 @@
                 "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -4642,6 +4709,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -4934,7 +5010,8 @@
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -5480,6 +5557,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -5622,6 +5708,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -6015,6 +6109,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -6050,7 +6152,8 @@
                 "media-requests.proofreader",
                 "media-requests.pack",
                 "media-requests.stats",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -6638,6 +6741,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -6935,7 +7047,8 @@
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -7490,6 +7603,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -7624,6 +7746,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -8057,6 +8187,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -8094,7 +8232,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -8718,6 +8857,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -8999,7 +9147,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -9651,6 +9800,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -9785,6 +9943,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -10234,6 +10400,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -10273,7 +10447,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -10951,6 +11126,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -11280,7 +11464,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -11977,6 +12162,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -12111,6 +12305,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -12528,6 +12730,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -12566,7 +12776,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -13244,6 +13455,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -13552,7 +13772,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -14182,6 +14403,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -14308,6 +14538,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -14741,6 +14979,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -14778,7 +15024,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -15474,6 +15721,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -15764,7 +16020,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -16493,6 +16750,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -16627,6 +16893,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         }
@@ -17012,6 +17286,14 @@
                     "hero": "nav-tags",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -17046,7 +17328,8 @@
                 "media-requests.drive",
                 "media-requests.proofreader",
                 "media-requests.pack",
-                "inventory.overview"
+                "inventory.overview",
+                "inventory.mine"
             ],
             "panels": {
                 "available": {
@@ -17643,6 +17926,15 @@
                         "size": "S",
                         "register": "inventory.overview",
                         "kind": "page"
+                    },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -17999,7 +18291,8 @@
                     "media-requests.drive": "g-media-requests-drive",
                     "media-requests.proofreader": "g-media-requests-proofreader",
                     "media-requests.pack": "g-media-requests-pack",
-                    "inventory.overview": "g-inventory-overview"
+                    "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine"
                 },
                 "ready": [
                     {
@@ -18590,6 +18883,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 }
             }
         },
@@ -18740,6 +19042,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         },
@@ -19295,6 +19605,14 @@
                     "module": null
                 },
                 {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "inventory.assets.index",
                     "label": "Asset register",
                     "icon": "grid",
@@ -19349,6 +19667,7 @@
                 "media-requests.pack",
                 "media-requests.stats",
                 "inventory.overview",
+                "inventory.mine",
                 "inventory.assets.index"
             ],
             "panels": {
@@ -20244,6 +20563,15 @@
                         "register": "inventory.overview",
                         "kind": "page"
                     },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
+                    },
                     "g-inventory-assets": {
                         "id": "g-inventory-assets",
                         "title": "Asset register",
@@ -20531,6 +20859,7 @@
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine",
                     "inventory.assets.index": "g-inventory-assets"
                 },
                 "ready": [
@@ -21441,6 +21770,15 @@
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
                 },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
+                },
                 "g-inventory-assets": {
                     "id": "g-inventory-assets",
                     "key": "inventory-assets",
@@ -21639,6 +21977,14 @@
                             "label": "Inventory",
                             "icon": "grid",
                             "hero": "nav-tags",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.mine",
+                            "label": "My equipment",
+                            "icon": "grid",
+                            "hero": "nav-square-check-big",
                             "group": "workspace",
                             "module": null
                         },
@@ -22624,6 +22970,14 @@
                     "module": null
                 },
                 {
+                    "route": "inventory.mine",
+                    "label": "My equipment",
+                    "icon": "grid",
+                    "hero": "nav-square-check-big",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "inventory.assets.index",
                     "label": "Asset register",
                     "icon": "grid",
@@ -22714,6 +23068,7 @@
                 "media-requests.pack",
                 "media-requests.stats",
                 "inventory.overview",
+                "inventory.mine",
                 "inventory.assets.index"
             ],
             "panels": {
@@ -24176,6 +24531,15 @@
                         "register": "inventory.overview",
                         "kind": "page"
                     },
+                    "g-inventory-mine": {
+                        "id": "g-inventory-mine",
+                        "title": "My equipment",
+                        "description": "A button that opens My equipment.",
+                        "icon": "nav-square-check-big",
+                        "size": "S",
+                        "register": "inventory.mine",
+                        "kind": "page"
+                    },
                     "g-inventory-assets": {
                         "id": "g-inventory-assets",
                         "title": "Asset register",
@@ -24480,6 +24844,7 @@
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "inventory.overview": "g-inventory-overview",
+                    "inventory.mine": "g-inventory-mine",
                     "inventory.assets.index": "g-inventory-assets"
                 },
                 "ready": [
@@ -25836,6 +26201,15 @@
                     "icon": "nav-tags",
                     "route": "inventory.overview",
                     "href": "{APP_URL}/inventory"
+                },
+                "g-inventory-mine": {
+                    "id": "g-inventory-mine",
+                    "key": "inventory-mine",
+                    "kind": "page",
+                    "label": "My equipment",
+                    "icon": "nav-square-check-big",
+                    "route": "inventory.mine",
+                    "href": "{APP_URL}/inventory/mine"
                 },
                 "g-inventory-assets": {
                     "id": "g-inventory-assets",

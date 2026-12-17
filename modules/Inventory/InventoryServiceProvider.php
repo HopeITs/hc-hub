@@ -16,6 +16,7 @@ use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
+use Modules\Inventory\Support\Inbox\InventorySubjectLinks;
 
 /**
  * The Inventory module: the organisation's devices and equipment, who holds
@@ -78,11 +79,15 @@ class InventoryServiceProvider extends ServiceProvider
 
     /**
      * What the module offers the hub through the module registry: its sidebar
-     * pages (App\Support\Desk\Destinations).
+     * pages (App\Support\Desk\Destinations) and where its records lead from
+     * a notification (App\Notifications\SubjectLinks).
      */
     private function registerDesk(): void
     {
-        $this->app->make(ModuleRegistry::class)->addDestinations(InventoryDestinations::class);
+        $modules = $this->app->make(ModuleRegistry::class);
+
+        $modules->addDestinations(InventoryDestinations::class);
+        $modules->addSubjectLinks(InventorySubjectLinks::class);
     }
 
     /**
