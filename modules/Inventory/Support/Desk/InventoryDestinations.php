@@ -9,6 +9,7 @@ use Closure;
 use Illuminate\Support\Facades\Route;
 use Modules\Core\Models\User;
 use Modules\Inventory\Models\Asset;
+use Modules\Inventory\Models\SimLine;
 
 /**
  * The Inventory pages of the sidebar: each page with the rule that opens it
@@ -29,6 +30,7 @@ final class InventoryDestinations implements DestinationSource
         $pages = [
             ['inventory.overview', 'inventory.nav', 'grid', 'nav-tags', 'workspace', $can('inventory.view-own')],
             ['inventory.assets.index', 'inventory.assets.nav', 'grid', 'nav-layers', 'workspace', fn (User $user): bool => $user->can('viewAny', Asset::class)],
+            ['inventory.sims.index', 'inventory.sims.nav', 'grid', 'nav-network', 'workspace', fn (User $user): bool => $user->can('viewAny', SimLine::class)],
         ];
 
         $offered = [];

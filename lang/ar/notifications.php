@@ -1005,6 +1005,16 @@ return [
             'status_changed' => 'غيّر :actor حالة الأصل «:subject»',
             'deleted' => 'حذف :actor الأصل «:subject»',
         ],
+        'inventory_sim_line' => [
+            'created' => 'سجّل :actor خط الاتصال «:subject»',
+            'updated' => 'عدّل :actor خط الاتصال «:subject»',
+            'status_changed' => 'غيّر :actor حالة خط الاتصال «:subject»',
+            'holder_changed' => 'غيّر :actor حامل خط الاتصال «:subject»',
+        ],
+        'inventory_sim_plan' => [
+            'created' => 'أضاف :actor باقة الخطوط «:subject»',
+            'updated' => 'عدّل :actor باقة الخطوط «:subject»',
+        ],
         'media_request' => [
             'created' => 'أنشأ :actor طلب الميديا «:subject»',
             'updated' => 'عدّل :actor طلب الميديا «:subject»',

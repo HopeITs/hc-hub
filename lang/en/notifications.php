@@ -1005,6 +1005,16 @@ return [
             'status_changed' => ':actor changed the status of the asset “:subject”',
             'deleted' => ':actor deleted the asset “:subject”',
         ],
+        'inventory_sim_line' => [
+            'created' => ':actor registered the SIM line “:subject”',
+            'updated' => ':actor updated the SIM line “:subject”',
+            'status_changed' => ':actor changed the status of the SIM line “:subject”',
+            'holder_changed' => ':actor changed the holder of the SIM line “:subject”',
+        ],
+        'inventory_sim_plan' => [
+            'created' => ':actor added the SIM plan “:subject”',
+            'updated' => ':actor updated the SIM plan “:subject”',
+        ],
         'media_request' => [
             'created' => ':actor created the media request “:subject”',
             'updated' => ':actor updated the media request “:subject”',

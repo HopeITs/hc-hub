@@ -93,6 +93,7 @@ use Modules\Hr\Models\Relative;
 use Modules\Hr\Models\RenewalJourney;
 use Modules\Hr\Models\UserRoleSuspension;
 use Modules\Inventory\Models\Category as InventoryCategory;
+use Modules\Inventory\Models\SimPlan as InventorySimPlan;
 use Modules\MediaRequests\Models\MediaAssistantLesson;
 use Modules\MediaRequests\Models\MediaAssistantLog;
 use Modules\MediaRequests\Models\MediaPackFile;
@@ -260,6 +261,7 @@ function modelsGuardedWithoutPolicy(): array
         IndicatorProgress::class => ['indicators', 'Readings are recorded under indicators.* permissions.'],
         KnownDevice::class => [null, 'The signed-in user\'s own sign-in devices only.'],
         InventoryCategory::class => ['inventory', 'Reference list of item categories: written only by InventoryCategorySeeder; there is no page that edits it yet.'],
+        InventorySimPlan::class => ['inventory', 'Shared catalogue of SIM plans: written only by SaveSimPlan, which authorizes SimLinePolicy::managePlans; there is no per-plan ability.'],
         MediaAssistantLesson::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
         MediaAssistantLog::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
         MediaPackFile::class => ['media-requests', 'HC_PACK files: written only by HcPackManager, which refuses anyone without media-requests.manage; downloads go through PackFileDownloadController.'],

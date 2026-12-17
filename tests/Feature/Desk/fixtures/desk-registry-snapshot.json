@@ -687,6 +687,14 @@
             "hero": "nav-layers",
             "group": "workspace",
             "module": null
+        },
+        {
+            "route": "inventory.sims.index",
+            "label": "SIM lines",
+            "icon": "grid",
+            "hero": "nav-network",
+            "group": "workspace",
+            "module": null
         }
     ],
     "page_cards": [
@@ -1680,6 +1688,12 @@
             "icon": "grid"
         },
         "g-inventory-assets": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-inventory-sims": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -21649,6 +21663,14 @@
                             "hero": "nav-layers",
                             "group": "workspace",
                             "module": null
+                        },
+                        {
+                            "route": "inventory.sims.index",
+                            "label": "SIM lines",
+                            "icon": "grid",
+                            "hero": "nav-network",
+                            "group": "workspace",
+                            "module": null
                         }
                     ]
                 },
@@ -22630,6 +22652,14 @@
                     "hero": "nav-layers",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.sims.index",
+                    "label": "SIM lines",
+                    "icon": "grid",
+                    "hero": "nav-network",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -22714,7 +22744,8 @@
                 "media-requests.pack",
                 "media-requests.stats",
                 "inventory.overview",
-                "inventory.assets.index"
+                "inventory.assets.index",
+                "inventory.sims.index"
             ],
             "panels": {
                 "available": {
@@ -24184,6 +24215,15 @@
                         "size": "S",
                         "register": "inventory.assets.index",
                         "kind": "page"
+                    },
+                    "g-inventory-sims": {
+                        "id": "g-inventory-sims",
+                        "title": "SIM lines",
+                        "description": "A button that opens SIM lines.",
+                        "icon": "nav-network",
+                        "size": "S",
+                        "register": "inventory.sims.index",
+                        "kind": "page"
                     }
                 },
                 "locked": [],
@@ -24480,7 +24520,8 @@
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "inventory.overview": "g-inventory-overview",
-                    "inventory.assets.index": "g-inventory-assets"
+                    "inventory.assets.index": "g-inventory-assets",
+                    "inventory.sims.index": "g-inventory-sims"
                 },
                 "ready": [
                     {
@@ -25845,6 +25886,15 @@
                     "icon": "nav-layers",
                     "route": "inventory.assets.index",
                     "href": "{APP_URL}/inventory/assets"
+                },
+                "g-inventory-sims": {
+                    "id": "g-inventory-sims",
+                    "key": "inventory-sims",
+                    "kind": "page",
+                    "label": "SIM lines",
+                    "icon": "nav-network",
+                    "route": "inventory.sims.index",
+                    "href": "{APP_URL}/inventory/sims"
                 }
             }
         },

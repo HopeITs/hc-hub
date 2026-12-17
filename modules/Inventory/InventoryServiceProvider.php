@@ -12,7 +12,10 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Hr\Models\Employee;
+use Modules\Inventory\Console\Commands\ImportSims;
 use Modules\Inventory\Models\Asset;
+use Modules\Inventory\Models\SimLine;
+use Modules\Inventory\Models\SimPlan;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
 
@@ -39,6 +42,10 @@ class InventoryServiceProvider extends ServiceProvider
         $this->registerCoreBridge();
         $this->registerDesk();
 
+        if ($this->app->runningInConsole()) {
+            $this->commands([ImportSims::class]);
+        }
+
         if (! $this->app->routesAreCached()) {
             $this->loadAreaRoutes();
         }
@@ -62,6 +69,8 @@ class InventoryServiceProvider extends ServiceProvider
     {
         Relation::morphMap([
             'inventory_asset' => Asset::class,
+            'inventory_sim_plan' => SimPlan::class,
+            'inventory_sim_line' => SimLine::class,
         ]);
     }
 
