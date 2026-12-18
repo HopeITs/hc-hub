@@ -58,6 +58,12 @@ final readonly class AssetImportReport
         'holder_on_not_used' => 'holder named on a Not Used row: kept as a label, in stock',
         'unknown_condition' => 'unknown condition: default used',
         'unreadable_date' => 'unreadable or future date: not used',
+        'employee_missing' => 'needs review: employee not found in HR',
+        'employee_no_city' => 'needs review: the employee has no city',
+        'item_terminal' => 'needs review: sold or disposed items are not brought in as custody',
+        'held_by_other' => 'not changed: the asset is held by someone else',
+        'not_in_stock' => 'not changed: the asset is not in stock',
+        'assign_refused' => 'not changed: the register refused the custody',
     ];
 
     /**
@@ -91,6 +97,7 @@ final readonly class AssetImportReport
         public array $droppedHeaders,
         public int $emptyHeaders,
         public array $unknownHeaders,
+        public int $matched = 0,
     ) {}
 
     /**

@@ -16,6 +16,7 @@ use Modules\Hr\Support\Checklists\EquipmentRegister;
 use Modules\Inventory\Console\Commands\ImportAssets;
 use Modules\Inventory\Console\Commands\ImportLicenses;
 use Modules\Inventory\Console\Commands\ImportSims;
+use Modules\Inventory\Console\Commands\MigrateEmployeeItems;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Audit;
 use Modules\Inventory\Models\Custody;
@@ -55,7 +56,7 @@ class InventoryServiceProvider extends ServiceProvider
         $this->registerDesk();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportAssets::class, ImportSims::class, ImportLicenses::class]);
+            $this->commands([ImportAssets::class, ImportSims::class, ImportLicenses::class, MigrateEmployeeItems::class]);
         }
 
         if (! $this->app->routesAreCached()) {
