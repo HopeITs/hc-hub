@@ -228,3 +228,19 @@ test('program words in the Center column are the city\'s Hope center; the Al-Wad
         ->and($homs->unmapped)->toBe(['Project' => ['TC' => 1], 'CENTER' => ['SZ Elsewhere' => 1]])
         ->and($latakia->problems)->toContain(['row' => 2, 'column' => 'Center', 'reason' => AssetImportReport::Reasons['unknown_center']]);
 });
+
+test('"TC" is the Training Center program once the hub has it, and waits in review before', function () {
+    $rural = City::factory()->create(['name_en' => 'Homs Rural', 'slug' => 'RHO']);
+    $mzaineh = Center::factory()->create(['name_en' => 'Christian Hope Center - Al Mzaineh', 'city_id' => $rural->id]);
+    $csv = fn (string $serial): string => realLayoutCsv("Project,CENTER,USER,S.N,MODEL,BRAND,Item,Status\nTC,Al-Wadi Training Center,,{$serial},,,Laptop,Not Used\n");
+
+    $before = app(AssetImporter::class)->run('Homs', $csv('PRG0101'), $this->actor, dryRun: false);
+    $training = Program::factory()->create(['name' => 'Training Center', 'code' => 'T-TC', 'slug' => 'training-center']);
+    $after = app(AssetImporter::class)->run('Homs', $csv('PRG0102'), $this->actor, dryRun: false);
+
+    expect($before->needsReview)->toBe(1)
+        ->and($before->problems)->toContain(['row' => 2, 'column' => 'Project', 'reason' => AssetImportReport::Reasons['unknown_program']])
+        ->and($after->needsReview)->toBe(0)
+        ->and(Asset::query()->where('serial_number', 'PRG0102')->sole()->only(['city_id', 'center_id', 'program_id']))
+        ->toBe(['city_id' => $rural->id, 'center_id' => $mzaineh->id, 'program_id' => $training->id]);
+});

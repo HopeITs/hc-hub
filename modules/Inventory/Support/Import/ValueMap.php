@@ -183,7 +183,8 @@ final class ValueMap
             'حلب' => 'Aleppo', 'دمشق' => 'Damascus', 'الشام' => 'Damascus', 'حمص' => 'Homs',
             'طرطوس' => 'Tartus', 'Tartous' => 'Tartus', 'اللاذقية' => 'Latakia', 'Lattakia' => 'Latakia', 'Latakiya' => 'Latakia',
         ],
-        'program' => [],
+        // "TC" is the Training Center program (decided by the developer, 2026-12-18); its rows wait in review until the hub has that program
+        'program' => ['TC' => 'Training Center', 'Training Centre' => 'Training Center'],
     ];
 
     /**
@@ -221,7 +222,6 @@ final class ValueMap
         'micro projects' => 'Micro Project', 'micro project' => 'Micro Project', 'sha8er' => 'Sha8er',
         'micro projects alwadi' => 'Micro Project', 'micro projects al-wadi' => 'Micro Project', 'micro projects al wadi' => 'Micro Project',
         'micro project alwadi' => 'Micro Project', 'micro project al-wadi' => 'Micro Project', 'micro project al wadi' => 'Micro Project',
-        'alwadi' => 'Micro Project', 'al-wadi' => 'Micro Project', 'al wadi' => 'Micro Project',
     ];
 
     /** The one center of the city Homs Rural in the HR data. */
