@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Core\Models\User;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Audit;
+use Modules\Inventory\Models\Disposal;
 use Modules\Inventory\Models\License;
 use Modules\Inventory\Models\SimLine;
 use Modules\Inventory\Models\Transfer;
@@ -37,6 +38,7 @@ final class InventoryDestinations implements DestinationSource
             ['inventory.sims.index', 'inventory.sims.nav', 'grid', 'nav-network', 'workspace', fn (User $user): bool => $user->can('viewAny', SimLine::class)],
             ['inventory.licenses.index', 'inventory.licenses.nav', 'grid', 'nav-shield-check', 'workspace', fn (User $user): bool => $user->can('viewAny', License::class)],
             ['inventory.audits.index', 'inventory.audits.nav', 'grid', 'nav-list-checks', 'workspace', fn (User $user): bool => $user->can('viewAny', Audit::class)],
+            ['inventory.disposals.index', 'inventory.disposals.nav', 'grid', 'nav-file-check', 'workspace', fn (User $user): bool => $user->can('viewAny', Disposal::class)],
         ];
 
         $offered = [];

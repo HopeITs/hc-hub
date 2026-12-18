@@ -1009,6 +1009,9 @@ return [
             'custody_acknowledged' => ':actor confirmed receiving the asset “:subject”',
             'returned' => ':actor took back the asset “:subject”',
             'condition_reported' => ':actor reported the asset “:subject” as :to',
+            'sold' => ':actor recorded the sale of the asset “:subject”',
+            'disposed' => ':actor recorded the disposal of the asset “:subject”',
+            'lost' => ':actor wrote off the asset “:subject” as lost',
             'audit_missing' => ':actor marked the asset “:subject” as missing in a stock-take',
             'audit_damaged' => ':actor marked the asset “:subject” as broken in a stock-take',
             'transferred' => ':actor moved the asset “:subject” from :from to :to',
@@ -1026,6 +1029,12 @@ return [
         'inventory_audit' => [
             'started' => ':actor started a stock-take of “:subject”',
             'closed' => ':actor closed the stock-take of “:subject”',
+        ],
+        'inventory_disposal' => [
+            'created' => ':actor opened a disposal request for the asset “:subject”',
+            'updated' => ':actor updated the disposal request of the asset “:subject”',
+            'requested' => ':actor asked to take the asset “:subject” out of the register',
+            'decided' => ':actor decided the disposal request of the asset “:subject”: :to',
         ],
         'inventory_sim_line' => [
             'created' => ':actor registered the SIM line “:subject”',

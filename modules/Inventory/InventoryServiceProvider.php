@@ -17,6 +17,7 @@ use Modules\Inventory\Console\Commands\ImportSims;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Audit;
 use Modules\Inventory\Models\Custody;
+use Modules\Inventory\Models\Disposal;
 use Modules\Inventory\Models\License;
 use Modules\Inventory\Models\SimLine;
 use Modules\Inventory\Models\SimPlan;
@@ -79,6 +80,7 @@ class InventoryServiceProvider extends ServiceProvider
             'inventory_license' => License::class,
             'inventory_transfer' => Transfer::class,
             'inventory_audit' => Audit::class,
+            'inventory_disposal' => Disposal::class,
         ]);
     }
 

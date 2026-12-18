@@ -276,4 +276,94 @@ final class InvalidAssetState extends DomainException
     {
         return new self(__('inventory.errors.audit_has_unrecorded', ['count' => $count]));
     }
+
+    /**
+     * A disposal is requested only for an asset in stock, broken or missing (§6.3).
+     */
+    public static function disposalStatusNotAllowed(): self
+    {
+        return new self(__('inventory.errors.disposal_status_not_allowed'));
+    }
+
+    /**
+     * The asset is on an open transfer, so it cannot leave the register.
+     */
+    public static function disposalOnOpenTransfer(): self
+    {
+        return new self(__('inventory.errors.disposal_on_open_transfer'));
+    }
+
+    /**
+     * The asset already has a pending disposal request.
+     */
+    public static function disposalAlreadyPending(): self
+    {
+        return new self(__('inventory.errors.disposal_already_pending'));
+    }
+
+    public static function disposalReasonRequired(): self
+    {
+        return new self(__('inventory.errors.disposal_reason_required'));
+    }
+
+    /**
+     * A sale needs a price above zero with at most two decimals.
+     */
+    public static function disposalPriceInvalid(): self
+    {
+        return new self(__('inventory.errors.disposal_price_invalid'));
+    }
+
+    public static function disposalCurrencyInvalid(): self
+    {
+        return new self(__('inventory.errors.disposal_currency_invalid'));
+    }
+
+    /**
+     * A sale names exactly one buyer: an employee or a name.
+     */
+    public static function disposalBuyerInvalid(): self
+    {
+        return new self(__('inventory.errors.disposal_buyer_invalid'));
+    }
+
+    /**
+     * The chosen buyer employee does not exist.
+     */
+    public static function disposalBuyerUnavailable(): self
+    {
+        return new self(__('inventory.errors.disposal_buyer_unavailable'));
+    }
+
+    /**
+     * Only a sale carries a price, a currency and a buyer.
+     */
+    public static function disposalSaleFieldsNotAllowed(): self
+    {
+        return new self(__('inventory.errors.disposal_sale_fields_not_allowed'));
+    }
+
+    /**
+     * The request was already decided: it cannot be decided again or edited (§6.6).
+     */
+    public static function disposalDecided(): self
+    {
+        return new self(__('inventory.errors.disposal_decided'));
+    }
+
+    /**
+     * A rejection explains itself.
+     */
+    public static function disposalNoteRequired(): self
+    {
+        return new self(__('inventory.errors.disposal_note_required'));
+    }
+
+    /**
+     * A disposal request is never deleted.
+     */
+    public static function disposalNotDeletable(): self
+    {
+        return new self(__('inventory.errors.disposal_not_deletable'));
+    }
 }

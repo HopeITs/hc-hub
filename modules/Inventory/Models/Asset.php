@@ -315,6 +315,16 @@ class Asset extends Model implements TracksActivity
     }
 
     /**
+     * Every request to take this asset out of the register, newest first.
+     *
+     * @return HasMany<Disposal, $this>
+     */
+    public function disposals(): HasMany
+    {
+        return $this->hasMany(Disposal::class)->latest('id');
+    }
+
+    /**
      * The custody not yet returned, if any (at most one, contracts §6.1).
      *
      * @return HasOne<Custody, $this>

@@ -719,6 +719,14 @@
             "hero": "nav-list-checks",
             "group": "workspace",
             "module": null
+        },
+        {
+            "route": "inventory.disposals.index",
+            "label": "Disposals",
+            "icon": "grid",
+            "hero": "nav-file-check",
+            "group": "workspace",
+            "module": null
         }
     ],
     "page_cards": [
@@ -1736,6 +1744,12 @@
             "icon": "grid"
         },
         "g-inventory-audits": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-inventory-disposals": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -18806,6 +18820,14 @@
                             "hero": "nav-layers",
                             "group": "workspace",
                             "module": null
+                        },
+                        {
+                            "route": "inventory.disposals.index",
+                            "label": "Disposals",
+                            "icon": "grid",
+                            "hero": "nav-file-check",
+                            "group": "workspace",
+                            "module": null
                         }
                     ]
                 },
@@ -19357,6 +19379,14 @@
                     "hero": "nav-layers",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.disposals.index",
+                    "label": "Disposals",
+                    "icon": "grid",
+                    "hero": "nav-file-check",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -19405,7 +19435,8 @@
                 "media-requests.pack",
                 "media-requests.stats",
                 "inventory.overview",
-                "inventory.assets.index"
+                "inventory.assets.index",
+                "inventory.disposals.index"
             ],
             "panels": {
                 "available": {
@@ -20308,6 +20339,15 @@
                         "size": "S",
                         "register": "inventory.assets.index",
                         "kind": "page"
+                    },
+                    "g-inventory-disposals": {
+                        "id": "g-inventory-disposals",
+                        "title": "Disposals",
+                        "description": "A button that opens Disposals.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "inventory.disposals.index",
+                        "kind": "page"
                     }
                 },
                 "locked": {
@@ -20587,7 +20627,8 @@
                     "media-requests.pack": "g-media-requests-pack",
                     "media-requests.stats": "g-media-requests-stats",
                     "inventory.overview": "g-inventory-overview",
-                    "inventory.assets.index": "g-inventory-assets"
+                    "inventory.assets.index": "g-inventory-assets",
+                    "inventory.disposals.index": "g-inventory-disposals"
                 },
                 "ready": [
                     {
@@ -21505,6 +21546,15 @@
                     "icon": "nav-layers",
                     "route": "inventory.assets.index",
                     "href": "{APP_URL}/inventory/assets"
+                },
+                "g-inventory-disposals": {
+                    "id": "g-inventory-disposals",
+                    "key": "inventory-disposals",
+                    "kind": "page",
+                    "label": "Disposals",
+                    "icon": "nav-file-check",
+                    "route": "inventory.disposals.index",
+                    "href": "{APP_URL}/inventory/disposals"
                 }
             }
         },
@@ -21735,6 +21785,14 @@
                             "label": "Stock-take",
                             "icon": "grid",
                             "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
+                            "route": "inventory.disposals.index",
+                            "label": "Disposals",
+                            "icon": "grid",
+                            "hero": "nav-file-check",
                             "group": "workspace",
                             "module": null
                         }
@@ -22750,6 +22808,14 @@
                     "hero": "nav-list-checks",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.disposals.index",
+                    "label": "Disposals",
+                    "icon": "grid",
+                    "hero": "nav-file-check",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -22838,7 +22904,8 @@
                 "inventory.transfers.index",
                 "inventory.sims.index",
                 "inventory.licenses.index",
-                "inventory.audits.index"
+                "inventory.audits.index",
+                "inventory.disposals.index"
             ],
             "panels": {
                 "available": {
@@ -24344,6 +24411,15 @@
                         "size": "S",
                         "register": "inventory.audits.index",
                         "kind": "page"
+                    },
+                    "g-inventory-disposals": {
+                        "id": "g-inventory-disposals",
+                        "title": "Disposals",
+                        "description": "A button that opens Disposals.",
+                        "icon": "nav-file-check",
+                        "size": "S",
+                        "register": "inventory.disposals.index",
+                        "kind": "page"
                     }
                 },
                 "locked": [],
@@ -24644,7 +24720,8 @@
                     "inventory.transfers.index": "g-inventory-transfers",
                     "inventory.sims.index": "g-inventory-sims",
                     "inventory.licenses.index": "g-inventory-licenses",
-                    "inventory.audits.index": "g-inventory-audits"
+                    "inventory.audits.index": "g-inventory-audits",
+                    "inventory.disposals.index": "g-inventory-disposals"
                 },
                 "ready": [
                     {
@@ -26045,6 +26122,15 @@
                     "icon": "nav-list-checks",
                     "route": "inventory.audits.index",
                     "href": "{APP_URL}/inventory/audits"
+                },
+                "g-inventory-disposals": {
+                    "id": "g-inventory-disposals",
+                    "key": "inventory-disposals",
+                    "kind": "page",
+                    "label": "Disposals",
+                    "icon": "nav-file-check",
+                    "route": "inventory.disposals.index",
+                    "href": "{APP_URL}/inventory/disposals"
                 }
             }
         },

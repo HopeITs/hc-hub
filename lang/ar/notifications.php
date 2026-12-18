@@ -1009,6 +1009,9 @@ return [
             'custody_acknowledged' => 'أكّد :actor استلام الأصل «:subject»',
             'returned' => 'استرجع :actor الأصل «:subject»',
             'condition_reported' => 'أبلغ :actor أن حالة الأصل «:subject» صارت :to',
+            'sold' => 'سجّل :actor بيع الأصل «:subject»',
+            'disposed' => 'سجّل :actor إتلاف الأصل «:subject»',
+            'lost' => 'شطب :actor الأصل «:subject» لأنه مفقود',
             'audit_missing' => 'سجّل :actor الأصل «:subject» مفقوداً في الجرد',
             'audit_damaged' => 'سجّل :actor الأصل «:subject» معطلاً في الجرد',
             'transferred' => 'نقل :actor الأصل «:subject» من :from إلى :to',
@@ -1026,6 +1029,12 @@ return [
         'inventory_audit' => [
             'started' => 'بدأ :actor جرد «:subject»',
             'closed' => 'أغلق :actor جرد «:subject»',
+        ],
+        'inventory_disposal' => [
+            'created' => 'فتح :actor طلب إخراج للأصل «:subject»',
+            'updated' => 'عدّل :actor طلب إخراج الأصل «:subject»',
+            'requested' => 'طلب :actor إخراج الأصل «:subject» من السجل',
+            'decided' => 'بتّ :actor في طلب إخراج الأصل «:subject»: :to',
         ],
         'inventory_sim_line' => [
             'created' => 'سجّل :actor خط الاتصال «:subject»',

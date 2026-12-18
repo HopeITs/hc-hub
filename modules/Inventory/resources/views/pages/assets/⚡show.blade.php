@@ -27,6 +27,7 @@ use Modules\Inventory\Enums\HolderType;
 use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Custody;
+use Modules\Inventory\Models\Disposal;
 use Modules\Inventory\Support\AssetFiles;
 use Modules\Inventory\Support\CustodyHistory;
 use Modules\Inventory\Support\CustodyOptions;
@@ -583,6 +584,7 @@ new #[Layout('layouts::desk'), Title('inventory.assets.show.title')] class exten
     $problemTarget = collect($reportTargets)->first(fn (AssetStatus $target): bool => $target !== AssetStatus::InStock);
     $canRestore = in_array(AssetStatus::InStock, $reportTargets, true);
     $canTransfer = $record->status === AssetStatus::InStock && $record->inTransitItem === null && $user->can('transfer', $record);
+    $canRequestDisposal = in_array($record->status, Disposal::REQUESTABLE_STATUSES, true) && $user->can('requestDisposal', $record) && ! $record->isOnOpenTransfer();
 @endphp
 
 <section class="@container/show flex flex-col gap-5" data-asset-show>
@@ -613,7 +615,6 @@ new #[Layout('layouts::desk'), Title('inventory.assets.show.title')] class exten
             @endcan
         </x-slot:actions>
 
-        {{-- I13 (dispose) adds its <flux:menu.item> entries to this menu, destructive ones in <x-slot:menuDanger>. --}}
         @if ($canAssign || $canReturn || $problemTarget !== null || $canRestore || $canTransfer)
             <x-slot:menu>
                 @if ($canTransfer)
@@ -632,6 +633,11 @@ new #[Layout('layouts::desk'), Title('inventory.assets.show.title')] class exten
                     <flux:menu.item icon="check-circle" wire:click="openReport('{{ AssetStatus::InStock->value }}')" data-test="report-restore">{{ CustodyOptions::targetLabel($record->status, AssetStatus::InStock) }}</flux:menu.item>
                 @endif
             </x-slot:menu>
+        @endif
+        @if ($canRequestDisposal)
+            <x-slot:menuDanger>
+                <flux:menu.item variant="danger" icon="archive-box-x-mark" :href="route('inventory.disposals.index', ['request' => $record->id])" wire:navigate data-test="request-disposal">{{ __('inventory.disposals.request_menu') }}</flux:menu.item>
+            </x-slot:menuDanger>
         @endif
     </x-ui.detail-header>
 
