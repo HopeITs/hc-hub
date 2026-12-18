@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Modules\Inventory\Support\Import;
 
 use App\Models\Activity;
-use App\Support\ArabicText;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Models\Center;
 use Modules\Inventory\Models\SimLine;
 use Modules\Inventory\Models\SimPlan;
 use Modules\Inventory\Support\SimNumber;
@@ -57,13 +55,11 @@ final class SimLineImporter
     /** @var array<string, int|null> operator|name => plan id */
     private array $plans = [];
 
-    /** @var array<int, array<string, int>> city id => folded center name => id */
-    private array $centers = [];
-
     public function __construct(
         private readonly HolderResolver $holders,
         private readonly ValueMap $values,
         private readonly CityResolver $cityResolver,
+        private readonly CenterResolver $centerResolver,
     ) {}
 
     /**
@@ -298,7 +294,7 @@ final class SimLineImporter
             return null;
         }
 
-        $id = $cityId === null ? null : ($this->centers[$cityId][$this->key($name)] ?? null);
+        $id = $this->centerResolver->resolve($name, $cityId);
 
         if ($id === null) {
             $c->centerMiss[$name] = ($c->centerMiss[$name] ?? 0) + 1;
@@ -308,21 +304,13 @@ final class SimLineImporter
     }
 
     /**
-     * Cities (CityResolver) and centers by either name within their city.
+     * Cities (CityResolver) and centers by either name within their city
+     * (CenterResolver).
      */
     private function loadPlaces(): void
     {
         $this->cityResolver->load();
-        $this->centers = [];
-
-        Center::query()->whereNotNull('city_id')->get(['id', 'name_en', 'name_ar', 'city_id'])
-            ->each(function (Center $center): void {
-                foreach ([$center->name_en, $center->name_ar] as $name) {
-                    if (trim((string) $name) !== '') {
-                        $this->centers[(int) $center->city_id][$this->key((string) $name)] = $center->id;
-                    }
-                }
-            });
+        $this->centerResolver->load();
     }
 
     /**
@@ -442,13 +430,5 @@ final class SimLineImporter
         }
 
         return $value;
-    }
-
-    /**
-     * A label as compared: folded, single-spaced.
-     */
-    private function key(string $label): string
-    {
-        return ArabicText::fold(trim((string) preg_replace('/\s+/u', ' ', $label)));
     }
 }

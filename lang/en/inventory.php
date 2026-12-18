@@ -793,6 +793,14 @@ return [
         ],
         'custody_closed_note' => 'Closed by the system: the asset was taken out of the register.',
     ],
+    'import' => [
+        'past_custody_note' => 'Earlier holder, from the old inventory sheet. The dates are not known.',
+        'disposal_reason' => 'Recorded from the :tab tab of the old inventory sheet.',
+        'sold_on' => 'Sold on :date.',
+        'unmatched_past_holders' => 'previous users not matched: :names',
+        'location' => 'location: :place',
+    ],
+
     'errors' => [
         'program_without_code' => 'This program has no code. Add a code to the program first.',
         'city_without_code' => 'This city has no usable code for an asset tag.',

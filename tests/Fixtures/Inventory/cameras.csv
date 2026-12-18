@@ -1,0 +1,3 @@
+﻿Serial,Type,Brand,Model,City,Center,Location,Status,User,Password,Pass,Login,E-mail Password,Email,IP,Notes
+CAM0001,,Hikvision,DS-2CD1043,Aleppo,Alpha Center,Main entrance,Not Used,cam-admin-71,Pw-Secret-9931,Pass-Secret-4410,login-secret-x7,Mail-Secret-5521,cams.account@example.invalid,10.9.8.71,Mounted high
+CAM0002,DVR,Dahua,NVR4104,Aleppo,Alpha Center,Server room,Trashed,cam-admin-72,Pw-Secret-9932,Pass-Secret-4411,login-secret-x8,Mail-Secret-5522,cams.backup@example.invalid,10.9.8.72,

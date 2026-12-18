@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Inventory\Actions\Custody;
 
 use App\Notifications\EmployeeRecipients;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,8 @@ use Modules\Inventory\Models\Custody;
  * has no city). A center holder is kept on the custody: the asset's
  * `center_id` is where it is registered and changes only through a transfer
  * (§6.5). `$checklistId` is stored as given (HR checklists, I09).
+ * `$handedAt` is the hand-over moment when it happened before now (the
+ * legacy import, I10); by default it is now.
  */
 final class AssignAsset
 {
@@ -40,14 +43,14 @@ final class AssignAsset
      * @throws InvalidAssetState
      */
     public function handle(Asset $asset, HolderType $type, ?int $holderId, AssetCondition $conditionOut,
-        ?string $notes = null, ?int $checklistId = null): Custody
+        ?string $notes = null, ?int $checklistId = null, ?CarbonInterface $handedAt = null): Custody
     {
         Gate::authorize('assign', $asset);
 
         /** @var User $actor */
         $actor = Auth::user();
 
-        return DB::transaction(function () use ($asset, $type, $holderId, $conditionOut, $notes, $checklistId, $actor): Custody {
+        return DB::transaction(function () use ($asset, $type, $holderId, $conditionOut, $notes, $checklistId, $handedAt, $actor): Custody {
             $locked = Asset::query()->lockForUpdate()->findOrFail($asset->id);
 
             if ($locked->isInTransit()) {
@@ -67,7 +70,7 @@ final class AssignAsset
                 'center_id' => $type === HolderType::Center ? $holderId : null,
                 'department_id' => $type === HolderType::Department ? $holderId : null,
                 'handed_by' => $actor->id,
-                'handed_at' => now(),
+                'handed_at' => $handedAt ?? now(),
                 'condition_out' => $conditionOut,
                 'notes' => self::cleanNote($notes),
                 'checklist_id' => $checklistId,

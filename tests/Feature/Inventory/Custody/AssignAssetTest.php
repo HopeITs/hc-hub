@@ -3,6 +3,7 @@
 use App\Models\Activity;
 use App\Models\Permission;
 use App\Models\UserNotification;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
@@ -90,6 +91,19 @@ test('an in-stock asset is handed to an active employee of its city', function (
         ->and($asset->department_id)->toBeNull()
         ->and($asset->asset_tag)->toBe($tag)
         ->and($asset->openCustody->id)->toBe($custody->id);
+});
+
+test('a hand-over can carry the earlier moment it happened, and is dated now without one', function () {
+    $this->actingAs($this->actor);
+    $this->freezeTime();
+    $other = Activity::withoutRecording(fn () => Asset::factory()->forCity($this->city)->create());
+
+    $dated = app(AssignAsset::class)->handle($this->asset, HolderType::Employee, $this->holder->id, AssetCondition::Good,
+        handedAt: CarbonImmutable::parse('2024-03-15 00:00:00'));
+    $undated = assignTestHandOver($other, HolderType::Employee, $this->holder->id);
+
+    expect($dated->fresh()->handed_at->toDateTimeString())->toBe('2024-03-15 00:00:00')
+        ->and($undated->fresh()->handed_at->toDateTimeString())->toBe(now()->toDateTimeString());
 });
 
 test('the hand-over is logged as one assigned activity with the changed values by name', function () {

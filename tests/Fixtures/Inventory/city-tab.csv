@@ -1,0 +1,17 @@
+﻿No,Item,Brand,Model,S.N,Status,User,Center,Program,Date,Old Users,Notes,Colour,Password,
+1,Laptop,Dell,Latitude 5400,tstsn0001,In Use,Test Holder One,Alpha Center,ALPHA,15/03/2024,,"Charger included
+bag",Red,s3cr3t-pw,x
+2,PC,HP,ProDesk 400,TSTSN0002,Not Used,IT Store,Alpha Center,,,,,,s3cr3t-pw,
+3,Router,TP-Link,Archer C6,TSTSN0003,In Use,CENTER,Alpha Center,ALPHA,01/02/2023,,,,s3cr3t-pw,
+4,Security camera,Hikvision,DS-2CD,TSTSN0004,In Use,Media Team,Alpha Center,,,,,,s3cr3t-pw,
+5,Laptop,Lenovo,ThinkPad E14,TSTSN0005,In Use,Unknown Person Zed,Alpha Center,,,,,,s3cr3t-pw,
+6,Monitor,Dell,P2419,TSTSN0006,Workin,Test Holder One,Alpha Center,,,,,,s3cr3t-pw,
+7,Mouse,Logitech,M90,,Not Used,,Alpha Center,,,,,,s3cr3t-pw,
+8,Laptop,Asus,X515,TSTSN0007,Trashed,,Alpha Center,,,,,,s3cr3t-pw,
+9,Spaceship,Acme,X1,TSTSN0008,Not Used,,Alpha Center,,,,,,s3cr3t-pw,
+10,Laptop,Dell,Vostro 3500,TSTSN0009,Sold,,Alpha Center,,,,,,s3cr3t-pw,
+11,Laptop,HP,ProBook 450,TSTSN0001,Not Used,,Alpha Center,,,,,,s3cr3t-pw,
+12,Printer,Canon,LBP2900,TSTSN0010,Not Used,,Nowhere Center,,,,,,s3cr3t-pw,
+13,Laptop,Dell,Latitude 3410,TSTSN0011,In Use,Twin Name,Alpha Center,,,Old Person Q,,,s3cr3t-pw,
+14,Tablet,Samsung,Tab A7,TSTSN0012,Missed,Test Holder One,Alpha Center,ALPHA,01/01/2022,,,,s3cr3t-pw,
+15,Laptop,HP,EliteBook 840,TSTSN0013,Not Used,,Alpha Center,Ghost Program,,,,,s3cr3t-pw,

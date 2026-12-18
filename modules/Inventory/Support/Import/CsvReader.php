@@ -43,10 +43,11 @@ final class CsvReader
 
     /**
      * @param  list<string>  $keep  headers to keep although they look like a login (compared with key())
+     * @param  list<string>  $drop  more header words to drop unread like credentials (whole words, any case)
      *
      * @throws RuntimeException when the file cannot be read or has no header row
      */
-    public static function open(string $path, array $keep = []): self
+    public static function open(string $path, array $keep = [], array $drop = []): self
     {
         $handle = is_file($path) && is_readable($path) ? fopen($path, 'r') : false;
 
@@ -63,6 +64,8 @@ final class CsvReader
         }
 
         $keep = array_map(self::key(...), $keep);
+        $dropPattern = $drop === [] ? null
+            : '/(?<![\p{L}])('.implode('|', array_map(fn (string $word): string => preg_quote(mb_strtolower($word), '/'), $drop)).')(?![\p{L}])/u';
         $columns = [];
         $dropped = [];
         $empty = 0;
@@ -73,8 +76,9 @@ final class CsvReader
             if ($header === '') {
                 $empty++;
             } elseif (
-                preg_match(self::CredentialPattern, mb_strtolower($header)) === 1
-                && ! (in_array(self::key($header), $keep, true) && preg_match(self::SecretPattern, mb_strtolower($header)) !== 1)
+                ($dropPattern !== null && preg_match($dropPattern, mb_strtolower($header)) === 1)
+                || (preg_match(self::CredentialPattern, mb_strtolower($header)) === 1
+                    && ! (in_array(self::key($header), $keep, true) && preg_match(self::SecretPattern, mb_strtolower($header)) !== 1))
             ) {
                 $dropped[] = $header;
             } else {

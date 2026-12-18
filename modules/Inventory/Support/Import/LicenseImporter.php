@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Modules\Inventory\Support\Import;
 
 use App\Models\Activity;
-use App\Support\ArabicText;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Models\Program;
 use Modules\Inventory\Models\License;
 use Throwable;
 
@@ -54,13 +52,11 @@ final class LicenseImporter
         'expiry date' => 'expiry',
     ];
 
-    /** @var array<string, list<int>> folded program name or code => ids */
-    private array $programs = [];
-
     public function __construct(
         private readonly HolderResolver $holders,
         private readonly CityResolver $cityResolver,
         private readonly ValueMap $values,
+        private readonly ProgramResolver $programResolver,
     ) {}
 
     /**
@@ -71,7 +67,7 @@ final class LicenseImporter
         $reader = CsvReader::open($path, keep: ['user']);
         $fields = $this->fieldsOf($reader);
         $this->cityResolver->load();
-        $this->loadPrograms();
+        $this->programResolver->load();
 
         $c = new LicenseImportTally;
         $today = CarbonImmutable::today();
@@ -323,37 +319,12 @@ final class LicenseImporter
             return null;
         }
 
-        $ids = $this->programs[$this->key($name)] ?? [];
+        $id = $this->programResolver->resolve($name);
 
-        if (count($ids) !== 1) {
+        if ($id === null) {
             $c->programMiss[$name] = ($c->programMiss[$name] ?? 0) + 1;
-
-            return null;
         }
 
-        return $ids[0];
-    }
-
-    /**
-     * Programs by folded name and by folded code; only a unique match counts.
-     */
-    private function loadPrograms(): void
-    {
-        $this->programs = [];
-
-        Program::query()->get(['id', 'name', 'code'])->each(function (Program $program): void {
-            foreach ([$program->name, $program->code] as $label) {
-                $key = $this->key((string) $label);
-
-                if ($key !== '' && ! in_array($program->id, $this->programs[$key] ?? [], true)) {
-                    $this->programs[$key][] = $program->id;
-                }
-            }
-        });
-    }
-
-    private function key(string $label): string
-    {
-        return ArabicText::fold(trim((string) preg_replace('/\s+/u', ' ', $label)));
+        return $id;
     }
 }
