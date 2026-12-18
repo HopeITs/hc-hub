@@ -53,6 +53,11 @@ final class HrPanels implements DeskPanelSource
     public const string Notes = 'hr-notes';
 
     /**
+     * Weather, date and time: a component of its own (hr::desk.glance), not an HrCard.
+     */
+    public const string Glance = 'hr-glance';
+
+    /**
      * @var list<class-string<HrCard>>
      */
     private const array Cards = [
@@ -83,21 +88,23 @@ final class HrPanels implements DeskPanelSource
 
     /**
      * The starting Desk of the HR app's roles, in the order the cards appear
-     * (role => [panel, size]). Read by Panels after its own role layouts, so
+     * (role => [panel, size]): hc-hr's defaults per role family
+     * (DashboardLayout WIDGETS shown by default, then FAMILY_WIDGETS), the
+     * weather, date and time card first. Read by Panels after its own role layouts, so
      * a Tracking role a person also holds still wins.
      *
      * @var array<string, list<array{0: string, 1: string}>>
      */
     public const array RoleLayouts = [
-        'HR-SYR' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'M'], ['hr-job-levels', 'M'], ['hr-contract-types', 'M']],
-        'HR-ALP' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-HMS' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-DMS' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-LAT' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'HR-TAR' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['hr-calendar', 'L'], ['hr-departments', 'L'], ['hr-birthdays', 'L']],
-        'general-manager' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M'], ['needs', 'L']],
-        'manager' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-team', 'S'], ['hr-next-holiday', 'S'], ['needs', 'L'], ['tasks', 'L']],
-        'employee' => [['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S'], ['needs', 'L'], ['tasks', 'L']],
+        'HR-SYR' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M']],
+        'HR-ALP' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M']],
+        'HR-HMS' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M']],
+        'HR-DMS' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M']],
+        'HR-LAT' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M']],
+        'HR-TAR' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M']],
+        'general-manager' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-ending-contracts', 'M']],
+        'manager' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-who-is-out', 'M'], ['hr-team', 'S'], ['hr-next-holiday', 'S']],
+        'employee' => [['hr-glance', 'M'], ['hr-late', 'XL'], ['hr-decisions', 'XL'], ['hr-attention', 'L'], ['hr-my-leaves', 'M'], ['hr-news', 'M'], ['hr-board-meeting', 'M'], ['hr-next-holiday', 'S']],
     ];
 
     /**
@@ -159,7 +166,11 @@ final class HrPanels implements DeskPanelSource
      */
     public static function componentFor(string $id): string
     {
-        return $id === self::Notes ? 'hr::desk.notes' : 'hr::desk.card';
+        return match ($id) {
+            self::Notes => 'hr::desk.notes',
+            self::Glance => 'hr::desk.glance',
+            default => 'hr::desk.card',
+        };
     }
 
     public function owns(string $id): bool
@@ -207,6 +218,8 @@ final class HrPanels implements DeskPanelSource
         }
 
         $definitions[self::Notes] = $this->definition('notes', 'check', 'M', 4, null, fn (User $user): bool => true);
+        // On everyone's home screen, as in hc-hr: the weather of a viewer without a work city just says so.
+        $definitions[self::Glance] = $this->definition('glance', 'clock', 'M', 2, null, fn (User $user): bool => true);
 
         return $definitions;
     }

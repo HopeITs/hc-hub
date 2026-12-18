@@ -4,7 +4,8 @@
  * Desktop: expanded with labels unless the person chose the icon rail. The state lives on
  * <html class="dk-nav-open"> (set before first paint by partials/head from
  * localStorage "hc-nav"), so wire:navigate, which keeps <html>, never
- * flashes the other state. On the rail, hovering a group shows its links in a
+ * flashes the other state; the rail's own look hangs on <html class="sidebar-rail">,
+ * set in the same breath, so a refresh draws the right one from the first frame. On the rail, hovering a group shows its links in a
  * fly-out beside the rail; hovering a plain link shows its label in a tip.
  * Clicking a group on the rail expands the sidebar and opens that group.
  *
@@ -186,6 +187,7 @@ document.addEventListener('alpine:init', () => {
 
             clearTimeout(this.slideTimer);
             root.remove('dk-nav-closing');
+            root.toggle('sidebar-rail', ! this.expanded);
 
             if (! desktop() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 root.remove('dk-nav-moving');
@@ -271,6 +273,32 @@ document.addEventListener('alpine:init', () => {
 
             group.open = ! group.open;
             this.$store.hcNav.remember(name, group.open);
+        },
+
+        /** One listener for every row's star (partials/side-nav-item). */
+        pinFrom(event) {
+            const star = event.target instanceof Element ? event.target.closest('[data-side-pin]') : null;
+
+            if (star) {
+                event.preventDefault();
+                this.pin(star.dataset.sidePin);
+            }
+        },
+
+        /** Each star as its page stands: pinned or not. The page comes with them drawn; only a change touches one. */
+        drawStars() {
+            const pins = new Set(this.pins);
+
+            this.$root.querySelectorAll('[data-side-pin]').forEach((star) => {
+                const pinned = String(pins.has(star.dataset.sidePin));
+
+                if (star.getAttribute('aria-pressed') !== pinned) {
+                    const label = pinned === 'true' ? config.unpinLabel : config.pinLabel;
+
+                    star.setAttribute('aria-pressed', pinned);
+                    star.setAttribute('aria-label', label.replace(':page', this.pages[star.dataset.sidePin]?.label ?? ''));
+                }
+            });
         },
 
         async pin(route) {

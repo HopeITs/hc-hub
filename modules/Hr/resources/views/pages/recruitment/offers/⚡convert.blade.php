@@ -261,7 +261,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer_convert')]
     $position = $offer?->position;
     $matches = $state['matches'];
     $muted = 'text-secondary-medium dark:text-ink-muted';
-    $alert = 'rounded-md border border-primary bg-primary/5 p-3 text-sm text-primary';
+    $alert = 'rounded-md border border-primary bg-soft p-3 text-sm text-primary';
 
     // The identity rule (Conversions::matches()): only the same person can be linked.
     $linkable = $matches->where('kind', Conversions::MATCH_LINKABLE);

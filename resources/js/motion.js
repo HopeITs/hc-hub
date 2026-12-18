@@ -292,4 +292,4 @@ document.addEventListener('livewire:init', () => {
     });
 });
 
-window.hcMotion = { rise, sink, fadeIn, glideItems };
+window.hcMotion = { rise, sink, fadeIn, glideItems, time };

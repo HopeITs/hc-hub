@@ -7,7 +7,7 @@
         <img src="{{ asset('logo-hub.png') }}" alt="{{ __('common.organisation_short_name') }}" class="h-10 w-auto dark:hidden" data-no-dim>
         <img src="{{ asset('logo-hub-white.png') }}" alt="{{ __('common.organisation_short_name') }}" class="hidden h-10 w-auto dark:block" data-no-dim>
         <p class="text-xs font-semibold uppercase tracking-wide text-secondary-medium dark:text-ink-muted">{{ __('hr_employees.card.public.heading') }}</p>
-        <img src="{{ $photoUrl }}" alt="{{ $name }}" class="size-32 rounded-full object-cover ring-4 ring-primary/20">
+        <img src="{{ $photoUrl }}" alt="{{ $name }}" class="size-32 rounded-full object-cover ring-4 ring-line">
         <div>
             <h1 class="text-2xl font-bold" dir="ltr">{{ $name }}</h1>
             @if ($positionTitle)

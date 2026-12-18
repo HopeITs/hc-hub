@@ -349,7 +349,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
     </x-ui.detail-header>
 
     @error('offer')
-        <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-status-critical">{{ $message }}</p>
+        <p role="alert" class="rounded-md border border-primary bg-soft p-3 text-sm text-status-critical">{{ $message }}</p>
     @enderror
 
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -527,7 +527,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.offer')] class e
             @if ($panel !== '')
                 <div class="space-y-4">
                     @error('offer')
-                        <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-status-critical">{{ $message }}</p>
+                        <p role="alert" class="rounded-md border border-primary bg-soft p-3 text-sm text-status-critical">{{ $message }}</p>
                     @enderror
 
                     @if ($panel === 'send')

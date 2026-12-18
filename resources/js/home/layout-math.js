@@ -157,6 +157,19 @@ export function pack(shown, cols, bounds, closed = new Set()) {
     return gaps.holes < own.holes ? gaps.out : own.out;
 }
 
+/**
+ * The same places with no empty rows above the first tile: a tile keeps the cell it was dropped at (`at`), so
+ * when what stood over it is minimised, moved or has nothing in it, its rows stayed as a gap at the top.
+ * At rest only; customising shows the real cells, so a gap can still be dropped into.
+ */
+export function liftTop(placed) {
+    const tiles = Object.entries(placed);
+    const top = Math.min(...tiles.map(([, p]) => p.y));
+    if (! tiles.length || top === 0) return placed;
+
+    return Object.fromEntries(tiles.map(([key, p]) => [key, { ...p, y: p.y - top }]));
+}
+
 export function packOrder(list, cols, bounds, flat = new Set()) {
     const used = []; // used[row][col] = true
     const free = (x, y, w, h) => {

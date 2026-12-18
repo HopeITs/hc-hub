@@ -111,7 +111,10 @@ class ChatDirectory
     /** How many chats have something unread (muted ones not counted). */
     public function unreadChats(User $viewer): int
     {
+        // Every page asks for this number: the chats' people, messages and files are not loaded for it.
         return $this->baseQuery($viewer)
+            ->setEagerLoads([])
+            ->reorder()
             ->get()
             ->filter(fn (ChatConversation $c) => $c->getAttribute('unread_count') > 0
                 && ($c->getAttribute('viewer_muted_until') === null || now()->gte($c->getAttribute('viewer_muted_until'))))

@@ -27,11 +27,9 @@
     @elseif (! $isMine)
         <button
             type="button"
-            class="nav-star absolute end-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-control text-ink-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
-            x-on:click.prevent.stop="pin(@js($item['route']))"
-            x-bind:class="{ 'text-ink': pins.includes(@js($item['route'])) }"
-            x-bind:aria-pressed="pins.includes(@js($item['route'])).toString()"
-            x-bind:aria-label="pins.includes(@js($item['route'])) ? @js(__('navigation.unpin_page', ['page' => $item['label']])) : @js(__('navigation.pin_page', ['page' => $item['label']]))"
+            class="nav-star absolute end-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-control text-ink-3 hover:text-ink aria-pressed:text-ink focus-visible:outline-2 focus-visible:outline-focus"
+            aria-pressed="{{ in_array($item['route'], $pins, true) ? 'true' : 'false' }}"
+            aria-label="{{ __(in_array($item['route'], $pins, true) ? 'navigation.unpin_page' : 'navigation.pin_page', ['page' => $item['label']]) }}"
             data-side-pin="{{ $item['route'] }}"
         >{!! $starIcon !!}</button>
     @endif

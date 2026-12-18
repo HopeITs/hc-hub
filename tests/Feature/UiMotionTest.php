@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 
 test('table rows dim while the page waits on the server', function () {
     $table = Blade::render('<x-ui.data-table><x-slot:head><th>Name</th></x-slot:head><tr><td>Row</td></tr></x-ui.data-table>');
@@ -101,6 +102,42 @@ test('page content starts 115px from the top, as hc-hr\'s main, below the rail\'
 test('the sidebar shows page names by default and stays a rail only for people who chose it', function () {
     $head = file_get_contents(resource_path('views/partials/head.blade.php'));
 
-    expect($head)->toContain("localStorage.getItem('hc-nav') !== 'rail'")
+    // Width and look are told together, before the first paint: a rail never shows its labels on a refresh.
+    expect($head)->toContain("classList.add(localStorage.getItem('hc-nav') !== 'rail' ? 'dk-nav-open' : 'sidebar-rail')")
         ->not->toContain("localStorage.getItem('hc-nav') === 'open'");
+});
+
+test('the dashboard cards come in on the hub clock, without sliding across the page', function () {
+    $script = file_get_contents(resource_path('js/home/home-screen.js'));
+    $enter = Str::between($script, 'enter(tiles) {', 'waiting() {');
+
+    expect($enter)->toContain('duration: panelMs()')->toContain('translate3d(0, 8px, 0)')->toContain('reducedMotion()')
+        ->and($script)->toContain("window.hcMotion.time('--motion-panel')");
+});
+
+test('the dashboard leaves no empty band between the groups and the first card', function () {
+    $screen = file_get_contents(resource_path('js/home/home-screen.js'));
+    $css = file_get_contents(resource_path('css/home.css'));
+
+    // A card dropped lower down closes up at rest; while customising the real cells show.
+    expect($screen)->toContain('this.editing ? placed : liftTop(placed)')
+        ->and($css)->toMatch('/\.hc-dock \{[^}]*margin-bottom: 8px;\s*padding-top: 8px;/');
+});
+
+test('sending a dashboard card to the strip moves no other card', function () {
+    $screen = file_get_contents(resource_path('js/home/home-screen.js'));
+    $css = file_get_contents(resource_path('css/home.css'));
+
+    // The strip keeps one tab's height whether it is empty or not.
+    expect($css)->toMatch('/\.hc-dock-list \{[^}]*min-height: 36px;/')
+        ->not->toContain('.hc-dock-empty > .hc-dock-list')
+        // The places are noted before the card goes, from its button and from its corner.
+        ->and(Str::between($screen, 'minimise(key) {', 'this.flip('))->toContain('this.hold();')
+        ->and(Str::between($screen, 'const up = () => {', 'if (changed)'))->toContain('this.hold();')->toContain('this.flip(');
+});
+
+test('a sidebar group\'s arrow stays put when the group opens: a long link never widens the fold', function () {
+    $css = preg_replace('#/\*.*?\*/#s', '', file_get_contents(resource_path('css/sidebar.css')));
+
+    expect($css)->toMatch('/\.nav-fold \{[^}]*grid-template-columns: minmax\(0, 1fr\);/');
 });

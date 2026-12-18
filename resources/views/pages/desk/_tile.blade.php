@@ -3,7 +3,7 @@
     dashboard tile. The tile is the grid cell: its size comes from the layout
     (C×R cells) and it is the size container "tile" for the card inside
     (resources/css/home.css). A card is its Livewire component
-    (HomeLayout::component), mounted lazily with inTile, so x-desk.panel fills
+    (HomeLayout::component), loaded after the page with inTile, so x-desk.panel fills
     the tile instead of drawing its own Desk cell. A button (an action or a page
     shortcut, Shortcuts) is a link; made big, a page that has a page card
     (PageCards) shows that card under its link.
@@ -85,11 +85,14 @@
                 aria-label="{{ __('home.minimise', ['tile' => $label]) }}" title="{{ __('home.minimise_short') }}">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
         </button>
-        <button type="button" class="hc-w-max" x-on:click="maximise({{ $k }})"
-                aria-haspopup="dialog" aria-controls="{{ $panelId }}" :aria-expanded="(peek === {{ $k }} && maxKey === {{ $k }}).toString()"
-                aria-label="{{ __('home.maximise', ['tile' => $label]) }}" title="{{ __('home.maximise_short') }}">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
-        </button>
+        {{-- Not for a card with one size only (the weather, date and time): nothing more to show large. --}}
+        @if ($tiles->canResize($key))
+            <button type="button" class="hc-w-max" x-on:click="maximise({{ $k }})"
+                    aria-haspopup="dialog" aria-controls="{{ $panelId }}" :aria-expanded="(peek === {{ $k }} && maxKey === {{ $k }}).toString()"
+                    aria-label="{{ __('home.maximise', ['tile' => $label]) }}" title="{{ __('home.maximise_short') }}">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+            </button>
+        @endif
         <button type="button" class="hc-w-out" x-on:click="popOut({{ $k }})"
                 :aria-haspopup="canFloat ? 'menu' : null" :aria-expanded="canFloat ? (outKey === {{ $k }}).toString() : null"
                 aria-label="{{ __('home.window.out', ['tile' => $label]) }}" title="{{ __('home.window.out_short') }}">
@@ -186,7 +189,8 @@
                 </div>
             @endif
         @else
-            @livewire($tiles->component($key), ['lazy' => true, 'inTile' => true] + $tiles->componentParams($key), key('w-'.$key))
+            {{-- After the page has painted, all the cards in one request: they arrive together and the grid settles once (home-screen.js reveal()). --}}
+            @livewire($tiles->component($key), ['defer.bundle' => true, 'inTile' => true] + $tiles->componentParams($key), key('w-'.$key))
         @endif
     </div>
 </div>

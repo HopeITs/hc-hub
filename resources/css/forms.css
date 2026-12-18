@@ -2258,7 +2258,8 @@
     .hr-btn:active { transform: scale(.98); }
     .hr-btn:disabled { opacity: .45; cursor: not-allowed; }
     .hr-btn[data-variant="primary"] { background: var(--color-primary); color: var(--color-on-brand); }
-    .hr-btn[data-variant="primary"]:hover { opacity: .9; }
+    .hr-btn[data-variant="primary"]:hover { background: var(--color-brand-hover); }
+    .hr-btn[data-variant="primary"]:disabled { background: var(--color-surface); color: var(--color-ink-muted); opacity: 1; }
     .hr-btn[data-variant="quiet"] { background: var(--color-secondary-soft); color: var(--color-ink); }
     .hr-btn[data-variant="quiet"]:hover { background: var(--color-line); }
     .hr-btn[data-variant="secondary"] { background: var(--color-board); border-color: var(--color-ink); color: var(--color-ink); }

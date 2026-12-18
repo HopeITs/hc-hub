@@ -76,7 +76,7 @@
                 @if ($alerts !== [])
                     <{{ $tagHref !== null ? 'a' : 'span' }}
                         @if ($tagHref !== null) href="{{ $tagHref }}" wire:navigate @endif
-                        @class(['relative z-10 max-w-[55%] shrink-0 truncate rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-white', 'hover:bg-primary/90' => $tagHref !== null])
+                        @class(['relative z-10 max-w-[55%] shrink-0 truncate rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-white', 'hover:bg-brand-hover' => $tagHref !== null])
                         title="{{ implode(' · ', $alerts) }}"
                         @if ($centerMissing) data-center-unset @endif
                         @if ($card['toConfirm'] > 0) data-to-confirm="{{ $card['toConfirm'] }}" @endif

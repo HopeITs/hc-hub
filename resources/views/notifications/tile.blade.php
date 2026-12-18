@@ -10,9 +10,11 @@
 <style>
     html, body { margin: 0; width: 256px; height: 256px; overflow: hidden; background: transparent; }
     .tile { position: relative; width: 256px; height: 256px; border-radius: 60px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; }
-    .critical { background: radial-gradient(130% 130% at 100% 0%, #e2393f 0%, #be1f24 50%, #7d1216 100%); }
+    .critical { background: #be1f24; }
     .important { background: radial-gradient(130% 130% at 100% 0%, #6d6e71 0%, #4a4b4e 55%, #2b2c2e 100%); }
     .watermark { position: absolute; right: -44px; bottom: -48px; width: 190px; height: 190px; opacity: 0.18; }
+    /* White laid thinly over the red reads as pink: the watermark is a darker step of it. */
+    .critical .watermark { filter: brightness(0); opacity: 0.1; }
     .tile svg { position: relative; width: 132px; height: 132px; }
 </style>
 </head>

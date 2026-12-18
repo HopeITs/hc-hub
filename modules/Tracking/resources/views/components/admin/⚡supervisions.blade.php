@@ -436,7 +436,7 @@ new class extends Component {
     </div>
 
     @if ($source === 'all' && ! $searching && $unassigned !== [])
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/40 bg-white px-4 py-2.5 dark:border-brand/50 dark:bg-surface-1" role="status" data-test="supervision-unassigned-alert">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line-strong bg-white px-4 py-2.5 dark:bg-surface-1" role="status" data-test="supervision-unassigned-alert">
             <span class="inline-flex items-center gap-2 text-sm text-secondary-dark dark:text-ink">
                 <flux:icon.exclamation-triangle variant="mini" class="size-4 text-primary dark:text-brand-text" aria-hidden="true" />
                 {{ trans_choice('users.supervision_unassigned_alert', count($unassigned), ['count' => count($unassigned)]) }}
@@ -478,7 +478,7 @@ new class extends Component {
                             $match = $nodes[$matchId];
                             $target = $match['children'] !== [] ? $match['path'] : array_slice($match['path'], 0, -1);
                         @endphp
-                        <flux:button variant="ghost"  type="button" wire:key="supervision-result-{{ $matchId }}" x-on:click="go({{ \Illuminate\Support\Js::from($target) }}); $wire.set('search', '')" class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-secondary-soft bg-white px-3 py-2 text-start transition hover:border-primary/60 dark:border-line dark:bg-surface-1 dark:hover:border-brand/60">
+                        <flux:button variant="ghost"  type="button" wire:key="supervision-result-{{ $matchId }}" x-on:click="go({{ \Illuminate\Support\Js::from($target) }}); $wire.set('search', '')" class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-secondary-soft bg-white px-3 py-2 text-start transition hover:border-line-strong dark:border-line dark:bg-surface-1">
                             <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-xs font-bold text-secondary-medium dark:bg-surface-3 dark:text-ink-muted" aria-hidden="true">{{ $match['initials'] }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-sm font-semibold text-secondary-dark dark:text-ink">{{ $match['name'] }}</span>
@@ -490,13 +490,13 @@ new class extends Component {
                         </flux:button>
                     @endforeach
                     @foreach ($unassigned as $person)
-                        <div wire:key="supervision-result-unassigned-{{ $person['id'] }}" class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2 dark:border-brand/50 dark:bg-surface-1">
+                        <div wire:key="supervision-result-unassigned-{{ $person['id'] }}" class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-dashed border-line-strong bg-white px-3 py-2 dark:bg-surface-1">
                             <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-xs font-bold text-secondary-medium dark:bg-surface-3 dark:text-ink-muted" aria-hidden="true">{{ $person['initials'] }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-sm font-semibold text-secondary-dark dark:text-ink">{{ $person['name'] }}</span>
                                 <span class="block truncate text-xs text-status-critical">{{ __('users.supervision_unassigned_title') }}</span>
                             </span>
-                            <flux:button variant="ghost"  type="button" wire:click="openAddModal(null, {{ $person['id'] }})" class="rounded px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 dark:text-brand-text" data-test="assign-supervisor-{{ $person['id'] }}">{{ __('users.supervision_assign') }}</flux:button>
+                            <flux:button variant="ghost"  type="button" wire:click="openAddModal(null, {{ $person['id'] }})" class="rounded px-2 py-1 text-xs font-semibold text-primary hover:bg-hover dark:text-brand-text" data-test="assign-supervisor-{{ $person['id'] }}">{{ __('users.supervision_assign') }}</flux:button>
                         </div>
                     @endforeach
                 </div>
@@ -584,10 +584,10 @@ new class extends Component {
                     </h3>
                     <div class="grid gap-2 @xl/directory:grid-cols-2 @5xl/directory:grid-cols-3">
                         @foreach ($unassigned as $person)
-                            <div class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2 dark:border-brand/50 dark:bg-surface-1" wire:key="unassigned-{{ $person['id'] }}">
+                            <div class="flex min-h-14 min-w-0 items-center gap-3 rounded-lg border border-dashed border-line-strong bg-white px-3 py-2 dark:bg-surface-1" wire:key="unassigned-{{ $person['id'] }}">
                                 <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-xs font-bold text-secondary-medium dark:bg-surface-3 dark:text-ink-muted" aria-hidden="true">{{ $person['initials'] }}</span>
                                 <span class="min-w-0 flex-1 truncate text-sm text-secondary-dark dark:text-ink">{{ $person['name'] }}</span>
-                                <flux:button variant="ghost"  type="button" wire:click="openAddModal(null, {{ $person['id'] }})" class="rounded px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 dark:text-brand-text" data-test="assign-supervisor-{{ $person['id'] }}">{{ __('users.supervision_assign') }}</flux:button>
+                                <flux:button variant="ghost"  type="button" wire:click="openAddModal(null, {{ $person['id'] }})" class="rounded px-2 py-1 text-xs font-semibold text-primary hover:bg-hover dark:text-brand-text" data-test="assign-supervisor-{{ $person['id'] }}">{{ __('users.supervision_assign') }}</flux:button>
                             </div>
                         @endforeach
                     </div>

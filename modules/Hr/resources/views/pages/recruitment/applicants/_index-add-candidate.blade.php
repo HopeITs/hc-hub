@@ -2,7 +2,7 @@
 @if ($addCampaign = $this->addCandidateCampaign)
     <x-ui.modal wire:model="showAddCandidate" size="md" :title="__('hr_recruitment.applicant_ui.add_candidate.title')" :description="__('hr_recruitment.applicant_ui.add_candidate.hint', ['position' => $addCampaign->vacancy?->position?->title ?? '—'])" submit="saveCandidate">
         @error('candidate')
-            <p role="alert" class="rounded-md border border-status-critical/40 p-3 text-sm text-status-critical">{{ $message }}</p>
+            <p role="alert" class="rounded-md border border-line-strong p-3 text-sm text-status-critical">{{ $message }}</p>
         @enderror
 
         <x-ui.form-input wire:model="candidateName" :label="__('hr_recruitment.applicant_ui.add_candidate.full_name')" maxlength="191" autocomplete="off" required dir="auto" />

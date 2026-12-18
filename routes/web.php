@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AskIndexController;
 use App\Http\Controllers\EmailTwoFactorController;
 use App\Http\Controllers\EmployeeAvatarController;
 use App\Http\Controllers\EmployeePickerOptionsController;
@@ -48,6 +49,7 @@ Route::middleware(['auth', EnsureTwoFactorIsEnabled::class])->group(function () 
     Route::post('tour/seen', MarkTourSeenController::class)->middleware('throttle:locale')->name('tour.seen');
     Route::post('nav/pins', ToggleNavPinController::class)->middleware('throttle:locale')->name('nav.pins.toggle');
     Route::get('nav/waiting', WaitingCountController::class)->name('nav.waiting');
+    Route::get('desk/ask-index', AskIndexController::class)->name('desk.ask-index');
     Route::post('view-as-role', SwitchViewAsRoleController::class)->middleware('throttle:locale')->name('view-as-role.update');
     Route::post('desk/items', ToggleDeskItemController::class)->middleware('throttle:desk')->name('desk.items.toggle');
 

@@ -39,8 +39,8 @@ use Modules\Tracking\Models\ProposalLocation;
  * off, and nothing here calls an AI service.
  *
  * In front of these server answers sits the instant layer (resources/js/
- * ask-index.js over App\Support\Desk\AskCommands, shipped once with the
- * page): pages, "New …" actions, putting things on or off the Desk, Desk
+ * ask-index.js over App\Support\Desk\AskCommands, fetched when the bar
+ * is about to be used): pages, "New …" actions, putting things on or off the Desk, Desk
  * tabs and commands, found on every key with no round trip. While it has
  * rows, the server's own "Go to" and "Do" groups stand back, so nothing
  * shows twice; the answers and records still come from here.

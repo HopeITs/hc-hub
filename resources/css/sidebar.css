@@ -2,7 +2,8 @@
  * The sidebar, as hc-hr draws it (hc-hr resources/css/app.css "Collapsing the sidebar", and
  * livewire/layout/sidebar.blade.php): a frosted column, full width with names or an 80px icon
  * rail. Markup: resources/views/components/desk/side-nav.blade.php. Behaviour: side-nav.js
- * (hcSideNav), which sets .sidebar-rail on the column while it is a rail.
+ * (hcSideNav). <html class="sidebar-rail"> says the column is a rail; partials/head sets it before the
+ * first paint, so nothing here moves on a refresh, only when the toggle is pressed.
  *
  * Opening and closing move together on one clock (--sidebar-duration, --ease-sidebar): the
  * column width (desk-shell.css), the links shrinking to 44px circles, labels fading, the full
@@ -47,6 +48,16 @@
         transform: rotate(180deg);
     }
 
+    /* The toggle's arrow points at the way the sidebar will move. */
+    .nav-arrow {
+        transition: transform var(--sidebar-duration) var(--ease-sidebar);
+    }
+
+    .sidebar-rail[dir='ltr'] .nav-arrow,
+    [dir='rtl']:not(.sidebar-rail) .nav-arrow {
+        transform: rotate(180deg);
+    }
+
     .nav-fade,
     .nav-fade-in {
         transition: opacity 320ms var(--ease-sidebar) 200ms;
@@ -60,6 +71,8 @@
     /* Folds on the same clock as the width: a one-row grid going 1fr to 0fr. */
     .nav-fold {
         display: grid;
+        /* One column as wide as the sidebar: a long link in an open group never widens it, so a group's arrow stays put. */
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 1fr;
         transition:
             grid-template-rows var(--sidebar-duration) var(--ease-sidebar),
@@ -75,6 +88,10 @@
     }
 
     /* The star beside a link: on hover and keyboard focus, always on touch screens. */
+    .nav-star svg {
+        fill: none;
+    }
+
     .nav-star {
         opacity: 0;
         transition: opacity 150ms ease-out;
@@ -237,6 +254,7 @@
 @media (prefers-reduced-motion: reduce) {
     .nav-press,
     .nav-chevron,
+    .nav-arrow,
     .nav-fade,
     .nav-fade-in,
     .nav-fold,

@@ -1368,7 +1368,7 @@ button.dk-step.dk-go:hover,button.dk-step.dk-go:focus-visible{ background:var(--
 /* Under the greeting, as on hc-hr's home: the sidebar's groups as buttons, and the late strip. */
 .dk-start-btn svg.dk-start-ic{ width:16px;height:16px;color:var(--ink-3) }
 .dk-start-btn svg.dk-start-chev{ width:14px;height:14px;color:var(--ink-3);margin-inline-start:-2px }
-.dk-late-alert{ display:flex;align-items:center;gap:10px;margin-block-end:18px;padding:10px 14px;border-radius:var(--radius-surface);border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);background:color-mix(in srgb,var(--brand) 7%,var(--paper));color:var(--ink);font-size:14px;font-weight:600 }
+.dk-late-alert{ display:flex;align-items:center;gap:10px;margin-block-end:18px;padding:10px 14px;border-radius:var(--radius-surface);border:1px solid var(--color-line-strong);background:var(--color-soft);color:var(--ink);font-size:14px;font-weight:600 }
 .dk-late-alert-ic{ width:18px;height:18px;flex:none;color:var(--brand) }
 .dk-late-alert-t{ flex:1;min-width:0 }
 .dk-late-alert-a{ flex:none;font-weight:700;color:var(--brand);text-decoration:none }

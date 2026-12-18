@@ -3,7 +3,7 @@
  * highlighted row live here so the keyboard never waits on the server.
  *
  * Two layers answer what is typed:
- *  - instantly, on every key, the index shipped with the page
+ *  - instantly, on every key, the index fetched when the bar is about to be used
  *    (App\Support\Desk\AskCommands, searched by ask-index.js): pages,
  *    "New …" actions, putting things on or off My desk, Desk tabs and the
  *    Desk's own commands. Enter runs the highlighted row; Alt+Enter puts a
@@ -56,8 +56,7 @@ document.addEventListener('alpine:init', () => {
         typed: '',
 
         init() {
-            this.config = readIndex();
-            this.texts = this.config?.texts ?? {};
+            this.take(keptIndex());
 
             // A new result list (Livewire morph) starts the highlight at the top again, and a morph never takes the highlight away.
             this.$watch('$wire.query', () => {
@@ -94,10 +93,32 @@ document.addEventListener('alpine:init', () => {
             });
         },
 
+        take(config) {
+            this.config = config;
+            this.texts = config?.texts ?? {};
+        },
+
+        /** The index, fetched the first time the bar is used; what was typed meanwhile is answered as it lands. */
+        async prepare() {
+            const config = await loadIndex();
+
+            if (! config || this.config === config) {
+                return;
+            }
+
+            this.take(config);
+
+            if (this.open) {
+                this.type(document.getElementById('dk-pal-q')?.value ?? '');
+            }
+        },
+
         show() {
             if (this.open) {
                 return;
             }
+
+            this.prepare();
 
             this.open = true;
             // The pop-in plays on opening only: tied to the box itself, every Livewire answer replayed it while typing.
@@ -412,16 +433,60 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 
-/** The index shipped with the page (components/desk/ask-index), read once per page. */
-function readIndex() {
-    try {
-        const node = document.querySelector('[data-ask-index]');
+/*
+ * The index, kept from page to page (this module outlives wire:navigate) for as long as it belongs to the
+ * same person, access and language (data-ask-key, components/desk/ask-index) and is not old.
+ */
+const IndexKeptMs = 10 * 60 * 1000;
+let kept = { key: null, at: 0, config: null, loading: null };
 
-        return node ? JSON.parse(node.textContent) : null;
-    } catch {
-        return null;
-    }
+const indexSource = () => document.querySelector('[data-ask-index]');
+
+function keptIndex() {
+    return kept.config && kept.key === indexSource()?.dataset.askKey && Date.now() - kept.at < IndexKeptMs ? kept.config : null;
 }
+
+function loadIndex() {
+    const source = indexSource();
+    const key = source?.dataset.askKey;
+
+    if (! source || keptIndex()) {
+        return Promise.resolve(keptIndex());
+    }
+
+    if (kept.loading && kept.key === key) {
+        return kept.loading;
+    }
+
+    const mine = { key, at: Date.now(), config: null, loading: null };
+
+    mine.loading = fetch(source.dataset.askIndex, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null)
+        .then((config) => {
+            mine.config = config;
+            mine.loading = null;
+
+            return config;
+        });
+    kept = mine;
+
+    return mine.loading;
+}
+
+// Reaching for the bar fetches the index, so it is usually there before the click.
+['pointerover', 'focusin'].forEach((name) => document.addEventListener(name, (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-desk-ask]')) {
+        loadIndex();
+    }
+}, { passive: true }));
+
+// Tiles come and go on the home screen without telling this file: after it, the index is read afresh.
+document.addEventListener('livewire:navigating', () => {
+    if (document.querySelector('.hc-home-screen')) {
+        kept = { key: null, at: 0, config: null, loading: null };
+    }
+});
 
 /** What this person picked in the Ask bar, and how often: kept in this browser only. */
 function recentFor(user) {

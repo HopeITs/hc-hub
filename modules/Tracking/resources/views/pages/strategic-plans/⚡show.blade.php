@@ -314,7 +314,7 @@ new #[Layout('layouts::desk'), Title('titles.strategic_plan')] class extends Com
     </x-ui.detail-header>
 
     @error('plan')
-        <p class="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary dark:text-brand-text" role="alert" data-test="strategic-plan-error">{{ $message }}</p>
+        <p class="rounded-lg border border-line-strong bg-soft px-4 py-3 text-sm font-semibold text-primary dark:text-brand-text" role="alert" data-test="strategic-plan-error">{{ $message }}</p>
     @enderror
 
     @if ($wasSentBack)

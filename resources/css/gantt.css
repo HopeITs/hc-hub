@@ -59,12 +59,12 @@
         --gantt-surface-selected: color-mix(in oklab, var(--color-white), var(--color-status-active) 11%);
     }
 
-    /* Dark: the grid is a surface-1 panel, hover lifts a step, group rows sit between surface-2 and -3, selection is a brand tint. */
+    /* Dark: the grid is a surface-1 panel, hover lifts a step, group rows sit between surface-2 and -3, selection is a silver tint: red is never faded. */
     .dark [data-gantt] {
         --gantt-surface: var(--color-surface-1);
         --gantt-surface-hover: var(--color-surface-2);
         --gantt-surface-group: color-mix(in oklab, var(--color-surface-2), var(--color-surface-3) 50%);
-        --gantt-surface-selected: color-mix(in oklab, var(--color-surface-1), var(--color-brand) 14%);
+        --gantt-surface-selected: color-mix(in oklab, var(--color-surface-1), var(--color-ink) 14%);
     }
 
     [data-gantt] .gantt-head,
@@ -128,6 +128,7 @@
     [data-gantt] [role='row'][data-dim='true'] > .gantt-cell > *,
     [data-gantt] [role='row'][data-dim='true'] > .gantt-lane > * {
         opacity: 0.26;
+        filter: grayscale(1); /* red never fades to pink */
     }
 
     /* Slip: the hatched run from a late row's planned finish to today. */

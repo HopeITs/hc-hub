@@ -2,6 +2,7 @@
 
 use App\Support\Desk\AskCommands;
 use App\Support\Home\HomeLayout;
+use Illuminate\Support\Str;
 use Modules\Core\Models\User;
 
 test('the instant index holds only the pages and actions the viewer may use', function () {
@@ -45,4 +46,33 @@ test('the index reads both languages, normalised as the server reads them', func
         ->and($index['verbs']['desk'])->toContain('desk', 'مكتب')
         ->and($index['verbs']['add'])->toContain('pin', 'اضف')
         ->and($index['verbs']['create'])->toContain('new', 'جديد');
+});
+
+test('a page names where the index is and whose it is, without carrying it', function () {
+    $user = User::factory()->role('MEAL')->create();
+    $page = fn (User $viewer): string => $this->actingAs($viewer)->get(route('admin.evidence-types.index'))->assertOk()->getContent();
+    $key = fn (string $html): string => Str::match('/data-ask-key="([^"]+)"/', $html);
+    $html = $page($user);
+
+    expect($html)->toContain('data-ask-index="'.route('desk.ask-index').'"')
+        ->not->toContain('"otherLanguage"')
+        ->and($key($html))->not->toBe('')->toBe($key($page($user)))
+        ->not->toBe($key($page(User::factory()->role('MEAL')->create())));
+
+    $user->assignRole('Financial');
+    expect($key($page($user->fresh())))->not->toBe($key($html));
+});
+
+test('the index comes on its own, for the person asking only', function () {
+    $media = User::factory()->role('Media Team')->create();
+
+    $this->getJson(route('desk.ask-index'))->assertUnauthorized();
+
+    $index = $this->actingAs($media)->getJson(route('desk.ask-index'))
+        ->assertOk()
+        ->assertJsonPath('user', $media->id)
+        ->assertJsonPath('texts.recent', __('desk-workspace.ask.recent'))
+        ->json('index');
+
+    expect(array_column($index['pages'], 'route'))->toContain('dashboard')->not->toContain('transfers.index');
 });

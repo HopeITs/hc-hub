@@ -3,6 +3,7 @@
 namespace Tests\Feature\Hr\Chat;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Hr\Livewire\Chat\Dock;
@@ -34,6 +35,16 @@ class ChatOptionsTest extends ChatTestCase
 
         $dock->call('pin', $older->id, false);
         $this->assertSame([$newer->id, $older->id], $this->listOf($me));
+    }
+
+    public function test_counting_unread_chats_loads_nothing_but_the_count(): void
+    {
+        [$chat, $me, $other] = $this->privateChat();
+        $this->chat()->send($other, $chat, 'hello');
+
+        DB::enableQueryLog();
+        $this->assertSame(1, app(ChatDirectory::class)->unreadChats($me));
+        $this->assertCount(1, DB::getQueryLog());
     }
 
     public function test_a_muted_chat_gives_no_notice_or_badge_until_the_time_is_up(): void

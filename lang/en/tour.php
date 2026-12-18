@@ -58,17 +58,17 @@ return [
     ],
     'locale' => [
         'kicker' => 'The top',
-        'title' => 'Language and theme',
-        'body' => 'ع switches everything to Arabic, right to left; EN switches back. The sun or moon switches light and dark. Both are remembered.',
+        'title' => 'Language',
+        'body' => 'AR switches everything to Arabic, right to left; EN switches back. Your choice is remembered.',
     ],
     'profile' => [
         'kicker' => 'The top',
         'title' => 'Your account',
-        'body' => 'Your name and email, Security and Log out.',
+        'body' => 'Your name and email, light or dark, Security and Log out.',
     ],
     'help' => [
         'kicker' => 'All done',
         'title' => 'Come back any time',
-        'body' => 'The question mark replays the tour on every page, tailored to what is on screen. Press / or Ctrl K to find anything.',
+        'body' => 'The compass replays the tour on every page, tailored to what is on screen. Press / or Ctrl K to find anything.',
     ],
 ];

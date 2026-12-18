@@ -28,7 +28,31 @@ return [
         'employees' => 'Employees on record',
     ],
 
+    'glance' => [
+        'aria' => 'Time in Damascus: :time, :weekday :date',
+        'fallback-city' => 'Damascus',
+        'no-weather' => 'Weather unavailable right now',
+        'degrees' => 'degrees Celsius',
+        'source' => 'Weather: :name',
+        'sources' => ['open-meteo' => 'Open-Meteo', 'met-norway' => 'MET Norway'],
+        'sky' => [
+            'clear' => 'Clear',
+            'partly' => 'Partly cloudy',
+            'cloudy' => 'Overcast',
+            'fog' => 'Fog',
+            'drizzle' => 'Drizzle',
+            'rain' => 'Rain',
+            'snow' => 'Snow',
+            'storm' => 'Thunderstorm',
+        ],
+    ],
+
     'cards' => [
+        'glance' => [
+            'title' => 'Weather, date and time',
+            'description' => 'The weather in your work city, a clock, the date and the time.',
+            'tagline' => 'Weather, date and time',
+        ],
         'decisions' => [
             'title' => 'Decisions',
             'description' => 'Leaves, items and profile changes waiting on you.',

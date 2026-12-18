@@ -16,9 +16,9 @@
 
 {{--
     The top bar, as hc-hr's header: the menu button and logo mark (narrow screens only),
-    the Ask bar, then the other language, hc-hr's icon island (chat, bell,
-    Help menu, theme) and the avatar menu. Below 560px the language
-    and theme pair moves into the avatar menu. The bar gains a shadow once the page scrolls (top-bar.js).
+    the Ask bar in the middle of the screen, then the other language, hc-hr's icon island
+    (Help menu, tour, chat, announcements, bell) and the avatar menu, which also switches light and
+    dark. Below 560px the language moves into the avatar menu and the tour into the Help menu. The bar gains a shadow once the page scrolls (top-bar.js).
 --}}
 <header class="dk-top dk-scope" data-desk-top-bar data-top-bar-actions>
     <div class="dk-top-in" id="top">
@@ -47,35 +47,20 @@
             {{-- The other language as text, before the icon island, as in hc-hr's header. --}}
             <form method="POST" action="{{ route('locale.update') }}" class="dk-top-lang" data-locale-toggle>
                 @csrf
-                <button type="submit" name="locale" value="{{ $other->value }}" class="dk-iconbtn dk-tip dk-seg-lang" aria-label="{{ __('desk.switch_language_to', ['language' => $otherName]) }}" data-tip="{{ $otherName }}" lang="{{ $other->value }}">
-                    {{ $other === \App\Enums\Locale::Arabic ? 'ع' : 'EN' }}
+                <button type="submit" name="locale" value="{{ $other->value }}" class="dk-iconbtn dk-tip" aria-label="{{ __('desk.switch_language_to', ['language' => $otherName]) }}" data-tip="{{ $otherName }}">
+                    {{ $other === \App\Enums\Locale::Arabic ? 'AR' : 'EN' }}
                 </button>
             </form>
 
             <div class="dk-tools" role="group" aria-label="{{ __('navigation.tools') }}" data-desk-tools>
-                @if ($showsInbox && config('chat.enabled'))
-                    <livewire:hr.chat.header-button />
-                @endif
-
-                @if ($showsInbox && $user?->can('use', \Modules\Hr\Models\MessageTemplate::class))
-                    {{-- Ready-made emails from any page (hc-hr's header envelope). --}}
-                    <button type="button" class="dk-iconbtn dk-tip" x-on:click="Livewire.dispatch('announcement-compose')" aria-label="{{ __('hr_messages.announcements.title') }}" data-tip="{{ __('hr_messages.announcements.title') }}" data-announcement-open>
-                        <flux:icon.envelope variant="outline" class="size-5" />
-                    </button>
-                @endif
-
-                @if ($showsInbox)
-                    <livewire:notifications.bell />
-                @endif
-
                 <div class="dk-pmenu dk-helpmenu" x-data="hcTopMenu" x-on:click.outside="close()" x-on:keydown.escape.stop="close(true)" data-tour="help" data-help-menu>
                     <button type="button" class="dk-iconbtn dk-tip" x-ref="trigger" x-on:click="toggle()" x-on:keydown.arrow-down.prevent="show(true)" x-bind:aria-expanded="open.toString()" aria-haspopup="menu" aria-label="{{ __('navigation.help') }}" data-tip="{{ __('navigation.help') }}" data-help-trigger>
-                        <flux:icon.question-mark-circle variant="outline" class="size-5" />
-                        <span class="dk-fresh" x-data="hcTourTrigger" x-show="fresh" x-on:hc-tour-seen.window="fresh = false" x-cloak aria-hidden="true"></span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                        <span class="dk-fresh dk-phone-only" x-data="hcTourTrigger" x-show="fresh" x-on:hc-tour-seen.window="fresh = false" x-cloak aria-hidden="true"></span>
                     </button>
                     <div class="dk-pop dk-menu dk-helpmenu-pop" role="menu" aria-label="{{ __('navigation.help') }}" x-ref="menu" x-show="open" x-cloak x-on:keydown="navigate($event)" x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from" x-transition:leave="dk-menu-out" x-transition:leave-end="dk-menu-from">
                         <p class="dk-pop-h">{{ __('navigation.help') }}</p>
-                        <button type="button" role="menuitem" x-on:click="startTour()" data-test="tour-start-button">
+                        <button type="button" role="menuitem" class="dk-phone-only" x-on:click="startTour()" data-test="tour-start-menu-item">
                             <flux:icon.sparkles variant="outline" class="dk-menu-ic" />
                             <span class="dk-menu-t"><strong>{{ __('tour.start') }}</strong><small>{{ __('navigation.help_tour_hint') }}</small></span>
                         </button>
@@ -110,18 +95,36 @@
                     </div>
                 </div>
 
-                <div class="dk-seg" role="group" aria-label="{{ __('navigation.display') }}">
-                    <button type="button" class="dk-iconbtn dk-tip dk-seg-theme" x-data x-on:click="hcToggleAppearance()" aria-label="{{ __('common.appearance') }}" data-tip="{{ __('common.appearance') }}" data-theme-toggle>
-                        <flux:icon.sun variant="outline" class="size-[18px]" x-show="! $flux.dark" x-cloak />
-                        <flux:icon.moon variant="outline" class="size-[18px]" x-show="$flux.dark" x-cloak />
+                {{-- The guided tour, with a dot until it has been taken. On a phone it is a row of the Help menu. --}}
+                <button type="button" class="dk-iconbtn dk-tip dk-tour-btn" x-data="hcTourTrigger" x-on:click="begin()" x-on:hc-tour-seen.window="fresh = false" aria-haspopup="dialog" aria-label="{{ __('tour.start') }}" data-tip="{{ __('tour.start') }}" data-tour="tour" data-test="tour-start-button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>
+                    <span class="dk-fresh" x-show="fresh" x-cloak aria-hidden="true"></span>
+                </button>
+
+                @if ($showsInbox && config('chat.enabled'))
+                    <livewire:hr.chat.header-button />
+                @endif
+
+                @if ($showsInbox && $user?->can('use', \Modules\Hr\Models\MessageTemplate::class))
+                    {{-- Ready-made emails from any page (hc-hr's header envelope). --}}
+                    <button type="button" class="dk-iconbtn dk-tip" x-on:click="Livewire.dispatch('announcement-compose')" aria-label="{{ __('hr_messages.announcements.title') }}" data-tip="{{ __('hr_messages.announcements.title') }}" data-announcement-open>
+                        <flux:icon.envelope variant="outline" class="size-5" />
                     </button>
-                </div>
+                @endif
+
+                @if ($showsInbox)
+                    <livewire:notifications.bell />
+                @endif
             </div>
 
             @auth
                 <div class="dk-pmenu dk-usermenu" x-data="hcTopMenu" x-on:click.outside="close()" x-on:keydown.escape.stop="close(true)" data-tour="profile" data-user-menu>
                     <button type="button" class="dk-me" x-ref="trigger" x-on:click="toggle()" x-on:keydown.arrow-down.prevent="show(true)" x-bind:aria-expanded="open.toString()" aria-haspopup="menu" aria-label="{{ __('desk.account_menu') }}" data-user-menu-trigger>
                         <x-ui.avatar :src="$user?->avatarUrl()" class="dk-avatar" />
+                        {{-- Whoever reads this page is in the hub right now, so their own dot needs no query. --}}
+                        @if ($user?->employee_id !== null)
+                            <x-hr::employees.presence :status="['tone' => \Modules\Hr\Support\Employees\WorkPresence::Online, 'label' => __('hr_presence.online')]" on-avatar />
+                        @endif
                     </button>
                     <div class="dk-pop dk-menu dk-usermenu-pop" role="menu" aria-label="{{ __('desk.account_menu') }}" x-ref="menu" x-show="open" x-cloak x-on:keydown="navigate($event)" x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from" x-transition:leave="dk-menu-out" x-transition:leave-end="dk-menu-from">
                         <div class="dk-usermenu-who">
@@ -145,6 +148,12 @@
                                 <span class="dk-menu-t"><strong>{{ __('desk.my_notifications') }}</strong></span>
                             </a>
                         @endif
+                        {{-- Light or dark: not in the bar, as in hc-hr's header. --}}
+                        <button type="button" role="menuitem" data-theme-toggle x-on:click="hcToggleAppearance()">
+                            <flux:icon.sun variant="outline" class="dk-menu-ic" x-show="! $flux.dark" x-cloak />
+                            <flux:icon.moon variant="outline" class="dk-menu-ic" x-show="$flux.dark" x-cloak />
+                            <span class="dk-menu-t"><strong>{{ __('common.appearance') }}</strong></span>
+                        </button>
                         {{-- "View as role": see the hub as one of your own roles, or as all of them. --}}
                         @if ($viewAsRoles->count() >= 2)
                             <div class="contents" role="group" aria-label="{{ __('access.view-as.label') }}" data-test="view-as-menu">
@@ -173,7 +182,7 @@
                                 @endforeach
                             </div>
                         @endif
-                        {{-- Below 560px the language and theme pair leaves the bar and sits here. --}}
+                        {{-- Below 560px the language leaves the bar and sits here. --}}
                         <div class="dk-narrow-tools">
                             <form method="POST" action="{{ route('locale.update') }}" class="contents" data-locale-form>
                                 @csrf
@@ -182,11 +191,6 @@
                                     <span class="dk-menu-t"><strong>{{ $otherName }}</strong></span>
                                 </button>
                             </form>
-                            <button type="button" role="menuitem" x-on:click="hcToggleAppearance()">
-                                <flux:icon.sun variant="outline" class="dk-menu-ic" x-show="! $flux.dark" x-cloak />
-                                <flux:icon.moon variant="outline" class="dk-menu-ic" x-show="$flux.dark" x-cloak />
-                                <span class="dk-menu-t"><strong>{{ __('common.appearance') }}</strong></span>
-                            </button>
                         </div>
                         <form method="POST" action="{{ route('logout') }}" class="dk-usermenu-out">
                             @csrf

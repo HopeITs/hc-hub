@@ -71,7 +71,7 @@
     .dk-side-ic { width: 20px !important; height: 20px !important; flex: none; }
     .dk-side-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .dk-side-badge { min-width: 20px; height: 20px; padding-inline: 6px; border-radius: var(--radius-round); background: var(--brand-soft); color: var(--brand-ink); font-size: var(--text-caption); font-weight: 800; display: inline-grid; place-items: center; }
-    .dk-side-a.dk-on .dk-side-badge { background: rgb(255 255 255 / .22); color: inherit; }
+    .dk-side-a.dk-on .dk-side-badge { background: var(--brand-soft); color: var(--brand-ink); }
 
     /* Rail (collapsed): icons only, group headings become thin rules, badges become dots. */
     html:not(.dk-nav-open) .dk-side-h { justify-content: center; padding-inline: 0; }
@@ -252,7 +252,7 @@
     .dk-tools > .dk-pmenu { display: flex; }
     /* The unread count rides the bell's top corner, cut out of the dock by a paper ring. */
     /* The bell's unread mark is a small red dot on the icon's top corner, like the sidebar rail's; the number is inside the panel. */
-    /* The Help button's "new" dot (.dk-fresh) shares this exact rule so the two marks match in size, spot and colour. */
+    /* The tour button's "new" dot (.dk-fresh) shares this exact rule so the two marks match in size, spot and colour. */
     .dk-tools [data-unread-count], .dk-tools .dk-fresh { position: absolute; top: 5px !important; inset-inline-end: 5px !important; width: 8px; height: 8px; border-radius: 50%; background: var(--brand) !important; box-shadow: 0 0 0 2px var(--sunk) !important; --tw-ring-shadow: 0 0 #0000 !important; pointer-events: none; }
     .dk-top .dk-tools .dk-iconbtn:active, .dk-tools [data-notification-bell] > button:active { transform: scale(.92); }
 
@@ -261,9 +261,10 @@
     .dk-top-lang { display: flex; }
     .dk-top .dk-top-lang .dk-iconbtn { min-width: 36px; height: 36px; padding-inline: 8px; border-radius: 14px; background: transparent; box-shadow: none; color: var(--ink-2); font-size: 15px; font-weight: 600; line-height: 1; }
     .dk-top .dk-top-lang .dk-iconbtn:hover { background: var(--sunk); color: var(--ink); }
-    /* Somar Sans inks ع 3.5px below the line's middle and EN 1.5px above it; the padding puts each glyph on the icons' centre line. */
-    .dk-top .dk-top-lang [lang="ar"] { padding-bottom: 7px; }
-    .dk-top .dk-top-lang [lang="en"] { padding-top: 3px; }
+    /* Somar Sans inks Latin capitals 1.5px above the line's middle; the padding puts them on the icons' centre line. */
+    .dk-top .dk-top-lang .dk-iconbtn { padding-top: 3px; }
+    /* What leaves the bar on a phone and comes back as a menu row (the tour). */
+    @media (min-width: 561px) { .dk-top .dk-tools .dk-phone-only { display: none; } }
 
     /* Tooltips: shown after a short hover rest or at once on keyboard focus, never over an open menu. */
     .dk-tip::after { content: attr(data-tip); position: absolute; z-index: 45; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -3px); padding: 5px 9px; border-radius: var(--radius-control); background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s, transform .12s; }
@@ -366,19 +367,16 @@
         .dk-top-find .dk-ask { position: static; flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; border: 1px solid var(--line-2); border-radius: var(--radius-round); background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
         .dk-top-find .dk-ask .dk-inner { display: contents; }
         .dk-top-find { justify-content: flex-start; }
-        /* The language and theme pair moves into the avatar menu. Scoped to
-           the top bar's tools: a bare .dk-seg also hid every other segmented
-           control on a phone — the register view switches (My reports / To
-           validate), the Desk panels' switches and the strategy status tabs
-           (page review, 5 Nov 2026). */
-        .dk-top .dk-tools .dk-seg, .dk-top .dk-top-lang { display: none; }
+        /* The language moves into the avatar menu, the tour into the Help menu. */
+        .dk-top .dk-tour-btn, .dk-top .dk-top-lang { display: none; }
+        /* Help is the island's first button, so a menu hung from it would leave a phone's screen: it takes the width under the bar. */
+        .dk-helpmenu .dk-helpmenu-pop { position: fixed; top: calc(var(--top-h) + 8px); inset-inline: 12px; width: auto; max-height: calc(100dvh - var(--top-h) - 20px); overflow-y: auto; }
         .dk-narrow-tools { display: grid; gap: 1px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
         .dk-side { transition: none; }
         html.dk-nav-moving .dk-app { transition: none; }
-        .dk-seg-theme svg { animation: none; }
         .dk-menu-in, .dk-menu-out { transition: opacity .1s linear; }
         .dk-menu-from { transform: none; }
         .dk-side-gchev { transition: none; }
@@ -481,7 +479,7 @@
     .dk-pal-in input::placeholder { color: var(--ink-3); }
     /* The scan moves by transform only, so it never repaints anything around it. */
     .dk-pal-busy { position: absolute; inset-inline: 0; bottom: -1px; height: 2px; overflow: hidden; pointer-events: none; }
-    .dk-pal-busy::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--brand), transparent); animation: dk-pal-scan 1s ease-in-out infinite; will-change: transform; }
+    .dk-pal-busy::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--ink-3), transparent); animation: dk-pal-scan 1s ease-in-out infinite; will-change: transform; }
     @keyframes dk-pal-scan { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
     .dk-pal-in .dk-pal-esc { flex: none; height: 24px; padding-inline: 9px; border: 0; border-radius: var(--radius-round); background: var(--sunk); color: var(--ink-3); font: inherit; font-size: var(--text-caption); font-weight: 700; letter-spacing: .02em; cursor: pointer; transition: background .15s, color .15s; }
     .dk-pal-in .dk-pal-esc:hover { background: var(--line); color: var(--ink); }
@@ -637,7 +635,7 @@
     .dk-hello { padding-top: 16px; }
     .dk-scope main { padding-top: calc(115px - var(--top-h)); }
     .dk-side-scroll, html:not(.dk-nav-open) .dk-side-scroll { padding-top: 28px; }
-    .dk-top { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .dk-top { background: var(--color-base); border-bottom-color: var(--color-line-soft); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 /*
  * The top bar reads like hc-hr's header: a 72px flat bar on a hairline, the search as a 36px soft pill,
@@ -645,9 +643,24 @@
  * 14px corners that rise as a white tile on hover) and a 40px avatar with a hairline ring.
  */
 @layer components {
-    .dk-tools { height: auto; padding: 4px; gap: 2px; border: 0; border-radius: 18px; background: var(--sunk); box-shadow: none; }
-    .dk-tools [data-unread-count], .dk-tools .dk-fresh { top: 7px !important; inset-inline-end: 7px !important; }
+    .dk-tools { height: auto; padding: 4px; gap: 2px; border: 0; border-radius: 18px; background: var(--color-soft); box-shadow: none; }
+    .dk-tools [data-unread-count], .dk-tools .dk-fresh { top: 7px !important; inset-inline-end: 7px !important; box-shadow: 0 0 0 2px var(--color-soft) !important; }
     .dk-usermenu { margin-inline-start: 12px; }
+    .dk-me { position: relative; }
+
+    /* As hc-hr's header: the tools end at the window's edge, not at the page column's, and the groups stand 12px apart. */
+    @media (min-width: 900px) {
+        .dk-top-in { padding-inline: 16px; }
+        .dk-top-end { gap: 12px; }
+    }
+
+    /* hc-hr's search stands in the middle of the screen, whatever the sidebar takes. Below 1100px the tools leave no room for that. */
+    @media (min-width: 1100px) {
+        .dk-top-find { position: absolute; top: 50%; left: calc(50vw - var(--side-w)); width: min(31.5vw, 40.6rem); transform: translate(-50%, -50%); }
+        [dir="rtl"] .dk-top-find { left: 50vw; }
+        html.dk-nav-moving .dk-top-find { transition: left var(--sidebar-duration) var(--ease-sidebar); }
+        .dk-top-end { grid-column: 3; }
+    }
 }
 
 /* ---------- Panel body: content fits the fixed card and fills it (desk-filters.js fit) ---------- */
@@ -897,6 +910,7 @@
         .dk-pal-scrim { background: transparent; }
         .dk-pal { top: calc((var(--top-h) - 44px) / 2); left: calc(50vw + var(--side-w) / 2); width: min(45vw, 58rem); height: auto; max-height: min(70vh, 34rem); border-color: var(--color-line-soft); border-radius: var(--radius-surface); background: var(--color-card); box-shadow: var(--shadow-e3); }
         [dir="rtl"] .dk-pal { left: calc(50vw - var(--side-w) / 2); }
+        @media (min-width: 1100px) { .dk-pal, [dir="rtl"] .dk-pal { left: 50vw; } }
         .dk-pal.dk-pal-opening { animation: dk-pal-widen .2s ease-out; }
         @keyframes dk-pal-widen { from { width: min(31.5vw, 40.6rem); opacity: .6; } }
         .dk-pal-in { height: 44px; padding-inline: 16px 10px; }
@@ -905,7 +919,7 @@
     }
 
     @media (min-width: 1280px) {
-        .dk-ask-kbd { position: absolute; inset-block: 0; inset-inline-end: 10px; margin-block: auto; display: flex; align-items: center; height: 22px; padding-inline: 8px; border: 1px solid var(--color-line); border-radius: var(--radius-round); color: var(--color-ink-2); font: inherit; font-size: var(--text-caption); }
+        .dk-top-find .dk-ask-kbd { position: absolute; inset-block: 0; inset-inline-end: 12px; margin-block: auto; display: flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid var(--color-line); border-radius: var(--radius-round); background: none; color: var(--color-ink-2); font-size: var(--text-caption); }
     }
 
     @media (prefers-reduced-motion: reduce) {

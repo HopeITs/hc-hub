@@ -347,7 +347,7 @@ new #[Layout('layouts::desk'), Title('titles.monthly_matrix')] class extends Com
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" data-matrix-focus role="group" aria-label="{{ __('reports.matrix.focus_label') }}">
             @foreach ($focusButtons as $key => $button)
                 <button type="button" wire:click="setFocus('{{ $key }}')" aria-pressed="{{ $this->resolvedFocus === $key ? 'true' : 'false' }}" data-test="matrix-focus-{{ $key }}"
-                    class="flex min-h-14 touch-manipulation items-center justify-between gap-3 rounded-surface border shadow-e1 {{ $this->resolvedFocus === $key ? '' : 'bg-card' }} px-4 py-2 text-start transition focus-visible:outline-2 focus-visible:outline-offset-2 {{ $this->resolvedFocus === $key ? 'border-primary bg-primary/5 dark:border-brand dark:bg-surface-2' : 'border-secondary-soft bg-white dark:border-line dark:bg-surface-1' }}">
+                    class="flex min-h-14 touch-manipulation items-center justify-between gap-3 rounded-surface border shadow-e1 {{ $this->resolvedFocus === $key ? '' : 'bg-card' }} px-4 py-2 text-start transition focus-visible:outline-2 focus-visible:outline-offset-2 {{ $this->resolvedFocus === $key ? 'border-primary bg-soft dark:border-brand dark:bg-surface-2' : 'border-secondary-soft bg-white dark:border-line dark:bg-surface-1' }}">
                     <span class="text-sm font-medium">{{ $button['label'] }}</span>
                     <span class="text-2xl font-bold tabular-nums {{ $button['tone'] }}">{{ $counts[$key] }}</span>
                 </button>

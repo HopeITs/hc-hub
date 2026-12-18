@@ -146,7 +146,10 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     {{-- What stands for each page on the home screen (route => tile key): the sidebar's "+" and drags read it (desk-items.js, desk-drop.js). --}}
     <script type="application/json" data-home-routes>@json(app(Panels::class)->itemsForRoutes($user))</script>
 
+    {{-- In the head, so arriving by wire:navigate waits for it: in the page it landed after Alpine had started, and the home screen stayed dead. --}}
+    @assets
     @vite('resources/js/home/home-screen.js')
+    @endassets
 
     {{-- Pages opened from the home screen load as tabs here, the home screen itself staying the first tab. --}}
     @include('pages.desk._tabs')
@@ -186,7 +189,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         </div>
 
         {{-- Late work, as hc-hr's late strip: loads after the page paints and shows only when something is late. --}}
-        <livewire:desk.late-alert defer />
+        <div x-ref="late"><livewire:desk.late-alert defer.bundle /></div>
 
         {{-- The groups (they filter the grid), and beside them Customise and Reset to default: the layout only or everything (asks first). --}}
         <div x-show="! editing" class="flex items-start gap-2">
@@ -245,7 +248,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         @endif
 
         {{-- The strip: minimised cards, cards made smaller than their minimum, and shortcuts, each as its own icon. --}}
-        <section class="hc-dock" x-ref="dock" aria-label="{{ __('home.minimised') }}" data-testid="dashboard-dock"
+        <section class="hc-dock hc-dock-empty" x-ref="dock" aria-label="{{ __('home.minimised') }}" data-testid="dashboard-dock"
                  :class="{ 'hc-dock-empty': docked().length === 0 && ! editing }">
             <ul class="hc-dock-list">
                 <template x-for="it in docked()" :key="it.key">

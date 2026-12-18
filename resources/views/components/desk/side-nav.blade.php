@@ -111,7 +111,7 @@
     $linkOn = 'bg-hover font-semibold text-ink';
     $linkOff = 'text-ink-2 hover:bg-hover hover:text-ink';
     $heading = 'flex w-full min-h-11 items-center justify-between gap-2 whitespace-nowrap rounded-control px-3 text-caption font-semibold uppercase tracking-wider text-ink-3 min-[900px]:min-h-8';
-    $starIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true"><path stroke-linejoin="round" d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/></svg>';
+    $starIcon = '<svg class="size-4" aria-hidden="true"><use href="#nav-star"></use></svg>';
 @endphp
 
 {{--
@@ -124,12 +124,16 @@
 --}}
 <nav
     @class(['dk-side dk-scope sidebar-material border-e border-line-soft shadow-e3', 'dk-side-ondesk' => $onDesk])
-    x-bind:class="{ 'sidebar-rail': rail() }"
     aria-label="{{ __('navigation.application_navigation') }}"
-    x-data="hcSideNav({ pins: @js($pins), pages: @js($pinnable), pinUrl: @js(route('nav.pins.toggle')), context: @js($project !== null), waitingUrl: @js($knownWaiting['due'] ? route('nav.waiting') : null) })"
+    x-data="hcSideNav({ pins: @js($pins), pages: @js($pinnable), pinUrl: @js(route('nav.pins.toggle')), context: @js($project !== null), waitingUrl: @js($knownWaiting['due'] ? route('nav.waiting') : null), pinLabel: @js(__('navigation.pin_page', ['page' => ':page'])), unpinLabel: @js(__('navigation.unpin_page', ['page' => ':page'])) })"
+    x-effect="drawStars()"
+    x-on:click="pinFrom($event)"
     x-on:notification-counts.window="syncCounts($event.detail?.counts?.modules ?? {})"
     data-side-nav
 >
+    {{-- The star every row points at, drawn once. --}}
+    <svg class="hidden" aria-hidden="true"><symbol id="nav-star" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linejoin="round" d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/></symbol></svg>
+
     {{-- The logo row is as tall as the top bar, so the two dividers form one line. The full logo and the mark cross-fade in place. --}}
     <a class="relative flex h-[73px] shrink-0 items-center overflow-hidden border-b border-line-soft ps-6" href="{{ route('dashboard') }}" wire:navigate aria-label="{{ __('desk.logo_label') }}" data-desk-logo>
         <span class="nav-fade block w-[8.25rem]">
@@ -148,7 +152,7 @@
         x-bind:title="expanded ? @js(__('navigation.collapse_sidebar')) : @js(__('navigation.expand_sidebar'))"
         data-side-toggle
     >
-        <svg class="size-4 transition-transform duration-(--sidebar-duration) ease-(--ease-sidebar)" x-bind:class="expanded ? 'rtl:rotate-180' : 'ltr:rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <svg class="nav-arrow size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
         </svg>
     </button>
@@ -187,7 +191,7 @@
             <li class="nav-fold" data-side-personal x-show="pins.length > 0" @style(['display: none' => $pins === []])>
                 <div>
                     <p class="whitespace-nowrap px-3 py-[3px] pt-2 text-caption font-semibold uppercase tracking-wider text-ink-3">{{ __('navigation.pinned') }}</p>
-                    <ul class="space-y-1" data-side-pins>
+                    <ul class="space-y-1" x-init="$el.querySelectorAll('[data-side-pin-drawn]').forEach((row) => row.remove())" data-side-pins>
                         <template x-for="route in pins" :key="route">
                             <li class="group/item relative">
                                 <a x-bind:href="pages[route]?.href" wire:navigate class="{{ $link }} {{ $linkOff }} pe-10" x-bind:title="pages[route]?.label" x-bind:data-side-pinned="route" x-bind:data-desk-route="route">
@@ -197,6 +201,18 @@
                                 <button type="button" class="nav-star absolute end-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-control text-ink" aria-pressed="true" x-on:click.prevent.stop="pin(route)" x-bind:aria-label="@js(__('navigation.unpin_page', ['page' => ':page'])).replace(':page', pages[route]?.label ?? '')">{!! $starIcon !!}</button>
                             </li>
                         </template>
+                        {{-- The same rows as the page opens, until Alpine draws its own in the same frame: without them the list below jumps down. --}}
+                        @foreach ($pins as $pin)
+                            <li class="group/item relative" data-side-pin-drawn>
+                                <a href="{{ $pinnable[$pin]['href'] }}" class="{{ $link }} {{ $linkOff }} pe-10">
+                                    <span class="nav-fade ms-2 flex-1 truncate whitespace-nowrap text-start text-body">{{ $pinnable[$pin]['label'] }}</span>
+                                    @if ($pinnable[$pin]['count'] > 0)
+                                        <span class="nav-badge side-count">{{ $badge($pinnable[$pin]['count']) }}</span>
+                                    @endif
+                                </a>
+                                <span class="nav-star absolute end-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center text-ink" aria-pressed="true" aria-hidden="true">{!! $starIcon !!}</span>
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
             </li>
@@ -304,5 +320,22 @@
         <x-hr::assistant.launcher :link="$link" />
     @endif
 </nav>
+
+{{-- Before the first paint: the groups this person left open, and where the list was scrolled. Alpine finds them so and changes nothing. --}}
+<script>
+    (function () {
+        var nav = document.querySelector('[data-side-nav]');
+        try {
+            JSON.parse(localStorage.getItem('hc-nav-groups') || '[]').forEach(function (group) {
+                var toggle = nav.querySelector('[data-side-group-toggle="' + group + '"]');
+                if (toggle) {
+                    toggle.setAttribute('aria-expanded', 'true');
+                    document.getElementById('nav-area-' + group).removeAttribute('x-cloak');
+                }
+            });
+            nav.querySelector('.sidebar-scroll').scrollTop = Number(sessionStorage.getItem('hc-nav-scroll') || 0);
+        } catch (e) {}
+    })();
+</script>
 
 <div class="dk-side-scrim dk-scope" x-data x-on:click="window.hcSideNavClose?.()" data-side-scrim></div>

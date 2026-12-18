@@ -54,22 +54,25 @@
  * keeps that attribute current, so after Reset the new layout is read back).
  */
 
-import { bakedSize, clampSize, iconish, inlineDelta, isApp, moveStep, pack, parse, phoneView, resizeStep, stepCells } from './layout-math.js';
+import { bakedSize, clampSize, iconish, inlineDelta, isApp, liftTop, moveStep, pack, parse, phoneView, resizeStep, stepCells } from './layout-math.js';
 // The clock tile's x-data (hcClock), on the dashboard only, like this script.
 import './clock.js';
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 // A resized card settles into its new size with a small, soft overshoot.
 const SETTLE = 'cubic-bezier(.22,1.18,.36,1)';
-// Cards coming in (the Sutask reference, 2026-11-06): each fades in while sliding from the inline
-// end and slows right down at the end (an expo ease-out), column by column from the start side.
-const ENTER = 'cubic-bezier(.16,1,.3,1)';
-// Coming back to the dashboard in the same browser tab: which cards were empty and how tall the
-// fitted ones were, so the cards show at once instead of waiting for the lazy ones again.
-const MEMORY = 'hc-dash-memory';
+// Cards coming in: the hub's panel time (resources/css/motion.css).
+const panelMs = () => window.hcMotion.time('--motion-panel');
+// On a first visit the cards wait this long for their content before showing as placeholders, and
+// after GIVE_UP the layout stops waiting for a card that never answers.
+const FIRST_WAIT = 2500;
+const GIVE_UP = 8000;
+// Coming back to the dashboard on this device: which cards were empty, how tall the fitted ones were
+// and the late strip's height, so the cards show at once in their places. Kept per person.
+const MEMORY = `hc-dash-memory:${document.querySelector('meta[name="user-id"]')?.content ?? ''}`;
 const recall = () => {
     try {
-        const m = JSON.parse(sessionStorage.getItem(MEMORY) || 'null');
+        const m = JSON.parse(localStorage.getItem(MEMORY) || 'null');
 
         return m && typeof m.empty === 'object' && typeof m.fit === 'object' ? m : null;
     } catch (e) {
@@ -78,7 +81,7 @@ const recall = () => {
 };
 const remember = (m) => {
     try {
-        sessionStorage.setItem(MEMORY, JSON.stringify(m));
+        localStorage.setItem(MEMORY, JSON.stringify(m));
     } catch (e) {
         // private mode or full: the dashboard simply waits like on a first visit
     }
@@ -106,6 +109,9 @@ const OPEN = (() => {
 // The tallest a shortcut's card grows to fit its page (cardRows).
 const CARD_MAX_ROWS = 10;
 const EMPTY_MARK = '[data-tile-empty], [data-state="empty"], .hc-nt-empty';
+
+/** A tile with one size only (bounds min = max, HomeLayout::SIZED): never resized or grown. */
+const oneSize = (b) => !! b && String(b.min) === String(b.max);
 // A press or a click on these is not "outside" while customising.
 const NOT_OUTSIDE = '.hc-tile, button, a, input, select, textarea, label, dialog, [role="dialog"], .hc-sheet-back, [data-slot="bottom-bar-picker"], ' + OPEN;
 // Elements in a card that may scroll on their own.
@@ -145,9 +151,12 @@ function homeScreen() {
     let saveTimer = null;
     let inflight = null; // the save on its way to the server
     let saveAgain = false; // something changed while it was
+    let settling = false; // opening the page: the cards are shown, their content is still on its way
     let adopting = false; // Reset: take the layout the server sends back
     let arriving = null; // Add: the tile the server is about to draw
     let packCache = { sig: null, value: null };
+    let lead = null; // the card being resized: it takes its cells first, the others make room
+    let frozen = null; // the places as they were when the resize began: shrinking back puts everything back
     let clickTimer = null; // one click on an icon waits to see if a second follows
     let overTile = null; // the tile under the pointer (scroll check)
     let downOutside = false; // the press that may end customising started outside
@@ -173,6 +182,7 @@ function homeScreen() {
         pressed: false,
         announcement: '',
         phoneHidden: [],
+        held: null, // {cols, cells}: where every card stands once one was minimised or resized, so the others stay put
         empty: {}, // key => the card's own "nothing here" words, for tiles with nothing in them now
         peek: null, // key of the tile whose card is open in the side panel
         maxKey: null, // the panel holds a maximised card, not a small one
@@ -352,6 +362,7 @@ function homeScreen() {
             this.groups = Array.isArray(config.groups) ? {} : config.groups || {};
             this.defaults = Array.isArray(config.defaults) ? {} : config.defaults || {};
             this.windowUrl = config.windowUrl || '';
+            if (adopting) this.held = null;
             if (adopting || ! this.items.length) this.items = config.layout || [];
             adopting = false;
 
@@ -532,10 +543,75 @@ function homeScreen() {
             // A phone shows the clock one row high (phoneView): the packer is told, so nothing is left empty under it.
             const fitted = this.editing ? shown : shown.map((i) => (this.fit[i.key] && ! i.fixed ? { ...i, size: parse(i.size)[0] + 'x' + this.fit[i.key] } : i));
             const view = phoneView(fitted, this.bounds, this.cols, this.editing);
+            const cells = this.holding() ? this.held.cells : null;
+            if (cells) {
+                const rank = (i) => (i.pinned ? 0 : i.key === lead ? 1 : 2);
+                view.shown = view.shown
+                    .map((i) => (cells[i.key] ? { ...i, size: cells[i.key].w + 'x' + cells[i.key].h, fixed: true, at: [cells[i.key].x, cells[i.key].y] } : i))
+                    .sort((a, b) => rank(a) - rank(b));
+            }
             const sig = this.cols + '|' + (this.editing ? 'e' : '') + '|' + [...closed].join(',') + '|' + view.shown.map((i) => i.key + ':' + i.size + (i.fixed ? '!' : '') + (i.at ? '@' + i.at.join(',') : '')).join(',');
-            if (packCache.sig !== sig) packCache = { sig, value: pack(view.shown, this.cols, view.bounds, closed) };
+            if (packCache.sig !== sig) {
+                const placed = pack(view.shown, this.cols, view.bounds, closed);
+                packCache = { sig, value: this.editing ? placed : liftTop(placed) };
+            }
 
             return packCache.value;
+        },
+        // ---- cards stay put: minimising, hiding or resizing one never rearranges the others ----
+        // The place of every card is noted (for this column count, on this device) and kept until
+        // cards are dragged, reset or rearranged. A phone and a filtered grid always flow.
+        holding() {
+            return ! this.group && ! this.phone() && this.held?.cols === this.cols;
+        },
+        overlaps(a, b) {
+            return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        },
+        hold() {
+            if (this.group || this.phone()) return;
+            const placed = this.packed;
+            const cells = Object.fromEntries(Object.entries(placed).map(([k, p]) => [k, { ...p }]));
+            // A card that is away (in the strip) keeps its cell while nobody has taken it.
+            if (this.holding()) {
+                for (const [k, cell] of Object.entries(this.held.cells)) {
+                    if (! cells[k] && ! Object.values(cells).some((c) => this.overlaps(c, cell))) cells[k] = cell;
+                }
+            }
+            this.held = { cols: this.cols, cells };
+        },
+        // Gives one card its new cell, the others being where they were. False: a pinned card is in the way.
+        holdCell(key, cell) {
+            if (this.group || this.phone()) return true;
+            if (! this.holding()) this.hold();
+            const cells = frozen || this.held.cells;
+            const at = { ...cell, x: Math.max(0, Math.min(cell.x, this.cols - cell.w)) };
+            if (this.items.some((i) => i.pinned && ! i.hidden && i.key !== key && cells[i.key] && this.overlaps(cells[i.key], at))) return false;
+            lead = key;
+            this.held = { cols: this.cols, cells: { ...cells, [key]: at } };
+
+            return true;
+        },
+        layoutSig() {
+            return JSON.stringify(this.items.map((i) => [i.key, i.size, !! i.hidden, !! i.pinned, i.at || null]));
+        },
+        // Into the strip: an outline of the card travels to its icon, which fades in. Nothing else moves.
+        flyToStrip(key, from) {
+            if (! from?.width || reducedMotion()) return;
+            this.$nextTick(() => {
+                const chip = this.$refs.dock?.querySelector(`[data-key="${CSS.escape(key)}"]`);
+                if (! chip) return;
+                const to = chip.getBoundingClientRect();
+                const ghost = document.createElement('div');
+                ghost.className = 'hc-fly';
+                ghost.setAttribute('aria-hidden', 'true');
+                Object.assign(ghost.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+                document.body.appendChild(ghost);
+                ghost.animate([
+                    { transform: 'none', opacity: 0.9 },
+                    { transform: `translate3d(${to.left - from.left}px, ${to.top - from.top}px, 0) scale(${to.width / from.width}, ${to.height / from.height})`, opacity: 0 },
+                ], { duration: panelMs(), easing: EASE, fill: 'forwards' }).finished.catch(() => {}).then(() => ghost.remove());
+                chip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: panelMs(), easing: EASE });
+            });
         },
         // Tiles with more than one look (the clock: digital or analogue).
         styleOf(key) {
@@ -711,6 +787,7 @@ function homeScreen() {
 
         remove(key) {
             const it = this.item(key);
+            this.hold();
             this.flip(() => {
                 it.hidden = true;
                 it.pinned = false;
@@ -810,6 +887,16 @@ function homeScreen() {
             this.flip(() => {
                 it.size = card[0] + 'x' + card[1];
                 it.fixed = true;
+                // Where it was before it went up, when it still fits there.
+                const old = this.holding() && this.held.cells[key];
+                if (old) {
+                    const w = Math.min(card[0], this.cols);
+                    const cell = { x: Math.min(old.x, this.cols - w), y: old.y, w, h: card[1] };
+                    const cells = { ...this.held.cells };
+                    delete cells[key];
+                    if (! Object.entries(this.packed).some(([k, p]) => k !== key && this.overlaps(p, cell))) cells[key] = cell;
+                    this.held = { cols: this.cols, cells };
+                }
             });
             this.save();
             this.announce(this.text.restored, { tile: this.labelOf(key) });
@@ -823,10 +910,13 @@ function homeScreen() {
         minimise(key) {
             const it = this.item(key);
             if (this.peek === key) this.closePeek(false);
+            this.hold();
+            const from = this.tileEl(key)?.getBoundingClientRect();
             this.flip(() => {
                 it.hidden = true;
                 it.min = true;
             });
+            this.flyToStrip(key, from);
             this.announce(this.text.minimised, { tile: this.labelOf(key) });
             this.save();
             this.$nextTick(() => this.$refs.dock?.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true }));
@@ -867,7 +957,9 @@ function homeScreen() {
             [c, r] = clampSize(this.bounds[key], this.cols, c, r);
             const size = c + 'x' + r;
             if (size === this.item(key).size) return false;
+            const place = (frozen || this.packed)[key] || { x: 0, y: 0 };
             this.flip(() => {
+                if (! this.holdCell(key, { x: place.x, y: place.y, w: c, h: r })) return;
                 this.item(key).size = size;
                 this.item(key).fixed = true; // sized by hand: shown exactly so, never grown
             }, key);
@@ -891,6 +983,7 @@ function homeScreen() {
                 && x < o.at[0] + this.packed[o.key].w && o.at[0] < x + c && y < o.at[1] + this.packed[o.key].h && o.at[1] < y + r);
             if (hits) return false;
             this.flip(() => {
+                if (! this.holdCell(key, { x, y, w: c, h: r })) return;
                 it.size = size;
                 it.fixed = true;
                 it.at = [x, y];
@@ -1012,7 +1105,8 @@ function homeScreen() {
                 .sort((a, b) => place(a.it.key) - place(b.it.key) || a.i - b.i)
                 .map(({ it }) => {
                     const copy = { ...it, pinned: false };
-                    delete copy.fixed;
+                    // One size only (HomeLayout::SIZED, min = max): stays fixed, never grown into a gap.
+                    if (! oneSize(this.bounds[it.key])) delete copy.fixed;
                     delete copy.at;
                     if (this.defaults[it.key]) copy.size = this.defaults[it.key][0];
 
@@ -1027,6 +1121,7 @@ function homeScreen() {
         },
         arrange(items) {
             this.flip(() => {
+                this.held = null;
                 this.items = items;
                 this.restoreOrder();
             });
@@ -1223,6 +1318,11 @@ function homeScreen() {
         },
         readEmpty() {
             if (! this.$refs.grid?.isConnected) return;
+            // Opening the page: one layout change when every card is there, not one per card.
+            if (settling) {
+                if (! this.waiting()) this.contentArrived();
+                return;
+            }
             const next = {};
             const fit = {};
             for (const tile of this.tiles()) {
@@ -1254,7 +1354,7 @@ function homeScreen() {
             const same = Object.keys(next).length === Object.keys(this.empty).length
                 && Object.entries(next).every(([k, v]) => this.empty[k] === v)
                 && JSON.stringify(fit) === JSON.stringify(this.fit);
-            remember({ empty: next, fit });
+            if (! this.waiting()) remember({ empty: next, fit, late: this.$refs.late?.offsetHeight ?? 0, held: recall()?.held });
             if (same) return;
             // An open panel whose tile closes now stays open: it is the card itself.
             this.flip(() => {
@@ -1319,6 +1419,7 @@ function homeScreen() {
             const to = e.key === 'Home' ? 0 : e.key === 'End' ? movable.length - 1 : from + step;
             if (from < 0 || to < 0 || to >= movable.length || to === from) return;
             this.unplace(key);
+            this.held = null;
             this.flip(() => (to > from ? movable[to].after(el) : movable[to].before(el)));
             this.syncOrder();
             el.focus({ preventScroll: true });
@@ -1340,6 +1441,8 @@ function homeScreen() {
             let changed = false;
 
             this.stopWiggle();
+            this.hold();
+            frozen = this.holding() ? this.held.cells : null;
             this.resizing = key;
             this.resizeLabel = this.sizeText(key);
             e.target.setPointerCapture?.(e.pointerId);
@@ -1404,7 +1507,15 @@ function homeScreen() {
                 } else {
                     frame.remove();
                 }
-                this.resizing = null;
+                // Small enough for the strip: it goes up now, the others staying where they are.
+                const from = tile.getBoundingClientRect();
+                this.hold();
+                frozen = null;
+                lead = null;
+                this.flip(() => {
+                    this.resizing = null;
+                });
+                if (this.parked(key)) this.flyToStrip(key, from);
                 if (changed) {
                     this.save();
                     this.afterResize(key);
@@ -1424,6 +1535,8 @@ function homeScreen() {
             e.preventDefault();
             e.stopPropagation();
             if (this.setCells(key, Math.min(c, this.cols) + step[0], r + step[1])) {
+                this.hold();
+                lead = null;
                 this.save();
                 this.afterResize(key);
             }
@@ -1474,7 +1587,10 @@ function homeScreen() {
                 },
                 // Tiles are placed by number, so moving one in the list moves nothing by
                 // itself: follow the new order at once, and the others glide to where they will end up.
-                onChange: () => this.flip(() => this.followDom()),
+                onChange: () => this.flip(() => {
+                    this.held = null; // dragged: the cards flow around the new order
+                    this.followDom();
+                }),
                 onEnd: (evt) => {
                     this.$refs.grid?.classList.remove('dragging');
                     if (evt?.item?.dataset.key) this.unplace(evt.item.dataset.key);
@@ -1506,7 +1622,8 @@ function homeScreen() {
          * it is, instead of restarting from somewhere else.
          */
         flip(mutate, resizedKey = null) {
-            const visible = () => this.tiles().filter((t) => t.offsetParent !== null);
+            // A card in the strip stays on the page with no size: it is not seen, so it never glides.
+            const visible = () => this.tiles().filter((t) => t.offsetParent !== null && t.offsetWidth > 0);
             const before = new Map(visible().map((t) => [t, t.getBoundingClientRect()]));
             // The card being resized: where its body is drawn right now (mid-glide included).
             const resizedBody = resizedKey ? this.tileEl(resizedKey)?.querySelector(':scope > .hc-tile-body') : null;
@@ -1522,7 +1639,8 @@ function homeScreen() {
                         glides.delete(t);
                     }
                 }
-                if (reducedMotion()) return;
+                // Not shown yet (reveal()): the cards are simply there.
+                if (reducedMotion() || ! this.revealed) return;
                 if (resizedBody && bodyBefore) this.glideSize(resizedBody, bodyBefore);
                 const entering = [];
                 for (const t of tiles) {
@@ -1548,23 +1666,21 @@ function homeScreen() {
                         };
                     }
                 }
-                this.enter(entering, 700);
+                this.enter(entering);
             });
         },
-        // Cards coming in: faded in from the inline end with a long ease-out, one after another in
-        // reading order (row by row, the start side first), the Sutask reference's motion.
-        // On a return to the dashboard the same motion is shorter and quieter (reveal()).
-        enter(tiles, duration = 1000, { from: distance = 96, step = 80, cap = 640 } = {}) {
+        // Cards coming in: a quick, quiet fade up, each a moment after the one before it in reading
+        // order (row by row, the start side first), on the hub's motion clock.
+        enter(tiles) {
             if (! tiles.length || reducedMotion()) return;
-            const from = (this.metrics().rtl ? -1 : 1) * distance;
             const place = (t) => this.packed[t.dataset.key] || { x: 0, y: 0 };
             const order = tiles.filter((t) => ! this.parked(t.dataset.key))
                 .sort((a, b) => place(a).y - place(b).y || place(a).x - place(b).x);
             order.forEach((t, n) => {
                 entrances.get(t)?.cancel();
                 const anim = t.animate(
-                    [{ opacity: 0, transform: `translate3d(${from}px, 0, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
-                    { duration, delay: Math.min(cap, n * step), easing: ENTER, fill: 'backwards' },
+                    [{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'none' }],
+                    { duration: panelMs(), delay: Math.min(120, n * 16), easing: EASE, fill: 'backwards' },
                 );
                 entrances.set(t, anim);
                 anim.onfinish = () => {
@@ -1572,10 +1688,17 @@ function homeScreen() {
                 };
             });
         },
+        // A card on the grid still waiting for its content (one that failed to load is not).
+        // Shortcuts are not counted: their cards load only once they are opened.
+        waiting() {
+            return this.tiles().some((t) => ! isApp(t.dataset.key)
+                && t.querySelector(':scope > .hc-tile-body [data-state="loading"]:not([data-load-failed])'));
+        },
         // Opening the dashboard: the cards stay hidden (.hc-grid:not(.is-in)) until the layout is
-        // final, so nothing flashes at its server place, jumps, or reshuffles under the motion: the
-        // lazy cards have arrived (or 450ms have passed) and the empty ones have closed. Then they come in.
-        // Coming back in the same tab, the empty cards are remembered (recall()): no wait, short entrance.
+        // final, then come in together, once. They all load in one request (defer.bundle, _tile).
+        // Where this person has been before, the empty cards are remembered (recall()): the cards
+        // show at once in their places, and their content fades in when it arrives. The first time,
+        // they wait for the content. Until it has arrived no card moves (readEmpty).
         async reveal() {
             if (! this.$refs.grid) {
                 this.revealed = true;
@@ -1583,21 +1706,23 @@ function homeScreen() {
                 return;
             }
             const t0 = performance.now();
-            // Back in this tab: what was empty is known, so no waiting and a quick, quiet entrance.
             const memory = recall();
             if (memory) {
                 this.empty = memory.empty;
                 this.fit = memory.fit;
+                // The places are for the layout they were noted with: changed on another device, the cards flow.
+                if (memory.held?.sig === this.layoutSig()) this.held = { cols: memory.held.cols, cells: memory.held.cells };
+                // The late strip above the grid: its room is kept, so it does not push the cards down.
+                if (memory.late > 0 && this.$refs.late) this.$refs.late.style.minHeight = memory.late + 'px';
             }
             // A frame, or 50ms when frames are paused (a page opened in the background).
             const tick = () => new Promise((r) => {
                 requestAnimationFrame(r);
                 setTimeout(r, 50);
             });
-            // Cards waiting in the strip never load (they are off screen): not waited for.
-            const loading = () => this.tiles().some((t) => this.shownHere(t.dataset.key) && ! this.parked(t.dataset.key)
-                && t.querySelector(':scope > .hc-tile-body [data-state="loading"], :scope > .hc-tile-body [aria-busy="true"]'));
-            while (! memory && loading() && performance.now() - t0 < 450) await tick();
+            while (! memory && this.waiting() && performance.now() - t0 < FIRST_WAIT) await tick();
+            settling = this.waiting();
+            if (settling) setTimeout(() => this.contentArrived(), GIVE_UP);
             this.readEmpty();
             await tick();
             const shown = this.tiles().filter((t) => {
@@ -1605,11 +1730,21 @@ function homeScreen() {
 
                 return this.shownHere(k) && ! this.closed(k) && ! this.absent.includes(k);
             });
-            if (memory) this.enter(shown, 450, { from: 24, step: 40, cap: 280 });
-            else this.enter(shown);
+            this.enter(shown);
             // State, not a class set by hand: a server re-render (Add, Reset) rewrites the grid's
             // attributes and would drop it, hiding every card again.
             this.revealed = true;
+        },
+        // The waiting cards have their content: it fades in, and the layout follows it once.
+        contentArrived() {
+            if (! settling || ! this.$refs.grid?.isConnected) return;
+            settling = false;
+            if (this.$refs.late) this.$refs.late.style.minHeight = '';
+            if (! reducedMotion()) {
+                this.tiles().forEach((t) => t.querySelector(':scope > .hc-tile-body')
+                    ?.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: panelMs(), easing: EASE }));
+            }
+            this.readEmpty();
         },
 
         // A card that changed size: its far edges travel from where they were drawn
@@ -1660,6 +1795,7 @@ function homeScreen() {
             }));
         },
         save() {
+            remember({ empty: this.empty, fit: this.fit, late: 0, ...recall(), held: this.held && { ...this.held, sig: this.layoutSig() } });
             clearTimeout(saveTimer);
             saveTimer = setTimeout(() => this.flushSave(), 350);
         },
@@ -1697,11 +1833,22 @@ function homeScreen() {
         // ---- a tile that cannot load at all ------------------------------------
         // Each card handles its own failures; this is for one whose lazy load
         // fails outright (an error page): the tile says so, the page carries on.
+        // The cards load together, so one that fails takes the request down with it:
+        // each is then asked for again in a request of its own, and only that one says so.
         watchFailures() {
             if (! window.Livewire?.interceptRequest) return;
             cleanup.push(window.Livewire.interceptRequest(({ request, onError }) => {
                 onError(({ preventDefault }) => {
-                    const tiles = [...request.messages].map((message) => {
+                    const messages = [...request.messages];
+                    const together = messages.length > 1 && messages.every((message) => message.component?.el?.isConnected
+                        && [...(message.actions || [])].some((action) => action.name === '__lazyLoad'));
+                    if (together) {
+                        preventDefault();
+                        setTimeout(() => messages.forEach(({ component }) => this.loadAlone(component)));
+
+                        return;
+                    }
+                    const tiles = messages.map((message) => {
                         const lazy = [...(message.actions || [])].some((action) => action.name === '__lazyLoad');
                         const el = message.component?.el;
 
@@ -1712,6 +1859,14 @@ function homeScreen() {
                     tiles.forEach((tile) => this.showTileError(tile));
                 });
             }));
+        },
+        loadAlone(component) {
+            const load = component.el.getAttribute('x-init');
+            if (! load || ! component.snapshot?.memo) return;
+            component.snapshot.memo.lazyIsolated = true;
+            const retry = component.el.querySelector('[data-desk-retry]'); // desk-load.js: clears the notice and loads again
+            if (retry) retry.click();
+            else window.Alpine.evaluate(component.el, load);
         },
         showTileError(tile) {
             const body = tile.querySelector('.hc-tile-body');

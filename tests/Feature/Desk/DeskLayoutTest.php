@@ -17,16 +17,16 @@ function deskPanelIds(User $user): array
 }
 
 test('each role starts from its own layout, and a Super Admin from the General Manager one', function () {
-    expect(deskPanelIds(User::factory()->role('Team Member')->create()))->toBe(['needs', 'overdue', 'hr-attention', 'hr-news', 'hr-next-holiday', 'flow', 'tasks', 'coming', 'projects'])
+    expect(deskPanelIds(User::factory()->role('Team Member')->create()))->toBe(['hr-glance', 'needs', 'overdue', 'hr-attention', 'hr-news', 'hr-next-holiday', 'flow', 'tasks', 'coming', 'projects'])
         ->and(deskPanelIds(User::factory()->role('Super Admin')->create()))->toContain('glance', 'money', 'pipeline')
         /* hc-hr's order of role families: an administrator who is also a Team Member still starts from the leadership layout. */
         ->and(deskPanelIds(User::factory()->role('Super Admin')->create()->assignRole('Team Member')))->toContain('glance', 'money', 'pipeline')
         /* A department manager, so the deliverables panel is still offered (W-14, D-65). */
-        ->and(deskPanelIds(User::factory()->role('Financial')->create(['employee_id' => insertHrDepartmentManager()])))->toBe(['needs', 'overdue', 'hr-attention', 'hr-news', 'hr-next-holiday', 'flow', 'money', 'transfers', 'deliverables', 'duties', 'projects']);
+        ->and(deskPanelIds(User::factory()->role('Financial')->create(['employee_id' => insertHrDepartmentManager()])))->toBe(['hr-glance', 'needs', 'overdue', 'hr-attention', 'hr-news', 'hr-next-holiday', 'flow', 'money', 'transfers', 'deliverables', 'duties', 'projects']);
 });
 
 test('a role without a layout falls back to the Team Member one, minus what it may not see', function () {
-    expect(deskPanelIds(User::factory()->withoutEmployee()->create()))->toBe(['needs', 'overdue', 'hr-news']);
+    expect(deskPanelIds(User::factory()->withoutEmployee()->create()))->toBe(['hr-glance', 'needs', 'overdue', 'hr-news']);
 });
 
 test('a saved layout drops forbidden, unknown and repeated panels and fixes a bad size', function () {
@@ -169,6 +169,6 @@ test('each role starts with every HR card its layout names, and each of them dra
 })->with('desk roles');
 
 test('someone holding a Tracking role and an HR role starts from one Desk with both apps on it, hc-hr\'s cards first', function () {
-    expect(deskPanelIds(deskHrStaff('Team Member', 'employee')))->toBe(['hr-late', 'hr-decisions', 'needs', 'overdue', 'hr-attention', 'hr-my-leaves', 'hr-news', 'hr-next-holiday', 'flow', 'tasks', 'coming', 'projects'])
+    expect(deskPanelIds(deskHrStaff('Team Member', 'employee')))->toBe(['hr-glance', 'hr-late', 'hr-decisions', 'needs', 'overdue', 'hr-attention', 'hr-my-leaves', 'hr-news', 'hr-next-holiday', 'flow', 'tasks', 'coming', 'projects'])
         ->and(deskPanelIds(deskHrStaff('Managers', 'manager')))->toContain('myteam', 'hr-who-is-out', 'hr-team', 'hr-attention');
 });

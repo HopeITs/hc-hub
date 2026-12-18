@@ -314,18 +314,48 @@ test('the top bar carries no breadcrumb, as in hc-hr\'s header: the sidebar show
     expect($xpath->query('//*[@data-desk-top-bar]//nav[@data-top-where]'))->toHaveCount(0);
 });
 
-test('the help menu holds the tour, the guideline and the bug report behind one button', function () {
+test('the help menu holds the guideline and the bug report behind one button, and the tour as a row on a phone', function () {
     $html = $this->actingAs(User::factory()->role('Team Member')->create())->get(route('dashboard'))->assertOk()->getContent();
     $xpath = new DOMXPath(tap(new DOMDocument, fn (DOMDocument $document) => $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING)));
 
     $menu = $xpath->query('//*[@data-desk-top-bar]//*[@data-help-menu]')->item(0);
 
     expect($xpath->query('.//button[@data-help-trigger]', $menu)->item(0)->getAttribute('aria-haspopup'))->toBe('menu')
-        ->and($xpath->query('.//*[@role="menu"]//*[@data-test="tour-start-button"]', $menu))->toHaveCount(1)
+        ->and($xpath->query('.//*[@role="menu"]//*[@data-test="tour-start-menu-item"]', $menu))->toHaveCount(1)
         ->and($xpath->query('.//*[@role="menu"]//a[@data-guideline]', $menu))->toHaveCount(1)
         ->and($xpath->query('.//*[@role="menu"]//a[@data-report-bug]', $menu))->toHaveCount(1)
         // hc-hr's in-app feedback to the IT team, from any page (the page comes along as where it was sent from).
         ->and($xpath->query('.//*[@role="menu"]//a[@data-send-feedback]', $menu)->item(0)?->getAttribute('href'))->toBe(route('hr.feedback.index'));
+});
+
+test('the top bar stands in the order of hc-hr\'s header', function () {
+    $user = User::factory()->role('Team Member')->create();
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+    $bar = Str::betweenFirst($html, 'data-desk-top-bar', '</header>');
+
+    $places = array_map(fn (string $mark) => strpos($bar, $mark), [
+        'data-desk-ask',
+        'data-locale-toggle',
+        'data-help-trigger',
+        'data-test="tour-start-button"',
+        'data-testid="chat-header-button"',
+        'data-notification-bell',
+        'data-user-menu-trigger',
+    ]);
+    $inOrder = $places;
+    sort($inOrder);
+
+    expect($places)->not->toContain(false)->toBe($inOrder)
+        ->and($bar)->toMatch('/name="locale" value="ar"[^>]*>\s*AR\s*</');
+});
+
+test('the avatar in the top bar carries the presence dot of someone who is here now', function () {
+    $dot = 'data-presence="online"';
+    $bar = fn (User $user) => Str::betweenFirst($this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent(), 'data-desk-top-bar', '</header>');
+
+    // A system account is nobody's: no employee, no dot.
+    expect($bar(User::factory()->role('Team Member')->create()))->toContain($dot)
+        ->and($bar(User::factory()->role('Super Admin')->create(['employee_id' => null, 'is_system' => true])))->not->toContain($dot);
 });
 
 test('the risk register is no longer in the sidebar, and the risk library is only for the MEAL Manager slot holder', function () {
@@ -355,7 +385,20 @@ test('the sidebar folds each area into its heading, as hc-hr does, and keeps the
         ->assertDontSee('data-side-group-toggle="my-space"', false)
         ->assertSee('x-data="{ open: $store.hcNav.isOpen(', false)
         ->assertSee('data-side-link="projects.index"', false)
-        ->assertSee('x-bind:class="{ \'sidebar-rail\': rail() }"', false);
+        // The rail's look is a class on <html>, there before the first paint; set here by Alpine it came late and the labels flashed on a refresh.
+        ->assertDontSee("'sidebar-rail': rail()", false);
+});
+
+test('a refresh draws the sidebar as it was left: open groups and pinned pages are there before the scripts', function () {
+    $user = User::factory()->role('Super Admin')->create();
+    $user->forceFill(['nav_pins' => ['projects.index']])->save();
+
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+    $afterNav = Str::between($html, 'data-side-nav', 'data-side-scrim');
+
+    expect(substr_count($html, '<li class="group/item relative" data-side-pin-drawn>'))->toBe(1)
+        ->and($afterNav)->toContain("localStorage.getItem('hc-nav-groups')")
+        ->toContain("sessionStorage.getItem('hc-nav-scroll')");
 });
 
 test('settings is a button at the sidebar\'s foot that opens its pages in a menu, and only for someone who has any', function () {

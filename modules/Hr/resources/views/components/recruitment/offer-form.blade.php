@@ -8,7 +8,7 @@
 
 <form wire:submit="save" class="space-y-6">
     @error('offer')
-        <p role="alert" class="rounded-md border border-primary bg-primary/5 p-3 text-sm text-primary">{{ $message }}</p>
+        <p role="alert" class="rounded-md border border-primary bg-soft p-3 text-sm text-primary">{{ $message }}</p>
     @enderror
 
     @if ($prefilled)
