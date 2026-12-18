@@ -80,6 +80,11 @@ final class ValueMap
         'hdmi to type-c adapter' => 'charger-adapter', 'type-c to usb' => 'charger-adapter', 'adapter cable' => 'charger-adapter',
         '4g router' => 'router', 'fiber optic router' => 'router', 'poe switch' => 'switch',
         'audio record' => 'audio-recorder', 'external speaker' => 'speaker',
+        // decided by the developer on 2026-12-18 (I10); "Laptop Bag", "Cooling Pad", "Power Supply", "Power Bank" and
+        // "Battery" match their new categories by name
+        'printer & scanner' => 'printer', 'time attendance machine' => 'fingerprint-device', 'hard' => 'external-hard-drive',
+        '4g hotspot adapter' => 'router', 'vr camera' => 'camera-body', 'pointer' => 'presenter-pointer',
+        'roll-up screen' => 'projection-screen', 'roll up screen' => 'projection-screen', 'rollup screen' => 'projection-screen',
     ];
 
     /**
@@ -123,6 +128,8 @@ final class ValueMap
         'media' => [
             'body' => 'camera-body', 'camera body' => 'camera-body', 'camera' => 'camera-body', 'video camera' => 'camera-body', 'photo camera' => 'camera-body', 'كاميرا' => 'camera-body',
             'recorder' => 'audio-recorder', 'bag' => 'camera-bag', 'led' => 'light', 'lighting' => 'light',
+            // Communication "Type" words, decided by the developer on 2026-12-18 (I10)
+            'battery' => 'battery', 'card' => 'memory-card', 'filter' => 'lens-filter', 'card reader' => 'card-reader',
         ],
         'security' => [
             'camera' => 'security-camera', 'cam' => 'security-camera', 'ip camera' => 'security-camera', 'dome' => 'security-camera',
@@ -149,6 +156,8 @@ final class ValueMap
     private const array HolderWords = [
         'it store' => HolderType::Store, 'store' => HolderType::Store, 'المستودع' => HolderType::Store, 'مستودع' => HolderType::Store,
         'center' => HolderType::Center, 'centre' => HolderType::Center, 'المركز' => HolderType::Center,
+        // the row's center holds it: decided by the developer on 2026-12-18 (I10)
+        'office' => HolderType::Center, 'teachers' => HolderType::Center, 'team' => HolderType::Center, 'students' => HolderType::Center,
         'media team' => HolderType::Department,
     ];
 

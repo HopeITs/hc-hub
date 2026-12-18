@@ -16,11 +16,12 @@ use Modules\Inventory\Enums\TransferStatus;
 use Modules\Inventory\Models\Category;
 
 /*
-| The inventory enums and the seeded category list (I03, contracts §1 and §2).
+| The inventory enums and the seeded category list (I03, contracts §1 and §2;
+| ten categories added for the legacy sheet import, I10, 2026-12-18).
 */
 
 /**
- * The 39 slugs in seed order, by group.
+ * The 49 slugs in seed order, by group.
  *
  * @return array<string, list<string>>
  */
@@ -30,18 +31,21 @@ function expectedCategorySlugsByGroup(): array
         'it' => ['laptop', 'desktop-pc', 'all-in-one-pc', 'monitor', 'printer', 'scanner', 'projector', 'tablet', 'mobile-phone', 'ups', 'external-hard-drive', 'server'],
         'network' => ['router', 'switch', 'access-point', 'hub', 'modem', 'network-cabinet'],
         'security' => ['security-camera', 'dvr-nvr', 'fingerprint-device'],
-        'media' => ['camera-body', 'lens', 'light', 'microphone', 'audio-recorder', 'gimbal', 'tripod-stand', 'camera-bag', 'drone'],
-        'accessory' => ['keyboard', 'mouse', 'headset', 'webcam', 'speaker', 'charger-adapter', 'docking-station', 'flash-drive'],
+        'media' => ['camera-body', 'lens', 'light', 'microphone', 'audio-recorder', 'gimbal', 'tripod-stand', 'camera-bag', 'drone', 'projection-screen'],
+        'accessory' => [
+            'keyboard', 'mouse', 'headset', 'webcam', 'speaker', 'charger-adapter', 'docking-station', 'flash-drive',
+            'laptop-bag', 'cooling-pad', 'power-supply', 'presenter-pointer', 'power-bank', 'battery', 'memory-card', 'lens-filter', 'card-reader',
+        ],
         'other' => ['other'],
     ];
 }
 
-test('seeding writes the 39 categories in order with the right group counts and flags', function () {
+test('seeding writes the 49 categories in order with the right group counts and flags', function () {
     $this->seed(InventoryCategorySeeder::class);
 
     $expected = expectedCategorySlugsByGroup();
 
-    expect(DB::table('inventory_categories')->count())->toBe(39)
+    expect(DB::table('inventory_categories')->count())->toBe(49)
         ->and(DB::table('inventory_categories')->orderBy('sort')->pluck('slug')->all())->toBe(array_merge(...array_values($expected)));
 
     foreach ($expected as $group => $slugs) {
@@ -77,7 +81,7 @@ test('a re-run leaves a switched-off category off and never deletes a row outsid
 
     expect(DB::table('inventory_categories')->where('slug', 'laptop')->value('is_active'))->toBe(0)
         ->and(DB::table('inventory_categories')->where('id', $extra->id)->exists())->toBeTrue()
-        ->and(DB::table('inventory_categories')->count())->toBe(40);
+        ->and(DB::table('inventory_categories')->count())->toBe(50);
 });
 
 test('every case of every inventory enum has an english and an arabic label', function (string $enum) {

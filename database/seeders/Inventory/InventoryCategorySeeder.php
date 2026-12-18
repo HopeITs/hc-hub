@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Enums\CategoryGroup;
 
 /**
- * The 39 starting item categories (I03). Query builder only, so it is
+ * The 49 item categories: the 39 starting ones (I03) and the ten the legacy
+ * sheet needed (I10, decided by the developer on 2026-12-18), each appended
+ * to its group. Query builder only, so it is
  * idempotent and records no activity. It upserts on `slug`: names, group,
  * flags and `sort` follow this list, but `is_active` and `created_at` are
  * never touched, so a category someone switched off stays off, and a row not
@@ -94,6 +96,7 @@ class InventoryCategorySeeder extends Seeder
             ['tripod-stand', 'Tripod / Stand', 'حامل ثلاثي / ستاند', CategoryGroup::Media, false, false],
             ['camera-bag', 'Camera Bag', 'حقيبة كاميرا', CategoryGroup::Media, false, false],
             ['drone', 'Drone', 'طائرة مسيّرة (درون)', CategoryGroup::Media, true, false],
+            ['projection-screen', 'Projection Screen', 'شاشة عرض (رول أب)', CategoryGroup::Media, false, false],
 
             // accessory
             ['keyboard', 'Keyboard', 'لوحة مفاتيح', CategoryGroup::Accessory, false, false],
@@ -104,6 +107,15 @@ class InventoryCategorySeeder extends Seeder
             ['charger-adapter', 'Charger / Adapter', 'شاحن / محوّل', CategoryGroup::Accessory, false, false],
             ['docking-station', 'Docking Station', 'قاعدة توصيل (Docking Station)', CategoryGroup::Accessory, false, false],
             ['flash-drive', 'Flash Drive', 'ذاكرة فلاش (USB)', CategoryGroup::Accessory, false, false],
+            ['laptop-bag', 'Laptop Bag', 'حقيبة حاسوب محمول', CategoryGroup::Accessory, false, false],
+            ['cooling-pad', 'Cooling Pad', 'قاعدة تبريد', CategoryGroup::Accessory, false, false],
+            ['power-supply', 'Power Supply', 'مزوّد طاقة', CategoryGroup::Accessory, false, false],
+            ['presenter-pointer', 'Presenter Pointer', 'مؤشّر عرض', CategoryGroup::Accessory, false, false],
+            ['power-bank', 'Power Bank', 'بطارية محمولة (باور بانك)', CategoryGroup::Accessory, false, false],
+            ['battery', 'Battery', 'بطارية', CategoryGroup::Accessory, false, false],
+            ['memory-card', 'Memory Card', 'بطاقة ذاكرة', CategoryGroup::Accessory, false, false],
+            ['lens-filter', 'Lens Filter', 'فلتر عدسة', CategoryGroup::Accessory, false, false],
+            ['card-reader', 'Card Reader', 'قارئ بطاقات', CategoryGroup::Accessory, false, false],
 
             // other
             ['other', 'Other', 'أخرى', CategoryGroup::Other, false, false],

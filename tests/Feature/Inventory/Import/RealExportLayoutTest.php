@@ -19,8 +19,10 @@ use Modules\Inventory\Support\Import\CsvReader;
 | row is a phone line (the SIM import's), a serial the spreadsheet rounded or
 | an earlier city tab already listed waits for review, a "0" serial or a "-"
 | user means none, a date cell holding text keeps its text as a note, and a
-| media row whose type is no category word takes its group's. Header names
-| are the real ones; every value is invented.
+| media row whose type is no category word takes its group's. The value
+| decisions of 2026-12-18 map the listed item, type and holder words; other
+| words still wait for review. Header names are the real ones; every value is
+| invented.
 */
 
 function realLayoutCsv(string $content): string
@@ -103,4 +105,73 @@ test('the Communication layout: Item is the model, Type the category, Group its 
         ->and([$light->brand, $light->model])->toBe(['Godox', 'Softbox 60'])
         ->and($light->city->name_en)->toBe('Aleppo')
         ->and($light->status)->toBe(AssetStatus::InStock);
+});
+
+/**
+ * @return array<string, string> serial => category slug
+ */
+function realLayoutCategories(): array
+{
+    return Asset::query()->with('category')->whereNotNull('serial_number')->get()
+        ->mapWithKeys(fn (Asset $asset): array => [$asset->serial_number => $asset->category->slug])->all();
+}
+
+test('the decided item and holder words: categories, the center as holder, the rest still reviewed', function () {
+    $file = "i,Center,User,Item,S.N,Status\n"
+        ."1,Alpha Center,,Printer & scanner,DEC0001,Not Used\n"
+        ."2,Alpha Center,,Time Attendance Machine,DEC0002,Not Used\n"
+        ."3,Alpha Center,,Hard,DEC0003,Not Used\n"
+        ."4,Alpha Center,,4G hotspot adapter,DEC0004,Not Used\n"
+        ."5,Alpha Center,,VR Camera,DEC0005,Not Used\n"
+        ."6,Alpha Center,,Laptop Bag,DEC0006,Not Used\n"
+        ."7,Alpha Center,,Cooling Pad,DEC0007,Not Used\n"
+        ."8,Alpha Center,,Power supply,DEC0008,Not Used\n"
+        ."9,Alpha Center,,Pointer,DEC0009,Not Used\n"
+        ."10,Alpha Center,,Power Bank,DEC0010,Not Used\n"
+        ."11,Alpha Center,,Roll-Up Screen,DEC0011,Not Used\n"
+        ."12,Alpha Center,Office,Laptop,DEC0012,In Use\n"
+        ."13,Alpha Center,Teachers,Laptop,DEC0013,In Use\n"
+        ."14,Alpha Center,TEAM,Laptop,DEC0014,In Use\n"
+        ."15,Alpha Center,Students,Laptop,DEC0015,In Use\n"
+        ."16,Alpha Center,,Money Counter,DEC0016,Not Used\n"
+        ."17,Alpha Center,,Laptop,DEC0001,Not Used\n";
+
+    $report = app(AssetImporter::class)->run('Aleppo', realLayoutCsv($file), $this->actor, dryRun: false);
+    $center = Center::query()->where('name_en', 'Alpha Center')->sole();
+    $heldByCenter = Asset::query()->with('openCustody')->whereIn('serial_number', ['DEC0012', 'DEC0013', 'DEC0014', 'DEC0015'])->get();
+
+    expect(realLayoutCategories())->toBe([
+        'DEC0001' => 'printer', 'DEC0002' => 'fingerprint-device', 'DEC0003' => 'external-hard-drive', 'DEC0004' => 'router',
+        'DEC0005' => 'camera-body', 'DEC0006' => 'laptop-bag', 'DEC0007' => 'cooling-pad', 'DEC0008' => 'power-supply',
+        'DEC0009' => 'presenter-pointer', 'DEC0010' => 'power-bank', 'DEC0011' => 'projection-screen',
+        'DEC0012' => 'laptop', 'DEC0013' => 'laptop', 'DEC0014' => 'laptop', 'DEC0015' => 'laptop',
+    ])
+        ->and($report->created)->toBe(15)
+        ->and($report->unmatchedHolders)->toBe(0)
+        ->and($report->custodies)->toBe(['center' => 4])
+        ->and($report->needsReview)->toBe(2)
+        ->and($report->unmapped)->toBe(['Item' => ['Money Counter' => 1]])
+        ->and($report->problems)->toContain(['row' => 18, 'column' => 'S.N', 'reason' => AssetImportReport::Reasons['duplicate_serial']])
+        ->and(Asset::query()->where('serial_number', 'DEC0001')->sole()->legacy_row)->toBe(2);
+
+    foreach ($heldByCenter as $asset) {
+        expect($asset->status)->toBe(AssetStatus::InUse)
+            ->and($asset->holder_label)->toBeNull()
+            ->and($asset->openCustody->center_id)->toBe($center->id);
+    }
+});
+
+test('the decided Communication type words become their media accessories', function () {
+    $file = "F,Item,Type,Group,BRAND,City,Project,USER,Status,Notes,Entry Date,S.N\n"
+        ."1,NP-F970,Battery,Camera,Sony,Aleppo,,,,,,COM0101\n"
+        ."2,Extreme 64GB,Card,Camera,SanDisk,Aleppo,,,,,,COM0102\n"
+        ."3,UV 77mm,Filter,Camera,Hoya,Aleppo,,,,,,COM0103\n"
+        ."4,Dual Slot,Card Reader,Camera,Lexar,Aleppo,,,,,,COM0104\n";
+
+    $report = app(AssetImporter::class)->run('Communication', realLayoutCsv($file), $this->actor, dryRun: false);
+
+    expect($report->needsReview)->toBe(0)
+        ->and(realLayoutCategories())->toBe([
+            'COM0101' => 'battery', 'COM0102' => 'memory-card', 'COM0103' => 'lens-filter', 'COM0104' => 'card-reader',
+        ]);
 });
