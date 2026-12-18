@@ -70,6 +70,9 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
     #[Url(except: false)]
     public bool $retired = false;
 
+    /** The rows ticked for "Add to transfer"; never trusted, the transfers page checks them again. @var list<int|string> */
+    public array $selected = [];
+
     public function mount(): void
     {
         Gate::authorize('viewAny', Asset::class);
@@ -81,6 +84,7 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
     {
         if (in_array($property, self::FILTERS, true)) {
             $this->normaliseFilters();
+            $this->selected = [];
             $this->resetPage();
         }
     }
@@ -191,6 +195,37 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
         return app(AssetAccess::class)->cityIds(Auth::user(), 'inventory.manage');
     }
 
+    /**
+     * The cities where the user may transfer assets out (a checkbox shows there); null means every city.
+     * Read once, like manageCities.
+     *
+     * @return list<int>|null
+     */
+    #[Computed]
+    public function transferCities(): ?array
+    {
+        return app(AssetAccess::class)->cityIds(Auth::user(), 'inventory.transfer');
+    }
+
+    /**
+     * Take the ticked rows to the transfers page, which opens "Add to transfer"
+     * for them after checking every id again.
+     */
+    public function addToTransfer(): void
+    {
+        Gate::authorize('viewAny', Asset::class);
+
+        $this->validate(['selected' => ['array', 'max:200'], 'selected.*' => ['integer', 'min:1']]);
+
+        $ids = array_values(array_unique(array_map(intval(...), $this->selected)));
+
+        if ($ids === []) {
+            return;
+        }
+
+        $this->redirectRoute('inventory.transfers.index', ['add' => implode(',', $ids)], navigate: true);
+    }
+
     public function exportCsv(): StreamedResponse
     {
         Gate::authorize('viewAny', Asset::class);
@@ -276,6 +311,9 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
             'category:id,name_en,name_ar',
             'city:id,name_en,name_ar',
             'center:id,name_en,name_ar',
+            'inTransitItem:id,asset_id,transfer_id',
+            'inTransitItem.transfer:id,to_city_id',
+            'inTransitItem.transfer.toCity:id,name_en,name_ar',
             'employee:'.implode(',', Employee::NameColumns),
             ...AssetHolder::HolderRelations,
         ];
@@ -421,10 +459,13 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
 
     <x-slot:actions>
         <x-button variant="outline" icon="arrow-down-tray" wire:click="exportCsv" target="exportCsv" data-test="export-assets">{{ __('inventory.assets.export') }}</x-button>
+        @if ($selected !== [])
+            <x-button variant="primary" icon="arrow-right-circle" wire:click="addToTransfer" data-test="add-to-transfer">{{ __('inventory.transfers.add_to_transfer') }} ({{ count($selected) }})</x-button>
+        @endif
         @can('create', Asset::class)
             <x-button variant="primary" icon="plus" :href="route('inventory.assets.create')" wire:navigate data-test="create-asset" data-quick-create>{{ __('inventory.assets.add') }}</x-button>
         @endcan
     </x-slot:actions>
 
-    @include('inventory::pages.assets._index-table', ['assets' => $assets, 'hasFilters' => $hasFilters, 'manageCities' => $this->manageCities])
+    @include('inventory::pages.assets._index-table', ['assets' => $assets, 'hasFilters' => $hasFilters, 'manageCities' => $this->manageCities, 'transferCities' => $this->transferCities])
 </x-desk.register>

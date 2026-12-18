@@ -1009,6 +1009,17 @@ return [
             'custody_acknowledged' => ':actor confirmed receiving the asset “:subject”',
             'returned' => ':actor took back the asset “:subject”',
             'condition_reported' => ':actor reported the asset “:subject” as :to',
+            'transferred' => ':actor moved the asset “:subject” from :from to :to',
+            'missing_in_transfer' => ':actor marked the asset “:subject” as missing: it did not arrive with the transfer :name',
+        ],
+        'inventory_transfer' => [
+            'created' => ':actor started the transfer “:subject”',
+            'items_added' => ':actor added :name to the transfer “:subject”',
+            'item_removed' => ':actor removed :name from the transfer “:subject”',
+            'sent' => ':actor sent the transfer “:subject” to your city',
+            'item_received' => ':actor received :name on the transfer “:subject”',
+            'closed' => ':actor closed the transfer “:subject”: :note',
+            'cancelled' => ':actor cancelled the transfer “:subject”',
         ],
         'inventory_sim_line' => [
             'created' => ':actor registered the SIM line “:subject”',

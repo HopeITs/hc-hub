@@ -25,6 +25,7 @@ use Modules\Inventory\Models\Asset as InventoryAsset;
 use Modules\Inventory\Models\License as InventoryLicense;
 use Modules\Inventory\Models\SimLine as InventorySimLine;
 use Modules\Inventory\Models\SimPlan as InventorySimPlan;
+use Modules\Inventory\Models\Transfer as InventoryTransfer;
 use Modules\MediaRequests\Models\MediaAssistantLesson;
 use Modules\MediaRequests\Models\MediaAssistantLog;
 use Modules\MediaRequests\Models\MediaPackFile;
@@ -62,6 +63,7 @@ test('the morph map registers exactly the target sources, task sources, media ow
         'inventory_sim_plan' => InventorySimPlan::class,
         'inventory_sim_line' => InventorySimLine::class,
         'inventory_license' => InventoryLicense::class,
+        'inventory_transfer' => InventoryTransfer::class,
         // HR file owners (HrServiceProvider::registerFileOwners), for the encrypted copies.
         'contract_amendment' => ContractAmendment::class,
         'attendance_month' => AttendanceMonth::class,

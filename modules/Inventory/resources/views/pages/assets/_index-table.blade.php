@@ -1,12 +1,14 @@
 {{--
     The asset register's table. Included by ⚡index.blade.php; reads $assets
-    (the paginator), $hasFilters and $manageCities (the cities the user manages, null = all).
+    (the paginator), $hasFilters and $manageCities (the cities the user manages, null = all) and $transferCities (where they may transfer, null = all, [] = nowhere).
     The eye opens the show page; the pencil, first for managers, is the edit link.
 --}}
 @php
     $muted = 'text-secondary-medium dark:text-ink-muted';
     // Shown only while the rows are stacked (phones), where the table head is hidden.
     $stackedLabel = '@3xl:hidden me-1 text-xs '.$muted;
+    // The select column is for users who may transfer somewhere; each row's box only where that row can go.
+    $canSelect = $transferCities === null || $transferCities !== [];
 @endphp
 
 @if ($assets->isEmpty())
@@ -22,6 +24,9 @@
 @else
     <x-ui.data-table loading-target="search,city,center,program,group,category,status,holder,retired,gotoPage,nextPage,previousPage,clearFilters" :caption="__('inventory.assets.title')">
         <x-slot:head>
+            @if ($canSelect)
+                <th><span class="sr-only">{{ __('inventory.transfers.bulk.select_label') }}</span></th>
+            @endif
             <th>{{ __('inventory.assets.columns.tag') }}</th>
             <th>{{ __('inventory.assets.columns.category') }}</th>
             <th>{{ __('inventory.assets.columns.brand_model') }}</th>
@@ -39,6 +44,13 @@
                 $brandModel = trim($asset->brand.' '.$asset->model);
             @endphp
             <tr wire:key="asset-{{ $asset->id }}" data-asset="{{ $asset->id }}">
+                @if ($canSelect)
+                    <td>
+                        @if ($asset->status === \Modules\Inventory\Enums\AssetStatus::InStock && $asset->inTransitItem === null && ($transferCities === null || in_array($asset->city_id, $transferCities, true)))
+                            <flux:checkbox wire:model.live="selected" value="{{ $asset->id }}" :aria-label="__('inventory.transfers.bulk.select_row', ['tag' => $asset->asset_tag])" data-test="select-asset-{{ $asset->id }}" />
+                        @endif
+                    </td>
+                @endif
                 <td><span class="inline-block whitespace-nowrap font-semibold" dir="ltr">{{ $asset->asset_tag }}</span></td>
                 <td dir="auto">{{ $asset->category->name }}</td>
                 <td @class(['@max-3xl:hidden' => $brandModel === ''])>
@@ -55,7 +67,10 @@
                         <span class="{{ $muted }}">—</span>
                     @endif
                 </td>
-                <td><x-inventory::status-badge :status="$asset->status" /></td>
+                <td>
+                    <x-inventory::status-badge :status="$asset->status" />
+                    <x-inventory::in-transit-badge :item="$asset->inTransitItem" class="mt-1" />
+                </td>
                 <td dir="auto" @class(['@max-3xl:hidden' => $holderName === ''])>
                     @if ($holderName !== '')
                         <span class="{{ $stackedLabel }}">{{ __('inventory.assets.columns.holder') }}</span>

@@ -19,6 +19,7 @@ use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Models\License;
 use Modules\Inventory\Models\SimLine;
 use Modules\Inventory\Models\SimPlan;
+use Modules\Inventory\Models\Transfer;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
 
@@ -75,6 +76,7 @@ class InventoryServiceProvider extends ServiceProvider
             'inventory_sim_plan' => SimPlan::class,
             'inventory_sim_line' => SimLine::class,
             'inventory_license' => License::class,
+            'inventory_transfer' => Transfer::class,
         ]);
     }
 

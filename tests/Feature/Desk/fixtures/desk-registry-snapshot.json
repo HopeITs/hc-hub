@@ -689,6 +689,14 @@
             "module": null
         },
         {
+            "route": "inventory.transfers.index",
+            "label": "Transfers",
+            "icon": "grid",
+            "hero": "nav-arrow-left-right",
+            "group": "workspace",
+            "module": null
+        },
+        {
             "route": "inventory.sims.index",
             "label": "SIM lines",
             "icon": "grid",
@@ -1696,6 +1704,12 @@
             "icon": "grid"
         },
         "g-inventory-assets": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-inventory-transfers": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -21679,6 +21693,14 @@
                             "module": null
                         },
                         {
+                            "route": "inventory.transfers.index",
+                            "label": "Transfers",
+                            "icon": "grid",
+                            "hero": "nav-arrow-left-right",
+                            "group": "workspace",
+                            "module": null
+                        },
+                        {
                             "route": "inventory.sims.index",
                             "label": "SIM lines",
                             "icon": "grid",
@@ -22676,6 +22698,14 @@
                     "module": null
                 },
                 {
+                    "route": "inventory.transfers.index",
+                    "label": "Transfers",
+                    "icon": "grid",
+                    "hero": "nav-arrow-left-right",
+                    "group": "workspace",
+                    "module": null
+                },
+                {
                     "route": "inventory.sims.index",
                     "label": "SIM lines",
                     "icon": "grid",
@@ -22775,6 +22805,7 @@
                 "media-requests.stats",
                 "inventory.overview",
                 "inventory.assets.index",
+                "inventory.transfers.index",
                 "inventory.sims.index",
                 "inventory.licenses.index"
             ],
@@ -24247,6 +24278,15 @@
                         "register": "inventory.assets.index",
                         "kind": "page"
                     },
+                    "g-inventory-transfers": {
+                        "id": "g-inventory-transfers",
+                        "title": "Transfers",
+                        "description": "A button that opens Transfers.",
+                        "icon": "nav-arrow-left-right",
+                        "size": "S",
+                        "register": "inventory.transfers.index",
+                        "kind": "page"
+                    },
                     "g-inventory-sims": {
                         "id": "g-inventory-sims",
                         "title": "SIM lines",
@@ -24561,6 +24601,7 @@
                     "media-requests.stats": "g-media-requests-stats",
                     "inventory.overview": "g-inventory-overview",
                     "inventory.assets.index": "g-inventory-assets",
+                    "inventory.transfers.index": "g-inventory-transfers",
                     "inventory.sims.index": "g-inventory-sims",
                     "inventory.licenses.index": "g-inventory-licenses"
                 },
@@ -25927,6 +25968,15 @@
                     "icon": "nav-layers",
                     "route": "inventory.assets.index",
                     "href": "{APP_URL}/inventory/assets"
+                },
+                "g-inventory-transfers": {
+                    "id": "g-inventory-transfers",
+                    "key": "inventory-transfers",
+                    "kind": "page",
+                    "label": "Transfers",
+                    "icon": "nav-arrow-left-right",
+                    "route": "inventory.transfers.index",
+                    "href": "{APP_URL}/inventory/transfers"
                 },
                 "g-inventory-sims": {
                     "id": "g-inventory-sims",

@@ -108,4 +108,124 @@ final class InvalidAssetState extends DomainException
     {
         return new self(__('inventory.errors.status_change_not_allowed', ['from' => $from->label(), 'to' => $to->label()]));
     }
+
+    /**
+     * A transfer needs at least one asset.
+     */
+    public static function transferNoAssets(): self
+    {
+        return new self(__('inventory.errors.transfer_no_assets'));
+    }
+
+    /**
+     * One of the chosen assets does not exist.
+     */
+    public static function transferUnknownAsset(): self
+    {
+        return new self(__('inventory.errors.transfer_unknown_asset'));
+    }
+
+    /**
+     * The asset is not in the source city (or center) of the transfer.
+     */
+    public static function transferAssetOutsideSource(string $tag): self
+    {
+        return new self(__('inventory.errors.transfer_asset_outside_source', ['tag' => $tag]));
+    }
+
+    /**
+     * Only an asset in stock goes on a transfer (§6.3).
+     */
+    public static function transferAssetNotInStock(string $tag): self
+    {
+        return new self(__('inventory.errors.transfer_asset_not_in_stock', ['tag' => $tag]));
+    }
+
+    /**
+     * The asset has an open custody.
+     */
+    public static function transferAssetHandedOver(string $tag): self
+    {
+        return new self(__('inventory.errors.transfer_asset_handed_over', ['tag' => $tag]));
+    }
+
+    /**
+     * The asset is already on a draft or an in-transit transfer.
+     */
+    public static function transferAssetOnTransfer(string $tag): self
+    {
+        return new self(__('inventory.errors.transfer_asset_on_transfer', ['tag' => $tag]));
+    }
+
+    /**
+     * The asset changed while the draft waited, so it can no longer be sent.
+     */
+    public static function transferAssetNotSendable(string $tag): self
+    {
+        return new self(__('inventory.errors.transfer_asset_not_sendable', ['tag' => $tag]));
+    }
+
+    /**
+     * The destination city does not exist.
+     */
+    public static function transferDestinationUnknown(): self
+    {
+        return new self(__('inventory.errors.transfer_destination_unknown'));
+    }
+
+    /**
+     * The destination center is not active.
+     */
+    public static function transferCenterInactive(): self
+    {
+        return new self(__('inventory.errors.transfer_center_inactive'));
+    }
+
+    /**
+     * Source and destination are the same place.
+     */
+    public static function transferSamePlace(): self
+    {
+        return new self(__('inventory.errors.transfer_same_place'));
+    }
+
+    /**
+     * Only a draft is edited, sent or cancelled.
+     */
+    public static function transferNotDraft(): self
+    {
+        return new self(__('inventory.errors.transfer_not_draft'));
+    }
+
+    /**
+     * Only an in-transit transfer is received or closed.
+     */
+    public static function transferNotInTransit(): self
+    {
+        return new self(__('inventory.errors.transfer_not_in_transit'));
+    }
+
+    /**
+     * A draft without assets is not sent.
+     */
+    public static function transferEmpty(): self
+    {
+        return new self(__('inventory.errors.transfer_empty'));
+    }
+
+    /**
+     * The asset is not an item of this transfer.
+     */
+    public static function transferItemMissing(): self
+    {
+        return new self(__('inventory.errors.transfer_item_missing'));
+    }
+
+    /**
+     * Closing a transfer needs a note.
+     */
+    public static function transferCloseNoteRequired(): self
+    {
+        return new self(__('inventory.errors.transfer_close_note_required'));
+    }
 }

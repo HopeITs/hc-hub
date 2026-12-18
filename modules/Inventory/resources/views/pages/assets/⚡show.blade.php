@@ -404,7 +404,7 @@ new #[Layout('layouts::desk'), Title('inventory.assets.show.title')] class exten
     #[Computed]
     public function record(): Asset
     {
-        return $this->loadRecord(['category:id,name_en,name_ar,has_specs', 'city:id,name_en,name_ar', 'center:id,name_en,name_ar', 'employee:'.implode(',', Employee::NameColumns), 'openCustody', 'openCustody.center:id,name_en,name_ar']);
+        return $this->loadRecord(['category:id,name_en,name_ar,has_specs', 'city:id,name_en,name_ar', 'center:id,name_en,name_ar', 'employee:'.implode(',', Employee::NameColumns), 'openCustody', 'openCustody.center:id,name_en,name_ar', 'inTransitItem.transfer.toCity:id,name_en,name_ar']);
     }
 
     /**
@@ -577,11 +577,12 @@ new #[Layout('layouts::desk'), Title('inventory.assets.show.title')] class exten
     /* Each custody entry needs its ability and the asset's state; nothing is offered for a sold or disposed asset. */
     $user = auth()->user();
     $openCustody = $record->openCustody;
-    $canAssign = $openCustody === null && $record->status->isAssignable() && ! $record->isInTransit() && $user->can('assign', $record);
+    $canAssign = $openCustody === null && $record->status->isAssignable() && $record->inTransitItem === null && $user->can('assign', $record);
     $canReturn = $openCustody !== null && $user->can('return', $record);
     $reportTargets = $this->reportTargets;
     $problemTarget = collect($reportTargets)->first(fn (AssetStatus $target): bool => $target !== AssetStatus::InStock);
     $canRestore = in_array(AssetStatus::InStock, $reportTargets, true);
+    $canTransfer = $record->status === AssetStatus::InStock && $record->inTransitItem === null && $user->can('transfer', $record);
 @endphp
 
 <section class="@container/show flex flex-col gap-5" data-asset-show>
@@ -596,6 +597,7 @@ new #[Layout('layouts::desk'), Title('inventory.assets.show.title')] class exten
     >
         <x-slot:badge>
             <x-inventory::status-badge :status="$record->status" />
+            <x-inventory::in-transit-badge :item="$record->inTransitItem" />
         </x-slot:badge>
 
         <x-slot:meta>
@@ -611,9 +613,12 @@ new #[Layout('layouts::desk'), Title('inventory.assets.show.title')] class exten
             @endcan
         </x-slot:actions>
 
-        {{-- I12 (transfer) and I13 (dispose) add their <flux:menu.item> entries to this menu, destructive ones in <x-slot:menuDanger>. --}}
-        @if ($canAssign || $canReturn || $problemTarget !== null || $canRestore)
+        {{-- I13 (dispose) adds its <flux:menu.item> entries to this menu, destructive ones in <x-slot:menuDanger>. --}}
+        @if ($canAssign || $canReturn || $problemTarget !== null || $canRestore || $canTransfer)
             <x-slot:menu>
+                @if ($canTransfer)
+                    <flux:menu.item icon="arrow-right-circle" :href="route('inventory.transfers.index', ['add' => $record->id])" wire:navigate data-test="add-to-transfer">{{ __('inventory.transfers.add_to_transfer') }}</flux:menu.item>
+                @endif
                 @if ($canAssign)
                     <flux:menu.item icon="arrow-up-tray" wire:click="openAssign" data-test="assign-asset">{{ __('inventory.custody.menu.assign') }}</flux:menu.item>
                 @endif

@@ -1009,6 +1009,17 @@ return [
             'custody_acknowledged' => 'أكّد :actor استلام الأصل «:subject»',
             'returned' => 'استرجع :actor الأصل «:subject»',
             'condition_reported' => 'أبلغ :actor أن حالة الأصل «:subject» صارت :to',
+            'transferred' => 'نقل :actor الأصل «:subject» من :from إلى :to',
+            'missing_in_transfer' => 'عدّ :actor الأصل «:subject» مفقوداً: لم يصل مع النقل :name',
+        ],
+        'inventory_transfer' => [
+            'created' => 'بدأ :actor النقل «:subject»',
+            'items_added' => 'أضاف :actor :name إلى النقل «:subject»',
+            'item_removed' => 'حذف :actor :name من النقل «:subject»',
+            'sent' => 'أرسل :actor النقل «:subject» إلى مدينتك',
+            'item_received' => 'استلم :actor :name في النقل «:subject»',
+            'closed' => 'أغلق :actor النقل «:subject»: :note',
+            'cancelled' => 'ألغى :actor النقل «:subject»',
         ],
         'inventory_sim_line' => [
             'created' => 'سجّل :actor خط الاتصال «:subject»',

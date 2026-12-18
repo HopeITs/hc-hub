@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
@@ -35,6 +36,7 @@ use Modules\Hr\Models\Employee;
 use Modules\Inventory\Enums\AssetCondition;
 use Modules\Inventory\Enums\AssetStatus;
 use Modules\Inventory\Enums\HolderType;
+use Modules\Inventory\Enums\TransferStatus;
 use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Support\AssetAccess;
 
@@ -323,13 +325,65 @@ class Asset extends Model implements TracksActivity
     }
 
     /**
+     * Every line this asset has had on a transfer, waiting or received.
+     *
+     * @return HasMany<TransferItem, $this>
+     */
+    public function transferItems(): HasMany
+    {
+        return $this->hasMany(TransferItem::class);
+    }
+
+    /**
+     * The item not yet received on a transfer that is in transit (at most
+     * one): the line behind the "in transit to …" badge. Eager-loadable.
+     *
+     * @return HasOne<TransferItem, $this>
+     */
+    public function inTransitItem(): HasOne
+    {
+        return $this->hasOne(TransferItem::class)
+            ->whereNull('inventory_transfer_items.received_at')
+            ->whereIn('inventory_transfer_items.transfer_id', fn ($query) => $query
+                ->select('id')->from('inventory_transfers')->where('status', TransferStatus::InTransit->value));
+    }
+
+    /**
      * Whether the asset is on a transfer that is in transit (contracts §6.4),
-     * the one definition AssignAsset and ReturnAsset refuse on. Always false
-     * until transfers exist: I12 fills the body from `inventory_transfer_items`.
+     * the one definition AssignAsset and ReturnAsset refuse on: an item not
+     * yet received on an in-transit transfer. A draft does not count.
      */
     public function isInTransit(): bool
     {
-        return false;
+        return $this->inTransitItem()->exists();
+    }
+
+    /**
+     * Whether the asset is on a transfer that is still open: a draft, or in
+     * transit with the item not yet received. For I13 (disposal) and I14
+     * (audit), which must not act on an asset that is about to move.
+     */
+    public function isOnOpenTransfer(): bool
+    {
+        return static::query()->onOpenTransfer()->whereKey($this->getKey())->exists();
+    }
+
+    /**
+     * The assets on an open transfer (a draft, or in transit and not yet received).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onOpenTransfer(Builder $query): void
+    {
+        $query->whereExists(fn ($items) => $items
+            ->select(DB::raw(1))
+            ->from('inventory_transfer_items')
+            ->whereColumn('inventory_transfer_items.asset_id', $query->qualifyColumn('id'))
+            ->whereNull('inventory_transfer_items.received_at')
+            ->whereIn('inventory_transfer_items.transfer_id', fn ($transfers) => $transfers
+                ->select('id')->from('inventory_transfers')
+                ->whereIn('status', [TransferStatus::Draft->value, TransferStatus::InTransit->value])));
     }
 
     /**
