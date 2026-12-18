@@ -42,7 +42,7 @@ use Modules\Inventory\Support\AssetAccess;
  */
 final class ChecklistEquipment implements EquipmentRegister
 {
-    public function __construct(private readonly AssetAccess $access) {}
+    public function __construct(private readonly AssetAccess $access, private readonly EmployeeEquipment $equipment) {}
 
     /**
      * {@inheritDoc}
@@ -158,6 +158,14 @@ final class ChecklistEquipment implements EquipmentRegister
         } catch (AuthorizationException) {
             throw InvalidAssetState::takeBackNeedsInventoryRight();
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function stillHeldBy(int $employeeId): array
+    {
+        return $this->equipment->stillHeld($employeeId);
     }
 
     /**

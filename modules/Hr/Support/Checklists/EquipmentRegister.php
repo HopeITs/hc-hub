@@ -68,4 +68,13 @@ interface EquipmentRegister
      * @throws DomainException with a translated message when the register refuses
      */
     public function takeBack(Checklist $checklist): void;
+
+    /**
+     * What the register says the employee still holds: one entry per device,
+     * the tag and a short label (category, brand, model), ordered by tag.
+     * Empty when nothing. Not filtered by who asks: HR must know what to chase.
+     *
+     * @return list<array{tag: string, label: string}>
+     */
+    public function stillHeldBy(int $employeeId): array;
 }

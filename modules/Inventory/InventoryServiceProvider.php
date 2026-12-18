@@ -18,6 +18,7 @@ use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
 use Modules\Inventory\Support\Hr\ChecklistEquipment;
+use Modules\Inventory\Support\Hr\EmployeeEquipmentTab;
 use Modules\Inventory\Support\Inbox\InventorySubjectLinks;
 
 /**
@@ -91,6 +92,7 @@ class InventoryServiceProvider extends ServiceProvider
 
         $modules->addDestinations(InventoryDestinations::class);
         $modules->addSubjectLinks(InventorySubjectLinks::class);
+        $modules->addEmployeeTabs(EmployeeEquipmentTab::class);
     }
 
     /**

@@ -19,6 +19,7 @@ use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\Employee;
 use Modules\Hr\Models\EmployeeEntitlement;
 use Modules\Hr\Models\OffboardingJourney;
+use Modules\Hr\Support\Checklists\EquipmentRegister;
 use Modules\Hr\Support\Entitlements\Entitlements;
 use Modules\Hr\Support\Recruitment\ActivityLogger;
 
@@ -391,21 +392,26 @@ class OffboardingJourneys
             ]);
         }
 
-        // 1. Equipment: every delivered item has a received return.
+        // 1. Equipment: every delivered item has a received return, and the
+        // equipment register (when one is bound) lists nothing in the person's name.
         $outstanding = Checklist::query()
             ->where('employee_id', $employee->id)
             ->where('delivered_status', 'delivered')
             ->where(fn (Builder $q) => $q->whereNull('returned_status')->orWhere('returned_status', '!=', 'received'))
             ->get(['id', 'returned_status']);
         $unrequested = $outstanding->whereNull('returned_status')->count();
+        $register = app()->bound(EquipmentRegister::class) ? app(EquipmentRegister::class) : null;
+        $held = $register?->stillHeldBy($employee->id) ?? [];
 
         $steps[] = $this->step('equipment', match (true) {
-            $outstanding->isEmpty() => self::STATE_DONE,
+            $outstanding->isEmpty() && $held === [] => self::STATE_DONE,
+            $outstanding->isEmpty() => self::STATE_TODO,
             $unrequested > 0 => self::STATE_TODO,
             default => self::STATE_WAITING,
         }, $outstanding->isNotEmpty() && $unrequested === 0 ? 'receiver' : 'hr', due: $endsOn, late: $this->isPast($endsOn, $today), data: [
             'outstanding' => $outstanding->count(),
             'unrequested' => $unrequested,
+            'held' => $held,
         ]);
 
         // 2. Contract ended.
