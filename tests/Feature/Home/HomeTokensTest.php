@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Blade;
  */
 function homeAliasTokens(): array
 {
-    return ['ink-2', 'ink-3', 'card', 'line-soft', 'hover', 'soft', 'base', 'surface', 'on-ink', 'backdrop'];
+    return ['ink-2', 'ink-3', 'card', 'line-soft', 'hover', 'soft', 'shell', 'surface', 'on-ink', 'backdrop'];
 }
 
 it('defines every token home.css reads, in light and in dark', function () {

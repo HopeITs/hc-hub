@@ -417,7 +417,7 @@
     .dk-tabs { position: relative; }
     .dk-tabs-strip .dk-tab-desk { display: none; }
     .dk-tabs-bar { display: none; }
-    html.dk-tab-active .dk-tabs.dk-tabs-on { position: fixed; z-index: 25; inset-block: var(--top-h) 0; inset-inline: var(--side-w) 0; margin: 0; padding: var(--ws-pad); background: color-mix(in srgb, var(--color-base) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    html.dk-tab-active .dk-tabs.dk-tabs-on { position: fixed; z-index: 25; inset-block: var(--top-h) 0; inset-inline: var(--side-w) 0; margin: 0; padding: var(--ws-pad); background: color-mix(in srgb, var(--color-shell) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
     html.dk-tab-active .dk-tabs-bar { display: flex; align-items: center; gap: 8px; height: var(--tabs-h); padding: 6px 8px; border: 1px solid var(--color-line-soft); border-block-end-color: var(--color-line-soft); border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--color-card); }
     .dk-tabs-strip { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
     .dk-tabs-strip::-webkit-scrollbar { display: none; }
@@ -476,7 +476,7 @@
     html.dk-carry-ask :is(.dk-pal-scrim, .dk-pal) { opacity: 0; pointer-events: none; transition: opacity .15s; }
 
     /* The tab in front: the real page in its frame, the window's body under its bar, placed inside the veil. */
-    .dk-tabframes { position: absolute; z-index: 26; inset-block: calc(var(--ws-pad) + var(--tabs-h)) var(--ws-pad); inset-inline: var(--ws-pad); overflow: hidden; border: 1px solid var(--color-line-soft); border-block-start: 0; border-radius: 0 0 var(--radius-surface) var(--radius-surface); background: var(--color-base); box-shadow: var(--shadow-e3); }
+    .dk-tabframes { position: absolute; z-index: 26; inset-block: calc(var(--ws-pad) + var(--tabs-h)) var(--ws-pad); inset-inline: var(--ws-pad); overflow: hidden; border: 1px solid var(--color-line-soft); border-block-start: 0; border-radius: 0 0 var(--radius-surface) var(--radius-surface); background: var(--color-shell); box-shadow: var(--shadow-e3); }
     /* The window follows the sidebar while its toggle moves it (html.dk-nav-moving, side-nav.js). */
     html.dk-nav-moving :is(.dk-tabs.dk-tabs-on, .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar) { transition: inset-inline-start var(--sidebar-duration) var(--ease-sidebar); }
     @media (prefers-reduced-motion: reduce) { html.dk-nav-moving :is(.dk-tabs.dk-tabs-on, .dk-tabs-droppable:not(.dk-tabs-on) .dk-tabs-bar) { transition: none; } }

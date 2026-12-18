@@ -17,7 +17,7 @@
 
     /* A structural region with a heavier material: strong blur, boosted saturation. */
     .sidebar-material {
-        background-color: color-mix(in srgb, var(--color-base) 72%, transparent);
+        background-color: color-mix(in srgb, var(--color-shell) 72%, transparent);
         -webkit-backdrop-filter: blur(24px) saturate(180%);
         backdrop-filter: blur(24px) saturate(180%);
     }
@@ -195,7 +195,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
     .sidebar-material {
-        background-color: var(--color-base);
+        background-color: var(--color-shell);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
@@ -203,7 +203,7 @@
 
 @media (prefers-contrast: more) {
     .sidebar-material {
-        background-color: var(--color-base);
+        background-color: var(--color-shell);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }

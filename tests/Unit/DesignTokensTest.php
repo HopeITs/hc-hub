@@ -171,6 +171,21 @@ test('the type scale has a token for every text role and Arabic raises the body 
     ['caption', '0.75rem'],
 ]);
 
+test('no colour token takes the name of a text size, so text-base and the type scale stay font sizes', function () {
+    $source = stylesheetSource();
+
+    preg_match_all('/(?<![\w-])--text-([a-z0-9]+)\s*:/', $source, $typeScale);
+    $tailwindSizes = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl', '8xl', '9xl'];
+    $sizes = array_unique([...$tailwindSizes, ...$typeScale[1]]);
+
+    preg_match_all('/(?<![\w-])--color-([a-z0-9-]+)\s*:/', $source, $colours);
+
+    // Tailwind reads text-{name} as a colour before a size: a --color-base token turns text-base into that colour.
+    expect($typeScale[1])->toContain('body', 'caption')
+        ->and($colours[1])->toContain('primary')
+        ->and(array_values(array_intersect(array_unique($colours[1]), $sizes)))->toBe([]);
+});
+
 test('Arabic pages read body text at 17px on a 1.7 line height', function () {
     $typography = file_get_contents(dirname(__DIR__, 2).'/resources/css/typography.css');
 

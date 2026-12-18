@@ -3621,7 +3621,7 @@ a.hc-list-row:hover {
     min-height: 0;
     border: 0;
     border-radius: var(--radius-control);
-    background: var(--color-base);
+    background: var(--color-shell);
 }
 
 /* A menu page dragged over the dashboard: the cards' area says it takes it. */

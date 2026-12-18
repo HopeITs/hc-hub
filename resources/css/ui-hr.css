@@ -45,7 +45,7 @@
         --color-neutral-950: #E6E7E8;
 
         /* 2. hc-hr's dark palette in place of Graphite. hc-hr names: soft = page, card = cards and dialogs,
-           surface = quiet fills, hover = row hover, base = top bar and sidebar, field = inputs. */
+           surface = quiet fills, hover = row hover, shell = top bar and sidebar (hc-hr's base), field = inputs. */
         --color-surface-0: #1E1E20; /* page (hc-hr soft) */
         --color-surface-1: #232325; /* panels and cards (hc-hr card) */
         --color-surface-2: #2A2A2D; /* inputs, table heads, quiet fills (hc-hr surface) */
@@ -66,7 +66,7 @@
         /* hc-hr's own names (home.css reads them): its values, not the Graphite steps they alias by default. */
         --color-soft: #1E1E20;
         --color-hover: #2C2C2F;
-        --color-base: #161617;
+        --color-shell: #161617;
         --color-surface: #2A2A2D;
         --color-on-ink: #161617;
     }
