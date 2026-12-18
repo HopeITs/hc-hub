@@ -23,12 +23,23 @@ final class CommunicationProfile extends TabProfile
         return ['Communication'];
     }
 
+    /**
+     * "Item" holds the product's name (the model), "Type" its kind (the
+     * category) and "Group" the kind's family, read when Type is not a
+     * category word. The second "City" (a summary table beside the list) is
+     * not read.
+     */
     public function columns(): array
     {
-        return self::pick([
-            'serial', 'category', 'brand', 'model', 'status', 'condition', 'holder', 'old_users', 'city', 'center',
-            'program', 'purchased_at', 'invoice_number', 'notes',
-        ]);
+        return [
+            ...self::pick([
+                'serial', 'brand', 'status', 'condition', 'holder', 'old_users', 'city', 'center', 'program', 'purchased_at',
+                'entered_at', 'invoice_number', 'notes',
+            ]),
+            'category' => ['Type', 'Item Type', 'Category'],
+            'category_group' => ['Group', 'Category Group'],
+            'model' => [...self::Aliases['model'], 'Item'],
+        ];
     }
 
     public function required(): array
@@ -38,7 +49,7 @@ final class CommunicationProfile extends TabProfile
 
     public function ignored(): array
     {
-        return self::RunningNumbers;
+        return [...self::notRead(), 'Count of Body', 'City #2'];
     }
 
     public function keep(): array

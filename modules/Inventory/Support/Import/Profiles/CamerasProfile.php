@@ -26,7 +26,7 @@ final class CamerasProfile extends TabProfile
     public function columns(): array
     {
         return [
-            ...self::pick(['serial', 'category', 'brand', 'model', 'status', 'condition', 'city', 'center', 'program', 'purchased_at', 'invoice_number', 'notes']),
+            ...self::pick(['serial', 'category', 'brand', 'model', 'status', 'condition', 'city', 'center', 'program', 'purchased_at', 'entered_at', 'invoice_number', 'notes']),
             'category' => [...self::Aliases['category'], 'Camera Type'],
             'location' => ['Location', 'Place', 'Position', 'Installed At', 'Mounted At', 'الموقع', 'مكان التركيب'],
         ];
@@ -35,11 +35,6 @@ final class CamerasProfile extends TabProfile
     public function required(): array
     {
         return ['city'];
-    }
-
-    public function ignored(): array
-    {
-        return self::RunningNumbers;
     }
 
     public function drop(): array

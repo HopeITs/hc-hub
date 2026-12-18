@@ -72,7 +72,44 @@ final class ValueMap
         'fingerprint' => 'fingerprint-device', 'بصمة' => 'fingerprint-device',
         'mic' => 'microphone', 'tripod' => 'tripod-stand', 'stand' => 'tripod-stand',
         'charger' => 'charger-adapter', 'adapter' => 'charger-adapter', 'flash' => 'flash-drive', 'usb' => 'flash-drive',
-        'headphones' => 'headset',
+        'headphones' => 'headset', 'headphone' => 'headset',
+        // spellings of the real export (I10 dry run): same device, other words
+        'tab' => 'tablet', 'usb flash memory' => 'flash-drive', 'usb flash' => 'flash-drive', 'flash memory' => 'flash-drive',
+        'laptop charger' => 'charger-adapter', 'mobile charger' => 'charger-adapter', 'usb battery charger' => 'charger-adapter',
+        'ethernet to usb adapter' => 'charger-adapter', 'usb to ethernet adapter' => 'charger-adapter',
+        'hdmi to type-c adapter' => 'charger-adapter', 'type-c to usb' => 'charger-adapter', 'adapter cable' => 'charger-adapter',
+        '4g router' => 'router', 'fiber optic router' => 'router', 'poe switch' => 'switch',
+        'audio record' => 'audio-recorder', 'external speaker' => 'speaker',
+    ];
+
+    /**
+     * A media tab's "Group" word => the category of a row whose type is not a
+     * category word (I10: Light, Stand, Bag, Gimbal; "Camera" and "Audio"
+     * group several categories and stay unmapped).
+     *
+     * @var array<string, string>
+     */
+    private const array GroupCategories = [
+        'light' => 'light', 'lights' => 'light', 'stand' => 'tripod-stand', 'stands' => 'tripod-stand',
+        'bag' => 'camera-bag', 'bags' => 'camera-bag', 'gimbal' => 'gimbal',
+    ];
+
+    /**
+     * Category words of rows that are not assets: a "Number" row is a phone
+     * line, which the SIM import (I15) brings in.
+     */
+    private const array SimLineWords = ['number', 'phone number', 'sim', 'sim card', 'line', 'رقم', 'خط'];
+
+    /**
+     * Words of a "sold" column => whether the laptop is sold (no longer
+     * available).
+     *
+     * @var array<string, bool>
+     */
+    private const array SaleStates = [
+        'not available' => true, 'not avaliabe' => true, 'not avaliable' => true, 'not availabe' => true, 'sold' => true,
+        'yes' => true, 'مباع' => true, 'غير متاح' => true,
+        'available' => false, 'avaliable' => false, 'avaliabe' => false, 'no' => false, 'not sold' => false, 'متاح' => false,
     ];
 
     /**
@@ -84,7 +121,7 @@ final class ValueMap
      */
     private const array GroupCategorySynonyms = [
         'media' => [
-            'camera' => 'camera-body', 'video camera' => 'camera-body', 'photo camera' => 'camera-body', 'كاميرا' => 'camera-body',
+            'body' => 'camera-body', 'camera body' => 'camera-body', 'camera' => 'camera-body', 'video camera' => 'camera-body', 'photo camera' => 'camera-body', 'كاميرا' => 'camera-body',
             'recorder' => 'audio-recorder', 'bag' => 'camera-bag', 'led' => 'light', 'lighting' => 'light',
         ],
         'security' => [
@@ -137,8 +174,28 @@ final class ValueMap
             'حلب' => 'Aleppo', 'دمشق' => 'Damascus', 'الشام' => 'Damascus', 'حمص' => 'Homs',
             'طرطوس' => 'Tartus', 'Tartous' => 'Tartus', 'اللاذقية' => 'Latakia', 'Lattakia' => 'Latakia', 'Latakiya' => 'Latakia',
         ],
-        'center' => [],
         'program' => [],
+    ];
+
+    /**
+     * Sheet spelling of a center => the hub names it may stand for; the one in
+     * the row's city wins ("Hope" is the Christian Hope Center of each city).
+     * Filled from the real export against the legacy HR centers (I10 dry run):
+     * only spellings of the same center, never a guess.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array CenterSynonyms = [
+        'hope' => ['Christian Hope Center/Head Office', 'Christian Hope Center'],
+        'head office' => ['Christian Hope Center/Head Office'],
+        'cu' => ['Children University'],
+        'leap' => ['LEAP Aleppo', 'LEAP Homs'],
+        'sz bab sharki' => ['Study Zone Bab-Sharqi'], 'bab sharki' => ['Study Zone Bab-Sharqi'],
+        'sz bab touma' => ['Study Zone Bab-Touma'], 'bab touma' => ['Study Zone Bab-Touma'],
+        'sz ziraa 1' => ['Study Zone Ziraa 1'], 'ziraa 1' => ['Study Zone Ziraa 1'],
+        'sz ziraa 2' => ['Study Zone Ziraa 2'], 'ziraa 2' => ['Study Zone Ziraa 2'],
+        'sz arman' => ['Study Zone Armenian'], 'arman' => ['Study Zone Armenian'],
+        'sz inshaat' => ['Study Zone Al Inshaat'], 'inshaat' => ['Study Zone Al Inshaat'],
     ];
 
     /**
@@ -146,7 +203,7 @@ final class ValueMap
      *
      * @var list<string>
      */
-    private const array NoSerial = ['-', '--', '---', '/', '?', 'n/a', 'na', 'none', 'no', 'nil', 'no serial', 'unknown', 'لا يوجد', 'بدون', 'لا'];
+    private const array NoSerial = ['-', '--', '---', '/', '?', 'n/a', 'n\\a', 'n.a', 'na', 'none', 'no', 'nil', 'no serial', 'unknown', 'لا يوجد', 'بدون', 'لا'];
 
     /**
      * Sheet value => status.
@@ -239,19 +296,61 @@ final class ValueMap
     }
 
     /**
+     * The currency a price cell is written in ("$150", "150 SYP"); null when
+     * it carries no sign or word.
+     */
+    public function currencyIn(string $price): ?string
+    {
+        $words = preg_split('/[\d\s.,]+/u', trim($price), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return count($words) === 1 ? $this->currency($words[0]) : null;
+    }
+
+    /**
      * A sheet price as plain digits with an optional decimal point ("1,987.65"
-     * is 1987.65); null when the cell holds anything else.
+     * and "$1,987.65" are 1987.65); null when the cell holds anything else.
      */
     public function price(string $sheet): ?string
     {
-        $price = str_replace([',', ' ', '$', '€'], '', trim($sheet));
+        $currency = $this->currencyIn($sheet);
+        $words = $currency === null ? [] : (preg_split('/[\d\s.,]+/u', trim($sheet), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $price = str_replace([',', ' ', ...$words], '', trim($sheet));
 
         return preg_match('/^\d+(\.\d+)?$/', $price) === 1 ? $price : null;
     }
 
     /**
+     * The category of a media row from its group word, for a row whose type
+     * is not a category word.
+     */
+    public function groupCategory(string $sheet): ?string
+    {
+        return $this->lookup(self::GroupCategories, $sheet);
+    }
+
+    /**
+     * Whether a category word names a phone line rather than a device.
+     */
+    public function isSimLine(string $sheet): bool
+    {
+        $key = $this->key($sheet);
+
+        return $key !== '' && in_array($key, array_map($this->key(...), self::SimLineWords), true);
+    }
+
+    /**
+     * Whether a "sold" cell says the laptop is sold (true), still available
+     * (false), or neither (null).
+     */
+    public function saleState(string $sheet): ?bool
+    {
+        return $this->lookup(self::SaleStates, $sheet);
+    }
+
+    /**
      * The names in a list cell (Old Users): split on new lines, commas,
-     * Arabic commas, semicolons, slashes and bars.
+     * Arabic commas, semicolons, slashes and bars; a part without a letter
+     * ("-") is no name.
      *
      * @return list<string>
      */
@@ -259,7 +358,7 @@ final class ValueMap
     {
         $names = array_map(trim(...), preg_split('/[\r\n,،;\/|]+/u', $sheet) ?: []);
 
-        return array_values(array_unique(array_filter($names, fn (string $name): bool => $name !== '')));
+        return array_values(array_unique(array_filter($names, fn (string $name): bool => preg_match('/\p{L}/u', $name) === 1)));
     }
 
     /**
@@ -288,7 +387,18 @@ final class ValueMap
 
     public function centerName(string $sheet): string
     {
-        return $this->name('center', $sheet);
+        return $this->centerNames($sheet)[0];
+    }
+
+    /**
+     * The hub names a sheet center may stand for, most likely first; the
+     * spelling itself last.
+     *
+     * @return non-empty-list<string>
+     */
+    public function centerNames(string $sheet): array
+    {
+        return array_values(array_unique([...($this->lookup(self::CenterSynonyms, $sheet) ?? []), $sheet]));
     }
 
     public function programName(string $sheet): string
@@ -297,13 +407,24 @@ final class ValueMap
     }
 
     /**
-     * Whether a serial cell holds no serial (empty, a dash, "N/A", …).
+     * Whether a serial cell holds no serial: empty, a dash, "N/A", zeros, or
+     * one or two characters (a counter, not a maker's serial).
      */
     public function isNoSerial(string $sheet): bool
     {
         $key = $this->key($sheet);
 
-        return $key === '' || in_array($key, array_map($this->key(...), self::NoSerial), true);
+        return mb_strlen(str_replace(' ', '', $key)) < 3 || preg_match('/^0+$/', $key) === 1
+            || in_array($key, array_map($this->key(...), self::NoSerial), true);
+    }
+
+    /**
+     * Whether a serial cell is a long number the spreadsheet rounded to
+     * scientific notation ("1.23457E+12"): its digits are lost.
+     */
+    public function isRoundedSerial(string $sheet): bool
+    {
+        return preg_match('/^\d(\.\d+)?e\+\d+$/i', trim($sheet)) === 1;
     }
 
     /**

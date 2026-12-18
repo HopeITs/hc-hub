@@ -8,21 +8,21 @@ use App\Support\ArabicText;
 use Modules\Core\Models\Program;
 
 /**
- * Finds the program a sheet names, by name or by code (folded, whitespace
+ * Finds the program a sheet names, by name, code or slug (folded, whitespace
  * collapsed). Only a unique match counts. Shared by the licence and asset
  * imports; call load() at the start of a run so it reads the current rows.
  */
 final class ProgramResolver
 {
-    /** @var array<string, list<int>>|null folded program name or code => ids */
+    /** @var array<string, list<int>>|null folded program name, code or slug => ids */
     private ?array $index = null;
 
     public function load(): void
     {
         $this->index = [];
 
-        Program::query()->get(['id', 'name', 'code'])->each(function (Program $program): void {
-            foreach ([$program->name, $program->code] as $label) {
+        Program::query()->get(['id', 'name', 'code', 'slug'])->each(function (Program $program): void {
+            foreach ([$program->name, $program->code, $program->slug] as $label) {
                 $key = $this->key((string) $label);
 
                 if ($key !== '' && ! in_array($program->id, $this->index[$key] ?? [], true)) {

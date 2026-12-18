@@ -799,6 +799,8 @@ return [
         'sold_on' => 'بيع في :date.',
         'unmatched_past_holders' => 'مستخدمون سابقون لم يُعثر عليهم: :names',
         'location' => 'الموقع: :place',
+        'date_text' => ':field (ليس تاريخاً): :text',
+        'date_fields' => ['purchased_at' => 'تاريخ الشراء', 'entered_at' => 'تاريخ الإدخال'],
     ],
 
     'errors' => [

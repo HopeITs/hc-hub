@@ -101,8 +101,14 @@ final class AssetRowReader
         $cityTab = $this->profile->isCityTab();
         $review = [];
         $notices = [];
+        $dateTexts = [];
 
         $serial = $this->values->isNoSerial($text('serial')) ? null : Asset::normalizeSerial($text('serial'));
+
+        if ($serial !== null && $this->values->isRoundedSerial($text('serial'))) {
+            $review[] = ['field' => 'serial', 'reason' => 'serial_rounded'];
+        }
+
         $status = $this->values->assetStatus($text('status'));
 
         if ($status === null && ($cityTab || $text('status') !== '')) {
@@ -110,14 +116,15 @@ final class AssetRowReader
         }
 
         $status ??= $cityTab ? null : AssetStatus::InStock;
+        $sold = $this->profile->sellsEveryRow() && $this->saleState($text('sale_state'), $review);
         $disposal = match (true) {
-            $this->profile->sellsEveryRow(), $status === AssetStatus::Sold => DisposalType::Sold,
+            $sold, $status === AssetStatus::Sold => DisposalType::Sold,
             $status === AssetStatus::Disposed => DisposalType::Disposed,
             default => null,
         };
         $deferred = $disposal !== null;
 
-        $categoryId = $this->category($text('category'), $review);
+        $categoryId = $this->category($text('category'), $text('category_group'), $review);
         $cityId = $this->city($text('city'), $review);
         $centerId = $cityId === null ? null : $this->center($text('center'), $cityId, $review);
         $programId = $this->program($text('program'), $review);
@@ -138,6 +145,7 @@ final class AssetRowReader
         $sale = $disposal === null ? [null, null] : $this->sale($disposal, $text, $notices);
 
         $specs = array_filter(array_combine(self::SpecFields, array_map($text, self::SpecFields)), fn (string $value): bool => $value !== '');
+        $notes = trim($text('notes')."\n".$text('notes_more'));
 
         return new AssetRow(
             serial: $serial,
@@ -151,9 +159,10 @@ final class AssetRowReader
                 'center_id' => $centerId,
                 'program_id' => $programId,
                 'specs' => $specs === [] ? null : $specs,
-                'purchased_at' => $this->date($text('purchased_at'), 'purchased_at', $notices),
+                'purchased_at' => $this->date($text('purchased_at'), 'purchased_at', $notices, $dateTexts),
+                'entered_at' => $this->date($text('entered_at'), 'entered_at', $notices, $dateTexts),
                 'invoice_number' => $this->limited($text('invoice_number')),
-                'notes' => ! $cityTab || $text('notes') === '' ? null : $text('notes'),
+                'notes' => ! $cityTab || $notes === '' ? null : $notes,
             ],
             status: $status,
             condition: $condition,
@@ -166,7 +175,7 @@ final class AssetRowReader
             unmatchedHolder: $holder['unmatched'],
             pastHolders: $pastHolders,
             pastUnmatched: count($pastUnmatched),
-            notes: $this->noteLines($cityTab ? '' : $text('notes'), $text('location'), $pastUnmatched),
+            notes: $this->noteLines($cityTab ? '' : $notes, $text('location'), $pastUnmatched, $dateTexts),
             disposal: $disposal,
             sale: $sale[0],
             saleMissing: $sale[1],
@@ -176,9 +185,12 @@ final class AssetRowReader
     }
 
     /**
+     * The category a cell names (in the tab's category group), else the one
+     * its group word names; a phone line ("Number") is not an asset.
+     *
      * @param  list<array{field: string, reason: string}>  $review
      */
-    private function category(string $cell, array &$review): ?int
+    private function category(string $cell, string $group, array &$review): ?int
     {
         $cell = $cell === '' ? (string) $this->profile->defaultCategory() : $cell;
 
@@ -188,13 +200,41 @@ final class AssetRowReader
             return null;
         }
 
+        if ($this->values->isSimLine($cell)) {
+            $review[] = ['field' => 'category', 'reason' => 'sim_line'];
+
+            return null;
+        }
+
         $id = $this->categories[$this->key($this->values->categorySlug($cell, $this->profile->categoryGroup()) ?? $cell)] ?? null;
+        $id ??= $this->categories[$this->key((string) $this->values->groupCategory($group))] ?? null;
 
         if ($id === null) {
             $review[] = ['field' => 'category', 'reason' => 'unknown_category'];
         }
 
         return $id;
+    }
+
+    /**
+     * Whether a sale tab's row is sold: an empty "sold" cell is (every row
+     * is a sale), "available" is not, any other word needs review.
+     *
+     * @param  list<array{field: string, reason: string}>  $review
+     */
+    private function saleState(string $cell, array &$review): bool
+    {
+        if ($cell === '') {
+            return true;
+        }
+
+        $sold = $this->values->saleState($cell);
+
+        if ($sold === null) {
+            $review[] = ['field' => 'sale_state', 'reason' => 'unknown_sale_state'];
+        }
+
+        return $sold ?? false;
     }
 
     /**
@@ -237,7 +277,11 @@ final class AssetRowReader
             return null;
         }
 
-        $id = $this->centers->resolve($this->values->centerName($cell), $cityId);
+        $id = null;
+
+        foreach ($this->values->centerNames($cell) as $name) {
+            $id ??= $this->centers->resolve($name, $cityId);
+        }
 
         if ($id === null) {
             $review[] = ['field' => 'center', 'reason' => 'unknown_center'];
@@ -267,13 +311,14 @@ final class AssetRowReader
     /**
      * Who should hold the asset: a custody to open (type and id), or none,
      * with the text to keep as `holder_label` when a person or team was named
-     * but not found.
+     * but not found. A cell without a letter ("-") names nobody.
      *
      * @param  list<array{field: string, reason: string}>  $notices
      * @return array{type: HolderType|null, id: int|null, label: string|null, unmatched: bool}
      */
     private function holder(string $cell, AssetStatus $status, ?int $centerId, array &$notices): array
     {
+        $cell = preg_match('/\p{L}/u', $cell) === 1 ? $cell : '';
         $word = $cell === '' ? HolderType::Store : $this->values->holderWord($cell);
         $none = ['type' => null, 'id' => null, 'label' => null, 'unmatched' => false];
         $unmatched = function (string $reason) use ($cell, &$notices): array {
@@ -373,7 +418,7 @@ final class AssetRowReader
 
         $buyer = $this->limited($text('buyer'));
         $price = $this->values->price($text('price'));
-        $currency = $this->values->currency($text('currency'));
+        $currency = $this->values->currency($text('currency')) ?? $this->values->currencyIn($text('price'));
 
         if ($buyer === null || $price === null || $currency === null) {
             return [null, $buyer === null ? 'buyer' : ($price === null ? 'price' : 'currency')];
@@ -391,12 +436,14 @@ final class AssetRowReader
 
     /**
      * The "[Tab] …" note lines a row adds: another tab's notes cell (one
-     * line), the device's place, and the past holders no employee matched.
+     * line), the device's place, the past holders no employee matched, and
+     * the text of a date cell that is not a date.
      *
      * @param  list<string>  $unmatched
+     * @param  array<string, string>  $dateTexts  field => the text of a date cell that is not a date
      * @return list<string>
      */
-    private function noteLines(string $notes, string $location, array $unmatched): array
+    private function noteLines(string $notes, string $location, array $unmatched, array $dateTexts): array
     {
         $lines = [];
         $flat = fn (string $text): string => trim((string) preg_replace('/\s+/u', ' ', $text));
@@ -411,6 +458,10 @@ final class AssetRowReader
 
         if ($unmatched !== []) {
             $lines[] = __('inventory.import.unmatched_past_holders', ['names' => implode(', ', array_map($flat, $unmatched))]);
+        }
+
+        foreach ($dateTexts as $field => $text) {
+            $lines[] = __('inventory.import.date_text', ['field' => __("inventory.import.date_fields.{$field}"), 'text' => $flat($text)]);
         }
 
         return array_map(fn (string $line): string => "[{$this->source}] {$line}", $lines);
@@ -435,11 +486,13 @@ final class AssetRowReader
     }
 
     /**
-     * A past date from the sheet; an unreadable or future one is not used.
+     * A past date from the sheet; an unreadable or future one is not used
+     * and its text is kept for the notes.
      *
      * @param  list<array{field: string, reason: string}>  $notices
+     * @param  array<string, string>  $texts
      */
-    private function date(string $cell, string $field, array &$notices): ?CarbonImmutable
+    private function date(string $cell, string $field, array &$notices, array &$texts = []): ?CarbonImmutable
     {
         if ($cell === '') {
             return null;
@@ -449,6 +502,7 @@ final class AssetRowReader
 
         if ($date === null || $date->isFuture()) {
             $notices[] = ['field' => $field, 'reason' => 'unreadable_date'];
+            $texts[$field] = $cell;
 
             return null;
         }

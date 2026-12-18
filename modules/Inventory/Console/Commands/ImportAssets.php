@@ -109,6 +109,7 @@ class ImportAssets extends Command
 
         $this->components->twoColumnDetail('Deferred: sold or disposed (not imported, give --approver)', (string) $r->deferred);
         $this->components->twoColumnDetail('Pending sale records (buyer, price or currency missing)', (string) $r->pendingSales);
+        $this->components->twoColumnDetail('Phone lines (not assets, left to the SIM import)', (string) $r->simLines);
         $this->components->twoColumnDetail('Past custodies added (earlier holders)', (string) $r->historyAdded);
         $this->components->twoColumnDetail('Past holders kept as a note (no single employee matched)', (string) $r->pastUnmatched);
 

@@ -41,7 +41,8 @@ use Throwable;
  * tab lists. When the other tab came first, the city tab takes the asset
  * over if it sits at the same city and center and nobody touched it since;
  * otherwise the city row waits for review (a city never changes outside a
- * transfer). Sold / disposed rows become approved disposals only with an
+ * transfer). A city row whose serial an earlier city tab already listed
+ * waits for review too. Sold / disposed rows become approved disposals only with an
  * approver (invariant 6); without one they are deferred.
  *
  * Idempotent: a row whose asset this tab already wrote, or whose detail is
@@ -182,6 +183,7 @@ final class AssetImporter
             historyAdded: $c->history,
             pastUnmatched: $c->pastUnmatched,
             pendingSales: $c->pendingSales,
+            simLines: $c->simLines,
             createdByStatus: $c->byStatus,
             custodies: $c->custodies,
             disposed: $c->disposed,
@@ -246,6 +248,13 @@ final class AssetImporter
             ? Asset::withTrashed()->where('serial_number', $row->serial)->first()
             : Asset::withTrashed()->where('legacy_source', $run->source)->where('legacy_row', $number)->first();
 
+        if (in_array(['field' => 'category', 'reason' => 'sim_line'], $row->review, true)) {
+            $c->simLines++;
+            $c->problem($number, $column('category'), AssetImportReport::Reasons['sim_line']);
+
+            return;
+        }
+
         if ($row->deferred) {
             $this->dispose($asset, $row, $cells, $number, $run, $column, $c);
 
@@ -289,7 +298,7 @@ final class AssetImporter
         }
 
         if (! in_array($asset->legacy_source, self::tabNames(cityTabs: false), true)) {
-            $c->skipped++;
+            $this->review($c, $number, [['field' => 'serial', 'reason' => 'serial_in_other_city']], $column);
 
             return;
         }

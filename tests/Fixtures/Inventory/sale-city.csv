@@ -1,3 +1,3 @@
-S.N,Item,Status,Center
-XTR0001,Laptop,Sold,Alpha Center
-XTR0004,Printer,Disposed,Alpha Center
+i,Center,User,Item,BRAND,MODEL,S.N,Status,Notes,Purchace Date,Entry Date,Display Card,CPU,RAM,HDD,SSD,Old Users,رقم الفاتورة
+1,Alpha Center,,Laptop,,,XTR0001,Sold,,,,,,,,,,
+2,Alpha Center,,Printer,,,XTR0004,Disposed,,,,,,,,,,

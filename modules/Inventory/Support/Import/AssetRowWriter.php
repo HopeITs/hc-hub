@@ -40,10 +40,10 @@ use Modules\Inventory\Models\Asset;
 final class AssetRowWriter
 {
     /** The fields another tab may fill when the asset has none. */
-    private const array BlankFields = ['brand', 'model', 'specs', 'purchased_at', 'invoice_number'];
+    private const array BlankFields = ['brand', 'model', 'specs', 'purchased_at', 'entered_at', 'invoice_number'];
 
     /** The fields a city tab's value wins for, when it has one. */
-    private const array CityFields = ['brand', 'model', 'specs', 'purchased_at', 'invoice_number', 'program_id'];
+    private const array CityFields = ['brand', 'model', 'specs', 'purchased_at', 'entered_at', 'invoice_number', 'program_id'];
 
     /** The Action a write was in when it threw: create, update, assign, report or dispose. */
     private string $stage = 'create';

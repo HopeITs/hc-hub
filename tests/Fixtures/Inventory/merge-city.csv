@@ -1,4 +1,4 @@
-S.N,Item,Brand,Model,Status,User,Center,Date,Old Users,Notes
-MRG0001,Laptop,Dell,,In Use,Test Holder One,Alpha Center,01/02/2024,"Former Holder
-Ghost Person",City note
-MRG0003,Laptop,HP,ProBook 450,Not Used,,Alpha Center,,,
+i,Center,User,Item,BRAND,MODEL,S.N,Status,Notes,Purchace Date,Entry Date,Display Card,CPU,RAM,HDD,SSD,Old Users,رقم الفاتورة
+1,Alpha Center,Test Holder One,Laptop,Dell,,MRG0001,In Use,City note,,01/02/2024,,,,,,"Former Holder
+Ghost Person",
+2,Alpha Center,,Laptop,HP,ProBook 450,MRG0003,Not Used,,,,,,,,,,

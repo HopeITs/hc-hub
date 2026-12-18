@@ -42,6 +42,9 @@ final class CsvReader
     ) {}
 
     /**
+     * A header that repeats an earlier one (any case) is named "{header} #2", "#3", … in sheet order, so
+     * every cell keeps its own column.
+     *
      * @param  list<string>  $keep  headers to keep although they look like a login (compared with key())
      * @param  list<string>  $drop  more header words to drop unread like credentials (whole words, any case)
      *
@@ -67,6 +70,7 @@ final class CsvReader
         $dropPattern = $drop === [] ? null
             : '/(?<![\p{L}])('.implode('|', array_map(fn (string $word): string => preg_quote(mb_strtolower($word), '/'), $drop)).')(?![\p{L}])/u';
         $columns = [];
+        $seen = [];
         $dropped = [];
         $empty = 0;
 
@@ -82,7 +86,8 @@ final class CsvReader
             ) {
                 $dropped[] = $header;
             } else {
-                $columns[$index] = $header;
+                $seen[self::key($header)] = ($seen[self::key($header)] ?? 0) + 1;
+                $columns[$index] = $seen[self::key($header)] === 1 ? $header : $header.' #'.$seen[self::key($header)];
             }
         }
 
@@ -127,7 +132,9 @@ final class CsvReader
 
     /**
      * The data rows by sheet row number (the header is row 1): kept columns
-     * only, cells as UTF-8 text, missing cells empty. A blank line is skipped.
+     * only, cells as UTF-8 text, missing cells empty. A line with nothing in
+     * its kept columns (blank, or notes beside the list under no header) is
+     * skipped.
      *
      * @return iterable<int, array<string, string>>
      */
@@ -154,7 +161,9 @@ final class CsvReader
                     $row[$header] = trim($cells[$index] ?? '');
                 }
 
-                yield $number => $row;
+                if (implode('', $row) !== '') {
+                    yield $number => $row;
+                }
             }
         } finally {
             fclose($handle);

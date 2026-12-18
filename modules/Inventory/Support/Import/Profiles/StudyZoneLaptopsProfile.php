@@ -20,14 +20,23 @@ final class StudyZoneLaptopsProfile extends TabProfile
         return ['Study Zone Laptops'];
     }
 
+    /**
+     * "Laptop" holds the laptop's name (the model). The tab lists the old
+     * user, city and center, then the new user, city and center under the
+     * same header names: the second City / Center (where the laptop is now)
+     * place it, the first ones are not read; both users are past holders.
+     */
     public function columns(): array
     {
         return [
             ...self::pick([
-                'serial', 'category', 'brand', 'model', 'status', 'condition', 'old_users', 'city', 'center', 'program',
-                'purchased_at', 'invoice_number', 'cpu', 'gpu', 'ram', 'hdd', 'ssd', 'notes',
+                'serial', 'category', 'brand', 'status', 'condition', 'old_users', 'program', 'purchased_at', 'entered_at',
+                'invoice_number', 'cpu', 'gpu', 'ram', 'hdd', 'ssd', 'notes',
             ]),
-            'holder' => [...self::Aliases['holder'], 'Student', 'Student Name', 'Beneficiary', 'الطالب', 'المستفيد'],
+            'model' => [...self::Aliases['model'], 'Laptop'],
+            'holder' => [...self::Aliases['holder'], 'New User', 'Student', 'Student Name', 'Beneficiary', 'الطالب', 'المستفيد'],
+            'city' => ['City #2', 'New City'],
+            'center' => ['Center #2', 'New Center'],
         ];
     }
 
@@ -38,12 +47,12 @@ final class StudyZoneLaptopsProfile extends TabProfile
 
     public function ignored(): array
     {
-        return self::RunningNumbers;
+        return [...self::notRead(), 'City', 'Center', 'Shipping'];
     }
 
     public function keep(): array
     {
-        return ['user', 'old user'];
+        return ['user', 'old user', 'new user'];
     }
 
     public function defaultCategory(): string

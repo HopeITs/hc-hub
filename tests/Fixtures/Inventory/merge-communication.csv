@@ -1,4 +1,4 @@
-Serial,Item,Brand,Model,Status,User,City,Center,Notes
-MRG0001,Laptop,Dell,Latitude 7400,Not Used,Media Person,Aleppo,Alpha Center,Comm note
-MRG0002,Camera,Canon,EOS 80D,In Use,,Aleppo,Alpha Center,
-MRG0003,Laptop,Lenovo,ThinkPad T14,Trashed,,Aleppo,Alpha Center,
+F,Item,Type,Group,BRAND,City,Center,Project,USER,Status,Notes,Entry Date,S.N,Visually checked,,Count of Body,City
+1,Latitude 7400,Laptop,,Dell,Aleppo,Alpha Center,,Media Person,Not Used,Comm note,,MRG0001,TRUE,,,Aleppo
+2,EOS 80D,Body,Camera,Canon,Aleppo,Alpha Center,,,In Use,,,MRG0002,FALSE,,3,Homs
+3,ThinkPad T14,Laptop,,Lenovo,Aleppo,Alpha Center,,,Trashed,,,MRG0003,FALSE,,,

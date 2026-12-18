@@ -138,7 +138,10 @@ test('the city tab becomes assets and custodies, tagged in sheet order', functio
         ->and($laptop->holder_label)->toBeNull()
         ->and($custody->employee_id)->toBe($this->holder->id)
         ->and($custody->handed_by)->toBe($this->actor->id)
-        ->and($custody->handed_at->toDateString())->toBe('2024-03-15');
+        ->and($laptop->entered_at->toDateString())->toBe('2024-03-15')
+        ->and($laptop->purchased_at->toDateString())->toBe('2024-01-10')
+        ->and($laptop->invoice_number)->toBe('INV-T-0001')
+        ->and($laptop->specs)->toBe(['cpu' => 'i5-8365U', 'ram' => '8GB', 'ssd' => '256GB']);
 
     $store = cityTabAsset(3);
     expect($store->status)->toBe(AssetStatus::InStock)
@@ -150,7 +153,7 @@ test('the city tab becomes assets and custodies, tagged in sheet order', functio
     expect($router->status)->toBe(AssetStatus::InUse)
         ->and($router->holder_type)->toBe(HolderType::Center)
         ->and($router->openCustody->center_id)->toBe($this->center->id)
-        ->and($router->openCustody->handed_at->toDateString())->toBe('2023-02-01');
+        ->and($router->entered_at->toDateString())->toBe('2023-02-01');
 
     $camera = cityTabAsset(5);
     expect($camera->category->slug)->toBe('security-camera')
@@ -170,7 +173,7 @@ test('the city tab becomes assets and custodies, tagged in sheet order', functio
     expect($missing->status)->toBe(AssetStatus::Missing)
         ->and($missing->holder_type)->toBe(HolderType::Employee)
         ->and($missing->openCustody->employee_id)->toBe($this->holder->id)
-        ->and($missing->openCustody->handed_at->toDateString())->toBe('2022-01-01');
+        ->and($missing->entered_at->toDateString())->toBe('2022-01-01');
 
     expect(Asset::query()->whereIn('legacy_row', [7, 10, 11, 12, 13, 16])->exists())->toBeFalse();
 });
@@ -193,8 +196,9 @@ test('an unmatched or ambiguous holder is kept as a label and the asset stays in
         ->and($report->needsReview)->toBe(5)
         ->and($report->deferred)->toBe(1)
         ->and($report->rowsRead)->toBe(15)
-        ->and(collect($report->problems)->where('row', 6)->pluck('column')->all())->toBe(['User'])
-        ->and(collect($report->problems)->where('row', 14)->pluck('column')->all())->toBe(['User', 'Old Users']);
+        ->and(collect($report->problems)->where('row', 6)->pluck('column')->all())->toBe(['USER'])
+        ->and(collect($report->problems)->where('row', 14)->pluck('column')->all())->toBe(['USER', 'Old Users'])
+        ->and($report->unknownHeaders)->toBe(['Colour']);
 });
 
 test('an unknown status, category, center or program and a repeated serial are review lines in the report file', function () {
@@ -210,9 +214,9 @@ test('an unknown status, category, center or program and a repeated serial are r
         ->and($lines)->toContain(['Aleppo', '10', 'Item', 'needs review: unknown category'])
         ->and($lines)->toContain(['Aleppo', '12', 'S.N', 'needs review: serial repeated in this tab'])
         ->and($lines)->toContain(['Aleppo', '13', 'Center', 'needs review: unknown center'])
-        ->and($lines)->toContain(['Aleppo', '16', 'Program', 'needs review: unknown program'])
+        ->and($lines)->toContain(['Aleppo', '16', 'Project', 'needs review: unknown program'])
         ->and($lines)->toContain(['Aleppo', '11', 'Status', 'deferred: sold or disposed, waits for its disposal record'])
-        ->and($lines)->toContain(['Aleppo', '6', 'User', 'unmatched holder: kept as a label, in stock'])
+        ->and($lines)->toContain(['Aleppo', '6', 'USER', 'unmatched holder: kept as a label, in stock'])
         ->and($lines)->toContain(['Aleppo', '1', 'Colour', 'unknown column (not read)'])
         ->and($output)->toContain('Workin')
         ->and($output)->toContain('Spaceship')

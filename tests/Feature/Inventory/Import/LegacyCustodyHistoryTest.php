@@ -74,7 +74,7 @@ test('matched old users become closed custodies before the current one, other na
 
     expect($code)->toBe(0)
         ->and($open->employee_id)->toBe($this->holder->id)
-        ->and($open->handed_at->toDateString())->toBe('2024-03-15')
+        ->and($laptop->entered_at->toDateString())->toBe('2024-03-15')
         ->and($past->employee_id)->toBe($this->former->id)
         ->and($past->holder_type)->toBe(HolderType::Employee)
         ->and($past->open_marker)->toBeNull()
@@ -104,12 +104,15 @@ test('study zone rows add history and never move or hand over the asset', functi
         ->and($laptop->custodies()->whereNotNull('returned_at')->pluck('employee_id')->sort()->values()->all())->toBe([$this->former->id, $this->media->id])
         ->and($laptop->custodies()->whereNull('returned_at')->sole()->employee_id)->toBe($this->holder->id)
         ->and([$laptop->brand, $laptop->model])->toBe(['Dell', 'Latitude 5400'])
-        ->and($laptop->notes)->toBe("[Aleppo] previous users not matched: Ghost Person\n[Study Zone Laptops] SZ note")
+        ->and($laptop->notes)->toBe('[Aleppo] previous users not matched: Ghost Person')
         ->and($new->city_id)->toBe($this->city->id)
         ->and($new->center_id)->toBe($this->center->id)
         ->and($new->status)->toBe(AssetStatus::InStock)
         ->and($new->holder_type)->toBe(HolderType::Store)
         ->and($new->category->slug)->toBe('laptop')
+        ->and($new->model)->toBe('Lenovo IdeaPad 3')
+        ->and($new->notes)->toBeNull()
+        ->and(Asset::query()->count())->toBe(3)
         ->and($new->custodies()->whereNotNull('returned_at')->sole()->employee_id)->toBe($this->former->id)
         ->and($new->custodies()->whereNull('returned_at')->exists())->toBeFalse();
 });

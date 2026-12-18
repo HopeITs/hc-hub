@@ -33,6 +33,9 @@ final class AssetImportTally
     /** Past holder names no employee matched (kept as a note). */
     public int $pastUnmatched = 0;
 
+    /** Phone-line rows ("Number"), left to the SIM import. */
+    public int $simLines = 0;
+
     /** Sold rows without their buyer, price or currency (with --approver). */
     public int $pendingSales = 0;
 

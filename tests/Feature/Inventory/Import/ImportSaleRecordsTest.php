@@ -18,11 +18,13 @@ use Modules\Inventory\Models\Disposal;
 
 /*
 | inventory:import --approver (I10 slice 2, on top of I13): a sold or
-| disposed row, and every Extra Laptops row, becomes an asset taken out of
+| disposed row, and every Extra Laptops row its "sold" column marks as no
+| longer available, becomes an asset taken out of
 | the register by an approved disposal: requested as --as, approved as
 | --approver, so invariant 6 and the self-decision check hold. A sale
 | without its price, currency or buyer waits as a pending sale record.
-| Without --approver nothing of it is written. No price, buyer or serial
+| Without --approver no sale is written; a laptop still available is placed
+| in stock. No price, buyer or serial
 | reaches the console or the report. Invented data.
 */
 
@@ -87,13 +89,17 @@ beforeEach(function () {
     });
 });
 
-test('without an approver, sale rows are not written', function () {
-    $before = saleSnapshot();
-
+test('without an approver, sold rows are not written; a laptop still available is placed in stock', function () {
     [$code, $output] = saleRun('Extra Laptops', 'extra-laptops.csv', ['--as' => $this->actor->email]);
 
+    $available = saleAsset('XTR0005');
+
     expect($code)->toBe(0)
-        ->and(saleSnapshot())->toEqual($before)
+        ->and(Asset::query()->pluck('serial_number')->all())->toBe(['XTR0005'])
+        ->and($available->status)->toBe(AssetStatus::InStock)
+        ->and($available->category->slug)->toBe('laptop')
+        ->and($available->disposals()->exists())->toBeFalse()
+        ->and(Disposal::query()->exists())->toBeFalse()
         ->and($output)->toContain('Deferred: sold or disposed');
 });
 
@@ -114,7 +120,8 @@ test('with an approver, each complete sale becomes an asset sold through an appr
         ->and($staff->status)->toBe(AssetStatus::Sold)
         ->and($staff->holder_type)->toBe(HolderType::Store)
         ->and($staff->category->slug)->toBe('laptop')
-        ->and($staff->center_id)->toBe($this->center->id)
+        ->and($staff->center_id)->toBeNull()
+        ->and($staff->specs)->toBe(['cpu' => 'i5-8350U', 'ram' => '8GB', 'ssd' => '256GB'])
         ->and($staff->notes)->toBe('[Extra Laptops] Staff sale')
         ->and($staffSale->type)->toBe(DisposalType::Sold)
         ->and($staffSale->status)->toBe(DisposalStatus::Approved)
@@ -131,7 +138,8 @@ test('with an approver, each complete sale becomes an asset sold through an appr
         ->and($outsideSale->buyer_employee_id)->toBeNull()
         ->and($outsideSale->buyer_name)->toBe('Outside Buyer Name')
         ->and(saleAsset('XTR0003'))->toBeNull()
-        ->and($lines)->toContain(['Extra Laptops', '4', 'Buyer', 'pending sale record: price, currency or buyer missing'])
+        ->and(saleAsset('XTR0005')->status)->toBe(AssetStatus::InStock)
+        ->and($lines)->toContain(['Extra Laptops', '4', 'sold to', 'pending sale record: price, currency or buyer missing'])
         ->and($output)->toContain('Pending sale records')
         ->and($output)->toContain('Sold through an approved disposal')
         ->and(DB::table('activities')->count())->toBe($activities);

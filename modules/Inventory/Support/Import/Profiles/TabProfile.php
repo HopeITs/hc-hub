@@ -37,10 +37,11 @@ abstract class TabProfile
         'center' => ['Center', 'Centre', 'المركز'],
         'program' => ['Program', 'Programme', 'Project', 'البرنامج', 'المشروع'],
         'handed_at' => ['Date', 'Handover Date', 'Handed At', 'Delivery Date', 'Date Of Handover', 'تاريخ التسليم', 'التاريخ'],
-        'purchased_at' => ['Purchase Date', 'Date Of Purchase', 'تاريخ الشراء'],
+        'purchased_at' => ['Purchase Date', 'Purchace Date', 'Date Of Purchase', 'تاريخ الشراء'],
+        'entered_at' => ['Entry Date', 'Date Of Entry', 'Entered At', 'تاريخ الإدخال'],
         'invoice_number' => ['Invoice', 'Invoice Number', 'Invoice No', 'رقم الفاتورة'],
         'cpu' => ['CPU', 'Processor', 'المعالج'],
-        'gpu' => ['GPU', 'Graphics', 'Graphics Card', 'VGA', 'كرت الشاشة'],
+        'gpu' => ['GPU', 'Graphics', 'Graphics Card', 'Display Card', 'VGA', 'كرت الشاشة'],
         'ram' => ['RAM', 'Memory', 'الذاكرة'],
         'hdd' => ['HDD', 'Hard Disk', 'Hard Drive', 'القرص الصلب'],
         'ssd' => ['SSD'],
@@ -48,11 +49,16 @@ abstract class TabProfile
         'price' => ['Price', 'Sale Price', 'Selling Price', 'Sold For', 'السعر', 'سعر البيع'],
         'currency' => ['Currency', 'العملة'],
         'sold_at' => ['Sale Date', 'Sold On', 'Date Sold', 'تاريخ البيع'],
-        'notes' => ['Notes', 'Note', 'Nots', 'Comments', 'Comment', 'Remarks', 'ملاحظات'],
+        'notes' => ['Notes', 'Note', 'Note 1', 'Nots', 'Comments', 'Comment', 'Remarks', 'ملاحظات'],
+        'notes_more' => ['Note 2', 'Notes 2'],
     ];
 
-    /** Running-number headers no layout reads. */
-    protected const array RunningNumbers = ['#', 'No', 'No.', 'N', 'م', 'ت'];
+    /**
+     * Headers every layout knows and does not read: running numbers, the
+     * sheet's "checked" ticks (an audit sets `last_verified_at`, not the
+     * import) and the spreadsheet's unnamed "Column N" columns.
+     */
+    protected const array NotRead = ['#', 'i', 'ID', 'F', 'No', 'No.', 'N', 'م', 'ت', 'Checked', 'Visually checked'];
 
     /**
      * The tabs this layout reads, as the sheet names them. The name is also
@@ -84,7 +90,7 @@ abstract class TabProfile
      */
     public function ignored(): array
     {
-        return [];
+        return self::notRead();
     }
 
     /**
@@ -142,6 +148,16 @@ abstract class TabProfile
     public function sellsEveryRow(): bool
     {
         return false;
+    }
+
+    /**
+     * NotRead plus "Column 1" … "Column 30".
+     *
+     * @return list<string>
+     */
+    protected static function notRead(): array
+    {
+        return [...self::NotRead, ...array_map(fn (int $number): string => "Column {$number}", range(1, 30))];
     }
 
     /**

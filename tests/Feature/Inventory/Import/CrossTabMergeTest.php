@@ -18,7 +18,9 @@ use Modules\Inventory\Support\Import\AssetImporter;
 | tabs is one asset. The city tab decides where it is, its status and holder;
 | the Communication tab only adds detail (its Media category group, notes,
 | past holders, blank fields) and never moves it. Whichever tab is imported first, the
-| asset ends the same; a second run of both changes nothing. Invented data.
+| asset ends the same; a second run of both changes nothing. Invented data
+| under the real header names; the real Communication export has no Center
+| column, the fixture adds one so the merge can run in both orders.
 */
 
 function mergeCsv(string $name): string
@@ -105,7 +107,7 @@ test('the asset ends the same whichever tab is imported first', function (array 
                 'holder' => 'employee', 'employee' => 'Test Holder', 'category' => 'laptop',
                 'brand' => 'Dell', 'model' => 'Latitude 7400',
                 'notes' => "City note\n[Aleppo] previous users not matched: Ghost Person\n[Communication] Comm note",
-                'open_custody' => ['Test Holder', '2024-02-01'],
+                'open_custody' => ['Test Holder', now()->toDateString()],
                 'past_holders' => ['Former', 'Media'],
             ],
             'MRG0002' => [
@@ -155,7 +157,7 @@ test('a second run of both tabs changes nothing', function (array $tabs) {
 
 test('another tab never moves an asset its city tab placed, and says so in the report', function () {
     mergeImport([['Aleppo', 'merge-city.csv']], $this->actor);
-    $file = mergeTemp("Serial,Item,City,Center,User\nMRG0003,Laptop,Homs,Beta Center,Media Person\n");
+    $file = mergeTemp("S.N,Item,Type,City,Center,USER\nMRG0003,ThinkPad T14,Laptop,Homs,Beta Center,Media Person\n");
     $report = mergeTemp('');
 
     $code = Artisan::call('inventory:import', ['tab' => 'communication', 'csv' => $file, '--as' => $this->actor->email, '--report' => $report]);

@@ -799,6 +799,8 @@ return [
         'sold_on' => 'Sold on :date.',
         'unmatched_past_holders' => 'previous users not matched: :names',
         'location' => 'location: :place',
+        'date_text' => ':field (not a date): :text',
+        'date_fields' => ['purchased_at' => 'purchase date', 'entered_at' => 'entry date'],
     ],
 
     'errors' => [

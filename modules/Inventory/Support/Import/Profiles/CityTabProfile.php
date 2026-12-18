@@ -25,8 +25,8 @@ final class CityTabProfile extends TabProfile
         return [
             ...self::pick([
                 'serial', 'category', 'brand', 'model', 'status', 'condition', 'holder', 'old_users', 'city', 'program',
-                'handed_at', 'purchased_at', 'invoice_number', 'cpu', 'gpu', 'ram', 'hdd', 'ssd', 'buyer', 'price',
-                'currency', 'sold_at', 'notes',
+                'handed_at', 'purchased_at', 'entered_at', 'invoice_number', 'cpu', 'gpu', 'ram', 'hdd', 'ssd', 'buyer',
+                'price', 'currency', 'sold_at', 'notes', 'notes_more',
             ]),
             'center' => [...self::Aliases['center'], 'Location'],
         ];
@@ -37,9 +37,13 @@ final class CityTabProfile extends TabProfile
         return ['category', 'status'];
     }
 
+    /**
+     * Homs lists phone lines' plan columns (credit limit, minutes, messages,
+     * internet bundles) beside the devices; the SIM import (I15) owns them.
+     */
     public function ignored(): array
     {
-        return self::RunningNumbers;
+        return [...self::notRead(), 'حد ائتماني', 'باقة دقائق', 'باقة رسائل', 'باقة انترنت'];
     }
 
     /**

@@ -1,3 +1,4 @@
-Serial,Brand,Model,City,Center,Student,Notes
-HST0001,Dell,Latitude 5400,Aleppo,Alpha Center,Media Person,SZ note
-HST0003,Lenovo,IdeaPad 3,Aleppo,Alpha Center,Former Holder,
+Laptop,SN,Old user,City,Center,New user,City,Center,shipping,,,,
+Dell Latitude 5400,HST0001,Media Person,Homs,Beta Center,-,Aleppo,Alpha Center,-,,,,
+Lenovo IdeaPad 3,HST0003,Former Holder,-,-,-,Aleppo,Alpha Center,To Aleppo,,,,
+,,,,,,,,,,side note,,
