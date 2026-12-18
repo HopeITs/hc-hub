@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Inventory\Models;
 
 use App\Concerns\RecordsActivity;
+use App\Models\Activity;
 use App\Models\Media;
+use App\Notifications\ActivityRecorder;
 use App\Notifications\EmployeeRecipients;
 use App\Notifications\TracksActivity;
 use App\Support\Like;
@@ -20,6 +22,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Core\Models\Center;
@@ -86,7 +90,9 @@ class Asset extends Model implements TracksActivity
     /** @use HasFactory<AssetFactory> */
     use HasFactory;
 
-    use RecordsActivity;
+    use RecordsActivity {
+        recordLifecycleActivity as recordStandardLifecycleActivity;
+    }
     use SoftDeletes;
 
     /**
@@ -114,6 +120,14 @@ class Asset extends Model implements TracksActivity
     ];
 
     protected $table = 'inventory_assets';
+
+    /**
+     * The activity the next save is logged as (saveAsActivity()), instead
+     * of the automatic `updated` / `status_changed` entry.
+     *
+     * @var array{event: string, properties: array<string, mixed>, notify: bool}|null
+     */
+    private ?array $namedActivity = null;
 
     /**
      * Mirror the nullable columns so an asset that has not been round-tripped
@@ -286,6 +300,89 @@ class Asset extends Model implements TracksActivity
     public function files(): MorphMany
     {
         return $this->morphMany(Media::class, 'mediable')->oldest('id');
+    }
+
+    /**
+     * Every hand-over of this asset, open or returned.
+     *
+     * @return HasMany<Custody, $this>
+     */
+    public function custodies(): HasMany
+    {
+        return $this->hasMany(Custody::class);
+    }
+
+    /**
+     * The custody not yet returned, if any (at most one, contracts §6.1).
+     *
+     * @return HasOne<Custody, $this>
+     */
+    public function openCustody(): HasOne
+    {
+        return $this->hasOne(Custody::class)->whereNull('returned_at');
+    }
+
+    /**
+     * Whether the asset is on a transfer that is in transit (contracts §6.4),
+     * the one definition AssignAsset and ReturnAsset refuse on. Always false
+     * until transfers exist: I12 fills the body from `inventory_transfer_items`.
+     */
+    public function isInTransit(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Save the pending changes and log them as ONE activity named $event,
+     * in place of the automatic `updated` / `status_changed` entry: the
+     * changed values and their names are kept as the automatic entry keeps
+     * them, `field` is `status` when the status changed, and $properties are
+     * added. When nothing changed on the asset the entry is still written,
+     * without changes. Only an entry with $notify fans out (after commit).
+     *
+     * @param  array<string, mixed>  $properties
+     */
+    public function saveAsActivity(string $event, array $properties = [], bool $notify = false): void
+    {
+        $updates = $this->exists && $this->isDirty();
+        $this->namedActivity = ['event' => $event, 'properties' => $properties, 'notify' => $notify];
+
+        try {
+            $this->save();
+
+            if (! $updates) {
+                app(ActivityRecorder::class)->record($this, $event, [], $properties, $notify);
+            }
+        } finally {
+            $this->namedActivity = null;
+        }
+    }
+
+    /**
+     * The update of a saveAsActivity() call is logged under its own name
+     * while the original values are still known; every other event is
+     * recorded as usual.
+     */
+    protected function recordLifecycleActivity(string $hook): void
+    {
+        if ($hook !== 'updated' || $this->namedActivity === null) {
+            $this->recordStandardLifecycleActivity($hook);
+
+            return;
+        }
+
+        if (! Activity::isRecording()) {
+            return;
+        }
+
+        $event = $this->namedActivity['event'];
+        $changes = $this->activityChanges();
+
+        app(ActivityRecorder::class)->record($this, $event, $changes, [
+            'field' => array_key_exists('status', $changes) ? 'status' : null,
+            ...$this->activityProperties($event),
+            ...$this->namedActivity['properties'],
+        ], $this->namedActivity['notify']);
     }
 
     /**
@@ -485,8 +582,9 @@ class Asset extends Model implements TracksActivity
     }
 
     /**
-     * Inventory notifications arrive with I08 (contracts §8); until then the
-     * activity is only logged.
+     * The automatic entries (created, updated, status_changed, deleted) are
+     * only logged. The custody Actions name their own entries and decide
+     * which one notifies (saveAsActivity(), contracts §8).
      */
     protected function activityNotifies(): bool
     {

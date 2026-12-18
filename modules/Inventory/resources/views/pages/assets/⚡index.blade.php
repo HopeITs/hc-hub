@@ -277,6 +277,7 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
             'city:id,name_en,name_ar',
             'center:id,name_en,name_ar',
             'employee:'.implode(',', Employee::NameColumns),
+            ...AssetHolder::HolderRelations,
         ];
     }
 

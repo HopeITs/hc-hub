@@ -1004,6 +1004,11 @@ return [
             'updated' => 'عدّل :actor الأصل «:subject»',
             'status_changed' => 'غيّر :actor حالة الأصل «:subject»',
             'deleted' => 'حذف :actor الأصل «:subject»',
+            'assigned' => 'سلّم :actor الأصل «:subject» إلى :employee',
+            'assigned_you' => 'سلّمك :actor الأصل «:subject»',
+            'custody_acknowledged' => 'أكّد :actor استلام الأصل «:subject»',
+            'returned' => 'استرجع :actor الأصل «:subject»',
+            'condition_reported' => 'أبلغ :actor أن حالة الأصل «:subject» صارت :to',
         ],
         'inventory_sim_line' => [
             'created' => 'سجّل :actor خط الاتصال «:subject»',

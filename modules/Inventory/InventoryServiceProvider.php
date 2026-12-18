@@ -15,6 +15,7 @@ use Modules\Hr\Models\Employee;
 use Modules\Inventory\Console\Commands\ImportLicenses;
 use Modules\Inventory\Console\Commands\ImportSims;
 use Modules\Inventory\Models\Asset;
+use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Models\License;
 use Modules\Inventory\Models\SimLine;
 use Modules\Inventory\Models\SimPlan;
@@ -79,11 +80,12 @@ class InventoryServiceProvider extends ServiceProvider
 
     /**
      * Inventory's side of the Hr models (contracts §3), so Hr does not
-     * depend on Inventory. `inventoryCustodies` arrives with I07.
+     * depend on Inventory.
      */
     private function registerCoreBridge(): void
     {
         Employee::resolveRelationUsing('inventoryAssets', fn (Employee $employee): HasMany => $employee->hasMany(Asset::class, 'employee_id'));
+        Employee::resolveRelationUsing('inventoryCustodies', fn (Employee $employee): HasMany => $employee->hasMany(Custody::class, 'employee_id'));
     }
 
     /**
