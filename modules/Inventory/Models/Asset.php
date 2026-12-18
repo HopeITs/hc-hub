@@ -349,6 +349,16 @@ class Asset extends Model implements TracksActivity
     }
 
     /**
+     * The audit lists this asset is on (contracts §2, I14).
+     *
+     * @return HasMany<AuditItem, $this>
+     */
+    public function auditItems(): HasMany
+    {
+        return $this->hasMany(AuditItem::class);
+    }
+
+    /**
      * Whether the asset is on a transfer that is in transit (contracts §6.4),
      * the one definition AssignAsset and ReturnAsset refuse on: an item not
      * yet received on an in-transit transfer. A draft does not count.

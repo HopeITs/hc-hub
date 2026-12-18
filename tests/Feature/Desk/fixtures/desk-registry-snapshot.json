@@ -711,6 +711,14 @@
             "hero": "nav-shield-check",
             "group": "workspace",
             "module": null
+        },
+        {
+            "route": "inventory.audits.index",
+            "label": "Stock-take",
+            "icon": "grid",
+            "hero": "nav-list-checks",
+            "group": "workspace",
+            "module": null
         }
     ],
     "page_cards": [
@@ -1722,6 +1730,12 @@
             "icon": "grid"
         },
         "g-inventory-licenses": {
+            "kind": "buttons",
+            "rows": 1,
+            "min_rows": 1,
+            "icon": "grid"
+        },
+        "g-inventory-audits": {
             "kind": "buttons",
             "rows": 1,
             "min_rows": 1,
@@ -21715,6 +21729,14 @@
                             "hero": "nav-shield-check",
                             "group": "workspace",
                             "module": null
+                        },
+                        {
+                            "route": "inventory.audits.index",
+                            "label": "Stock-take",
+                            "icon": "grid",
+                            "hero": "nav-list-checks",
+                            "group": "workspace",
+                            "module": null
                         }
                     ]
                 },
@@ -22720,6 +22742,14 @@
                     "hero": "nav-shield-check",
                     "group": "workspace",
                     "module": null
+                },
+                {
+                    "route": "inventory.audits.index",
+                    "label": "Stock-take",
+                    "icon": "grid",
+                    "hero": "nav-list-checks",
+                    "group": "workspace",
+                    "module": null
                 }
             ],
             "allows": [
@@ -22807,7 +22837,8 @@
                 "inventory.assets.index",
                 "inventory.transfers.index",
                 "inventory.sims.index",
-                "inventory.licenses.index"
+                "inventory.licenses.index",
+                "inventory.audits.index"
             ],
             "panels": {
                 "available": {
@@ -24304,6 +24335,15 @@
                         "size": "S",
                         "register": "inventory.licenses.index",
                         "kind": "page"
+                    },
+                    "g-inventory-audits": {
+                        "id": "g-inventory-audits",
+                        "title": "Stock-take",
+                        "description": "A button that opens Stock-take.",
+                        "icon": "nav-list-checks",
+                        "size": "S",
+                        "register": "inventory.audits.index",
+                        "kind": "page"
                     }
                 },
                 "locked": [],
@@ -24603,7 +24643,8 @@
                     "inventory.assets.index": "g-inventory-assets",
                     "inventory.transfers.index": "g-inventory-transfers",
                     "inventory.sims.index": "g-inventory-sims",
-                    "inventory.licenses.index": "g-inventory-licenses"
+                    "inventory.licenses.index": "g-inventory-licenses",
+                    "inventory.audits.index": "g-inventory-audits"
                 },
                 "ready": [
                     {
@@ -25995,6 +26036,15 @@
                     "icon": "nav-shield-check",
                     "route": "inventory.licenses.index",
                     "href": "{APP_URL}/inventory/licenses"
+                },
+                "g-inventory-audits": {
+                    "id": "g-inventory-audits",
+                    "key": "inventory-audits",
+                    "kind": "page",
+                    "label": "Stock-take",
+                    "icon": "nav-list-checks",
+                    "route": "inventory.audits.index",
+                    "href": "{APP_URL}/inventory/audits"
                 }
             }
         },

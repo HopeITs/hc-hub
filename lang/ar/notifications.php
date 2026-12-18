@@ -1009,6 +1009,8 @@ return [
             'custody_acknowledged' => 'أكّد :actor استلام الأصل «:subject»',
             'returned' => 'استرجع :actor الأصل «:subject»',
             'condition_reported' => 'أبلغ :actor أن حالة الأصل «:subject» صارت :to',
+            'audit_missing' => 'سجّل :actor الأصل «:subject» مفقوداً في الجرد',
+            'audit_damaged' => 'سجّل :actor الأصل «:subject» معطلاً في الجرد',
             'transferred' => 'نقل :actor الأصل «:subject» من :from إلى :to',
             'missing_in_transfer' => 'عدّ :actor الأصل «:subject» مفقوداً: لم يصل مع النقل :name',
         ],
@@ -1020,6 +1022,10 @@ return [
             'item_received' => 'استلم :actor :name في النقل «:subject»',
             'closed' => 'أغلق :actor النقل «:subject»: :note',
             'cancelled' => 'ألغى :actor النقل «:subject»',
+        ],
+        'inventory_audit' => [
+            'started' => 'بدأ :actor جرد «:subject»',
+            'closed' => 'أغلق :actor جرد «:subject»',
         ],
         'inventory_sim_line' => [
             'created' => 'سجّل :actor خط الاتصال «:subject»',

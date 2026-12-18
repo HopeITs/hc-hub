@@ -228,4 +228,52 @@ final class InvalidAssetState extends DomainException
     {
         return new self(__('inventory.errors.transfer_close_note_required'));
     }
+
+    /**
+     * The city (or center) already has an open audit that overlaps this one.
+     */
+    public static function auditAlreadyOpen(): self
+    {
+        return new self(__('inventory.errors.audit_already_open'));
+    }
+
+    /**
+     * A closed audit is immutable.
+     */
+    public static function auditClosed(): self
+    {
+        return new self(__('inventory.errors.audit_closed'));
+    }
+
+    /**
+     * The asset is not an item of this audit.
+     */
+    public static function notOnAudit(): self
+    {
+        return new self(__('inventory.errors.not_on_audit'));
+    }
+
+    /**
+     * The asset to add does not exist, is not visible to the user or is sold / disposed.
+     */
+    public static function auditAssetUnavailable(): self
+    {
+        return new self(__('inventory.errors.audit_asset_unavailable'));
+    }
+
+    /**
+     * The asset is already on the audit's list.
+     */
+    public static function alreadyOnAudit(): self
+    {
+        return new self(__('inventory.errors.already_on_audit'));
+    }
+
+    /**
+     * Items without a result block the close unless the rest is marked missing.
+     */
+    public static function auditHasUnrecorded(int $count): self
+    {
+        return new self(__('inventory.errors.audit_has_unrecorded', ['count' => $count]));
+    }
 }

@@ -22,6 +22,7 @@ use Modules\Hr\Models\Position;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\Inventory\Models\Asset as InventoryAsset;
+use Modules\Inventory\Models\Audit as InventoryAudit;
 use Modules\Inventory\Models\License as InventoryLicense;
 use Modules\Inventory\Models\SimLine as InventorySimLine;
 use Modules\Inventory\Models\SimPlan as InventorySimPlan;
@@ -64,6 +65,7 @@ test('the morph map registers exactly the target sources, task sources, media ow
         'inventory_sim_line' => InventorySimLine::class,
         'inventory_license' => InventoryLicense::class,
         'inventory_transfer' => InventoryTransfer::class,
+        'inventory_audit' => InventoryAudit::class,
         // HR file owners (HrServiceProvider::registerFileOwners), for the encrypted copies.
         'contract_amendment' => ContractAmendment::class,
         'attendance_month' => AttendanceMonth::class,

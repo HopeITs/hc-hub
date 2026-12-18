@@ -1009,6 +1009,8 @@ return [
             'custody_acknowledged' => ':actor confirmed receiving the asset “:subject”',
             'returned' => ':actor took back the asset “:subject”',
             'condition_reported' => ':actor reported the asset “:subject” as :to',
+            'audit_missing' => ':actor marked the asset “:subject” as missing in a stock-take',
+            'audit_damaged' => ':actor marked the asset “:subject” as broken in a stock-take',
             'transferred' => ':actor moved the asset “:subject” from :from to :to',
             'missing_in_transfer' => ':actor marked the asset “:subject” as missing: it did not arrive with the transfer :name',
         ],
@@ -1020,6 +1022,10 @@ return [
             'item_received' => ':actor received :name on the transfer “:subject”',
             'closed' => ':actor closed the transfer “:subject”: :note',
             'cancelled' => ':actor cancelled the transfer “:subject”',
+        ],
+        'inventory_audit' => [
+            'started' => ':actor started a stock-take of “:subject”',
+            'closed' => ':actor closed the stock-take of “:subject”',
         ],
         'inventory_sim_line' => [
             'created' => ':actor registered the SIM line “:subject”',
