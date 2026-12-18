@@ -41,7 +41,7 @@ final class ProjectMembersTimelineSource implements TimelineSource
     {
         $entries = [];
 
-        foreach (ProjectMember::query()->where('employee_id', $employeeId)->with(['location:id,slug,proposal_id', 'location.proposal:id,name'])->get() as $membership) {
+        foreach (ProjectMember::query()->where('employee_id', $employeeId)->with(['location:id,proposal_id', 'location.proposal:id,name'])->get() as $membership) {
             if ($membership->location === null) {
                 continue;
             }
