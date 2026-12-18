@@ -126,8 +126,8 @@ final class AssetRowReader
 
         $categoryId = $this->category($text('category'), $text('category_group'), $review);
         $cityId = $this->city($text('city'), $review);
-        $centerId = $cityId === null ? null : $this->center($text('center'), $cityId, $review);
-        $programId = $this->program($text('program'), $review);
+        [$cityId, $centerId] = $cityId === null ? [null, null] : $this->place($text('center'), $cityId, $review);
+        $programId = $this->program($text('program') === '' ? (string) $this->values->centerProgram($text('center')) : $text('program'), $review);
 
         $condition = $this->values->assetCondition($text('condition'));
 
@@ -266,6 +266,35 @@ final class AssetRowReader
         }
 
         return $id;
+    }
+
+    /**
+     * The row's city and center. A center the value map places in another
+     * city ("Micro Projects AlWadi" → Homs Rural) sets the city too, as a
+     * center must belong to its asset's city; when that city or center is not
+     * in the hub the row keeps its city and waits for review.
+     *
+     * @param  list<array{field: string, reason: string}>  $review
+     * @return array{0: int, 1: int|null}
+     */
+    private function place(string $cell, int $cityId, array &$review): array
+    {
+        $elsewhere = $this->values->centerElsewhere($cell);
+
+        if ($elsewhere === null) {
+            return [$cityId, $this->center($cell, $cityId, $review)];
+        }
+
+        $otherCityId = $this->cities->resolve($elsewhere['city']);
+        $centerId = $otherCityId === null ? null : $this->centers->resolve($elsewhere['center'], $otherCityId);
+
+        if ($otherCityId === null || $centerId === null) {
+            $review[] = ['field' => 'center', 'reason' => 'unknown_center'];
+
+            return [$cityId, null];
+        }
+
+        return [$otherCityId, $centerId];
     }
 
     /**

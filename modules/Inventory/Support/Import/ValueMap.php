@@ -205,6 +205,40 @@ final class ValueMap
         'sz ziraa 2' => ['Study Zone Ziraa 2'], 'ziraa 2' => ['Study Zone Ziraa 2'],
         'sz arman' => ['Study Zone Armenian'], 'arman' => ['Study Zone Armenian'],
         'sz inshaat' => ['Study Zone Al Inshaat'], 'inshaat' => ['Study Zone Al Inshaat'],
+        // programs written in the Center column: the city's Christian Hope Center (decided by the developer, 2026-12-18)
+        'micro projects' => ['Christian Hope Center/Head Office', 'Christian Hope Center'],
+        'micro project' => ['Christian Hope Center/Head Office', 'Christian Hope Center'],
+        'sha8er' => ['Christian Hope Center/Head Office', 'Christian Hope Center'],
+    ];
+
+    /**
+     * Center-column words that name a program: the program a row gets when
+     * its own program cell is empty (decided by the developer, 2026-12-18).
+     *
+     * @var array<string, string>
+     */
+    private const array CenterPrograms = [
+        'micro projects' => 'Micro Project', 'micro project' => 'Micro Project', 'sha8er' => 'Sha8er',
+        'micro projects alwadi' => 'Micro Project', 'micro projects al-wadi' => 'Micro Project', 'micro projects al wadi' => 'Micro Project',
+        'micro project alwadi' => 'Micro Project', 'micro project al-wadi' => 'Micro Project', 'micro project al wadi' => 'Micro Project',
+        'alwadi' => 'Micro Project', 'al-wadi' => 'Micro Project', 'al wadi' => 'Micro Project',
+    ];
+
+    /** The one center of the city Homs Rural in the HR data. */
+    private const array AlMzaineh = ['city' => 'Homs Rural', 'center' => 'Christian Hope Center - Al Mzaineh'];
+
+    /**
+     * Center-column words that name a center of another city than the row's:
+     * the center sets the asset's city (decided by the developer, 2026-12-18).
+     *
+     * @var array<string, array{city: string, center: string}>
+     */
+    private const array CentersElsewhere = [
+        'micro projects alwadi' => self::AlMzaineh, 'micro projects al-wadi' => self::AlMzaineh, 'micro projects al wadi' => self::AlMzaineh,
+        'micro project alwadi' => self::AlMzaineh, 'micro project al-wadi' => self::AlMzaineh, 'micro project al wadi' => self::AlMzaineh,
+        'alwadi' => self::AlMzaineh, 'al-wadi' => self::AlMzaineh, 'al wadi' => self::AlMzaineh,
+        'al-wadi training center' => self::AlMzaineh, 'alwadi training center' => self::AlMzaineh, 'al wadi training center' => self::AlMzaineh,
+        'al-wadi training centre' => self::AlMzaineh, 'alwadi training centre' => self::AlMzaineh, 'al wadi training centre' => self::AlMzaineh,
     ];
 
     /**
@@ -397,6 +431,27 @@ final class ValueMap
     public function centerName(string $sheet): string
     {
         return $this->centerNames($sheet)[0];
+    }
+
+    /**
+     * The city and center a Center-column word names when that center lies in
+     * another city than the row's ("Micro Projects AlWadi", "Al-Wadi Training
+     * Center" → Christian Hope Center - Al Mzaineh, Homs Rural); null otherwise.
+     *
+     * @return array{city: string, center: string}|null
+     */
+    public function centerElsewhere(string $sheet): ?array
+    {
+        return $this->lookup(self::CentersElsewhere, $sheet);
+    }
+
+    /**
+     * The program a Center-column word names ("Micro Projects" → Micro
+     * Project), for a row whose program cell is empty; null for a real center.
+     */
+    public function centerProgram(string $sheet): ?string
+    {
+        return $this->lookup(self::CenterPrograms, $sheet);
     }
 
     /**

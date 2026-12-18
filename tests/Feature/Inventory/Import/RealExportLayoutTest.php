@@ -5,6 +5,7 @@ use App\Models\Permission;
 use Database\Seeders\Inventory\InventoryCategorySeeder;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
+use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
 use Modules\Inventory\Enums\AssetStatus;
 use Modules\Inventory\Models\Asset;
@@ -174,4 +175,56 @@ test('the decided Communication type words become their media accessories', func
         ->and(realLayoutCategories())->toBe([
             'COM0101' => 'battery', 'COM0102' => 'memory-card', 'COM0103' => 'lens-filter', 'COM0104' => 'card-reader',
         ]);
+});
+
+test('program words in the Center column are the city\'s Hope center; the Al-Wadi words are the Homs Rural center and set the city', function () {
+    $homsRural = fn (): array => [
+        'Homs', realLayoutCsv("Project,CENTER,USER,S.N,MODEL,BRAND,Item,Status\n,Micro Projects AlWadi,,PRG0009,,,Laptop,Not Used\n"),
+    ];
+    $beforeHomsRural = app(AssetImporter::class)->run(...$homsRural(), actor: $this->actor, dryRun: false);
+
+    $hopeAleppo = Center::factory()->create(['name_en' => 'Christian Hope Center/Head Office', 'city_id' => City::query()->where('slug', 'ALP')->value('id')]);
+    $hopeHoms = Center::factory()->create(['name_en' => 'Christian Hope Center', 'city_id' => City::query()->where('slug', 'HMS')->value('id')]);
+    $rural = City::factory()->create(['name_en' => 'Homs Rural', 'slug' => 'RHO']);
+    $mzaineh = Center::factory()->create(['name_en' => 'Christian Hope Center - Al Mzaineh', 'city_id' => $rural->id]);
+    City::factory()->create(['name_en' => 'Latakia', 'slug' => 'LAT']);
+    $microProject = Program::factory()->create(['name' => 'Micro Project', 'code' => 'T-MP', 'slug' => 'MP']);
+    $sha8er = Program::factory()->create(['name' => 'Sha8er', 'code' => 'T-SH', 'slug' => 'Sha8er']);
+    $hope = Program::factory()->create(['name' => 'Hope Center', 'code' => 'T-HC', 'slug' => 'HC']);
+
+    $aleppo = app(AssetImporter::class)->run('Aleppo', realLayoutCsv(
+        "i,Project,Center,User,Item,S.N,Status\n"
+        ."1,,Sha8er,,Laptop,PRG0001,Not Used\n"
+        ."2,HC,  micro   project ,,Laptop,PRG0002,Not Used\n"
+    ), $this->actor, dryRun: false);
+    $homs = app(AssetImporter::class)->run('Homs', realLayoutCsv(
+        "Project,CENTER,USER,S.N,MODEL,BRAND,Item,Status\n"
+        .",MICRO PROJECTS,,PRG0003,,,Laptop,Not Used\n"
+        .",Micro Projects AlWadi,,PRG0004,,,Laptop,Not Used\n"
+        .",AlWadi  Training Centre,,PRG0005,,,Laptop,Not Used\n"
+        ."TC,Al-Wadi Training Center,,PRG0006,,,Laptop,Not Used\n"
+        .",SZ Elsewhere,,PRG0007,,,Laptop,Not Used\n"
+    ), $this->actor, dryRun: false);
+    $latakia = app(AssetImporter::class)->run('Latakia', realLayoutCsv(
+        "ID,Project,Center,USER,Item,S.N,Status\n"
+        ."1,,Micro Projects,,Laptop,PRG0008,Not Used\n"
+    ), $this->actor, dryRun: false);
+
+    $placed = Asset::query()->whereNotNull('serial_number')->orderBy('serial_number')->get()
+        ->mapWithKeys(fn (Asset $asset): array => [$asset->serial_number => [$asset->city_id, $asset->center_id, $asset->program_id]])->all();
+    $homsId = $hopeHoms->city_id;
+
+    expect($beforeHomsRural->needsReview)->toBe(1)
+        ->and($beforeHomsRural->problems)->toContain(['row' => 2, 'column' => 'CENTER', 'reason' => AssetImportReport::Reasons['unknown_center']])
+        ->and($placed)->toBe([
+            'PRG0001' => [$hopeAleppo->city_id, $hopeAleppo->id, $sha8er->id],
+            'PRG0002' => [$hopeAleppo->city_id, $hopeAleppo->id, $hope->id],
+            'PRG0003' => [$homsId, $hopeHoms->id, $microProject->id],
+            'PRG0004' => [$rural->id, $mzaineh->id, $microProject->id],
+            'PRG0005' => [$rural->id, $mzaineh->id, null],
+        ])
+        ->and(Asset::query()->where('serial_number', 'PRG0004')->sole()->asset_tag)->toStartWith('RHO-')
+        ->and([$aleppo->needsReview, $homs->needsReview, $latakia->needsReview])->toBe([0, 2, 1])
+        ->and($homs->unmapped)->toBe(['Project' => ['TC' => 1], 'CENTER' => ['SZ Elsewhere' => 1]])
+        ->and($latakia->problems)->toContain(['row' => 2, 'column' => 'Center', 'reason' => AssetImportReport::Reasons['unknown_center']]);
 });

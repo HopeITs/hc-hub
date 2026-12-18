@@ -154,7 +154,8 @@ final class AssetImporter
                 ?? throw new RuntimeException("No city in the hub matches the tab \"{$source}\".");
         }
 
-        $this->checkAccess($actor, $approver, $cityId === null ? $this->rowCities($reader, $match['fields']) : [$cityId => $source]);
+        $this->checkAccess($actor, $approver, ($cityId === null ? $this->rowCities($reader, $match['fields']) : [$cityId => $source])
+            + $this->centerCities($reader, $match['fields']));
 
         $this->rows->load($profile, $source, $cityId);
         $c = new AssetImportTally;
@@ -488,6 +489,34 @@ final class AssetImporter
     {
         return $row->serial !== null
             && Asset::withTrashed()->where('legacy_source', $run->source)->where('legacy_row', $number)->exists();
+    }
+
+    /**
+     * The other cities the Center column sends rows to ("Micro Projects
+     * AlWadi" → Homs Rural), checked up front like the file's own cities.
+     *
+     * @param  array<string, string>  $fields  header as written => canonical field
+     * @return array<int, string> city id => city name as the value map writes it
+     */
+    private function centerCities(CsvReader $reader, array $fields): array
+    {
+        $header = array_search('center', $fields, true);
+        $cities = [];
+
+        if ($header === false) {
+            return [];
+        }
+
+        foreach ($reader->rows() as $cells) {
+            $place = $this->values->centerElsewhere($cells[$header] ?? '');
+            $id = $place === null ? null : $this->cities->resolve($place['city']);
+
+            if ($id !== null) {
+                $cities[$id] ??= $place['city'];
+            }
+        }
+
+        return $cities;
     }
 
     /**
