@@ -33,6 +33,7 @@ final class InventoryDestinations implements DestinationSource
 
         $pages = [
             ['inventory.overview', 'inventory.nav', 'grid', 'nav-tags', 'workspace', $can('inventory.view-own')],
+            ['inventory.mine', 'inventory.mine.nav', 'grid', 'nav-square-check-big', 'workspace', $can('inventory.view-own')],
             ['inventory.assets.index', 'inventory.assets.nav', 'grid', 'nav-layers', 'workspace', fn (User $user): bool => $user->can('viewAny', Asset::class)],
             ['inventory.transfers.index', 'inventory.transfers.nav', 'grid', 'nav-arrow-left-right', 'workspace', fn (User $user): bool => $user->can('viewAny', Transfer::class)],
             ['inventory.sims.index', 'inventory.sims.nav', 'grid', 'nav-network', 'workspace', fn (User $user): bool => $user->can('viewAny', SimLine::class)],

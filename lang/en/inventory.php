@@ -803,6 +803,95 @@ return [
         'date_fields' => ['purchased_at' => 'purchase date', 'entered_at' => 'entry date'],
     ],
 
+    'mine' => [
+        'nav' => 'My equipment',
+        'title' => 'My equipment',
+        'intro' => 'The devices the organization handed to you. Confirm each one when you receive it, and report a problem if something is wrong.',
+        'pending' => [
+            'title' => 'Waiting for your confirmation',
+            'hint' => 'Check the device against what you received, then confirm.',
+        ],
+        'held' => [
+            'title' => 'In your custody',
+            'hint' => 'Devices you hold now.',
+        ],
+        'returned' => [
+            'title' => 'Returned',
+            'hint' => 'Devices you handed back.',
+        ],
+        'fields' => [
+            'handed_at' => 'Handed over',
+            'acknowledged_at' => 'Confirmed',
+            'returned_at' => 'Returned',
+            'condition_in' => 'Condition when returned',
+            'serial' => 'Serial number',
+        ],
+        'no_confirm_needed' => 'No confirmation on record',
+        'empty' => [
+            'heading' => 'Nothing in your name',
+            'body' => 'When the organization hands you a device, it appears here.',
+        ],
+        'no_employee' => [
+            'heading' => 'Your account is not linked to an employee record',
+            'body' => 'Ask HR to link your account to your employee record to see your equipment here.',
+        ],
+        'report' => [
+            'title' => 'Report a problem',
+            'description' => 'Tell us if the device is broken or lost. You stay responsible for it until it is taken back.',
+            'submit' => 'Send report',
+        ],
+        'refused' => 'This could not be done: :reason',
+    ],
+    'employee_tab' => [
+        'tab' => 'Asset custody',
+        'title' => 'Asset custody',
+        'subtitle' => 'The devices and equipment registered in this person\'s name.',
+        'current' => [
+            'title' => 'In custody now',
+            'hint' => 'What the person holds today.',
+        ],
+        'returned' => [
+            'title' => 'Returned',
+            'hint' => 'Devices handed back, newest first.',
+        ],
+        'fields' => [
+            'handed_at' => 'Handed over',
+            'returned_at' => 'Returned',
+            'condition_in' => 'Condition when returned',
+            'serial' => 'Serial number',
+        ],
+        'waiting' => 'Waiting for confirmation',
+        'no_record' => 'No hand-over record',
+        'empty' => [
+            'heading' => 'Holds no equipment',
+            'body' => 'Nothing is registered in this person\'s name. When IT hands over a device it appears here.',
+        ],
+        'print' => 'Print the custody form',
+        'mine_link' => 'Confirm receipt or report a problem in My equipment',
+    ],
+    'custody_form' => [
+        'title' => 'Handover / clearance form',
+        'hint' => 'Check the lists, print the form and have both lines signed.',
+        'print' => 'Print',
+        'employee' => 'Employee',
+        'city' => 'City',
+        'printed_on' => 'Printed on',
+        'current' => 'In custody now',
+        'returned' => 'Returned',
+        'columns' => [
+            'tag' => 'Tag',
+            'item' => 'Item',
+            'serial' => 'Serial number',
+            'condition_out' => 'Condition when handed over',
+            'handed_at' => 'Handed over',
+            'condition_in' => 'Condition when returned',
+            'returned_at' => 'Returned',
+        ],
+        'holds_nothing' => 'The employee holds no equipment.',
+        'statement' => 'The employee confirms the equipment listed under "In custody now" and undertakes to return it in the condition received.',
+        'signature_employee' => 'Employee signature',
+        'signature_officer' => 'Custody officer signature',
+    ],
     'errors' => [
         'program_without_code' => 'This program has no code. Add a code to the program first.',
         'city_without_code' => 'This city has no usable code for an asset tag.',
@@ -850,5 +939,7 @@ return [
         'disposal_decided' => 'This request was already decided and cannot be changed.',
         'disposal_note_required' => 'Write the reason for rejecting the request.',
         'disposal_not_deletable' => 'A disposal request is never deleted.',
+        'checklist_device_unavailable' => 'This device cannot be handed over for this line. Pick another one.',
+        'take_back_needs_inventory_right' => 'Only someone with the inventory right can take this device back. Ask IT to take it back first.',
     ],
 ];

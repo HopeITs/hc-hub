@@ -366,4 +366,22 @@ final class InvalidAssetState extends DomainException
     {
         return new self(__('inventory.errors.disposal_not_deletable'));
     }
+
+    /**
+     * The device picked for an HR checklist line is not on offer for it: it
+     * is in another city, not in stock, or the actor may not hand it over.
+     */
+    public static function checklistDeviceUnavailable(): self
+    {
+        return new self(__('inventory.errors.checklist_device_unavailable'));
+    }
+
+    /**
+     * An HR checklist line is received back, but the receiver may not take
+     * its device back into the register.
+     */
+    public static function takeBackNeedsInventoryRight(): self
+    {
+        return new self(__('inventory.errors.take_back_needs_inventory_right'));
+    }
 }

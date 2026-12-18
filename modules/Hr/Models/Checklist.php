@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $employee_id
  * @property int $delivered_id
  * @property int|null $receiver_id
+ * @property int|null $asset_id
  * @property string|null $brand
  * @property string|null $model
  * @property string|null $serial
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['item_id', 'employee_id', 'delivered_id', 'receiver_id', 'brand', 'model', 'serial', 'delivered_at', 'delivered_status', 'returned_at', 'returned_status', 'notes'])]
+#[Fillable(['item_id', 'employee_id', 'delivered_id', 'receiver_id', 'brand', 'model', 'serial', 'asset_id', 'delivered_at', 'delivered_status', 'returned_at', 'returned_status', 'notes'])]
 class Checklist extends Model
 {
     /**

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Support\Checklists\EquipmentRegister;
 use Modules\Inventory\Console\Commands\ImportAssets;
 use Modules\Inventory\Console\Commands\ImportLicenses;
 use Modules\Inventory\Console\Commands\ImportSims;
@@ -25,6 +26,9 @@ use Modules\Inventory\Models\SimPlan;
 use Modules\Inventory\Models\Transfer;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
+use Modules\Inventory\Support\Hr\ChecklistEquipment;
+use Modules\Inventory\Support\Hr\EmployeeEquipmentTab;
+use Modules\Inventory\Support\Inbox\InventorySubjectLinks;
 
 /**
  * The Inventory module: the organisation's devices and equipment, who holds
@@ -40,6 +44,7 @@ class InventoryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(AssetAccess::class);
+        $this->app->bind(EquipmentRegister::class, ChecklistEquipment::class);
     }
 
     public function boot(): void
@@ -97,11 +102,16 @@ class InventoryServiceProvider extends ServiceProvider
 
     /**
      * What the module offers the hub through the module registry: its sidebar
-     * pages (App\Support\Desk\Destinations).
+     * pages (App\Support\Desk\Destinations) and where its records lead from
+     * a notification (App\Notifications\SubjectLinks).
      */
     private function registerDesk(): void
     {
-        $this->app->make(ModuleRegistry::class)->addDestinations(InventoryDestinations::class);
+        $modules = $this->app->make(ModuleRegistry::class);
+
+        $modules->addDestinations(InventoryDestinations::class);
+        $modules->addSubjectLinks(InventorySubjectLinks::class);
+        $modules->addEmployeeTabs(EmployeeEquipmentTab::class);
     }
 
     /**
