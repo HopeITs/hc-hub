@@ -1049,6 +1049,12 @@
             "min_rows": 2,
             "icon": "grid"
         },
+        "inventory-overview": {
+            "kind": "work",
+            "rows": 4,
+            "min_rows": 2,
+            "icon": "grid"
+        },
         "p-strategies": {
             "kind": "pages",
             "rows": 4,
@@ -2513,6 +2519,15 @@
                         "icon": "file",
                         "size": "M",
                         "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -4436,6 +4451,15 @@
                         "icon": "grid",
                         "size": "M",
                         "register": "media-requests.board",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -6450,6 +6474,15 @@
                         "icon": "grid",
                         "size": "M",
                         "register": "media-requests.board",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -8548,6 +8581,15 @@
                         "icon": "file",
                         "size": "M",
                         "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -10772,6 +10814,15 @@
                         "icon": "file",
                         "size": "M",
                         "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -13103,6 +13154,15 @@
                         "register": "media-requests.index",
                         "kind": "panel"
                     },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
+                        "kind": "panel"
+                    },
                     "p-strategies": {
                         "id": "p-strategies",
                         "title": "Strategies",
@@ -15358,6 +15418,15 @@
                         "icon": "file",
                         "size": "M",
                         "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -17626,6 +17695,15 @@
                         "icon": "file",
                         "size": "M",
                         "register": "media-requests.index",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -20036,6 +20114,15 @@
                         "icon": "grid",
                         "size": "M",
                         "register": "media-requests.board",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -23703,6 +23790,15 @@
                         "icon": "grid",
                         "size": "M",
                         "register": "media-requests.board",
+                        "kind": "panel"
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "description": "The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.",
+                        "icon": "grid",
+                        "size": "M",
+                        "register": "inventory.overview",
                         "kind": "panel"
                     },
                     "p-strategies": {
@@ -27998,6 +28094,11 @@
                         "id": "media-workload",
                         "title": "Media team workload",
                         "reason": "Your role does not include this card."
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "reason": "You do not have access to Inventory."
                     }
                 },
                 "default": [
@@ -29391,6 +29492,11 @@
                         "id": "media-workload",
                         "title": "Media team workload",
                         "reason": "Your role does not include this card."
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "reason": "You do not have access to Inventory."
                     }
                 },
                 "default": [
@@ -30336,6 +30442,11 @@
                         "id": "media-workload",
                         "title": "Media team workload",
                         "reason": "Your role does not include this card."
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "reason": "You do not have access to Inventory."
                     }
                 },
                 "default": [
@@ -31235,6 +31346,11 @@
                         "id": "media-workload",
                         "title": "Media team workload",
                         "reason": "Your role does not include this card."
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "reason": "You do not have access to Inventory."
                     }
                 },
                 "default": [
@@ -32306,6 +32422,11 @@
                         "id": "media-workload",
                         "title": "Media team workload",
                         "reason": "Your role does not include this card."
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "reason": "You do not have access to Inventory."
                     }
                 },
                 "default": [
@@ -33291,6 +33412,11 @@
                         "id": "media-workload",
                         "title": "Media team workload",
                         "reason": "Your role does not include this card."
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "reason": "You do not have access to Inventory."
                     }
                 },
                 "default": [
@@ -34065,6 +34191,11 @@
                         "id": "media-workload",
                         "title": "Media team workload",
                         "reason": "Your role does not include this card."
+                    },
+                    "inventory-overview": {
+                        "id": "inventory-overview",
+                        "title": "Inventory",
+                        "reason": "You do not have access to Inventory."
                     }
                 },
                 "default": [

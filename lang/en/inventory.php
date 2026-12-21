@@ -942,4 +942,49 @@ return [
         'checklist_device_unavailable' => 'This device cannot be handed over for this line. Pick another one.',
         'take_back_needs_inventory_right' => 'Only someone with the inventory right can take this device back. Ask IT to take it back first.',
     ],
+    'hub' => [
+        'sources' => [
+            'handovers' => 'Equipment to confirm',
+            'transfers' => 'Incoming transfers',
+            'disposals' => 'Disposals to decide',
+            'audits' => 'Open audits',
+        ],
+        'handover' => [
+            'context' => 'Confirm you received it: :device',
+        ],
+        'transfer' => [
+            'context' => '{0}From :city · no assets|{1}From :city · 1 asset|[2,*]From :city · :count assets',
+        ],
+        'disposal' => [
+            'context' => ':type request waiting for your decision',
+        ],
+        'audit' => [
+            'title' => 'Audit of :place',
+        ],
+        'search' => [
+            'assets' => 'Assets',
+            'sims' => 'SIM lines',
+        ],
+        'timeline' => [
+            'source' => 'Asset custody',
+            'received' => 'Received an asset',
+            'returned' => 'Returned an asset',
+        ],
+        'panel' => [
+            'title' => 'Inventory',
+            'tagline' => 'Assets and what needs you',
+            'description' => 'The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.',
+            'locked' => 'You do not have access to Inventory.',
+            'queues' => [
+                'transfers' => 'Incoming transfers',
+                'disposals' => 'Disposals to decide',
+                'audits' => 'Open audits',
+            ],
+            'mine' => [
+                'held' => 'In your custody',
+                'pending' => 'Waiting for your confirmation',
+                'open' => 'Open My equipment',
+            ],
+        ],
+    ],
 ];
