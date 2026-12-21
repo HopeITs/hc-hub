@@ -17,6 +17,7 @@ use Modules\Inventory\Console\Commands\ImportAssets;
 use Modules\Inventory\Console\Commands\ImportLicenses;
 use Modules\Inventory\Console\Commands\ImportSims;
 use Modules\Inventory\Console\Commands\MigrateEmployeeItems;
+use Modules\Inventory\Console\InventorySchedule;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Audit;
 use Modules\Inventory\Models\Custody;
@@ -116,7 +117,7 @@ class InventoryServiceProvider extends ServiceProvider
      * pages (App\Support\Desk\Destinations), its Desk panel, what waits on a
      * person (the "Waiting on me" page), what Ask can find, an employee's
      * timeline, and where its records lead from a notification
-     * (App\Notifications\SubjectLinks).
+     * (App\Notifications\SubjectLinks), and the alert scanners' schedule.
      */
     private function registerDesk(): void
     {
@@ -133,6 +134,7 @@ class InventoryServiceProvider extends ServiceProvider
         $modules->addSearch(AssetSearchSource::class);
         $modules->addSearch(SimLineSearchSource::class);
         $modules->addTimeline(CustodyTimelineSource::class);
+        $modules->addSchedule(InventorySchedule::class);
     }
 
     /**

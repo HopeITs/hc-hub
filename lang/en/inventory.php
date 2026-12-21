@@ -9,6 +9,19 @@ return [
         'heading' => 'No devices registered yet',
         'body' => 'Devices and equipment will appear here once they are registered.',
     ],
+    'overview' => [
+        'total' => 'Total',
+        'cities' => ['title' => 'By city'],
+        'groups' => ['title' => 'By category group'],
+        'queues' => [
+            'title' => 'Waiting for action',
+            'handovers' => 'Hand-overs waiting for confirmation',
+            'transfers' => 'Transfers on the way to you',
+            'disposals' => 'Disposal requests pending',
+            'licenses' => 'Licences ending within :days days',
+            'sims' => 'SIM lines suspended',
+        ],
+    ],
     'assets' => [
         'nav' => 'Asset register',
         'title' => 'Asset register',
@@ -40,6 +53,7 @@ return [
             'all_holder_types' => 'All holder types',
             'category_group' => 'Category group',
             'holder_type' => 'Holder type',
+            'unconfirmed' => 'Unconfirmed hand-overs only',
             'show_retired' => 'Show retired',
         ],
         'empty' => [

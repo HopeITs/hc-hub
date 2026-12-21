@@ -249,6 +249,14 @@ return [
     ],
 
     'alerts' => [
+        'inventory' => [
+            'handover' => [
+                'reminder' => 'لم تؤكد استلام الأصل «:subject» بعد: سُلّم إليك قبل :days أيام عمل',
+                'escalation' => 'لم يؤكد أحد استلام الأصل «:subject» بعد مرور :days أيام عمل على تسليمه',
+            ],
+            'transfer_stuck' => 'النقل «:subject» في الطريق منذ :days أيام عمل ولم يصل بعد',
+            'license_expiring' => 'ترخيص «:subject» ينتهي في :date (بعد :days يوماً)',
+        ],
         'department_task_unassigned' => '«:subject» مستحقة في :date ولم يُكلَّف بها أحد من القسم بعد — سمِّ شخصاً',
         'due_soon' => [
             'today' => 'موعد «:subject» اليوم',

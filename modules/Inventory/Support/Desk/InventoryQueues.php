@@ -50,17 +50,28 @@ final class InventoryQueues
      */
     public function handoverQuery(User $user): Builder
     {
-        $query = Custody::query()
-            ->open()
-            ->where('inventory_custodies.holder_type', HolderType::Employee->value)
-            ->whereNull('inventory_custodies.acknowledged_at')
-            ->whereHas('asset');
+        $query = $this->unconfirmedQuery();
 
         if ($user->employee_id === null || ! $user->can('inventory.view-own')) {
             return $query->whereRaw('1 = 0');
         }
 
         return $query->where('inventory_custodies.employee_id', (int) $user->employee_id);
+    }
+
+    /**
+     * Every unconfirmed handover of an asset in the user's scope (Asset::visibleTo),
+     * whoever holds it: what the overview counts and the asset register's
+     * "unconfirmed hand-overs" filter lists.
+     *
+     * @return Builder<Custody>
+     */
+    public function visibleHandoverQuery(User $user): Builder
+    {
+        return $this->unconfirmedQuery()->whereIn(
+            'inventory_custodies.asset_id',
+            Asset::query()->visibleTo($user)->select('inventory_assets.id'),
+        );
     }
 
     /**
@@ -268,6 +279,20 @@ final class InventoryQueues
                 'mine' => $mine,
             ];
         });
+    }
+
+    /**
+     * Open custodies of an employee that nobody has confirmed, of an asset that still exists.
+     *
+     * @return Builder<Custody>
+     */
+    private function unconfirmedQuery(): Builder
+    {
+        return Custody::query()
+            ->open()
+            ->where('inventory_custodies.holder_type', HolderType::Employee->value)
+            ->whereNull('inventory_custodies.acknowledged_at')
+            ->whereHas('asset');
     }
 
     /**

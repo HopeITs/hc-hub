@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Notifications\Alerts\OversightDigestScanner;
 use App\Notifications\Recipients\UserRecipients;
 use Modules\Hr\Support\Notifications\NoticeRecipients;
+use Modules\Inventory\Notifications\Alerts\HandoverUnacknowledgedScanner;
+use Modules\Inventory\Notifications\Alerts\LicenseExpiringScanner;
+use Modules\Inventory\Notifications\Alerts\TransferStuckScanner;
 use Modules\Inventory\Notifications\Recipients\InventoryRecipients;
 use Modules\MediaRequests\Notifications\Recipients\MediaRequestRecipients;
 use Modules\Tracking\Notifications\Alerts\DataGapScanner;
@@ -148,6 +151,8 @@ return [
     'scanners' => [
         'frequent' => [DueSoonScanner::class, OverdueScanner::class, EscalationScanner::class, StalledScanner::class],
         'daily' => [OffTrackIndicatorScanner::class, DataGapScanner::class, OnHoldReminderScanner::class, ResponsibleInactiveScanner::class, OversightDigestScanner::class],
+        // Inventory's own three, run twice a day by InventorySchedule.
+        'inventory' => [HandoverUnacknowledgedScanner::class, TransferStuckScanner::class, LicenseExpiringScanner::class],
     ],
 
     /*
@@ -232,6 +237,12 @@ return [
         'off_track_pace_percent' => 80,
         // Working days after the end of its month a monthly report is due (contracts §13).
         'monthly_report_due_working_days' => 3,
+        // Inventory (I18). Working days: a hand-over nobody confirmed (reminder, then the city's IT),
+        // a transfer in transit. Calendar days before a licence ends: one alert per stage.
+        'inventory_handover_unacknowledged_days' => 7,
+        'inventory_handover_escalate_days' => 14,
+        'inventory_transfer_stuck_days' => 14,
+        'inventory_license_expiring_days' => [30, 7],
         'daily_brief_time' => '07:30',
         'weekly_digest_time' => '08:00',
         // Admin overrides per EventCatalog key: enabled, importance, extra oversight roles.

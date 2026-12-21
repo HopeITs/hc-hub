@@ -10,16 +10,22 @@ use Modules\Core\Models\User;
 use Modules\Inventory\Models\Transfer;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryQueues;
+use Modules\Inventory\Support\Desk\Lateness;
 
 /**
  * Transfers in transit to a city where the user holds `inventory.transfer`,
  * as a source of "Waiting on me": the destination confirms what arrived. It
  * reads InventoryQueues (the "incoming" tab of the transfers page reads the
- * same query), and each item leads to its transfer.
+ * same query), and each item leads to its transfer. An item is urgent once it
+ * is past the same threshold as the stuck-transfer alert (I18).
  */
 final class IncomingTransferWorkItems implements WorkItemSource
 {
-    public function __construct(private readonly InventoryQueues $queues, private readonly AssetAccess $access) {}
+    public function __construct(
+        private readonly InventoryQueues $queues,
+        private readonly AssetAccess $access,
+        private readonly Lateness $lateness,
+    ) {}
 
     public function key(): string
     {
@@ -57,7 +63,7 @@ final class IncomingTransferWorkItems implements WorkItemSource
             ]),
             'href' => route('inventory.transfers.show', $transfer->id),
             'since' => $transfer->sent_at,
-            'urgent' => false,
+            'urgent' => $this->lateness->exceeds($transfer->sent_at, 'inventory_transfer_stuck_days'),
         ])->all());
     }
 }

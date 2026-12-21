@@ -9,16 +9,21 @@ use Modules\Core\Models\User;
 use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Support\Desk\DeviceLabel;
 use Modules\Inventory\Support\Desk\InventoryQueues;
+use Modules\Inventory\Support\Desk\Lateness;
 
 /**
  * Devices handed to the user that they have not confirmed yet, as a source
  * of "Waiting on me". It reads InventoryQueues (the list "Waiting for your
  * confirmation" on My equipment reads the same query), and each item leads
- * to My equipment, where the holder confirms.
+ * to My equipment, where the holder confirms. An item is urgent once it is
+ * past the same threshold as the reminder alert (I18).
  */
 final class HandoverWorkItems implements WorkItemSource
 {
-    public function __construct(private readonly InventoryQueues $queues) {}
+    public function __construct(
+        private readonly InventoryQueues $queues,
+        private readonly Lateness $lateness,
+    ) {}
 
     public function key(): string
     {
@@ -55,7 +60,7 @@ final class HandoverWorkItems implements WorkItemSource
             'context' => (string) __('inventory.hub.handover.context', ['device' => $custody->asset === null ? '' : DeviceLabel::of($custody->asset)]),
             'href' => $href,
             'since' => $custody->handed_at,
-            'urgent' => false,
+            'urgent' => $this->lateness->exceeds($custody->handed_at, 'inventory_handover_unacknowledged_days'),
         ])->all());
     }
 }

@@ -22,6 +22,7 @@ use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Category;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\AssetHolder;
+use Modules\Inventory\Support\Desk\InventoryQueues;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /*
@@ -34,7 +35,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Component {
     use WithPagination;
 
-    private const FILTERS = ['search', 'city', 'center', 'program', 'group', 'category', 'status', 'holder', 'retired'];
+    private const FILTERS = ['search', 'city', 'center', 'program', 'group', 'category', 'status', 'holder', 'retired', 'unconfirmed'];
 
     private const LIST_COLUMNS = [
         'inventory_assets.id', 'inventory_assets.asset_tag', 'inventory_assets.category_id', 'inventory_assets.brand',
@@ -69,6 +70,10 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
 
     #[Url(except: false)]
     public bool $retired = false;
+
+    /** Only assets with a hand-over nobody has confirmed (the overview links here). */
+    #[Url(except: false)]
+    public bool $unconfirmed = false;
 
     /** The rows ticked for "Add to transfer"; never trusted, the transfers page checks them again. @var list<int|string> */
     public array $selected = [];
@@ -299,7 +304,11 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
             ))
             ->when($this->category !== '', fn (Builder $query) => $query->where('inventory_assets.category_id', (int) $this->category))
             ->when($this->status !== '', fn (Builder $query) => $query->where('inventory_assets.status', $this->status))
-            ->when($this->holder !== '', fn (Builder $query) => $query->where('inventory_assets.holder_type', $this->holder));
+            ->when($this->holder !== '', fn (Builder $query) => $query->where('inventory_assets.holder_type', $this->holder))
+            ->when($this->unconfirmed, fn (Builder $query) => $query->whereIn(
+                'inventory_assets.id',
+                app(InventoryQueues::class)->visibleHandoverQuery(Auth::user())->select('inventory_custodies.asset_id'),
+            ));
     }
 
     /**
@@ -375,8 +384,8 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
 
 @php
     $assets = $this->assets;
-    $hasFilters = $search !== '' || $city !== '' || $center !== '' || $program !== '' || $group !== '' || $category !== '' || $status !== '' || $holder !== '' || $retired;
-    $moreActive = count(array_filter([$center, $program, $group, $holder])) + ($retired ? 1 : 0);
+    $hasFilters = $search !== '' || $city !== '' || $center !== '' || $program !== '' || $group !== '' || $category !== '' || $status !== '' || $holder !== '' || $retired || $unconfirmed;
+    $moreActive = count(array_filter([$center, $program, $group, $holder])) + ($retired ? 1 : 0) + ($unconfirmed ? 1 : 0);
 @endphp
 
 <x-desk.register class="@container/directory" heading-id="inventory-assets-heading" :title="__('inventory.assets.title')" :count="$assets->total()">
@@ -451,6 +460,8 @@ new #[Layout('layouts::desk'), Title('inventory.assets.title')] class extends Co
                         <option value="{{ $holderCase->value }}">{{ $holderCase->label() }}</option>
                     @endforeach
                 </x-ui.header-filter-select>
+
+                <flux:checkbox wire:model.live="unconfirmed" :label="__('inventory.assets.filters.unconfirmed')" data-test="filter-unconfirmed" />
 
                 <flux:checkbox wire:model.live="retired" :label="__('inventory.assets.filters.show_retired')" data-test="show-retired" />
             </x-slot:more>
