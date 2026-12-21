@@ -249,6 +249,14 @@ return [
     ],
 
     'alerts' => [
+        'inventory' => [
+            'handover' => [
+                'reminder' => 'You have not confirmed receiving the asset “:subject” yet: it was handed to you :days working days ago',
+                'escalation' => 'Nobody has confirmed receiving the asset “:subject” :days working days after it was handed over',
+            ],
+            'transfer_stuck' => 'The transfer “:subject” has been in transit for :days working days without arriving',
+            'license_expiring' => 'The licence “:subject” ends on :date (in :days days)',
+        ],
         'department_task_unassigned' => '“:subject” is due on :date and nobody in the department carries it yet — name a person',
         'due_soon' => [
             'today' => '“:subject” is due today',

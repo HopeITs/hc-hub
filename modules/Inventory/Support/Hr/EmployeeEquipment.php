@@ -38,6 +38,9 @@ final class EmployeeEquipment
         'city_id', 'holder_type', 'employee_id',
     ];
 
+    /** The most custodies one timeline reads. */
+    public const int TimelineLimit = 200;
+
     public function __construct(private readonly AssetAccess $access) {}
 
     /**
@@ -95,6 +98,29 @@ final class EmployeeEquipment
             ->latest('returned_at')
             ->latest('id')
             ->limit(self::HistoryLimit)
+            ->get();
+    }
+
+    /**
+     * Every custody of the employee, open and closed, newest hand-over first,
+     * for the employee's timeline (capped). The employee reads all of theirs;
+     * any other reader only the custodies of assets inside `Asset::visibleTo()`.
+     * With $withoutChecklist, custodies that came from an HR checklist line
+     * are left out (Hr lists those itself). The assets carry no price, invoice
+     * or supplier, and may be soft-deleted since (`deleted_at` is read).
+     *
+     * @return Collection<int, Custody>
+     */
+    public function custodies(User $viewer, int $employeeId, bool $withoutChecklist = false): Collection
+    {
+        return Custody::query()
+            ->where('employee_id', $employeeId)
+            ->when($withoutChecklist, fn ($query) => $query->whereNull('checklist_id'))
+            ->when(! $this->isSelf($viewer, $employeeId), fn ($query) => $query->whereHas('asset', fn ($asset) => $asset->withTrashed()->visibleTo($viewer)))
+            ->with(['asset' => fn ($asset) => $asset->withTrashed()->select([...self::Columns, 'deleted_at'])->with('category')])
+            ->latest('handed_at')
+            ->latest('id')
+            ->limit(self::TimelineLimit)
             ->get();
     }
 

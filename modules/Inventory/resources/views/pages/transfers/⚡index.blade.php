@@ -23,6 +23,7 @@ use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Transfer;
 use Modules\Inventory\Support\AssetAccess;
+use Modules\Inventory\Support\Desk\InventoryQueues;
 
 /*
  * The transfers register: every transfer the viewer may see (Transfer::visibleTo)
@@ -325,13 +326,16 @@ new #[Layout('layouts::desk'), Title('inventory.transfers.title')] class extends
      */
     protected function tabQuery(string $tab): Builder
     {
+        // "Incoming" is the one definition the Desk and "Waiting on me" read too (InventoryQueues).
+        if ($tab === 'incoming') {
+            return app(InventoryQueues::class)->incomingTransferQuery(Auth::user());
+        }
+
         $cities = app(AssetAccess::class)->cityIds(Auth::user(), 'inventory.transfer');
         $inTransit = TransferStatus::InTransit->value;
 
         return Transfer::query()->visibleTo(Auth::user())->where(function (Builder $query) use ($tab, $cities, $inTransit): void {
             match ($tab) {
-                'incoming' => $query->where('inventory_transfers.status', $inTransit)
-                    ->when($cities !== null, fn (Builder $query) => $query->whereIn('inventory_transfers.to_city_id', $cities)),
                 'outgoing' => $query->whereIn('inventory_transfers.status', [TransferStatus::Draft->value, $inTransit])
                     ->when($cities !== null, fn (Builder $query) => $query->whereIn('inventory_transfers.from_city_id', $cities)),
                 // A cancelled draft was never sent, so only its source side lists it.
