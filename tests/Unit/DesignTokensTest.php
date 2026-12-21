@@ -189,7 +189,9 @@ test('every page title shares the HR title style and the eyebrow uses the muted 
         ->toContain('--color-heading: var(--color-grey-ink);')
         ->and($dark)->toContain('--color-heading: var(--color-desk-ink);')
         ->and(file_get_contents($css.'/typography.css'))->toContain('@utility page-title')
-        ->and(file_get_contents($css.'/desk.css'))->toContain('.dk-eyebrow{ font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3) }');
+        ->and(file_get_contents($css.'/desk.css'))->toContain('.dk-eyebrow{ font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3) }')
+        // The count beside a page title is a small round dot: 18px tall, never narrower than it is tall.
+        ->and(file_get_contents($css.'/desk.css'))->toContain('.dk-reg-h .dk-pc{ font-size:12px;height:18px;min-width:18px;padding-inline:3px }');
 
     expect($views['components/desk/register.blade.php'])->toContain('<h1 class="page-title"')
         // The home greeting is hc-hr's: large, in the soft ink (home.css).

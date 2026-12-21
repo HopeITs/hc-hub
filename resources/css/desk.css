@@ -880,7 +880,7 @@ button.dk-step.dk-go:hover,button.dk-step.dk-go:focus-visible{ background:var(--
 /* registers */
 .dk-reg-h{ display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:14px 0 12px }
 .dk-reg-h h1{ display:flex;align-items:center;gap:10px }
-.dk-reg-h .dk-pc{ font-size:14px;height:26px;min-width:30px }
+.dk-reg-h .dk-pc{ font-size:12px;height:18px;min-width:18px;padding-inline:3px }
 .dk-reg-views button{ height:var(--control-h);font-size:13px;padding-inline:12px }
 .dk-reg-bar,.dk-bar-row,[data-header-filter-select]{ --control-h:var(--bar-h);--control-h-compact:var(--bar-h);--field-h:var(--bar-h) }
 .dk-reg-bar{ display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-block:1px solid var(--line);margin-bottom:12px }
