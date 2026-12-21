@@ -11,9 +11,10 @@
  */
 @layer components {
     :root {
-        /* hc-hr's values: a gentle ease-in-out spread over the whole duration. */
-        --ease-sidebar: cubic-bezier(0.45, 0, 0.15, 1);
-        --sidebar-duration: 560ms;
+        /* Soft and quick (user decision 2026-12-21, over hc-hr's slow 560ms ease-in-out, which
+           felt stiff): it answers the press at once and settles gently, an ease-out drawer curve. */
+        --ease-sidebar: cubic-bezier(0.32, 0.72, 0, 1);
+        --sidebar-duration: 420ms;
     }
 
     /* A structural region with a heavier material: strong blur, boosted saturation. */
@@ -60,7 +61,7 @@
 
     .nav-fade,
     .nav-fade-in {
-        transition: opacity 320ms var(--ease-sidebar) 200ms;
+        transition: opacity 220ms var(--ease-sidebar) 120ms;
     }
 
     .nav-fade-in {
@@ -76,7 +77,7 @@
         grid-template-rows: 1fr;
         transition:
             grid-template-rows var(--sidebar-duration) var(--ease-sidebar),
-            opacity 320ms var(--ease-sidebar) 200ms,
+            opacity 220ms var(--ease-sidebar) 120ms,
             visibility 0s;
     }
 
@@ -192,13 +193,13 @@
     .sidebar-rail .nav-fade {
         opacity: 0;
         pointer-events: none;
-        transition: opacity 240ms var(--ease-sidebar);
+        transition: opacity 160ms var(--ease-sidebar);
     }
 
     .sidebar-rail .nav-fade-in {
         opacity: 1;
         pointer-events: auto;
-        transition: opacity 320ms var(--ease-sidebar) 120ms;
+        transition: opacity 200ms var(--ease-sidebar) 80ms;
     }
 
     .sidebar-rail .nav-fold {
@@ -207,7 +208,7 @@
         visibility: hidden;
         transition:
             grid-template-rows var(--sidebar-duration) var(--ease-sidebar),
-            opacity 240ms var(--ease-sidebar),
+            opacity 160ms var(--ease-sidebar),
             visibility 0s var(--sidebar-duration);
     }
 
@@ -268,6 +269,26 @@
 
     .nav-press:active {
         transform: none;
+    }
+}
+
+/* The swap (side-nav.js slide(), html.dk-nav-swap): while the column eases to its new width,
+   what is inside it dips out, changes shape unseen (labels, headings and folds switch at
+   once, at SwapMs) and comes back in the new shape. The eye sees one width easing and a soft
+   fade, never clipped labels or a list jumping up and down. The toggle's arrow keeps turning. */
+@keyframes hc-nav-swap {
+    0% { opacity: 1; }
+    30%, 42% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@media (min-width: 900px) {
+    html.dk-nav-swap .dk-side > :not([data-side-toggle]) {
+        animation: hc-nav-swap var(--sidebar-duration) cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    html.dk-nav-swap .dk-side :not(.nav-arrow) {
+        transition: none !important;
     }
 }
 

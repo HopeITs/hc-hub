@@ -202,12 +202,23 @@ function homeScreen() {
             void rootWire.__instance; // look the component up now, from the root
             const config = this.configure();
 
+            // While the sidebar slides (html.dk-nav-moving) the grid only stretches: it is
+            // re-counted and re-drawn once when the move ends (hc-nav-settled), so cards never
+            // re-pack mid-move.
+            const sliding = () => document.documentElement.classList.contains('dk-nav-moving');
             const onResize = () => {
+                if (sliding()) return;
                 this.readCols();
                 this.drawGuides();
             };
+            const onSettled = () => {
+                onResize();
+                this.$refs.grid?.querySelectorAll('.hc-tile-body canvas').forEach((canvas) => window.Chart?.getChart?.(canvas)?.resize());
+            };
             window.addEventListener('resize', onResize);
+            window.addEventListener('hc-nav-settled', onSettled);
             cleanup.push(() => window.removeEventListener('resize', onResize));
+            cleanup.push(() => window.removeEventListener('hc-nav-settled', onSettled));
 
             // Not before the next tick: the x-ref children are not set up yet during
             // init(), and Alpine keeps the first $refs it hands out.
@@ -1302,6 +1313,8 @@ function homeScreen() {
             if (! grid || ! window.ResizeObserver || ! window.Chart?.getChart) return;
             if (! chartWatch) {
                 chartWatch = new ResizeObserver((entries) => {
+                    // Mid-slide the charts wait; hc-nav-settled resizes them once.
+                    if (document.documentElement.classList.contains('dk-nav-moving')) return;
                     for (const entry of entries) {
                         const canvases = entry.target.tagName === 'CANVAS' ? [entry.target] : entry.target.querySelectorAll('canvas');
                         canvases.forEach((canvas) => window.Chart.getChart(canvas)?.resize());

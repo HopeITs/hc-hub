@@ -3,8 +3,8 @@
  *
  * Desktop: expanded with labels unless the person chose the icon rail. The state lives on
  * <html class="dk-nav-open"> (set before first paint by partials/head from
- * localStorage "hc-nav"), so wire:navigate, which keeps <html>, never
- * flashes the other state; the rail's own look hangs on <html class="sidebar-rail">,
+ * localStorage "hc-nav"), and kept through wire:navigate (which copies the new page's
+ * <html> attributes) by the onSwap hook below, so a visit never flashes the other state; the rail's own look hangs on <html class="sidebar-rail">,
  * set in the same breath, so a refresh draws the right one from the first frame. On the rail, hovering a group shows its links in a
  * fly-out beside the rail; hovering a plain link shows its label in a tip.
  * Clicking a group on the rail expands the sidebar and opens that group.
@@ -24,8 +24,11 @@
 
 const desktop = () => window.matchMedia('(min-width: 900px)').matches;
 
-/* hc-hr's --sidebar-duration (resources/css/sidebar.css), plus a frame so the column has settled. */
-const SlideMs = 580;
+/* --sidebar-duration (resources/css/sidebar.css), plus a frame so the column has settled. */
+const SlideMs = 440;
+
+/* When the sidebar's inside switches shape: while it is faded out (hc-nav-swap, 30%-42% of the clock). */
+const SwapMs = 150;
 
 /** A count drawn as the server draws it (components/desk/side-nav): beside the label, on the icon's corner on the rail. */
 function showCount(host, count, extra = '') {
@@ -84,6 +87,26 @@ window.hcSideNavOpenMobile = () => {
 };
 
 document.addEventListener('livewire:navigating', closeMobile);
+
+/**
+ * wire:navigate copies the new page's <html> attributes over the old ones, class
+ * included, and the server never writes the sidebar's state there (partials/head adds
+ * it before first paint). So the state is put back right after the swap and before
+ * Alpine starts the new sidebar, which reads it: a visit never folds an open sidebar
+ * into the rail, or opens the rail.
+ */
+const NAV_STATE = ['dk-nav-open', 'sidebar-rail'];
+
+document.addEventListener('livewire:navigating', (event) => {
+    const root = document.documentElement.classList;
+    const kept = NAV_STATE.filter((name) => root.contains(name));
+
+    event.detail?.onSwap?.(() => {
+        const after = document.documentElement.classList;
+        NAV_STATE.forEach((name) => after.toggle(name, kept.includes(name)));
+        after.remove('dk-nav-closing', 'dk-nav-moving');
+    });
+});
 
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.documentElement.classList.contains('dk-nav-mobile')) {
@@ -174,29 +197,32 @@ document.addEventListener('alpine:init', () => {
 
         /**
          * Moves the sidebar between rail and full width (user decision 2026-11-11:
-         * opening and closing animate). The column's width eases on hc-hr's clock (560 ms) while
+         * opening and closing animate). The column's width eases on its own clock (420 ms, sidebar.css) while
          * html.dk-nav-moving is set (desk-shell.css); a page load never has that
-         * class, so nothing moves then. Opening shows the labels at once and the
-         * growing column uncovers them. Closing narrows the column first
-         * (dk-nav-closing) and only then drops dk-nav-open, so the labels never
-         * vanish from a still-wide sidebar. Reduced motion and the narrow-screen
-         * overlay switch at once.
+         * class, so nothing moves then. The column eases at once (dk-nav-open, or
+         * dk-nav-closing until the end); its inside fades out, switches between the
+         * full list and the rail at SwapMs while unseen (sidebar-rail), and fades
+         * back in (html.dk-nav-swap, user decision 2026-12-21: smooth and easy on the
+         * eye). Reduced motion and the narrow-screen overlay switch at once.
          */
         slide() {
             const root = document.documentElement.classList;
 
             clearTimeout(this.slideTimer);
-            root.remove('dk-nav-closing');
-            root.toggle('sidebar-rail', ! this.expanded);
+            clearTimeout(this.swapTimer);
+            root.remove('dk-nav-closing', 'dk-nav-swap');
 
             if (! desktop() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                root.toggle('sidebar-rail', ! this.expanded);
                 root.remove('dk-nav-moving');
                 root.toggle('dk-nav-open', this.expanded);
 
                 return;
             }
 
-            root.add('dk-nav-moving');
+            // Restart the fade even when pressed again mid-move.
+            void document.documentElement.offsetWidth;
+            root.add('dk-nav-moving', 'dk-nav-swap');
 
             if (this.expanded) {
                 root.add('dk-nav-open');
@@ -204,9 +230,15 @@ document.addEventListener('alpine:init', () => {
                 root.add('dk-nav-closing');
             }
 
+            // The inside changes shape while it is faded out (sidebar.css hc-nav-swap).
+            this.swapTimer = setTimeout(() => root.toggle('sidebar-rail', ! this.expanded), SwapMs);
+
             this.slideTimer = setTimeout(() => {
+                root.toggle('sidebar-rail', ! this.expanded);
                 root.toggle('dk-nav-open', this.expanded);
-                root.remove('dk-nav-closing', 'dk-nav-moving');
+                root.remove('dk-nav-closing', 'dk-nav-moving', 'dk-nav-swap');
+                // What waited out the move (the home grid's columns, its charts) lays out once, now.
+                window.dispatchEvent(new Event('hc-nav-settled'));
             }, SlideMs);
         },
 

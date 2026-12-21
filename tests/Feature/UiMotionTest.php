@@ -83,7 +83,45 @@ test('the sidebar eases open and closed only while its toggle moves it, and not 
         ->not->toMatch('/^\s*\.dk-app \{[^}]*transition/m')
         ->toMatch('/prefers-reduced-motion: reduce\) \{[^@]*html\.dk-nav-moving \.dk-app \{ transition: none; \}/')
         ->and($script)->toContain("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
-        ->toContain("root.remove('dk-nav-closing', 'dk-nav-moving')");
+        ->toContain("root.remove('dk-nav-closing', 'dk-nav-moving', 'dk-nav-swap');");
+});
+
+test('the sidebar slides soft and quick, and the home grid lays out once when it stops', function () {
+    $css = file_get_contents(resource_path('css/sidebar.css'));
+    $side = file_get_contents(resource_path('js/side-nav.js'));
+    $home = file_get_contents(resource_path('js/home/home-screen.js'));
+
+    // An ease-out curve that answers at once, on a short clock; the JS timer outlasts it a little.
+    expect($css)->toContain('--ease-sidebar: cubic-bezier(0.32, 0.72, 0, 1);')
+        ->toContain('--sidebar-duration: 420ms;')
+        ->not->toContain('cubic-bezier(0.45, 0, 0.15, 1)')
+        ->and($side)->toContain('const SlideMs = 440;')
+        ->toContain("window.dispatchEvent(new Event('hc-nav-settled'));")
+        // Mid-slide the grid neither re-counts its columns nor resizes its charts.
+        ->and($home)->toContain("const sliding = () => document.documentElement.classList.contains('dk-nav-moving');")
+        ->toContain("window.addEventListener('hc-nav-settled', onSettled);")
+        ->toContain("if (document.documentElement.classList.contains('dk-nav-moving')) return;");
+});
+
+test('the sidebar\'s inside fades out, changes shape unseen and fades back in while the column slides', function () {
+    $css = file_get_contents(resource_path('css/sidebar.css'));
+    $side = file_get_contents(resource_path('js/side-nav.js'));
+
+    expect($css)->toMatch('/@keyframes hc-nav-swap \\{\\s*0% \\{ opacity: 1; \\}\\s*30%, 42% \\{ opacity: 0; \\}\\s*100% \\{ opacity: 1; \\}/')
+        ->toContain('html.dk-nav-swap .dk-side > :not([data-side-toggle]) {')
+        ->toContain('html.dk-nav-swap .dk-side :not(.nav-arrow) {')
+        // The rail/full switch happens inside the faded window (30%-42% of 420ms).
+        ->and($side)->toContain('const SwapMs = 150;')
+        ->toContain("this.swapTimer = setTimeout(() => root.toggle('sidebar-rail', ! this.expanded), SwapMs);")
+        ->toContain("root.add('dk-nav-moving', 'dk-nav-swap');");
+});
+
+test('a wire:navigate visit keeps the sidebar open or on the rail, as it was', function () {
+    $script = file_get_contents(resource_path('js/side-nav.js'));
+
+    // Livewire copies the new page's <html> class over the old; the state is put back on swap, before Alpine reads it.
+    expect($script)->toContain("const NAV_STATE = ['dk-nav-open', 'sidebar-rail'];")
+        ->toMatch("/addEventListener\\('livewire:navigating', \\(event\\) => \\{[^@]*?event\\.detail\\?\\.onSwap\\?\\.\\(\\(\\) => \\{[^@]*?NAV_STATE\\.forEach\\(\\(name\\) => after\\.toggle\\(name, kept\\.includes\\(name\\)\\)\\);/");
 });
 
 test('the rail\'s circles sit outside any layer so they beat each link\'s own utilities, as in hc-hr', function () {
