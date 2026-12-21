@@ -158,7 +158,7 @@ test('the table refuses a duplicate slug and names the unique index', function (
     expect(fn () => Category::factory()->create(['slug' => 'laptop']))->toThrow(QueryException::class);
 
     $index = DB::selectOne(
-        'select non_unique from information_schema.statistics where table_schema = database() and table_name = ? and index_name = ?',
+        'select non_unique as non_unique from information_schema.statistics where table_schema = database() and table_name = ? and index_name = ?',
         ['inventory_categories', 'inv_categories_slug_uq'],
     );
 
