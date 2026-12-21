@@ -7,6 +7,8 @@
     icon: a line-icon or Heroicon name (drawn as hc-hr's line icon where there is one); slot `icon` replaces it.
     slot `action`: the button or link under the text.
     Inside a card the box sits inset (ui-hr.css section 7), so its dashed edge never doubles the card's own.
+    Every icon is one size and weight, whichever set draws it (user decision 2026-12-21): 36px on a
+    1.5 stroke, as Flux's outline icons. x-ic's own size-[1em] would win over size-9, hence size-9!.
 --}}
 @props(['title', 'description' => null, 'variant' => 'empty', 'icon' => 'inbox'])
 
@@ -24,11 +26,11 @@
     data-state="{{ $variant }}"
 >
     <div class="max-w-sm">
-        <span class="mx-auto flex size-14 items-center justify-center text-ink-3" aria-hidden="true" data-ui-empty-icon>
+        <span class="mx-auto flex size-14 items-center justify-center text-ink-3 [&_svg]:size-9! [&_svg]:[stroke-width:1.5]" aria-hidden="true" data-ui-empty-icon>
             @if (isset($icon) && $icon instanceof \Illuminate\View\ComponentSlot)
                 {{ $icon }}
             @elseif ($lineIcon !== null)
-                <x-ic :name="$lineIcon" class="size-9" />
+                <x-ic :name="$lineIcon" class="size-9!" />
             @else
                 <flux:icon :name="$icon" class="size-9" />
             @endif
