@@ -44,12 +44,28 @@
                         ])
 
                         @if ($key === 'equipment' && ! $isDone)
-                            <p class="mt-1 text-xs {{ $muted }}">
-                                {{ trans_choice('hr_journeys.offboarding.equipment_outstanding', $step['data']['outstanding'], ['count' => $step['data']['outstanding']]) }}
-                                @if ($step['data']['unrequested'] > 0)
-                                    {{ trans_choice('hr_journeys.offboarding.equipment_unrequested', $step['data']['unrequested'], ['count' => $step['data']['unrequested']]) }}
-                                @endif
-                            </p>
+                            @if ($step['data']['outstanding'] > 0)
+                                <p class="mt-1 text-xs {{ $muted }}" data-equipment-outstanding>
+                                    {{ trans_choice('hr_journeys.offboarding.equipment_outstanding', $step['data']['outstanding'], ['count' => $step['data']['outstanding']]) }}
+                                    @if ($step['data']['unrequested'] > 0)
+                                        {{ trans_choice('hr_journeys.offboarding.equipment_unrequested', $step['data']['unrequested'], ['count' => $step['data']['unrequested']]) }}
+                                    @endif
+                                </p>
+                            @endif
+                            @if ($step['data']['held'] !== [])
+                                <p class="mt-1 text-xs {{ $muted }}">{{ trans_choice('hr_journeys.offboarding.equipment_held', count($step['data']['held']), ['count' => count($step['data']['held'])]) }}</p>
+                                <ul class="mt-1.5 flex flex-col gap-1 text-sm" data-equipment-held>
+                                    @foreach (array_slice($step['data']['held'], 0, 5) as $device)
+                                        <li class="min-w-0 truncate">
+                                            <bdi class="font-medium {{ $ink }}">{{ $device['tag'] }}</bdi>
+                                            <span class="{{ $muted }}" dir="auto">{{ $device['label'] }}</span>
+                                        </li>
+                                    @endforeach
+                                    @if (count($step['data']['held']) > 5)
+                                        <li class="text-xs {{ $muted }}">{{ __('hr_journeys.offboarding.equipment_held_more', ['count' => count($step['data']['held']) - 5]) }}</li>
+                                    @endif
+                                </ul>
+                            @endif
                         @elseif ($key === 'deactivated')
                             @if ($step['note'])
                                 <p class="mt-1 text-xs text-status-critical">{{ __('hr_journeys.offboarding.'.$step['note']) }}</p>

@@ -21,6 +21,13 @@ use Modules\Hr\Models\News;
 use Modules\Hr\Models\Position;
 use Modules\Hr\Models\RecruitmentInterview;
 use Modules\Hr\Models\RecruitmentJobOffer;
+use Modules\Inventory\Models\Asset as InventoryAsset;
+use Modules\Inventory\Models\Audit as InventoryAudit;
+use Modules\Inventory\Models\Disposal as InventoryDisposal;
+use Modules\Inventory\Models\License as InventoryLicense;
+use Modules\Inventory\Models\SimLine as InventorySimLine;
+use Modules\Inventory\Models\SimPlan as InventorySimPlan;
+use Modules\Inventory\Models\Transfer as InventoryTransfer;
 use Modules\MediaRequests\Models\MediaAssistantLesson;
 use Modules\MediaRequests\Models\MediaAssistantLog;
 use Modules\MediaRequests\Models\MediaPackFile;
@@ -54,6 +61,13 @@ use Modules\Tracking\Models\TransfersTracking;
 
 test('the morph map registers exactly the target sources, task sources, media owners, the permission model side and the activity subjects', function () {
     expect(Relation::morphMap())->toBe([
+        'inventory_asset' => InventoryAsset::class,
+        'inventory_sim_plan' => InventorySimPlan::class,
+        'inventory_sim_line' => InventorySimLine::class,
+        'inventory_license' => InventoryLicense::class,
+        'inventory_transfer' => InventoryTransfer::class,
+        'inventory_audit' => InventoryAudit::class,
+        'inventory_disposal' => InventoryDisposal::class,
         // HR file owners (HrServiceProvider::registerFileOwners), for the encrypted copies.
         'contract_amendment' => ContractAmendment::class,
         'attendance_month' => AttendanceMonth::class,

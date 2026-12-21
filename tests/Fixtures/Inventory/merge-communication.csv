@@ -1,0 +1,4 @@
+F,Item,Type,Group,BRAND,City,Center,Project,USER,Status,Notes,Entry Date,S.N,Visually checked,,Count of Body,City
+1,Latitude 7400,Laptop,,Dell,Aleppo,Alpha Center,,Media Person,Not Used,Comm note,,MRG0001,TRUE,,,Aleppo
+2,EOS 80D,Body,Camera,Canon,Aleppo,Alpha Center,,,In Use,,,MRG0002,FALSE,,3,Homs
+3,ThinkPad T14,Laptop,,Lenovo,Aleppo,Alpha Center,,,Trashed,,,MRG0003,FALSE,,,

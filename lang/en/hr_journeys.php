@@ -111,6 +111,8 @@ return [
         ],
         'equipment_outstanding' => '{1} One delivered item has not come back yet.|[2,*] :count delivered items have not come back yet.',
         'equipment_unrequested' => '{1} One has no return requested: assign a receiver on their equipment.|[2,*] :count have no return requested: assign a receiver on their equipment.',
+        'equipment_held' => '{1} One device is still registered in their name in Inventory. Get it back, then have IT take it back.|[2,*] :count devices are still registered in their name in Inventory. Get them back, then have IT take them back.',
+        'equipment_held_more' => 'and :count more',
         'entitlements_outstanding' => '{1} One item of the Permissions Library is still held: :names.|[2,*] :count items of the Permissions Library are still held: :names.',
         'entitlements_open' => 'Open the list',
         'handover_outstanding' => '{1} One piece of work is still in their name. Put somebody else on it.|[2,*] :count pieces of work are still in their name. Put somebody else on each.',

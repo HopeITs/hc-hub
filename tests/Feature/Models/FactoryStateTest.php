@@ -2,6 +2,10 @@
 
 use Carbon\CarbonImmutable;
 use Modules\Core\Models\User;
+use Modules\Inventory\Enums\AssetStatus;
+use Modules\Inventory\Models\Custody;
+use Modules\Inventory\Models\Transfer;
+use Modules\Inventory\Models\TransferItem;
 use Modules\Tracking\Enums\ArStatus;
 use Modules\Tracking\Enums\AssignmentStatus;
 use Modules\Tracking\Enums\LocationState;
@@ -115,6 +119,15 @@ test('a submitted donor report takes its submission date from the due date passe
     expect($report->submitted_on->toDateString())->toBe('2035-03-31');
 });
 
+test('a returned, acknowledged custody dates both after the hand-over passed in and leaves its asset in stock', function () {
+    $custody = Custody::factory()->acknowledged()->returned()->create(['handed_at' => '2031-04-10 09:00:00'])->fresh();
+
+    expect($custody->acknowledged_at->toDateTimeString())->toBe('2031-04-10 10:00:00')
+        ->and($custody->returned_at->toDateTimeString())->toBe('2031-04-11 09:00:00')
+        ->and($custody->open_marker)->toBeNull()
+        ->and($custody->asset()->sole()->status)->toBe(AssetStatus::InStock);
+});
+
 test('the location-row states set the facts they name, on a 2026 grant', function (string $state, LocationState $expected) {
     $this->travelTo(CarbonImmutable::parse('2026-12-15'));
     $row = ProposalLocation::factory()->{$state}()->create()->fresh();
@@ -179,4 +192,12 @@ test('a place row maps an old status and dates onto the facts and its proposal',
         ->and($row->periodStart()?->toDateString())->toBe('2030-05-01')
         ->and($row->periodEnd()?->toDateString())->toBe('2030-11-30')
         ->and($row->template_confirmed_at)->not->toBeNull();
+});
+
+test('a received transfer dates its receipt after the send date passed in, and a received item a day after it was created', function () {
+    $transfer = Transfer::factory()->received()->create(['sent_at' => '2031-04-10 09:00:00'])->fresh();
+    $item = TransferItem::factory()->received()->create(['created_at' => '2031-04-10 09:00:00'])->fresh();
+
+    expect($transfer->received_at->toDateTimeString())->toBe('2031-04-11 09:00:00')
+        ->and($item->received_at->toDateTimeString())->toBe('2031-04-11 09:00:00');
 });

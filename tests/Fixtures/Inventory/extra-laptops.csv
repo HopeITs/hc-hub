@@ -1,0 +1,5 @@
+#,CITY,BRAND,MODEL,S.N,Item,CPU,Display Card,RAM,HDD,SSD,Notes,Price,sold,sold to,Done
+1,Aleppo,Dell,Latitude 5490,XTR0001,Laptop,i5-8350U,,8GB,,256GB,Staff sale,4321.77 USD,not avaliabe,Test Holder One,TRUE
+2,Aleppo,HP,ProBook 640,XTR0002,Laptop,,,,,,,"$1,987.65",not avaliabe,Outside Buyer Name,FALSE
+3,Aleppo,Lenovo,T460,XTR0003,Laptop,,,,,,,,not avaliabe,,FALSE
+4,Aleppo,Asus,X540,XTR0005,Laptop,,,,,,,300 $,available,,FALSE

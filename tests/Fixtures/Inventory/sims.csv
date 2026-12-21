@@ -1,0 +1,12 @@
+﻿"gh,q",الرقم,name,city,center,اسم السلسلة,حالة الخط,الحد الائتماني,الرصيد,الباقات,تعديلات,nots,الاسم,الكنية,اسم الأب,,,,,,,Colour,PIN
+1,933000001,Test Holder One,Testville,Test Centre One,Acme Co,فعال,"5,000",12.50,ميكس 4 (600-600-20),,,,,,,,,,,,blue,
+2,944000002,Shared Desk,tsv,Unknown Hall,MTN,فعال-هجين,"Basic Plan(5,000)",-3,"منوعة2 (6GB,400msg,400min)",edit note,second note,,,,,,,,,,,
+3,933000004,,Nowhere,Unknown Hall,MTN,ايقاف مؤقت,abc,,لا يوجد باقات مفعلة,,,,,,,,,,,,,
+4,933000001,Test Holder One,Testville,,,فعال,,,,,,,,,,,,,,,,
+5,12345,,Testville,,,فعال,,,,,,,,,,,,,,,,
+6,933000006,,Testville,,,غير معروف,,,,,,,,,,,,,,,,
+7,933000007,,Testville,,,ملغى,,,"عرض خاص
+ميكس 2 (100-100-1.5)",x,,,,,,,,,,,,
+8,933000008,,Testville,,,فعال,,,,,,Zedmund,Quillbert,Orsonel,,,,,,,,7391
+9,933000009,,Testville,,,فعال,,,ميكس4,,,,,,,,,,,,,
+10,933000010,Shared Desk,Testville,,,فعال - هجين,"15,000","1,200.5",,,,,,,,,,,,,,

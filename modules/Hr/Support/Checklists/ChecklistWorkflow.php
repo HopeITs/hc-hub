@@ -93,9 +93,10 @@ final class ChecklistWorkflow
     /**
      * The assignee confirms they handed the item over.
      */
-    public function markDelivered(int $checklistId, int $actorEmployeeId, ?string $notes, ?string $batchId = null): Checklist
+    public function markDelivered(int $checklistId, int $actorEmployeeId, ?string $notes, ?string $batchId = null, ?int $assetId = null): Checklist
     {
         $this->batchId = $batchId;
+        $register = $assetId === null ? null : $this->equipmentRegister();
 
         $checklist = $this->transition(
             fn (Builder $query): Builder => $query
@@ -109,6 +110,7 @@ final class ChecklistWorkflow
             ],
             'delivered_status',
             'checklist_delivered',
+            $register === null ? null : fn (Checklist $row): array => $register->handOver($row, (int) $assetId),
         );
 
         // The onboarding journey reads deliveries from here: it recomputes its own
@@ -128,6 +130,7 @@ final class ChecklistWorkflow
     public function markReceived(int $checklistId, int $actorEmployeeId, ?string $notes, ?string $batchId = null): Checklist
     {
         $this->batchId = $batchId;
+        $register = $this->equipmentRegister();
 
         return $this->transition(
             fn (Builder $query): Builder => $query
@@ -141,6 +144,13 @@ final class ChecklistWorkflow
             ],
             'returned_status',
             'checklist_received',
+            $register === null ? null : function (Checklist $row) use ($register): array {
+                if ($row->asset_id !== null) {
+                    $register->takeBack($row);
+                }
+
+                return [];
+            },
         );
     }
 
@@ -261,10 +271,13 @@ final class ChecklistWorkflow
     /**
      * @param  callable(Builder<Checklist>): Builder<Checklist>  $scope  the authorization + expected-state filter
      * @param  array<string, mixed>  $attributes
+     * @param  (callable(Checklist): array<string, mixed>)|null  $withLockedRow  runs on the locked row, inside the
+     *                                                                           transaction, and returns more attributes to write; whatever it throws rolls the
+     *                                                                           whole transition back
      */
-    private function transition(callable $scope, int $checklistId, array $attributes, string $stateColumn, string $event): Checklist
+    private function transition(callable $scope, int $checklistId, array $attributes, string $stateColumn, string $event, ?callable $withLockedRow = null): Checklist
     {
-        return DB::transaction(function () use ($scope, $checklistId, $attributes, $stateColumn, $event): Checklist {
+        return DB::transaction(function () use ($scope, $checklistId, $attributes, $stateColumn, $event, $withLockedRow): Checklist {
             $checklist = $scope(Checklist::query()->whereKey($checklistId))
                 ->lockForUpdate()
                 ->first();
@@ -275,12 +288,20 @@ final class ChecklistWorkflow
 
             $from = $checklist->getAttribute($stateColumn);
 
-            $checklist->update($attributes);
+            $checklist->update($attributes + ($withLockedRow === null ? [] : $withLockedRow($checklist)));
 
             $this->record($checklist, $event, $stateColumn, $from, $checklist->getAttribute($stateColumn));
 
             return $checklist;
         });
+    }
+
+    /**
+     * The equipment register, when a module offers one.
+     */
+    private function equipmentRegister(): ?EquipmentRegister
+    {
+        return app()->bound(EquipmentRegister::class) ? app(EquipmentRegister::class) : null;
     }
 
     /**

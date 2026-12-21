@@ -92,6 +92,10 @@ use Modules\Hr\Models\RecruitmentWorkflowStep;
 use Modules\Hr\Models\Relative;
 use Modules\Hr\Models\RenewalJourney;
 use Modules\Hr\Models\UserRoleSuspension;
+use Modules\Inventory\Models\AuditItem as InventoryAuditItem;
+use Modules\Inventory\Models\Category as InventoryCategory;
+use Modules\Inventory\Models\SimPlan as InventorySimPlan;
+use Modules\Inventory\Models\TransferItem as InventoryTransferItem;
 use Modules\MediaRequests\Models\MediaAssistantLesson;
 use Modules\MediaRequests\Models\MediaAssistantLog;
 use Modules\MediaRequests\Models\MediaPackFile;
@@ -258,6 +262,10 @@ function modelsGuardedWithoutPolicy(): array
         Indicator::class => ['indicators', 'indicators.* permissions on the indicators page.'],
         IndicatorProgress::class => ['indicators', 'Readings are recorded under indicators.* permissions.'],
         KnownDevice::class => [null, 'The signed-in user\'s own sign-in devices only.'],
+        InventoryAuditItem::class => ['inventory', 'Part of its audit (AuditPolicy): written only by StartAudit, RecordAuditItem, AddAuditItem and CloseAudit, each authorizing inventory.audit in the audit\'s city.'],
+        InventoryCategory::class => ['inventory', 'Reference list of item categories: written only by InventoryCategorySeeder; there is no page that edits it yet.'],
+        InventorySimPlan::class => ['inventory', 'Shared catalogue of SIM plans: written only by SaveSimPlan, which authorizes SimLinePolicy::managePlans; there is no per-plan ability.'],
+        InventoryTransferItem::class => ['inventory', 'Part of its transfer (TransferPolicy): written only by the Actions in Modules\Inventory\Actions\Transfers; read through the transfer.'],
         MediaAssistantLesson::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
         MediaAssistantLog::class => [null, 'Carried over from the old media app with its history; nothing in the hub writes it.'],
         MediaPackFile::class => ['media-requests', 'HC_PACK files: written only by HcPackManager, which refuses anyone without media-requests.manage; downloads go through PackFileDownloadController.'],

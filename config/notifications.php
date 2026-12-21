@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Notifications\Alerts\OversightDigestScanner;
 use App\Notifications\Recipients\UserRecipients;
 use Modules\Hr\Support\Notifications\NoticeRecipients;
+use Modules\Inventory\Notifications\Recipients\InventoryRecipients;
 use Modules\MediaRequests\Notifications\Recipients\MediaRequestRecipients;
 use Modules\Tracking\Notifications\Alerts\DataGapScanner;
 use Modules\Tracking\Notifications\Alerts\DueSoonScanner;
@@ -69,6 +70,7 @@ return [
         'leaves' => NoticeRecipients::class,
         'recruitment' => NoticeRecipients::class,
         'media-requests' => MediaRequestRecipients::class,
+        'inventory' => InventoryRecipients::class,
     ],
 
     /*
@@ -102,6 +104,8 @@ return [
         'monthly-reports' => 'reports.view',
         // Responsible people without it are exempted by DonorReportRecipients.
         'donor-reports' => 'funding-agreements.view',
+        // A holder may have only view-own: they still hear about what they are handed.
+        'inventory' => ['inventory.view-own', 'inventory.view-city', 'inventory.view-all'],
     ],
 
     /*
@@ -180,6 +184,7 @@ return [
         'leaves' => 'sun',
         'recruitment' => 'user-plus',
         'media-requests' => 'camera',
+        'inventory' => 'tag',
         'system' => 'bell',
     ],
 
