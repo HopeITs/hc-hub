@@ -9,7 +9,7 @@ return [
     'load_more' => 'Show older activity',
     'changed_to' => 'changed to',
     'log_title' => 'Activity Log',
-    'hr_archive' => 'Earlier activity archive (before the hub)',
+    'legacy_entry' => ':actor · :subject',
     'filters' => [
         'module' => 'Area',
         'all_modules' => 'All areas',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Hr;
 
 use App\Http\Middleware\EnsureTwoFactorIsEnabled;
+use App\Models\Activity;
 use App\Support\EmployeeLookup;
 use App\Support\Modules\ModuleRegistry;
 use Closure;
@@ -45,6 +46,7 @@ use Modules\Hr\Console\Journeys\SendOnboardingStepReminders;
 use Modules\Hr\Console\Journeys\SendOrientationReminders;
 use Modules\Hr\Console\Journeys\TrackRenewalJourneys;
 use Modules\Hr\Console\LoadMailListsCommand;
+use Modules\Hr\Console\MergeHrActivityCommand;
 use Modules\Hr\Console\MoveHrMediaCommand;
 use Modules\Hr\Console\NotifyBirthdayConflictsCommand;
 use Modules\Hr\Console\NotifyCriticalPositionsCommand;
@@ -74,14 +76,28 @@ use Modules\Hr\Livewire\Chat\NewGroup as ChatNewGroup;
 use Modules\Hr\Livewire\Chat\Page as ChatPage;
 use Modules\Hr\Livewire\Chat\Window as ChatWindow;
 use Modules\Hr\Livewire\People\ProfileDrawer;
+use Modules\Hr\Models\AnnualLeaveRule;
 use Modules\Hr\Models\AttendanceMonth;
+use Modules\Hr\Models\Checklist;
+use Modules\Hr\Models\ChecklistItem;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\ContractAmendment;
+use Modules\Hr\Models\ContractType;
+use Modules\Hr\Models\DefaultDeliverable;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Models\EmployeeNote;
+use Modules\Hr\Models\JobLevel;
+use Modules\Hr\Models\LeaveBalance;
+use Modules\Hr\Models\LeaveType;
 use Modules\Hr\Models\MailList;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Models\PublicRecruitmentLink;
+use Modules\Hr\Models\RecruitmentApplication;
+use Modules\Hr\Models\RecruitmentCampaignInvite;
 use Modules\Hr\Models\RecruitmentInterview;
+use Modules\Hr\Models\RecruitmentInterviewEvaluation;
 use Modules\Hr\Models\RecruitmentJobOffer;
+use Modules\Hr\Models\RecruitmentTag;
 use Modules\Hr\Support\Access\OrgRoleSync;
 use Modules\Hr\Support\Calendar\AddHolidayDayAction;
 use Modules\Hr\Support\Calendar\BirthdayCalendarLayer;
@@ -151,12 +167,26 @@ use Throwable;
 class HrServiceProvider extends ServiceProvider
 {
     /**
-     * HR's own file owners in the morph map, beside the ones the app lists:
-     * an encrypted HR file's `media` row names its owner by alias (HrFiles).
+     * HR file owners and imported legacy activity subjects.
      */
-    private function registerFileOwners(): void
+    private function registerHrMorphTypes(): void
     {
         Relation::morphMap([
+            'legacy_hr_activity' => Activity::class,
+            'annual_leave_rule' => AnnualLeaveRule::class,
+            'checklist' => Checklist::class,
+            'checklist_item' => ChecklistItem::class,
+            'contract_type' => ContractType::class,
+            'default_deliverable' => DefaultDeliverable::class,
+            'employee_note' => EmployeeNote::class,
+            'job_level' => JobLevel::class,
+            'leave_balance' => LeaveBalance::class,
+            'leave_type' => LeaveType::class,
+            'public_recruitment_link' => PublicRecruitmentLink::class,
+            'recruitment_application' => RecruitmentApplication::class,
+            'recruitment_campaign_invite' => RecruitmentCampaignInvite::class,
+            'recruitment_interview_evaluation' => RecruitmentInterviewEvaluation::class,
+            'recruitment_tag' => RecruitmentTag::class,
             'contract_amendment' => ContractAmendment::class,
             'attendance_month' => AttendanceMonth::class,
             'recruitment_interview' => RecruitmentInterview::class,
@@ -179,7 +209,7 @@ class HrServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
-        $this->registerFileOwners();
+        $this->registerHrMorphTypes();
         $this->loadViewsFrom(__DIR__.'/resources/views', 'hr');
         Livewire::addNamespace('hr', viewPath: __DIR__.'/resources/views/pages');
         $this->registerCoreBridge();
@@ -187,6 +217,7 @@ class HrServiceProvider extends ServiceProvider
 
         $this->commands([
             ImportHrCommand::class,
+            MergeHrActivityCommand::class,
             CopyHrFilesCommand::class,
             ApplyContractAmendmentsCommand::class,
             BackfillEntitlementsCommand::class,

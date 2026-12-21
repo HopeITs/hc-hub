@@ -405,7 +405,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     {
         $areas = [
             ...array_diff(array_keys(config('notifications.modules')), config('notifications.open_modules', [])),
-            'media-requests', 'hr-employees', 'hr-leave', 'hr-contracts',
+            'media-requests', 'hr-employees', 'hr-leave', 'hr-contracts', 'hr',
         ];
         $visible = $this->visibleModules();
 
@@ -437,7 +437,7 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     {
         $presenter = app(NotificationPresenter::class);
 
-        $areas = collect(array_keys(config('notifications.modules')))
+        $areas = collect([...array_keys(config('notifications.modules')), 'hr'])
             ->sortBy(fn (string $module): string => mb_strtolower($presenter->moduleLabel($module)))
             ->values();
 
@@ -476,13 +476,6 @@ new #[Layout('layouts::desk'), Title('titles.activity_log')] class extends Compo
     :title="__('activity.log_title')"
     :count="$this->activities->total()"
 >
-    {{-- The old HR app's log is the same idea kept apart: one sidebar link, reached from here. --}}
-    @if (Route::has('hr.activity.index') && $this->seesEverything())
-        <x-slot:actions>
-            <x-button variant="quiet" icon="archive-box" :href="route('hr.activity.index')" wire:navigate data-activity-hr-archive>{{ __('activity.hr_archive') }}</x-button>
-        </x-slot:actions>
-    @endif
-
     <x-slot:search>
         <x-desk.register-search :label="__('activity.filters.search')" wire:model.live.debounce.300ms="search" />
     </x-slot:search>

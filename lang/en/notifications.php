@@ -238,6 +238,7 @@ return [
         'donor-reports' => 'Donor reports',
         'leaves' => 'Leave',
         'recruitment' => 'Recruitment',
+        'hr' => 'HR (legacy)',
         'hr-employees' => 'HR: employees',
         'hr-leave' => 'HR: leave',
         'hr-contracts' => 'HR: contracts',

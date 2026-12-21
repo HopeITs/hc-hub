@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ActivityReport;
 use App\Support\XlsxExport;
 use Carbon\CarbonImmutable;
 use Illuminate\Testing\TestResponse;
@@ -216,23 +217,24 @@ test('the activity report downloads as a multi-sheet xlsx for whoever may view t
     Livewire::actingAs(xlsxUser())->test('pages::activity.index')->assertForbidden();
 });
 
-test('the old HR activity log downloads the filtered entries with full values for whoever may view the log', function () {
-    $long = str_repeat('x', 300);
-    $base = ['subject_type' => 'App\Models\Employee', 'subject_id' => 7, 'causer_id' => null, 'created_at' => '2025-03-01 10:00:00', 'updated_at' => '2025-03-01 10:00:00'];
+test('the unified activity workbook counts imported HR rows in its usage totals', function () {
+    $viewer = xlsxUser('activity-log.view');
+    $previousTotal = (new ActivityReport)->build()['total'];
+
     DB::table('hr_activity_log')->insert([
-        [...$base, 'log_name' => 'employees', 'description' => 'updated', 'event' => 'updated', 'properties' => json_encode(['old' => ['note' => 'a'], 'attributes' => ['note' => $long]])],
-        [...$base, 'log_name' => 'contracts', 'description' => 'created', 'event' => 'created', 'properties' => null],
+        'description' => 'Employee updated',
+        'event' => 'updated',
+        'created_at' => now()->toDateTimeString(),
     ]);
 
-    $rows = downloadedRows(
-        Livewire::actingAs(xlsxUser('activity-log.view'))->withQueryParams(['area' => 'employees'])->test('hr::activity.index')->call('exportXlsx'),
-        'hr_activity_'.now()->format('Y-m-d').'.xlsx',
-    );
+    $this->artisan('hub:merge-hr-activity')->assertSuccessful();
 
-    expect($rows)->toHaveCount(2)
-        ->and($rows[1][3])->toBe('employees')
-        ->and($rows[1][4])->toBe('Employee #7 · updated')
-        ->and($rows[1][5])->toBe('note: a → '.$long);
+    $component = Livewire::actingAs($viewer)->withQueryParams(['module' => 'hr'])
+        ->test('pages::activity.index')->call('exportReportXlsx');
+    $sheets = xlsxSheets(base64_decode((string) data_get($component->effects, 'download.content')));
 
-    Livewire::actingAs(xlsxUser())->test('hr::activity.index')->assertForbidden();
+    expect($component->effects['download']['name'])->toBe('activity_report_'.now()->format('Y-m-d').'.xlsx')
+        ->and($sheets[__('activity.report.title')][2])->toBe([__('activity.report.total'), $previousTotal + 1]);
+
+    Livewire::actingAs(xlsxUser())->test('pages::activity.index')->assertForbidden();
 });

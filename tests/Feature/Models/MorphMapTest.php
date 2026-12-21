@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Activity;
 use App\Models\Role;
 use Illuminate\Database\ClassMorphViolationException;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -7,19 +8,32 @@ use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Core\Models\Program;
 use Modules\Core\Models\User;
+use Modules\Hr\Models\AnnualLeaveRule;
 use Modules\Hr\Models\AttendanceMonth;
+use Modules\Hr\Models\Checklist;
+use Modules\Hr\Models\ChecklistItem;
 use Modules\Hr\Models\Contract;
 use Modules\Hr\Models\ContractAmendment;
+use Modules\Hr\Models\ContractType;
 use Modules\Hr\Models\Course;
+use Modules\Hr\Models\DefaultDeliverable;
 use Modules\Hr\Models\Department as HrDepartment;
 use Modules\Hr\Models\Education;
 use Modules\Hr\Models\Employee;
+use Modules\Hr\Models\EmployeeNote;
 use Modules\Hr\Models\Experience;
 use Modules\Hr\Models\Folder;
+use Modules\Hr\Models\JobLevel;
+use Modules\Hr\Models\LeaveBalance;
 use Modules\Hr\Models\LeaveRequest;
+use Modules\Hr\Models\LeaveType;
 use Modules\Hr\Models\News;
 use Modules\Hr\Models\Position;
+use Modules\Hr\Models\PublicRecruitmentLink;
+use Modules\Hr\Models\RecruitmentApplication;
+use Modules\Hr\Models\RecruitmentCampaignInvite;
 use Modules\Hr\Models\RecruitmentInterview;
+use Modules\Hr\Models\RecruitmentInterviewEvaluation;
 use Modules\Hr\Models\RecruitmentJobOffer;
 use Modules\Inventory\Models\Asset as InventoryAsset;
 use Modules\Inventory\Models\Audit as InventoryAudit;
@@ -28,6 +42,7 @@ use Modules\Inventory\Models\License as InventoryLicense;
 use Modules\Inventory\Models\SimLine as InventorySimLine;
 use Modules\Inventory\Models\SimPlan as InventorySimPlan;
 use Modules\Inventory\Models\Transfer as InventoryTransfer;
+use Modules\Hr\Models\RecruitmentTag;
 use Modules\MediaRequests\Models\MediaAssistantLesson;
 use Modules\MediaRequests\Models\MediaAssistantLog;
 use Modules\MediaRequests\Models\MediaPackFile;
@@ -68,7 +83,22 @@ test('the morph map registers exactly the target sources, task sources, media ow
         'inventory_transfer' => InventoryTransfer::class,
         'inventory_audit' => InventoryAudit::class,
         'inventory_disposal' => InventoryDisposal::class,
-        // HR file owners (HrServiceProvider::registerFileOwners), for the encrypted copies.
+        'legacy_hr_activity' => Activity::class,
+        'annual_leave_rule' => AnnualLeaveRule::class,
+        'checklist' => Checklist::class,
+        'checklist_item' => ChecklistItem::class,
+        'contract_type' => ContractType::class,
+        'default_deliverable' => DefaultDeliverable::class,
+        'employee_note' => EmployeeNote::class,
+        'job_level' => JobLevel::class,
+        'leave_balance' => LeaveBalance::class,
+        'leave_type' => LeaveType::class,
+        'public_recruitment_link' => PublicRecruitmentLink::class,
+        'recruitment_application' => RecruitmentApplication::class,
+        'recruitment_campaign_invite' => RecruitmentCampaignInvite::class,
+        'recruitment_interview_evaluation' => RecruitmentInterviewEvaluation::class,
+        'recruitment_tag' => RecruitmentTag::class,
+        // HR file owners for the encrypted copies.
         'contract_amendment' => ContractAmendment::class,
         'attendance_month' => AttendanceMonth::class,
         'recruitment_interview' => RecruitmentInterview::class,
