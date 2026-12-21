@@ -188,7 +188,7 @@ new #[Layout('layouts::desk'), Title('inventory.transfers.show.title')] class ex
     {
         Gate::authorize('close', $this->loadRecord());
 
-        $this->validate(['closeNote' => ['required', 'string', 'max:2000']]);
+        $this->validate(['closeNote' => ['required', 'string', 'max:2000']], ['closeNote.required' => __('inventory.errors.transfer_close_note_required')]);
 
         $note = $this->closeNote;
 

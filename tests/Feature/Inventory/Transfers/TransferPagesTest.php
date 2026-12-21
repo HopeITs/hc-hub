@@ -424,7 +424,7 @@ test('the destination closes a transfer with a note and the items left become mi
         ->assertSee($this->assets[1]->asset_tag)
         ->set('closeNote', '')
         ->call('closeTransfer')
-        ->assertHasErrors(['closeNote']);
+        ->assertHasErrors(['closeNote' => __('inventory.errors.transfer_close_note_required')]);
 
     expect($moving->fresh()->status)->toBe(TransferStatus::InTransit);
 

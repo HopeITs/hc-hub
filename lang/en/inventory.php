@@ -670,6 +670,7 @@ return [
         ],
         'add' => [
             'button' => 'Found, not on the list',
+            'submit' => 'Add to the list',
             'title' => 'Found, but not on the list',
             'description' => 'Add an asset registered elsewhere. It is marked found and listed as a discrepancy; it is not moved.',
             'search' => 'Find the asset',

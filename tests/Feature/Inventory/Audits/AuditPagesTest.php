@@ -199,6 +199,7 @@ test('an auditor starts an audit of their city through the page and lands on it'
     $component = Livewire::actingAs($this->auditor)->test('inventory::audits.index')
         ->call('openStart')
         ->assertSet('showStartModal', true)
+        ->assertSeeHtml('data-test="start-submit"')
         ->set('startForm.city_id', (string) $this->city->id)
         ->call('startAudit');
 
@@ -364,6 +365,7 @@ test('an asset found off the list is added through the page with a note, and doe
     Livewire::actingAs($this->auditor)->test('inventory::audits.show', ['audit' => $audit->id])
         ->call('openAdd')
         ->assertSet('showAddModal', true)
+        ->assertSeeHtml('data-test="add-submit"')
         ->set('addSearch', 'ODD-0001')
         ->assertSee('TST-ODD-0001')
         ->call('chooseAsset', $stray->id)
@@ -423,6 +425,7 @@ test('closing with unrecorded items needs the confirmation and says how many', f
     $component = Livewire::actingAs($this->auditor)->test('inventory::audits.show', ['audit' => $audit->id])
         ->call('openClose')
         ->assertSet('showCloseModal', true)
+        ->assertSeeHtml('data-test="close-submit"')
         ->assertSee(trans_choice('inventory.audits.close.unrecorded', 2, ['count' => 2]))
         ->call('closeAudit')
         ->assertHasErrors('markRestMissing');

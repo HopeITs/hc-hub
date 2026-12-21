@@ -121,7 +121,7 @@
                                 window.Flux.toast({ variant: 'danger', text: @js(__('inventory.licenses.key.copy_failed')) })
                             }
                         },
-                        init() { this.off = Livewire.hook('commit', ({ succeed }) => succeed(() => { if (! this.busy) { this.hide() } })) },
+                        init() { this.off = Livewire.hook('commit', ({ component, commit, succeed }) => { if (component.id !== $wire.$id || (commit.calls || []).some((call) => call.method === 'revealKey')) { return } succeed(() => this.hide()) }) },
                         destroy() { if (this.off) { this.off() } clearTimeout(this.timer) },
                     }"
                 >
