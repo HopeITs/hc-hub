@@ -40,6 +40,14 @@ final class InvalidAssetState extends DomainException
         return new self(__('inventory.errors.duplicate_serial', ['tag' => $existingTag]), $existingAssetId);
     }
 
+    /**
+     * The other asset is in a city the actor cannot see: no tag, no link.
+     */
+    public static function duplicateSerialHidden(): self
+    {
+        return new self(__('inventory.errors.duplicate_serial_hidden'));
+    }
+
     public static function centerOutsideCity(): self
     {
         return new self(__('inventory.errors.center_outside_city'));
@@ -163,6 +171,14 @@ final class InvalidAssetState extends DomainException
     public static function transferAssetNotSendable(string $tag): self
     {
         return new self(__('inventory.errors.transfer_asset_not_sendable', ['tag' => $tag]));
+    }
+
+    /**
+     * The asset left the stock while it was on its way.
+     */
+    public static function transferAssetChanged(string $tag): self
+    {
+        return new self(__('inventory.errors.transfer_asset_changed', ['tag' => $tag]));
     }
 
     /**

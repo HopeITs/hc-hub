@@ -3,6 +3,7 @@
 use App\Models\Activity;
 use App\Models\UserNotification;
 use App\Notifications\Alerts\NotificationSettings;
+use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
 use Modules\Hr\Models\Employee;
@@ -125,4 +126,18 @@ test('the threshold is the admin setting', function () {
     expect(scanHandovers('2026-09-23 09:00'))->toBe(0)      // 2 working days
         ->and(scanHandovers('2026-09-24 09:00'))->toBe(1)   // 3
         ->and(alertCount($holder))->toBe(1);
+});
+
+test('I19-m7: the IT lookup runs once per city in a scan, however many hand-overs are escalated', function () {
+    foreach (range(1, 4) as $i) {
+        alertHandover($this->city, '2026-09-21 09:00:00');
+    }
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $sent = scanHandovers('2026-10-12 09:00');
+    $lookups = collect(DB::getQueryLog())->filter(fn (array $q): bool => (str_contains($q['query'], 'employees') && str_contains($q['query'], 'city_id') && str_contains($q['query'], 'users')))->count();
+    DB::disableQueryLog();
+
+    expect($sent)->toBeGreaterThan(0)->and($lookups)->toBe(1);
 });

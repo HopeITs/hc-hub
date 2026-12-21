@@ -106,7 +106,7 @@ test('the city table lists only cities in scope, and every number links to the f
 
     $everywhere = hubUser($this->city, ['inventory.view-all']);
 
-    expect(collect(overviewFor($everywhere)['cities'])->pluck('total', 'id')->all())->toBe([$this->city->id => 3, $this->other->id => 7]);
+    expect(collect(overviewFor($everywhere)['cities'])->pluck('total', 'id')->sortKeys()->all())->toBe([$this->city->id => 3, $this->other->id => 7]);
 
     $html = Livewire::actingAs($everywhere)->test('inventory::overview.index')->html();
 

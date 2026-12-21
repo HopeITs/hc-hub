@@ -397,6 +397,9 @@ new #[Layout('layouts::desk'), Title('inventory.assets.form.title')] class exten
         if ($refused->existingAssetId !== null) {
             $this->duplicateAssetId = $refused->existingAssetId;
             $this->addError('form.serial_number', $message);
+        } elseif ($message === InvalidAssetState::duplicateSerialHidden()->getMessage()) {
+            // The other asset is out of this user's sight: the error, with no link and no id.
+            $this->addError('form.serial_number', $message);
         } elseif ($message === InvalidAssetState::programWithoutCode()->getMessage()) {
             $this->addError('form.program_id', $message);
         } elseif ($message === InvalidAssetState::centerOutsideCity()->getMessage()) {

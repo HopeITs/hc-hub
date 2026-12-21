@@ -24,7 +24,7 @@
 | Pages (Livewire single-file) | `modules/Inventory/resources/views/pages/<area>/⚡<name>.blade.php`, namespace `inventory::` |
 | Components | `modules/Inventory/resources/views/components/**` (`<x-inventory::…>`) |
 | Routes | `modules/Inventory/routes/<area>.php`, prefix `/inventory`, names `inventory.<area>.<page>` |
-| Lang | `lang/{en,ar}/inventory.php`; enum labels in `lang/{en,ar}/enums.php` |
+| Lang | `lang/{en,ar}/inventory.php`; enum labels in `lang/{en,ar}/enums.php`; activity texts in `lang/{en,ar}/activity.php`; permission and role labels in `lang/{en,ar}/access.php` (additive keys only, edited by I02, I06, I12, I15, I16) |
 | Tests | `tests/Feature/Inventory/**` (Pest) |
 
 HR and Core code is read-only for this module, except where a prompt names the exact file (I09, I11).

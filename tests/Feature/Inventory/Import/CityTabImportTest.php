@@ -114,6 +114,8 @@ test('the city tab becomes assets and custodies, tagged in sheet order', functio
         ->and($output)->not->toContain('Dry run')
         ->and(Asset::query()->count())->toBe(9)
         ->and(Custody::query()->count())->toBe(4)
+        // I19-M2: every open custody is confirmed at the import run, so no hand-over alert follows.
+        ->and(Custody::query()->open()->whereNull('acknowledged_at')->count())->toBe(0)
         ->and(DB::table('activities')->count())->toBe($before['activities']);
 
     $tags = Asset::query()->orderBy('legacy_row')->pluck('asset_tag', 'legacy_row')->all();

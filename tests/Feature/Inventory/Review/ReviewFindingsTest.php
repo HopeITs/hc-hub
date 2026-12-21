@@ -17,6 +17,7 @@ use Modules\Inventory\Enums\AssetStatus;
 use Modules\Inventory\Enums\AuditResult;
 use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Models\Asset;
+use Modules\Inventory\Models\AuditItem;
 use Modules\Inventory\Models\Category;
 use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Models\Transfer;
@@ -157,4 +158,51 @@ it('I19-m4: a duplicate serial in a city the user cannot see does not reveal tha
 
     expect($message)->not->toBe('')
         ->and($message)->not->toContain($foreign->asset_tag);
+});
+
+it('I19-M1: closing skips and counts an item whose asset is outside the closer\'s cities', function () {
+    $auditor = i19User($this->city, ['inventory.audit', 'inventory.view-city']);
+    $foreign = Activity::withoutRecording(fn (): Asset => Asset::factory()->forCity($this->away)->create());
+
+    $this->actingAs($auditor);
+    $audit = Activity::withoutRecording(fn () => app(StartAudit::class)->handle($this->city, null));
+    Activity::withoutRecording(fn () => AuditItem::query()->create(['audit_id' => $audit->id, 'asset_id' => $foreign->id, 'is_added' => true, 'result' => AuditResult::Missing]));
+
+    $closed = Activity::withoutRecording(fn () => app(CloseAudit::class)->handle($audit->fresh(), true));
+
+    expect($foreign->fresh()->status)->toBe(AssetStatus::InStock)
+        ->and($closed->closeOutcome['skipped'])->toBe(1);
+});
+
+it('I19-M1: a center audit lists an asset held at the center only when it is registered in the audit\'s city', function () {
+    $auditor = i19User($this->city, ['inventory.audit', 'inventory.view-city']);
+    $worker = i19WorkerAt($this->center);
+    $own = Activity::withoutRecording(fn (): Asset => Asset::factory()->forCity($this->city)->create());
+    $foreign = Activity::withoutRecording(fn (): Asset => Asset::factory()->forCity($this->away)->create());
+    i19HeldBy($own, $worker);
+    i19HeldBy($foreign, $worker);
+
+    $this->actingAs($auditor);
+    $audit = Activity::withoutRecording(fn () => app(StartAudit::class)->handle($this->city, $this->center));
+
+    expect($audit->items()->pluck('asset_id')->all())->toContain($own->id)->not->toContain($foreign->id);
+});
+
+it('I19-m4: the tag is named when the user can see the other asset', function () {
+    $manager = i19User($this->city, ['inventory.view-city', 'inventory.manage']);
+    $category = Activity::withoutRecording(fn (): Category => Category::factory()->create());
+    $near = Activity::withoutRecording(fn (): Asset => Asset::factory()->forCity($this->city)->create(['serial_number' => 'REVIEWSN0002', 'category_id' => $category->id]));
+
+    $this->actingAs($manager);
+
+    try {
+        Activity::withoutRecording(fn () => app(CreateAsset::class)->handle([
+            'category_id' => $category->id, 'city_id' => $this->city->id, 'serial_number' => 'REVIEWSN0002', 'condition' => 'good',
+        ]));
+        $refused = null;
+    } catch (InvalidAssetState $refused) {
+    }
+
+    expect($refused?->getMessage())->toContain($near->asset_tag)
+        ->and($refused->existingAssetId)->toBe($near->id);
 });

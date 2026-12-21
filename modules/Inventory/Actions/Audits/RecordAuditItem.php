@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Inventory\Enums\AuditResult;
 use Modules\Inventory\Exceptions\InvalidAssetState;
+use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Audit;
 use Modules\Inventory\Models\AuditItem;
 
@@ -16,7 +17,7 @@ use Modules\Inventory\Models\AuditItem;
  * Records what the audit found for one asset of its list (contracts §5, I14):
  * found, missing or damaged, with an optional note. Repeatable until the audit
  * closes (the last write wins, `checked_by` / `checked_at` follow it). An asset
- * that is not an item of this audit is refused and nothing is written. The
+ * that is not an item of this audit, or that is in transit, is refused and nothing is written. The
  * asset itself is not touched here: CloseAudit applies the results.
  */
 final class RecordAuditItem
@@ -39,6 +40,11 @@ final class RecordAuditItem
 
             if ($item === null) {
                 throw InvalidAssetState::notOnAudit();
+            }
+
+            // An asset that left on a transfer after the audit started is not counted here (§6.4).
+            if (Asset::query()->whereKey($assetId)->whereHas('inTransitItem')->exists()) {
+                throw InvalidAssetState::inTransit();
             }
 
             $note = trim((string) $note);

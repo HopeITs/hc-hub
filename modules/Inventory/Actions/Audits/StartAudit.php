@@ -24,8 +24,9 @@ use Modules\Inventory\Models\Custody;
  * Starts a stock-take of a city, or of one center of it (contracts §5, I14),
  * and snapshots its list: every asset that is not sold or disposed and is
  * registered in the city (and center), plus, for a center audit, the assets
- * held through an open custody by an employee with a running contract at the
- * center or by the center itself. Assets on their way to another city are left
+ * of that city held through an open custody by an employee with a running
+ * contract at the center or by the center itself (an asset registered in
+ * another city is never listed, whoever holds it). Assets on their way to another city are left
  * out. One open audit at a time: a whole-city audit blocks every other open
  * audit of its city, and a center audit blocks a whole-city one and another
  * of the same center (two centers of a city may be audited together). The rule
@@ -96,7 +97,7 @@ final class StartAudit
         } else {
             $query->where(fn (Builder $expected) => $expected
                 ->where(fn (Builder $registered) => $registered->where('city_id', $city->id)->where('center_id', $center->id))
-                ->orWhereIn('id', $this->heldAtCenter($center)));
+                ->orWhere(fn (Builder $held) => $held->where('city_id', $city->id)->whereIn('id', $this->heldAtCenter($center))));
         }
 
         $now = now();

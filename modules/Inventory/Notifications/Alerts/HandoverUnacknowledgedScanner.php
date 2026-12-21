@@ -69,6 +69,8 @@ final class HandoverUnacknowledgedScanner implements Scanner
 
         $users = $this->employees->usersFor($custodies->pluck('employee_id')->all());
         $sent = 0;
+        /** @var array<int, list<int>> $assignersByCity one lookup per city in a scan */
+        $assignersByCity = [];
 
         foreach ($custodies as $custody) {
             $days = $this->calendar->workingDaysBetween($custody->handed_at, $today);
@@ -87,7 +89,8 @@ final class HandoverUnacknowledgedScanner implements Scanner
             }
 
             if ($days > $escalateAfter && $days <= $escalateAfter + $catchUp) {
-                $recipients = [...($holder === null ? [] : [$holder]), ...$this->holders->inCity('inventory.assign', (int) $asset->city_id)];
+                $assigners = $assignersByCity[(int) $asset->city_id] ??= $this->holders->inCity('inventory.assign', (int) $asset->city_id);
+                $recipients = [...($holder === null ? [] : [$holder]), ...$assigners];
                 $sent += $this->dispatcher->send(self::Rule, 'escalate:'.$stage, $this->payload('escalation', NotificationPriority::Important, $params, $asset->id), [], $recipients);
             }
         }

@@ -101,6 +101,8 @@ test('a row without an asset creates one in the employee city and opens a custod
         ->and($custody->holder_type)->toBe(HolderType::Employee)
         ->and($custody->employee_id)->toBe($this->employee->id)
         ->and($custody->handed_at->format('Y-m-d H:i:s'))->toBe('2024-03-05 10:00:00')
+        ->and($custody->acknowledged_at)->not->toBeNull()   // I19-M2: confirmed at the import run
+        ->and($custody->acknowledged_by)->toBe($this->actor->id)
         ->and(EmployeeItem::query()->count())->toBe(1);
 });
 

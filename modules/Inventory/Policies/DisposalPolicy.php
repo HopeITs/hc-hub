@@ -56,6 +56,17 @@ class DisposalPolicy
     }
 
     /**
+     * Read a supporting document back: sale papers carry the price, so the
+     * viewers of the price, and the user who made the request (who filed
+     * the papers themselves).
+     */
+    public function viewFiles(User $user, Disposal $disposal): bool
+    {
+        return $this->view($user, $disposal)
+            && ($this->viewPrice($user, $disposal) || $disposal->requested_by === (int) $user->getKey());
+    }
+
+    /**
      * Attach or remove a supporting document: whoever may request the
      * disposal of that asset. Whether the request is still pending is
      * checked by DisposalFiles under a lock.

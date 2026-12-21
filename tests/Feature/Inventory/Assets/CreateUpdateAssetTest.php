@@ -155,7 +155,7 @@ test('a serial number is stored trimmed and upper-cased, and an empty one as nul
 ]);
 
 test('a serial number another asset already has is refused on create and on update', function () {
-    $this->actingAs(assetWriter($this->city));
+    $this->actingAs(assetWriter($this->city, ['inventory.manage', 'inventory.view-city']));
     $existing = createAsset($this->city, ['serial_number' => 'SN-100']);
     $other = createAsset($this->city);
 

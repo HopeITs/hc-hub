@@ -55,8 +55,12 @@
                         @foreach ($this->reviewDocuments as $file)
                             <li class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" wire:key="document-{{ $file->id }}">
                                 <flux:icon.paper-clip variant="micro" class="size-4 shrink-0" aria-hidden="true" />
-                                <a class="min-w-0 break-all underline" dir="auto" href="{{ route('inventory.disposals.files.download', [$disposal->id, $file->id]) }}" data-test="document-link">{{ $file->original_name }}</a>
-                                @if (in_array($file->type, $viewable, true))
+                                @can('viewFiles', $disposal)
+                                    <a class="min-w-0 break-all underline" dir="auto" href="{{ route('inventory.disposals.files.download', [$disposal->id, $file->id]) }}" data-test="document-link">{{ $file->original_name }}</a>
+                                @else
+                                    <span class="min-w-0 break-all" dir="auto">{{ $file->original_name }}</span>
+                                @endcan
+                                @if (in_array($file->type, $viewable, true) && auth()->user()?->can('viewFiles', $disposal))
                                     <a class="text-xs underline" href="{{ route('inventory.disposals.files.download', [$disposal->id, $file->id, 'view' => 1]) }}" target="_blank" rel="noopener">{{ __('inventory.disposals.files.preview') }}</a>
                                 @endif
                                 @if ($file->size !== null)

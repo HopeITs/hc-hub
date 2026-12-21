@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Core\Models\User;
+use Modules\Inventory\Enums\AssetStatus;
 use Modules\Inventory\Enums\TransferStatus;
 use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Models\Asset;
@@ -56,6 +57,10 @@ final class ReceiveTransferItem
             }
 
             $asset = Asset::query()->lockForUpdate()->findOrFail($assetId);
+            if ($asset->status !== AssetStatus::InStock) {
+                throw InvalidAssetState::transferAssetChanged($asset->asset_tag);
+            }
+
             $note = trim((string) $note);
 
             $item->forceFill([

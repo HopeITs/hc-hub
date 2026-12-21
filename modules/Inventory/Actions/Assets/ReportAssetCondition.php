@@ -42,6 +42,10 @@ final class ReportAssetCondition
                 throw InvalidAssetState::statusChangeNotAllowed($locked->status, $to);
             }
 
+            if ($locked->isInTransit()) {
+                throw InvalidAssetState::inTransit();
+            }
+
             $isHeld = Custody::query()->where('asset_id', $locked->id)->open()->lockForUpdate()->exists();
             $attributes = ['status' => $to === AssetStatus::InStock && $isHeld ? AssetStatus::InUse : $to];
 

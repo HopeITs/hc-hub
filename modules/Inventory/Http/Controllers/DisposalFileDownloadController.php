@@ -21,7 +21,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * A disposal's documents (sale receipt, committee minutes) are read back only
  * through here, decrypted after the disposal's own checks: it must be in the
- * user's scope (404 otherwise) and viewable (403), and the file must belong to
+ * user's scope (404 otherwise), viewable and, as sale papers carry the price,
+ * open to the viewers of the price or the requester (403), and the file must belong to
  * it (404). `?view=1` shows a picture or PDF in the page instead of
  * downloading it.
  */
@@ -35,6 +36,7 @@ final class DisposalFileDownloadController extends Controller
         $record = Disposal::query()->visibleTo(Auth::user())->findOrFail($disposal);
 
         Gate::authorize('view', $record);
+        Gate::authorize('viewFiles', $record);
 
         $file = $record->files()->where('collection', MediaCollection::Other->value)->whereKey($media)->firstOrFail();
 
