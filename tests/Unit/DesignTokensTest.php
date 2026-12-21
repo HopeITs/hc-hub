@@ -604,7 +604,7 @@ test('small controls reach 44px by hit area on a coarse pointer only, and the li
     }
 
     expect(file_get_contents($css.'flux-overrides.css'))->toContain(':root:not(.dark) [data-flux-pagination] .text-zinc-400:not(:hover) {')
-        ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-top-lang .dk-iconbtn { min-width: 36px; height: 36px;');
+        ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-top-lang .dk-iconbtn { min-width: 35px; height: 35px;');
 });
 
 test('the tab tracks in a page header are as tall as the icon buttons beside them', function () {

@@ -257,9 +257,11 @@
 
     /* Tools: hc-hr's icon island: a soft grey rounded track (no border, no lift) holding 36px rounded-square
        buttons; a hovered or open button rises as a white tile with the e1 shadow. */
-    .dk-tools { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 18px; background: var(--sunk); }
-    .dk-top .dk-tools .dk-iconbtn, .dk-tools [data-notification-bell] > button { position: relative; width: 36px !important; min-width: 36px !important; height: 36px !important; padding: 0; border-radius: 14px !important; color: var(--ink-2) !important; background: transparent !important; box-shadow: none !important; transition: background .15s, color .15s, box-shadow .15s, transform .08s; }
-    .dk-top .dk-tools .dk-iconbtn svg, .dk-tools [data-notification-bell] > button svg { width: 17px !important; height: 17px !important; stroke-width: 2; }
+    /* The header's controls stand exactly as tall as the search box (35px, user decision 2026-12-21);
+       inside the tools pill the buttons, icons and dots shrink by the same ratio (35/44). */
+    .dk-tools { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--radius-round); background: var(--sunk); }
+    .dk-top .dk-tools .dk-iconbtn, .dk-tools [data-notification-bell] > button { position: relative; width: 29px !important; min-width: 29px !important; height: 29px !important; padding: 0; border-radius: var(--radius-round) !important; color: var(--ink-2) !important; background: transparent !important; box-shadow: none !important; transition: background .15s, color .15s, box-shadow .15s, transform .08s; }
+    .dk-top .dk-tools .dk-iconbtn svg, .dk-tools [data-notification-bell] > button svg { width: 14px !important; height: 14px !important; stroke-width: 2; }
     .dk-top .dk-tools .dk-iconbtn:hover, .dk-tools [data-notification-bell] > button:hover, .dk-top .dk-tools .dk-iconbtn[aria-expanded="true"], .dk-tools [data-notification-bell] > button[aria-expanded="true"] { background: var(--paper) !important; color: var(--ink) !important; box-shadow: var(--shadow-e1, 0 1px 3px rgb(16 24 40 / .1)) !important; }
     /* !important: the bell's own Tailwind utilities sit in a later layer. */
     /* Every tool is a flex box, so no button sits on a text baseline (the help menu's wrapper was a block and dropped its button). */
@@ -267,13 +269,13 @@
     /* The unread count rides the bell's top corner, cut out of the dock by a paper ring. */
     /* The bell's unread mark is a small red dot on the icon's top corner, like the sidebar rail's; the number is inside the panel. */
     /* The tour button's "new" dot (.dk-fresh) shares this exact rule so the two marks match in size, spot and colour. */
-    .dk-tools [data-unread-count], .dk-tools .dk-fresh { position: absolute; top: 5px !important; inset-inline-end: 5px !important; width: 8px; height: 8px; border-radius: 50%; background: var(--brand) !important; box-shadow: 0 0 0 2px var(--sunk) !important; --tw-ring-shadow: 0 0 #0000 !important; pointer-events: none; }
+    .dk-tools [data-unread-count], .dk-tools .dk-fresh { position: absolute; top: 4px !important; inset-inline-end: 4px !important; width: 7px; height: 7px; border-radius: 50%; background: var(--brand) !important; box-shadow: 0 0 0 2px var(--sunk) !important; --tw-ring-shadow: 0 0 #0000 !important; pointer-events: none; }
     .dk-top .dk-tools .dk-iconbtn:active, .dk-tools [data-notification-bell] > button:active { transform: scale(.92); }
 
     .dk-seg { display: contents; }
     /* The language switch sits before the island, as hc-hr's: the other language's short name as text. */
     .dk-top-lang { display: flex; }
-    .dk-top .dk-top-lang .dk-iconbtn { min-width: 36px; height: 36px; padding-inline: 8px; border-radius: 14px; background: transparent; box-shadow: none; color: var(--ink-2); font-size: 15px; font-weight: 600; line-height: 1; }
+    .dk-top .dk-top-lang .dk-iconbtn { min-width: 35px; height: 35px; padding-inline: 8px; border-radius: 14px; background: transparent; box-shadow: none; color: var(--ink-2); font-size: 15px; font-weight: 600; line-height: 1; }
     .dk-top .dk-top-lang .dk-iconbtn:hover { background: var(--sunk); color: var(--ink); }
     /* Somar Sans inks Latin capitals 1.5px above the line's middle; the padding puts them on the icons' centre line. */
     .dk-top .dk-top-lang .dk-iconbtn { padding-top: 3px; }
@@ -290,7 +292,7 @@
     .dk-usermenu { display: flex; margin-inline-start: 12px; }
     .dk-me { display: flex; line-height: 0; padding: 0; border: 0; border-radius: var(--radius-round); background: none; cursor: pointer; transition: transform .08s; }
     .dk-me:active { transform: scale(.95); }
-    .dk-top .dk-me .dk-avatar { display: block; width: 40px; height: 40px; border-radius: var(--radius-round); border: 1px solid var(--line-2); transition: filter .15s, box-shadow .15s; }
+    .dk-top .dk-me .dk-avatar { display: block; width: 35px; height: 35px; border-radius: var(--radius-round); border: 1px solid var(--line-2); transition: filter .15s, box-shadow .15s; }
     /* No ring on the photo; hover or an open menu only dims it a little. Keyboard focus takes the global ring. */
     .dk-me:hover .dk-avatar, .dk-me[aria-expanded="true"] .dk-avatar { filter: brightness(.92); }
     .dk-avatar-lg { width: 40px; height: 40px; font-size: 14px; flex: none; }
@@ -653,12 +655,13 @@
 }
 /*
  * The top bar reads like hc-hr's header: a 72px flat bar on a hairline, the search as a 36px soft pill,
- * the other language as text, then hc-hr's icon island (a soft grey 18px-round track, 36px buttons with
- * 14px corners that rise as a white tile on hover) and a 40px avatar with a hairline ring.
+ * the other language as text, then hc-hr's icon island (a soft grey track, fully round like the search pill,
+ * holding 29px round buttons that rise as a white disc on hover) and a 35px avatar with a hairline ring: every
+ * control as tall as the search pill (user decision 2026-12-21).
  */
 @layer components {
-    .dk-tools { height: auto; padding: 4px; gap: 2px; border: 0; border-radius: 18px; background: var(--color-soft); box-shadow: none; }
-    .dk-tools [data-unread-count], .dk-tools .dk-fresh { top: 7px !important; inset-inline-end: 7px !important; box-shadow: 0 0 0 2px var(--color-soft) !important; }
+    .dk-tools { height: auto; padding: 3px; gap: 2px; border: 0; border-radius: var(--radius-round); background: var(--color-soft); box-shadow: none; }
+    .dk-tools [data-unread-count], .dk-tools .dk-fresh { top: 6px !important; inset-inline-end: 6px !important; box-shadow: 0 0 0 2px var(--color-soft) !important; }
     .dk-usermenu { margin-inline-start: 12px; }
     .dk-me { position: relative; }
 
@@ -827,7 +830,7 @@
         .dk-crumb a::before {
             content: '';
             position: absolute;
-            inset: -6px;
+            inset: -7px;
         }
 
         .dk-top-mark,

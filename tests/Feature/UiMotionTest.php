@@ -116,6 +116,18 @@ test('the sidebar\'s inside fades out, changes shape unseen and fades back in wh
         ->toContain("root.add('dk-nav-moving', 'dk-nav-swap');");
 });
 
+test('every control in the top bar is exactly as tall as the search box', function () {
+    $css = file_get_contents(resource_path('css/desk-shell.css'));
+
+    // The search pill is 35px; the tools pill (3 + 29 + 3), the other language and the avatar match it.
+    expect($css)->toContain('.dk-top-find .dk-ask { position: relative; width: 100%; height: 35px;')
+        ->toContain('.dk-tools { height: auto; padding: 3px; gap: 2px; border: 0; border-radius: var(--radius-round);')
+        ->toContain('height: 29px !important; padding: 0; border-radius: var(--radius-round) !important;')
+        ->toContain('width: 29px !important; min-width: 29px !important; height: 29px !important;')
+        ->toContain('.dk-top .dk-top-lang .dk-iconbtn { min-width: 35px; height: 35px;')
+        ->toContain('.dk-top .dk-me .dk-avatar { display: block; width: 35px; height: 35px;');
+});
+
 test('a wire:navigate visit keeps the sidebar open or on the rail, as it was', function () {
     $script = file_get_contents(resource_path('js/side-nav.js'));
 
