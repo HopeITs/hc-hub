@@ -69,6 +69,35 @@ final class HomeLayout
     private const array SIZED = ['hr-glance' => [4, 2]];
 
     /**
+     * Everyone's first home screen, as the Super Admin arranged it on
+     * 2026-12-21: key => "CxR", in the order it packs into, with `true` for a
+     * size kept as is (`fixed`). A tile the person may not see is skipped and
+     * the rest pack up into its place.
+     *
+     * @var array<string, array{0: string, 1: bool}>
+     */
+    public const array DEFAULT_SCREEN = [
+        'hr-glance' => ['4x2', true],
+        'p-admin-cities' => ['8x4', false],
+        'g-hr-contracts' => ['4x5', true],
+        'g-reviews' => ['8x3', true],
+        'g-notification-settings-edit' => ['12x5', true],
+        'hr-decisions' => ['12x4', false],
+        'needs' => ['6x4', false],
+        'overdue' => ['6x4', false],
+        'hr-news' => ['4x4', false],
+        'hr-ending-contracts' => ['4x4', false],
+        'flow' => ['12x2', false],
+        'reviews' => ['6x4', false],
+        'coming' => ['4x4', false],
+        'projects' => ['12x4', false],
+        'tasks' => ['6x4', false],
+        'hr-clock' => ['3x4', false],
+        'hr-attention' => ['3x3', false],
+        'hr-leave-balance' => ['4x4', false],
+    ];
+
+    /**
      * Panels whose own content needs more than the usual smallest card
      * (Panels::MinCols x Panels::MinRows) before it is drawn rather than an icon.
      *
@@ -431,9 +460,8 @@ final class HomeLayout
     }
 
     /**
-     * A first home screen: the role's Desk layout (Panels::defaultLayoutFor)
-     * at its sizes (hc-hr's defaults, the weather card first); then, hidden, everything else the
-     * person may add. A layout someone already saved keeps what it shows (clean()).
+     * A first home screen: DEFAULT_SCREEN, the same for every role, less what
+     * the person may not see; then, hidden, everything else the person may add. A layout someone already saved keeps what it shows (clean()).
      *
      * @return list<array{key: string, size: string, pinned: bool, hidden: bool, style?: string}>
      */
@@ -442,19 +470,17 @@ final class HomeLayout
         $available = $this->catalogue($user);
         $items = [];
 
-        foreach ($this->panels->defaultLayoutFor($user) as $entry) {
-            $key = $entry['panel'];
-
-            if (! isset($available[$key]) || isset($items[$key])) {
+        foreach (self::DEFAULT_SCREEN as $key => [$size, $fixed]) {
+            if (! isset($available[$key])) {
                 continue;
             }
 
             $items[$key] = [
                 'key' => $key,
-                'size' => $this->size($key, (Panels::Sizes[$entry['size']] ?? Panels::Sizes['M']).'x'.$this->panels->rowsOf($key)),
+                'size' => $this->size($key, $size),
                 'pinned' => false,
                 'hidden' => false,
-            ] + $this->oneSize($key) + $this->look($key, null);
+            ] + ($fixed ? ['fixed' => true] : $this->oneSize($key)) + $this->look($key, null);
         }
 
         foreach (array_keys($available) as $key) {

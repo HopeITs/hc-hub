@@ -17,15 +17,14 @@ function homeItem(string $key, string $size = '6x4', array $extra = []): array
     return ['key' => $key, 'size' => $size, 'pinned' => false, 'hidden' => false, ...$extra];
 }
 
-test('each hub role starts from its own Desk layout, only with what it may see, and the rest hidden', function (string $role) {
+test('every hub role starts from the same home screen, only with what it may see, and the rest hidden', function (string $role) {
     $user = userWithRole($role);
     $layout = app(HomeLayout::class)->clean($user, null);
     $available = array_keys(app(Panels::class)->availableTo($user));
     $shown = array_column(array_filter($layout, fn (array $item): bool => ! $item['hidden']), 'key');
-    $roleLayout = array_column(app(Panels::class)->defaultLayoutFor($user), 'panel');
 
     expect(array_column($layout, 'key'))->toEqualCanonicalizing($available)
-        ->and($shown)->toBe(array_values(array_intersect($roleLayout, $available)))
+        ->and($shown)->toBe(array_values(array_intersect(array_keys(HomeLayout::DEFAULT_SCREEN), $available)))
         ->and($shown[0])->toBe('hr-glance')
         ->and($shown)->toContain('needs')
         ->and($layout[0])->toHaveKeys(['key', 'size', 'pinned', 'hidden']);
