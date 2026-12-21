@@ -569,8 +569,6 @@ new #[Layout('layouts::desk'), Title('titles.risks')] class extends Component {
                     <x-slot:action>
                         @if ($filtersAreActive)
                             <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
-                        @else
-                            @can('create', Modules\Tracking\Models\Risk::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openCreateModal">{{ __('risks.log_risk') }}</x-button>@endcan
                         @endif
                     </x-slot:action>
                 </x-center-empty-state>

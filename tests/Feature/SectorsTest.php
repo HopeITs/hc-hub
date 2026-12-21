@@ -45,14 +45,15 @@ describe('the page', function () {
         'Financial' => ['Financial', false],
     ]);
 
-    it('explains an empty list and offers the create button only to managers', function () {
+    it('explains an empty list and offers one create button, in the header, only to managers', function () {
         Livewire::actingAs(userWithRole('MEAL'))->test('tracking::admin.sectors')
             ->assertSee(__('sectors.empty_heading'))
-            ->assertSeeHtml('data-test="empty-create-sector"');
+            ->assertSeeHtml('data-test="create-sector"')
+            ->assertDontSeeHtml('data-test="empty-create-sector"');
 
         Livewire::actingAs(userWithRole('Team Member'))->test('tracking::admin.sectors')
             ->assertSee(__('sectors.empty_heading'))
-            ->assertDontSeeHtml('data-test="empty-create-sector"');
+            ->assertDontSeeHtml('data-test="create-sector"');
     });
 
     it('creates and edits a sector from the dialog', function () {

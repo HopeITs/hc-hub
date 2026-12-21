@@ -7,9 +7,6 @@
 
             @if ($this->tasks->isEmpty())
                 <x-center-empty-state icon="clipboard-document-list" :title="__('common.no_tasks_yet')" :description="__('projects.tasks_raised_against_this_project_will_appear_here')">
-                    <x-slot:action>
-                        @can('create', Modules\Tracking\Models\Task::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openAddTaskModal">{{ __('tasks.add_task') }}</x-button>@endcan
-                    </x-slot:action>
                 </x-center-empty-state>
             @else
                 @php

@@ -246,8 +246,9 @@ test('with no active strategy the page says when the last one ended and offers t
         ->assertOk()
         ->assertSeeText(__('strategies.no_active_strategy'))
         ->assertSee(__('strategies.last_one_ended', ['date' => '<bdi>Dec 2025</bdi>']), false)
-        ->assertSee('data-test="start-next-strategy"', false)
-        ->assertSeeText(__('strategies.start_next_strategy'));
+        // One way to start the next strategy: the header's New strategy, not a second button beside it.
+        ->assertSee('data-test="create-strategy-button"', false)
+        ->assertDontSee('data-test="start-next-strategy"', false);
 
     $teamView = Date::withTestNow(
         '2026-01-01',
@@ -256,7 +257,7 @@ test('with no active strategy the page says when the last one ended and offers t
 
     $teamView->assertOk()
         ->assertSeeText(__('strategies.no_active_strategy'))
-        ->assertDontSee('data-test="start-next-strategy"', false);
+        ->assertDontSee('data-test="create-strategy-button"', false);
 });
 
 test('a strategy remains active through its ending year', function () {

@@ -200,8 +200,6 @@ new #[Layout('layouts::desk'), Title('titles.tasks')] class extends Component
                         <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
                     @elseif ($emptyIsScoped)
                         <x-button variant="quiet" size="sm" wire:click="setScope('')" data-test="task-empty-show-all">{{ __('tasks.show_all_tasks') }}</x-button>
-                    @elseif (auth()->user()->can('create', Modules\Tracking\Models\Task::class))
-                        <x-button size="sm" variant="primary" icon="plus" wire:click="openCreateDrawer">{{ __('tasks.add_task') }}</x-button>
                     @endif
                 </x-slot:action>
             </x-center-empty-state>

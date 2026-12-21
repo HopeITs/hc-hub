@@ -38,10 +38,11 @@ describe('the page', function () {
         'Team Member' => ['Team Member', false, 403, false],
     ]);
 
-    it('explains an empty bank and offers to add the first question', function () {
+    it('explains an empty bank and leaves adding to the one button in the header', function () {
         Livewire::actingAs(userWithRole('MEAL'))->test('tracking::admin.narrative-questions')
             ->assertSee(__('narrative_questions.empty_heading'))
-            ->assertSeeHtml('data-test="empty-create-narrative-question"');
+            ->assertSeeHtml('data-test="create-narrative-question"')
+            ->assertDontSeeHtml('data-test="empty-create-narrative-question"');
     });
 
     it('creates a question and edits it into the other frequency', function () {

@@ -355,9 +355,6 @@ new #[Layout('layouts::desk'), Title('titles.risk_library')] class extends Compo
 
     @if ($entries->isEmpty())
         <x-center-empty-state icon="shield-exclamation" :title="__('risk_library.empty_heading')" :description="__('risk_library.empty_body')">
-            <x-slot:action>
-                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-risk-library-entry">{{ __('risk_library.add_entry') }}</x-button>
-            </x-slot:action>
         </x-center-empty-state>
     @else
         @include('tracking::pages.admin._risk-library-focus-bar')

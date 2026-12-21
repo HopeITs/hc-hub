@@ -181,9 +181,6 @@ new #[Layout('layouts::desk'), Title('hr_messages.title')] class extends Compone
 
     @if ($templates->isEmpty())
         <x-center-empty-state icon="chat-bubble-left-right" :title="__('hr_messages.empty')" :description="__('hr_messages.empty_help')">
-            <x-slot:action>
-                <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_messages.new') }}</x-button>
-            </x-slot:action>
         </x-center-empty-state>
     @else
         <x-ui.data-table :caption="__('hr_messages.title')">

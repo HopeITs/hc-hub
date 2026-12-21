@@ -27,9 +27,6 @@
                     {!! __('strategies.last_one_ended', ['date' => '<bdi>'.e(Carbon::create($portfolio['last_ended_year'], 12)->translatedFormat(__('formats.month_year'))).'</bdi>']) !!}
                 @endif
             </p>
-            @if ($this->canCreateStrategies)
-                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="start-next-strategy">{{ __('strategies.start_next_strategy') }}</x-button>
-            @endif
         </div>
     @endif
 

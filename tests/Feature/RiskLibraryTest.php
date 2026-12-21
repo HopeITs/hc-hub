@@ -82,10 +82,11 @@ describe('the page', function () {
             ->assertSee(__('risk_library.add_entry'));
     });
 
-    it('explains an empty library and offers the create button', function () {
+    it('explains an empty library and leaves creating to the one button in the header', function () {
         Livewire::actingAs(mealManager())->test('tracking::admin.risk-library')
             ->assertSee(__('risk_library.empty_heading'))
-            ->assertSeeHtml('data-test="empty-create-risk-library-entry"');
+            ->assertSeeHtml('data-test="create-risk-library-entry"')
+            ->assertDontSeeHtml('data-test="empty-create-risk-library-entry"');
     });
 
     it('creates and edits an entry from the dialog', function () {

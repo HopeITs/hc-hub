@@ -171,7 +171,6 @@ return [
     'see_programs' => 'See programs',
     'no_active_strategy' => 'You don\'t have an active strategy.',
     'last_one_ended' => 'The last one ended in :date.',
-    'start_next_strategy' => 'Start the next strategy',
     'starts_on' => 'Starts :date',
     'no_manager' => 'No manager',
     'programs_ready' => '{1} :planned of :total program ready|[2,*] :planned of :total programs ready',

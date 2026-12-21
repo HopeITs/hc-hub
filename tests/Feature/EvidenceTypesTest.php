@@ -37,10 +37,11 @@ describe('the page', function () {
         'Team Member' => ['Team Member', false],
     ]);
 
-    it('explains an empty list and offers the create button', function () {
+    it('explains an empty list and leaves creating to the one button in the header', function () {
         Livewire::actingAs(userWithRole('MEAL'))->test('tracking::admin.evidence-types')
             ->assertSee(__('evidence_types.empty_heading'))
-            ->assertSeeHtml('data-test="empty-create-evidence-type"');
+            ->assertSeeHtml('data-test="create-evidence-type"')
+            ->assertDontSeeHtml('data-test="empty-create-evidence-type"');
     });
 
     it('follows the settings template: two row icons, the rest in a row menu with delete last', function () {

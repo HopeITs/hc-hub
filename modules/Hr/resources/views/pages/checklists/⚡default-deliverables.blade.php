@@ -311,8 +311,6 @@ new #[Layout('layouts::desk'), Title('hr_checklists.titles.default_deliverables'
             <x-slot:action>
                 @if ($filtersActive)
                     <x-button variant="quiet" size="sm" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
-                @elseif ($canCreate)
-                    <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('hr_checklists.defaults.add') }}</x-button>
                 @endif
             </x-slot:action>
         </x-center-empty-state>

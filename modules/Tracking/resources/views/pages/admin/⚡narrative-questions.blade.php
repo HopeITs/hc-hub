@@ -47,9 +47,6 @@ new #[Layout('layouts::desk'), Title('titles.narrative_questions')] class extend
 
     @if ($bankIsEmpty)
         <x-center-empty-state icon="chat-bubble-bottom-center-text" :title="__('narrative_questions.empty_heading')" :description="__('narrative_questions.empty_body')">
-            <x-slot:action>
-                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-narrative-question">{{ __('narrative_questions.add_question') }}</x-button>
-            </x-slot:action>
         </x-center-empty-state>
     @else
         @include('tracking::pages.admin._narrative-questions-focus-bar')

@@ -171,7 +171,6 @@ return [
     'see_programs' => 'عرض البرامج',
     'no_active_strategy' => 'لا توجد لديك استراتيجية نشطة.',
     'last_one_ended' => 'انتهت آخر استراتيجية في :date.',
-    'start_next_strategy' => 'ابدأ الاستراتيجية التالية',
     'starts_on' => 'تبدأ في :date',
     'no_manager' => 'بلا مدير',
     'programs_ready' => '{1} :planned من أصل :total برنامج جاهز|{2} :planned من أصل :total برنامجَين جاهزة|[3,10] :planned من أصل :total برامج جاهزة|[11,*] :planned من أصل :total برنامجًا جاهزة',

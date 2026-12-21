@@ -12,11 +12,6 @@
 
         @if ($this->files->isEmpty())
             <x-center-empty-state icon="paper-clip" :title="__('common.no_files_recorded')" :description="__('reports.supporting_files_for_this_report_will_appear_here')">
-                @can('update', $report)
-                    <x-slot:action>
-                        <x-button size="sm" variant="primary" icon="arrow-up-tray" wire:click="openCreateFileModal">{{ __('reports.upload_file') }}</x-button>
-                    </x-slot:action>
-                @endcan
             </x-center-empty-state>
         @else
             <ul class="divide-y divide-secondary-soft dark:divide-line">

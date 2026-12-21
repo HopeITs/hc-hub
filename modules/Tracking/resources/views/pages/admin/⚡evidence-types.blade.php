@@ -257,9 +257,6 @@ new #[Layout('layouts::desk'), Title('titles.evidence_types')] class extends Com
 
     @if ($evidenceTypes->isEmpty())
         <x-center-empty-state icon="paper-clip" :title="__('evidence_types.empty_heading')" :description="__('evidence_types.empty_body')">
-            <x-slot:action>
-                <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-evidence-type">{{ __('evidence_types.add_evidence_type') }}</x-button>
-            </x-slot:action>
         </x-center-empty-state>
     @else
         @include('tracking::pages.admin._evidence-types-list')

@@ -136,9 +136,6 @@ new #[Layout('layouts::desk'), Title('titles.annual_plans')] class extends Compo
             :description="__('annual_plans.once_a_program_has_an_annual_plan_its_fiscal_years_appear_he')"
             class="rounded-panel border border-panel-border"
         >
-            <x-slot:action>
-                @can('create', Modules\Tracking\Models\AnnualPlan::class)<x-button size="sm" variant="primary" icon="plus" wire:click="openCreateModal">{{ __('annual_plans.new_annual_plan') }}</x-button>@endcan
-            </x-slot:action>
         </x-center-empty-state>
     @else
         @php

@@ -17,10 +17,6 @@
         <x-slot:action>
             @if ($hasFilters)
                 <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
-            @else
-                @can('create', \Modules\MediaRequests\Models\MediaRequest::class)
-                    <x-button variant="primary" icon="plus" :href="route('media-requests.create')" wire:navigate>{{ __('media_requests.actions.new') }}</x-button>
-                @endcan
             @endif
         </x-slot:action>
     </x-center-empty-state>

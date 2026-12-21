@@ -268,11 +268,6 @@ new #[Layout('layouts::desk'), Title('titles.sectors')] class extends Component 
 
     @if ($sectors->isEmpty())
         <x-center-empty-state icon="squares-2x2" :title="__('sectors.empty_heading')" :description="__('sectors.empty_body')">
-            @if ($canManage)
-                <x-slot:action>
-                    <x-button variant="primary" icon="plus" wire:click="openCreateModal" data-test="empty-create-sector">{{ __('sectors.add_sector') }}</x-button>
-                </x-slot:action>
-            @endif
         </x-center-empty-state>
     @else
         @include('tracking::pages.admin._sectors-list')

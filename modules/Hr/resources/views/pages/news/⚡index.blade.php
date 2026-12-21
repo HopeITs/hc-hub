@@ -294,8 +294,6 @@ new #[Layout('layouts::desk'), Title('hr_news.titles.index')] class extends Comp
             <x-slot:action>
                 @if ($this->hasFilters())
                     <x-button variant="ghost" size="sm" wire:click="resetFilters">{{ __('common.reset_filters') }}</x-button>
-                @elseif ($canCreate)
-                    <a href="{{ route('hr.news.create') }}" wire:navigate class="dk-btn dk-primary">{{ __('hr_news.list.create') }}</a>
                 @endif
             </x-slot:action>
         </x-center-empty-state>

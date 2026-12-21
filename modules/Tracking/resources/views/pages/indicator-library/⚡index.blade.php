@@ -165,8 +165,6 @@ new #[Layout('layouts::desk'), Title('titles.indicator_library')] class extends 
             <x-slot:action>
                 @if ($filtersAreActive)
                     <x-button variant="primary" icon="arrow-path" wire:click="clearFilters">{{ __('common.reset_filters') }}</x-button>
-                @elseif (auth()->user()->can('create', LibraryIndicator::class))
-                    <x-button variant="primary" icon="plus" wire:click="openCreateModal">{{ __('indicator_library.add_entry') }}</x-button>
                 @endif
             </x-slot:action>
         </x-center-empty-state>
