@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\RemembersRecentRecord;
 use Illuminate\Support\Js;
+use Illuminate\Support\Str;
 use Modules\Core\Models\User;
 use Modules\Tracking\Models\DonorProposal;
 use Modules\Tracking\Models\Proposal;
@@ -186,4 +187,12 @@ test('an area heading is marked when it holds something of the viewer\'s due wit
 
     $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('dashboard'))
         ->assertDontSee('data-side-due', false);
+});
+
+test('a row\'s star comes drawn as its page stands, pinned or not', function () {
+    $html = $this->actingAs(User::factory()->role('Super Admin')->create(['nav_pins' => ['transfers.index']]))->get(route('waiting.index'))->assertOk()->getContent();
+    $star = fn (string $route): string => Str::match('/<button[^>]*data-side-pin="'.preg_quote($route, '/').'"[^>]*>/', $html);
+
+    expect($star('transfers.index'))->toContain('aria-pressed="true"')
+        ->and($star('donors.index'))->toContain('aria-pressed="false"');
 });

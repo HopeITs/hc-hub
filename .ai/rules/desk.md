@@ -6,6 +6,7 @@ paths:
   - 'resources/js/desk-*.js'
   - resources/js/ask-index.js
   - resources/views/components/desk/top-bar.blade.php
+  - resources/views/components/desk/side-nav.blade.php
 ---
 
 # Desk
@@ -63,3 +64,6 @@ The avatar menu offers Security, then "My notifications" (`notification-settings
 
 ## The sidebar opens with names by default (user decision 2026-12-09)
 Supersedes "an icon rail at rest" in the 2026-10-25 sidebar note. The side-nav shows page and group names by default, like hc-hr: partials/head adds <html class="dk-nav-open"> unless localStorage hc-nav is 'rail'. The toggle still folds it to the icon rail and saves 'rail'. Below 900px nothing changes (overlay from the top bar menu button). UiMotionTest checks the default.
+
+## A sidebar count sits 5px right after its words
+Owner decision 2026-12-15: every number in the sidebar (links, area headings, the Settings button and its menu, pinned pages) is a `.side-count` placed directly after the label, 5px from it, never at the row's far end. Use the `.side-count` class (resources/css/sidebar.css) as the label's next sibling and add no margin or gap of your own. On the collapsed rail the count sits on the icon's corner instead (`.nav-badge`). side-nav.js draws the same class when counts change live.

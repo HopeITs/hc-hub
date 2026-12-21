@@ -28,7 +28,31 @@ return [
         'employees' => 'الموظفون المسجّلون',
     ],
 
+    'glance' => [
+        'aria' => 'الوقت في دمشق: :time، :weekday :date',
+        'fallback-city' => 'دمشق',
+        'no-weather' => 'حالة الطقس غير متاحة الآن',
+        'degrees' => 'درجة مئوية',
+        'source' => 'الطقس: :name',
+        'sources' => ['open-meteo' => 'Open-Meteo', 'met-norway' => 'MET Norway'],
+        'sky' => [
+            'clear' => 'صافٍ',
+            'partly' => 'غائم جزئيًا',
+            'cloudy' => 'غائم',
+            'fog' => 'ضباب',
+            'drizzle' => 'رذاذ',
+            'rain' => 'مطر',
+            'snow' => 'ثلج',
+            'storm' => 'عاصفة رعدية',
+        ],
+    ],
+
     'cards' => [
+        'glance' => [
+            'title' => 'الطقس والتاريخ والوقت',
+            'description' => 'الطقس في مدينة عملك، وساعة، والتاريخ والوقت.',
+            'tagline' => 'الطقس والتاريخ والوقت',
+        ],
         'decisions' => [
             'title' => 'القرارات',
             'description' => 'إجازات وعهد وتعديلات ملفات بانتظارك.',

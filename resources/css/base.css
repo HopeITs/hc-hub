@@ -61,7 +61,7 @@
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 200ms;
+    animation-duration: var(--motion-panel);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -90,8 +90,8 @@
 }
 
 /*
- * Page arrival is hc-hr's: Livewire's red progress bar alone, the page does not fade in
- * (UI unification phases 3 and 8).
+ * Pages fade in when one goes from page to page (motion.js; user decision 2026-12-15, which
+ * replaces hc-hr's bare arrival). A page opened afresh still shows at once.
  */
 @layer base {
     /* A pressed Flux button gives a little under the finger. */
@@ -117,17 +117,22 @@
     outline-offset: 2px;
 }
 
-/* A bare field swaps the outline for an ink border and a solid 2px ink ring. */
+/* A field shows focus on its own border: silver, no thicker than at rest (user, 2026-12-15). */
 :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image']), textarea, select):focus-visible {
     outline: none;
-    border-color: var(--color-focus);
-    box-shadow: 0 0 0 2px var(--color-focus-ring);
+    border-color: var(--color-field-focus);
+    box-shadow: none;
 }
 
-/* A field box (border on the wrapper, borderless input inside) rings the box once, never the input. */
+/* A field with no border of its own gets the same 1px line drawn inside, so nothing moves. */
+:is(input, textarea, select):is(.border-0, .field-borderless):focus-visible {
+    box-shadow: inset 0 0 0 1px var(--color-field-focus);
+}
+
+/* A field box (border on the wrapper, borderless input inside) marks the box once, never the input. */
 :is(.form-box, .task-composer-text, .dk-reg-q, .dk-pf-search, .dk-psearch, .dk-pal-in, .dk-cz-search, .dk-prog-search, .dk-ptk-rail-find, .dk-tc-search, .dk-tc-add-row, .rules-stepper, .rules-event-search, .rules-chip-add):focus-within {
-    border-color: var(--color-focus);
-    box-shadow: 0 0 0 2px var(--color-focus-ring);
+    border-color: var(--color-field-focus);
+    box-shadow: none;
 }
 
 :is(.form-box, .form-chip, .task-composer-text, .dk-reg-q, .dk-pf-search, .dk-psearch, .dk-pal-in, .dk-cz-search, .dk-prog-search, .dk-ptk-rail-find, .dk-tc-search, .dk-tc-add-row, .rules-stepper, .rules-event-search, .rules-chip-add) :is(input, textarea, select):focus-visible {

@@ -693,7 +693,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview')] cla
         @if ($panel !== null)
             <div class="space-y-4">
                 @error('interview')
-                    <p role="alert" class="rounded-md border border-status-critical/40 p-3 text-sm text-status-critical">{{ $message }}
+                    <p role="alert" class="rounded-md border border-line-strong p-3 text-sm text-status-critical">{{ $message }}
                         <a href="{{ route('hr.recruitment.interviews.show', ['interviewId' => $interview->id]) }}" wire:navigate class="font-semibold underline underline-offset-4">{{ __($t.'reload') }}</a></p>
                 @enderror
                 @if ($panel === 'cancel')

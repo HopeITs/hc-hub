@@ -1534,8 +1534,7 @@
     }
 
     .form-file-zone:focus-within {
-        outline: 2px solid var(--color-focus);
-        outline-offset: 2px;
+        border-color: var(--color-field-focus);
     }
 
     .form-file[data-invalid] .form-file-zone {
@@ -1987,11 +1986,12 @@
         border-width: 1px 0 0 !important;
         border-radius: 1.5rem 1.5rem 0 0;
         transform: translateY(2.5rem);
-        transition-duration: 260ms;
+        transition-duration: var(--motion-exit);
     }
 
     [data-flux-modal] > dialog.modal-shell-confirm[open]:not([data-flux-flyout]):not([data-flux-modal-overflow]) {
         transform: translateY(0);
+        transition-duration: var(--motion-panel);
     }
 
     @starting-style {
@@ -2258,7 +2258,8 @@
     .hr-btn:active { transform: scale(.98); }
     .hr-btn:disabled { opacity: .45; cursor: not-allowed; }
     .hr-btn[data-variant="primary"] { background: var(--color-primary); color: var(--color-on-brand); }
-    .hr-btn[data-variant="primary"]:hover { opacity: .9; }
+    .hr-btn[data-variant="primary"]:hover { background: var(--color-brand-hover); }
+    .hr-btn[data-variant="primary"]:disabled { background: var(--color-surface); color: var(--color-ink-muted); opacity: 1; }
     .hr-btn[data-variant="quiet"] { background: var(--color-secondary-soft); color: var(--color-ink); }
     .hr-btn[data-variant="quiet"]:hover { background: var(--color-line); }
     .hr-btn[data-variant="secondary"] { background: var(--color-board); border-color: var(--color-ink); color: var(--color-ink); }

@@ -348,7 +348,7 @@ test('every button is one 32px control height on desktop, so every icon button i
         ->toMatch('/\.dk-field input[^{]*\{[^}]*min-height:var\(--field-h\);[^}]*border:var\(--border-control\) solid[^}]*font-size:var\(--text-body\)/');
 });
 
-test('one global focus ring: an ink token in both themes, never red, and no stylesheet switches the outline off outside the documented cases', function () {
+test('one global focus ring: an ink token in both themes, never red, a thin silver border on fields, and no stylesheet switches the outline off outside the documented cases', function () {
     $css = dirname(__DIR__, 2).'/resources/css/';
     $tokens = file_get_contents($css.'tokens.css');
     [$light, $dark] = explode('.dark {', $tokens, 2);
@@ -362,9 +362,11 @@ test('one global focus ring: an ink token in both themes, never red, and no styl
     $base = file_get_contents($css.'base.css');
 
     expect($base)->toMatch('/^:focus-visible \{\s*outline: 2px solid var\(--color-focus\);\s*outline-offset: 2px;\s*\}/m')
-        ->and($base)->toMatch('/textarea, select\):focus-visible \{\s*outline: none;\s*border-color: var\(--color-focus\);\s*box-shadow: 0 0 0 2px var\(--color-focus-ring\);/');
+        ->and($base)->toMatch('/textarea, select\):focus-visible \{\s*outline: none;\s*border-color: var\(--color-field-focus\);\s*box-shadow: none;/')
+        ->and($base)->toMatch('/\.rules-chip-add\):focus-within \{\s*border-color: var\(--color-field-focus\);\s*box-shadow: none;/')
+        ->and($light)->toMatch('/^\s*--color-field-focus:\s*var\(--color-ink-faint\);$/m');
 
-    // Allowed `outline: none`: the two field rules in base.css (ink border and ring in the same rule, or left to the
+    // Allowed `outline: none`: the two field rules in base.css (a silver border in the same rule, or left to the
     // field box), the page's <main tabindex="-1"> the skip link moves focus to, and two dialog containers that only
     // ever take programmatic focus (tabindex -1 / focus trap).
     $allowed = ['base.css' => 3, 'desk-bell.css' => 1, 'desk-customize.css' => 1];
@@ -602,7 +604,7 @@ test('small controls reach 44px by hit area on a coarse pointer only, and the li
     }
 
     expect(file_get_contents($css.'flux-overrides.css'))->toContain(':root:not(.dark) [data-flux-pagination] .text-zinc-400:not(:hover) {')
-        ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-top-lang .dk-iconbtn { min-width: 36px; height: 36px;');
+        ->and(file_get_contents($css.'desk-shell.css'))->toContain('.dk-top .dk-top-lang .dk-iconbtn { min-width: 35px; height: 35px;');
 });
 
 test('the tab tracks in a page header are as tall as the icon buttons beside them', function () {
@@ -624,4 +626,41 @@ test('everything in a list page\'s search and filter row is one 36px height, 44p
         ->toContain('.dk-reg-bar:has(input[type="date"]){ align-items:flex-end }')
         ->and(file_get_contents($css.'ui-hr.css'))->toMatch('/\.ui-hr \.form-box \{\s*min-height: var\(--field-h\);/')
         ->not->toContain('min-height: 46px');
+});
+
+test('red is never faded, tinted or graded: a step is the silver ramp', function () {
+    $red = '(?:primary|brand(?:-hover|-text|-ink)?|status-critical(?:-text)?|series-[15]|(?:red|rose)-\d+)';
+    $found = [];
+
+    foreach (bladeViews() as $path => $view) {
+        if (preg_match_all('#(?:bg|from|via|to|border(?:-[a-z])?|ring|text|fill|stroke|outline|divide|shadow|decoration)-'.$red.'/(?:\d+|\[)#', $view, $matches)) {
+            $found[$path] = $matches[0];
+        }
+    }
+
+    // Comments may talk about red; a hatch (solid red stripes) and the darker hover red are not a fade.
+    $css = preg_replace('#/\*.*?\*/#s', '', stylesheetSource());
+    $redToken = '(?:var\(--(?:color-'.$red.'|brand(?:-hover|-ink)?|bad(?:-ink)?)\)|\#be1f24)';
+
+    preg_match_all('/[^;{}]*(?:color-mix\([^;}]*'.$redToken.'|(?<!repeating-)(?:linear|radial|conic)-gradient\([^;}]*'.$redToken.')[^;}]*/i', $css, $mixes);
+
+    $fades = array_values(array_filter(
+        array_map('trim', $mixes[0]),
+        fn (string $rule): bool => ! str_contains($rule, '85%, black') && ! str_contains($rule, 'repeating-linear-gradient'),
+    ));
+
+    expect($found)->toBe([])
+        ->and($fades)->toBe([])
+        ->and($css)->not->toMatch('/rgba?\(\s*190[\s,]+31[\s,]+36/')
+        // A red button that cannot be pressed turns silver; faded, it read as pink.
+        ->and($css)->toMatch("/:is\(\.bg-primary, \.bg-brand, \.bg-red-500\):is\(:disabled, \[aria-disabled='true'\]\) \{\s*background-color: var\(--color-surface\);/")
+        // What is dimmed dims to silver, so the red inside it does not fade to pink.
+        ->and($css)->toMatch('/\.opacity-60, \.opacity-70\):not\([^{]*\{\s*filter: grayscale\(1\);/')
+        // The pictures of an urgent notification are one flat red.
+        ->and(bladeViews()['notifications/banner.blade.php'])->toContain('.critical { background: #be1f24; }')
+        ->and(bladeViews()['notifications/tile.blade.php'])->toContain('.critical { background: #be1f24; }')
+        ->and(bladeViews()['notifications/banner.blade.php'])->toContain('.critical .watermark { filter: brightness(0);')
+        ->and(bladeViews()['notifications/tile.blade.php'])->toContain('.critical .watermark { filter: brightness(0);')
+        // Under a red line, a chart's fade is grey.
+        ->and(file_get_contents(dirname(__DIR__, 2).'/resources/js/charts.js'))->toContain("=== brandRed ? token('--color-ink-faint') : color");
 });

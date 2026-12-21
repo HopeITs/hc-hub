@@ -51,7 +51,8 @@ test('a first visit draws the role\'s default layout, each card a lazy tile', fu
     $html = Livewire::actingAs($user)->test('pages::desk.index')->html();
 
     expect(drawnHomeTiles($html))->toBe($shown)
-        ->and(substr_count($html, 'data-state="loading"'))->toBeGreaterThanOrEqual(count($shown))
+        // Buttons with a card (g-…) are drawn at once; only the widgets wait to load.
+        ->and(substr_count($html, 'data-state="loading"'))->toBeGreaterThanOrEqual(count(array_filter($shown, fn (string $key): bool => ! app(HomeLayout::class)->hasCard($key))))
         ->and($html)->toContain('x-data="hcHomeScreen"')
         ->and($html)->not->toContain('data-desk-grid');
 });

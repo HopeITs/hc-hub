@@ -2,7 +2,7 @@
  * The Ask bar's instant layer: everything it can answer without the server,
  * searched on every key in well under a millisecond. The index is built by
  * App\Support\Desk\AskCommands (only what the viewer may open, take or
- * place) and shipped once with the page; the server still answers questions
+ * place) and fetched when the bar is about to be used; the server still answers questions
  * ("what is late?") and finds records by name (components/desk/⚡ask).
  *
  * It reads what was typed the way App\Support\Desk\AskEngine does, in English

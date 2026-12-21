@@ -46,3 +46,15 @@ test('an error empty state is an assertive alert', function () {
         ->and($root->getAttribute('aria-live'))->toBe('assertive')
         ->and($root->getAttribute('data-state'))->toBe('error');
 });
+
+test('every empty state icon is one size and weight, whichever set draws it', function () {
+    foreach (['folder', 'newspaper'] as $icon) {
+        $xpath = emptyStateXPath(Blade::render('<x-center-empty-state icon="'.$icon.'" title="Nothing here" />'));
+        $wrap = explode(' ', $xpath->query('//*[@data-ui-empty-icon]')->item(0)->getAttribute('class'));
+        $svg = explode(' ', $xpath->query('//*[@data-ui-empty-icon]/*[local-name()="svg"]')->item(0)->getAttribute('class'));
+
+        // 36px on a 1.5 stroke, as Flux's outline icons; size-9! beats x-ic's own size-[1em].
+        expect($wrap)->toContain('[&_svg]:size-9!', '[&_svg]:[stroke-width:1.5]')
+            ->and(array_intersect($svg, ['size-9', 'size-9!']))->not->toBeEmpty();
+    }
+});

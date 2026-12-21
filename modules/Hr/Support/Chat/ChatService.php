@@ -288,7 +288,32 @@ class ChatService
         return $created;
     }
 
-    /** Move this user's read marker forward (never back) to $messageId. */
+    /** Keep a chat at the top of this person's own list, or let it go. */
+    public function pin(User $user, ChatConversation $conversation, bool $on): void
+    {
+        Gate::forUser($user)->authorize('view', $conversation);
+
+        $conversation->participantFor($user)?->forceFill(['pinned_at' => $on ? now() : null])->save();
+    }
+
+    /**
+     * No notice, sound or red badge for this person from a chat: for some
+     * hours, until they turn it back on ($hours null), or no longer (0).
+     */
+    public function mute(User $user, ChatConversation $conversation, ?int $hours): void
+    {
+        Gate::forUser($user)->authorize('view', $conversation);
+
+        $until = match ($hours) {
+            // A timestamp column ends in 2038, so "until turned on" is ten years.
+            null => now()->addYears(10),
+            0 => null,
+            default => now()->addHours($hours),
+        };
+
+        $conversation->participantFor($user)?->forceFill(['muted_until' => $until])->save();
+    }
+
     /**
      * Move this user's read marker forward (never back) to $messageId.
      * Returns whether it moved. When it does, and $announce is on, the other

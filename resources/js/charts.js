@@ -302,9 +302,13 @@ function buildOptions(config) {
     }
 
     if (config.type === 'area') {
+        const brandRed = toneColor('critical').toLowerCase();
+
         options.fill = {
             type: 'gradient',
             gradient: { shadeIntensity: 0, opacityFrom: 0.28, opacityTo: 0.02, stops: [0, 100] },
+            // A red that fades out reads as pink: under a red line the fade is the silver grey.
+            colors: colors.map((color) => (String(color).toLowerCase() === brandRed ? token('--color-ink-faint') : color)),
         };
         options.markers = { size: 0, hover: { size: 5 } };
     }

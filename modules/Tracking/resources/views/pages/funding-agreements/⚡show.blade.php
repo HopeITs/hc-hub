@@ -345,7 +345,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
     // One family for every card-header control: a pill, 32px tall, 13px semibold text, 14px icons.
     $cardControl = 'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold leading-none whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary touch-manipulation [&>svg]:size-3.5';
     $cardAction = $cardControl.' border border-secondary-light/80 bg-white text-secondary-dark hover:border-secondary-medium hover:bg-secondary-soft/60 dark:border-ink-line dark:bg-transparent dark:text-ink dark:hover:bg-white/5';
-    $cardActionPrimary = $cardControl.' border border-primary bg-primary text-white hover:bg-primary/90 dark:border-brand dark:bg-brand dark:hover:bg-brand-hover';
+    $cardActionPrimary = $cardControl.' border border-primary bg-primary text-white hover:bg-brand-hover dark:border-brand dark:bg-brand dark:hover:bg-brand-hover';
     $cardSwitch = 'inline-flex h-8 items-center gap-0.5 rounded-full border border-secondary-light/80 bg-white p-[3px] dark:border-ink-line dark:bg-transparent';
     $cardSwitchOption = 'inline-flex h-full items-center rounded-full px-2.5 text-sm font-semibold leading-none transition-colors focus-visible:outline-2 focus-visible:outline-primary';
     $hairline = 'border-secondary-soft dark:border-line';
@@ -380,7 +380,7 @@ new #[Layout('layouts::desk'), Title('titles.funding_agreement')] class extends 
             {{-- A quiet status chip: white, grey border, a dot. Only a bad state turns red (red and greys only). --}}
             <span @class([
                 'inline-flex h-8 items-center gap-2 rounded-full border bg-white px-3 text-sm font-semibold whitespace-nowrap shadow-xs dark:bg-transparent',
-                'border-primary/40 text-primary dark:border-status-critical/50 dark:text-status-critical' => $statusIsBad,
+                'border-line-strong text-primary dark:text-status-critical' => $statusIsBad,
                 'border-secondary-light/80 text-secondary-dark dark:border-ink-line dark:text-ink' => ! $statusIsBad,
             ]) data-agreement-status="{{ $proposal->status->value }}">
                 <span @class(['size-2 rounded-full', 'bg-primary dark:bg-status-critical' => $statusIsBad, 'bg-secondary-dark dark:bg-ink' => ! $statusIsBad]) aria-hidden="true"></span>

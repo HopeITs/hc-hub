@@ -19,3 +19,7 @@ Route::post('hr/chat/{conversation}/messages', [ChatFileController::class, 'stor
     ->whereNumber('conversation')->name('hr.chat.messages.store');
 Route::get('hr/chat/files/{attachment}', [ChatFileController::class, 'show'])
     ->whereNumber('attachment')->name('hr.chat.files.show');
+Route::post('hr/chat/{conversation}/photo', [ChatFileController::class, 'storePhoto'])
+    ->whereNumber('conversation')->name('hr.chat.photo.store');
+Route::get('hr/chat/{conversation}/photo', [ChatFileController::class, 'showPhoto'])
+    ->whereNumber('conversation')->name('hr.chat.photo.show');

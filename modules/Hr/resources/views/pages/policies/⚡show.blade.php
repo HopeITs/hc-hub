@@ -133,7 +133,7 @@ new #[Layout('layouts::desk')] class extends Component {
     <x-card flush>
         <article dir="{{ $direction }}" class="policy-text flex flex-col gap-4 px-5 py-4 leading-7" data-test="policy-text">
             @foreach ($passages as $index => $html)
-                <div id="policy-passage-{{ $index }}" @class(['scroll-mt-24', 'rounded-lg bg-primary/5 p-2' => $target === $index]) wire:key="passage-{{ $index }}">
+                <div id="policy-passage-{{ $index }}" @class(['scroll-mt-24', 'rounded-lg bg-soft p-2' => $target === $index]) wire:key="passage-{{ $index }}">
                     @if ($target === $index)
                         <p class="mb-1 text-xs font-semibold {{ $muted }}">{{ __('hr_policies.match') }}</p>
                     @endif

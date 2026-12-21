@@ -58,7 +58,7 @@
                 </span>
                 <span class="pp-rel" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.window="open = false">
                     <x-button :loading="false" variant="ghost" size="sm" type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" data-test="customize">{!! $svg('sliders') !!} {{ __('proposals.framework.customize') }}</x-button>
-                    <div class="pp-pop" role="dialog" aria-label="{{ __('proposals.framework.customize') }}" x-show="open" x-cloak>
+                    <div class="pp-pop" role="dialog" aria-label="{{ __('proposals.framework.customize') }}" x-show="open" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from">
                         <h4>{{ __('proposals.framework.show_under_each') }}</h4>
                         @foreach ($this::LAYERS as $layer)
                             <label><input type="checkbox" @checked($layers[$layer] ?? false) wire:click="toggleLayer('{{ $layer }}')"> {{ __('proposals.framework.layer_'.$layer) }}</label>

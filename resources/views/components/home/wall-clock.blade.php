@@ -14,7 +14,9 @@
         <line @class(['hc-wall-tick', 'is-hour' => $i % 5 === 0]) x1="50" y1="7.5" x2="50" y2="{{ $i % 5 === 0 ? 11.5 : 9.8 }}" transform="rotate({{ $i * 6 }} 50 50)" />
     @endfor
     @for ($n = 1; $n <= 12; $n++)
-        @php($a = deg2rad($n * 30))
+        @php
+            $a = deg2rad($n * 30);
+        @endphp
         <text class="hc-wall-num" x="{{ round(50 + 30.5 * sin($a), 2) }}" y="{{ round(50 - 30.5 * cos($a), 2) }}">{{ $n }}</text>
     @endfor
     <polygon class="hand h" points="47.6,55 52.4,55 51.1,25 48.9,25" transform="rotate({{ $angles['h'] }} 50 50)" :transform="hand('h')" />

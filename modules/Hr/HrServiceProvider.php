@@ -67,7 +67,10 @@ use Modules\Hr\Console\SyncOrgRolesCommand;
 use Modules\Hr\Http\Middleware\DevicePushEnabled;
 use Modules\Hr\Livewire\Assistant\Panel as AssistantPanel;
 use Modules\Hr\Livewire\Chat\Dock as ChatDock;
+use Modules\Hr\Livewire\Chat\Forward as ChatForward;
+use Modules\Hr\Livewire\Chat\GroupInfo as ChatGroupInfo;
 use Modules\Hr\Livewire\Chat\HeaderButton as ChatHeaderButton;
+use Modules\Hr\Livewire\Chat\NewGroup as ChatNewGroup;
 use Modules\Hr\Livewire\Chat\Page as ChatPage;
 use Modules\Hr\Livewire\Chat\Window as ChatWindow;
 use Modules\Hr\Livewire\People\ProfileDrawer;
@@ -386,6 +389,9 @@ class HrServiceProvider extends ServiceProvider
         Livewire::component('hr.chat.window', ChatWindow::class);
         Livewire::component('hr.chat.header-button', ChatHeaderButton::class);
         Livewire::component('hr.chat.page', ChatPage::class);
+        Livewire::component('hr.chat.forward', ChatForward::class);
+        Livewire::component('hr.chat.new-group', ChatNewGroup::class);
+        Livewire::component('hr.chat.group-info', ChatGroupInfo::class);
         // The person card any name can open (data-open-profile), in the app frame.
         Livewire::component('hr.people.profile-drawer', ProfileDrawer::class);
         // The floating assistant's panel (layouts: x-hr::assistant.widget).

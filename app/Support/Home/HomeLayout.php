@@ -55,10 +55,47 @@ final class HomeLayout
     private const array ALERTS = ['needs', 'overdue'];
 
     /**
-     * On a role's Desk layout but not shown on a first home screen (the plan's
-     * short default); still offered in Add.
+     * First on a layout that never had them, before the alerts, so they sit in
+     * the start corner (hc-hr DashboardLayout::LEADS): the weather, date and time.
      */
-    private const array NOT_BY_DEFAULT = ['hr-late'];
+    private const array LEADS = ['hr-glance'];
+
+    /**
+     * One size only, [columns, rows] (hc-hr DashboardLayout::SIZED): never
+     * resized, by the grips or in Customise, and never grown into a gap.
+     *
+     * @var array<string, array{0: int, 1: int}>
+     */
+    private const array SIZED = ['hr-glance' => [4, 2]];
+
+    /**
+     * Everyone's first home screen, as the Super Admin arranged it on
+     * 2026-12-21: key => "CxR", in the order it packs into, with `true` for a
+     * size kept as is (`fixed`). A tile the person may not see is skipped and
+     * the rest pack up into its place.
+     *
+     * @var array<string, array{0: string, 1: bool}>
+     */
+    public const array DEFAULT_SCREEN = [
+        'hr-glance' => ['4x2', true],
+        'p-admin-cities' => ['8x4', false],
+        'g-hr-contracts' => ['4x5', true],
+        'g-reviews' => ['8x3', true],
+        'g-notification-settings-edit' => ['12x5', true],
+        'hr-decisions' => ['12x4', false],
+        'needs' => ['6x4', false],
+        'overdue' => ['6x4', false],
+        'hr-news' => ['4x4', false],
+        'hr-ending-contracts' => ['4x4', false],
+        'flow' => ['12x2', false],
+        'reviews' => ['6x4', false],
+        'coming' => ['4x4', false],
+        'projects' => ['12x4', false],
+        'tasks' => ['6x4', false],
+        'hr-clock' => ['3x4', false],
+        'hr-attention' => ['3x3', false],
+        'hr-leave-balance' => ['4x4', false],
+    ];
 
     /**
      * Panels whose own content needs more than the usual smallest card
@@ -369,6 +406,10 @@ final class HomeLayout
             return ['min' => [1, 1], 'max' => [Panels::MaxCols, Panels::MaxRows], 'card' => [3, 3]];
         }
 
+        if (isset(self::SIZED[$key])) {
+            return ['min' => self::SIZED[$key], 'max' => self::SIZED[$key], 'card' => self::SIZED[$key], 'full' => self::SIZED[$key]];
+        }
+
         return [
             'min' => [1, 1],
             'max' => [Panels::MaxCols, Panels::MaxRows],
@@ -419,9 +460,8 @@ final class HomeLayout
     }
 
     /**
-     * A first home screen: the role's Desk layout (Panels::defaultLayoutFor)
-     * at its sizes, minus NOT_BY_DEFAULT; then, hidden, everything else the
-     * person may add. A layout someone already saved keeps what it shows (clean()).
+     * A first home screen: DEFAULT_SCREEN, the same for every role, less what
+     * the person may not see; then, hidden, everything else the person may add. A layout someone already saved keeps what it shows (clean()).
      *
      * @return list<array{key: string, size: string, pinned: bool, hidden: bool, style?: string}>
      */
@@ -430,23 +470,21 @@ final class HomeLayout
         $available = $this->catalogue($user);
         $items = [];
 
-        foreach ($this->panels->defaultLayoutFor($user) as $entry) {
-            $key = $entry['panel'];
-
-            if (! isset($available[$key]) || isset($items[$key]) || in_array($key, self::NOT_BY_DEFAULT, true)) {
+        foreach (self::DEFAULT_SCREEN as $key => [$size, $fixed]) {
+            if (! isset($available[$key])) {
                 continue;
             }
 
             $items[$key] = [
                 'key' => $key,
-                'size' => $this->size($key, (Panels::Sizes[$entry['size']] ?? Panels::Sizes['M']).'x'.$this->panels->rowsOf($key)),
+                'size' => $this->size($key, $size),
                 'pinned' => false,
                 'hidden' => false,
-            ] + $this->look($key, null);
+            ] + ($fixed ? ['fixed' => true] : $this->oneSize($key)) + $this->look($key, null);
         }
 
         foreach (array_keys($available) as $key) {
-            $items[$key] ??= ['key' => $key, 'size' => $this->defaultSize($key), 'pinned' => false, 'hidden' => true] + $this->look($key, null);
+            $items[$key] ??= ['key' => $key, 'size' => $this->defaultSize($key), 'pinned' => false, 'hidden' => true] + $this->oneSize($key) + $this->look($key, null);
         }
 
         return array_slice(array_values($items), 0, self::MAX_ITEMS);
@@ -530,8 +568,8 @@ final class HomeLayout
                 'pinned' => (bool) ($item['pinned'] ?? false),
                 'hidden' => (bool) ($item['hidden'] ?? false),
             ]
-                // Sized by hand: shown at exactly that size, never grown.
-                + (! empty($item['fixed']) ? ['fixed' => true] : [])
+                // Sized by hand, or one size only (SIZED): shown at exactly that size, never grown.
+                + (! empty($item['fixed']) ? ['fixed' => true] : $this->oneSize($key))
                 // Minimised only means something for a hidden tile.
                 + (! empty($item['min']) && ! empty($item['hidden']) ? ['min' => true] : [])
                 // At a cell: its place on the grid (x, y), for a shown tile (home-screen.js setCellsFrom).
@@ -542,8 +580,8 @@ final class HomeLayout
         $first = [];
 
         foreach ($this->defaults($user) as $item) {
-            // Someone who never had what may be waiting on them gets it first.
-            if (! isset($out[$item['key']]) && in_array($item['key'], self::ALERTS, true)) {
+            // Someone who never had the weather card or what may be waiting on them gets it first.
+            if (! isset($out[$item['key']]) && in_array($item['key'], [...self::LEADS, ...self::ALERTS], true)) {
                 $first[$item['key']] = $item;
 
                 continue;
@@ -607,6 +645,16 @@ final class HomeLayout
         [$x, $y] = $at;
 
         return is_int($x) && is_int($y) && $x >= 0 && $x < Panels::MaxCols && $y >= 0 && $y < 200 ? [$x, $y] : null;
+    }
+
+    /**
+     * A tile with one size only (SIZED) is always `fixed`.
+     *
+     * @return array{fixed?: true}
+     */
+    private function oneSize(string $key): array
+    {
+        return isset(self::SIZED[$key]) ? ['fixed' => true] : [];
     }
 
     /**

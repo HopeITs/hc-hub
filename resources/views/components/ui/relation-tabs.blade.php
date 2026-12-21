@@ -11,11 +11,8 @@
             aria-selected="{{ $isActive ? 'true' : 'false' }}"
             @if (! empty($tab['id'])) id="{{ $tab['id'] }}" @endif
             @if (! empty($tab['test'])) data-test="{{ $tab['test'] }}" @endif
-            @class([
-                'inline-flex min-h-11 touch-manipulation items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors sm:min-h-10',
-                'border-primary text-secondary-dark dark:text-ink' => $isActive,
-                'border-transparent text-secondary-medium hover:text-secondary-dark dark:text-ink-muted dark:hover:text-ink' => ! $isActive,
-            ])
+            {{-- The look follows aria-selected, which a click sets before the server answers (instant-clicks.js). --}}
+            class="inline-flex min-h-11 touch-manipulation items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium text-secondary-medium transition-colors hover:text-secondary-dark aria-selected:border-primary aria-selected:text-secondary-dark sm:min-h-10 dark:text-ink-muted dark:hover:text-ink dark:aria-selected:text-ink"
         >
             {{ $tab['label'] }}
             @if (($tab['count'] ?? null) !== null)

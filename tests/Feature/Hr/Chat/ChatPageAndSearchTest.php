@@ -77,6 +77,21 @@ class ChatPageAndSearchTest extends ChatTestCase
             ->assertSee('shown on the full page');
     }
 
+    public function test_a_phone_goes_back_from_the_chat_to_the_list(): void
+    {
+        [$chat, $me] = $this->privateChat();
+
+        $page = Livewire::actingAs($me)->withQueryParams(['c' => $chat->id])->test(Page::class)
+            ->assertSeeHtml('wire:click="$parent.showList"');
+
+        // The phone's own back button goes through the browser's history.
+        $this->assertSame('push', $page->effects['url']['conversationId']['use'] ?? null);
+
+        $page->call('showList')
+            ->assertSet('conversationId', null)
+            ->assertDontSeeHtml('data-testid="chat-window"');
+    }
+
     public function test_the_full_page_never_opens_someone_elses_chat_not_even_for_super_admin(): void
     {
         config(['chat.enabled' => true]);

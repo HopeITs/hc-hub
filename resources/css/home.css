@@ -480,6 +480,17 @@
     box-shadow: var(--shadow-e3);
 }
 
+/* A card on its way to the strip: its outline only, so nothing inside it is stretched. */
+.hc-fly {
+    position: fixed;
+    z-index: 60;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-surface);
+    background: var(--color-card);
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
 .hc-rsz-frame {
     position: absolute;
     inset-block-start: 0;
@@ -1471,6 +1482,11 @@
     display: none;
 }
 
+/* Closed, it is gone in the same moment the others take its place: x-show alone hides it frames later. */
+.hc-tile.closed:not(:has(> .hc-tile-body:popover-open)) {
+    display: none;
+}
+
 .hc-tile.closed > .hc-tile-body:not(:popover-open) {
     display: none;
 }
@@ -2129,8 +2145,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin-bottom: 42px;
-    padding-top: 12px;
+    margin-bottom: 8px;
+    padding-top: 8px;
     border-top: 1px solid var(--color-line-soft);
 }
 
@@ -2142,7 +2158,7 @@
     }
 }
 
-/* Always drawn: with nothing minimised it keeps one tab's height, so the grid never jumps. */
+/* Always drawn at one tab's height, empty or not (53px from the rule to the cards), so minimising a card moves nothing. */
 .hc-dock-list {
     display: flex;
     flex-wrap: wrap;
@@ -3601,7 +3617,7 @@ a.hc-list-row:hover {
 }
 
 /* Opening the dashboard: the cards wait unseen until their layout is final (home-screen.js reveal()),
-   then come in one after another. Without the script nothing ever hides them. */
+   then come in together. Without the script nothing ever hides them. */
 .hc-grid[x-ref]:not(.is-in) > .hc-tile {
     opacity: 0;
 }

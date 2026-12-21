@@ -500,6 +500,7 @@ test('a new meeting is led by the chair and the form comes filled in', function 
 test('the suggested slot skips weeks that already have a meeting cancelled ones too', function () {
     $service = app(BoardMeetingService::class);
     $monday = CarbonImmutable::parse('2026-12-07 09:00');
+    $this->travelTo($monday);
 
     // This week's Thursday is opened by the scheduler, next week's was cancelled.
     $service->ensureNext($monday);
@@ -510,7 +511,6 @@ test('the suggested slot skips weeks that already have a meeting cancelled ones 
     $this->assertSame('2026-12-24 12:00', $s['starts_at']->format('Y-m-d H:i'));
     $this->assertSame('2026-12-24 13:30', $s['ends_at']->format('Y-m-d H:i'));
 
-    $this->travelTo($monday);
     Livewire::actingAs($this->chair)->test('hr::board.index')
         ->call('openAdd')
         ->assertSet('startsAt', '2026-12-24T12:00');

@@ -133,7 +133,7 @@ new #[Layout('layouts::desk'), Title('titles.calendar')] class extends Component
     $layerToneClasses = [
         'good' => 'bg-status-good text-white dark:text-surface-0',
         'warn' => 'bg-status-warn-soft text-secondary-dark ring-1 ring-inset ring-status-warn/40 dark:text-ink',
-        'critical' => 'bg-status-critical-soft text-status-critical-text ring-1 ring-inset ring-status-critical/50',
+        'critical' => 'bg-status-critical-soft text-status-critical-text ring-1 ring-inset ring-line-strong',
         'active' => 'bg-status-active-soft text-status-active ring-1 ring-inset ring-status-active',
         'neutral' => 'bg-secondary-soft text-secondary-dark dark:bg-surface-2 dark:text-ink',
     ];

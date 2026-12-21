@@ -25,6 +25,7 @@ import './help-panel';
 import './funding-flow';
 import './gantt';
 import './modal-shell';
+import './motion';
 import './notification-inbox';
 import './notification-rules';
 import './file-preview';

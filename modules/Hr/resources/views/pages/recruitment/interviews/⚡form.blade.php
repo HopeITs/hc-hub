@@ -251,7 +251,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
     @endif
 
     @error('interview')
-        <p role="alert" class="rounded-md border border-status-critical/40 bg-white p-3 text-sm text-status-critical dark:bg-surface-1">{{ $message }}</p>
+        <p role="alert" class="rounded-md border border-line-strong bg-white p-3 text-sm text-status-critical dark:bg-surface-1">{{ $message }}</p>
     @enderror
 
     <form wire:submit="save" class="space-y-6">
@@ -310,7 +310,7 @@ new #[Layout('layouts::desk'), Title('hr_recruitment.hub.titles.interview_form')
                     <p class="mt-1 text-xs {{ $muted }}">{{ __($t.'required_panel_hint') }}</p>
 
                     @if (! isset($requiredParticipantOwners[RecruitmentInterviewRequiredParticipant::SEAT_MANAGER]))
-                        <p role="alert" class="mt-3 rounded-md border border-status-critical/40 p-3 text-sm text-status-critical">{{ __($t.'errors.required_manager_missing') }}</p>
+                        <p role="alert" class="mt-3 rounded-md border border-line-strong p-3 text-sm text-status-critical">{{ __($t.'errors.required_manager_missing') }}</p>
                     @endif
 
                     <div class="mt-3 grid gap-4 md:grid-cols-2">

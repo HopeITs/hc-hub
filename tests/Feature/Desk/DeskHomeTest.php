@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Home\HomeLayout;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
 
@@ -16,4 +17,11 @@ test('a home screen with every tile taken off draws no tile and still offers Add
 
     Livewire::actingAs(User::factory()->role('Team Member')->create())->test('pages::desk.index')
         ->assertSeeHtml('class="hc-tile');
+});
+
+test('the home screen script is in the head, so arriving from another page waits for it', function () {
+    $html = $this->actingAs(User::factory()->role('Super Admin')->create())->get(route('dashboard'))->assertOk()->getContent();
+
+    expect(Str::before($html, '</head>'))->toContain('home-screen-')
+        ->and(Str::after($html, '</head>'))->not->toContain('home-screen-');
 });

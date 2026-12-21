@@ -5,6 +5,7 @@ use App\Models\Role;
 use App\Support\Desk\Destinations;
 use App\Support\Modules\Contracts\WorkItemSource;
 use App\Support\Modules\ModuleRegistry;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Modules\Core\Models\User;
 use Modules\Hr\Enums\LeaveRequestStatus;
@@ -113,6 +114,32 @@ test('the page lists the items of HR, Needs you and My reviews with the count ea
 
     expect(printedCount($page->html(), 'data-count-badge'))->toBe(4)
         ->and(substr_count($page->html(), 'data-waiting-row='))->toBe(4);
+});
+
+test('the sidebar Dashboard link carries the number of things waiting, as hc-hr does, and none when nothing waits', function () {
+    $viewer = waitingViewer();
+    waitingWork($viewer);
+
+    $link = fn (User $user): string => Str::match('/<a[^>]*data-side-link="dashboard".*?<\/a>/s', $this->actingAs($user)->get(route('waiting.index'))->assertOk()->getContent());
+
+    // The page opens without counting; the sidebar then asks, and later pages carry the number.
+    expect($link($viewer))->not->toBe('')->not->toContain('data-side-badge');
+    $this->actingAs($viewer)->getJson(route('nav.waiting'))->assertOk()->assertJson(['count' => 4]);
+
+    expect($link($viewer))->toMatch('/class="nav-badge side-count".*data-side-badge>4</')
+        ->and($link(User::factory()->create()))->not->toBe('')->not->toContain('data-side-badge');
+});
+
+test('the sidebar asks for a new waiting number only once the last one is a minute old', function () {
+    $viewer = waitingViewer();
+    $asks = fn (): bool => str_contains($this->actingAs($viewer)->get(route('waiting.index'))->assertOk()->getContent(), 'nav\\/waiting');
+
+    expect($asks())->toBeTrue();
+    $this->actingAs($viewer)->getJson(route('nav.waiting'))->assertOk();
+    expect($asks())->toBeFalse();
+
+    $this->travel(61)->seconds();
+    expect($asks())->toBeTrue();
 });
 
 test('picking a place shows the rows of that place, as many as its count', function (string $source, int $rows, array $seen, array $hidden) {

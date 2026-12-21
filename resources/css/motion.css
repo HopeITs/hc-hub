@@ -1,0 +1,15 @@
+/*
+ * The hub's motion clock (user decision 2026-12-15: soft and quick). Every
+ * motion takes its time and easing from here, in CSS and in
+ * resources/js/motion.js: change a number here and the whole site follows.
+ * The easing starts fast and settles softly, so it feels smooth without
+ * taking longer; leaving is quicker than arriving. The sidebar keeps hc-hr's
+ * own clock (sidebar.css). Reduced motion is switched off in base.css.
+ */
+:root {
+    --motion-fast: 120ms;
+    --motion-base: 150ms;
+    --motion-panel: 200ms;
+    --motion-exit: 120ms;
+    --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

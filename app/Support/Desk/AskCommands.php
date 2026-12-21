@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Support\Desk;
 
+use App\Enums\Locale;
 use App\Support\Home\HomeLayout;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Modules\Core\Models\User;
 
 /**
- * Everything the Ask bar can do without asking the server, shipped once with
- * the page (components/desk/⚡ask) and searched in the browser on every key
+ * Everything the Ask bar can do without a search round trip, fetched when the
+ * bar is about to be used (AskIndexController) and searched in the browser on every key
  * (resources/js/ask-index.js): every page the viewer may open, every "New …"
  * action they may take, what stands for each page on their Desk, the ready
  * layouts, and the verbs that turn a name into a command ("add … to desk",
@@ -80,6 +81,43 @@ final class AskCommands
         private readonly Shortcuts $shortcuts,
         private readonly HomeLayout $home,
     ) {}
+
+    /**
+     * The palette's own words, sent with the index (desk-workspace.ask.*).
+     *
+     * @var list<string>
+     */
+    private const array Texts = [
+        'instant', 'recent', 'corrected', 'badge_open', 'badge_new', 'badge_add', 'badge_there', 'badge_remove', 'badge_switch', 'badge_run', 'badge_done',
+        'opens_form', 'open_tab', 'add', 'add_button', 'remove', 'switch_tab', 'close_tab', 'close_all_tabs', 'theme_dark', 'theme_light', 'language',
+        'customize', 'layout', 'tour', 'desk', 'placed', 'unplaced', 'already', 'failed',
+    ];
+
+    /**
+     * Everything desk-ask.js needs to answer on its own: the viewer's index and the palette's words.
+     *
+     * @return array{user: int, index: array<string, mixed>, texts: array<string, string>, otherLanguage: string, desk: string}
+     */
+    public function payload(User $user): array
+    {
+        $placeholders = ['page' => '__P__', 'tab' => '__T__', 'layout' => '__L__', 'language' => '__L__', 'query' => '__Q__'];
+
+        return [
+            'user' => (int) $user->id,
+            'index' => $this->for($user),
+            'texts' => array_combine(self::Texts, array_map(fn (string $key): string => (string) __('desk-workspace.ask.'.$key, $placeholders), self::Texts)),
+            'otherLanguage' => Locale::current() === Locale::Arabic ? 'English' : 'العربية',
+            'desk' => route('dashboard'),
+        ];
+    }
+
+    /**
+     * Whose index it is: the person, their access as it stands now, and the language.
+     */
+    public function keyFor(User $user): string
+    {
+        return md5(AccessFingerprint::of($user).'|'.app()->getLocale());
+    }
 
     /**
      * The index for one viewer: only what they may open, take or place.

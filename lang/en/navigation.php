@@ -85,4 +85,5 @@ return [
         // Key caps as printed on the keyboard.
         'keys' => ['ctrl' => 'Ctrl', 'esc' => 'Esc', 'k' => 'K', 'g' => 'g', 'question' => '?'],
     ],
+    'waiting_count' => '{1} :count thing waits on you|[2,*] :count things wait on you',
 ];

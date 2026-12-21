@@ -492,7 +492,7 @@
             "route": "hr.leave.index",
             "label": "My leaves",
             "icon": "cal",
-            "hero": "nav-tree-palm",
+            "hero": "nav-my-leaves",
             "group": "workspace",
             "module": null
         },
@@ -1030,6 +1030,12 @@
             "rows": 4,
             "min_rows": 2,
             "icon": "cal"
+        },
+        "hr-glance": {
+            "kind": "people",
+            "rows": 2,
+            "min_rows": 2,
+            "icon": "clock"
         },
         "media-waiting": {
             "kind": "work",
@@ -2497,6 +2503,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -2960,6 +2975,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -3006,9 +3025,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -3020,39 +3045,45 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "tasks",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "coming",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -3064,31 +3095,31 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "tasks",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "coming",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     }
                 ],
@@ -4411,6 +4442,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -4914,6 +4954,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -4964,9 +5008,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -4978,25 +5028,25 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "coming",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     },
                     {
@@ -5008,9 +5058,15 @@
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -5022,25 +5078,25 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "coming",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     },
                     {
@@ -6421,6 +6477,15 @@
                         "title": "My notes",
                         "description": "Your private notes.",
                         "icon": "check",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
                         "size": "M",
                         "register": null,
                         "kind": "panel"
@@ -8532,6 +8597,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -9052,6 +9126,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -9098,9 +9176,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -9112,39 +9196,45 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "coming",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "tasks",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -9156,31 +9246,31 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "coming",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "tasks",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     }
                 ],
@@ -10756,6 +10846,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -11316,6 +11415,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -11378,9 +11481,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -11392,7 +11501,7 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -11404,25 +11513,25 @@
                     {
                         "panel": "hr-who-is-out",
                         "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-next-holiday",
+                        "panel": "hr-team",
                         "size": "S",
                         "cols": 3,
                         "rows": 4
                     },
                     {
+                        "panel": "hr-next-holiday",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "coming",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "W",
+                        "cols": 8,
                         "rows": 4
                     },
                     {
@@ -11433,16 +11542,22 @@
                     },
                     {
                         "panel": "pipeline",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -11454,7 +11569,7 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -11466,25 +11581,25 @@
                     {
                         "panel": "hr-who-is-out",
                         "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-next-holiday",
+                        "panel": "hr-team",
                         "size": "S",
                         "cols": 3,
                         "rows": 4
                     },
                     {
+                        "panel": "hr-next-holiday",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "coming",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "W",
+                        "cols": 8,
                         "rows": 4
                     },
                     {
@@ -11495,8 +11610,8 @@
                     },
                     {
                         "panel": "pipeline",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     }
                 ],
@@ -13085,6 +13200,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -13645,6 +13769,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -13699,9 +13827,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -13713,31 +13847,31 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "validate",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "templates",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -13755,9 +13889,15 @@
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -13769,31 +13909,31 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "validate",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "templates",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -15342,6 +15482,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -15906,6 +16055,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -15960,9 +16113,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -15974,25 +16133,25 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "money",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -16003,16 +16162,22 @@
                     },
                     {
                         "panel": "duties",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -16024,25 +16189,25 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
                         "size": "M",
-                        "cols": 4,
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "money",
-                        "size": "W",
-                        "cols": 8,
+                        "size": "L",
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -16053,8 +16218,8 @@
                     },
                     {
                         "panel": "duties",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
@@ -17610,6 +17775,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -18131,6 +18305,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -18197,9 +18375,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -18211,7 +18395,7 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -18223,25 +18407,25 @@
                     {
                         "panel": "hr-who-is-out",
                         "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-next-holiday",
+                        "panel": "hr-team",
                         "size": "S",
                         "cols": 3,
                         "rows": 4
                     },
                     {
+                        "panel": "hr-next-holiday",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "coming",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "W",
+                        "cols": 8,
                         "rows": 4
                     },
                     {
@@ -18265,9 +18449,15 @@
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -18279,7 +18469,7 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
@@ -18291,25 +18481,25 @@
                     {
                         "panel": "hr-who-is-out",
                         "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-next-holiday",
+                        "panel": "hr-team",
                         "size": "S",
                         "cols": 3,
                         "rows": 4
                     },
                     {
+                        "panel": "hr-next-holiday",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "coming",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "W",
+                        "cols": 8,
                         "rows": 4
                     },
                     {
@@ -20011,6 +20201,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "media-waiting": {
                         "id": "media-waiting",
                         "title": "Media requests waiting on you",
@@ -20772,6 +20971,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -20826,27 +21029,33 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "overdue",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     },
                     {
@@ -20870,27 +21079,33 @@
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "overdue",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 5,
                         "rows": 4
                     },
                     {
                         "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     },
                     {
@@ -21962,7 +22177,7 @@
                             "route": "hr.leave.index",
                             "label": "My leaves",
                             "icon": "cal",
-                            "hero": "nav-tree-palm",
+                            "hero": "nav-my-leaves",
                             "group": "workspace",
                             "module": null
                         },
@@ -22935,7 +23150,7 @@
                     "route": "hr.leave.index",
                     "label": "My leaves",
                     "icon": "cal",
-                    "hero": "nav-tree-palm",
+                    "hero": "nav-my-leaves",
                     "group": "workspace",
                     "module": null
                 },
@@ -23676,6 +23891,15 @@
                         "icon": "cal",
                         "size": "M",
                         "register": "hr.leave.index",
+                        "kind": "panel"
+                    },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
                         "kind": "panel"
                     },
                     "media-waiting": {
@@ -24519,7 +24743,7 @@
                         "id": "g-hr-leave",
                         "title": "My leaves",
                         "description": "A button that opens My leaves.",
-                        "icon": "nav-tree-palm",
+                        "icon": "nav-my-leaves",
                         "size": "S",
                         "register": "hr.leave.index",
                         "kind": "page"
@@ -24789,6 +25013,10 @@
                 "locked": [],
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -24842,6 +25070,12 @@
                     }
                 ],
                 "starting": [
+                    {
+                        "panel": "hr-glance",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 2
+                    },
                     {
                         "panel": "hr-late",
                         "size": "XL",
@@ -24922,6 +25156,12 @@
                     }
                 ],
                 "layout": [
+                    {
+                        "panel": "hr-glance",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 2
+                    },
                     {
                         "panel": "hr-late",
                         "size": "XL",
@@ -26241,7 +26481,7 @@
                     "key": "hr-leave",
                     "kind": "page",
                     "label": "My leaves",
-                    "icon": "nav-tree-palm",
+                    "icon": "nav-my-leaves",
                     "route": "hr.leave.index",
                     "href": "{APP_URL}/hr/leaves"
                 },
@@ -26550,7 +26790,7 @@
                             "route": "hr.leave.index",
                             "label": "My leaves",
                             "icon": "cal",
-                            "hero": "nav-tree-palm",
+                            "hero": "nav-my-leaves",
                             "group": "workspace",
                             "module": null
                         },
@@ -27086,7 +27326,7 @@
                     "route": "hr.leave.index",
                     "label": "My leaves",
                     "icon": "cal",
-                    "hero": "nav-tree-palm",
+                    "hero": "nav-my-leaves",
                     "group": "workspace",
                     "module": null
                 },
@@ -27464,6 +27704,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "p-activity": {
                         "id": "p-activity",
                         "title": "Activity Log",
@@ -27792,7 +28041,7 @@
                         "id": "g-hr-leave",
                         "title": "My leaves",
                         "description": "A button that opens My leaves.",
-                        "icon": "nav-tree-palm",
+                        "icon": "nav-my-leaves",
                         "size": "S",
                         "register": "hr.leave.index",
                         "kind": "page"
@@ -28002,6 +28251,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -28028,25 +28281,15 @@
                     {
                         "panel": "hr-ending-contracts",
                         "size": "M"
-                    },
-                    {
-                        "panel": "hr-calendar",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-departments",
-                        "size": "M"
-                    },
-                    {
-                        "panel": "hr-job-levels",
-                        "size": "M"
-                    },
-                    {
-                        "panel": "hr-contract-types",
-                        "size": "M"
                     }
                 ],
                 "starting": [
+                    {
+                        "panel": "hr-glance",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 2
+                    },
                     {
                         "panel": "hr-late",
                         "size": "XL",
@@ -28073,37 +28316,19 @@
                     },
                     {
                         "panel": "hr-ending-contracts",
-                        "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-calendar",
-                        "size": "L",
-                        "cols": 7,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-departments",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-job-levels",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-contract-types",
-                        "size": "M",
-                        "cols": 4,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "XL",
+                        "cols": 12,
+                        "rows": 2
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL",
                         "cols": 12,
@@ -28129,32 +28354,8 @@
                     },
                     {
                         "panel": "hr-ending-contracts",
-                        "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-calendar",
-                        "size": "L",
-                        "cols": 7,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-departments",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-job-levels",
-                        "size": "M",
-                        "cols": 4,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-contract-types",
-                        "size": "M",
-                        "cols": 4,
+                        "size": "XL",
+                        "cols": 12,
                         "rows": 4
                     }
                 ],
@@ -28712,7 +28913,7 @@
                     "key": "hr-leave",
                     "kind": "page",
                     "label": "My leaves",
-                    "icon": "nav-tree-palm",
+                    "icon": "nav-my-leaves",
                     "route": "hr.leave.index",
                     "href": "{APP_URL}/hr/leaves"
                 },
@@ -29154,6 +29355,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -29395,6 +29605,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -29421,69 +29635,45 @@
                     {
                         "panel": "hr-ending-contracts",
                         "size": "M"
-                    },
-                    {
-                        "panel": "hr-calendar",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-departments",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "hr-birthdays",
-                        "size": "L"
                     }
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-calendar",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-birthdays",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-calendar",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-birthdays",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     }
                 ],
@@ -30099,6 +30289,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -30340,6 +30539,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -30366,49 +30569,45 @@
                     {
                         "panel": "hr-ending-contracts",
                         "size": "M"
-                    },
-                    {
-                        "panel": "needs",
-                        "size": "L"
                     }
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "needs",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 4,
+                        "rows": 4
+                    },
+                    {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 6,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-who-is-out",
-                        "size": "L",
-                        "cols": 6,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "needs",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     }
                 ],
@@ -31007,6 +31206,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -31239,6 +31447,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -31273,22 +31485,20 @@
                     {
                         "panel": "hr-next-holiday",
                         "size": "S"
-                    },
-                    {
-                        "panel": "needs",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "tasks",
-                        "size": "L"
                     }
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 3
+                    },
+                    {
                         "panel": "hr-attention",
                         "size": "L",
                         "cols": 7,
-                        "rows": 4
+                        "rows": 3
                     },
                     {
                         "panel": "hr-news",
@@ -31299,34 +31509,34 @@
                     {
                         "panel": "hr-who-is-out",
                         "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-next-holiday",
+                        "panel": "hr-team",
                         "size": "S",
                         "cols": 3,
                         "rows": 4
                     },
                     {
-                        "panel": "needs",
+                        "panel": "hr-next-holiday",
                         "size": "XL",
                         "cols": 12,
-                        "rows": 4
+                        "rows": 3
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 3
+                    },
+                    {
                         "panel": "hr-attention",
                         "size": "L",
                         "cols": 7,
-                        "rows": 4
+                        "rows": 3
                     },
                     {
                         "panel": "hr-news",
@@ -31337,26 +31547,20 @@
                     {
                         "panel": "hr-who-is-out",
                         "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "hr-team",
-                        "size": "M",
                         "cols": 4,
                         "rows": 4
                     },
                     {
-                        "panel": "hr-next-holiday",
+                        "panel": "hr-team",
                         "size": "S",
                         "cols": 3,
                         "rows": 4
                     },
                     {
-                        "panel": "needs",
+                        "panel": "hr-next-holiday",
                         "size": "XL",
                         "cols": 12,
-                        "rows": 4
+                        "rows": 3
                     }
                 ],
                 "items_for_routes": {
@@ -31649,7 +31853,7 @@
                             "route": "hr.leave.index",
                             "label": "My leaves",
                             "icon": "cal",
-                            "hero": "nav-tree-palm",
+                            "hero": "nav-my-leaves",
                             "group": "workspace",
                             "module": null
                         },
@@ -31780,7 +31984,7 @@
                     "route": "hr.leave.index",
                     "label": "My leaves",
                     "icon": "cal",
-                    "hero": "nav-tree-palm",
+                    "hero": "nav-my-leaves",
                     "group": "workspace",
                     "module": null
                 },
@@ -32048,6 +32252,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -32097,7 +32310,7 @@
                         "id": "g-hr-leave",
                         "title": "My leaves",
                         "description": "A button that opens My leaves.",
-                        "icon": "nav-tree-palm",
+                        "icon": "nav-my-leaves",
                         "size": "S",
                         "register": "hr.leave.index",
                         "kind": "page"
@@ -32310,6 +32523,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -32336,22 +32553,20 @@
                     {
                         "panel": "hr-next-holiday",
                         "size": "S"
-                    },
-                    {
-                        "panel": "needs",
-                        "size": "L"
-                    },
-                    {
-                        "panel": "tasks",
-                        "size": "L"
                     }
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 3
+                    },
+                    {
                         "panel": "hr-attention",
                         "size": "L",
                         "cols": 7,
-                        "rows": 4
+                        "rows": 3
                     },
                     {
                         "panel": "hr-my-leaves",
@@ -32361,29 +32576,29 @@
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 7,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
-                        "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "needs",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 3
+                    },
+                    {
                         "panel": "hr-attention",
                         "size": "L",
                         "cols": 7,
-                        "rows": 4
+                        "rows": 3
                     },
                     {
                         "panel": "hr-my-leaves",
@@ -32393,20 +32608,14 @@
                     },
                     {
                         "panel": "hr-news",
-                        "size": "L",
-                        "cols": 7,
+                        "size": "M",
+                        "cols": 4,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
-                        "size": "M",
-                        "cols": 5,
-                        "rows": 4
-                    },
-                    {
-                        "panel": "needs",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "S",
+                        "cols": 3,
                         "rows": 4
                     }
                 ],
@@ -32665,7 +32874,7 @@
                     "key": "hr-leave",
                     "kind": "page",
                     "label": "My leaves",
-                    "icon": "nav-tree-palm",
+                    "icon": "nav-my-leaves",
                     "route": "hr.leave.index",
                     "href": "{APP_URL}/hr/leaves"
                 },
@@ -33063,6 +33272,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -33295,6 +33513,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -33341,9 +33563,15 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -33355,27 +33583,33 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 3
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
@@ -33387,20 +33621,20 @@
                     {
                         "panel": "hr-attention",
                         "size": "L",
-                        "cols": 7,
+                        "cols": 6,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "M",
-                        "cols": 5,
+                        "size": "L",
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-next-holiday",
-                        "size": "XL",
-                        "cols": 12,
-                        "rows": 3
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
                     }
                 ],
                 "items_for_routes": {
@@ -33823,6 +34057,15 @@
                         "register": null,
                         "kind": "panel"
                     },
+                    "hr-glance": {
+                        "id": "hr-glance",
+                        "title": "Weather, date and time",
+                        "description": "The weather in your work city, a clock, the date and the time.",
+                        "icon": "clock",
+                        "size": "M",
+                        "register": null,
+                        "kind": "panel"
+                    },
                     "g-waiting": {
                         "id": "g-waiting",
                         "title": "Waiting on me",
@@ -34069,6 +34312,10 @@
                 },
                 "default": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M"
+                    },
+                    {
                         "panel": "hr-late",
                         "size": "XL"
                     },
@@ -34115,41 +34362,53 @@
                 ],
                 "starting": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "overdue",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "M",
+                        "cols": 5,
                         "rows": 4
                     }
                 ],
                 "layout": [
                     {
+                        "panel": "hr-glance",
+                        "size": "M",
+                        "cols": 5,
+                        "rows": 4
+                    },
+                    {
                         "panel": "needs",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "overdue",
                         "size": "L",
-                        "cols": 6,
+                        "cols": 7,
                         "rows": 4
                     },
                     {
                         "panel": "hr-news",
-                        "size": "XL",
-                        "cols": 12,
+                        "size": "M",
+                        "cols": 5,
                         "rows": 4
                     }
                 ],

@@ -146,7 +146,10 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
     {{-- What stands for each page on the home screen (route => tile key): the sidebar's "+" and drags read it (desk-items.js, desk-drop.js). --}}
     <script type="application/json" data-home-routes>@json(app(Panels::class)->itemsForRoutes($user))</script>
 
+    {{-- In the head, so arriving by wire:navigate waits for it: in the page it landed after Alpine had started, and the home screen stayed dead. --}}
+    @assets
     @vite('resources/js/home/home-screen.js')
+    @endassets
 
     {{-- Pages opened from the home screen load as tabs here, the home screen itself staying the first tab. --}}
     @include('pages.desk._tabs')
@@ -186,7 +189,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         </div>
 
         {{-- Late work, as hc-hr's late strip: loads after the page paints and shows only when something is late. --}}
-        <livewire:desk.late-alert defer />
+        <div x-ref="late"><livewire:desk.late-alert defer.bundle /></div>
 
         {{-- The groups (they filter the grid), and beside them Customise and Reset to default: the layout only or everything (asks first). --}}
         <div x-show="! editing" class="flex items-start gap-2">
@@ -206,7 +209,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
                     <x-home.ic name="reset" class="size-4 text-ink-2" />
                     <span class="hc-reveal-label">{{ __('home.reset_menu.label') }}</span>
                 </button>
-                <div id="hc-reset-menu" role="menu" x-show="resetMenu" x-cloak
+                <div id="hc-reset-menu" role="menu" x-show="resetMenu" x-cloak x-transition:enter="dk-menu-in" x-transition:enter-start="dk-menu-from"
                      aria-label="{{ __('home.reset_menu.label') }}"
                      class="absolute end-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-surface border border-line bg-card p-1.5 shadow-e3">
                     <button type="button" role="menuitem" data-testid="dashboard-reset-layout" x-on:click="resetArrangement()"
@@ -245,7 +248,7 @@ new #[Layout('layouts::desk'), Title('titles.dashboard')] class extends Componen
         @endif
 
         {{-- The strip: minimised cards, cards made smaller than their minimum, and shortcuts, each as its own icon. --}}
-        <section class="hc-dock" x-ref="dock" aria-label="{{ __('home.minimised') }}" data-testid="dashboard-dock"
+        <section class="hc-dock hc-dock-empty" x-ref="dock" aria-label="{{ __('home.minimised') }}" data-testid="dashboard-dock"
                  :class="{ 'hc-dock-empty': docked().length === 0 && ! editing }">
             <ul class="hc-dock-list">
                 <template x-for="it in docked()" :key="it.key">

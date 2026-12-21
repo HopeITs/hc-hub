@@ -32,7 +32,7 @@
 
         @if ($this->reviewNoteNeeded())
             @php $returnTo = TaskStatus::from($taskStatus); @endphp
-            <div class="grid w-full max-w-xl gap-2 rounded-panel border border-primary/40 bg-white p-3 dark:bg-surface-1" x-init="$nextTick(() => $el.querySelector('textarea')?.focus())" data-test="task-send-back-form">
+            <div class="grid w-full max-w-xl gap-2 rounded-panel border border-line-strong bg-white p-3 dark:bg-surface-1" x-init="$nextTick(() => $el.querySelector('textarea')?.focus())" data-test="task-send-back-form">
                 <p class="text-sm font-bold text-secondary-dark dark:text-ink">{{ __('tasks.show.return_title', ['status' => $returnTo->label()]) }}</p>
                 <flux:textarea wire:model="reviewNote" :label="__('tasks.show.return_reason')" :placeholder="__('tasks.show.return_reason_placeholder')" rows="2" maxlength="200" required data-test="task-review-note" />
                 <div class="flex justify-end gap-2">

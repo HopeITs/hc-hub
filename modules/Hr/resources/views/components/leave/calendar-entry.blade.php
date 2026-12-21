@@ -28,7 +28,7 @@
         'flex min-w-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs leading-5',
         'border-solid border-status-good/50 bg-status-good-soft text-secondary-dark dark:bg-surface-2 dark:text-ink' => ! $pending,
         'border-dashed border-status-warn bg-white text-secondary-dark dark:bg-surface-1 dark:text-ink' => $pending,
-        'ring-1 ring-primary/40' => $entry['is_self'],
+        'ring-1 ring-line-strong' => $entry['is_self'],
     ]) }}
     title="{{ $label }}{{ $details !== '' ? ' — '.$details : '' }}"
     data-calendar-entry="{{ $entry['key'] }}"

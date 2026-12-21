@@ -32,7 +32,7 @@ test('error pages leave light or dark to the stored or system appearance', funct
     expect(openingHtmlTag($html))->toBe('<html lang="en" dir="ltr" class="ui-hr">');
 });
 
-test('the top bar switches light and dark from one button, with no menu to choose from', function () {
+test('the top bar switches light and dark from one row of the account menu, not from the bar, as in hc-hr', function () {
     $this->actingAs(User::factory()->role('Team Member')->create());
 
     $response = $this->get(route('dashboard'))->assertOk();
@@ -46,7 +46,9 @@ test('the top bar switches light and dark from one button, with no menu to choos
 
     expect($toggles)->toHaveCount(1)
         ->and($toggles->item(0)->nodeName)->toBe('button')
-        ->and($toggles->item(0)->getAttribute('aria-label'))->toBe('Appearance')
+        ->and(trim($toggles->item(0)->textContent))->toBe('Appearance')
+        ->and($xpath->query('ancestor::*[@data-user-menu]', $toggles->item(0)))->toHaveCount(1)
+        ->and($xpath->query('.//*[@data-desk-tools]//*[@data-theme-toggle]', $header))->toHaveCount(0)
         ->and($toggles->item(0)->getAttribute('x-on:click'))->toBe('hcToggleAppearance()')
         ->and($xpath->query('ancestor::ui-dropdown', $toggles->item(0)))->toHaveCount(0);
 });
@@ -56,5 +58,5 @@ test('the theme button is labelled in arabic', function () {
 
     $this->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('aria-label="المظهر"', false);
+        ->assertSee('<strong>المظهر</strong>', false);
 });

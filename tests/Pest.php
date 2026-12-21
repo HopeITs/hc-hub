@@ -1580,7 +1580,7 @@ function approveThroughBothSteps(MonthlyReport $report, User $officer): MonthlyR
  */
 function hcHrStylesheets(): array
 {
-    return ['home.css', 'monthly-matrix.css', 'monthly-report.css', 'team-chart.css', 'ui-hr.css'];
+    return ['home.css', 'monthly-matrix.css', 'monthly-report.css', 'team-chart.css', 'ui-hr.css', 'login.css'];
 }
 
 /**

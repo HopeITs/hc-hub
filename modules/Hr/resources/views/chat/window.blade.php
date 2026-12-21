@@ -2,13 +2,18 @@
     One chat in the dock (Modules\Hr\Livewire\Chat\Window): a small tab when
     minimised; the conversation when open. On a phone only the latest opened
     chat shows, filling the screen, until it is closed.
+
+    Each message has a menu: the ⋮ button on hover, a right-click, or a long
+    press on a phone (reply, forward, copy, edit, select, delete). While
+    selecting, a click picks messages and a bar replaces the composer.
 --}}
 @php
     $onPage = $mode === 'page';
 @endphp
 <div @class([
         'flex min-h-0 flex-1 flex-col' => $onPage,
-        'md:hidden' => ! $onPage && ! $inBar,
+        '@container/chat-tab md:min-w-10 md:shrink md:grow-0 md:basis-44' => ! $onPage && ! $open,
+        'md:shrink-0' => ! $onPage && $open,
         'max-md:hidden' => ! $onPage && ! $mobileActive,
      ])
      {{-- chat.js finds the chat here: its "typing…" signal and the notice check. --}}
@@ -17,24 +22,29 @@
      data-testid="chat-window">
     @if ($summary)
         @if (! $open && ! $onPage)
-            {{-- The minimised tab: a red line and a count when something is unread. --}}
-            <div class="group flex h-10 w-44 items-center gap-2 rounded-t-[10px] border border-b-0 bg-surface-1 ps-2 pe-1 max-md:hidden
+            {{-- The minimised tab: a red line and a count when something is unread. It shrinks as chats are
+                 added: the name shortens, then the close moves onto the corner (on hover), then only the photo is left. --}}
+            <div class="group relative flex h-10 w-full items-center gap-2 rounded-xl border bg-surface-1 ps-2 pe-1 max-md:hidden @max-[7.5rem]/chat-tab:pe-2 @max-[4.5rem]/chat-tab:px-0
                         {{ $summary['unread'] > 0 && ! $summary['muted'] ? 'border-primary border-t-[3px]' : 'border-line' }}"
                  data-testid="chat-tab">
                 <button type="button" wire:click="$parent.toggle({{ $conversationId }})"
-                        class="flex min-w-0 flex-1 items-center gap-2 text-start"
+                        class="flex h-full min-w-0 flex-1 items-center gap-2 text-start @max-[4.5rem]/chat-tab:justify-center"
+                        title="{{ $summary['title'] }}"
                         aria-label="{{ __('hr_chat.ui.open_chat', ['name' => $summary['title']]) }}">
                     <x-hr::chat.avatar :item="$summary" size="size-6" />
-                    <span class="min-w-0 flex-1 truncate text-sm {{ $summary['unread'] > 0 ? 'font-bold text-ink' : 'font-semibold text-ink' }}"
+                    <span class="min-w-0 flex-1 truncate text-sm @max-[4.5rem]/chat-tab:hidden {{ $summary['unread'] > 0 ? 'font-bold text-ink' : 'font-semibold text-ink' }}"
                           data-chat-when-not-typing="{{ $conversationId }}">{{ $summary['title'] }}</span>
-                    <span class="min-w-0 flex-1 truncate text-sm font-semibold text-brand-text" hidden
+                    <span class="min-w-0 flex-1 truncate text-sm font-semibold text-brand-text @max-[4.5rem]/chat-tab:hidden" hidden
                           data-chat-when-typing="{{ $conversationId }}">{{ __('hr_chat.ui.typing') }}</span>
                     @if ($summary['unread'] > 0)
-                        <span class="min-w-[18px] rounded-full px-1.5 text-center text-xs font-semibold text-white {{ $summary['muted'] ? 'bg-ink-faint' : 'bg-primary' }}">{{ $summary['unread'] }}</span>
+                        <span class="min-w-[18px] rounded-full px-1.5 text-center text-xs font-semibold text-white @max-[7.5rem]/chat-tab:absolute @max-[7.5rem]/chat-tab:end-0 @max-[7.5rem]/chat-tab:top-0 @max-[7.5rem]/chat-tab:px-1 {{ $summary['muted'] ? 'bg-ink-faint' : 'bg-primary' }}">{{ $summary['unread'] }}</span>
                     @endif
                 </button>
                 <button type="button" wire:click="$parent.close({{ $conversationId }})"
-                        class="grid size-7 shrink-0 place-items-center rounded-full text-ink-faint hover:bg-surface-2 hover:text-ink"
+                        class="grid size-7 shrink-0 place-items-center rounded-full text-ink-faint hover:bg-surface-2 hover:text-ink
+                               @max-[7.5rem]/chat-tab:pointer-events-none @max-[7.5rem]/chat-tab:absolute @max-[7.5rem]/chat-tab:end-0 @max-[7.5rem]/chat-tab:top-0 @max-[7.5rem]/chat-tab:size-[18px] @max-[7.5rem]/chat-tab:bg-surface-2 @max-[7.5rem]/chat-tab:text-ink @max-[7.5rem]/chat-tab:opacity-0
+                               group-hover:pointer-events-auto! group-hover:opacity-100! focus-visible:pointer-events-auto! focus-visible:opacity-100!"
+                        data-testid="chat-tab-close"
                         aria-label="{{ __('hr_chat.ui.close') }}" title="{{ __('hr_chat.ui.close') }}">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
@@ -44,26 +54,31 @@
                      {{-- Drop files anywhere on the chat to attach them. --}}
                      x-on:dragover.prevent="dragging = true" x-on:dragleave.self="dragging = false"
                      x-on:drop.prevent="dragging = false; addFiles($event.dataTransfer.files)"
+                     x-on:keydown.escape.window="selecting && ! menu && stopSelecting()"
                      :class="dragging && 'ring-2 ring-primary ring-inset'"
                      @class([
-                         'flex flex-col overflow-hidden bg-surface-1',
+                         'relative flex flex-col overflow-hidden bg-surface-1',
                          'min-h-0 flex-1' => $onPage,
-                         'border border-line shadow-overlay max-md:fixed max-md:inset-0 max-md:z-[9550] md:h-[min(26rem,calc(100dvh-7rem))] md:w-[18.5rem] md:rounded-t-[12px] md:border-b-0' => ! $onPage,
+                         'border border-line max-md:fixed max-md:inset-x-0 max-md:top-[var(--chat-top,0px)] max-md:h-[var(--chat-height,100dvh)] max-md:z-[9550] md:h-[min(26rem,calc(100dvh-7rem))] md:w-[18.5rem] md:rounded-xl' => ! $onPage,
                      ])
+                     @if (! $onPage) data-motion-panel @endif
                      data-testid="chat-open">
 
-                <header class="flex items-center gap-2 border-b border-line bg-surface-1 px-2 py-1.5">
-                    @unless ($onPage)
-                        {{-- Phone: back to the page (the chat stays on the bar). --}}
-                        <button type="button" wire:click="$parent.minimize({{ $conversationId }})"
-                                class="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-2 md:hidden"
-                                aria-label="{{ __('hr_chat.ui.back') }}">
-                            <svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                        </button>
-                    @endunless
+                <header class="flex items-center gap-2 border-b border-line bg-surface-1 px-2 py-1.5"
+                        data-chat-options="{{ json_encode(['id' => $conversationId, 'pinned' => $summary['pinned'], 'muted' => $summary['muted'], 'search' => true]) }}">
+                    {{-- Phone: back to the chats list on the full page; from the dock, to the page (the chat stays on the bar). --}}
+                    <x-button variant="ghost" size="sm" :loading="false" wire:click="$parent.{{ $onPage ? 'showList' : 'minimize('.$conversationId.')' }}" class="w-8 shrink-0 px-0 md:hidden"
+                              :aria-label="__('hr_chat.ui.back')" :title="__('hr_chat.ui.back')" data-testid="chat-phone-back">
+                        <svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </x-button>
                     <x-hr::chat.avatar :item="$summary" size="size-8" />
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold text-ink">{{ $summary['title'] }}</p>
+                        @if ($isGroup)
+                            <button type="button" wire:click="showInfo" dir="auto" aria-label="{{ __('hr_chat.ui.group_info') }}: {{ $summary['title'] }}" title="{{ __('hr_chat.ui.group_info') }}"
+                                    class="block max-w-full truncate text-start text-sm font-semibold text-ink hover:underline" data-testid="chat-group-open">{{ $summary['title'] }}</button>
+                        @else
+                            <p class="truncate text-sm font-semibold text-ink">{{ $summary['title'] }}</p>
+                        @endif
                         {{-- Status line: typing… beats online, online beats last seen. --}}
                         <p class="truncate text-xs text-brand-text" hidden data-chat-when-typing="{{ $conversationId }}" data-testid="chat-typing">
                             @if ($isGroup)
@@ -85,10 +100,12 @@
                             @endif
                         </div>
                     </div>
+                    <x-button variant="ghost" size="sm" icon="ellipsis-vertical" :loading="false" data-chat-options-button class="shrink-0"
+                              :aria-label="__('hr_chat.ui.chat_options')" :title="__('hr_chat.ui.chat_options')" aria-haspopup="menu" data-testid="chat-options" />
                     @if ($onPage)
                         {{-- Back to where one was, with this chat as a tab on the dock again. --}}
                         <button type="button" x-on:click="backToDock({{ $conversationId }}, @js(route('dashboard')))"
-                                class="grid size-8 place-items-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink"
+                                class="grid size-8 place-items-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink max-md:hidden"
                                 aria-label="{{ __('hr_chat.ui.restore') }}" title="{{ __('hr_chat.ui.restore') }}" data-testid="chat-restore">
                             <svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
                         </button>
@@ -100,12 +117,12 @@
                         </button>
                         {{-- Minimise and close as one group (like the header's button group). --}}
                         <div class="flex shrink-0 items-center gap-0.5 rounded-[12px] bg-surface-2 p-0.5" role="group" data-testid="chat-window-controls">
-                            <button type="button" wire:click="$parent.minimize({{ $conversationId }})"
+                            <button type="button" wire:click="$parent.minimize({{ $conversationId }})" data-motion-close
                                     class="grid size-7 place-items-center rounded-[10px] text-ink-muted hover:bg-surface-1 hover:text-ink max-md:hidden"
                                     aria-label="{{ __('hr_chat.ui.minimize') }}" title="{{ __('hr_chat.ui.minimize') }}">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
                             </button>
-                            <button type="button" wire:click="$parent.close({{ $conversationId }})"
+                            <button type="button" wire:click="$parent.close({{ $conversationId }})" data-motion-close
                                     class="grid size-7 place-items-center rounded-[10px] text-ink-muted hover:bg-surface-1 hover:text-ink"
                                     aria-label="{{ __('hr_chat.ui.close') }}" title="{{ __('hr_chat.ui.close') }}">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -140,10 +157,27 @@
                             @php
                                 $mine = $message->sender_id === $viewerId;
                             @endphp
-                            <div class="mb-1 flex {{ $mine ? 'justify-end' : 'justify-start' }}" wire:key="m-{{ $message->id }}" data-testid="chat-message">
-                                <div class="max-w-[85%] rounded-[12px] px-2.5 pb-1 pt-1.5 text-sm leading-relaxed
+                            <div class="group mb-1 flex items-center gap-0.5 {{ $mine ? 'justify-end' : 'justify-start' }}" wire:key="m-{{ $message->id }}" data-testid="chat-message"
+                                 data-chat-message-id="{{ $message->id }}"
+                                 data-chat-menu="{{ json_encode([
+                                     'id' => $message->id,
+                                     'edit' => $canSend && \Modules\Hr\Livewire\Chat\Window::editable($message),
+                                     'everyone' => $mine || $canDeleteOthers,
+                                     'copy' => (string) $message->body !== '',
+                                 ]) }}"
+                                 x-on:contextmenu.prevent="openMenu($event)"
+                                 x-on:click.capture="selectClick($event)"
+                                 :class="selecting && `cursor-pointer rounded-[12px] ${isSelected({{ $message->id }}) ? 'bg-surface-1/60' : ''}`"
+                                 {{-- iPhones send no contextmenu: a long press is timed here. --}}
+                                 x-on:touchstart.passive="pressStart($event)" x-on:touchmove.passive="pressCancel()" x-on:touchend="pressEnd($event)" x-on:touchcancel="pressCancel()">
+                                <input type="checkbox" x-show="selecting" x-cloak :checked="isSelected({{ $message->id }})"
+                                       class="hr-check mx-1 shrink-0 {{ $mine ? 'me-auto' : '' }}" aria-label="{{ __('hr_chat.ui.select') }}">
+                                @if ($mine)
+                                    @include('hr::chat.partials.message-menu-button')
+                                @endif
+                                <div data-chat-bubble class="min-w-0 max-w-[85%] rounded-[12px] px-2.5 pb-1 pt-1.5 text-sm leading-relaxed data-[chat-found]:ring-2 data-[chat-found]:ring-ink-faint max-md:select-none
                                             {{-- Own messages: dark silver, not brand red (too loud for a whole thread). --}}
-                                            {{ $mine ? 'bg-ink-muted text-white' : 'bg-surface-1 text-ink' }}">
+                                            {{ $mine ? 'bg-grey-ink-muted text-white' : 'bg-surface-1 text-ink' }}">
                                     @if ($isGroup && ! $mine)
                                         <p class="text-xs font-semibold text-brand-text">{{ $directory->nameOf($message->sender) }}</p>
                                     @endif
@@ -152,8 +186,19 @@
                                             {{ __('hr_chat.ui.forwarded_from', ['name' => $directory->nameOf($message->forwardedFrom)]) }}
                                         </p>
                                     @endif
+                                    @if ($message->replyTo)
+                                        {{-- The message this answers: click to go to it. --}}
+                                        <button type="button" x-on:click="jumpTo({{ $message->replyTo->id }})"
+                                                class="mb-1 block w-full min-w-32 rounded-[8px] border-s-2 px-2 py-1 text-start {{ $mine ? 'border-white/70 bg-white/12 hover:bg-white/20' : 'border-primary bg-surface-2 hover:bg-hover' }}"
+                                                data-testid="chat-reply-quote">
+                                            <span class="block truncate text-xs font-semibold {{ $mine ? 'text-white' : 'text-brand-text' }}">
+                                                {{ $message->replyTo->sender_id === $viewerId ? __('hr_chat.ui.you') : $directory->nameOf($message->replyTo->sender) }}
+                                            </span>
+                                            <span class="block truncate text-xs {{ $mine ? 'text-white/80' : 'text-ink-muted' }}" dir="auto">{{ $directory->preview($message->replyTo) }}</span>
+                                        </button>
+                                    @endif
                                     @if ((string) $message->body !== '')
-                                        <p class="whitespace-pre-line break-words" dir="auto">{{ $message->body }}</p>
+                                        <p class="whitespace-pre-line break-words" dir="auto" data-chat-text>{{ $message->body }}</p>
                                     @endif
                                     @foreach ($message->attachments as $attachment)
                                         @php
@@ -196,6 +241,9 @@
                                         @endif
                                     </p>
                                 </div>
+                                @unless ($mine)
+                                    @include('hr::chat.partials.message-menu-button')
+                                @endunless
                             </div>
                         @endif
                         @php
@@ -221,14 +269,48 @@
                     </div>
                 </template>
 
+                @include('hr::chat.partials.message-menu')
+
+                {{-- Selecting messages: how many, Forward, Cancel (in place of the composer). --}}
+                <div x-show="selecting" x-cloak class="flex items-center gap-2 border-t border-line bg-surface-1 px-2 py-1.5" data-testid="chat-select-bar">
+                    <x-button variant="ghost" size="sm" icon="x-mark" :loading="false" x-on:click="stopSelecting()" class="shrink-0"
+                              :aria-label="__('hr_chat.ui.cancel')" :title="__('hr_chat.ui.cancel')" data-testid="chat-select-cancel" />
+                    <p class="min-w-0 flex-1 truncate text-sm font-semibold text-ink" aria-live="polite"
+                       x-text="$el.dataset.template.replace(':count', selected.length)" data-template="{{ __('hr_chat.ui.selected_count', ['count' => ':count']) }}"></p>
+                    <x-button size="sm" :loading="false" x-on:click="forward(selected)" x-bind:disabled="! selected.length" data-testid="chat-select-forward">{{ __('hr_chat.ui.forward') }}</x-button>
+                </div>
+
+                @if ($searching)
+                    <div x-on:keydown.escape.stop="$wire.closeSearch()" class="absolute inset-0 z-20 flex flex-col bg-surface-1" role="dialog" aria-modal="true" aria-label="{{ __('hr_chat.ui.search_in_chat') }}" data-testid="chat-search">
+                        @include('hr::chat.partials.panel-header', ['title' => __('hr_chat.ui.search_in_chat'), 'back' => 'closeSearch'])
+                        <div class="px-3 py-2">
+                            <input type="search" wire:model.live.debounce.300ms="find" x-init="$el.focus({ preventScroll: true })"
+                                   placeholder="{{ __('hr_chat.ui.search_messages') }}" aria-label="{{ __('hr_chat.ui.search_messages') }}"
+                                   class="border border-line bg-surface-1 px-3 text-ink h-9 w-full rounded-full text-sm max-md:text-body" data-testid="chat-search-input">
+                        </div>
+                        <div class="min-h-0 flex-1 overflow-y-auto px-1 pb-2" data-csb-exclude>
+                            @include('hr::chat.partials.found-messages', ['inChat' => true])
+                            @if ($found->isEmpty() && mb_strlen(trim($find)) > 1)
+                                <p class="px-6 py-10 text-center text-sm text-ink-muted">{{ __('hr_chat.ui.no_messages_found') }}</p>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
+                @if ($infoOpen)
+                    <livewire:hr.chat.group-info :conversation-id="$conversationId" wire:key="chat-group-info-{{ $conversationId }}" />
+                @endif
+
                 @if ($canSend)
-                    <form x-on:submit.prevent="submit()" class="border-t border-line bg-surface-1 px-2 py-1.5"
+                    <form x-on:submit.prevent="submit()" x-show="! selecting" class="border-t border-line bg-surface-1 px-2 py-1.5"
                           data-upload-url="{{ route('hr.chat.messages.store', $conversationId) }}"
                           data-max-bytes="{{ (int) config('chat.max_file_kb') * 1024 }}"
                           data-max-files="{{ (int) config('chat.max_files_per_message') }}">
                         @error('draft')
                             <p class="mb-1 text-xs text-brand-text" role="alert">{{ $message }}</p>
                         @enderror
+
+                        @include('hr::chat.partials.composer-bar')
 
                         {{-- Files chosen to send (before sending): Alpine's own list, so Livewire leaves it alone. --}}
                         <div wire:ignore>
@@ -248,11 +330,8 @@
                                             <span class="block truncate text-xs font-semibold text-ink" dir="auto" x-text="item.name"></span>
                                             <span class="block text-xs text-ink-faint" x-text="item.sizeLabel"></span>
                                         </span>
-                                        <button type="button" x-on:click="removeFile(index)" x-show="! uploading"
-                                                class="grid size-7 shrink-0 place-items-center rounded-full text-ink-faint hover:bg-surface-2 hover:text-ink"
-                                                aria-label="{{ __('hr_chat.ui.remove_file') }}" title="{{ __('hr_chat.ui.remove_file') }}">
-                                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                                        </button>
+                                        <x-button variant="ghost" size="sm" icon="x-mark" :loading="false" x-on:click="removeFile(index)" x-show="! uploading"
+                                                  class="shrink-0" :aria-label="__('hr_chat.ui.remove_file')" :title="__('hr_chat.ui.remove_file')" />
                                     </div>
                                 </template>
                                 <div x-show="uploading" x-cloak class="h-1 overflow-hidden rounded-full bg-surface-2" role="progressbar"
@@ -265,8 +344,9 @@
                         <div class="flex items-end gap-1.5">
                             <input type="file" multiple x-ref="fileInput" class="hidden" x-on:change="addFiles($event.target.files); $event.target.value = ''"
                                    data-testid="chat-file-input">
-                            <button type="button" x-on:click="$refs.fileInput.click()" x-bind:disabled="uploading"
-                                    class="grid size-9 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50"
+                            {{-- Editing changes the text only: no files then. --}}
+                            <button type="button" x-on:click="$refs.fileInput.click()" x-bind:disabled="uploading" @if ($editing) hidden @endif
+                                    class="grid [&[hidden]]:hidden size-9 md:size-[1.8rem] shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50"
                                     aria-label="{{ __('hr_chat.ui.attach') }}" title="{{ __('hr_chat.ui.attach') }}" data-testid="chat-attach">
                                 <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.6-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
                             </button>
@@ -276,7 +356,7 @@
                                       {{-- chat.js whispers "typing…" from here, with this name. --}}
                                       data-chat-composer="{{ $directory->nameOf(auth()->user()) }}"
                                       placeholder="{{ __('hr_chat.ui.type_message') }}" aria-label="{{ __('hr_chat.ui.type_message') }}"
-                                      class="max-h-[120px] min-h-9 flex-1 resize-none rounded-[18px] border-0 bg-surface-2 px-3 py-2 text-sm text-ink focus:ring-1 focus:ring-primary"
+                                      class="max-h-[120px] min-h-9 flex-1 resize-none rounded-[18px] border-0 bg-surface-2 font-composer px-3 py-2 text-sm md:min-h-[1.8rem] md:py-[0.275rem] text-ink max-md:text-body"
                                       data-testid="chat-composer"></textarea>
                             {{-- Phones only: a phone keyboard has no Shift+Enter, so Enter
                                  makes a new line there and this button sends. On desktop
@@ -289,7 +369,7 @@
                         </div>
                     </form>
                 @else
-                    <p class="border-t border-line bg-surface-1 px-3 py-2.5 text-center text-xs text-ink-faint">{{ __('hr_chat.ui.cannot_reply') }}</p>
+                    <p x-show="! selecting" class="border-t border-line bg-surface-1 px-3 py-2.5 text-center text-xs text-ink-faint">{{ __('hr_chat.ui.cannot_reply') }}</p>
                 @endif
             </section>
         @endif

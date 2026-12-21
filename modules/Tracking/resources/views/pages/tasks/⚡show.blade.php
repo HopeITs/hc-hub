@@ -533,7 +533,7 @@ new #[Layout('layouts::desk'), Title('titles.task')] class extends Component
     @include('tracking::pages.tasks._show-delivery')
 
     @if (filled($this->task->returned_reason) && $this->task->status !== TaskStatus::Done && $this->task->delivery_state !== \Modules\Tracking\Enums\DeliveryState::Returned)
-        <div class="flex items-start gap-3 rounded-panel border border-primary/40 bg-white p-3 dark:bg-surface-1" role="note" data-test="task-returned-reason">
+        <div class="flex items-start gap-3 rounded-panel border border-line-strong bg-white p-3 dark:bg-surface-1" role="note" data-test="task-returned-reason">
             <flux:icon name="arrow-uturn-left" variant="micro" class="mt-0.5 size-4 shrink-0 text-primary" />
             <div class="min-w-0 text-sm">
                 <p class="font-bold text-primary">{{ __('tasks.show.returned_banner') }}</p>

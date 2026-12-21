@@ -37,7 +37,7 @@
             </div>
             <a
                 href="{{ $internal['sign_in_url'] }}"
-                class="inline-flex cursor-pointer items-center gap-2 rounded-md bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                class="inline-flex cursor-pointer items-center gap-2 rounded-md bg-primary px-6 py-3 font-semibold text-white hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                 data-internal-sign-in
             >
                 <svg class="size-5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">

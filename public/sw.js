@@ -10,7 +10,8 @@
  * encrypted to this device's keys. The worker shows the notification it is
  * given (title, text, link), tells open pages so the bell refreshes, and on a
  * click opens the link, same origin only. Every push shows a notification
- * (userVisibleOnly). When the browser rotates the subscription the worker
+ * (userVisibleOnly), except a chat message while a window is on screen, which
+ * shows it itself (resources/js/chat.js). When the browser rotates the subscription the worker
  * re-subscribes with the same server key and reports the new one to
  * /push/renew, proving ownership with the old one's auth secret; the next
  * page load syncs it as a fallback.
@@ -71,6 +72,19 @@ const PUSH_BADGE = '/app-icons/badge-96.png';
 
 const text = (value, fallback) => (typeof value === 'string' && value.trim() !== '' ? value : fallback);
 
+/**
+ * A chat message while someone looks at the site: the page already says so.
+ * Safari (every browser on an iPhone) takes the subscription away from a
+ * worker that stays silent, so there it is always shown.
+ */
+async function pageTellsIt(data) {
+    if (data.category !== 'chat' || (/AppleWebKit/.test(self.navigator.userAgent) && !/Chrome\//.test(self.navigator.userAgent))) {
+        return false;
+    }
+
+    return (await appWindows()).some((client) => client.visibilityState === 'visible');
+}
+
 self.addEventListener('push', (event) => {
     let data = {};
 
@@ -100,7 +114,9 @@ self.addEventListener('push', (event) => {
     }
 
     event.waitUntil(Promise.all([
-        self.registration.showNotification(text(data.title, PUSH_FALLBACK.title), options),
+        pageTellsIt(data)
+            .catch(() => false)
+            .then((told) => told || self.registration.showNotification(text(data.title, PUSH_FALLBACK.title), options)),
         appWindows()
             .then((windows) => windows.forEach((client) => client.postMessage({ type: 'hc-push' })))
             .catch(() => {}),

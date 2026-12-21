@@ -10,7 +10,7 @@
 
 <div @class([
     'rounded-lg border px-3 py-2.5 text-sm',
-    'border-status-critical/40 bg-status-critical/5' => $quote->hasErrors(),
+    'border-line-strong bg-soft' => $quote->hasErrors(),
     'border-secondary-soft bg-secondary-soft/40 dark:border-line dark:bg-surface-2' => ! $quote->hasErrors(),
 ]) data-leave-impact aria-live="polite">
     <dl class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">

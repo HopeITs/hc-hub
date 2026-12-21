@@ -11,9 +11,8 @@
 <style>
     html, body { margin: 0; width: 728px; height: 364px; overflow: hidden; font-family: 'Segoe UI', Tahoma, system-ui, sans-serif; }
     .card { position: relative; width: 728px; height: 364px; box-sizing: border-box; padding: 40px 48px; color: #fff; overflow: hidden; }
-    .critical { background: radial-gradient(130% 150% at 100% 0%, #e2393f 0%, #be1f24 45%, #6e0f13 100%); }
+    .critical { background: #be1f24; }
     .important { background: radial-gradient(130% 150% at 100% 0%, #6d6e71 0%, #4a4b4e 50%, #2b2c2e 100%); }
-    [dir="rtl"] .critical { background: radial-gradient(130% 150% at 0% 0%, #e2393f 0%, #be1f24 45%, #6e0f13 100%); }
     [dir="rtl"] .important { background: radial-gradient(130% 150% at 0% 0%, #6d6e71 0%, #4a4b4e 50%, #2b2c2e 100%); }
     .watermark { position: absolute; inset-inline-end: -70px; bottom: -80px; width: 380px; height: 380px; opacity: 0.16; }
     .top { display: flex; align-items: center; justify-content: space-between; position: relative; }
@@ -28,6 +27,11 @@
     [dir="rtl"] h1 { letter-spacing: 0; font-size: 58px; }
     h1.long { font-size: 46px; }
     p { margin: 10px 0 0; font-size: 23px; opacity: 0.88; }
+    /* White laid thinly over the red reads as pink: on the red card the shapes are a darker step, the words full white. */
+    .critical .badge, .critical .icon { background: rgba(0, 0, 0, 0.18); }
+    .critical .dot { box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.18); }
+    .critical .watermark { filter: brightness(0); opacity: 0.1; }
+    .critical p { opacity: 1; }
 </style>
 </head>
 <body>

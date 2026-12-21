@@ -17,15 +17,15 @@ function homeItem(string $key, string $size = '6x4', array $extra = []): array
     return ['key' => $key, 'size' => $size, 'pinned' => false, 'hidden' => false, ...$extra];
 }
 
-test('each hub role starts from its own Desk layout, only with what it may see, and the rest hidden', function (string $role) {
+test('every hub role starts from the same home screen, only with what it may see, and the rest hidden', function (string $role) {
     $user = userWithRole($role);
     $layout = app(HomeLayout::class)->clean($user, null);
     $available = array_keys(app(Panels::class)->availableTo($user));
     $shown = array_column(array_filter($layout, fn (array $item): bool => ! $item['hidden']), 'key');
-    $roleLayout = array_column(app(Panels::class)->defaultLayoutFor($user), 'panel');
 
     expect(array_column($layout, 'key'))->toEqualCanonicalizing($available)
-        ->and($shown)->toBe(array_values(array_diff(array_intersect($roleLayout, $available), ['hr-late'])))
+        ->and($shown)->toBe(array_values(array_intersect(array_keys(HomeLayout::DEFAULT_SCREEN), $available)))
+        ->and($shown[0])->toBe('hr-glance')
         ->and($shown)->toContain('needs')
         ->and($layout[0])->toHaveKeys(['key', 'size', 'pinned', 'hidden']);
 })->with('hub roles');
@@ -46,10 +46,10 @@ test('a stored layout drops forbidden, unknown and repeated tiles, keeps sizes i
 
     expect($keys)->not->toContain('money', 'nonsense')
         ->and(array_count_values($keys)['tasks'])->toBe(1)
-        ->and(array_slice($keys, 0, 5))->toBe(['projects', 'needs', 'overdue', 'tasks', 'coming'])
+        ->and(array_slice($keys, 0, 6))->toBe(['projects', 'hr-glance', 'needs', 'overdue', 'tasks', 'coming'])
         ->and($layout[0])->toMatchArray(['size' => '1x1', 'pinned' => true])
-        ->and($layout[3]['size'])->toBe('12x8')
-        ->and($layout[4]['size'])->toBe(app(HomeLayout::class)->defaultSize('coming'));
+        ->and($layout[4]['size'])->toBe('12x8')
+        ->and($layout[5]['size'])->toBe(app(HomeLayout::class)->defaultSize('coming'));
 });
 
 test('a tile new to the catalogue joins a saved layout at the end, hidden unless the role shows it by default', function () {
@@ -60,9 +60,9 @@ test('a tile new to the catalogue joins a saved layout at the end, hidden unless
     $defaultHidden = array_column($tiles->defaults($user), 'hidden', 'key');
 
     expect(array_column($layout, 'key'))->toEqualCanonicalizing(array_keys(app(Panels::class)->availableTo($user)))
-        ->and(array_slice(array_column($layout, 'key'), 0, 2))->toBe(['needs', 'overdue']);
+        ->and(array_slice(array_column($layout, 'key'), 0, 3))->toBe(['hr-glance', 'needs', 'overdue']);
 
-    foreach (array_slice($layout, 2) as $item) {
+    foreach (array_slice($layout, 3) as $item) {
         expect($item['hidden'])->toBe($defaultHidden[$item['key']]);
     }
 });

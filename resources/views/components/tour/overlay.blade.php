@@ -58,7 +58,7 @@
         $step('profile', ['[data-tour="profile"]']),
     ];
     $closingSteps = [
-        $step('help', ['[data-tour="help"]']),
+        $step('help', ['[data-tour="tour"]', '[data-tour="help"]']),
     ];
 
     $steps = [

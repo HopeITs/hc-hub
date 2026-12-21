@@ -25,6 +25,15 @@ document.addEventListener(
             return;
         }
 
+        // The Tasks page's scope tabs mark the chosen one with aria-current.
+        const scope = event.target.closest('.dk-tk-tabs button[aria-current]');
+
+        if (scope) {
+            scope.parentElement.querySelectorAll('button[aria-current]').forEach((other) => other.setAttribute('aria-current', other === scope ? 'page' : 'false'));
+
+            return;
+        }
+
         const pressed = event.target.closest('button[aria-pressed]');
 
         if (!pressed || !isWired(pressed) || pressed.disabled || pressed.getAttribute('aria-pressed') === 'true') {

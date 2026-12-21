@@ -52,10 +52,6 @@
                 <x-button :wire:navigate="false" variant="primary" :href="route('dashboard')" class="!px-6 !py-3 !text-base">
                     {{ __('errors.back_to_dashboard') }}
                 </x-button>
-
-                <p class="text-center text-xs text-secondary-medium dark:text-ink-muted">
-                    {{ __('authentication.copyright_notice', ['year' => now()->year]) }}
-                </p>
             </div>
         </div>
 

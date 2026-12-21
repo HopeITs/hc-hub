@@ -357,8 +357,12 @@
  */
 [data-flux-modal] > dialog::backdrop {
     background-color: var(--color-backdrop) !important;
-    transition-duration: 180ms;
+    transition-duration: var(--motion-exit);
     transition-timing-function: ease-out;
+}
+
+[data-flux-modal] > dialog[open]::backdrop {
+    transition-duration: var(--motion-panel);
 }
 
 [data-flux-modal] > dialog:not([data-flux-flyout]):not([data-flux-modal-overflow]) {
@@ -378,13 +382,14 @@
 [data-flux-modal] > dialog:not([data-flux-flyout]):not([data-flux-modal-overflow]),
 [data-flux-modal] [data-flux-modal-content] {
     transform: translateY(0.5rem) scale(0.98);
-    transition-duration: 180ms;
-    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-duration: var(--motion-exit);
+    transition-timing-function: var(--ease-soft);
 }
 
 [data-flux-modal] > dialog[open]:not([data-flux-flyout]):not([data-flux-modal-overflow]),
 [data-flux-modal] > dialog[open] [data-flux-modal-content] {
     transform: translateY(0) scale(1);
+    transition-duration: var(--motion-panel);
 }
 
 @starting-style {
@@ -978,5 +983,39 @@ ui-toast-group {
             min-height: var(--control-h);
             align-items: center;
         }
+    }
+}
+
+/*
+ * Red is never faded, tinted or graded: pale red reads as pink, which the identity forbids. Where a step is
+ * needed it is the silver ramp. A red button that cannot be pressed turns silver instead of fading, and the
+ * red-400 washes Flux paints in dark (the active danger row, a danger callout, a red badge) are the grey wash.
+ */
+@layer utilities {
+    :is(.bg-primary, .bg-brand, .bg-red-500):is(:disabled, [aria-disabled='true']) {
+        background-color: var(--color-surface);
+        border-color: var(--color-surface);
+        color: var(--color-ink-muted);
+        box-shadow: none;
+        opacity: 1;
+    }
+
+    /* A dimmed row, day or dot (read, inactive, out of focus) dims to silver, so the red inside it never fades to
+       pink. A list that dims only while it loads keeps its colours: it would blink grey on every filter. */
+    :is(.opacity-20, .opacity-30, .opacity-35, .opacity-40, .opacity-45, .opacity-50, .opacity-60, .opacity-70):not([wire\:loading\.class], [wire\:loading\.class\.delay]) {
+        filter: grayscale(1);
+    }
+
+    .dark [data-flux-menu-item][data-active][class*='bg-red-400/'] {
+        background-color: var(--color-brand-soft);
+    }
+
+    .dark [data-flux-callout][class*='--color-red-400'] {
+        --callout-background: var(--color-brand-soft);
+        --callout-border: var(--color-line-strong);
+    }
+
+    [class~='bg-red-400/20'] {
+        background-color: var(--color-brand-soft);
     }
 }

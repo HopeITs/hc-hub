@@ -168,10 +168,10 @@
     .dk-reg-actions > .flex.flex-wrap.justify-end { display: contents; }
 }
 
-/* The copyright line under every Desk page (user decision 2026-10-22: the footer stays). */
+/* The line that closes every Desk page: the chat bar rests on it, and the sidebar's Ask HR row is as tall.
+   The copyright sentence shows on the login page only (user, 2026-12-15). */
 @layer components {
-    .dk-foot { margin-top: 40px; border-top: 1px solid var(--line); padding: 16px; text-align: center; }
-    .dk-foot p { margin: 0; font-size: 12px; color: var(--ink-3); }
+    .dk-foot { box-sizing: border-box; height: 52px; margin-top: 40px; border-top: 1px solid var(--line); }
 }
 
 /*

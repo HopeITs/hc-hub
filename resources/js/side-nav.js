@@ -3,8 +3,9 @@
  *
  * Desktop: expanded with labels unless the person chose the icon rail. The state lives on
  * <html class="dk-nav-open"> (set before first paint by partials/head from
- * localStorage "hc-nav"), so wire:navigate, which keeps <html>, never
- * flashes the other state. On the rail, hovering a group shows its links in a
+ * localStorage "hc-nav"), and kept through wire:navigate (which copies the new page's
+ * <html> attributes) by the onSwap hook below, so a visit never flashes the other state; the rail's own look hangs on <html class="sidebar-rail">,
+ * set in the same breath, so a refresh draws the right one from the first frame. On the rail, hovering a group shows its links in a
  * fly-out beside the rail; hovering a plain link shows its label in a tip.
  * Clicking a group on the rail expands the sidebar and opens that group.
  *
@@ -23,8 +24,31 @@
 
 const desktop = () => window.matchMedia('(min-width: 900px)').matches;
 
-/* hc-hr's --sidebar-duration (resources/css/sidebar.css), plus a frame so the column has settled. */
-const SlideMs = 580;
+/* --sidebar-duration (resources/css/sidebar.css), plus a frame so the column has settled. */
+const SlideMs = 440;
+
+/* When the sidebar's inside switches shape: while it is faded out (hc-nav-swap, 30%-42% of the clock). */
+const SwapMs = 150;
+
+/** A count drawn as the server draws it (components/desk/side-nav): beside the label, on the icon's corner on the rail. */
+function showCount(host, count, extra = '') {
+    let badge = host.querySelector(':scope > [data-side-badge]');
+
+    if (count <= 0) {
+        badge?.remove();
+
+        return;
+    }
+
+    if (! badge) {
+        badge = document.createElement('span');
+        badge.className = `side-count ${extra}`.trim();
+        badge.setAttribute('data-side-badge', '');
+        host.append(badge);
+    }
+
+    badge.textContent = count > 99 ? '99+' : String(count);
+}
 
 function closeMobile() {
     document.documentElement.classList.remove('dk-nav-mobile');
@@ -63,6 +87,26 @@ window.hcSideNavOpenMobile = () => {
 };
 
 document.addEventListener('livewire:navigating', closeMobile);
+
+/**
+ * wire:navigate copies the new page's <html> attributes over the old ones, class
+ * included, and the server never writes the sidebar's state there (partials/head adds
+ * it before first paint). So the state is put back right after the swap and before
+ * Alpine starts the new sidebar, which reads it: a visit never folds an open sidebar
+ * into the rail, or opens the rail.
+ */
+const NAV_STATE = ['dk-nav-open', 'sidebar-rail'];
+
+document.addEventListener('livewire:navigating', (event) => {
+    const root = document.documentElement.classList;
+    const kept = NAV_STATE.filter((name) => root.contains(name));
+
+    event.detail?.onSwap?.(() => {
+        const after = document.documentElement.classList;
+        NAV_STATE.forEach((name) => after.toggle(name, kept.includes(name)));
+        after.remove('dk-nav-closing', 'dk-nav-moving');
+    });
+});
 
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.documentElement.classList.contains('dk-nav-mobile')) {
@@ -114,6 +158,32 @@ document.addEventListener('alpine:init', () => {
             } catch {
                 // Storage may be refused; the rail then starts at the top.
             }
+
+            this.countWaiting();
+        },
+
+        /** The Dashboard's number, counted after the page has opened when the one it came with is old. */
+        async countWaiting() {
+            if (! config.waitingUrl) {
+                return;
+            }
+
+            try {
+                const response = await fetch(config.waitingUrl, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+
+                if (! response.ok) {
+                    return;
+                }
+
+                const { count, label } = await response.json();
+
+                this.$root.querySelectorAll('[data-side-link="dashboard"]').forEach((link) => {
+                    showCount(link, count, 'nav-badge');
+                    link.querySelector('[data-side-badge]')?.setAttribute('aria-label', label);
+                });
+            } catch {
+                // Offline, or the page was left: the last number stays.
+            }
         },
 
         remember() {
@@ -126,28 +196,32 @@ document.addEventListener('alpine:init', () => {
 
         /**
          * Moves the sidebar between rail and full width (user decision 2026-11-11:
-         * opening and closing animate). The column's width eases on hc-hr's clock (560 ms) while
+         * opening and closing animate). The column's width eases on its own clock (420 ms, sidebar.css) while
          * html.dk-nav-moving is set (desk-shell.css); a page load never has that
-         * class, so nothing moves then. Opening shows the labels at once and the
-         * growing column uncovers them. Closing narrows the column first
-         * (dk-nav-closing) and only then drops dk-nav-open, so the labels never
-         * vanish from a still-wide sidebar. Reduced motion and the narrow-screen
-         * overlay switch at once.
+         * class, so nothing moves then. The column eases at once (dk-nav-open, or
+         * dk-nav-closing until the end); its inside fades out, switches between the
+         * full list and the rail at SwapMs while unseen (sidebar-rail), and fades
+         * back in (html.dk-nav-swap, user decision 2026-12-21: smooth and easy on the
+         * eye). Reduced motion and the narrow-screen overlay switch at once.
          */
         slide() {
             const root = document.documentElement.classList;
 
             clearTimeout(this.slideTimer);
-            root.remove('dk-nav-closing');
+            clearTimeout(this.swapTimer);
+            root.remove('dk-nav-closing', 'dk-nav-swap');
 
             if (! desktop() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                root.toggle('sidebar-rail', ! this.expanded);
                 root.remove('dk-nav-moving');
                 root.toggle('dk-nav-open', this.expanded);
 
                 return;
             }
 
-            root.add('dk-nav-moving');
+            // Restart the fade even when pressed again mid-move.
+            void document.documentElement.offsetWidth;
+            root.add('dk-nav-moving', 'dk-nav-swap');
 
             if (this.expanded) {
                 root.add('dk-nav-open');
@@ -155,9 +229,15 @@ document.addEventListener('alpine:init', () => {
                 root.add('dk-nav-closing');
             }
 
+            // The inside changes shape while it is faded out (sidebar.css hc-nav-swap).
+            this.swapTimer = setTimeout(() => root.toggle('sidebar-rail', ! this.expanded), SwapMs);
+
             this.slideTimer = setTimeout(() => {
+                root.toggle('sidebar-rail', ! this.expanded);
                 root.toggle('dk-nav-open', this.expanded);
-                root.remove('dk-nav-closing', 'dk-nav-moving');
+                root.remove('dk-nav-closing', 'dk-nav-moving', 'dk-nav-swap');
+                // What waited out the move (the home grid's columns, its charts) lays out once, now.
+                window.dispatchEvent(new Event('hc-nav-settled'));
             }, SlideMs);
         },
 
@@ -167,33 +247,14 @@ document.addEventListener('alpine:init', () => {
          * since the sidebar itself is only rendered once per page.
          */
         syncCounts(modules) {
-            const label = (count) => (count > 99 ? '99+' : String(count));
             // A link may count several modules ("reports,monthly-reports,donor-reports").
             const countOf = (module) => String(module ?? '')
                 .split(',')
                 .filter(Boolean)
                 .reduce((sum, one) => sum + Number(modules[one] ?? 0), 0);
-            const show = (host, count, before = null) => {
-                let badge = host.querySelector(':scope > [data-side-badge]');
 
-                if (count <= 0) {
-                    badge?.remove();
-
-                    return;
-                }
-
-                if (! badge) {
-                    badge = document.createElement('span');
-                    badge.className = 'dk-side-badge dk-num';
-                    badge.setAttribute('data-side-badge', '');
-                    host.insertBefore(badge, before);
-                }
-
-                badge.textContent = label(count);
-            };
-
-            this.$root.querySelectorAll('a[data-side-module]').forEach((link) => {
-                show(link, countOf(link.dataset.sideModule));
+            this.$root.querySelectorAll('[data-side-module]').forEach((link) => {
+                showCount(link, countOf(link.dataset.sideModule), 'nav-badge');
             });
 
             this.$root.querySelectorAll('[data-side-group-modules]').forEach((toggle) => {
@@ -202,7 +263,7 @@ document.addEventListener('alpine:init', () => {
                     .filter(Boolean)
                     .reduce((sum, module) => sum + countOf(module), 0);
 
-                show(toggle, total, toggle.querySelector('.dk-side-gchev'));
+                showCount(toggle.querySelector('span') ?? toggle, total);
             });
 
             Object.values(this.pages).forEach((page) => {
@@ -243,6 +304,32 @@ document.addEventListener('alpine:init', () => {
 
             group.open = ! group.open;
             this.$store.hcNav.remember(name, group.open);
+        },
+
+        /** One listener for every row's star (partials/side-nav-item). */
+        pinFrom(event) {
+            const star = event.target instanceof Element ? event.target.closest('[data-side-pin]') : null;
+
+            if (star) {
+                event.preventDefault();
+                this.pin(star.dataset.sidePin);
+            }
+        },
+
+        /** Each star as its page stands: pinned or not. The page comes with them drawn; only a change touches one. */
+        drawStars() {
+            const pins = new Set(this.pins);
+
+            this.$root.querySelectorAll('[data-side-pin]').forEach((star) => {
+                const pinned = String(pins.has(star.dataset.sidePin));
+
+                if (star.getAttribute('aria-pressed') !== pinned) {
+                    const label = pinned === 'true' ? config.unpinLabel : config.pinLabel;
+
+                    star.setAttribute('aria-pressed', pinned);
+                    star.setAttribute('aria-label', label.replace(':page', this.pages[star.dataset.sidePin]?.label ?? ''));
+                }
+            });
         },
 
         async pin(route) {

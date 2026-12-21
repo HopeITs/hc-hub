@@ -1,0 +1,79 @@
+/*
+ * The sign-in page (layouts/auth/login, pages/auth/login), as hc-hr's: its livewire/auth/login view and the
+ * hc-check--brand rules of its components.css.
+ */
+@layer components {
+    .bg-login-ground {
+        background-color: var(--color-neutral-100);
+    }
+
+    .login-title {
+        color: var(--color-ink);
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.25;
+        text-wrap: balance;
+    }
+}
+
+@layer utilities {
+    .login-submit {
+        min-height: 44px;
+        border-radius: calc(var(--radius-control) + 5px);
+    }
+
+    .login-form .form-label {
+        line-height: var(--text-body--line-height);
+    }
+
+    .login-form .form-required {
+        margin-inline-start: 0.25rem;
+        color: var(--color-primary);
+    }
+}
+
+/*
+ * "Remember me": unchecked, an empty outline in the label's colour; checked, a solid brand-red square with a
+ * tick in that same colour. The label row stays the 44px target. Unlayered, as in hc-hr, so no reset or
+ * global focus rule redraws its edge.
+ */
+.login-check {
+    position: relative;
+    flex: none;
+    appearance: none;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    border: var(--border-control) solid var(--color-ink-2);
+    border-radius: var(--radius-inset);
+    background-color: transparent;
+    cursor: pointer;
+}
+
+/* Latin capitals sit 1.5px above the line box's middle, so the box rises to meet them; Arabic letters do not. */
+html:not([lang='ar']) .login-check {
+    translate: 0 -1.5px;
+}
+
+.login-check:checked {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+}
+
+.login-check:checked::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-ink-2);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.75 8.25l2.75 2.75 5.75-5.75' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% 85% no-repeat;
+}
+
+/* No frame on the box itself; keyboard focus underlines its words instead. */
+.login-check:is(:focus, :focus-visible, :active) {
+    outline: none;
+    box-shadow: none;
+}
+
+label:has(> .login-check:focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}

@@ -31,7 +31,7 @@
             @endif
 
             @error('evaluation')
-                <div role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-status-critical/40 p-3 text-sm text-status-critical">
+                <div role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line-strong p-3 text-sm text-status-critical">
                     <span>{{ $message }}</span>
                     <x-ui.confirm-action :title="__($e.'reload_confirm')" confirm="reloadEvaluation" :confirm-label="__($e.'reload')" tone="neutral">
                         <x-button :loading="false" variant="ghost" size="sm">{{ __($e.'reload') }}</x-button>

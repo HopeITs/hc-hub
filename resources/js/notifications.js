@@ -87,7 +87,12 @@ const serviceWorker = 'serviceWorker' in navigator
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data?.type === 'hc-notification-open') {
-            navigateTo(event.data.url);
+            // The chat opens its own links in place, without leaving the page (chat.js).
+            const open = new CustomEvent('hc-notification-open', { detail: { url: event.data.url }, cancelable: true });
+
+            if (window.dispatchEvent(open)) {
+                navigateTo(event.data.url);
+            }
         }
     });
 }

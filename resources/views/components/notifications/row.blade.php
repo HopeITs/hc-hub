@@ -40,7 +40,7 @@
         <span @class([
             'absolute inset-0 flex items-center justify-center rounded-full transition-[opacity,transform] duration-200',
             $glyphTone,
-            'opacity-60 saturate-50' => ! $isUnread,
+            'opacity-60' => ! $isUnread,
             'group-hover/glyph:scale-90 group-hover/glyph:opacity-0 in-data-selecting:scale-90 in-data-selecting:opacity-0 group-has-[:checked]/glyph:opacity-0' => $selectable,
         ]) aria-hidden="true">
             @if ($senderPhoto !== null)

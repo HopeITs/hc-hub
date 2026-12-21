@@ -27,7 +27,7 @@
         from { opacity: 0.4; transform: translateX(-12px); }
     }
     @keyframes mreq-late-pulse {
-        0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent); }
+        0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ink-faint) 45%, transparent); }
         50% { box-shadow: 0 0 0 5px transparent; }
     }
     @keyframes mreq-blink {
