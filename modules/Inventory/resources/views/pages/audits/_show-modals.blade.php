@@ -48,6 +48,10 @@
             <x-ui.form-textarea wire:model="addNote" :label="__('inventory.audits.add.note')" :help="__('inventory.audits.add.note_help')" maxlength="500" data-test="add-note" />
         </div>
     @endif
+
+    <x-slot:actions>
+        <x-button type="submit" variant="primary" data-test="add-submit">{{ __('inventory.audits.add.submit') }}</x-button>
+    </x-slot:actions>
 </x-ui.modal>
 
 <x-ui.modal wire:model="showCloseModal" size="md" :title="__('inventory.audits.close.title')" :description="__('inventory.audits.close.description')" submit="closeAudit" close="dismissClose" data-test="close-modal">
@@ -73,4 +77,8 @@
             <p class="text-sm {{ $muted }}">{{ __('inventory.audits.close.effects') }}</p>
         </div>
     @endif
+
+    <x-slot:actions>
+        <x-button type="submit" variant="primary" data-test="close-submit">{{ __('inventory.audits.close.button') }}</x-button>
+    </x-slot:actions>
 </x-ui.modal>

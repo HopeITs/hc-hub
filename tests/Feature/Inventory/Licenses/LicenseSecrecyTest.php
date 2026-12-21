@@ -225,3 +225,16 @@ test('saving the edit modal with an empty key keeps the stored key, a new key re
     expect(License::query()->find($this->license->id)->license_key)->toBe('TEST-KEY-0009')
         ->and(Activity::query()->where('subject_id', $this->license->id)->where('event', 'inventory_license.key_replaced')->count())->toBe(1);
 });
+
+test('I19-m9: after a failed save the typed key is not in the component state', function () {
+    $page = Livewire::actingAs($this->officer)->test('inventory::licenses.index')
+        ->call('openCreate')
+        ->set('form.product', '')
+        ->set('form.license_key', 'TEST-KEY-0077')
+        ->set('form.city_id', (string) $this->home->id)
+        ->call('saveLicense')
+        ->assertHasErrors(['form.product'])
+        ->assertSet('form.license_key', '');
+
+    expect(json_encode($page->instance()->all()))->not->toContain('TEST-KEY-0077');
+});

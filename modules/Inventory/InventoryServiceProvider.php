@@ -17,6 +17,7 @@ use Modules\Inventory\Console\Commands\ImportAssets;
 use Modules\Inventory\Console\Commands\ImportLicenses;
 use Modules\Inventory\Console\Commands\ImportSims;
 use Modules\Inventory\Console\Commands\MigrateEmployeeItems;
+use Modules\Inventory\Console\InventorySchedule;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Audit;
 use Modules\Inventory\Models\Custody;
@@ -27,9 +28,18 @@ use Modules\Inventory\Models\SimPlan;
 use Modules\Inventory\Models\Transfer;
 use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\Desk\InventoryDestinations;
+use Modules\Inventory\Support\Desk\InventoryPanels;
+use Modules\Inventory\Support\Desk\InventoryQueues;
 use Modules\Inventory\Support\Hr\ChecklistEquipment;
 use Modules\Inventory\Support\Hr\EmployeeEquipmentTab;
+use Modules\Inventory\Support\Inbox\DisposalDecisionWorkItems;
+use Modules\Inventory\Support\Inbox\HandoverWorkItems;
+use Modules\Inventory\Support\Inbox\IncomingTransferWorkItems;
 use Modules\Inventory\Support\Inbox\InventorySubjectLinks;
+use Modules\Inventory\Support\Inbox\OpenAuditWorkItems;
+use Modules\Inventory\Support\Search\AssetSearchSource;
+use Modules\Inventory\Support\Search\SimLineSearchSource;
+use Modules\Inventory\Support\Timeline\CustodyTimelineSource;
 
 /**
  * The Inventory module: the organisation's devices and equipment, who holds
@@ -45,6 +55,7 @@ class InventoryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(AssetAccess::class);
+        $this->app->scoped(InventoryQueues::class);
         $this->app->bind(EquipmentRegister::class, ChecklistEquipment::class);
     }
 
@@ -103,16 +114,27 @@ class InventoryServiceProvider extends ServiceProvider
 
     /**
      * What the module offers the hub through the module registry: its sidebar
-     * pages (App\Support\Desk\Destinations) and where its records lead from
-     * a notification (App\Notifications\SubjectLinks).
+     * pages (App\Support\Desk\Destinations), its Desk panel, what waits on a
+     * person (the "Waiting on me" page), what Ask can find, an employee's
+     * timeline, and where its records lead from a notification
+     * (App\Notifications\SubjectLinks), and the alert scanners' schedule.
      */
     private function registerDesk(): void
     {
         $modules = $this->app->make(ModuleRegistry::class);
 
         $modules->addDestinations(InventoryDestinations::class);
+        $modules->addDeskPanels(InventoryPanels::class);
         $modules->addSubjectLinks(InventorySubjectLinks::class);
         $modules->addEmployeeTabs(EmployeeEquipmentTab::class);
+        $modules->addWorkItems(HandoverWorkItems::class);
+        $modules->addWorkItems(IncomingTransferWorkItems::class);
+        $modules->addWorkItems(DisposalDecisionWorkItems::class);
+        $modules->addWorkItems(OpenAuditWorkItems::class);
+        $modules->addSearch(AssetSearchSource::class);
+        $modules->addSearch(SimLineSearchSource::class);
+        $modules->addTimeline(CustodyTimelineSource::class);
+        $modules->addSchedule(InventorySchedule::class);
     }
 
     /**

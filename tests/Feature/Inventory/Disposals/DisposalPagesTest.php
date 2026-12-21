@@ -367,3 +367,18 @@ test('the asset page offers the request in its danger menu only when the asset c
         Livewire::actingAs($user)->test('inventory::assets.show', ['asset' => $asset->id])->assertDontSeeHtml('data-test="request-disposal"');
     }
 });
+
+test('I19-m5: a document is read back only by the viewers of the price or the requester', function () {
+    $disposal = disposalPageRow($this->asset, $this->requester);
+    app(DisposalFiles::class)->attach($disposal, $this->requester, validUpload('receipt.pdf'));
+    $file = $disposal->files()->sole();
+    $url = route('inventory.disposals.files.download', [$disposal->id, $file->id]);
+
+    $otherDisposer = disposalPageUser($this->home, ['inventory.view-city', 'inventory.dispose']);
+    $manager = disposalPageUser($this->home, ['inventory.view-city', 'inventory.dispose', 'inventory.manage']);
+
+    $this->actingAs($this->requester)->get($url)->assertOk();
+    $this->actingAs($manager)->get($url)->assertOk();
+    $this->actingAs($this->approver)->get($url)->assertOk();
+    $this->actingAs($otherDisposer)->get($url)->assertForbidden();
+});

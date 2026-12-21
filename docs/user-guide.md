@@ -12,11 +12,12 @@
 3. [Getting started](#3-getting-started)
 4. [Understanding the modules](#4-understanding-the-modules)
 5. [Typical workflows](#5-typical-workflows)
-6. [Roles and permissions](#6-roles-and-permissions)
-7. [Best practices](#7-best-practices)
-8. [Troubleshooting and support](#8-troubleshooting-and-support)
-9. [Frequently asked questions](#9-frequently-asked-questions)
-10. [Administrator review checklist](#10-administrator-review-checklist)
+6. [Inventory (IT equipment)](#6-inventory-it-equipment)
+7. [Roles and permissions](#7-roles-and-permissions)
+8. [Best practices](#8-best-practices)
+9. [Troubleshooting and support](#9-troubleshooting-and-support)
+10. [Frequently asked questions](#10-frequently-asked-questions)
+11. [Administrator review checklist](#11-administrator-review-checklist)
 
 ---
 
@@ -160,7 +161,7 @@ Using the same words everywhere keeps reports meaningful.
 1. In the sidebar, choose **Delivery → Projects**.
 2. Use the page's search box or filters to narrow the list.
 3. Select a project card to open it, then use its tabs.
-4. Cannot find it? See [Troubleshooting](#8-troubleshooting-and-support).
+4. Cannot find it? See [Troubleshooting](#9-troubleshooting-and-support).
 
 ### 5.2 Review progress
 
@@ -178,7 +179,7 @@ Using the same words everywhere keeps reports meaningful.
 3. Open the task to update progress, due date or notes. You can change the status of any task assigned to you. Editing other details needs the update permission, or being the person who created the task.
 4. Attach a file if it helps, then save.
 
-> **Note:** Staff in some departments only see tasks from their own department, their own tasks, and tasks on projects they answer for. See section 6.
+> **Note:** Staff in some departments only see tasks from their own department, their own tasks, and tasks on projects they answer for. See section 7.
 
 ### 5.4 Communicate an update
 
@@ -197,17 +198,131 @@ Using the same words everywhere keeps reports meaningful.
 
 Only people with project update or delete permission can do this. By default that is Managers, General Manager and Super Admin.
 
-## 6. Roles and permissions
+## 6. Inventory (IT equipment)
 
-### 6.1 Why it matters
+### 6.1 What it is for
+
+Inventory is the organization's register of IT equipment: laptops, monitors, routers, cameras, accessories, SIM lines and software licences. It answers four questions: **what do we own, where is it, who holds it, and what is its condition.** It replaces the old inventory spreadsheet. Every device has a permanent **tag** such as `ALP-LAP-0001` (city code, program code or `GEN`, and a number). The tag never changes, even when the device moves to another city.
+
+What you see depends on your role:
+
+| You are | You see |
+|---|---|
+| **Any staff member** | **My space → My equipment**: the devices handed to you. |
+| **IT officer** | The register of **your city**, with hand-over, take-back, transfers, stock-takes, disposal requests, SIM lines and licences. |
+| **IT manager** | The same, for **all cities**, plus the overview. |
+| **General Manager** | Everything, read-only, and the decision on disposal and sale requests. |
+| **HR** | The equipment of the employees in the HR officer's city, on the employee profile (if IT or an administrator gave that right). |
+
+A device is always in one status: **In use** (someone holds it), **In stock** (in the IT store), **Broken**, **Missing**, **Sold** or **Disposed**. Sold and Disposed are final.
+
+### 6.2 My equipment (everyone)
+
+1. Open **My space → My equipment**.
+2. **Waiting for your confirmation:** a device was handed to you. Check it against what you received, then select **Confirm receipt**. It moves to **In your custody**. Please confirm quickly: after 7 working days you and IT get a reminder, and after 14 working days IT is alerted.
+3. **Report a problem:** on a device you hold, select **Report a problem**, choose **Broken** or **Missing**, write what happened and select **Send report**. You stay responsible for the device until IT takes it back.
+4. **Returned** (a folded list) shows what you handed back.
+
+If the page says your account is not linked to an employee record, ask HR to link it.
+
+### 6.3 The register: search, filters, export
+
+**Inventory → Asset register** (IT and managers).
+
+- **Search** by tag, serial number, brand or model.
+- **Filters:** city, center, program, category group, category, status, holder type, **Unconfirmed hand-overs only**, and **Show retired** (sold and disposed devices are hidden by default).
+- Select a device to open it. Its tabs are **Details**, **Custody** (the full hand-over history), **Notes**, **Files** (photos; invoices are visible to managers only) and **Activity**.
+- **Export CSV** downloads what the filters show.
+- **Add asset** (IT): choose the category, brand, model, serial number (required for most categories) and condition, then the city, center and program. The tag is made when you save. The city cannot be changed afterwards: use a transfer. A serial number can exist only once.
+
+You only see your own city. If you cannot find a device you expect, it is probably in another city.
+
+### 6.4 Hand over and take back
+
+On a device's page, open the menu (the **…** button).
+
+- **Hand over:** choose who receives it (an employee of the same city, a center or a department), the condition and optional notes. Only a device **In stock** can be handed over. The holder is asked to confirm receipt in My equipment. A center or department custody is confirmed by IT with **Confirm receipt** on the Custody tab.
+- **Take back:** choose the condition when it comes back. If it comes back in **Poor** condition you can tick **Mark as broken**. The device returns to the IT store.
+- **Report a problem / Back in service / Mark as found:** change the status to Broken or Missing, or put a repaired or found device back in stock.
+
+### 6.5 Transfers between cities
+
+**Inventory → Transfers** (tabs **Incoming**, **Outgoing**, **Done**).
+
+1. **Send:** in the register tick the devices (all from one city), select **Add to transfer**, choose the destination city (and center) and add. This makes a **Draft**. Open it, remove what you do not want to send, then **Send**. The devices stay in their city until the other side confirms.
+2. **Receive:** the destination IT opens the transfer and, for each device that arrived, selects **Received**. The device then moves to the destination city and keeps its tag.
+3. **Close:** when the transfer is finished, **Close transfer**. Devices that did not arrive are marked **Missing** and stay in the city they left; you must write why. A draft that is no longer needed can be **cancelled**.
+4. A transfer that stays in transit for more than 14 days raises an alert.
+
+A device on a transfer cannot be handed over, returned or put on another transfer.
+
+### 6.6 Stock-takes
+
+**Inventory → Stock-take → Start audit.** Choose a city and, if you wish, one center. The checklist holds every device registered there and those held by its staff.
+
+1. Walk through the place. For each device select **Found**, **Missing** or **Damaged** (add a note if useful). Search by tag or serial number to jump to a device.
+2. A device you find that is not on the list: **Found, not on the list**. It is marked found and listed as a discrepancy; it is **not** moved.
+3. **Close audit.** If some items have no result, you can mark them as missing. Closing sets the date "last verified" on the found devices, marks missing ones **Missing** and damaged ones **Broken**. A closed audit cannot be changed. **Export CSV** gives the result.
+
+Only one audit can be open for the same place.
+
+### 6.7 Disposal and sale requests
+
+To take a device out of the register (broken beyond repair, sold, lost):
+
+1. IT opens the device, menu → **Request disposal or sale**, chooses **Sold**, **Disposed** or **Lost**, writes the reason and, for a sale, the price, currency and buyer. A document (receipt, minutes) can be attached.
+2. Nothing changes on the device until the request is decided.
+3. The **General Manager** opens **Inventory → Disposals**, reviews the request in tab **Pending** and selects **Approve** or **Reject**. A rejection needs a reason. The person who made a request can never decide it. By default only the General Manager approves.
+4. On approval the device becomes **Sold** or **Disposed**. This is final. The requester is told of the decision.
+
+### 6.8 SIM lines and licences
+
+- **SIM lines** (IT): the organization's mobile lines with operator (found from the number), plan, holder, credit limit and balance. **Plans** manages the plan list. A line is cancelled, never deleted.
+- **Licences** (IT): software licences with product, type, expiry date, user, device and whether it is still needed. The **key** is hidden: select **Show key** to read it. Each reveal is logged. Keys are never in exports or search. Filter the **Expiry** to see licences ending within 30 days. IT is alerted at 30 and 7 days before expiry.
+- No device, e-mail or recorder **passwords** are kept in the hub. Use the password manager.
+
+### 6.9 Overview and alerts
+
+**Inventory** (the first page, for IT and managers) shows the number of devices by status, by city and by category group, and a list **Waiting for action** (hand-overs not confirmed, transfers on the way, disposal requests, licences ending, suspended SIM lines). Each line opens the matching list. Your city only, unless you hold the all-cities right.
+
+Alerts reach you through the usual **Notifications**: a hand-over not confirmed after 7 working days (reminder to the holder, escalation to IT), a stuck transfer, a licence about to expire, a disposal request waiting for you. Alerts follow your notification settings.
+
+The global search (top bar, **Find, add or ask anything**) finds a device by tag or serial number and a SIM line by number.
+
+### 6.10 Links with HR
+
+- **Onboarding:** HR lists the equipment a new colleague receives and who delivers it (employee profile → **Edit** → **Equipment**). The deliverer opens **Equipment → Pending deliveries**, selects **Pick device** (devices in stock in the employee's city), then **Mark as delivered**. The device is handed over in the register at the same moment and the employee confirms it in My equipment.
+- **Employee profile → Asset custody tab:** what the person holds and what they returned. IT-side details such as prices are never shown there.
+- **Print the custody form:** from that tab, a one-page "Handover / clearance form" with the devices held and returned and two signature lines (employee and custody officer).
+- **Offboarding:** in the exit journey, the step **Equipment returned** is not done while a device is still registered in the person's name. IT takes it back in the register; the step then turns done. Only someone with the inventory right can take a device back.
+
+### 6.11 Frequently asked questions
+
+**Why can I not see the Asset register?** It is for IT and managers. Everyone sees My equipment.
+
+**I do not see a device that exists.** You see your own city. Ask IT of that city, or the IT manager.
+
+**Can I change a device's city?** Not by editing. Use a transfer.
+
+**Can I delete a device?** No. A device leaves the register through an approved disposal or sale. A SIM line is cancelled; a licence expires.
+
+**A device I received is wrong or damaged.** Do not confirm it. Tell IT, or confirm and use **Report a problem**.
+
+**Is my device price visible to others?** No. Prices are for IT managers only.
+
+**Where are passwords kept?** Not in the hub. Use the password manager.
+
+## 7. Roles and permissions
+
+### 7.1 Why it matters
 
 Permissions decide who can view, create, change, or delete each type of record. They protect sensitive financial and donor information and prevent accidental changes.
 
-### 6.2 Least privilege
+### 7.2 Least privilege
 
 Each person should hold the role they need for their work, and no more. A role can be changed whenever responsibilities change.
 
-### 6.3 Roles in HC Tracking
+### 7.3 Roles in HC Tracking
 
 The site starts with **nine roles**: Team Member, Media Team, Public Relations, Public Relations Manager, MEAL, Financial, Managers, General Manager and Super Admin. **Every role can view every module** (a deliberate decision), except the Activity log. The difference is what each can *add, change or delete*. New accounts start as **Team Member**, and most people currently hold that role.
 
@@ -241,13 +356,13 @@ The site starts with **nine roles**: Team Member, Media Team, Public Relations, 
 
 > **⚠ Confirm:** The matrix shows the *starting* settings. Administrators can change them, so check it against the **Roles & permissions** tab on the live site before sharing. Also confirm how people are given roles other than Team Member, and whether a person can hold more than one.
 
-### 6.4 If access is missing or too broad
+### 7.4 If access is missing or too broad
 
 - **Missing:** if a page shows **"This area is outside your role"** (error 403), or a menu item is missing, ask your manager to contact an administrator and explain what you are trying to do.
 - **Too broad:** if you can see or change something that seems beyond your role, report it rather than ignoring it.
 - Never share your password or sign-in codes.
 
-## 7. Best practices
+## 8. Best practices
 
 | Practice | In HC Tracking |
 |---|---|
@@ -261,7 +376,7 @@ The site starts with **nine roles**: Team Member, Media Team, Public Relations, 
 | **Protect your account** | Use your own login, keep recovery codes safe, and trust only your own devices. |
 | **Use notifications well** | HC Tracking sends reminders before due dates, alerts for overdue or stalled work, and a daily brief and weekly digest. Use **Notification settings** to mute modules you do not need, but note that anything assigned to you still reaches you. |
 
-## 8. Troubleshooting and support
+## 9. Troubleshooting and support
 
 | Problem | What to try |
 |---|---|
@@ -271,7 +386,7 @@ The site starts with **nine roles**: Team Member, Media Team, Public Relations, 
 | **"This area is outside your role" (403)** | You do not have permission for that page. Ask an administrator to review your role. |
 | **"This record isn't on the map" (404)** | The link is wrong, or the record was moved or removed. Go back to the Dashboard and search again. |
 | **I cannot edit something** | You have view access only. Ask a manager or administrator. |
-| **I cannot see a task I expect** | Tasks are limited by department. See section 6.3. |
+| **I cannot see a task I expect** | Tasks are limited by department. See section 7.3. |
 | **Too many requests message** | The site limits very fast repeated actions. Wait a minute and retry. |
 | **Text is in the wrong language** | Use the EN / AR switch. |
 | **Page looks out of date** | Refresh the page. |
@@ -280,7 +395,7 @@ The site starts with **nine roles**: Team Member, Media Team, Public Relations, 
 
 When you ask for help, say what you were doing, which page you were on, and any message you saw. **Never include your password or sign-in code.**
 
-## 9. Frequently asked questions
+## 10. Frequently asked questions
 
 **Do I need a separate password for HC Tracking?** No. Sign in with your HR email and password.
 
@@ -302,7 +417,7 @@ When you ask for help, say what you were doing, which page you were on, and any 
 
 **Who do I ask about a role change?** *(⚠ Confirm the named person or team.)*
 
-## 10. Administrator review checklist
+## 11. Administrator review checklist
 
 Before distributing this guide, verify each item.
 
@@ -311,11 +426,11 @@ Before distributing this guide, verify each item.
 | 1 | Website address and whether it is reachable off-site or only on the office network | ☐ |
 | 2 | Purpose sentence in section 1 | ☐ |
 | 3 | Menu and page names match the live site in both English and Arabic | ☐ |
-| 4 | Roles in the live **Roles & permissions** tab match the matrix in section 6.3 | ☐ |
+| 4 | Roles in the live **Roles & permissions** tab match the matrix in section 7.3 | ☐ |
 | 5 | How roles are assigned, and who is allowed to assign them | ☐ |
 | 6 | Sign-in wording, HR password reset process, and who resets HR passwords | ☐ |
 | 7 | Two-step sign-in policy: whether any role should be required to use it | ☐ |
-| 8 | Support contact, hours and response time (section 8) | ☐ |
+| 8 | Support contact, hours and response time (section 9) | ☐ |
 | 9 | Notification rules in force (working days, reminder timings, digests) and what users may change | ☐ |
 | 10 | File upload limits and permitted types | ☐ |
 | 11 | Data-handling policy for donor, funding, staff and beneficiary data, and retention periods | ☐ |

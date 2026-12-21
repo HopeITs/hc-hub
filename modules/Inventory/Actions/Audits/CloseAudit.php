@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Modules\Core\Models\User;
 use Modules\Inventory\Actions\Assets\ReportAssetCondition;
 use Modules\Inventory\Enums\AssetStatus;
 use Modules\Inventory\Enums\AuditResult;
@@ -16,6 +17,7 @@ use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Audit;
 use Modules\Inventory\Models\AuditItem;
+use Modules\Inventory\Support\AssetAccess;
 use Modules\Inventory\Support\AuditSummary;
 
 /**
@@ -30,7 +32,8 @@ use Modules\Inventory\Support\AuditSummary;
  * called: its gate needs `inventory.assign`, which an auditor may lack, and
  * the audit's own `inventory.audit` ability already covers this write. An
  * asset whose status no longer allows the change (disposed meanwhile) or that
- * was deleted is skipped and counted (Audit::$closeOutcome, and the `closed`
+ * was deleted, one outside the cities the closer may audit, or one that is
+ * in transit at close is skipped and counted (Audit::$closeOutcome, and the `closed`
  * activity). Locks: the audit row, then the asset rows in ascending id.
  * Logs one `inventory_audit.closed` activity with the counts.
  */
@@ -97,17 +100,24 @@ final class CloseAudit
     private function apply(Audit $audit, int $actor, CarbonInterface $now): array
     {
         $applied = $verified = $skipped = 0;
+        /** @var User $user */
+        $user = Auth::user();
+        $cityIds = app(AssetAccess::class)->cityIds($user, 'inventory.audit');
 
         $items = AuditItem::query()->where('audit_id', $audit->id)->orderBy('asset_id')->get(['asset_id', 'result', 'note']);
 
         foreach ($items->chunk(self::LockChunk) as $chunk) {
             $assets = Asset::query()->whereIn('id', $chunk->pluck('asset_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $verifiedIds = [];
+            $inTransit = Asset::query()->whereIn('id', $chunk->pluck('asset_id'))->whereHas('inTransitItem')->pluck('id')->flip();
 
             foreach ($chunk as $item) {
                 $asset = $assets->get($item->asset_id);
 
-                if ($asset === null) {
+                // Gone, outside the cities the closer may audit, or on its way to another city: left alone.
+                if ($asset === null
+                    || ($cityIds !== null && ! in_array((int) $asset->city_id, $cityIds, true))
+                    || $inTransit->has($asset->id)) {
                     $skipped++;
 
                     continue;

@@ -219,14 +219,15 @@ test('the print button is there, and only the employee gets the link to My equip
         ->assertSeeHtml('href="'.route('inventory.mine').'"');
 });
 
-test('the custody form opens for the employee and a scoped viewer, and is refused to anyone else', function () {
+test('the custody form opens for the employee and a scoped viewer, and is a 404 for anyone else', function () {
     $url = route('inventory.employees.custody-form', $this->employee->id);
 
     $this->actingAs($this->self)->get($url)->assertOk();
     $this->actingAs($this->scoped)->get($url)->assertOk();
     $this->actingAs($this->all)->get($url)->assertOk();
-    $this->actingAs($this->foreign)->get($url)->assertForbidden();
-    $this->actingAs($this->nobody)->get($url)->assertForbidden();
+    // I19-m11: out of scope answers like an unknown id, so ids are not revealed.
+    $this->actingAs($this->foreign)->get($url)->assertNotFound();
+    $this->actingAs($this->nobody)->get($url)->assertNotFound();
     $this->actingAs($this->scoped)->get(route('inventory.employees.custody-form', 999_999_999))->assertNotFound();
 });
 

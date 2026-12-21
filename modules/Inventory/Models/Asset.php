@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\Center;
 use Modules\Core\Models\City;
@@ -222,6 +223,13 @@ class Asset extends Model implements TracksActivity
             ->first(['id', 'asset_tag']);
 
         if ($existing !== null) {
+            $actor = Auth::user();
+
+            // The tag (and the link to the asset) go only to someone who may see that asset.
+            if (! $actor instanceof User || ! static::query()->visibleTo($actor)->whereKey($existing->id)->exists()) {
+                throw InvalidAssetState::duplicateSerialHidden();
+            }
+
             throw InvalidAssetState::duplicateSerial($existing->id, $existing->asset_tag);
         }
     }

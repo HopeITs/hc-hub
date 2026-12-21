@@ -246,7 +246,7 @@ test('the duplicate serial error links to the other asset only when the user can
     $page->set('form.serial_number', 'DUP-2')
         ->call('save')
         ->assertHasErrors(['form.serial_number'])
-        ->assertSet('duplicateAssetId', $hidden->id)
+        ->assertSet('duplicateAssetId', null)
         ->assertDontSeeHtml('data-test="duplicate-serial-link"')
         ->assertDontSeeHtml(route('inventory.assets.show', $hidden->id));
 });

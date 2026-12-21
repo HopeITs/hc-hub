@@ -18,6 +18,7 @@ use Modules\Inventory\Exceptions\InvalidAssetState;
 use Modules\Inventory\Models\Asset;
 use Modules\Inventory\Models\Custody;
 use Modules\Inventory\Support\CustodyOptions;
+use Modules\Inventory\Support\Desk\InventoryQueues;
 
 /*
  * "My equipment" (I08): what the organization handed to the signed-in
@@ -73,7 +74,10 @@ new #[Layout('layouts::desk'), Title('inventory.mine.title')] class extends Comp
     #[Computed]
     public function pending(): Collection
     {
-        return $this->held->filter(fn (Asset $asset): bool => $asset->openCustody !== null && ! $asset->openCustody->isAcknowledged())->values();
+        // The definition of "waiting for confirmation" is shared with the Desk and "Waiting on me" (InventoryQueues).
+        $waiting = app(InventoryQueues::class)->handoverQuery(Auth::user())->pluck('inventory_custodies.asset_id')->map(fn (mixed $id): int => (int) $id)->all();
+
+        return $this->held->filter(fn (Asset $asset): bool => in_array($asset->id, $waiting, true))->values();
     }
 
     /**

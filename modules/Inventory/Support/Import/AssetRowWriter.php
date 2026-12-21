@@ -222,7 +222,7 @@ final class AssetRowWriter
 
         if ($withHolder && $row->holderType !== null) {
             $this->stage = 'assign';
-            $this->assignAsset->handle($asset, $row->holderType, $row->holderId, $row->condition, handedAt: $row->handedAt);
+            $this->assignAsset->handle($asset, $row->holderType, $row->holderId, $row->condition, handedAt: $row->handedAt, confirmed: true);
             $status = AssetStatus::InUse;
         }
 

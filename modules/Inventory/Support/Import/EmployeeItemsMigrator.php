@@ -256,7 +256,7 @@ final class EmployeeItemsMigrator
 
     private function assign(Asset $asset, Employee $employee, EmployeeItem $item): void
     {
-        $this->assignAsset->handle($asset, HolderType::Employee, $employee->id, $asset->condition, handedAt: $item->created_at);
+        $this->assignAsset->handle($asset, HolderType::Employee, $employee->id, $asset->condition, handedAt: $item->created_at, confirmed: true);
     }
 
     private function countCustody(AssetImportTally $c): void

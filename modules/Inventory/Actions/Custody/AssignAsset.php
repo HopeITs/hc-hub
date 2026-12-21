@@ -34,6 +34,9 @@ use Modules\Inventory\Models\Custody;
  * (§6.5). `$checklistId` is stored as given (HR checklists, I09).
  * `$handedAt` is the hand-over moment when it happened before now (the
  * legacy import, I10); by default it is now.
+ * `$confirmed` (the imports only) marks the custody acknowledged at this
+ * moment, as AcknowledgeCustody would, so the unacknowledged-hand-over alert
+ * never fires for it (I19-M2).
  */
 final class AssignAsset
 {
@@ -43,14 +46,14 @@ final class AssignAsset
      * @throws InvalidAssetState
      */
     public function handle(Asset $asset, HolderType $type, ?int $holderId, AssetCondition $conditionOut,
-        ?string $notes = null, ?int $checklistId = null, ?CarbonInterface $handedAt = null): Custody
+        ?string $notes = null, ?int $checklistId = null, ?CarbonInterface $handedAt = null, bool $confirmed = false): Custody
     {
         Gate::authorize('assign', $asset);
 
         /** @var User $actor */
         $actor = Auth::user();
 
-        return DB::transaction(function () use ($asset, $type, $holderId, $conditionOut, $notes, $checklistId, $handedAt, $actor): Custody {
+        return DB::transaction(function () use ($asset, $type, $holderId, $conditionOut, $notes, $checklistId, $handedAt, $confirmed, $actor): Custody {
             $locked = Asset::query()->lockForUpdate()->findOrFail($asset->id);
 
             if ($locked->isInTransit()) {
@@ -75,6 +78,9 @@ final class AssignAsset
                 'notes' => self::cleanNote($notes),
                 'checklist_id' => $checklistId,
                 'open_marker' => Custody::OPEN,
+                // The import records what is already in people's hands: confirmed at the import run (I19-M2).
+                'acknowledged_at' => $confirmed ? now() : null,
+                'acknowledged_by' => $confirmed ? $actor->id : null,
             ]);
 
             $locked->fill([

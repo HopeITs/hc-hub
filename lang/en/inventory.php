@@ -9,6 +9,19 @@ return [
         'heading' => 'No devices registered yet',
         'body' => 'Devices and equipment will appear here once they are registered.',
     ],
+    'overview' => [
+        'total' => 'Total',
+        'cities' => ['title' => 'By city'],
+        'groups' => ['title' => 'By category group'],
+        'queues' => [
+            'title' => 'Waiting for action',
+            'handovers' => 'Hand-overs waiting for confirmation',
+            'transfers' => 'Transfers on the way to you',
+            'disposals' => 'Disposal requests pending',
+            'licenses' => 'Licences ending within :days days',
+            'sims' => 'SIM lines suspended',
+        ],
+    ],
     'assets' => [
         'nav' => 'Asset register',
         'title' => 'Asset register',
@@ -40,6 +53,7 @@ return [
             'all_holder_types' => 'All holder types',
             'category_group' => 'Category group',
             'holder_type' => 'Holder type',
+            'unconfirmed' => 'Unconfirmed hand-overs only',
             'show_retired' => 'Show retired',
         ],
         'empty' => [
@@ -656,6 +670,7 @@ return [
         ],
         'add' => [
             'button' => 'Found, not on the list',
+            'submit' => 'Add to the list',
             'title' => 'Found, but not on the list',
             'description' => 'Add an asset registered elsewhere. It is marked found and listed as a discrepancy; it is not moved.',
             'search' => 'Find the asset',
@@ -897,6 +912,7 @@ return [
         'city_without_code' => 'This city has no usable code for an asset tag.',
         'tag_too_long' => 'The asset tag would be longer than 32 characters. Shorten the city or program code.',
         'duplicate_serial' => 'Another asset already has this serial number (:tag).',
+        'duplicate_serial_hidden' => 'Another asset already has this serial number.',
         'center_outside_city' => 'This center is not in the chosen city.',
         'not_assignable' => 'Only an asset in stock can be handed over.',
         'in_transit' => 'This asset is on its way to another city. Wait until it is received.',
@@ -913,6 +929,7 @@ return [
         'transfer_asset_handed_over' => 'The asset :tag is handed over to someone. Take it back first.',
         'transfer_asset_on_transfer' => 'The asset :tag is already on another transfer.',
         'transfer_asset_not_sendable' => 'The asset :tag can no longer be sent: it is not in stock in the source city. Remove it from the draft.',
+        'transfer_asset_changed' => 'The asset :tag changed while it was on its way: it is no longer in stock. Review it before receiving it.',
         'transfer_destination_unknown' => 'The destination city does not exist.',
         'transfer_center_inactive' => 'The destination center is no longer active.',
         'transfer_same_place' => 'The destination must differ from the place the transfer leaves from.',
@@ -941,5 +958,50 @@ return [
         'disposal_not_deletable' => 'A disposal request is never deleted.',
         'checklist_device_unavailable' => 'This device cannot be handed over for this line. Pick another one.',
         'take_back_needs_inventory_right' => 'Only someone with the inventory right can take this device back. Ask IT to take it back first.',
+    ],
+    'hub' => [
+        'sources' => [
+            'handovers' => 'Equipment to confirm',
+            'transfers' => 'Incoming transfers',
+            'disposals' => 'Disposals to decide',
+            'audits' => 'Open audits',
+        ],
+        'handover' => [
+            'context' => 'Confirm you received it: :device',
+        ],
+        'transfer' => [
+            'context' => '{0}From :city · no assets|{1}From :city · 1 asset|[2,*]From :city · :count assets',
+        ],
+        'disposal' => [
+            'context' => ':type request waiting for your decision',
+        ],
+        'audit' => [
+            'title' => 'Audit of :place',
+        ],
+        'search' => [
+            'assets' => 'Assets',
+            'sims' => 'SIM lines',
+        ],
+        'timeline' => [
+            'source' => 'Asset custody',
+            'received' => 'Received an asset',
+            'returned' => 'Returned an asset',
+        ],
+        'panel' => [
+            'title' => 'Inventory',
+            'tagline' => 'Assets and what needs you',
+            'description' => 'The register by status in your scope and the transfers, disposals and audits waiting on you, or a short summary of the equipment you hold.',
+            'locked' => 'You do not have access to Inventory.',
+            'queues' => [
+                'transfers' => 'Incoming transfers',
+                'disposals' => 'Disposals to decide',
+                'audits' => 'Open audits',
+            ],
+            'mine' => [
+                'held' => 'In your custody',
+                'pending' => 'Waiting for your confirmation',
+                'open' => 'Open My equipment',
+            ],
+        ],
     ],
 ];

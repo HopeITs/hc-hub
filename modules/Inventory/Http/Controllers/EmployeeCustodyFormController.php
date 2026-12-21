@@ -21,10 +21,9 @@ final class EmployeeCustodyFormController extends Controller
     public function __invoke(EmployeeEquipment $equipment, int $employee): View
     {
         $viewer = Auth::user();
-        $allowed = $viewer !== null && $equipment->canView($viewer, $employee);
 
-        abort_if(! $allowed && ! Employee::query()->whereKey($employee)->exists(), 404);
-        abort_unless($allowed, 403);
+        // Unknown and out of scope answer alike, so the page does not tell which employee ids exist.
+        abort_unless($viewer !== null && $equipment->canView($viewer, $employee), 404);
 
         $record = Employee::query()->with('city')->findOrFail($employee);
 

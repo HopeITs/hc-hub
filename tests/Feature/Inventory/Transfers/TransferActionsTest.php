@@ -656,3 +656,18 @@ test('visibleTo shows a user the transfers that leave or arrive in their cities'
         ->and(Transfer::query()->visibleTo($viewAll)->count())->toBe(2)
         ->and(Transfer::query()->visibleTo($nothing)->count())->toBe(0);
 });
+
+test('I19-m3: receiving refuses an asset that is no longer in stock and moves nothing', function () {
+    $this->actingAs($this->sender);
+    $transfer = app(CreateTransfer::class)->handle($this->data, $this->ids);
+    app(SendTransfer::class)->handle($transfer);
+    $asset = $this->assets[0];
+
+    Activity::withoutRecording(fn () => Asset::query()->whereKey($asset->id)->update(['status' => AssetStatus::Missing->value]));
+
+    $this->actingAs($this->receiver);
+
+    expect(fn () => app(ReceiveTransferItem::class)->handle($transfer, $asset->id))->toThrow(InvalidAssetState::class)
+        ->and($asset->fresh()->city_id)->toBe($this->source->id)
+        ->and($transfer->items()->where('asset_id', $asset->id)->first()->isReceived())->toBeFalse();
+});

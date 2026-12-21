@@ -278,32 +278,40 @@ new #[Layout('layouts::desk'), Title('inventory.licenses.title')] class extends 
 
         $kind = $this->form['holder_kind'] ?? 'none';
 
-        $this->validate([
-            'form.product' => ['required', 'string', 'max:100'],
-            'form.type' => ['nullable', 'string', 'max:50'],
-            'form.license_key' => [Rule::requiredIf($license === null), 'nullable', 'string', 'max:2000'],
-            'form.expires_at' => ['nullable', 'date'],
-            'form.city_id' => [Rule::requiredIf($this->cityRequired), 'nullable', 'integer', Rule::exists(City::class, 'id')],
-            'form.program_id' => ['nullable', 'integer', Rule::exists(Program::class, 'id')],
-            'form.asset_id' => ['nullable', 'integer', Rule::exists(Asset::class, 'id')],
-            'form.holder_kind' => ['required', Rule::in(self::HOLDER_KINDS)],
-            'form.employee_id' => [Rule::requiredIf($kind === 'employee'), Rule::prohibitedIf($kind !== 'employee'), 'nullable', 'integer', Rule::exists(Employee::class, 'id')],
-            'form.holder_label' => [Rule::requiredIf($kind === 'label'), Rule::prohibitedIf($kind !== 'label'), 'nullable', 'string', 'max:150'],
-            'form.is_needed' => ['boolean'],
-            'form.notes' => ['nullable', 'string', 'max:5000'],
-        ], [
-            'form.license_key.required' => __('inventory.licenses.errors.key_missing'),
-            'form.license_key.max' => __('inventory.licenses.errors.key_missing'),
-            'form.city_id.required' => __('inventory.licenses.form.validation.city_required'),
-            'form.employee_id.required' => __('inventory.licenses.form.validation.employee_required'),
-            'form.employee_id.prohibited' => __('inventory.licenses.errors.holder_both'),
-            'form.holder_label.required' => __('inventory.licenses.form.validation.label_required'),
-            'form.holder_label.prohibited' => __('inventory.licenses.errors.holder_both'),
-        ]);
+        try {
+            $this->validate([
+                'form.product' => ['required', 'string', 'max:100'],
+                'form.type' => ['nullable', 'string', 'max:50'],
+                'form.license_key' => [Rule::requiredIf($license === null), 'nullable', 'string', 'max:2000'],
+                'form.expires_at' => ['nullable', 'date'],
+                'form.city_id' => [Rule::requiredIf($this->cityRequired), 'nullable', 'integer', Rule::exists(City::class, 'id')],
+                'form.program_id' => ['nullable', 'integer', Rule::exists(Program::class, 'id')],
+                'form.asset_id' => ['nullable', 'integer', Rule::exists(Asset::class, 'id')],
+                'form.holder_kind' => ['required', Rule::in(self::HOLDER_KINDS)],
+                'form.employee_id' => [Rule::requiredIf($kind === 'employee'), Rule::prohibitedIf($kind !== 'employee'), 'nullable', 'integer', Rule::exists(Employee::class, 'id')],
+                'form.holder_label' => [Rule::requiredIf($kind === 'label'), Rule::prohibitedIf($kind !== 'label'), 'nullable', 'string', 'max:150'],
+                'form.is_needed' => ['boolean'],
+                'form.notes' => ['nullable', 'string', 'max:5000'],
+            ], [
+                'form.license_key.required' => __('inventory.licenses.errors.key_missing'),
+                'form.license_key.max' => __('inventory.licenses.errors.key_missing'),
+                'form.city_id.required' => __('inventory.licenses.form.validation.city_required'),
+                'form.employee_id.required' => __('inventory.licenses.form.validation.employee_required'),
+                'form.employee_id.prohibited' => __('inventory.licenses.errors.holder_both'),
+                'form.holder_label.required' => __('inventory.licenses.form.validation.label_required'),
+                'form.holder_label.prohibited' => __('inventory.licenses.errors.holder_both'),
+            ]);
+        } catch (ValidationException $invalid) {
+            // A rejected key must not stay in the public component state: it is typed again.
+            $this->form['license_key'] = '';
+
+            throw $invalid;
+        }
 
         try {
             app(SaveLicense::class)->handle($user, $this->form, $license);
         } catch (InvalidLicenseData $refused) {
+            $this->form['license_key'] = '';
             $this->addError('form.'.($refused->field === 'holder' ? 'holder_kind' : $refused->field), $refused->getMessage());
 
             return;

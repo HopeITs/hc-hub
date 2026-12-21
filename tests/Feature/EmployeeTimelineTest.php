@@ -132,5 +132,5 @@ test('the migration fills employee_id from what each row already says, and rolls
 test('every registered source reads a lasting table, not the activity log, except the log\'s own', function () {
     $keys = array_map(fn (TimelineSource $source): string => $source->key(), app(ModuleRegistry::class)->timelineSources());
 
-    expect($keys)->toEqualCanonicalizing(['activity', 'contracts', 'equipment', 'journeys', 'projects']);
+    expect($keys)->toEqualCanonicalizing(['activity', 'asset-custody', 'contracts', 'equipment', 'journeys', 'projects']);
 });

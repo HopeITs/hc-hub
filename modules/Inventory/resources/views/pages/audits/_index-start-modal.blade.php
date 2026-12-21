@@ -41,4 +41,8 @@
             </x-ui.form-select>
         </div>
     @endif
+
+    <x-slot:actions>
+        <x-button type="submit" variant="primary" data-test="start-submit">{{ __('inventory.audits.start.button') }}</x-button>
+    </x-slot:actions>
 </x-ui.modal>
