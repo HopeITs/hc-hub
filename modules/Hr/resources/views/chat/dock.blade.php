@@ -25,6 +25,10 @@
 
     @include('hr::chat.partials.chat-options')
 
+    {{-- A veil under the bar (.hc-chat-veil, desk-shell.css): cards scrolling
+         behind the chats blur and fade out instead of clashing with them. --}}
+    <div class="hc-chat-veil" aria-hidden="true" data-testid="chat-veil"></div>
+
     {{-- The bar, in reading order: launcher, newest tab ... oldest. It
          starts where the page content starts (sidebar + the content's 2rem
          padding, layouts/app) and rests on the footer's top line while the

@@ -34,6 +34,27 @@ class ChatDockTest extends ChatTestCase
             ->assertSee('data-testid="chat-header-button"', false);
     }
 
+    public function test_a_blurred_veil_under_the_chats_keeps_cards_from_clashing_with_them(): void
+    {
+        config(['chat.enabled' => true]);
+
+        $this->actingAs($this->person())
+            ->get(route('dashboard'))
+            ->assertSee('class="hc-chat-veil" aria-hidden="true"', false);
+
+        $css = file_get_contents(resource_path('css/desk-shell.css'));
+        preg_match('/\.hc-chat-veil \{(.*?)\n    \}/s', $css, $veil);
+
+        expect($veil[1] ?? '')->toContain('pointer-events: none')
+            ->toContain('backdrop-filter: blur(')
+            ->toContain('linear-gradient(to top, color-mix(in srgb, var(--ground)')
+            ->toContain('mask-image: linear-gradient(to top')
+            ->toContain('inset-inline: var(--content-start) calc(var(--content-start) - var(--side-w));')
+            ->toContain('height: 9rem')
+            ->toContain('bottom: var(--chat-dock-lift, 0px)')
+            ->not->toContain('primary');
+    }
+
     public function test_the_dock_starts_on_the_page_contents_start_line(): void
     {
         config(['chat.enabled' => true]);

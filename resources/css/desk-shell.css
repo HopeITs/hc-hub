@@ -25,6 +25,20 @@
     }
 
     html.dk-nav-open { --side-w: var(--side-open); }
+
+    /* Under the chat bar (chat/dock.blade.php): the page behind it blurs and fades in from
+       the top, so cards scrolling under the chats never clash with them. It spans the content
+       column only (the cards' own start and end lines), never the gutter by the sidebar. The ground's own
+       colour, never a red tint; clicks pass through. Desktop only, like the bar. */
+    .hc-chat-veil {
+        position: fixed; z-index: 44; pointer-events: none;
+        inset-inline: var(--content-start) calc(var(--content-start) - var(--side-w)); bottom: var(--chat-dock-lift, 0px); height: 9rem;
+        background: linear-gradient(to top, color-mix(in srgb, var(--ground) 70%, transparent), transparent);
+        backdrop-filter: blur(10px);
+        mask-image: linear-gradient(to top, black 45%, transparent);
+        transition: inset-inline var(--sidebar-duration) var(--ease-sidebar);
+    }
+    @media (max-width: 767px) { .hc-chat-veil { display: none; } }
     /* Closing: the column narrows first with its labels still in place (clipped), then side-nav.js drops dk-nav-open and the rail takes over. */
     html.dk-nav-open.dk-nav-closing { --side-w: var(--side-rail); }
 
