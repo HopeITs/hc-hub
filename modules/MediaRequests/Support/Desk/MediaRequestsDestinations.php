@@ -22,7 +22,7 @@ use Modules\MediaRequests\Support\MediaLists;
 final class MediaRequestsDestinations implements DestinationSource
 {
     /**
-     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, under: string|null}>
      */
     public function pages(): array
     {
@@ -45,7 +45,7 @@ final class MediaRequestsDestinations implements DestinationSource
             [$route, $label, $icon, $hero, $group, $allows] = $page;
 
             if (Route::has($route)) {
-                $offered[] = ['route' => $route, 'label' => $label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'bindsAdministrators' => false, 'under' => $page['under'] ?? null];
+                $offered[] = ['route' => $route, 'label' => $label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'under' => $page['under'] ?? null];
             }
         }
 

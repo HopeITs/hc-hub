@@ -38,12 +38,12 @@ test('a panel the viewer may not see cannot be added, and an unknown route is ne
     expect($user->refresh()->page_panels)->toBeNull();
 });
 
-test('a Super Admin may place every panel and open every page, role-tied ones included', function () {
+test('a Super Admin may place every panel, but is offered a role-tied page only when it is theirs', function () {
     $admin = User::factory()->role('Super Admin')->create();
 
     expect(app(Panels::class)->lockedFor($admin))->toBe([])
         ->and(array_keys(app(Panels::class)->availableTo($admin)))->toContain('validate', 'myteam', 'reviews', 'templates')
-        ->and(array_column(app(Destinations::class)->for($admin), 'route'))->toContain('reviews.index');
+        ->and(array_column(app(Destinations::class)->for($admin), 'route'))->not->toContain('reviews.index');
 });
 
 test('a panel pages its rows, fits the page to the card when measured, and its filter popup waits for Done', function () {

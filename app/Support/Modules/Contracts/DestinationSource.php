@@ -17,10 +17,11 @@ interface DestinationSource
     /**
      * The module's pages in display order: route, label (translation key),
      * Desk icon, sidebar hero icon, sidebar group (one of
-     * Destinations::Groups), the rule that opens it, whether that rule binds
-     * administrators too, and the sidebar link it folds under, if any.
+     * Destinations::Groups), the rule that opens it (administrators
+     * included: nobody is offered a page its rule refuses), and the sidebar
+     * link it folds under, if any.
      *
-     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, under: string|null}>
      */
     public function pages(): array;
 }
