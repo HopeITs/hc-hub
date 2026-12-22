@@ -18,7 +18,6 @@ final class SampleDestinations implements DestinationSource
             'hero' => 'nav-layout-dashboard',
             'group' => 'workspace',
             'allows' => fn (User $user): bool => $user->can(SampleServiceProvider::Ability),
-            'bindsAdministrators' => false,
             'under' => null,
         ]];
     }

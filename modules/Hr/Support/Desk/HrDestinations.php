@@ -43,7 +43,7 @@ use Modules\Hr\Support\Reports\StaffAnalyticsAccess;
 final class HrDestinations implements DestinationSource
 {
     /**
-     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, under: string|null}>
      */
     public function pages(): array
     {
@@ -74,7 +74,7 @@ final class HrDestinations implements DestinationSource
             ['hr.reports.profile-completeness', 'reports_profile_completeness', 'chart', 'nav-chart-line', 'people', fn (User $user): bool => ReportCatalog::allows('profile-completeness', $user), 'under' => 'system-reports.index'],
 
             ['hr.recruitment.requests.index', 'recruitment_requests', 'file', 'nav-file-plus', 'recruitment', $can('recruitment-requests.view')],
-            ['hr.recruitment.approvals.pending', 'recruitment_approvals', 'check', 'nav-list-checks', 'recruitment', fn (User $user): bool => Access::hasActivePermission($user, 'recruitment-requests.approve') && self::mayReceiveApprovals($user), 'own' => true],
+            ['hr.recruitment.approvals.pending', 'recruitment_approvals', 'check', 'nav-list-checks', 'recruitment', fn (User $user): bool => Access::hasActivePermission($user, 'recruitment-requests.approve') && self::mayReceiveApprovals($user)],
             ['hr.recruitment.campaigns.index', 'vacancies', 'search', 'nav-clipboard-list', 'recruitment', $can('recruitment-vacancies.view')],
             ['hr.recruitment.applicants.index', 'applicants', 'users', 'nav-circle-user', 'recruitment', fn (User $user): bool => $user->can('viewAny', RecruitmentApplicant::class)],
             ['hr.recruitment.interviews.index', 'interviews', 'cal', 'nav-calendar-range', 'recruitment', fn (User $user): bool => $user->can('viewAny', RecruitmentInterview::class)],
@@ -84,19 +84,19 @@ final class HrDestinations implements DestinationSource
             // The viewer's own HR pages join their tasks and calendar.
             ['hr.leave.team-calendar', 'team', 'users', 'nav-calendar-range', 'workspace', $can('leaves.view-own', 'leaves.view-all'), 'under' => 'calendar.index'],
             // A new volunteer's own journey, while it is open (and two weeks after); staff who never had one never see it.
-            ['hr.onboarding.my-first-days', 'first_days', 'flag', 'nav-list-checks', 'workspace', fn (User $user): bool => $staff($user) && self::inFirstDays($user), 'own' => true],
-            ['hr.leave.index', 'leave_requests', 'cal', 'nav-my-leaves', 'workspace', fn (User $user): bool => $staff($user) && $user->can('leaves.view-own'), 'own' => true],
+            ['hr.onboarding.my-first-days', 'first_days', 'flag', 'nav-list-checks', 'workspace', fn (User $user): bool => $staff($user) && self::inFirstDays($user)],
+            ['hr.leave.index', 'leave_requests', 'cal', 'nav-my-leaves', 'workspace', fn (User $user): bool => $staff($user) && $user->can('leaves.view-own')],
             ['hr.attendance.timesheets', 'attendance', 'cal', 'nav-calendar-check', 'workspace', fn (User $user): bool => $user->can('attendance.view') || ($staff($user) && $user->can('attendance.view-own'))],
             ['hr.attendance.upload', 'attendance_upload', 'file', 'nav-file-plus', 'workspace', $can('attendance.manage'), 'under' => 'hr.attendance.timesheets'],
             // The board's meetings: members, the chair and the secretary only (BoardAccess::inMenu).
-            ['hr.board.meetings.index', 'board', 'cal', 'nav-calendar-range', 'workspace', fn (User $user): bool => app(BoardAccess::class)->inMenu($user), 'own' => true],
+            ['hr.board.meetings.index', 'board', 'cal', 'nav-calendar-range', 'workspace', fn (User $user): bool => app(BoardAccess::class)->inMenu($user)],
             ['hr.mail-lists.index', 'mail_lists', 'users', 'nav-inbox', 'workspace', fn (User $user): bool => $staff($user) || $user->can('mail-lists.manage')],
             ['hr.checklists.index', 'checklists', 'check', 'nav-list-checks', 'workspace', $can('checklists.view-own', 'checklists.view-all', 'checklists.manage')],
-            ['hr.archives.mine', 'my_folders', 'file', 'nav-folder-open', 'workspace', fn (User $user): bool => $staff($user) && $user->can('archives.view'), 'own' => true],
+            ['hr.archives.mine', 'my_folders', 'file', 'nav-folder-open', 'workspace', fn (User $user): bool => $staff($user) && $user->can('archives.view')],
             // Managing the policies is HR's and the general manager's, the page's own gate (as in hc-hr); everyone else reads them in their folders.
             ['hr.policies.index', 'policies', 'file', 'nav-file-check', 'workspace', fn (User $user): bool => HrAccess::isHr($user) || HrAccess::isGeneralManagerOrSuperAdmin($user)],
             ['hr.news.index', 'news', 'bell', 'nav-book-open', 'workspace', $can('news.view')],
-            ['hr.assistant', 'assistant', 'info', 'nav-lightbulb', 'workspace', fn (User $user): bool => $staff($user) && app(HrAssistant::class)->isAvailable(), 'own' => true],
+            ['hr.assistant', 'assistant', 'info', 'nav-lightbulb', 'workspace', fn (User $user): bool => $staff($user) && app(HrAssistant::class)->isAvailable()],
             ['hr.feedback.index', 'feedback', 'info', 'nav-message-circle-question-mark', 'workspace', fn (User $user): bool => $staff($user) || $user->can('viewAny', InAppFeedback::class)],
 
             // HR's settings tables are cards of the one Settings place (hub-nav D21): no sidebar item of their own,
@@ -106,7 +106,7 @@ final class HrDestinations implements DestinationSource
             // Professional access tracked outside the system: HR roles and the administrators.
             ['hr.entitlements.index', 'entitlements', 'check', 'nav-shield-check', 'administration', fn (User $user): bool => app(Entitlements::class)->canManageLibrary($user)],
 
-            ['hr.employees.me', 'my_profile', 'users', 'nav-circle-user', 'you', $staff, 'own' => true],
+            ['hr.employees.me', 'my_profile', 'users', 'nav-circle-user', 'you', $staff],
         ];
 
         $offered = [];
@@ -118,7 +118,7 @@ final class HrDestinations implements DestinationSource
             [$route, $label, $icon, $hero, $group, $allows] = $page;
 
             if (Route::has($route)) {
-                $offered[] = ['route' => $route, 'label' => 'hr_nav.'.$label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'bindsAdministrators' => $page['own'] ?? false, 'under' => $page['under'] ?? null];
+                $offered[] = ['route' => $route, 'label' => 'hr_nav.'.$label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'under' => $page['under'] ?? null];
             }
         }
 

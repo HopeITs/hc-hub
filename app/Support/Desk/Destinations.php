@@ -232,16 +232,15 @@ final class Destinations
     }
 
     /**
-     * An administrator opens every page, role-tied ones included, except a
-     * page whose own gate holds administrators to it too: the risk library
-     * belongs to the MEAL Manager slot holder alone (D-61), and its route
-     * answered an administrator 403 while the sidebar and Desk offered it.
+     * A page is offered exactly when its own rule lets the viewer in,
+     * administrators included: an administrator shortcut here offered pages
+     * whose route then answered "This area is outside your role" (403).
      *
-     * @param  array{route: string, allows: Closure(User): bool, bindsAdministrators: bool}  $destination
+     * @param  array{route: string, allows: Closure(User): bool}  $destination
      */
     private function opens(User $user, array $destination): bool
     {
-        return $this->opened[$this->memoKey($user)][$destination['route']] ??= ($destination['allows'])($user) || ($user->isAdministrator() && ! $destination['bindsAdministrators']);
+        return $this->opened[$this->memoKey($user)][$destination['route']] ??= ($destination['allows'])($user);
     }
 
     /**
@@ -368,7 +367,7 @@ final class Destinations
     private ?array $folded = null;
 
     /**
-     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, module: string|null, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, module: string|null, allows: Closure(User): bool, under: string|null}>
      */
     private function all(): array
     {
@@ -376,18 +375,18 @@ final class Destinations
     }
 
     /**
-     * @var list<array{route: string, label: string, icon: string, hero: string, group: string, module: string|null, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>|null
+     * @var list<array{route: string, label: string, icon: string, hero: string, group: string, module: string|null, allows: Closure(User): bool, under: string|null}>|null
      */
     private ?array $table = null;
 
     /**
-     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, module: string|null, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, module: string|null, allows: Closure(User): bool, under: string|null}>
      */
     private function table(): array
     {
         $can = fn (string $ability): Closure => fn (User $user): bool => $user->can($ability);
         $everyone = fn (): bool => true;
-        $page = fn (string $route, string $label, string $icon, string $hero, string $group, Closure $allows, ?string $module = null, bool $bindsAdministrators = false, ?string $under = null): array => [
+        $page = fn (string $route, string $label, string $icon, string $hero, string $group, Closure $allows, ?string $module = null, ?string $under = null): array => [
             'route' => $route,
             'label' => $label,
             'icon' => $icon,
@@ -395,7 +394,6 @@ final class Destinations
             'group' => $group,
             'module' => $module,
             'allows' => $allows,
-            'bindsAdministrators' => $bindsAdministrators,
             'under' => $under,
         ];
 
@@ -404,7 +402,7 @@ final class Destinations
             $page('waiting.index', 'titles.waiting', 'flag', 'nav-inbox', 'overview', $everyone),
             $page('reviews.index', 'common.my_reviews', 'file', 'nav-file-check', 'overview', $this->hasReviews(...)),
             // The reports place: listed only for someone with a card, administrators included (a card's rule is its page's own).
-            $page('system-reports.index', 'reports_hub.title', 'chart', 'nav-file-chart-column', 'overview', fn (User $user): bool => app(ReportCatalog::class)->for($user) !== [], bindsAdministrators: true),
+            $page('system-reports.index', 'reports_hub.title', 'chart', 'nav-file-chart-column', 'overview', fn (User $user): bool => app(ReportCatalog::class)->for($user) !== []),
 
             $page('strategies.index', 'common.strategies', 'chart', 'nav-lightbulb', 'strategy_planning', $can('strategies.view'), 'strategies'),
             $page('programs.index', 'common.programs', 'folder', 'nav-layers', 'strategy_planning', $can('programs.view'), 'programs'),
@@ -439,10 +437,10 @@ final class Destinations
             $page('activity.index', 'navigation.activity_log', 'undo', 'nav-file-clock', 'administration', $can('open-activity-log')),
             $page('admin.cities.index', 'common.cities', 'map', 'nav-map-pin', 'administration', $can('open-cities')),
             // The one Settings place (hub navigation D21): listed only for someone with a card, administrators included.
-            $page('organisation-settings.index', 'settings_hub.title', 'grid', 'nav-settings', 'administration', fn (User $user): bool => app(SettingCatalog::class)->hasAny($user), bindsAdministrators: true),
+            $page('organisation-settings.index', 'settings_hub.title', 'grid', 'nav-settings', 'administration', fn (User $user): bool => app(SettingCatalog::class)->hasAny($user)),
             // Tracking's settings pages are cards of the Settings place (D21): folded under its item, still destinations.
             $page('admin.sectors.index', 'navigation.sectors', 'grid', 'nav-tags', 'administration', $can('sectors.view'), under: 'organisation-settings.index'),
-            $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), bindsAdministrators: true, under: 'organisation-settings.index'),
+            $page('admin.risk-library.index', 'navigation.risk_library', 'info', 'nav-siren', 'administration', fn (User $user): bool => $user->can('viewAny', RiskLibrary::class), under: 'organisation-settings.index'),
             $page('admin.evidence-types.index', 'navigation.evidence_types', 'file', 'nav-paperclip', 'administration', $can('evidence-types.manage'), under: 'organisation-settings.index'),
             $page('admin.narrative-questions.index', 'navigation.narrative_questions', 'info', 'nav-message-circle-question-mark', 'administration', $can('narrative-questions.manage'), under: 'organisation-settings.index'),
 
@@ -450,14 +448,14 @@ final class Destinations
             $page('notification-settings.edit', 'desk.my_notifications', 'bell', 'nav-bell-ring', 'you', $everyone),
 
             /* Each module's pages (ModuleRegistry, e.g. the HR pages): only the ones whose route exists, each behind its own permission, in the group it names (after that group's own pages). */
-            ...array_map(fn (array $module): array => $page($module['route'], $module['label'], $module['icon'], $module['hero'], $module['group'], $module['allows'], bindsAdministrators: $module['bindsAdministrators'], under: $module['under']), $this->modulePages()),
+            ...array_map(fn (array $module): array => $page($module['route'], $module['label'], $module['icon'], $module['hero'], $module['group'], $module['allows'], under: $module['under']), $this->modulePages()),
         ];
     }
 
     /**
      * The pages every module registered (ModuleRegistry::addDestinations), in registration order.
      *
-     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, under: string|null}>
      */
     private function modulePages(): array
     {

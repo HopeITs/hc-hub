@@ -25,7 +25,7 @@ use Modules\Inventory\Models\Transfer;
 final class InventoryDestinations implements DestinationSource
 {
     /**
-     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, bindsAdministrators: bool, under: string|null}>
+     * @return list<array{route: string, label: string, icon: string, hero: string, group: string, allows: Closure(User): bool, under: string|null}>
      */
     public function pages(): array
     {
@@ -46,7 +46,7 @@ final class InventoryDestinations implements DestinationSource
 
         foreach ($pages as [$route, $label, $icon, $hero, $group, $allows]) {
             if (Route::has($route)) {
-                $offered[] = ['route' => $route, 'label' => $label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'bindsAdministrators' => false, 'under' => null];
+                $offered[] = ['route' => $route, 'label' => $label, 'icon' => $icon, 'hero' => $hero, 'group' => $group, 'allows' => $allows, 'under' => null];
             }
         }
 

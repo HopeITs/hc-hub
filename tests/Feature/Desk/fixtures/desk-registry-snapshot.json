@@ -1269,12 +1269,6 @@
             "min_rows": 1,
             "icon": "grid"
         },
-        "g-reviews": {
-            "kind": "buttons",
-            "rows": 1,
-            "min_rows": 1,
-            "icon": "grid"
-        },
         "g-system-reports": {
             "kind": "buttons",
             "rows": 1,
@@ -22180,14 +22174,6 @@
                             "module": null
                         },
                         {
-                            "route": "reviews.index",
-                            "label": "My reviews",
-                            "icon": "file",
-                            "hero": "nav-file-check",
-                            "group": "overview",
-                            "module": null
-                        },
-                        {
                             "route": "system-reports.index",
                             "label": "Reports",
                             "icon": "chart",
@@ -22756,14 +22742,6 @@
                     "label": "Waiting on me",
                     "icon": "flag",
                     "hero": "nav-inbox",
-                    "group": "overview",
-                    "module": null
-                },
-                {
-                    "route": "reviews.index",
-                    "label": "My reviews",
-                    "icon": "file",
-                    "hero": "nav-file-check",
                     "group": "overview",
                     "module": null
                 },
@@ -23427,7 +23405,6 @@
             "allows": [
                 "dashboard",
                 "waiting.index",
-                "reviews.index",
                 "system-reports.index",
                 "strategies.index",
                 "programs.index",
@@ -24296,15 +24273,6 @@
                         "icon": "nav-inbox",
                         "size": "S",
                         "register": "waiting.index",
-                        "kind": "page"
-                    },
-                    "g-reviews": {
-                        "id": "g-reviews",
-                        "title": "My reviews",
-                        "description": "A button that opens My reviews.",
-                        "icon": "nav-file-check",
-                        "size": "S",
-                        "register": "reviews.index",
                         "kind": "page"
                     },
                     "g-system-reports": {
@@ -25279,7 +25247,6 @@
                 ],
                 "items_for_routes": {
                     "waiting.index": "g-waiting",
-                    "reviews.index": "reviews",
                     "system-reports.index": "g-system-reports",
                     "strategies.index": "p-strategies",
                     "programs.index": "p-programs",
@@ -26024,15 +25991,6 @@
                     "icon": "nav-inbox",
                     "route": "waiting.index",
                     "href": "{APP_URL}/waiting-on-me"
-                },
-                "g-reviews": {
-                    "id": "g-reviews",
-                    "key": "reviews",
-                    "kind": "page",
-                    "label": "My reviews",
-                    "icon": "nav-file-check",
-                    "route": "reviews.index",
-                    "href": "{APP_URL}/my-reviews"
                 },
                 "g-system-reports": {
                     "id": "g-system-reports",
